@@ -6,6 +6,13 @@ import 'package:fact_app/features/creator/presentation/pages/my_story_page.dart'
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_batch.dart';
+import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_import_report.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_query.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -245,6 +252,57 @@ void main() {
       expect(isOn(tester), isFalse);
     });
 
+    group('Ist der Benutzername inzwischen gesperrt (E-313)', () {
+      testWidgets('steht er auch auf der eigenen Seite nicht, der Schalter '
+          'bleibt an und lässt sich ausschalten', (tester) async {
+        phone.facts = _Published(() => null);
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        await open(tester, isNamed: true);
+        expect(isOn(tester), isTrue);
+        expect(find.textContaining('Erzählt von'), findsNothing);
+        expect(find.text('Ohne Namen'), findsOneWidget);
+        // Der Schalter allein sagte einem Vorleser das Gegenteil.
+        expect(find.bySemanticsLabel(RegExp('Ohne Namen')), findsOneWidget);
+        await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+        await flip(tester);
+        expect(phone.server.namesShown, <int, bool>{7: false});
+        expect(find.text('Ohne Namen'), findsOneWidget);
+        semantics.dispose();
+      });
+
+      testWidgets('zeigt auch das Einschalten, was andere sehen', (
+        tester,
+      ) async {
+        phone.facts = _Published(() => null);
+        await open(tester);
+        await flip(tester);
+        expect(isOn(tester), isTrue);
+        expect(find.textContaining('Erzählt von'), findsNothing);
+      });
+
+      testWidgets('ein erlaubter Name steht da, gleich nach dem Einschalten', (
+        tester,
+      ) async {
+        phone.facts = _Published(
+          () => phone.server.namesShown[7] ?? false ? 'anna_9' : null,
+        );
+        await open(tester);
+        await flip(tester);
+        expect(find.text('Erzählt von anna_9'), findsNWidgets(2));
+        await flip(tester);
+        expect(find.textContaining('Erzählt von'), findsNothing);
+        await flip(tester);
+        expect(find.text('Erzählt von anna_9'), findsNWidgets(2));
+      });
+
+      testWidgets('findet der Server den Fakt nicht, behauptet die Seite '
+          'nichts', (tester) async {
+        phone.facts = _Published(() => null, isGone: true);
+        await open(tester, isNamed: true);
+        expect(find.text('Erzählt von anna_9'), findsNWidgets(2));
+      });
+    });
+
     testWidgets('ohne Fakt gibt es nichts zu schalten', (tester) async {
       await open(tester, factId: null);
       expect(find.byType(Switch), findsNothing);
@@ -337,4 +395,39 @@ void main() {
       });
     }
   }
+}
+
+/// Der Fakt aus der Geschichte, wie `public.facts` ihn allen zeigt.
+class _Published implements FactRepository {
+  _Published(this.author, {this.isGone = false});
+
+  final String? Function() author;
+  final bool isGone;
+
+  @override
+  Future<FactBatch> fetchFactById(FactId id) async => isGone
+      ? FactBatch.empty
+      : FactBatch(
+          facts: <Fact>[
+            Fact(
+              id: id,
+              content: const FactText(title: 'Klavier', body: 'Text'),
+              isUserCreated: true,
+              isMine: true,
+              authorName: author(),
+            ),
+          ],
+          report: FactImportReport.clean,
+        );
+
+  @override
+  Future<FactBatch> fetchFacts({FactQuery query = FactQuery.all}) =>
+      fetchFactById(const FactId(7));
+
+  @override
+  Future<FactBatch> fetchMyArchivedFacts() async => FactBatch.empty;
+
+  @override
+  Stream<FactBatch> watchFacts({FactQuery query = FactQuery.all}) =>
+      throw UnsupportedError('nicht gebraucht');
 }

@@ -10,6 +10,7 @@
 /// auch ohne Stadt (Janek, 22.12.2026; D36).
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -43,6 +44,43 @@ CreatorPlace? Function(double latitude, double longitude) creatorCityAtOf(
 
 /// Für `creatorCitiesKnownProvider`: ob die Städteliste geladen ist.
 bool creatorCitiesKnownOf(Ref ref) => ref.watch(citiesProvider).hasValue;
+
+/// So lange wartet das Abschicken auf die Städteliste, wie die Adapter auf eine
+/// Antwort.
+const Duration creatorCitiesPatience = Duration(seconds: 15);
+
+/// Für `creatorCitiesLoadProvider`. Nach einem Fehler fragt sie sofort noch
+/// einmal, statt auf die nächste stille Wiederholung zu warten.
+Future<bool> Function() creatorCitiesLoadOf(Ref ref) => () async {
+  final AsyncValue<List<City>> now = ref.read(citiesProvider);
+  if (now.hasValue) {
+    return true;
+  }
+  if (now.hasError) {
+    ref.invalidate(citiesProvider);
+  }
+  // Der Zustand und nicht `.future`: das bliebe über alle stillen
+  // Wiederholungen offen, und ohne Netz drehte sich der Knopf die ganze Frist.
+  // Das Lesen stößt den neuen Versuch an, gehört wird also erst sein Ausgang.
+  ref.read(citiesProvider);
+  final Completer<bool> outcome = Completer<bool>();
+  final ProviderSubscription<AsyncValue<List<City>>> cities = ref.listen(
+    citiesProvider,
+    (_, AsyncValue<List<City>> next) {
+      if (!outcome.isCompleted && (next.hasValue || next.hasError)) {
+        outcome.complete(next.hasValue);
+      }
+    },
+  );
+  try {
+    return await outcome.future.timeout(
+      creatorCitiesPatience,
+      onTimeout: () => false,
+    );
+  } finally {
+    cities.close();
+  }
+};
 
 /// Für `creatorMapStartProvider` (P99): wo die Karte zum Wählen beginnt, wenn
 /// der Creator den eigenen Standort nicht hat.

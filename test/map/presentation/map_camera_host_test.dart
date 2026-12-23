@@ -326,6 +326,19 @@ void main() {
     });
   });
 
+  test('dreht der Kompass, bevor die Karte einen Sprung gemeldet hat, bleibt '
+      'sie am neuen Ort', () {
+    bind(
+      camera: viewAt(center: const MapPosition(latitude: 48, longitude: 11)),
+    );
+    host
+      ..submitIntent(hardReset())
+      ..submitIntent(bearingFollow(20));
+    expect(driver.calls.last.target.bearing, 20);
+    expect(driver.calls.last.target.center, munich);
+    expect(driver.calls.last.target.pitch, 30);
+  });
+
   group('Der Animationszustand', () {
     test('steht nach dem Start auf Startzeit plus mitgegebener Dauer', () {
       bind();

@@ -4,7 +4,9 @@ import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_position_rect.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/map_camera_driver.dart';
 import 'package:fact_app/map/presentation/map_camera_host.dart';
@@ -198,6 +200,103 @@ void main() {
         expect(lastSuppression(), 'minPause');
       },
     );
+  });
+
+  group('Bewegung reduzieren (E-276)', () {
+    const MapViewport phone = MapViewport(
+      widthInScreenPixels: 400,
+      heightInScreenPixels: 900,
+    );
+    final MapPosition there = northOf(munich, 1200);
+    final Map<String, MapCameraIntent> all = <String, MapCameraIntent>{
+      'Sky-Fall': skyFallIntent(there),
+      'GPS-Folgen': userPositionFollowIntent(there),
+      'Folgen der Blickrichtung': compassBearingFollowIntent(bearing: 90),
+      'Neuzentrieren': recenterIntent(target: there, currentZoom: 15),
+      'Kompass-Tipp': compassTapIntent(currentZoom: 15, target: there),
+      'Ausrichtung umschalten': orientationToggleIntent(bearing: 90),
+      'Gruppe öffnen': groupExpandIntent(
+        rect: MapPositionRect.enclosingOrNull(<MapPosition>[munich, there])!,
+        viewport: phone,
+      ),
+      'Weg zeigen': wayOverviewIntent(
+        user: munich,
+        target: there,
+        viewport: phone,
+        currentPitch: 58,
+      ),
+      'Flug zur Stadt': cityFlightIntent(there),
+      'Flug zum Fakt': factFlightIntent(there),
+    };
+
+    for (final MapEntry<String, MapCameraIntent> entry in all.entries) {
+      test('${entry.key}: springt, und zwar ans selbe Ziel', () {
+        bind();
+        host.submitIntent(entry.value);
+        final MapCameraView usual = driver.calls.single.target;
+        driver.calls.clear();
+        // Ein frischer Host, damit keine Totzone vom ersten Mal übrig ist.
+        final MapCameraHost still = MapCameraHost(now: clock.call)
+          ..reducesMotion = true
+          ..bindSurface(driver: driver, camera: viewAt());
+        addTearDown(still.dispose);
+
+        still.submitIntent(entry.value);
+
+        expect(driver.calls.single.duration, isNull);
+        expect(driver.calls.single.target, usual);
+        expect(still.debugAnimationEndsAt, isNull);
+      });
+    }
+
+    test('auch die Auto-Neigung nach dem Zoomen springt', () {
+      bind(camera: viewAt(zoom: 11, pitch: 0));
+      host
+        ..reducesMotion = true
+        ..handleCameraMove(viewAt(zoom: 16, pitch: 0))
+        ..handleCameraIdle();
+      expect(driver.calls.single.duration, isNull);
+      expect(driver.calls.single.target.pitch, greaterThan(0));
+    });
+
+    test('schaltet jemand mitten in einer Fahrt um, bricht der nächste Befehl '
+        'sie ab', () {
+      bind();
+      host.submitIntent(cityFlightIntent(there));
+      expect(host.debugAnimationEndsAt, isNotNull);
+      host
+        ..reducesMotion = true
+        ..submitIntent(recenterIntent(target: munich, currentZoom: 15));
+      expect(driver.calls.last.duration, isNull);
+      expect(host.debugAnimationEndsAt, isNull);
+    });
+
+    test('nach dem Sprung zu mir dreht der Kompass am neuen Ort weiter, auch '
+        'bevor die Karte den Sprung gemeldet hat', () {
+      // Während einer Fahrt wartet das Folgen der Blickrichtung. Ein Sprung
+      // hat keine Dauer, der nächste Kompasswert kommt also sofort.
+      bind(camera: viewAt(center: there));
+      host
+        ..reducesMotion = true
+        ..submitIntent(recenterIntent(target: munich, currentZoom: 15))
+        ..submitIntent(compassBearingFollowIntent(bearing: 20));
+      expect(driver.calls, hasLength(2));
+      expect(driver.calls.last.target.bearing, 20);
+      expect(driver.calls.last.target.center, munich);
+    });
+
+    test('meldet die Karte den Sprung spät, gilt er nicht als Verschieben mit '
+        'dem Finger', () {
+      bind(camera: viewAt(center: there));
+      host
+        ..reducesMotion = true
+        ..submitIntent(recenterIntent(target: munich, currentZoom: 15));
+      clock.advance(
+        MapCameraHost.steeringGrace + const Duration(milliseconds: 1),
+      );
+      host.handleCameraMove(driver.calls.single.target);
+      expect(host.debugCameraFree, isFalse);
+    });
   });
 
   group('Neuzentrieren über die Stadt-Pille', () {

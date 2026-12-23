@@ -487,6 +487,27 @@ void main() {
     expect(closed, isTrue);
   });
 
+  testWidgets('sagt dem Host, ob Bewegung reduziert ist, auch beim Umschalten '
+      '(E-276)', (tester) async {
+    final MapCameraHost host = MapCameraHost();
+    Future<void> pumpWith({required bool still}) => pumpSurface(
+      tester,
+      child: MediaQuery(
+        data: MediaQueryData(disableAnimations: still),
+        child: MapSurface(
+          initialCamera: startCamera,
+          debugCreateHost: () => host,
+        ),
+      ),
+    );
+    await pumpWith(still: true);
+    expect(host.reducesMotion, isTrue);
+    await pumpWith(still: false);
+    expect(host.reducesMotion, isFalse);
+    await pumpWith(still: true);
+    expect(host.reducesMotion, isTrue);
+  });
+
   testWidgets('klinkt seinen Host beim Mounten ein', (tester) async {
     await pumpSurface(tester);
 

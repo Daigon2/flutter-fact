@@ -49,6 +49,13 @@ final creatorCityAtProvider =
 /// `lib/app/creator/` setzt sie aus `city` ein.
 final creatorCitiesKnownProvider = Provider<bool>((ref) => true);
 
+/// Holt die Städteliste, wenn sie noch fehlt, und sagt, ob sie jetzt da ist.
+/// `lib/app/creator/` setzt das aus `city` ein.
+final creatorCitiesLoadProvider = Provider<Future<bool> Function()>(
+  (ref) =>
+      () async => true,
+);
+
 /// Der weite Blick, wenn die App weder den Standort noch eine Stadt kennt: die
 /// bewohnte Welt, ohne eine Stadt zu raten.
 const MapCameraView creatorWorldView = MapCameraView(
@@ -407,13 +414,25 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       return SubmissionFailureKind.account;
     }
     final StoryDraft draft = ref.read(creatorDraftProvider);
-    // Außerhalb jeder Stadt fehlt `city_id`; eingereicht wird trotzdem, die
-    // Redaktion entscheidet (Janek, 22.12.2026; D36).
-    final String? cityId = ref.read(creatorCityOfDraftProvider)?.cityId;
-    if (draft.problemIn(languageCode: languageCode, cityId: cityId) != null) {
+    if (draft.problemIn(
+          languageCode: languageCode,
+          cityId: ref.read(creatorCityOfDraftProvider)?.cityId,
+        ) !=
+        null) {
       return SubmissionFailureKind.invalid;
     }
     state = CreatorSubmitStatus.sending;
+    final bool knowsCity = await _knowsCity(draft);
+    if (!ref.mounted || ref.read(creatorAccountProvider) != account) {
+      return SubmissionFailureKind.account;
+    }
+    if (!knowsCity) {
+      state = CreatorSubmitStatus.idle;
+      return SubmissionFailureKind.unavailable;
+    }
+    // Außerhalb jeder Stadt fehlt `city_id`; eingereicht wird trotzdem, die
+    // Redaktion entscheidet (Janek, 22.12.2026; D36).
+    final String? cityId = ref.read(creatorCityOfDraftProvider)?.cityId;
     if (draft.revision != null) {
       // Ein verworfener Entwurf zu derselben Geschichte hielte diesen auf.
       await ref.read(creatorDiscardsProvider.notifier).flush();
@@ -473,6 +492,15 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       return failure.kind;
     }
   }
+
+  /// Ob feststeht, in welcher Stadt die Geschichte liegt oder dass sie in keiner
+  /// liegt. Ohne Städteliste sähe auch München aus wie „keine Stadt“, und
+  /// freigeben könnte sie dann niemand (E-279). War sie an diesem Ort schon
+  /// einmal unterwegs, gilt, was damals hinausging.
+  Future<bool> _knowsCity(StoryDraft draft) async =>
+      draft.attempt?.cityAt(draft.place!) != null ||
+      ref.read(creatorCitiesKnownProvider) ||
+      await ref.read(creatorCitiesLoadProvider)();
 
   /// Verlässt die Seite, die sagt, dass schon die frühere Fassung erschienen ist.
   /// Erst jetzt ist der geänderte Text weg (E-315). Bis dahin behält er seinen

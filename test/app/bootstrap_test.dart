@@ -22,9 +22,11 @@ import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/data/key_value_city_intro_seen_store.dart';
+import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
+import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_guest_store.dart';
 import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
@@ -232,6 +234,25 @@ void main() {
 
       expect(container.read(collectionSignedInProvider), isTrue);
     });
+
+    test(
+      'P116: der Creator fragt nach der echten Städteliste (E-279)',
+      () async {
+        // Ohne den Override hieße die Antwort immer ja, und eine Geschichte aus
+        // München ginge still ohne Stadt hinaus.
+        final container = ProviderContainer(
+          overrides: [
+            ..._overrides(),
+            citiesProvider.overrideWith(
+              (ref) async => throw const CityListUnavailable('offline'),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        expect(await container.read(creatorCitiesLoadProvider)(), isFalse);
+      },
+    );
 
     test('P84: verbindet moderationSignedInProvider mit der Sitzung', () {
       final container = ProviderContainer(
