@@ -10,7 +10,7 @@ enum BlockScope {
   /// Die Geschichten einer Person, nie ihren Platz in der Rangliste.
   stories,
 
-  /// Zeile und Karte in der Rangliste.
+  /// Zeile und Karte in der Rangliste, dazu ihre Kommentare (P129).
   player,
 }
 
@@ -78,6 +78,33 @@ final class PlayerTarget extends ModerationTarget {
 
   @override
   int get hashCode => Object.hash(PlayerTarget, handle);
+}
+
+/// Ein Kommentar unter einer Geschichte (P129d). Blockieren trifft die Person,
+/// die ihn schrieb: ihr Name stand dabei, anders als bei einer Geschichte
+/// verrät der Block also nichts.
+final class CommentTarget extends ModerationTarget {
+  /// Der Kommentar [commentId].
+  const CommentTarget(this.commentId);
+
+  /// Die Kennung des Kommentars.
+  final String commentId;
+
+  @override
+  BlockScope get scope => BlockScope.player;
+
+  @override
+  String get wireType => 'comment';
+
+  @override
+  String get wireId => commentId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CommentTarget && other.commentId == commentId;
+
+  @override
+  int get hashCode => Object.hash(CommentTarget, commentId);
 }
 
 /// Ein eigener Block, wie der Server ihn nennt (P98).
@@ -177,6 +204,8 @@ enum ReportReason {
           impersonation,
           other,
         ],
+        // Ein Name steht dabei und freier Text auch.
+        CommentTarget() => values,
       };
 }
 

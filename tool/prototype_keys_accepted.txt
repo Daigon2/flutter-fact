@@ -43,11 +43,7 @@ creator.takePhoto | P127, Foto im Creator
 creator.changePhoto | P127, Foto im Creator
 creator.removePhoto | P127, Foto im Creator
 creator.photoHintHidden | P127, Foto im Creator
-fact.addComment | P129, Kommentare
-fact.sendComment | P129, Kommentare
-fact.likeAria | P129, Herzen
 fact.unlikeAria | P129, Herzen
-fact.now | P129, Kommentare
 challenge.meShort | P129, Kommentare
 wallet.ask* | P130, Ortsfragen
 kiosk.catUtil* | P130, „+5 Fragen“

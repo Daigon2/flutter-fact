@@ -3,6 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_deletion_overlay.dart';
+import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/shell/story_voice_guard.dart';
@@ -77,6 +78,8 @@ class FactApp extends ConsumerWidget {
     // P22: was ein Gast bei der Geschichte des Tages geraten hat, geht beim
     // Anmelden ins Konto.
     ref.listen<AsyncValue<void>>(dailyHandoverProvider, (_, _) {});
+    // P129a: Herzen eines Gastes, nur mit dem Schalter `comments`.
+    ref.listen<void>(commentsBackgroundProvider, (_, _) {});
 
     // P40: löscht die Daten eines Kontos am Gerät, sobald es nicht mehr
     // angemeldet ist.

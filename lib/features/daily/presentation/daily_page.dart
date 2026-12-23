@@ -629,7 +629,11 @@ class _CardViewState extends ConsumerState<_CardView>
                           cityId: cityId,
                           factId: reveal.factId,
                           onOpenCity: widget.onOpenCity,
-                          share: DailyShareButton(question: question, record: record, reveal: reveal),
+                          share: DailyShareButton(
+                            question: question,
+                            record: record,
+                            reveal: reveal,
+                          ),
                         ),
                         if (state.stats case final DailyStats stats)
                           _StatsView(stats: stats),

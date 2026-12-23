@@ -55,6 +55,7 @@ class ProfilePage extends ConsumerWidget {
     required this.onOpenImprint,
     required this.onOpenImageCredits,
     required this.onOpenBlocked,
+    this.onOpenComments,
     required this.appVersion,
     this.medals,
     this.dailyOnMap,
@@ -88,6 +89,9 @@ class ProfilePage extends ConsumerWidget {
   /// Öffnet „Blockierte Personen“ (P98), nur mit Konto. Die Seite gehört
   /// `moderation`, die Route reicht das Ziel herein.
   final VoidCallback onOpenBlocked;
+
+  /// Öffnet „Meine Kommentare“ (P129d), `null` ohne eigene.
+  final VoidCallback? onOpenComments;
 
   /// Die Version der App, etwa `1.0.0 (1)` (P83). Sie gehört der App
   /// (`lib/app/app_version.dart`), die Route reicht sie herein.
@@ -670,6 +674,8 @@ class ProfilePage extends ConsumerWidget {
         onTap: onOpenImageCredits,
       ),
       if (isSignedIn) ...<Widget>[
+        if (onOpenComments case final VoidCallback open)
+          _LegalRow(label: strings.text('comments.mine.title'), onTap: open),
         _LegalRow(
           label: strings.text('moderation.blocks.title'),
           onTap: onOpenBlocked,

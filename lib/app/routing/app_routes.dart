@@ -48,6 +48,7 @@ import 'package:fact_app/app/app_version.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
 import 'package:fact_app/app/collection/library_links.dart';
+import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/creator/creator_on_main_map.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
@@ -69,6 +70,7 @@ import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
@@ -79,6 +81,10 @@ import 'package:fact_app/features/city/presentation/pages/city_picture_credits_p
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/presentation/pages/collection_page.dart';
+import 'package:fact_app/features/comments/application/comment_providers.dart';
+import 'package:fact_app/features/comments/presentation/pages/comment_review_screen.dart';
+import 'package:fact_app/features/comments/presentation/pages/my_comments_screen.dart';
+import 'package:fact_app/features/comments/presentation/widgets/comment_reactions.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
@@ -196,6 +202,8 @@ part 'app_routes.g.dart';
             TypedGoRoute<ImprintRoute>(path: 'imprint'),
             TypedGoRoute<CityPictureCreditsRoute>(path: 'image-credits'),
             TypedGoRoute<BlockedPeopleRoute>(path: 'blocked'),
+            TypedGoRoute<MyCommentsRoute>(path: 'comments'),
+            TypedGoRoute<CommentReviewRoute>(path: 'review'),
           ],
         ),
       ],
@@ -483,6 +491,7 @@ class FactRoute extends GoRouteData with $FactRoute {
         );
         // P104: nach einem Wechsel ist die eigene Geschichte eine fremde.
         final String? account = ref.watch(collectedFactsAccountProvider);
+        final bool hasComments = ref.watch(commentsAreOnProvider);
         return FactPage(
           factId: FactId(factId),
           userPosition: fix,
@@ -503,6 +512,12 @@ class FactRoute extends GoRouteData with $FactRoute {
             fix: fix,
             isMounted: () => context.mounted,
             messenger: ScaffoldMessenger.maybeOf(context),
+            // P129b: jetzt darf man hier auch schreiben.
+            onConfirmed: (_) {
+              if (context.mounted) {
+                ref.read(commentReloadsProvider.notifier).request();
+              }
+            },
           ),
           // P21: die Rätsel zum Fakt. Die Akte zeigt sie erst, wenn er
           // gesammelt ist, der Zugang bleibt also hinter dem Besuch vor Ort.
@@ -523,6 +538,22 @@ class FactRoute extends GoRouteData with $FactRoute {
                   factId: FactId(factId),
                   onOpen: () => unawaited(
                     ThenAndNowRoute(factId: factId).push<void>(context),
+                  ),
+                )
+              : null,
+          // P129: Herz und Kommentare, hinter dem Schalter `comments`.
+          reactions: hasComments
+              ? (Fact fact, VoidCallback onJump) =>
+                    CommentReactions(factId: factId, onJump: onJump)
+              : null,
+          conversation: hasComments
+              ? (Fact fact) => commentConversation(
+                  context,
+                  ref,
+                  factId: factId,
+                  categoryId: fact.categoryId,
+                  onSignIn: () => unawaited(
+                    const LoginRoute(returnToOrigin: true).push<void>(context),
                   ),
                 )
               : null,
@@ -571,6 +602,8 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
           ref.watch(citiesProvider).value ?? const <City>[];
       void showMap() => const MapRoute().go(context);
       final String? account = ref.watch(collectedFactsAccountProvider);
+      final AppStrings strings = ref.watch(appStringsProvider);
+      final Map<String, int> news = ref.watch(storyNewsProvider);
       return CollectionPage(
         overviewRequests: overviewRequests,
         // P123: ihr Buch steht im Regal, solange nichts gesammelt ist.
@@ -590,6 +623,10 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
         medalSlot: const MedalSection(),
         // P66: „Meine Geschichten“ gehört `creator` (Regel 8).
         myStoriesSlot: MyStoriesSection(
+          newsOf: (String id) => switch (news[id]) {
+            final int count => strings.plural('comments.news', count),
+            null => null,
+          },
           onOpen: (String id) =>
               unawaited(MyStoryRoute(submissionId: id).push<void>(context)),
           onRevise: (String id) => unawaited(
@@ -773,6 +810,10 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           // P98: die Blocks gehören `moderation` (Regel 8).
           onOpenBlocked: () =>
               unawaited(const BlockedPeopleRoute().push<void>(context)),
+          // P129d: nur, wenn es eigene gibt.
+          onOpenComments: hasMyComments(ref)
+              ? () => unawaited(const MyCommentsRoute().push<void>(context))
+              : null,
           appVersion: appVersionLabel,
         ),
   );
@@ -821,6 +862,48 @@ class BlockedPeopleRoute extends GoRouteData with $BlockedPeopleRoute {
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
   );
+}
+
+/// „Meine Kommentare“, `/profile/comments` (P129d). Hinter `NEW_FEATURES`.
+class MyCommentsRoute extends GoRouteData with $MyCommentsRoute {
+  /// Erzeugt die Route.
+  const MyCommentsRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.comments);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => MyCommentsScreen(
+    onClose: () =>
+        context.canPop() ? context.pop() : const ProfileRoute().go(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+    // Wie beim Gemerkten: aus der Ferne steht dort nur der erste Absatz,
+    // solange die Geschichte nicht gesammelt ist.
+    onOpenStory: (int factId) => FactRoute(factId: factId).go(context),
+  );
+}
+
+/// Die Prüfseite der Moderation, `/profile/review` (P129e). Ohne Eintrag im
+/// Profil; ob jemand darf, entscheidet der Server. Hinter `NEW_FEATURES`.
+class CommentReviewRoute extends GoRouteData with $CommentReviewRoute {
+  /// Erzeugt die Route.
+  const CommentReviewRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.comments);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      CommentReviewScreen(
+        onClose: () =>
+            context.canPop() ? context.pop() : const ProfileRoute().go(context),
+        onSignIn: () => unawaited(
+          const LoginRoute(returnToOrigin: true).push<void>(context),
+        ),
+      );
 }
 
 /// Was der Pass im Profil zeigt (P60), aus fünf Features zusammengesetzt.
@@ -1171,6 +1254,19 @@ class MyStoryRoute extends GoRouteData with $MyStoryRoute {
               _toCreator(context, ref, CreatorContinueEntry(submissionId)),
           onOpen: (String id) =>
               unawaited(MyStoryRoute(submissionId: id).push<void>(context)),
+          // P129d: auch wer die eigene Geschichte nie gesammelt hat, liest und
+          // beantwortet hier.
+          conversation: ref.watch(commentsAreOnProvider)
+              ? (int factId, String? categoryId) => commentConversation(
+                  context,
+                  ref,
+                  factId: factId,
+                  categoryId: categoryId,
+                  onSignIn: () => unawaited(
+                    const LoginRoute(returnToOrigin: true).push<void>(context),
+                  ),
+                )
+              : null,
         ),
   );
 }

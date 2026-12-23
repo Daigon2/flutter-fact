@@ -1,4 +1,5 @@
 import 'package:fact_app/app/account/account_deletion.dart';
+import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/mini_player_slot.dart';
 import 'package:fact_app/app/shell/reading_mode.dart';
@@ -99,6 +100,11 @@ class AppShell extends ConsumerWidget {
                   FloatingTabBar(
                     current: ShellTab.values[navigationShell.currentIndex],
                     onSelected: (ShellTab tab) => _select(ref, tab),
+                    // P129d: neue Kommentare an eigenen Geschichten.
+                    marked: <ShellTab>{
+                      if (ref.watch(storyNewsProvider).isNotEmpty)
+                        ShellTab.collection,
+                    },
                   ),
                 ],
               ),

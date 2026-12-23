@@ -220,6 +220,7 @@ P131g kommt.
 | Kiosk selbst gefunden | kommt nicht mehr |
 | Gast | nie, er hat keine Coins |
 | Zweites Konto am selben Gerät | bekommt seinen eigenen. Der Prototyp merkt es sich je Browser |
+| Abmelden und wieder anmelden, oder ein neues Telefon | kommt noch einmal, wenn 100 Coins da sind. Die Merkung liegt am Gerät und geht beim Abmelden mit (P59). Genau einmal je Konto ginge nur mit einem Feld auf dem Server, das ist der Hinweis nicht wert |
 
 ### „Diese Seite fehlt“ im Leser
 
