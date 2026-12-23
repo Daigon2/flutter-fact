@@ -849,6 +849,45 @@ Früher schickte sie die Geschichte dann ohne Stadt ab, und niemand konnte sie f
 **Empfehlung, so gebaut:** ja, sie bleibt als Entwurf liegen, bis der Server die Stadt
 selbst bestimmt (D36).
 
+### J116 Zurück-Taste auf Reisebuch, Spielen und Profil?
+**Lage (P115):** Auf Android schließt sie dort die App. Viele Apps gehen erst zum ersten
+Tab.
+
+**Empfehlung, wird gebaut (P117):** erst zur Karte, beim nächsten Mal aus der App.
+
+### J115 Hinweis beim Sammeln ohne Netz?
+**Lage (P115, E-336):** Coins gibt es nur für Funde mit Netz, sonst ließe sich der Standort
+fälschen. Die Karte verspricht sie trotzdem.
+
+**Empfehlung, wird gebaut (P117):** „Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es
+dafür nicht.“ Englisch: „Without a connection, this goes into your travel book, but earns
+no coins.“
+
+### J114 Kachel „Seit“ auf dem Buchdeckel?
+**Lage (P115, E-335):** Sie zeigt immer einen Strich, weil die App das Datum nicht kennt.
+
+**Empfehlung, wird gebaut (P118):** weglassen, bis es ein Datum gibt.
+
+### J113 „Coins“ oder „Münzen“?
+**Lage (P115):** Auf Deutsch steht beides in der App, beim Rätsel sogar auf einer Seite.
+Den Satz „Tipp anzeigen (−3 Münzen Belohnung)“ hast du so freigegeben.
+
+**Empfehlung:** überall „Coins“, so heißen sie im Kiosk und auf der Karte. Noch nicht
+gebaut, weil es freigegebene Texte ändert.
+
+### J112 Knopf „Mail noch einmal senden“?
+**Lage (P115, E-331):** Geht die Bestätigungsmail verloren, kommt niemand ins Konto.
+
+**Empfehlung, wird gebaut (P117):** ja, auf der Anmeldung unter „Bitte bestätige zuerst
+deine E-Mail“, mit einer Minute Sperre.
+
+### J111 Eigene Texte für die Mails?
+**Lage (P115):** Bestätigung und neues Passwort kommen auf Englisch und im Aussehen von
+Supabase.
+
+**Empfehlung, wird gebaut (P117):** eigene Vorlagen, deutsch und englisch in einer Mail,
+denn Supabase kennt je Zweck nur eine. Eintragen muss sie Dairen im Projekt.
+
 ### J110 Ab wann lädt die App nur noch die gewählte Stadt?
 **Lage (P114, E-324):** Heute lädt die App beim Start die Fakten aller Städte. Bei 10.000
 Fakten wären das rund 50 MB, bevor sie für die Übertragung verkleinert werden. Unterwegs

@@ -5826,6 +5826,19 @@ eine Fundstelle.
 | E-322 | **Fakten laden mit `OFFSET`, das wird mit jeder Seite langsamer.** Gäste haben je Anfrage drei Sekunden. Bei 10.000 Fakten braucht die Seite ab 8000 lokal 3,5 Sekunden, bei 2000 sind es 0,4 bis 0,6. | 2 | behoben (P114) |
 | E-323 | **Der Server verknüpft für jede Seite alle übrigen Fakten, bevor er sortiert.** Vier kleine Tabellen haben keine Statistik, ein Index hilft nicht. Bei 10.000 Fakten rund 0,5 Sekunden je Seite. | 3 | offen, D37 |
 | E-324 | **Die App lädt immer die Fakten aller Städte**, rund 5 KB je Fakt. Bei 10.000 Fakten sind das 50 MB vor der Komprimierung. | 2 | offen, J110 |
+| E-325 | **Nach „Jetzt registrieren“ stand die Antwort über dem sichtbaren Bereich.** Weder der Hinweis auf die Mail noch ein Fehler war zu sehen, der Knopf wirkte tot. Auf kleinen Bildschirmen auch bei Anmeldung und neuem Passwort. | 1 | behoben (P115) |
+| E-326 | **Kiosk und Vitrine sperrten sich gegenseitig, gemeldet als „Hast du gerade Netz?“.** Der Server zählt beide mit einer Fassung. Die App liest jetzt neu und versucht es einmal wieder. | 2 | behoben (P115) |
+| E-327 | **Die Zurück-Taste schloss aus dem Reisebuch die App.** Die Stufen im Buch sind Zustand und keine Routen. | 2 | behoben (P115) |
+| E-328 | **„Melden“ war ohne Grund voll rot und tat nichts.** | 3 | behoben (P115) |
+| E-329 | **Nach dem Schließen einer Seite verließ die Zurück-Taste in einem anderen Tab die App.** Flutter meldet Android den Stand des zuletzt geänderten Navigators. Preis der Korrektur: keine Vorschau beim Zurückwischen auf der untersten Ebene. | 2 | behoben (P115) |
+| E-330 | **App-Start ohne Netz: 0 Coins, 0 Medaillen, 0 Städte, leerer Name**, obwohl das Konto 100 Coins hatte. | 2 | offen, P117 |
+| E-331 | **Die Bestätigungsmail lässt sich nicht noch einmal anfordern.** | 2 | offen, P117 (J112) |
+| E-332 | **Ort suchen im Creator: solange das Suchfeld aktiv ist, fehlt „Diesen Ort nehmen“.** Nur der Pfeil zurück hilft. | 2 | offen, P118 |
+| E-333 | **„Meine Geschichten“ zeigt „Wird geprüft“, bis die Liste neu lädt.** Die Detailseite ist schon richtig. | 3 | offen, P118 |
+| E-334 | **Nach dem Überarbeiten steht die zurückgegebene Fassung neben der angenommenen.** | 3 | offen, P118 |
+| E-335 | **Die Kachel „Seit“ auf dem Buchdeckel zeigt immer einen Strich.** | 3 | offen, P118 (J114) |
+| E-336 | **Ohne Netz gesammelt: die Karte verspricht 50 Coins, gutgeschrieben wird nichts.** So ist die Regel des Servers, nur sagt es niemand. | 3 | offen, P117 (J115) |
+| E-337 | **Neun Kleinigkeiten vom Durchlauf**, aufgezählt in `docs/rebuild/p115-durchlauf-emulator.md`. | 3 | offen, P118 |
 | E-345 | **Ein verworfener Entwurf kann beim Server liegen bleiben.** Geht die Antwort auf das erste Speichern verloren und beginnt die Person danach eine neue Geschichte, kennt die App die Nummer der alten nicht. Löschen lässt er sich unter „Meine Geschichten“. | 1 | offen |
 
 ## Wie Tests hier blind werden
