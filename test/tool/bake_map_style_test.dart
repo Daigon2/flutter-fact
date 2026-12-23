@@ -46,11 +46,12 @@ void main() {
 
   group('Gebackener Stil, Grundgerüst', () {
     test(
-      'ist ein Style-8-Dokument mit allen 111 Liberty-Layern plus Umriss',
+      'ist ein Style-8-Dokument mit allen 111 Liberty-Layern und fünf eigenen',
       () {
         expect(style['version'], 8);
-        // 111 aus dem Ausgangsstil, dazu `building-outline`.
-        expect(layers, hasLength(112));
+        // 111 aus dem Ausgangsstil, dazu `building-outline` und die vier
+        // Ebenen der Fußgängerzone (P132).
+        expect(layers, hasLength(116));
         expect(upstreamById, hasLength(111));
       },
     );
@@ -265,6 +266,7 @@ void main() {
             (layer) =>
                 layer['source-layer'] == 'transportation' &&
                 layer['type'] == 'line' &&
+                !_walking.contains(_id(layer)) &&
                 _visible(layer),
           )
           .toList();
@@ -284,7 +286,7 @@ void main() {
       }
     });
 
-    test('Schienen, Servicewege und Fußwege sind ausgeblendet', () {
+    test('Schienen, Servicewege und Libertys Fußwege sind ausgeblendet', () {
       const hidden = <String>[
         'road_major_rail',
         'road_transit_rail',
@@ -310,6 +312,79 @@ void main() {
         _paint(upstreamById['road_area_pattern']!)['fill-pattern'],
         'pedestrian_polygon',
       );
+    });
+  });
+
+  group('Fußgängerzone (P132)', () {
+    int at(String id) => layers.indexWhere((layer) => _id(layer) == id);
+
+    test('Plätze und Fußgängerstraßen haben den goldenen Rand', () {
+      for (final id in const <String>[
+        'road_area_casing',
+        'road_pedestrian_casing',
+      ]) {
+        expect(_visible(byId[id]!), isTrue, reason: id);
+        expect(_paint(byId[id]!)['line-color'], '#E3CD93', reason: id);
+      }
+      for (final id in const <String>['road_pedestrian', 'road_footpath']) {
+        expect(_visible(byId[id]!), isTrue, reason: id);
+        expect(_paint(byId[id]!)['line-color'], '#FFFDF7', reason: id);
+      }
+    });
+
+    test('der Rand eines Platzes liegt auf der Fläche, nicht darunter', () {
+      // Die Häuser stehen bis an die Kante. Läge der Rand unter der Fläche,
+      // bliebe nur die Hälfte übrig, die unter den Häusern verschwindet.
+      expect(at('road_area_casing'), greaterThan(at('road_area_pattern')));
+      // Straßen, die auf den Platz führen, öffnen den Rand.
+      for (final id in const <String>[
+        'road_minor',
+        'road_pedestrian',
+        'road_footpath',
+      ]) {
+        expect(at(id), greaterThan(at('road_area_casing')), reason: id);
+      }
+    });
+
+    test('der Rand einer Fußgängerstraße endet an der Platzfläche', () {
+      expect(at('road_pedestrian_casing'), lessThan(at('road_area_pattern')));
+      final edge = _widthAtZoom(byId['road_pedestrian_casing']!);
+      final road = _widthAtZoom(byId['road_pedestrian']!);
+      expect(edge.keys, road.keys);
+      for (final zoom in edge.keys) {
+        expect(edge[zoom]!, greaterThan(road[zoom]!), reason: 'Zoom $zoom');
+      }
+    });
+
+    test('Fußwege sind schmaler als Fußgängerstraßen und ohne Rand', () {
+      final path = _widthAtZoom(byId['road_footpath']!);
+      final road = _widthAtZoom(byId['road_pedestrian']!);
+      for (final zoom in path.keys) {
+        expect(path[zoom]!, lessThan(road[zoom]!), reason: 'Zoom $zoom');
+      }
+      expect(byId.containsKey('road_footpath_casing'), isFalse);
+    });
+
+    test('nur Plätze bekommen einen Rand, keine Bahnsteige und Brücken', () {
+      final filter = jsonEncode(byId['road_area_casing']!['filter']);
+      expect(filter, contains('"pedestrian"'));
+      expect(filter, isNot(contains('platform')));
+      expect(filter, contains('"Polygon"'));
+    });
+
+    test('Unterführungen und Zufahrten bleiben weg', () {
+      for (final id in const <String>[
+        'road_pedestrian_casing',
+        'road_pedestrian',
+        'road_footpath',
+      ]) {
+        expect(
+          jsonEncode(byId[id]!['filter']),
+          contains('["!=",["get","brunnel"],"tunnel"]'),
+          reason: id,
+        );
+      }
+      expect(_visible(byId['road_service_track']!), isFalse);
     });
   });
 
@@ -384,6 +459,7 @@ void main() {
             (layer) =>
                 layer['source-layer'] == 'transportation' &&
                 layer['type'] == 'line' &&
+                !_walking.contains(_id(layer)) &&
                 _visible(layer),
           )
           .toList();
@@ -642,6 +718,15 @@ void main() {
 // ---------------------------------------------------------------------------
 // Hilfsmittel
 // ---------------------------------------------------------------------------
+
+/// Die eigenen Ebenen der Fußgängerzone. Sie stehen nicht im Ausgangsstil und
+/// haben eigene Breiten.
+const Set<String> _walking = <String>{
+  'road_area_casing',
+  'road_pedestrian_casing',
+  'road_pedestrian',
+  'road_footpath',
+};
 
 Map<String, Object?> _readJson(String path) {
   final file = File(path);
