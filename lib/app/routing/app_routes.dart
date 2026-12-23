@@ -53,12 +53,14 @@ import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/profile/passport_values.dart';
 import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
+import 'package:fact_app/app/routing/new_feature_route.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/reading_mode.dart';
@@ -103,7 +105,9 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
+import 'package:fact_app/features/facts/presentation/pages/then_and_now_page.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
+import 'package:fact_app/features/facts/presentation/widgets/then_and_now_button.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
@@ -490,6 +494,16 @@ class FactRoute extends GoRouteData with $FactRoute {
               ).push<void>(context),
             ),
           ),
+          // F2: ohne den Schalter gibt es weder Knopf noch Frage.
+          thenAndNow:
+              ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
+              ? ThenAndNowButton(
+                  factId: FactId(factId),
+                  onOpen: () => unawaited(
+                    ThenAndNowRoute(factId: factId).push<void>(context),
+                  ),
+                )
+              : null,
           // P84: Melden und Blockieren gehören `moderation`.
           moderation: (Fact fact) => storyModerationActions(
             context,
@@ -925,6 +939,33 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
   );
+}
+
+/// „Damals & Heute“ zu einem Fakt, F2. Hinter `NEW_FEATURES`.
+///
+/// Neben der Shell wie das Rätsel, die Reiter lägen sonst auf dem Bild. Wer die
+/// Adresse direkt öffnet und den Fakt nicht hat, landet auf der Fakt-Seite.
+@TypedGoRoute<ThenAndNowRoute>(path: '/then-and-now/:factId')
+class ThenAndNowRoute extends GoRouteData with $ThenAndNowRoute {
+  /// Erzeugt die Route.
+  const ThenAndNowRoute({required this.factId});
+
+  /// `facts.id`, ein `int` aus demselben Grund wie bei [FactRoute].
+  final int factId;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.thenAndNow);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    void showFact() => FactRoute(factId: factId).go(context);
+    return ThenAndNowPage(
+      factId: FactId(factId),
+      onClose: () => context.canPop() ? context.pop() : showFact(),
+      onUnavailable: showFact,
+    );
+  }
 }
 
 /// Das Rätsel einer Station der Schnitzeljagd, P21.

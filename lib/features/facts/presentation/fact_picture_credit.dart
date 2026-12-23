@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
+import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 
 /// Der Nachweis zum Bild im Kopf der Akte (F1, E-410), oder `null`, wenn der
 /// Server nichts dazu sagt.
@@ -26,6 +27,38 @@ PictureCredit? factPictureCreditOf(FactMedia media, AppStrings strings) {
     changes: strings.text('cityintro.credit.changes'),
     sourceLabel: source == null ? null : sourceLabelOf(source, strings),
     sourceUrl: source,
+  );
+}
+
+/// Der Nachweis zu einem Damals- oder Heute-Bild (F2). [cropped], wenn die App
+/// es auf einen fremden Rahmen beschneidet.
+PictureCredit placePictureCreditOf(
+  PlacePicture picture,
+  AppStrings strings, {
+  bool cropped = false,
+}) {
+  final String changes = <String>[
+    ?picture.textIn(strings.language.code).changes,
+    if (cropped) strings.text('cityintro.credit.changes'),
+  ].join(', ');
+  return PictureCredit(
+    title: picture.title,
+    author: picture.author,
+    licenseName: switch (picture.license) {
+      final String license => licenseNameIn(license, strings),
+      null => null,
+    },
+    licenseUrl: switch ((picture.licenseUrl, picture.license)) {
+      (final Uri address, _) => address,
+      (null, final String license) => licenseAddressOf(license),
+      _ => null,
+    },
+    changes: changes.isEmpty ? null : changes,
+    sourceLabel: switch (picture.sourceUrl) {
+      final Uri source => sourceLabelOf(source, strings),
+      null => null,
+    },
+    sourceUrl: picture.sourceUrl,
   );
 }
 

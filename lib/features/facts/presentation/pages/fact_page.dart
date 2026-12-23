@@ -108,6 +108,7 @@ class FactPage extends ConsumerStatefulWidget {
     required this.onCollect,
     this.userPosition,
     this.puzzles,
+    this.thenAndNow,
     this.moderation,
     super.key,
   });
@@ -341,6 +342,9 @@ class FactPage extends ConsumerStatefulWidget {
   ///
   /// Von außen, weil sie `puzzles` gehören.
   final Widget? puzzles;
+
+  /// Der Knopf „Damals & Heute“ (F2), `null`, solange der Schalter aus ist.
+  final Widget? thenAndNow;
 
   /// Melden und Blockieren unter der Geschichte (P84), oder `null`. Von
   /// außen, weil beides `moderation` gehört. Nicht an einem archivierten
@@ -1498,6 +1502,7 @@ class _FactPageState extends ConsumerState<FactPage> {
               )
             else
               const SizedBox.shrink(),
+            if (collected) ?widget.thenAndNow,
             if (!fact.isArchived) ?widget.moderation?.call(fact),
           ],
         ),
