@@ -1,6 +1,6 @@
 # Nach v1: Fotos im Creator, Bildrätsel, Damals/Heute
 
-Stand 23.12.2026, vor dem Bauen, am selben Tag nachgeschärft (4d, Fälle und Tests in `nv1-fotos-faelle.md`).
+Stand 23.12.2026, vor dem Bauen, am selben Tag nachgeschärft (4d bis 4f, Fälle und Tests in `nv1-fotos-faelle.md`).
 Befunde E-405 bis E-414, Fragen J148 bis J152 (Janek), D46 und D47 (Dairen).
 Zeilenangaben meinen `02_Frontend/app/` im Monorepo.
 
@@ -14,7 +14,7 @@ einem Bild“. Deshalb diese Namen:
 | Veröffentlichte Fassung | vom Server neu geschriebene Datei ohne Metadaten, öffentlich |
 | Bildrätsel | Rätsel, das ein Bild zeigt und eine Antwort verlangt |
 | Bildstelle | Bildrätsel, bei dem man die richtige Stelle antippt (Pipeline: `hotspot`) |
-| Fotoaufgabe | Aufgabe, selbst ein Foto zu machen. Es bleibt auf dem Gerät, keine Coins |
+| Fotoaufgabe | Aufgabe, selbst ein Foto zu machen. Es bleibt auf dem Gerät, keine Coins. Vorerst nicht gebaut (4e) |
 | Damals-Bild | historische Aufnahme genau dieses Ortes, Rolle `historical` |
 | Bildnachweis | Urheber, Lizenz mit Link, Quelle, Hinweis auf Änderungen |
 
@@ -106,7 +106,7 @@ nachbekommen. Bis zur Lösung durch Dairen (D46, D47) bleibt alles hinter dem Sc
 
 Dazu kommt ein **Widerspruch zwischen Entscheidungen**: E-20 (03.09.) sagt Damals/Heute ohne Kamera, die Grilling-Runde
 der Pipeline (19.10.) beschreibt eine Kamera mit halbdurchsichtigem Foto und grünem Rahmen. Beides kann nicht zugleich
-gelten, siehe J148.
+gelten. Entschieden ist: ohne Kamera (J148).
 
 ## 4. Wie wir es besser bauen
 
@@ -157,9 +157,6 @@ den Weg fest, sonst addieren sich die Chancen. Der Alternativtext beschreibt das
 
 **Bildnachweis in zwei Stufen:** Vor dem Lösen stehen Urheber und Lizenz am Bild. Ein Tipp öffnet den vollen Nachweis
 mit Quelle, davor der Satz „Die Quelle kann die Lösung verraten.“ Danach steht alles da.
-
-**Fotoaufgabe:** „Ich hab's“ schließt sie ab, ohne Coins. Nichts wird hochgeladen (E-17), teilen kann man selbst. An
-heiklen Orten erscheint sie nicht, die Pipeline kennzeichnet diese schon.
 
 ### 4c. Damals/Heute
 
@@ -223,6 +220,86 @@ Meldung, denn ob es ein Bild gäbe, weiß die App dann nicht. Je Fakt gibt es h�
 - **Kein Standpunkt auf der Fahrbahn:** Alte Aufnahmeorte liegen heute oft auf der Straße. Die Redaktion hinterlegt nur einen
   Standpunkt, der als sicher erreichbar geprüft ist (Pipeline-Felder `VERKEHR` und `STANDPUNKT_TYP`), sonst lehnt F12 ab.
 
+### 4e. Bildrätsel, genau (F4, F5, F10)
+
+- **Alte App-Versionen bekommen keine Bildrätsel.** Die App macht aus jeder unbekannten Art ein Textfeld (`Puzzle.form`).
+  Unter „Tippe auf die Stelle“ stünde dann ein leeres Textfeld. `get_fact_puzzles` und `puzzle_fit` lassen Rätsel mit Bild
+  deshalb weg, geliefert werden sie von einer eigenen Funktion `get_fact_picture_puzzles(p_fact_id, p_language)`. Damit
+  sind sie auch vorerst nicht in der Schnitzeljagd, deren Planer `puzzle_fit` liest.
+- **Zwei Versuche beim Tippen, einer bei der Liste, und der Server zählt.** Heute gäbe `submit_puzzle_answer` für `region`
+  immer zwei. Gesperrt nur in der App, holte sich eine veränderte App zwei Tipps und dann die Liste. `app.puzzle_attempts`
+  merkt sich den Weg (`point` oder `list`). Der erste Versuch in 24 Stunden legt ihn fest, der andere Weg ergibt 55000
+  ohne Versuch. Dieselbe Regel braucht die Hilfsfunktion hinter `get_my_puzzle_progress`, denn sie rechnet `allowed` selbst.
+- **Eine Fläche je Fassung, nicht je Sprache.** `puzzle_solutions` hat eine Zeile je Sprache. Zwei Sprachen könnten
+  verschiedene Flächen haben. Deshalb eigene Tabelle `private.puzzle_regions` mit der Fassung als Schlüssel. Die Kennungen
+  der Liste sind in allen Sprachen dieselben. Ein neuer Zuschnitt des Bildes ist eine neue Fassung.
+
+| Regel | Wert |
+|---|---|
+| Koordinaten | ganze Promille, 0 bis 1000 je Seite. Außerhalb oder anderes Format: 22023, kein Versuch |
+| Treffer | in der Fläche oder höchstens um den Rand daneben, genau auf dem Rand zählt. Der Rand gilt in Promille der **längeren** Seite |
+| Fläche samt Rand | 1 % (sonst mit dem Finger kaum zu treffen, Setzung) bis 15 %. Blind geraten mit zwei Tipps höchstens 28 %, mit der Liste höchstens 20 % |
+| Tippen | weniger als 18 dp bewegt, sonst ist es Schieben. Neben dem Bild passiert nichts. Neu tippen versetzt den Ring. Er bleibt beim Zoomen gleich groß |
+| „Hier ist es“ | erst aktiv, wenn das Bild geladen und eine Stelle gewählt ist |
+| Nach dem Lösen | die Antwort bringt Fläche und Erklärung mit, aber nur, wenn sie richtig ist. Beim nächsten Öffnen steht wie heute „schon gelöst“ |
+| Quelle vor dem Lösen | versteckt die App nur, wenn `credit_reveals_answer` gesetzt ist. Wer die Schnittstelle liest, sieht sie. Das nehmen wir für höchstens 10 Coins hin |
+| Rätselbild lesen | heute darf niemand: Die Leseregel kennt nur Bilder aus `fact_media`. F10 ergänzt Bilder veröffentlichter Rätsel |
+
+**Die Fotoaufgabe hat kein Paket und wird vorerst nicht gebaut.** Ihre Auswertung `manual` lehnt der Server beim
+Veröffentlichen ab (`0A000`), und „Ich hab's“ hätte weder Beleg noch Zweck. Das Einspielwerkzeug weist sie mit Grund ab.
+
+### 4f. Nutzerfoto, genau (F6 bis F9, F11)
+
+- **HEIC.** iPhones und viele Android-Geräte speichern HEIC, und `image` kann das nicht lesen (Formate im Paket
+  nachgesehen). `PhotoPreparer` liest das Bild deshalb mit der Flutter-Engine und gleich verkleinert, das hält auch 48
+  Megapixel im Speicher. `image` schreibt nur das JPEG.
+- **Kein `CAMERA` ins Android-Manifest.** Steht es dort, verlangt das Paket eine Erlaubnis (Quelltext
+  `ImagePickerUtils`), ohne den Eintrag öffnet es einfach die Kamera-App. Abgelehnte Kamera gibt es damit nur auf iOS.
+- **Ablageort.** Die Datei liegt nicht im Zwischenspeicher, den räumt das System. Das braucht `path_provider` als direktes
+  Paket (heute nur mittelbar dabei, gehört zu J149). Android sichert App-Ordner standardmäßig in das Google-Konto, im
+  Manifest steht nichts dagegen: Der Fotoordner wird von der Sicherung ausgenommen.
+- **Verwaiste Dateien.** Beim Start löscht die App jede Datei, auf die kein Entwurf und kein offener Versand zeigt.
+- **Größe.** Ist das JPEG über 2 MB: Qualität 75, dann 65, dann 1280 px. Der Zuschnitt lässt sich nicht so weit zoomen,
+  dass die kurze Seite unter 600 px fällt. Ist das Bild selbst zu klein, sagt es der Satz sofort.
+- **Neues Bild, neue Bestätigung.** Der Haken gilt für genau ein Bild. Gespeichert wird die Fassung des Wortlauts.
+- **Nie still ohne Foto (E-406).** Geht das Foto endgültig nicht, fragt die App: „Ohne Foto abschicken“ oder „Anderes
+  Foto“. Das gilt auch, wenn der Schalter inzwischen aus ist und noch ein Entwurf mit Foto daliegt.
+
+**Reihenfolge beim Abschicken:** Entwurf speichern (`save_submission` gibt die Nummer), reservieren, hochladen, bestätigen,
+einreichen. Jeder Schritt hat eine feste Kennung am Versuch, nach einem Abbruch geht es beim ersten offenen Schritt weiter.
+Ist die Reservierung abgelaufen (24 Stunden), beginnt nur das Foto neu.
+
+| Zustand | bedeutet | weiter |
+|---|---|---|
+| `reserved` | Platz vergeben, Datei fehlt noch | `uploaded`, nach 24 Stunden gelöscht |
+| `uploaded` | Datei geprüft, wartet auf die Redaktion | `approved`, `rejected`, `removed` |
+| `approved` | freigegeben, der Prüfer schreibt die veröffentlichte Fassung | `published`. Scheitert er, versucht er es stündlich wieder, nach drei Fehlern steht es in der Redaktionsliste |
+| `published` | öffentlich, sobald auch die Geschichte es ist | `hidden`, `removed` |
+| `hidden` | durch eine Meldung ausgeblendet | `published`, `removed` |
+| `rejected`, `removed` | Ende | Dateien weg, 30 Tage nach der Ablehnung oder sofort beim Entfernen |
+
+- **Freigabe ohne Geschichte.** Wird das Foto vor dem Text freigegeben, bleibt es unsichtbar, bis der Text erscheint.
+  Wird der Text abgelehnt, geht auch das Foto nicht hinaus.
+- **Überarbeitete Geschichte.** Sie hat eine neue Nummer, und das Foto hinge an der alten. `carry_submission_photo(p_from,
+  p_to, p_operation)` hängt es um, wenn beide derselben Person gehören und das Foto selbst nicht abgelehnt war.
+- **Fertige Bilder lassen sich heute nicht zurücknehmen.** `guard_media` verbietet jede Änderung und jedes Löschen eines
+  eingefrorenen Bildes, `guard_fact_child` jede an Bildern veröffentlichter Fakten. Ausblenden, Zurückziehen und die
+  Kontolöschung scheiterten also. D46 und D47 müssen beide Wege öffnen: `ready` nach `blocked`, und das Lösen der
+  Zuordnung bei Nutzerfotos.
+- **Pfad nach Nummer statt nach Prüfsumme.** Schicken zwei Personen dasselbe Bild, teilten sie sich sonst eine Datei:
+  Die zweite scheitert an `unique(storage_bucket, storage_path)`, und löscht die erste ihr Konto, ist das Bild der zweiten
+  weg. Neu: `<media_id>_<breite>.jpg`.
+- **Melden braucht ein eigenes Ziel `photo`.** Eine Person kann je Fakt nur eine offene Meldung haben. Wer erst die
+  Geschichte meldet, dessen „Ich bin auf dem Bild“ verschwände als Wiederholung, und das Foto bliebe stehen.
+- **Ausblenden lässt sich nicht als Waffe benutzen.** Nur die zwei neuen Gründe blenden sofort aus. Stellt die Redaktion
+  das Foto wieder her, blendet eine weitere Meldung es nicht noch einmal aus, sie kommt nur in die Liste. Melden kann nur ein
+  Konto, höchstens zehnmal in 24 Stunden (P84). Für alle ohne Konto steht die Support-Adresse im Meldeblatt.
+- **Kommt später ein Bild der Redaktion,** geht es vor (E-17). Unter „Meine Geschichten“ steht dann „Wir zeigen hier ein
+  anderes Bild“, das Foto bleibt gespeichert, bis die Person es entfernt.
+- **Name am Foto** nur, wenn er auch an der Geschichte steht (`showsAuthorName`), sonst „Foto aus der Community“.
+- **Tagesgrenze:** jede Reservierung zählt, eine Wiederholung mit gleicher Kennung nicht. Fehler `54000` wie bei Meldungen,
+  damit die App sie von „schon eingereicht“ (55000) unterscheidet.
+
 ## 5. Vorschlag für die Datenbank
 
 **Schon da:** `app.media_assets` (Pfad, Prüfsumme, Größe, Maße, Lizenz, Nachweis, Jahr, Zustand), `app.fact_media` mit
@@ -236,7 +313,7 @@ den Rollen `hero`, `historical`, `puzzle`, `illustration`, `photo_media_id` am R
 | Lesen | nur Redaktion | alle |
 | Schreiben | Konto, nur auf einen reservierten Pfad | nur der Server |
 | Grenzen | JPEG, 2 MB | JPEG und WebP, 3 MB |
-| Pfad | `<konto>/<media_id>.jpg` | `<sha256>_<breite>.jpg`, nie ein sprechender Name |
+| Pfad | `<konto>/<media_id>.jpg` | `<media_id>_<breite>.jpg`, nie ein sprechender Name (4f) |
 
 **Ein Prüfer auf dem Server** (Edge Function `finalize-media`) ist die vertrauenswürdige Stelle, die `guard_media`
 verlangt. Er liest den Eingang, prüft Dateityp und Maße, schreibt das Bild ohne Metadaten in 480 und 1600 px nach
@@ -251,18 +328,21 @@ Eingang.
 
 - `app.media_texts` (media_id, language_code, alt_text Pflicht, caption, `year_label` wie „um 1890“ oder „around 1890“). Bilder ohne Alternativtext in allen Sprachen
   des Fakts werden nicht veröffentlicht.
-- `app.submission_photos` (submission_id einmalig, media_id, Zustand `reserved`, `uploaded`, `approved`, `rejected`,
-  `removed`, Ablehnungsgrund, Fassung und Zeitpunkt der Rechteerklärung). RLS: Konto liest eigene Zeilen, Redaktion
+- `app.submission_photos` (submission_id einmalig, media_id, Zustand wie in 4f, Ablehnungsgrund, Fassung und Zeitpunkt der Rechteerklärung). RLS: Konto liest eigene Zeilen, Redaktion
   alle, Schreiben nur über Funktionen.
+- `private.puzzle_regions` (puzzle_version_id als Schlüssel, Vielecke, Rand), siehe 4e. `app.puzzle_attempts` bekommt den Weg
+  `point` oder `list`.
+- `app.content_reports` bekommt das Ziel `photo` mit eigener offener Meldung und die zwei Gründe aus 4a.
 
 **Funktionen**, alle mit `p_operation` und Beleg wie die bestehenden Befehle:
 
 | Funktion | Antwort | Fehler |
 |---|---|---|
-| `reserve_submission_photo(p_submission_id, p_byte_size, p_sha256, p_rights_version, p_operation)` | `media_id`, `path`, `expires_at` | 42501 fremde Einreichung, 22023 zu groß, 55000 schon eingereicht oder Tagesgrenze |
+| `reserve_submission_photo(p_submission_id, p_byte_size, p_sha256, p_rights_version, p_operation)` | `media_id`, `path`, `expires_at` | 42501 fremde Einreichung, 22023 zu groß, 55000 schon eingereicht, 54000 Tagesgrenze |
 | `confirm_submission_photo(p_media_id, p_operation)` | Zustand | 22023 Datei fehlt oder passt nicht, 40001 abgelaufen |
 | `remove_submission_photo(p_media_id, p_operation)` | Zustand | 42501. Geht auch nach der Veröffentlichung |
-| `review_submission_photo(p_media_id, p_decision, p_reason, p_texts, p_operation)` | Zustand | 42501 keine Redaktion, 22023 Alternativtext fehlt |
+| `carry_submission_photo(p_from, p_to, p_operation)` | Zustand | 42501 fremd, 55000 Foto war abgelehnt |
+| `review_submission_photo(p_media_id, p_decision, p_reason, p_texts, p_operation)` | Zustand | 42501 keine Redaktion, 22023 Alternativtext fehlt, 40001 schon entschieden |
 | `attach_fact_media(p_fact_id, p_media_id, p_role, p_position, p_operation)` | Zuordnung | 42501, 55000 Bild nicht `ready` |
 | `get_fact_media(p_fact_id, p_language)` | Liste mit Rolle, URLs, Maßen, Texten, Nachweis | leere Liste statt Fehler |
 
@@ -270,13 +350,12 @@ Eingang.
 Rätsel bleiben unveränderlich. So kommen alte Bilder ohne neue App-Version dazu: Die App fragt beim Öffnen und zeigt den
 Knopf, sobald ein Damals-Bild da ist. `public.facts.hint_media` bekommt das `hero`-Bild, wie in D4 vorgeschlagen.
 
-**Bildstelle:** neue Auswertung `region`. In `private.puzzle_solutions` kommen `region` (Vielecke in Promille des
-veröffentlichten Bildes) und `region_tolerance` (Promille der längeren Seite) dazu, für die Liste gilt
-`correct_choice_id`. Die Antwort geht durch das vorhandene `submit_puzzle_answer`, als `"412;655"` oder als Kennung der
-Liste. Ein anderes Format ergibt 22023 und kostet keinen Versuch. Gemessen wird mit dem Seitenverhältnis, sonst ist der
-Rand im Querbild verzerrt. `get_fact_puzzles` liefert zusätzlich `image` (URLs, Maße, Alternativtext, kurzer Nachweis)
-und nie die Fläche. Beim Veröffentlichen prüft `validate_puzzle`: 3 bis 40 Punkte, keine Überschneidung, Fläche samt
-Rand höchstens 15 %, mindestens fünf Listeneinträge.
+**Bildstelle:** neue Auswertung `region`, Regeln in 4e. Für die Liste gilt `correct_choice_id`. Die Antwort geht durch das
+vorhandene `submit_puzzle_answer`, als `"412;655"` oder als Kennung der Liste. Ein anderes Format ergibt 22023 und kostet
+keinen Versuch. Gemessen wird mit dem Seitenverhältnis, sonst ist der Rand im Querbild verzerrt.
+`get_fact_picture_puzzles` liefert die Felder von `get_fact_puzzles` und dazu `image` (URLs, Maße, Alternativtext,
+Nachweis), nie die Fläche. Beim Veröffentlichen prüft `validate_puzzle`: 3 bis 40 Punkte, keine Überschneidung, Fläche
+samt Rand 1 bis 15 %, mindestens fünf Listeneinträge mit denselben Kennungen in jeder Sprache.
 
 **Löschen und Sperren.** Kontolöschung nimmt Eingang und veröffentlichtes Foto mit, über die Storage-API, denn SQL
 allein lässt die Datei liegen. Die Geschichte bleibt ohne Namen und ohne Foto (J150). Wer ein Konto blockiert, sieht
@@ -329,16 +408,16 @@ der genannten Nahtstelle. „Ohne Server“ heißt: Fake hinter dem Port, Schalt
 | F1 | Bildnachweis für alle Bilder, zwei Stufen | Widget, Tests N1 bis N7 | ohne Server |
 | F2 | Damals/Heute, Vorhang, Zoom, Drehen | Fakt-Seite und Route mit Ersatz hinter `ThenAndNowRepository`, Tests H1 bis H15 | F1, ohne Server |
 | F3 | Pfeil zum Standpunkt, Kompass aufrecht | `viewingGuide` und `deviceHeadingOf`, Tests V1 bis V14 | F2, ohne Server |
-| F4 | Bildrätsel mit Bild, Auswahl und Wort | `PuzzleRepository` und Rätselansicht: Bild fehlt, Funkloch, kein Versuch verbraucht | F1, ohne Server |
-| F5 | Bildstelle: Tippen, Zoom, Bestätigen, Liste | reine Umrechnung mit festen Beispielen, Ansicht mit Fake: erste Antwort legt den Weg fest | F4, ohne Server |
-| F6 | Fotoquelle und Aufbereitung | `PhotoSource` (Fake), `PhotoPreparer` mit echten Testdateien: kein GPS, Drehung, 600 px, Größe | J149 |
-| F7 | Foto im Creator bis zur Vorschau | `CreatorDraftStore` und Seite: Neustart, Abmelden, abgelehnte Kamera, ohne Foto weiter | F6, ohne Server |
-| F8 | Hochladen, Wiederholen, Stand in „Meine Geschichten“ | `SubmissionPhotoRepository`: Abbruch an jeder Stelle, gleiche Kennung | F7, live erst nach D46 |
-| F9 | Datenbank: Buckets, Prüfer, Tabellen, Löschschritt | pgTAP an den Funktionen: fremdes Konto, zu groß, doppelt, Löschen räumt Dateien | D46 |
-| F10 | Datenbank: `region`, Bilder für veröffentlichte Fakten | pgTAP an `submit_puzzle_answer` und `get_fact_media`: Rand, Seitenverhältnis, keine Lösung in der Antwort | D47 |
-| F11 | Prüfansicht der Redaktion mit Foto | Funktionsvertrag und Ansicht: Text ohne Foto freigeben, Pflicht Alternativtext | F9 |
-| F12 | Einspielwerkzeug für Bilder | Kommandozeile mit erfundenen Dateien: jede Lücke aus E-412 wird mit Grund abgelehnt | F9, F10 |
-| F13 | Texte für Stores, Datenschutz, Bedingungen, Apple-Datenliste | Prüfliste und bestehende Tests der Rechtstexte | J150, J151 |
+| F4 | Bildrätsel mit Bild, Auswahl und Wort | `PuzzleRepository` und Rätselansicht, Tests I1 bis I9 | F1, ohne Server |
+| F5 | Bildstelle: Tippen, Zoom, Bestätigen, Liste | reine Umrechnung mit festen Beispielen, Ansicht mit Fake, Tests R1 bis R8 | F4, ohne Server |
+| F6 | Fotoquelle und Aufbereitung | `PhotoSource` (Fake), `PhotoPreparer` mit echten Testdateien, Tests Q1 bis Q8 | J149 |
+| F7 | Foto im Creator bis zur Vorschau | `CreatorDraftStore` und Seite, Tests C1 bis C9 | F6, ohne Server |
+| F8 | Hochladen, Wiederholen, Stand in „Meine Geschichten“ | `SubmissionPhotoRepository`, Abbruch an jeder Stelle, Tests U1 bis U7 | F7, live erst nach D46 |
+| F9 | Datenbank: Buckets, Prüfer, Tabellen, Meldeziel, Löschschritt | pgTAP an den Funktionen, Tests D1 bis D10 | D46 |
+| F10 | Datenbank: `region`, Bilder für veröffentlichte Fakten | pgTAP an `submit_puzzle_answer`, `get_fact_picture_puzzles` und `get_fact_media`, Tests G1 bis G10 | D47 |
+| F11 | Prüfansicht der Redaktion mit Foto | Funktionsvertrag und Ansicht, Tests E1 bis E6 | F9 |
+| F12 | Einspielwerkzeug für Bilder | Kommandozeile mit erfundenen Dateien: jede Lücke aus E-412 wird mit Grund abgelehnt, Tests W1 bis W10 | F9, F10 |
+| F13 | Texte für Stores, Datenschutz, Bedingungen, Apple-Datenliste | Prüfliste und bestehende Tests der Rechtstexte, X1 bis X3 | J150 |
 
 Reihenfolge: F1 bis F5 sofort, F6 bis F8 nach dem Ja zu J149, F9 und F10 als Vorschlag an Dairen parallel. Keines der
 Fotopakete geht an, bevor F9, F11 und F13 fertig sind.
@@ -366,40 +445,32 @@ Fotopakete geht an, bevor F9, F11 und F13 fertig sind.
 
 ## 9. Offene Fragen
 
-**J148 Damals/Heute mit oder ohne Kamera?** Du hast es im September ohne Kamera gewollt („die Realität sieht man ja
-eh“), im Oktober steht im Protokoll der Pipeline eine Kamera mit durchscheinendem Foto. (a) Ohne Kamera, mit Vorhang und
-Pfeil zum Standpunkt. (b) Gleich mit Kamera: weiteres Paket (`camera`), Kameraerlaubnis, Tests auf vielen Geräten. (c)
-Erst a, b später hinter einem Schalter. **Empfehlung: a.** Es braucht keine Erlaubnis, und b lohnt erst, wenn genug
-Bilder Standpunkt und Richtung haben. Heute hat das keines.
+**Entschieden am 23.12.2026** (je Empfehlung a): **J148** ohne Kamera, mit Vorhang und Pfeil zum Standpunkt. **J151** erkennbare
+Personen und Kennzeichen werden abgelehnt, ein Satz sagt warum. **J152** die Pipeline liefert Alternativtext und Auswahlliste auf
+Deutsch und Englisch, bis dahin bleiben die 13 Bildstellen draußen.
 
-**J149 Dürfen zwei Pakete hinein?** `image_picker` (vom Flutter-Team, letzte Fassung etwa zwei Monate alt) für Kamera
+**J149 (offen) Dürfen drei Pakete hinein?** `image_picker` (vom Flutter-Team, letzte Fassung etwa zwei Monate alt) für Kamera
 und Systemauswahl, `image` (reines Dart, MIT) zum Neuschreiben als JPEG. iOS verlangt zwei erklärende Sätze für Kamera
 und Fotos, Android keine Berechtigung für die Mediathek. Ein fertiges Paket zum Zuschneiden (`image_cropper`) bringt
-fremde Bildschirme mit, das bauen wir selbst. **Empfehlung: ja zu beiden, nein zu `image_cropper` und vorerst nein zu
+fremde Bildschirme mit, das bauen wir selbst. Neu dazu: `path_provider` vom Flutter-Team für den Ablageort der Fotos. Es
+steckt schon in der App, bisher nur als Abhängigkeit anderer Pakete. **Empfehlung: ja zu allen dreien, nein zu `image_cropper` und vorerst nein zu
 `camera`.**
 
-**J150 Was passiert mit einem veröffentlichten Foto, wenn jemand sein Konto löscht?** Neue persönliche Daten, deshalb
+**J150 (offen) Was passiert mit einem veröffentlichten Foto, wenn jemand sein Konto löscht?** Neue persönliche Daten, deshalb
 deine Entscheidung. (a) Foto weg, Geschichte bleibt ohne Namen. (b) Foto bleibt, weil die Person es erlaubt hat. (c)
 Beides weg. **Empfehlung: a**, und dass man das Foto auch ohne Kontolöschung jederzeit zurückziehen kann. Dazu brauchst
 du ein Ja zum Wortlaut der Erklärung in 4a, Punkt 3, am besten nach einem Blick vom Anwalt.
 
-**J151 Wie streng bei Menschen auf Fotos?** (a) Erkennbare Personen und Kennzeichen immer ablehnen. (b) Die Redaktion
-macht sie unkenntlich. (c) Erwachsene im Hintergrund erlauben. **Empfehlung: a.** Ein Satz sagt der Person, warum, und
-sie kann ein anderes Foto schicken. Unkenntlich machen braucht ein Werkzeug, das wir noch nicht haben.
-
-**J152 Soll die Pipeline Alternativtext und Auswahlliste liefern?** Ohne beides ist eine Bildstelle für blinde Menschen
-unlösbar. Je Rätsel wären das ein neutraler Bildtext und fünf beschriebene Stellen, auf Deutsch und Englisch. (a) Ja,
-als Pflicht, die 13 vorhandenen werden nachgeholt. (b) Rätsel ohne Liste zeigen und für Screenreader ausblenden.
-**Empfehlung: a.** Bis dahin bleiben die 13 draußen.
-
 **D46 Nutzerfotos und fertige Bilder.** Bist du einverstanden mit den zwei Buckets und dem Prüfer als Edge Function, die
 als Einzige `ready` setzen darf? Alternative: Die Redaktion lädt fertige Dateien von Hand hoch, ohne Nutzerfotos.
 **Empfehlung: Prüfer.** Er löst zugleich die Sperre in `guard_media` für Pipelinebilder. Dazu brauchen wir den Tarif des
-Projekts und den Schritt „Dateien“ aus P105.
+Projekts, den Schritt „Dateien“ aus P105 und einen Zeitplan für Löschfristen. Außerdem muss `guard_media` den Weg von
+`ready` nach `blocked` samt Löschen der Datei erlauben, sonst lässt sich kein Foto je zurückziehen (4f).
 
 **D47 Bilder an veröffentlichten Fakten und die Auswertung `region`.** Darf `attach_fact_media` die Rollen `hero` und
-`historical` nach der Veröffentlichung ergänzen, und passt `region` in `puzzle_solutions`? Alternative wäre eine neue
-Faktversion je Bild. **Empfehlung: Ausnahme nur für diese zwei Rollen**, mit Beleg, wer wann was ergänzt hat. D4
+`historical` nach der Veröffentlichung ergänzen, und passt die Auswertung `region` mit eigener Tabelle (4e)? Alternative wäre eine neue
+Faktversion je Bild. **Empfehlung: Ausnahme nur für diese zwei Rollen**, mit Beleg, wer wann was ergänzt hat. Dazu gehört das Lösen der Zuordnung bei Nutzerfotos und eine Leseregel für Bilder
+veröffentlichter Rätsel. D4
 (`hint_media`) wird damit gleich mit beantwortet.
 
 **Quellen** (Dezember 2026): pub.dev und Quelltext `flutter/packages`, Supabase zu Preisen und Storage, Apple App Review
