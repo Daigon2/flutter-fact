@@ -52,6 +52,20 @@ final collectionSyncProvider = FutureProvider<void>(
   retry: leaveToLoadRecovery,
 );
 
+/// Ruft jemand das Ergebnis, steht ein Fund nur am Gerät: beim nächsten Netz
+/// läuft [collectionSyncProvider] noch einmal (P121, E-556). Vorher blieb der
+/// Fund bis zum nächsten Start der App liegen.
+final Provider<void Function()> collectionResyncProvider =
+    Provider<void Function()>(
+      (Ref ref) =>
+          () => ref
+              .read(loadRecoveryProvider)
+              .waitFor(
+                collectionSyncProvider,
+                () => ref.invalidate(collectionSyncProvider),
+              ),
+    );
+
 Future<void> _syncCollection(Ref ref) async {
   final String? account = ref.watch(collectedFactsAccountProvider);
   if (account == null) {

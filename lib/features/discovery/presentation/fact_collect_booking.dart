@@ -16,6 +16,7 @@ import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
@@ -157,6 +158,7 @@ void bookFactCollect(
   final String? account = ref.read(progressionAccountProvider);
   // Ebenso jetzt: mit der Antwort kann `ref` schon abgebaut sein.
   final AppStrings strings = ref.read(appStringsProvider);
+  final void Function() syncLater = ref.read(collectionResyncProvider);
   reportDetached(
     ref
         .read(collectFactServiceProvider)
@@ -207,6 +209,9 @@ void bookFactCollect(
             rejected = true;
             if (error is! CollectFailure) {
               throw error;
+            }
+            if (error is CollectUnavailable) {
+              syncLater();
             }
             sink.report(
               DiagnosticEvent(factCollectRejectedEvent, <String, String>{
