@@ -146,6 +146,25 @@ void main() {
     expect(find.byType(LibraryShelfView), findsNothing);
   });
 
+  testWidgets('E-337: der Kopf zählt wie die Bücher, auch wenn ein '
+      'gesammelter Fakt nicht mehr zu sehen ist', (tester) async {
+    // Nummer 9 ist da, aber sein Autor blockiert: kein Buch zeigt ihn.
+    await pumpPage(
+      tester,
+      facts: <Fact>[
+        factWith(id: 1, city: 'München', title: 'Der Löwe'),
+        factWith(id: 2, city: 'Rom', title: 'Die Wölfin'),
+      ],
+      collected: <int>[1, 2, 9],
+    );
+    expect(
+      tester
+          .widget<LibraryHeaderCard>(find.byType(LibraryHeaderCard))
+          .collectedCount,
+      2,
+    );
+  });
+
   group('Gemerkt (P09c)', () {
     final List<Fact> facts = <Fact>[
       factWith(id: 1, city: 'München', title: 'Der Löwe'),
