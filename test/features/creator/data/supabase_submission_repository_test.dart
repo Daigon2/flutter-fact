@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:fact_app/features/creator/data/supabase_submission_repository.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/story_terms.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -319,6 +321,60 @@ void main() {
       expect(mine.last.reviewNote, 'Wann war das?');
     });
 
+    /// 120 Geschichten, neueste zuerst, mit dem Zeiger des Servers. Auf der
+    /// letzten Seite steht eine erschienene und eine in Prüfung.
+    http.Response paged(http.Request r) {
+      final Object? before = body(r)['p_before_id'];
+      final int from = before == null ? 0 : int.parse(before as String) + 1;
+      final int to = min(from + 50, 120);
+      String at(int i) =>
+          '2026-12-18T10:00:00.${(999000 - i).toString().padLeft(6, '0')}+00:00';
+      expect(
+        body(r)['p_before_created_at'],
+        before == null ? isNull : at(from - 1),
+      );
+      return reply(r, <String, Object?>{
+        'items': <Object?>[
+          for (int i = from; i < to; i++)
+            <String, Object?>{
+              ...row('$i', i == 119 ? 'submitted' : 'approved'),
+              'created_at': at(i),
+            },
+        ],
+        'next_cursor': to - from < 50
+            ? null
+            : <String, Object?>{'created_at': at(to - 1), 'id': '${to - 1}'},
+      });
+    }
+
+    test('mehr als eine Seite: auch die ältesten kommen, für Liste und '
+        'Karte', () async {
+      final List<MySubmission> mine = await (await repository(
+        onRpc: paged,
+      )).mine(anna);
+      expect(mine.map((MySubmission s) => s.id), <String>[
+        for (int i = 0; i < 120; i++) '$i',
+      ]);
+      expect(calls, hasLength(3));
+      calls.clear();
+      final List<MySubmission> waiting = await (await repository(
+        onRpc: paged,
+      )).waiting(anna);
+      expect(waiting.single.id, '119');
+    });
+
+    test('ein Zeiger, der nicht weiterführt, endet nicht in einer '
+        'Schleife', () async {
+      final List<MySubmission> mine = await (await repository(
+        onRpc: (r) => reply(r, <String, Object?>{
+          'items': <Object?>[row(sub, 'approved')],
+          'next_cursor': <String, Object?>{'created_at': 'x', 'id': sub},
+        }),
+      )).mine(anna);
+      expect(mine, hasLength(1));
+      expect(calls, hasLength(2));
+    });
+
     test('für die Karte: nur eingereicht und nur mit ganzem Ort', () async {
       final List<MySubmission> waiting = await (await repository(
         onRpc: (r) => list(r, <Object?>[
@@ -458,6 +514,134 @@ void main() {
     });
   });
 
+  group('Name und Münzen (P111)', () {
+    Future<StoryTerms> termsOf(Object? answer) async =>
+        (await repository(onRpc: (r) => reply(r, answer))).terms(anna);
+
+    test('get_story_terms: ohne Parameter, beide Werte vom Server', () async {
+      final StoryTerms terms = await termsOf(<String, Object?>{
+        'author_name': true,
+        'approval_coins': 37,
+      });
+      expect(calls.single.url.path, endsWith('/rpc/get_story_terms'));
+      expect(body(calls.single), isEmpty);
+      expect(terms.canShowName, isTrue);
+      expect(terms.approvalCoins, 37);
+    });
+
+    test('was fehlt oder keinen Sinn ergibt, verspricht nichts', () async {
+      for (final (Object? name, Object? coins) in <(Object?, Object?)>[
+        (null, null),
+        (false, 0),
+        ('true', '50'),
+        (1, -5),
+      ]) {
+        final StoryTerms terms = await termsOf(<String, Object?>{
+          'author_name': name,
+          'approval_coins': coins,
+        });
+        expect(terms.canShowName, isFalse, reason: '$name');
+        expect(terms.approvalCoins, 0, reason: '$coins');
+      }
+      await expectLater(termsOf('x'), throwsA(isA<SubmissionFailure>()));
+    });
+
+    test('kennt der Server die Funktion nicht, ist das ein Fehler und kein '
+        'Versprechen', () async {
+      await expectLater(
+        (await repository(
+          onRpc: (r) => reply(r, <String, Object?>{
+            'code': 'PGRST202',
+            'message': 'Could not find the function',
+          }, status: 404),
+        )).terms(anna),
+        throwsA(
+          isA<SubmissionFailure>().having(
+            (SubmissionFailure f) => (f.kind, f.detail),
+            'kind',
+            (SubmissionFailureKind.unavailable, 'PGRST202'),
+          ),
+        ),
+      );
+    });
+
+    test('set_story_author_name schickt Fakt, Wahl und Kennung und liest die '
+        'bestätigte Wahl', () async {
+      for (final bool isShown in <bool>[true, false]) {
+        calls.clear();
+        final bool confirmed = await (await repository(
+          onRpc: (r) => reply(r, <String, Object?>{
+            'api_version': 1,
+            'operation_id': 'op',
+            'entity_version': null,
+            'data': <String, Object?>{
+              'fact_id': 7,
+              'show_author_name': isShown,
+              'author_name': isShown ? 'anna' : null,
+            },
+          }),
+        )).setAuthorName(anna, factId: 7, isShown: isShown, operation: 'op-1');
+        expect(calls.single.url.path, endsWith('/rpc/set_story_author_name'));
+        expect(body(calls.single), <String, Object?>{
+          'p_fact_id': 7,
+          'p_visible': isShown,
+          'p_operation': 'op-1',
+        });
+        expect(confirmed, isShown);
+      }
+    });
+
+    test('eine unlesbare Bestätigung ist keine', () async {
+      await expectLater(
+        (await repository(
+          onRpc: (r) => reply(r, <String, Object?>{'data': null}),
+        )).setAuthorName(anna, factId: 7, isShown: true, operation: 'op-1'),
+        throwsA(
+          isA<SubmissionFailure>().having(
+            (SubmissionFailure f) => f.kind,
+            'kind',
+            SubmissionFailureKind.unavailable,
+          ),
+        ),
+      );
+    });
+
+    test('die Geschichte kennt ihren Fakt und die heutige Wahl', () async {
+      Future<MyStory> read(Map<String, Object?> extra) async =>
+          (await repository(
+            onRpc: (r) => reply(r, <String, Object?>{
+              'id': sub,
+              'state': 'approved',
+              'draft_payload': <String, Object?>{
+                // Die Wahl von damals. Es gilt die heutige.
+                'show_author_name': true,
+                'texts': <Object?>[
+                  <String, Object?>{'title': 'T', 'body': 'B'},
+                ],
+              },
+              ...extra,
+            }),
+          )).story(anna, sub);
+      final MyStory now = await read(<String, Object?>{
+        'fact_id': 7,
+        'show_author_name': false,
+      });
+      expect(now.factId, 7);
+      expect(now.showsAuthorName, isFalse);
+      expect(
+        (await read(<String, Object?>{
+          'fact_id': 7,
+          'show_author_name': true,
+        })).showsAuthorName,
+        isTrue,
+      );
+      // Ein Server vor P108.
+      final MyStory old = await read(const <String, Object?>{});
+      expect(old.factId, isNull);
+      expect(old.showsAuthorName, isFalse);
+    });
+  });
+
   group('zurückziehen', () {
     test('fragt den Stand und schickt `withdraw`', () async {
       final SupabaseSubmissionRepository server = await repository(
@@ -572,6 +756,38 @@ void main() {
         contains("jsonb_build_object('id',n.id,'state',n.state)"),
       );
       expect(revisions, contains("errcode='23505'"));
+    });
+
+    test('Name und Münzen (P111)', () {
+      final String stories = File(
+        'supabase/migrations/20261222180000_creator_stories.sql',
+      ).readAsStringSync();
+      expect(
+        stories,
+        contains(
+          'create function public.${SupabaseSubmissionRepository.termsFunction}'
+          '() returns jsonb',
+        ),
+      );
+      expect(
+        stories,
+        contains("jsonb_build_object('author_name',true,'approval_coins',"),
+      );
+      expect(
+        stories,
+        contains(
+          'create function public.${SupabaseSubmissionRepository.nameFunction}'
+          '(p_fact_id bigint,p_visible boolean,p_operation uuid)',
+        ),
+      );
+      expect(
+        stories,
+        contains(
+          "jsonb_build_object('fact_id',p_fact_id,'show_author_name',p_visible",
+        ),
+      );
+      expect(stories, contains("'fact_id',v_fact"));
+      expect(stories, contains("payload->'show_author_name'='true'::jsonb"));
     });
 
     test('Namen und Parameter der Schreibbefehle', () {

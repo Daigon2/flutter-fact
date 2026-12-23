@@ -1,13 +1,16 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/application/story_name_providers.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_state.dart';
 import 'package:flutter/material.dart';
@@ -32,8 +35,9 @@ class MyStoryPage extends ConsumerWidget {
   /// Welche.
   final String submissionId;
 
-  /// Die Geschichte, wie die Fakt-Seite sie zeigt.
-  final Widget Function(MyStory story) preview;
+  /// Die Geschichte, wie die Fakt-Seite sie zeigt, mit dem Namen darunter, wenn
+  /// er dabeisteht.
+  final Widget Function(MyStory story, String? author) preview;
 
   /// Zurück.
   final VoidCallback onClose;
@@ -97,11 +101,32 @@ class MyStoryPage extends ConsumerWidget {
         ref.watch(creatorDiscardsProvider).contains(story.revisedBy?.id)
         ? null
         : story.revisedBy;
+    final StoryNameChoice name = ref.watch(storyNameProvider(key));
+    final bool canName = canChooseStoryName(
+      ref,
+      isChosen: story.showsAuthorName || name.isShown,
+    );
     return CreatorStatusBar(
       child: Scaffold(
         body: CreatorReading(
-          preview: preview(story),
-          below: _state(context, strings, story, isRevised: newer != null),
+          preview: preview(
+            story,
+            canName && name.isShown
+                ? ref.watch(creatorUsernameProvider).value
+                : null,
+          ),
+          below: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _state(context, strings, story, isRevised: newer != null),
+              if (story.factId case final int factId
+                  when canName &&
+                      story.state == SubmissionState.approved) ...<Widget>[
+                const SizedBox(height: 12),
+                _name(ref, strings, key, name, factId),
+              ],
+            ],
+          ),
           backLabel: strings.text('common.back'),
           closeLabel: strings.text('common.close'),
           onBack: onClose,
@@ -144,6 +169,35 @@ class MyStoryPage extends ConsumerWidget {
     if (await removeStory(context, ref, submissionId) && context.mounted) {
       onClose();
     }
+  }
+
+  Widget _name(
+    WidgetRef ref,
+    AppStrings strings,
+    ({String account, String id}) key,
+    StoryNameChoice name,
+    int factId,
+  ) {
+    void choose(bool isShown) => reportDetached(
+      ref
+          .read(storyNameProvider(key).notifier)
+          .choose(factId: factId, isShown: isShown),
+      origin: 'creator.my_story.name',
+    );
+    return StoryNameCard(
+      isShown: name.isShown,
+      onChanged: name.isSaving ? null : choose,
+      detail: strings.text('creator.byline.after'),
+      warnsOfBlock: true,
+      trouble: switch (name.trouble) {
+        StoryNameTrouble.unsure => strings.text('creator.byline.unsure'),
+        StoryNameTrouble.refused => strings.text('creator.byline.refused'),
+        null => null,
+      },
+      onRetry: name.trouble == StoryNameTrouble.unsure
+          ? () => choose(name.isShown)
+          : null,
+    );
   }
 
   Widget _state(

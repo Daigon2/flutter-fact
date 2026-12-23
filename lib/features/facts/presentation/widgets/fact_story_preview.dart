@@ -23,6 +23,7 @@ class FactStoryPreview extends ConsumerWidget {
     required this.body,
     required this.source,
     required this.categoryId,
+    this.author,
     this.balloon,
     super.key,
   });
@@ -38,6 +39,9 @@ class FactStoryPreview extends ConsumerWidget {
 
   /// Die Kategorie, `null` wenn die Redaktion sie wählt.
   final String? categoryId;
+
+  /// Der Benutzername darunter, `null` ohne.
+  final String? author;
 
   /// Der Ballon der Geschichte. Er steht im Kopf, wo ein Fakt mit Bild sein
   /// Bild hat; ohne ihn wäre dort nur der Verlauf.
@@ -114,6 +118,14 @@ class FactStoryPreview extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   FactTitle(title, palette: palette),
+                  if (author case final String name)
+                    FactAuthorLine(
+                      strings.text(
+                        'fact.toldBy',
+                        params: <String, String>{'name': name},
+                      ),
+                      palette: palette,
+                    ),
                   const SizedBox(height: 14),
                   Text(body, style: factParagraphStyle(palette)),
                   const SizedBox(height: 10),

@@ -61,8 +61,9 @@ class CreatorPage extends ConsumerWidget {
   /// Der Kartennachweis, solange die Karte zu sehen ist.
   final Widget attribution;
 
-  /// Die Geschichte, wie die Fakt-Seite sie zeigt.
-  final Widget Function(StoryDraft draft) preview;
+  /// Die Geschichte, wie die Fakt-Seite sie zeigt, mit dem Namen darunter, wenn
+  /// er dabeisteht.
+  final Widget Function(StoryDraft draft, String? author) preview;
 
   /// Schließen.
   final VoidCallback onClose;
@@ -304,9 +305,9 @@ class _FlowState extends ConsumerState<_Flow> {
   /// ihn wieder her, erst der Knopf nimmt den neuen.
   StoryPlace? _placeBefore;
 
-  /// Die Kategorie der abgeschickten Geschichte und ob es eine frühere Fassung
-  /// war; der Entwurf ist dann schon weg.
-  ({FactCategory? category, bool isEarlier})? _sent;
+  /// Die Kategorie der abgeschickten Geschichte und was davon ankam; der
+  /// Entwurf ist dann schon weg.
+  ({FactCategory? category, CreatorSubmitStatus status})? _sent;
 
   @override
   void initState() {
@@ -328,14 +329,11 @@ class _FlowState extends ConsumerState<_Flow> {
     ) {
       if (now.isDone) {
         unawaited(HapticFeedback.mediumImpact());
-        setState(
-          () => _sent = (
-            category: _category,
-            isEarlier: now == CreatorSubmitStatus.doneEarlier,
-          ),
-        );
+        setState(() => _sent = (category: _category, status: now));
       }
     });
+    // Ab hier geladen, damit Schalter und Münzen in der Vorschau schon dastehen.
+    ref.listenManual(storyTermsProvider, (_, _) {});
     _category = _categoryOf(draft);
     _settled = _picker.settled.listen((_) => unawaited(_nameSpot()));
   }
@@ -409,6 +407,9 @@ class _FlowState extends ConsumerState<_Flow> {
 
   void _go(StoryStep step) {
     FocusManager.instance.primaryFocus?.unfocus();
+    if (step == StoryStep.preview) {
+      retryStoryTerms(ref.read, ref.invalidate);
+    }
     _edit((StoryDraft draft) => draft.copyWith(step: step));
   }
 
@@ -463,11 +464,14 @@ class _FlowState extends ConsumerState<_Flow> {
     widget.page.onShowStories();
   }
 
-  Future<void> _send() async {
+  Future<void> _send({required bool showsName}) async {
     setState(() => _failure = null);
     final SubmissionFailureKind? failure = await ref
         .read(creatorSubmitProvider.notifier)
-        .submit(languageCode: ref.read(appLanguageProvider).code);
+        .submit(
+          languageCode: ref.read(appLanguageProvider).code,
+          showsName: showsName,
+        );
     if (mounted) {
       setState(() => _failure = failure);
     }
@@ -478,7 +482,7 @@ class _FlowState extends ConsumerState<_Flow> {
     final StoryStep step = ref.watch(
       creatorDraftProvider.select((StoryDraft draft) => draft.step),
     );
-    final ({FactCategory? category, bool isEarlier})? sent = _sent;
+    final ({FactCategory? category, CreatorSubmitStatus status})? sent = _sent;
     return PopScope(
       // Beim Ort entscheidet `CreatorWhere`, dort kann noch die Suche offen sein.
       canPop: sent != null || step == StoryStep.place,
@@ -506,7 +510,7 @@ class _FlowState extends ConsumerState<_Flow> {
                         ? _step(step)
                         : CreatorSent(
                             category: sent.category,
-                            isEarlier: sent.isEarlier,
+                            status: sent.status,
                             attribution: widget.page.attribution,
                             onShowStories: _showStories,
                             onClose: widget.page.onClose,
@@ -586,7 +590,9 @@ class _FlowState extends ConsumerState<_Flow> {
       onBack: () => _back(step),
       onClose: widget.page.onClose,
       onChangePlace: _changePlace,
-      onSend: () => unawaited(_send()),
+      onShowName: (bool isShown) =>
+          _edit((StoryDraft draft) => draft.copyWith(showsAuthorName: isShown)),
+      onSend: (bool showsName) => unawaited(_send(showsName: showsName)),
     ),
   };
 }

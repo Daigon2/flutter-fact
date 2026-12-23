@@ -10,12 +10,14 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/application/story_name_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/creator_place_text.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,12 +32,14 @@ class CreatorPreview extends ConsumerStatefulWidget {
     required this.onBack,
     required this.onClose,
     required this.onChangePlace,
+    required this.onShowName,
     required this.onSend,
     super.key,
   });
 
-  /// Die Seite, wie sie nach der Freigabe aussieht.
-  final Widget Function(StoryDraft draft) preview;
+  /// Die Seite, wie sie nach der Freigabe aussieht, mit dem Namen darunter, wenn
+  /// er dabeisteht.
+  final Widget Function(StoryDraft draft, String? author) preview;
 
   /// Warum das Senden zuletzt nicht ging.
   final SubmissionFailureKind? failure;
@@ -49,8 +53,11 @@ class CreatorPreview extends ConsumerStatefulWidget {
   /// Zurück zur Karte.
   final VoidCallback onChangePlace;
 
-  /// Abschicken.
-  final VoidCallback onSend;
+  /// Der Name soll dabeistehen oder nicht.
+  final ValueChanged<bool> onShowName;
+
+  /// Abschicken, und ob der Namensschalter dabei zu sehen und an war.
+  final ValueChanged<bool> onSend;
 
   /// „Abschicken“.
   static const Key sendKey = Key('creator-next');
@@ -66,6 +73,10 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
   /// Was zuletzt zu sehen war. Nach dem Abschicken ist der Entwurf leer, und
   /// die Seite blendet noch aus.
   StoryDraft _shown = const StoryDraft();
+
+  /// Ob der Name hier schon einmal an war. Der Schalter verschwindet nicht unter
+  /// dem Finger, der ihn ausschaltet.
+  bool _wasNamed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -92,9 +103,21 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
         : failure == SubmissionFailureKind.superseded
         ? 'creator.superseded'
         : 'creator.submitFailed';
+    _wasNamed = _wasNamed || draft.showsAuthorName;
+    final bool canName = canChooseStoryName(ref, isChosen: _wasNamed);
+    final bool isNamed = canName && draft.showsAuthorName;
     return CreatorReading(
-      preview: widget.preview(draft),
-      below: _afterwards(strings, colors, draft),
+      preview: widget.preview(
+        draft,
+        isNamed ? ref.watch(creatorUsernameProvider).value : null,
+      ),
+      below: _afterwards(
+        strings,
+        colors,
+        draft,
+        canName: canName,
+        isSending: isSending,
+      ),
       backLabel: strings.text('common.back'),
       closeLabel: strings.text('common.close'),
       onBack: widget.onBack,
@@ -120,7 +143,9 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
               label: strings.text(
                 isSending ? 'creator.submitting' : 'creator.look.send',
               ),
-              onPressed: problem == null && !isSending ? widget.onSend : null,
+              onPressed: problem == null && !isSending
+                  ? () => widget.onSend(isNamed)
+                  : null,
             ),
           ),
         ],
@@ -128,8 +153,15 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
     );
   }
 
-  /// Was nicht auf der Fakt-Seite steht: der Ort und was die Redaktion tut.
-  Widget _afterwards(AppStrings strings, FactColors colors, StoryDraft draft) {
+  /// Was nicht auf der Fakt-Seite steht: der Ort, der Name, und was die Redaktion
+  /// tut.
+  Widget _afterwards(
+    AppStrings strings,
+    FactColors colors,
+    StoryDraft draft, {
+    required bool canName,
+    required bool isSending,
+  }) {
     final StoryPlace? place = draft.place;
     if (place == null) {
       return const SizedBox.shrink();
@@ -141,6 +173,7 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
       name: place.name,
       city: ref.watch(creatorCityOfDraftProvider)?.name,
     );
+    final int coins = ref.watch(storyTermsProvider).approvalCoins;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -184,8 +217,21 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
             ),
           ),
         ),
+        if (canName) ...<Widget>[
+          const SizedBox(height: 12),
+          StoryNameCard(
+            isShown: draft.showsAuthorName,
+            onChanged: isSending ? null : widget.onShowName,
+            detail: strings.text('creator.byline.before'),
+            warnsOfBlock: draft.showsAuthorName,
+          ),
+        ],
         const SizedBox(height: 16),
         Text(strings.text('creator.look.editors'), style: creatorText(colors)),
+        if (coins > 0) ...<Widget>[
+          const SizedBox(height: 12),
+          StoryCoins(coins),
+        ],
       ],
     );
   }
@@ -200,7 +246,7 @@ class CreatorSent extends ConsumerStatefulWidget {
     required this.attribution,
     required this.onShowStories,
     required this.onClose,
-    this.isEarlier = false,
+    this.status = CreatorSubmitStatus.done,
     super.key,
   });
 
@@ -216,8 +262,8 @@ class CreatorSent extends ConsumerStatefulWidget {
   /// Fertig.
   final VoidCallback onClose;
 
-  /// Ob eine frühere Fassung ankam und die letzte Änderung fehlt.
-  final bool isEarlier;
+  /// Was angekommen ist. Eine frühere Fassung ist dann schon erschienen.
+  final CreatorSubmitStatus status;
 
   /// „Meine Geschichten“.
   static const Key storiesKey = Key('creator-next');
@@ -299,7 +345,7 @@ class _CreatorSentState extends ConsumerState<CreatorSent>
                         ),
                       ),
                       // Dasselbe steht im Text darunter.
-                      if (!isTight)
+                      if (!isTight && !widget.status.isEarlier)
                         Positioned(
                           left: 24,
                           right: 24,
@@ -375,22 +421,28 @@ class _CreatorSentState extends ConsumerState<CreatorSent>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  CreatorHeadline(strings.text('creator.sent.title'), size: 22),
-                  if (widget.isEarlier) ...<Widget>[
-                    const SizedBox(height: 6),
-                    Text(
-                      strings.text('creator.sent.earlier'),
-                      style: creatorText(
-                        colors,
-                        15,
-                      ).copyWith(color: colors.ink),
+                  CreatorHeadline(
+                    strings.text(
+                      widget.status.isEarlier
+                          ? 'creator.sent.earlierTitle'
+                          : 'creator.sent.title',
                     ),
-                  ],
-                  const SizedBox(height: 6),
-                  Text(
-                    strings.text('creator.sent.body'),
-                    style: creatorText(colors, 15),
+                    size: 22,
                   ),
+                  for (final String key in switch (widget.status) {
+                    CreatorSubmitStatus.doneEarlier => <String>[
+                      'creator.sent.earlier',
+                      'creator.sent.earlierUnnamed',
+                    ],
+                    CreatorSubmitStatus.doneEarlierNamed => <String>[
+                      'creator.sent.earlier',
+                      'creator.sent.earlierNamed',
+                    ],
+                    _ => <String>['creator.sent.body'],
+                  }) ...<Widget>[
+                    const SizedBox(height: 6),
+                    Text(strings.text(key), style: creatorText(colors, 15)),
+                  ],
                 ],
               ),
             ),

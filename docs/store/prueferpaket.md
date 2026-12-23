@@ -293,7 +293,7 @@ Ohne diese Punkte helfen auch die besten Notizen nicht:
 | Punkt | Stand | Wo |
 |---|---|---|
 | Konto löschen in der App | fehlt, P79 wartet auf D10 | E-258 |
-| Melden und Blockieren auf dem Server | gebaut, nicht eingespielt | D35, `dairen-todo.md`, Must before store submission, Punkt 4 |
+| Melden und Blockieren auf dem Server | live seit 23.12.2026 | D35, `dairen-todo.md`, Must before store submission, Punkt 4 |
 | Bestätigungs- und Passwort-Mails | SMTP fehlt | `dairen-todo.md`, Must before T0, Punkt 5, J76 |
 | Geschichte des Tages für den Prüfzeitraum geplant | Redaktion | Janek |
 | Anschrift im Impressum | Platzhalter | E-250 |

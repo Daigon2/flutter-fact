@@ -22,6 +22,7 @@ import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:fact_app/features/facts/presentation/fact_collect_gate.dart';
 import 'package:fact_app/features/facts/presentation/fact_detail_palette.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
+import 'package:fact_app/features/facts/presentation/widgets/fact_sheet_parts.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -112,6 +113,7 @@ void main() {
     FactCoordinates? coordinates,
     List<String> heroColors = const <String>['#2C1810', '#0E0A06'],
     FactMedia? media,
+    String? authorName,
   }) {
     return Fact(
       id: factId,
@@ -130,6 +132,7 @@ void main() {
       coordinates: coordinates,
       heroColors: heroColors,
       media: media,
+      authorName: authorName,
     );
   }
 
@@ -285,6 +288,36 @@ void main() {
     visit(tester.renderObject(find.byType(FactPage)));
     return found;
   }
+
+  group('Wer die Geschichte erzählt hat (P111)', () {
+    testWidgets('der Name steht unter dem Titel, wenn der Server einen '
+        'nennt', (tester) async {
+      await pumpFact(tester, fact: factFixture(authorName: 'anna_9'));
+      final Finder line = find.text('Erzählt von anna_9');
+      expect(line, findsOneWidget);
+      expect(
+        tester.getTopLeft(line).dy,
+        greaterThan(tester.getBottomLeft(find.text('Die Glyptothek')).dy),
+      );
+    });
+
+    testWidgets('auf Englisch', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(authorName: 'anna_9'),
+        language: AppLanguage.en,
+      );
+      expect(find.text('Told by anna_9'), findsOneWidget);
+    });
+
+    testWidgets('sonst steht dort nichts, auch kein Platzhalter', (
+      tester,
+    ) async {
+      await pumpFact(tester, fact: factFixture());
+      expect(find.byType(FactAuthorLine), findsNothing);
+      expect(find.textContaining('Erzählt von'), findsNothing);
+    });
+  });
 
   group('Merken (P09c)', () {
     Finder labelled(String key, [AppLanguage language = AppLanguage.de]) =>

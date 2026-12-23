@@ -1420,6 +1420,14 @@ class _FactPageState extends ConsumerState<FactPage> {
             ],
             const SizedBox(height: 12),
             FactTitle(content.title ?? '', palette: palette),
+            if (fact.authorName case final String name)
+              FactAuthorLine(
+                strings.text(
+                  'fact.toldBy',
+                  params: <String, String>{'name': name},
+                ),
+                palette: palette,
+              ),
             const SizedBox(height: 12),
             _listenButton(fact, look, palette, strings, language),
             // `marginBottom: 14` am Knopf, `:553`.

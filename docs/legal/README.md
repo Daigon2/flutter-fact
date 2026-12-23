@@ -53,7 +53,7 @@ Datenbank wurde nicht angesehen.
 | Kein Standort im Hintergrund | `AndroidManifest.xml` nur `ACCESS_FINE_LOCATION` und `ACCESS_COARSE_LOCATION`; `Info.plist` nur `NSLocationWhenInUseUsageDescription` |
 | Rangliste: Name, Punkte, Platz, Ausrüstung, Medaillen; Stadt und Woche; auch ohne Konto lesbar | `get_player_card` (`20261023094152_…:192-205`), `20261218110000_ranking_city_week.sql` Kopf und `:149` (`to anon`) |
 | Ausblenden versteckt auch die Spielerkarte | Zeilenregel `visible_player` (`20261216160000_read_access.sql:167`) |
-| Geschichten erscheinen ohne Verfasser | `public.facts` liefert kein `author_id` (`20261216160000_read_access.sql:159ff.`) |
+| Der Benutzername steht nur an einer Geschichte, wenn die Person ihn einschaltet, und lässt sich danach ändern (P108, P111) | `show_author_name` in der Nutzlast, `private.story_author_credits`, `private.story_author_name` und `set_story_author_name` in `20261222180000_creator_stories.sql`; `public.facts.author_name` ist sonst `null`, `author_id` liefert die Sicht nicht. Angezeigt wird immer der heutige Name aus `app.profiles`. Eine Kopie bleibt in den Quittungen: `command_finish` legt die Antwort von `set_story_author_name` samt `author_name` in `private.command_receipts` ab, je Umschalten eine Zeile. Block: `private.story_author_name` und `private.story_blocked` |
 | Moderation vor Veröffentlichung | Zustände `draft`, `submitted`, `approved`, `rejected`, `withdrawn` in `app.fact_submissions`; Anzeige „abgelehnt“ in `lib/features/creator/presentation/widgets/my_stories_section.dart:177` |
 | Zeitzone wird gespeichert | `set_daily_timezone` in `lib/features/daily/data/supabase_daily_repository.dart:28`, `lib/services/time_zone/platform_time_zone.dart`, `app.daily_account_settings.timezone` |
 | Keine Käufe gegen Geld | Keine Bezahl-Abhängigkeit in `pubspec.yaml`; Kiosk kauft mit Münzen (`buy_cosmetic_item`) |
@@ -71,14 +71,14 @@ Datenbank wurde nicht angesehen.
 | Löschen per E-Mail, ein Monat | `lib/services/links/legal_links.dart`, `profil.deleteByMail*` in `lib/core/localization/app_strings_supplement.dart:589-596`; J67, J72 |
 | Mindestalter 16 | J69, P90 |
 | Betreiber, Website, Support-Adresse | J70, J71 |
-| Melden und Blockieren | gebaut in P84 (`docs/rebuild/p84-melden-blockieren.md`), Server noch nicht eingespielt (D35); was gespeichert wird und wer es sieht: `app.content_reports`, `app.user_blocks`, `list_open_reports` ohne Meldenden in `20261222120000_report_block.sql`; Absatz in Datenschutz 5 und Zeile auf der Löschseite seit P85 (E-256) |
+| Melden und Blockieren | gebaut in P84 (`docs/rebuild/p84-melden-blockieren.md`), Server live seit 23.12.2026; was gespeichert wird und wer es sieht: `app.content_reports`, `app.user_blocks`, `list_open_reports` ohne Meldenden in `20261222120000_report_block.sql`; Absatz in Datenschutz 5 und Zeile auf der Löschseite seit P85 (E-256) |
 
 ## Offene Punkte `[PRÜFEN]`
 
-Gezählt über alle zehn Seiten: 114 Stellen, 57 je Sprache (Datenschutz 28,
-Bedingungen 14, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P95, mit den
-Stellen zu Sentry aus P88, zur Adresssuche aus P107 und zu openrouteservice aus P41
-und P109, ohne die zu Wikimedia). Inhaltlich
+Gezählt über alle zehn Seiten: 118 Stellen, 59 je Sprache (Datenschutz 29,
+Bedingungen 15, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P95, mit den
+Stellen zu Sentry aus P88, zur Adresssuche aus P107, zu openrouteservice aus P41
+und P109 und zum Namen an der Geschichte aus P111, ohne die zu Wikimedia). Inhaltlich
 sind es diese:
 
 **Vor dem Veröffentlichen zwingend:**
@@ -119,7 +119,9 @@ sind es diese:
 9. Drittlandübermittlung je Anbieter (Data Privacy Framework oder
    Standardvertragsklauseln).
 10. Haftungsklausel, Änderungsklausel (Zustimmungsfiktion), Umfang der
-    Nutzungsrechte an eingereichten Geschichten, § 36 VSBG.
+    Nutzungsrechte an eingereichten Geschichten, § 36 VSBG. Dazu der Name an der
+    Geschichte (P111): ob die Einwilligung am Schalter genügt und ob „aus“ als
+    Verzicht auf die Urheberbezeichnung reicht (§ 13 UrhG).
 11. Impressum: Geschäftsbezeichnung „Renova Studio“ ja oder nein, Telefon,
     Umsatzsteuer-Identifikationsnummer, Aufsichtsbehörde.
 12. Ob ein Datenschutzbeauftragter nötig ist (nach heutigem Stand nein).

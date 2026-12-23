@@ -11,12 +11,13 @@ import 'dart:convert';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/story_terms.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
-    show FutureProviderFamily, ProviderOrFamily;
+    show FutureProviderFamily, ProviderListenable, ProviderOrFamily;
 
 /// Das angemeldete Konto, `null` für den Gast. `bootstrap.dart` setzt die
 /// Sitzung ein.
@@ -67,6 +68,50 @@ final creatorMapStartProvider = Provider<MapCameraView>(
 /// Neue Operationskennungen; Tests setzen eine feste Folge ein.
 final creatorOperationIdProvider = Provider<String Function()>(
   (ref) => newOperationId,
+);
+
+final FutureProvider<StoryTerms> _termsLoadProvider =
+    FutureProvider.autoDispose<StoryTerms>((Ref ref) async {
+      final String? account = ref.watch(creatorAccountProvider);
+      return account == null
+          ? StoryTerms.none
+          : ref.watch(submissionRepositoryProvider).terms(account);
+    }, retry: (int retryCount, Object error) => null);
+
+/// Was der Server zu Name und Münzen sagt (P111). Bis zur Antwort, nach einem
+/// Fehler und bei einem Server vor P108 [StoryTerms.none]: dann gibt es keinen
+/// Schalter und keinen Betrag.
+final storyTermsProvider = Provider.autoDispose<StoryTerms>(
+  (ref) => switch (ref.watch(_termsLoadProvider)) {
+    AsyncData<StoryTerms>(:final StoryTerms value) => value,
+    _ => StoryTerms.none,
+  },
+);
+
+/// Ob der Server den Namen kennt, `null` solange es darauf keine Antwort gibt.
+/// Wer ihn schon eingeschaltet hat, behält dann den Schalter.
+final storyNameKnownProvider = Provider.autoDispose<bool?>(
+  (ref) => switch (ref.watch(_termsLoadProvider)) {
+    AsyncData<StoryTerms>(:final StoryTerms value) => value.canShowName,
+    _ => null,
+  },
+);
+
+/// Fragt noch einmal, wenn es beim letzten Mal nicht ging.
+void retryStoryTerms(
+  T Function<T>(ProviderListenable<T> provider) read,
+  void Function(ProviderOrFamily provider) invalidate,
+) {
+  if (read(_termsLoadProvider).hasError) {
+    invalidate(_termsLoadProvider);
+  }
+}
+
+/// Eine Geschichte dieses Kontos wartet nicht mehr auf die Redaktion. Mit einer
+/// Freigabe kommen Münzen; gebucht hat der Server, die App liest nur den neuen
+/// Stand. `lib/app/creator/` setzt das aus `progression` ein.
+final storyDecidedProvider = Provider<void Function(String account)>(
+  (ref) => (String account) {},
 );
 
 /// Der Entwurf des angemeldeten Kontos.
@@ -127,16 +172,22 @@ class CreatorDraft extends Notifier<StoryDraft> {
     }
   }
 
-  /// Setzt den Versuch von [account], solange es noch dessen Entwurf ist.
-  Future<void> _attempt(String account, SubmissionAttempt? attempt) async {
-    if (!ref.mounted || ref.read(creatorAccountProvider) != account) {
-      return;
+  /// Setzt den Versuch von [account].
+  Future<void> _attempt(String account, SubmissionAttempt? attempt) => _editOf(
+    account,
+    (StoryDraft draft) => attempt == null
+        ? draft.copyWith(clearAttempt: true)
+        : draft.copyWith(attempt: attempt),
+  );
+
+  /// Wie [edit], aber nur, solange es noch der Entwurf von [account] ist.
+  Future<void> _editOf(
+    String account,
+    StoryDraft Function(StoryDraft draft) change,
+  ) async {
+    if (ref.mounted && ref.read(creatorAccountProvider) == account) {
+      await edit(change);
     }
-    final StoryDraft next = attempt == null
-        ? state.copyWith(clearAttempt: true)
-        : state.copyWith(attempt: attempt);
-    state = next;
-    await _persist(account, next);
   }
 
   /// Nach dem Einreichen: der Entwurf ist weg.
@@ -301,12 +352,18 @@ enum CreatorSubmitStatus {
   /// Eingereicht.
   done,
 
-  /// Eingereicht ist eine frühere Fassung. Die Antwort darauf war verloren
-  /// gegangen, und inzwischen wurde etwas geändert.
-  doneEarlier;
+  /// Erschienen ist schon eine frühere Fassung. Die Antwort auf das Einreichen
+  /// war verloren gegangen, und inzwischen wurde etwas geändert.
+  doneEarlier,
+
+  /// Dasselbe, und der eigene Name steht dabei.
+  doneEarlierNamed;
 
   /// Ob eine Geschichte bei der Redaktion liegt.
-  bool get isDone => this == done || this == doneEarlier;
+  bool get isDone => this == done || isEarlier;
+
+  /// Ob die letzte Änderung fehlt.
+  bool get isEarlier => this == doneEarlier || this == doneEarlierNamed;
 }
 
 /// Das Einreichen.
@@ -321,9 +378,9 @@ final creatorSubmitProvider =
 /// Kennungen hängen am Entwurf und überstehen einen Neustart: nach einem
 /// Netzfehler schickt der nächste Tipp dieselben, und der Server antwortet aus
 /// seinem Beleg, statt eine zweite Einreichung anzulegen. Hat jemand
-/// dazwischen etwas geändert, klärt der nächste Tipp zuerst den alten Befehl:
-/// eine eingereichte Geschichte lässt sich nicht mehr ändern, und eine neue
-/// daneben wäre doppelt. Die Quelle
+/// dazwischen etwas geändert, fragt der nächste Tipp zuerst, was aus der alten
+/// Fassung wurde ([_Sending]): einen Entwurf ändert er, eine eingereichte zieht
+/// er zurück und schickt die heutige als neue (P111). Die Quelle
 /// schickte ohne Kennung, löschte den Entwurf vor der Antwort und meldete
 /// Erfolg, auch wenn nichts ankam (E-175).
 class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
@@ -335,7 +392,13 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
 
   /// Reicht den Entwurf ein. Liefert `null` bei Erfolg und auch bei einem
   /// zweiten Tipp, während der erste unterwegs ist.
-  Future<SubmissionFailureKind?> submit({required String languageCode}) async {
+  ///
+  /// [showsName] sagt, ob der Namensschalter in der Vorschau zu sehen und an
+  /// war. Nur dann geht der Name mit (P111).
+  Future<SubmissionFailureKind?> submit({
+    required String languageCode,
+    bool showsName = false,
+  }) async {
     if (state == CreatorSubmitStatus.sending) {
       return null;
     }
@@ -350,89 +413,47 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
     if (draft.problemIn(languageCode: languageCode, cityId: cityId) != null) {
       return SubmissionFailureKind.invalid;
     }
-    final CreatorDraft drafts = ref.read(creatorDraftProvider.notifier);
-    final SubmissionRepository server = ref.read(submissionRepositoryProvider);
-    final String payload = jsonEncode(
-      draft.payload(languageCode: languageCode, cityId: cityId),
-    );
-    SubmissionAttempt? attempt = draft.attempt;
-
-    Future<void> save() async {
-      final SubmissionAttempt now = attempt!;
-      await drafts._attempt(account, now);
-      final SubmissionReceipt saved = await server.save(
-        account,
-        submissionId: now.submissionId,
-        expectedVersion: now.version ?? 0,
-        payload: now.payload,
-        operation: now.saveOperation,
-      );
-      attempt = now.saved(
-        submissionId: saved.submissionId,
-        version: saved.version,
-      );
-      await drafts._attempt(account, attempt);
-    }
-
     state = CreatorSubmitStatus.sending;
     if (draft.revision != null) {
       // Ein verworfener Entwurf zu derselben Geschichte hielte diesen auf.
       await ref.read(creatorDiscardsProvider.notifier).flush();
     }
+    final _Sending sending = _Sending(
+      account: account,
+      draft: draft,
+      languageCode: languageCode,
+      cityId: cityId,
+      showsName: showsName,
+      drafts: ref.read(creatorDraftProvider.notifier),
+      server: ref.read(submissionRepositoryProvider),
+      newId: ref.read(creatorOperationIdProvider),
+    );
     try {
-      if (attempt != null && attempt!.payload != payload && !attempt!.isSaved) {
-        // Auch hier kann nur die Antwort fehlen. Ohne diesen Schritt bliebe ein
-        // verwaister Entwurf in „Meine Geschichten“ stehen.
-        await save();
-      }
-      if (attempt == null || !attempt!.isSubmitOpen) {
-        attempt = SubmissionAttempt.forPayload(
-          payload,
-          previous: attempt,
-          newId: ref.read(creatorOperationIdProvider),
-        );
-        if (!attempt!.isSaved) {
-          await save();
-        }
-        // Vor dem Senden: auch wer die App jetzt beendet, fragt später nach.
-        attempt = attempt!.submitting(isOpen: true);
-        await drafts._attempt(account, attempt);
-      }
-      final SubmissionAttempt sent = attempt!;
-      await server.submit(
-        account,
-        submissionId: sent.submissionId!,
-        expectedVersion: sent.version!,
-        operation: sent.submitOperation,
-      );
+      final CreatorSubmitStatus sent = await sending.run();
       // Erst melden, dann leeren: mit leerem Entwurf stünde die Seite sonst
       // kurz wieder beim Ort und fragte nach dem Standort.
       if (ref.mounted) {
-        state = sent.payload == payload
-            ? CreatorSubmitStatus.done
-            : CreatorSubmitStatus.doneEarlier;
+        state = sent;
       }
-      await drafts._clear(account);
+      await sending.drafts._clear(account);
       if (ref.mounted) {
         refreshMyStories(ref.invalidate);
       }
       return null;
     } on SubmissionFailure catch (failure) {
-      if (failure.kind == SubmissionFailureKind.conflict) {
-        // Der Stand auf dem Server passt nicht mehr: der nächste Tipp legt
-        // eine neue Einreichung an, der Text bleibt.
-        await drafts._attempt(account, null);
-      } else if (failure.kind == SubmissionFailureKind.invalid ||
+      if (failure.kind == SubmissionFailureKind.invalid ||
           failure.kind == SubmissionFailureKind.superseded) {
         // Abgelehnt, also sicher nicht eingereicht: Änderungen gehen wieder.
-        // Schon beim Speichern abgelehnt heißt, der Server hat nichts; der
-        // nächste Tipp darf den abgelehnten Text nicht wiederholen.
-        final SubmissionAttempt? rejected = attempt;
-        await drafts._attempt(
+        // Schon beim ersten Speichern abgelehnt heißt, der Server hat nichts;
+        // der nächste Tipp darf den abgelehnten Text nicht wiederholen. Kennt
+        // er die Einreichung schon, fragt der nächste zuerst nach ihr: ein
+        // verlorenes Einreichen der alten Fassung kann noch ankommen.
+        final SubmissionAttempt? rejected = sending.attempt;
+        await sending.drafts._attempt(
           account,
-          rejected == null || !rejected.isSaved
+          rejected?.submissionId == null
               ? null
-              : rejected.submitting(isOpen: false),
+              : rejected!.submitting(isOpen: !rejected.isSaved),
         );
       }
       if (!ref.mounted) {
@@ -448,6 +469,182 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       }
       return failure.kind;
     }
+  }
+}
+
+/// Ein Tipp auf „Abschicken“.
+class _Sending {
+  _Sending({
+    required this.account,
+    required this.draft,
+    required this.languageCode,
+    required this.cityId,
+    required this.showsName,
+    required this.drafts,
+    required this.server,
+    required this.newId,
+  }) : attempt = draft.attempt;
+
+  /// So oft klärt ein Tipp, warum der Stand auf dem Server ein anderer ist.
+  static const int _maxConflicts = 2;
+
+  final String account;
+  final String languageCode;
+  final String? cityId;
+  final bool showsName;
+  final CreatorDraft drafts;
+  final SubmissionRepository server;
+  final String Function() newId;
+
+  StoryDraft draft;
+  SubmissionAttempt? attempt;
+  late String _payload = _payloadOfDraft();
+
+  String _payloadOfDraft() => jsonEncode(
+    draft.payload(
+      languageCode: languageCode,
+      cityId: cityId,
+      canShowName: showsName,
+    ),
+  );
+
+  /// Bringt den Entwurf zur Redaktion und sagt, was dort liegt.
+  Future<CreatorSubmitStatus> run() async {
+    final SubmissionAttempt? before = attempt;
+    // Vielleicht liegt die Fassung von vorhin schon bei der Redaktion. Sie noch
+    // einmal zu schicken hieße, die Änderung zu übergehen.
+    bool isUnclear =
+        before != null && before.isSubmitOpen && before.payload != _payload;
+    for (int conflicts = 0; ; conflicts++) {
+      try {
+        if (isUnclear) {
+          final CreatorSubmitStatus? earlier = await _clarify();
+          if (earlier != null) {
+            return earlier;
+          }
+        }
+        await _send();
+        return CreatorSubmitStatus.done;
+      } on SubmissionFailure catch (failure) {
+        if (failure.kind != SubmissionFailureKind.conflict ||
+            conflicts == _maxConflicts ||
+            attempt?.submissionId == null) {
+          rethrow;
+        }
+        isUnclear = true;
+      }
+    }
+  }
+
+  Future<void> _send() async {
+    final SubmissionAttempt? open = attempt;
+    if (open != null && open.payload != _payload && !open.isSaved) {
+      // Auch hier kann nur die Antwort fehlen. Ohne diesen Schritt bliebe ein
+      // verwaister Entwurf in „Meine Geschichten“ stehen.
+      await _save();
+    }
+    attempt = SubmissionAttempt.forPayload(
+      _payload,
+      previous: attempt,
+      newId: newId,
+    );
+    if (!attempt!.isSaved) {
+      await _save();
+    }
+    // Vor dem Senden: auch wer die App jetzt beendet, fragt später nach.
+    await _keep(attempt!.submitting(isOpen: true));
+    await server.submit(
+      account,
+      submissionId: attempt!.submissionId!,
+      expectedVersion: attempt!.version!,
+      operation: attempt!.submitOperation,
+    );
+  }
+
+  Future<void> _save() async {
+    final SubmissionAttempt now = attempt!;
+    await drafts._attempt(account, now);
+    final SubmissionReceipt saved = await server.save(
+      account,
+      submissionId: now.submissionId,
+      expectedVersion: now.version ?? 0,
+      payload: now.payload,
+      operation: now.saveOperation,
+    );
+    await _keep(
+      now.saved(submissionId: saved.submissionId, version: saved.version),
+    );
+  }
+
+  Future<void> _keep(SubmissionAttempt? now) {
+    attempt = now;
+    return drafts._attempt(account, now);
+  }
+
+  /// Fragt, was aus der Einreichung geworden ist, und räumt den Weg für die
+  /// heutige Fassung frei. Liefert nur etwas, wenn das nicht mehr geht: dann ist
+  /// die Geschichte schon erschienen.
+  Future<CreatorSubmitStatus?> _clarify() async {
+    final SubmissionAttempt open = attempt!;
+    final String id = open.submissionId!;
+    final SubmissionReceipt now = await server.status(
+      account,
+      submissionId: id,
+    );
+    if (now.state == SubmissionState.draft && now.version != open.version) {
+      // An ihr hat jemand anderswo weitergeschrieben. Das überschreibt die App
+      // nicht; der nächste Tipp legt eine neue an.
+      await _keep(null);
+      throw const SubmissionFailure(SubmissionFailureKind.conflict);
+    }
+    // Vor jedem weiteren Schritt: geht dessen Antwort verloren, darf niemand die
+    // alte Kennung noch einmal schicken. Ihr Beleg sagte „eingereicht“, auch
+    // wenn sie längst zurückgezogen ist.
+    await _keep(open.renewed(_payload, newId));
+    switch (now.state) {
+      case SubmissionState.draft:
+        // Das Speichern hebt den Stand; ein verspätetes Einreichen der alten
+        // Fassung lehnt der Server danach ab.
+        return null;
+      case SubmissionState.submitted:
+        await server.withdraw(
+          account,
+          submissionId: id,
+          expectedVersion: now.version,
+          operation: newId(),
+        );
+        attempt = null;
+        return null;
+      case SubmissionState.withdrawn:
+        attempt = null;
+        return null;
+      case SubmissionState.rejected:
+        await drafts._editOf(account, (StoryDraft d) => d.revisingInstead(id));
+        draft = draft.revisingInstead(id);
+        _payload = _payloadOfDraft();
+        attempt = null;
+        return null;
+      case SubmissionState.approved:
+        return await _isPublishedWithName(id)
+            ? CreatorSubmitStatus.doneEarlierNamed
+            : CreatorSubmitStatus.doneEarlier;
+    }
+  }
+
+  /// Ob an der erschienenen Geschichte der Name steht. Zeigt der Schalter ihn
+  /// nicht mehr, nimmt die App ihn weg. Umgekehrt trägt sie ihn nicht nach:
+  /// einen Namen an einer schon öffentlichen Geschichte schaltet man dort ein.
+  Future<bool> _isPublishedWithName(String id) async {
+    final MyStory story = await server.story(account, id);
+    final int? factId = story.factId;
+    return story.showsAuthorName && !showsName && factId != null
+        ? server.setAuthorName(
+            account,
+            factId: factId,
+            isShown: false,
+            operation: newId(),
+          )
+        : story.showsAuthorName;
   }
 }
 
@@ -589,6 +786,9 @@ class StoriesOnMapRefresh {
       _ref.invalidate(_submissionsOfProvider(account));
     }
     _isCatchingUp = false;
+    if (before != null && !ids.containsAll(before)) {
+      _ref.read(storyDecidedProvider)(account);
+    }
   }
 }
 
