@@ -30,6 +30,7 @@ import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
+import 'package:fact_app/map/domain/map_picture.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
@@ -62,25 +63,6 @@ class _FollowRun {
   /// erfinden hieße, seiner Totzone eine Messung unterzuschieben, die es dort
   /// nicht gibt.
   final MapPosition? center;
-}
-
-/// Der letzte eigene Aufruf ans SDK: bis wann er zählt und wohin er zielte.
-///
-/// **Zwei Felder in einem Objekt, weil sie nur gemeinsam eine Aussage
-/// ergeben.** „Bis 700 ms" allein beantwortet die Frage nicht, ob eine
-/// eintreffende Bewegung vom Host kommt, siehe [MapCameraHost.steeringGrace];
-/// erst zusammen mit „und ich habe auf 50° gezielt" wird daraus eine. Getrennt
-/// als zwei nullbare Felder gäbe es Zustände, die es nicht gibt (Fenster ohne
-/// Ziel), und einen Zweig im Code, den kein Test je erreicht.
-@immutable
-class _Steering {
-  const _Steering({required this.until, required this.bearing});
-
-  /// Bis zu diesem Zeitpunkt gilt eine passende Bewegung als eigene.
-  final Duration until;
-
-  /// Die Blickrichtung, die der Host zuletzt selbst gesetzt hat.
-  final double bearing;
 }
 
 /// Führt Kamerazustand und Kameraabsichten einer Karte.
@@ -129,38 +111,6 @@ class MapCameraHost implements MapHost {
   /// Auswertung ununterscheidbar. **Ohne Karte feuert er ausdrücklich nicht**,
   /// das ist der Normalfall jedes Startvorgangs.
   static const String projectionFailedEvent = 'map.projection.failed';
-
-  /// Wie lange nach einem eigenen SDK-Aufruf eintreffende Kamerabewegungen als
-  /// eigene gelten.
-  ///
-  /// **Diese Zahl ist gewählt und nicht gemessen.** Ein `setBearing` erzeugt
-  /// eine Rückmeldung, die erst einen oder mehrere Frames später eintrifft;
-  /// endet das Fenster zu früh, hält der Host seine eigene Drehung für die des
-  /// Nutzers und rastet bei jedem Tick des Kompass-Folgens ein.
-  ///
-  /// 200 ms sind rund zwölf Bilder bei 60 Hz, also reichlich für den Umweg
-  /// über den Plattformkanal, und kürzer als jede menschliche Geste, die auf
-  /// eine Kamerabewegung folgt. Zu messen wäre der Abstand zwischen einem
-  /// eigenen Aufruf und der zugehörigen Rückmeldung, auf Android und iOS
-  /// getrennt. **Bis dahin ist das ein Schätzwert, der so gekennzeichnet
-  /// bleibt.**
-  ///
-  /// ## Was ein zu langes Fenster kostet, und was es ausdrücklich nicht kostet
-  ///
-  /// Ein reines Zeitfenster würde nicht nur eine Zwei-Finger-Drehung kurz
-  /// danach verschlucken: das Fenster verlängert sich mit jedem eigenen
-  /// Aufruf, und ein Kompass-Folgen tickt schneller, als es lang ist. Solange
-  /// es folgt, wäre das Fenster **dauerhaft** offen und die Blickrichtung gar
-  /// nicht mehr einrastbar, also genau in der Lage, in der Vorrangregel 2
-  /// gebraucht wird.
-  ///
-  /// Deshalb ist die Frage „steuert der Host gerade" nicht allein eine Frage
-  /// der Zeit, siehe [_hostIsSteering]: eine
-  /// Drehung, die **nicht** zu dem passt, was der Host zuletzt selbst gesetzt
-  /// hat, gilt trotz offenem Fenster als Drehung des Nutzers. Was ein zu
-  /// langes Fenster weiterhin verschluckt, ist ein Schieben oder Zoomen des
-  /// Nutzers unmittelbar nach einem eigenen Aufruf.
-  static const Duration steeringGrace = Duration(milliseconds: 200);
 
   final DiagnosticSink _diagnostics;
   final MapCameraThresholds _thresholds;
@@ -255,7 +205,20 @@ class MapCameraHost implements MapHost {
   /// Bewegung.
   int _animationToken = 0;
 
-  _Steering? _steering;
+  /// Wie viele Finger gerade auf der Karte liegen, siehe [handleFingerDown].
+  int _fingers = 0;
+
+  /// Ob einer davon die Karte schon zieht, siehe [handleFingerDrag].
+  bool _handDrags = false;
+
+  /// Ob die Karte nach dem Loslassen noch ausläuft. Endet mit dem Stillstand
+  /// oder mit der nächsten eigenen Bewegung, die das Auslaufen abbricht.
+  bool _handCoasts = false;
+
+  /// Ob an dieser Geste zwei Finger beteiligt waren. Einer allein kann die
+  /// Karte nicht drehen.
+  bool _handTurns = false;
+
   bool _userIsGesturing = false;
   Duration? _lastUnexplainedMoveAt;
   bool _bearingLocked = false;
@@ -270,6 +233,10 @@ class MapCameraHost implements MapHost {
   /// [cameraFreedByUser]: `dragstart` kehrt in `screen-map.jsx:2950` nur
   /// bei `free` zurück, aus der Übersicht heraus meldet es sich.
   bool _freedByUser = false;
+
+  /// Ob die Figur in der jetzigen Übersicht schon einmal im Bild stand, siehe
+  /// [_resumeWhenUserWalkedOut].
+  bool _userWasInPicture = false;
 
   double? _zoomAtLastRest;
 
@@ -292,7 +259,7 @@ class MapCameraHost implements MapHost {
   @visibleForTesting
   bool get debugUserIsGesturing => _userIsGesturing;
 
-  /// Wann zuletzt eine unerklärte Bewegung eintraf. Nur für Tests.
+  /// Wann die Hand die Karte zuletzt bewegt hat. Nur für Tests.
   @visibleForTesting
   Duration? get debugLastUnexplainedMoveAt => _lastUnexplainedMoveAt;
 
@@ -391,7 +358,10 @@ class MapCameraHost implements MapHost {
     _devicePixelRatio = null;
     _zoomAtLastRest = null;
     _clearAnimation();
-    _steering = null;
+    _fingers = 0;
+    _handDrags = false;
+    _handCoasts = false;
+    _handTurns = false;
     _userIsGesturing = false;
     _projections = null;
     _overlays.unbindSurface();
@@ -410,39 +380,78 @@ class MapCameraHost implements MapHost {
   // Rückrufe des SDK
   // ---------------------------------------------------------------------------
 
+  /// Ein Finger setzt auf der Karte auf. Ruft [MapFingerWatch].
+  ///
+  /// Das allein bewegt nichts, hält aber das Folgen der Blickrichtung an, wie
+  /// `touchstart` in der Quelle (`screen-map.jsx:2810`).
+  void handleFingerDown() {
+    if (_fingers == 0) {
+      _handDrags = false;
+      _handTurns = false;
+    }
+    _fingers++;
+    if (_fingers > 1) {
+      _handTurns = true;
+    }
+  }
+
+  /// Ein Finger auf der Karte ist weiter gewandert als bei einem Tipp.
+  void handleFingerDrag() {
+    if (_fingers > 0) {
+      _handDrags = true;
+    }
+  }
+
+  /// Ein Finger ist von der Karte weg, auch wenn das System ihn abbricht.
+  void handleFingerUp() {
+    if (_fingers == 0) {
+      return;
+    }
+    _fingers--;
+    if (_fingers == 0 && _handDrags) {
+      _handDrags = false;
+      _handCoasts = true;
+    }
+  }
+
   /// Das SDK meldet eine Kamerabewegung.
   ///
-  /// **Hier entsteht „der Nutzer hat angefasst".** `maplibre_gl 0.26.2` nennt
-  /// keine Ursache: `OnCameraMoveCallback` ist
+  /// ## Woher der Host weiß, ob das die Hand war (P121)
+  ///
+  /// `maplibre_gl 0.26.2` nennt keine Ursache: `OnCameraMoveCallback` ist
   /// `void Function(CameraPosition)`, und die Ursache, die Android auf dem
-  /// Kanal wirklich sendet, wirft `method_channel_maplibre_gl.dart:48-49` weg
-  /// (`onCameraMoveStartedPlatform(null)`). iOS sendet sie gar nicht erst. Der
-  /// Umweg über die **unerklärte Bewegung** ist deshalb alternativlos: eine
-  /// Bewegung, die eintrifft, während der Host nicht selbst steuert, war der
-  /// Nutzer.
+  /// Kanal wirklich sendet, wirft `method_channel_maplibre_gl.dart:48-49` weg.
+  /// iOS sendet sie gar nicht erst.
+  ///
+  /// Früher schloss der Host aus der Zeit: Was später als 200 ms nach der
+  /// eigenen Fahrt eintraf, galt als Hand. Auf einem langsamen Gerät kommt das
+  /// letzte Bild der eigenen Fahrt später, und dann blieb die Karte stehen,
+  /// während die Figur hinauslief. Zwei Kompasswerte kurz nacheinander lösten
+  /// dasselbe aus. **Jetzt zählt der Finger selbst:** Flutter sieht jede
+  /// Berührung der Karte, auch die, die an die native Ansicht weitergehen. Ohne
+  /// ziehenden Finger ist jede Bewegung die eigene, wie spät sie auch kommt.
   void handleCameraMove(MapCameraView view) {
     final MapCameraView? previous = _camera;
     _camera = view;
     _cameraChanges.add(view);
     _expireAnimation(view);
 
-    if (_hostIsSteering(view)) {
+    if (!_handDrags && !_handCoasts) {
       return;
     }
 
-    // Löschweg 3 des Animationszustands: es bewegt sich etwas, das der Host
-    // nicht verursacht hat, also ist seine eigene Bewegung vorbei.
+    // Löschweg 3 des Animationszustands: die Hand hat die Karte, die eigene
+    // Bewegung ist damit abgebrochen.
     _clearAnimation();
     _userIsGesturing = true;
+    _userWasInPicture = false;
     _lastUnexplainedMoveAt = _now();
 
     if (previous != null &&
         isManualBearingChange(
           previousBearing: previous.bearing,
           newBearing: view.bearing,
-          // An dieser Stelle steuert der Host nachweislich nicht, sonst wäre
-          // oben schon zurückgekehrt worden.
-          hostIsSteering: false,
+          hostIsSteering: !_handTurns,
         )) {
       _bearingLocked = true;
     }
@@ -470,8 +479,10 @@ class MapCameraHost implements MapHost {
     // Löschweg 2: die Karte steht still, also läuft auch keine eigene
     // Animation mehr, egal was ihr geplantes Ende sagt.
     _clearAnimation();
-    // Das einzige Ende, das das SDK für eine Geste hergibt.
+    // Liegt der Finger noch und ruht nur, geht die Geste weiter: `_handDrags`
+    // bleibt stehen.
     _userIsGesturing = false;
+    _handCoasts = false;
 
     final MapCameraView? view = _camera;
     if (view == null) {
@@ -541,13 +552,11 @@ class MapCameraHost implements MapHost {
   /// [mapFocusHeightShare] der Höhe (P123).
   ///
   /// Läuft, sobald Karte und Größe da sind, und wieder, wenn sich die Größe
-  /// ändert. Als eigene Bewegung angemeldet: die Karte meldet das Setzen als
-  /// Kamerabewegung, und die soll nicht als Finger des Nutzers zählen.
+  /// ändert.
   void _applyTopInset() {
     final MapCameraDriver? driver = _driver;
     final MapViewport? viewport = _viewport;
-    final MapCameraView? view = _camera;
-    if (driver == null || viewport == null || view == null) {
+    if (driver == null || viewport == null || _camera == null) {
       return;
     }
     final double inset = viewport.topInsetInScreenPixels;
@@ -555,7 +564,6 @@ class MapCameraHost implements MapHost {
       return;
     }
     _topInset = inset;
-    _steerTo(_now() + steeringGrace, view.bearing);
     reportDetached(driver.setTopInset(inset), origin: 'map.host.top_inset');
   }
 
@@ -637,6 +645,7 @@ class MapCameraHost implements MapHost {
     }
 
     _expireAnimation(view);
+    _resumeWhenUserWalkedOut(intent, view);
 
     final MapCameraVerdict verdict = decideMapCameraIntent(
       intent: intent,
@@ -830,6 +839,7 @@ class MapCameraHost implements MapHost {
     if (intent.freesCamera) {
       _cameraFree = true;
       _freedByUser = false;
+      _userWasInPicture = false;
     }
     if (clearsFollowAnchor(intent)) {
       _clearFollowAnchors();
@@ -876,6 +886,8 @@ class MapCameraHost implements MapHost {
       _clearAnimation();
     }
 
+    // Eine neue Fahrt beendet das Auslaufen, was danach kommt, ist ihre.
+    _handCoasts = false;
     final MapCameraView target = _resolve(intent.change, view);
     final Duration now = _now();
 
@@ -883,7 +895,6 @@ class MapCameraHost implements MapHost {
       case MapCameraAnimated(:final Duration duration):
         _animationStartedAt = now;
         _animationEndsAt = now + duration;
-        _steerTo(now + duration + steeringGrace, target.bearing);
         final int token = ++_animationToken;
         reportDetached(
           driver
@@ -892,7 +903,6 @@ class MapCameraHost implements MapHost {
           origin: 'map.host.animate',
         );
       case MapCameraImmediate():
-        _steerTo(now + steeringGrace, target.bearing);
         // Ein Sprung ist sofort da, seine Meldung nicht. Ohne diese Zeile füllte
         // ein Kompasswert in der Lücke seine Teiländerung mit dem alten
         // Mittelpunkt auf und zöge die Karte dorthin zurück. Bei einer Fahrt
@@ -950,7 +960,7 @@ class MapCameraHost implements MapHost {
       now: _now(),
       animationStartedAt: _animationStartedAt,
       animationEndsAt: _animationEndsAt,
-      userIsGesturing: _userIsGesturing,
+      userIsGesturing: _userIsGesturing || _fingers > 0,
       lastUnexplainedMoveAt: _lastUnexplainedMoveAt,
       bearingLocked: _bearingLocked,
       cameraFree: _cameraFree,
@@ -959,75 +969,37 @@ class MapCameraHost implements MapHost {
     );
   }
 
-  /// Ob die Bewegung, die gerade eintrifft, vom Host kommt.
+  /// Holt das Folgen zurück, wenn die Figur aus der Übersicht hinausläuft
+  /// (P121).
   ///
-  /// Zwei Quellen: eine laufende eigene Animation, und das kurze Fenster nach
-  /// einem eigenen Aufruf ([steeringGrace]). Die Frage „läuft eine Animation"
-  /// beantwortet ausschließlich `MapCameraSituation.isAnimating`, damit die
-  /// Regel nicht an zwei Stellen steht und auseinanderlaufen kann.
+  /// „Weg zeigen“ stellt die Kamera frei, damit Figur und Ziel im Bild stehen
+  /// bleiben. Dieser Grund ist weg, sobald die Figur den Rand erreicht: Vorher
+  /// lief sie hinaus, und zwei Geschichten später war sie immer noch fort.
   ///
-  /// ## Warum das Fenster allein nicht reicht
-  ///
-  /// **Ein Fenster, das jeder eigene Aufruf verlängert, schließt sich nie,
-  /// solange der Host folgt.** Das Blickrichtungs-Folgen arbeitet mit
-  /// `MapCameraImmediate` und tickt so schnell, wie der Kompass liefert; bei
-  /// einem Tick alle 100 ms stünde hier dauerhaft `true`, [handleCameraMove]
-  /// kehrte vor [isManualBearingChange] zurück, und eine echte
-  /// Zwei-Finger-Drehung rastete **nie** ein. Vorrangregel 2 wäre genau in der
-  /// Lage außer Kraft, für die es sie gibt: der Nutzer übernimmt die Karte,
-  /// **während** der Kompass sie dreht. Die Quelle rastet dort bedingungslos
-  /// ein, `screen-map.jsx:1692` fragt allein `e.originalEvent`.
-  ///
-  /// Deshalb prüft das offene Fenster zusätzlich, ob die eintreffende
-  /// Blickrichtung zu der passt, die der Host zuletzt selbst gesetzt hat.
-  /// Weicht sie um mehr als das Rundungszittern ab, hat sie kein eigener
-  /// Aufruf verursacht, und sie gilt als Bewegung des Nutzers.
-  ///
-  /// **Gemessen wird nur die Blickrichtung, und das ist Absicht.** Das Fenster
-  /// gibt es für die verzögerte Rückmeldung eines `setBearing`; Mittelpunkt
-  /// und Zoom eines Nutzers im selben Moment bleiben verschluckt, wie bisher.
-  /// Sie so zu prüfen hieße, drei Toleranzen zu erfinden, für die es keine
-  /// Fundstelle gibt.
-  ///
-  /// **Die Toleranz ist [MapCameraThresholds.manualBearingNoiseDegrees], und
-  /// das ist eine Wahl.** Sie beantwortet hier dieselbe Frage wie dort, „ist
-  /// diese Drehung Rauschen oder echt", deshalb dieselbe Zahl statt einer
-  /// neuen erfundenen. **Ungeprüft und ohne Gerät nicht zu klären:** ob das
-  /// SDK nach einem `moveCamera` wirklich die gesetzte Blickrichtung
-  /// zurückmeldet. Käme sie um mehr als 0,25 Grad verändert zurück, hielte der
-  /// Host seinen eigenen Sprung für eine Nutzerdrehung und rastete ein. Zu
-  /// messen ist das zusammen mit [steeringGrace], im selben Gerätelauf.
-  ///
-  /// Während einer **laufenden Animation** bleibt es beim bedingungslosen
-  /// `true`: dort steht die Kamera zwischen Start und Ziel, ein Vergleich mit
-  /// dem Ziel wäre bei jedem Zwischenbild falsch. Das ist die bekannte
-  /// Abweichung, die `isManualBearingChange` beschreibt, und sie bleibt
-  /// bewusst stehen.
-  bool _hostIsSteering(MapCameraView view) {
-    if (_situationFor(view, null).isAnimating) {
-      return true;
+  /// **Nur wer im Bild stand, kann hinauslaufen.** Ein Flug in eine andere
+  /// Stadt oder zu einem fernen Stopp zeigt die Figur gar nicht, dort bleibt
+  /// die Kamera stehen. Und nach einem Verschieben mit der Hand bleibt sie
+  /// ohnehin, wo sie ist (P26b).
+  void _resumeWhenUserWalkedOut(MapCameraIntent intent, MapCameraView view) {
+    final MapPosition? user = intent.change.center;
+    final MapViewport? viewport = _viewport;
+    if (!_cameraFree ||
+        _freedByUser ||
+        intent is! MapCameraFollow ||
+        intent.kind != MapCameraFollowKind.userPosition ||
+        user == null ||
+        viewport == null ||
+        _situationFor(view, null).isAnimating) {
+      return;
     }
-    final _Steering? steering = _steering;
-    if (steering == null || _now() >= steering.until) {
-      return false;
+    if (isInPicture(position: user, view: view, viewport: viewport)) {
+      _userWasInPicture = true;
+      return;
     }
-    return shortestBearingDeltaDegrees(steering.bearing, view.bearing).abs() <=
-        MapCameraThresholds.manualBearingNoiseDegrees;
-  }
-
-  /// Schreibt fest, bis wann und wohin der Host zuletzt selbst gesteuert hat.
-  ///
-  /// Das Ende wird verlängert und nie verkürzt: eine Animation über zwei
-  /// Sekunden darf ein Sprung, der währenddessen dazwischenfährt, nicht auf
-  /// 200 ms zusammenstreichen. Die Blickrichtung dagegen ist immer die des
-  /// **letzten** Aufrufs, denn nur sie sagt etwas darüber, was das SDK gleich
-  /// zurückmelden wird.
-  void _steerTo(Duration until, double bearing) {
-    final _Steering? current = _steering;
-    _steering = _Steering(
-      until: current == null || until > current.until ? until : current.until,
-      bearing: bearing,
-    );
+    if (_userWasInPicture) {
+      _cameraFree = false;
+      _userWasInPicture = false;
+    }
   }
 
   /// Löschweg 1: die mitgegebene Dauer ist um.

@@ -122,6 +122,10 @@ class _UsernameSheetState extends ConsumerState<UsernameSheet> {
             checkingBadge: strings.text('username.checking'),
             takenBadge: strings.text('username.taken'),
             notAllowedBadge: strings.text('username.notAllowed'),
+            problem: switch (usernameProblemKey(_name.text)) {
+              final String key => strings.text(key),
+              null => null,
+            },
           ),
           if (choice == UsernameChoice.failed)
             Padding(

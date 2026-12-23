@@ -12,6 +12,7 @@ import 'package:fact_app/map/presentation/map_camera_driver.dart';
 import 'package:fact_app/map/presentation/map_camera_host.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/map_hand.dart';
 import '../../../support/recording_diagnostic_sink.dart';
 import '../../../support/test_clock.dart';
 
@@ -108,9 +109,13 @@ void main() {
       host.bindSurface(driver: driver, camera: camera ?? viewAt());
 
   /// Bringt die Blickrichtung zum Einrasten, so wie eine Zwei-Finger-Drehung
-  /// es tut: eine Kamerabewegung, die der Host nicht verursacht hat.
+  /// es tut.
   void userRotatesTo(double bearing, {double zoom = 15, double pitch = 58}) {
-    host.handleCameraMove(viewAt(bearing: bearing, zoom: zoom, pitch: pitch));
+    handMoves(
+      host,
+      viewAt(bearing: bearing, zoom: zoom, pitch: pitch),
+      fingers: 2,
+    );
     expect(host.debugBearingLocked, isTrue, reason: 'Vorbedingung');
   }
 
@@ -294,9 +299,7 @@ void main() {
       host
         ..reducesMotion = true
         ..submitIntent(recenterIntent(target: munich, currentZoom: 15));
-      clock.advance(
-        MapCameraHost.steeringGrace + const Duration(milliseconds: 1),
-      );
+      clock.advance(const Duration(seconds: 3));
       host.handleCameraMove(driver.calls.single.target);
       expect(host.debugCameraFree, isFalse);
     });
@@ -340,7 +343,7 @@ void main() {
       // Seit `89921fd` reißt das GPS die Karte nicht mehr zurück, wenn der
       // Nutzer sie verschoben hat. Erst „zurück zu mir“ holt sie zurück.
       void userPansTo(MapPosition center) {
-        host.handleCameraMove(viewAt(center: center));
+        handMoves(host, viewAt(center: center));
         host.handleCameraIdle();
       }
 
@@ -359,7 +362,11 @@ void main() {
         // Die PWA schaltet nur bei `dragstart` auf frei (`:2949`), nicht beim
         // Zoomen. Ein Pinch verschiebt die Mitte mit, ändert aber den Zoom.
         bind();
-        host.handleCameraMove(viewAt(center: northOf(munich, 30), zoom: 16));
+        handMoves(
+          host,
+          viewAt(center: northOf(munich, 30), zoom: 16),
+          fingers: 2,
+        );
         host.handleCameraIdle();
 
         expect(host.debugCameraFree, isFalse);
@@ -444,6 +451,86 @@ void main() {
       expect(lastSuppression(), 'cameraFree');
     });
 
+    /// „Weg zeigen“ zu einem Ziel im Norden, die Fahrt ist vorbei.
+    void showWay() {
+      bind();
+      host
+        ..handleViewportChange(phone, devicePixelRatio: 2)
+        ..submitIntent(
+          wayOverviewIntent(
+            user: munich,
+            target: northOf(munich, 1200),
+            viewport: phone,
+            currentPitch: 58,
+          ),
+        );
+      clock.advance(const Duration(seconds: 2));
+      host
+        ..handleCameraMove(driver.calls.last.target)
+        ..handleCameraIdle();
+      clock.advance(const Duration(seconds: 2));
+      driver.calls.clear();
+    }
+
+    test('läuft die Figur aus der Übersicht hinaus, folgt die Karte wieder '
+        '(P121)', () {
+      showWay();
+      host.submitIntent(userPositionFollowIntent(northOf(munich, 200)));
+      expect(driver.calls, isEmpty, reason: 'noch im Bild');
+
+      final MapPosition outside = northOf(munich, -900);
+      host.submitIntent(userPositionFollowIntent(outside));
+
+      expect(driver.calls.single.target.center, outside);
+      expect(host.followsUser, isTrue);
+    });
+
+    test('wer die Karte selbst verschoben hat, behält sie, auch wenn die Figur '
+        'hinausläuft', () {
+      showWay();
+      host.submitIntent(userPositionFollowIntent(munich));
+      final MapCameraView overview = host.camera!;
+      handMoves(
+        host,
+        MapCameraView(
+          center: northOf(overview.center, 60),
+          zoom: overview.zoom,
+          bearing: overview.bearing,
+          pitch: overview.pitch,
+        ),
+      );
+      host
+        ..handleCameraIdle()
+        ..submitIntent(userPositionFollowIntent(northOf(munich, -900)));
+
+      expect(driver.calls, isEmpty);
+      expect(host.followsUser, isFalse);
+    });
+
+    test('ein Flug in eine andere Stadt bleibt dort, die Figur war dort nie im '
+        'Bild', () {
+      bind();
+      const MapPosition rome = MapPosition(latitude: 41.9, longitude: 12.5);
+      host
+        ..handleViewportChange(phone, devicePixelRatio: 2)
+        ..submitIntent(userPositionFollowIntent(munich));
+      clock.advance(const Duration(seconds: 2));
+      host.submitIntent(cityFlightIntent(rome));
+      clock.advance(const Duration(seconds: 3));
+      host
+        ..handleCameraMove(driver.calls.last.target)
+        ..handleCameraIdle();
+      clock.advance(const Duration(seconds: 1));
+      driver.calls.clear();
+
+      host
+        ..submitIntent(userPositionFollowIntent(northOf(munich, 50)))
+        ..submitIntent(userPositionFollowIntent(northOf(munich, 100)));
+
+      expect(driver.calls, isEmpty);
+      expect(host.followsUser, isFalse);
+    });
+
     test('„zurück zu mir“ holt das Folgen zurück', () {
       bind();
       host.submitIntent(
@@ -498,9 +585,9 @@ void main() {
       bind();
       await listen();
 
-      host.handleCameraMove(viewAt(center: northOf(munich, 50)));
-      host.handleCameraMove(viewAt(center: northOf(munich, 100)));
-      host.handleCameraMove(viewAt(center: northOf(munich, 150)));
+      handMoves(host, viewAt(center: northOf(munich, 50)));
+      handMoves(host, viewAt(center: northOf(munich, 100)));
+      handMoves(host, viewAt(center: northOf(munich, 150)));
       host.handleCameraIdle();
       await pumpEventQueue();
 
@@ -511,11 +598,11 @@ void main() {
       // `if (... camModeRef.current === 'free') return;` (`:2950`).
       bind();
       await listen();
-      host.handleCameraMove(viewAt(center: northOf(munich, 100)));
+      handMoves(host, viewAt(center: northOf(munich, 100)));
       host.handleCameraIdle();
 
       clock.advance(const Duration(seconds: 3));
-      host.handleCameraMove(viewAt(center: northOf(munich, 300)));
+      handMoves(host, viewAt(center: northOf(munich, 300)));
       host.handleCameraIdle();
       await pumpEventQueue();
 
@@ -539,11 +626,8 @@ void main() {
       host.handleCameraIdle();
       await pumpEventQueue();
       expect(pans, 0, reason: 'die Übersicht selbst ist kein Verschieben');
-      // Der Stillstand nach dem Zoomwechsel gibt die Auto-Neigung ab
-      // (300 ms); ein Schieben in dieser Fahrt verschluckte der Host.
-      clock.advance(const Duration(seconds: 1));
-
-      host.handleCameraMove(
+      handMoves(
+        host,
         MapCameraView(
           center: northOf(overview.center, 200),
           zoom: overview.zoom,
@@ -563,7 +647,7 @@ void main() {
       // Übersicht vergessen, dass die Kamera vorher freigeschoben war.
       bind();
       await listen();
-      host.handleCameraMove(viewAt(center: northOf(munich, 100)));
+      handMoves(host, viewAt(center: northOf(munich, 100)));
       host.handleCameraIdle();
       await pumpEventQueue();
       expect(pans, 1, reason: 'Vorbedingung');
@@ -576,7 +660,8 @@ void main() {
       clock.advance(const Duration(seconds: 2));
       host.handleCameraIdle();
       clock.advance(const Duration(seconds: 1));
-      host.handleCameraMove(
+      handMoves(
+        host,
         MapCameraView(
           center: northOf(overview.center, 200),
           zoom: overview.zoom,
@@ -592,8 +677,8 @@ void main() {
     test('die Fahrt in die Übersicht zählt nicht, auch wenn ein Bild wie '
         'ein Verschieben aussieht', () async {
       // Ein Zwischenbild mit unverändertem Zoom und versetzter Mitte erfüllt
-      // `isManualPan`. Dass es nicht zählt, liegt allein daran, dass der
-      // Host gerade selbst steuert.
+      // `isManualPan`. Dass es nicht zählt, liegt allein daran, dass kein
+      // Finger auf der Karte liegt.
       bind();
       await listen();
       showOverview();
@@ -611,7 +696,7 @@ void main() {
         'wieder', () async {
       bind();
       await listen();
-      host.handleCameraMove(viewAt(center: northOf(munich, 300)));
+      handMoves(host, viewAt(center: northOf(munich, 300)));
       host.handleCameraIdle();
       clock.advance(const Duration(seconds: 2));
 
@@ -624,7 +709,7 @@ void main() {
       expect(pans, 1, reason: 'die Rückfahrt ist die des Hosts');
 
       clock.advance(const Duration(seconds: 2));
-      host.handleCameraMove(viewAt(center: northOf(munich, 80)));
+      handMoves(host, viewAt(center: northOf(munich, 80)));
       await pumpEventQueue();
 
       expect(pans, 2);
@@ -634,7 +719,11 @@ void main() {
       bind();
       await listen();
 
-      host.handleCameraMove(viewAt(center: northOf(munich, 30), zoom: 16));
+      handMoves(
+        host,
+        viewAt(center: northOf(munich, 30), zoom: 16),
+        fingers: 2,
+      );
       host.handleCameraIdle();
       await pumpEventQueue();
 

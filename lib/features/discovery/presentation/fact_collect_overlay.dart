@@ -78,6 +78,7 @@ import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/next_fact.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
@@ -99,6 +100,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_tar
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_touch_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/tour_stop_requests.dart';
@@ -122,6 +124,7 @@ import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/reachability/server_reachability.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -997,6 +1000,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     widget.onOpenFact(factId);
   }
 
+  /// Die Ebene der Ballons, damit die Figur ihnen den Tipp lassen kann.
+  final GlobalKey _balloonLayerKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
     final _FactBurst? burst = _burst;
@@ -1015,13 +1021,17 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       children: <Widget>[
         ?widget.ownStories,
         if (!ref.watch(mapShowsTourRouteProvider))
-          FactBalloonOverlay(onBalloonTap: _onBalloonTap),
+          FactBalloonOverlay(
+            key: _balloonLayerKey,
+            onBalloonTap: _onBalloonTap,
+          ),
         // Über den Ballons, wie in der Quelle (`z-index: MAP_AVATAR_Z - 50`,
         // `sm:2664`), und unter Münzflug und Karte.
         const FactWayTargetPin(),
         // P30: die Figur vor allen Pins und unter Münzflug und Karte, siehe
         // [FactCollectOverlay.userMarker].
-        ?widget.userMarker,
+        if (widget.userMarker case final Widget marker)
+          _YieldsTapsTo(layer: _balloonLayerKey, child: marker),
         // P54: der Tagesballon neben der Figur, über ihr und unter Münzflug
         // und Karte unten.
         ?widget.dailyBalloon,
@@ -1112,12 +1122,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
     final Widget? daily = hasTour
         ? null
-        : _dailyCard(
-            hasPick: card != null,
-            near: near,
-            pickDistance: live?.distanceInMeters,
-            safeBottom: safeBottom,
-          );
+        : _dailyCard(hasPick: card != null, near: near, safeBottom: safeBottom);
     if (daily != null) {
       return daily;
     }
@@ -1220,7 +1225,6 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   Widget? _dailyCard({
     required bool hasPick,
     required bool near,
-    required double? pickDistance,
     required double safeBottom,
   }) {
     final VoidCallback? open = widget.onOpenDaily;
@@ -1228,17 +1232,13 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return null;
     }
     final MapDailyInvite? invite = ref.watch(mapDailyInviteProvider);
-    final DevicePosition? fix = _fix;
     if (invite == null ||
         !showsDailyCard(
           invite,
           tapped: _teaser != null,
           near: near,
           hasPick: hasPick,
-          collapsed: _nextCollapsed,
-          located: fix != null,
-          pickDistance: pickDistance,
-          walking: isWalkingSpeed(fix?.speedInMetersPerSecond),
+          searching: _isSearchingNext(),
         )) {
       return null;
     }
@@ -1253,6 +1253,20 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       ),
     );
   }
+
+  /// Ob noch offen ist, welcher Fakt der nächste ist: mit Ortung fehlen nur
+  /// noch die Fakten, ohne sie kommt entweder noch eine oder es gibt keine.
+  bool _isSearchingNext() => _fix != null
+      ? _latestOverlay == null
+      : switch (ref.watch(locationAccessProvider)) {
+          LocationPhase.denied ||
+          LocationPhase.serviceOff ||
+          LocationPhase.later => false,
+          LocationPhase.checking ||
+          LocationPhase.primeCard ||
+          LocationPhase.requesting ||
+          LocationPhase.active => true,
+        };
 
   /// Der nächste offene Fakt als Karte, `nearbyFact` (`sm:2477-2485`), oder
   /// `null` ohne Ortung, ohne Fakten oder ohne offenen Fakt.
@@ -1555,10 +1569,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return;
     }
     final MapPosition user = mapPositionOf(fix);
-    if (!wayOverviewMovesCameraAt(user.distanceInMetersTo(teaser.position))) {
-      // Bis 250 m bleibt die Kamera (`:4774-4776`).
-      return;
-    }
+    // Bis 250 m bleibt die Kamera (`:4774-4776`), außer das Ziel steckt hinter
+    // der Karte oder neben dem Bild. Die Quelle lässt es dort (P121, E-504).
+    final bool isFar = wayOverviewMovesCameraAt(
+      user.distanceInMetersTo(teaser.position),
+    );
     if (_host.camera == null || _host.viewport == null) {
       // Vor dem ersten Bild der Karte gibt es nichts einzupassen.
       return;
@@ -1586,6 +1601,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         final MapScreenPoint? at = located.isEmpty ? null : located.first;
         // Keine Antwort oder ein gespiegelter Punkt zählt als „nicht im
         // Bild“, wie der `catch` der Quelle `onScreen` auf `false` lässt.
+        // Nah am Ziel bleibt der Blick ohne Antwort stehen.
+        if (at == null && !isFar) {
+          return;
+        }
         if (at != null && at.isInFrontOfCamera) {
           // Gerätepixel in Stilpixel, Begründung an
           // `FactBalloonOverlay._balloonAt`.
@@ -1902,4 +1921,44 @@ class _FactTeaser {
     zoomBeforeOverview: inOverview ? zoomBeforeOverview : null,
     isForTour: isForTour,
   );
+}
+
+/// Lässt einen Tipp zu [layer] durch, wenn dort etwas liegt (P121, E-519).
+///
+/// Am eigenen Ort steht die Figur genau vor dem Ballon, wie in der Quelle. Der
+/// Tipp gilt dann der Geschichte und nicht der Figur.
+class _YieldsTapsTo extends SingleChildRenderObjectWidget {
+  const _YieldsTapsTo({required this.layer, required super.child});
+
+  final GlobalKey layer;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderYieldsTapsTo(layer);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderYieldsTapsTo renderObject,
+  ) => renderObject.layerKey = layer;
+}
+
+class _RenderYieldsTapsTo extends RenderProxyBox {
+  _RenderYieldsTapsTo(this.layerKey);
+
+  GlobalKey layerKey;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final RenderObject? below = layerKey.currentContext?.findRenderObject();
+    if (below is RenderBox &&
+        below.hasSize &&
+        below.hitTest(
+          BoxHitTestResult(),
+          position: below.globalToLocal(localToGlobal(position)),
+        )) {
+      return false;
+    }
+    return super.hitTest(result, position: position);
+  }
 }

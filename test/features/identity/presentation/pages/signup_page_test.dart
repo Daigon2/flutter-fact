@@ -564,6 +564,77 @@ void main() {
       expect(auth.checkedUsernames, isEmpty);
     });
 
+    group('sagt, was am Namen nicht stimmt (P121, Fund 12)', () {
+      for (final (AppLanguage language, String name, String problem)
+          in <(AppLanguage, String, String)>[
+            (
+              AppLanguage.de,
+              'Jonas M',
+              'Ein Leerzeichen geht hier nicht, ein Unterstrich schon.',
+            ),
+            (
+              AppLanguage.de,
+              'jörg-m',
+              'Erlaubt sind nur a bis z, Ziffern und der Unterstrich.',
+            ),
+            (AppLanguage.de, 'jo', 'Mindestens 3 Zeichen.'),
+            (
+              AppLanguage.en,
+              'Jonas M',
+              'You can’t use a space here, but an underscore is fine.',
+            ),
+            (
+              AppLanguage.en,
+              'jörg-m',
+              'Only a to z, digits and the underscore are allowed.',
+            ),
+            (AppLanguage.en, 'jo', 'At least 3 characters.'),
+          ]) {
+        testWidgets('${language.code}: „$name“', (tester) async {
+          await pumpSignup(tester, language: language);
+          await tester.enterText(usernameInput(), name);
+          await tester.pump();
+          expect(find.text(problem), findsOneWidget);
+
+          await tester.enterText(usernameInput(), 'jonas_m');
+          await tester.pump();
+          expect(find.text(problem), findsNothing);
+          await tester.pumpAndSettle();
+        });
+      }
+
+      testWidgets('die Meldung oben geht weg, sobald man den Namen ändert', (
+        tester,
+      ) async {
+        await pumpSignup(tester);
+        await fillForm(tester);
+        await tester.enterText(usernameInput(), 'Jonas M');
+        await tester.pump();
+        await submit(tester);
+        const String message =
+            'Der Benutzername passt noch nicht. Der Grund steht am Feld.';
+        expect(find.text(message), findsOneWidget);
+        expect(find.text('Pflichtfeld'), findsNothing);
+
+        await tester.enterText(usernameInput(), 'jonas_m');
+        await tester.pump();
+        expect(find.text(message), findsNothing);
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('ebenso die Meldung zum Kästchen, sobald es sitzt', (
+        tester,
+      ) async {
+        await pumpSignup(tester);
+        await fillForm(tester, acceptTerms: false);
+        await submit(tester);
+        const String message = 'Bitte stimm der Datenschutzerklärung zu.';
+        expect(find.text(message), findsOneWidget);
+        await tick(tester, privacyBox());
+        expect(find.text(message), findsNothing);
+      });
+    });
+
     testWidgets('ein geleertes Feld hat kein Abzeichen', (tester) async {
       // Bewusste Abweichung: die Quelle setzt hier `invalid` und zeigt ein rotes
       // Kreuz an einem leeren Feld.
@@ -949,7 +1020,7 @@ void main() {
         find.text('Bitte stimm der Datenschutzerklärung zu.'),
         findsOneWidget,
       );
-      expect(find.text('Pflichtfeld'), findsNothing);
+      expect(find.textContaining('Der Benutzername'), findsNothing);
     });
 
     testWidgets('mit Einwilligung bleibt die Username-Meldung übrig', (
@@ -961,7 +1032,12 @@ void main() {
       await fillForm(tester);
       await submit(tester);
 
-      expect(find.text('Pflichtfeld'), findsOneWidget);
+      expect(
+        find.text(
+          'Der Benutzername passt noch nicht. Der Grund steht am Feld.',
+        ),
+        findsOneWidget,
+      );
       expect(auth.signUpCount, 0);
     });
 
@@ -975,7 +1051,7 @@ void main() {
       await tick(tester, ageBox());
       await submit(tester);
 
-      expect(find.text('Pflichtfeld'), findsOneWidget);
+      expect(find.text('Bitte gib einen Benutzernamen ein.'), findsOneWidget);
       expect(auth.signUpCount, 0);
     });
 

@@ -20,6 +20,7 @@ import 'package:fact_app/map/presentation/map_projection_driver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
+import '../../support/map_hand.dart';
 import '../../support/recording_diagnostic_sink.dart';
 import '../../support/test_clock.dart';
 
@@ -410,12 +411,11 @@ void main() {
       expect(driver.calls, hasLength(2));
     });
 
-    test('ist gelöscht, wenn eine unerklärte Bewegung eintrifft', () {
+    test('ist gelöscht, wenn eine die Hand die Karte bewegt', () {
       bind();
       host.submitIntent(oneShot());
-      // Nach dem Steuerfenster: was jetzt kommt, kam nicht vom Host.
       clock.advance(const Duration(seconds: 3));
-      host.handleCameraMove(viewAt(zoom: 12));
+      handMoves(host, viewAt(zoom: 12));
 
       expect(host.debugAnimationEndsAt, isNull);
     });
@@ -439,11 +439,11 @@ void main() {
     );
   });
 
-  group('Unerklärte Bewegung', () {
+  group('Die Hand auf der Karte', () {
     test('macht aus einer Kamerabewegung eine Nutzergeste', () {
       bind();
       clock.advance(const Duration(seconds: 4));
-      host.handleCameraMove(viewAt(zoom: 12));
+      handMoves(host, viewAt(zoom: 12));
 
       expect(host.debugUserIsGesturing, isTrue);
       expect(host.debugLastUnexplainedMoveAt, const Duration(seconds: 4));
@@ -472,9 +472,7 @@ void main() {
           motion: const MapCameraImmediate(),
         ),
       );
-      clock.advance(
-        MapCameraHost.steeringGrace - const Duration(milliseconds: 1),
-      );
+      clock.advance(const Duration(milliseconds: 199));
       host.handleCameraMove(viewAt(bearing: 90));
 
       expect(host.debugUserIsGesturing, isFalse);
@@ -498,41 +496,104 @@ void main() {
       expect(host.debugLastUnexplainedMoveAt, isNull);
     });
 
-    test('ist eine Viertelsekunde nach einem Sprung vorbei', () {
-      // **Absichtlich eine feste Zahl statt `steeringGrace`.** Ein Test, der
-      // die Konstante selbst einsetzt, wandert mit ihr mit und bindet sie nach
-      // oben überhaupt nicht: `steeringGrace` auf eine Stunde zu setzen
-      // überlebte ihn. Gebunden wird hier die Größenordnung, nicht der
-      // Schätzwert selbst, denn ein Fenster, das eine Viertelsekunde übersteht,
-      // verschluckt das Schieben des Nutzers unmittelbar nach jeder eigenen
-      // Kamerabewegung.
+    test('zählt auch mitten in der eigenen Fahrt', () {
+      // Das SDK bricht seine Fahrt ab, sobald ein Finger zieht. Früher
+      // verschluckte der Host das Schieben, solange seine Fahrt laufen sollte,
+      // und holte die Karte gleich wieder zurück.
       bind();
-      host.submitIntent(
-        oneShot(
-          change: const MapCameraChange(zoom: 16),
-          motion: const MapCameraImmediate(),
-        ),
-      );
-      clock.advance(const Duration(milliseconds: 250));
-      host.handleCameraMove(viewAt(zoom: 16));
+      host.submitIntent(gpsFollow(northOf(munich, 100)));
+      clock.advance(const Duration(milliseconds: 100));
+      handMoves(host, viewAt(center: northOf(munich, 500)));
 
-      expect(host.debugUserIsGesturing, isTrue);
-      expect(
-        host.debugLastUnexplainedMoveAt,
-        const Duration(milliseconds: 250),
-      );
+      expect(host.debugAnimationEndsAt, isNull);
+      expect(host.debugCameraFree, isTrue);
     });
 
-    test('merkt sich jede unerklärte Bewegung, nicht nur die erste', () {
+    test('eine Berührung ohne Ziehen zählt nicht: ein Tipp auf einen Ballon '
+        'lässt die Karte folgen', () {
+      bind();
+      host
+        ..handleFingerDown()
+        ..handleFingerUp()
+        ..submitIntent(gpsFollow(northOf(munich, 100)));
+      clock.advance(const Duration(seconds: 3));
+      host.handleCameraMove(viewAt(center: northOf(munich, 100)));
+
+      expect(host.followsUser, isTrue);
+    });
+
+    test('ein liegender Finger hält das Folgen der Blickrichtung an', () {
+      // `userInteracting` ab `touchstart` (`screen-map.jsx:2810`).
+      bind();
+      host
+        ..handleFingerDown()
+        ..submitIntent(bearingFollow(90));
+      expect(driver.calls, isEmpty);
+      expect(sink.events.last.attributes['reason'], 'userGesture');
+
+      host
+        ..handleFingerUp()
+        ..submitIntent(bearingFollow(90));
+      expect(driver.calls, hasLength(1));
+    });
+
+    test('läuft die Karte nach dem Loslassen aus, ist das noch die Hand', () {
+      bind();
+      host
+        ..handleFingerDown()
+        ..handleFingerDrag()
+        ..handleFingerUp()
+        ..handleCameraMove(viewAt(center: northOf(munich, 80)));
+
+      expect(host.debugCameraFree, isTrue);
+    });
+
+    test('nach dem Stillstand gehört die nächste Bewegung wieder dem Host', () {
+      bind();
+      handMoves(host, viewAt(zoom: 16), fingers: 2);
+      host
+        ..handleCameraIdle()
+        ..handleCameraMove(viewAt(zoom: 16, center: northOf(munich, 80)));
+
+      expect(host.debugCameraFree, isFalse);
+    });
+
+    test('fährt der Host nach dem Loslassen selbst, ist es seine Bewegung', () {
+      bind();
+      host
+        ..handleFingerDown()
+        ..handleFingerDrag()
+        ..handleFingerUp()
+        ..submitIntent(gpsFollow(northOf(munich, 100)))
+        ..handleCameraMove(viewAt(center: northOf(munich, 50)));
+
+      expect(host.debugCameraFree, isFalse);
+    });
+
+    test('eine neue Karte beginnt ohne Finger', () {
+      bind();
+      host
+        ..handleFingerDown()
+        ..handleFingerDrag()
+        ..unbindSurface();
+      bind();
+      host
+        ..handleFingerUp()
+        ..handleCameraMove(viewAt(center: northOf(munich, 50)));
+
+      expect(host.debugCameraFree, isFalse);
+    });
+
+    test('merkt sich jede Bewegung der Hand, nicht nur die erste', () {
       // Lesart B von `manualMoveGrace` misst gegen diesen Zeitpunkt. Bliebe er
       // auf der allerersten Nutzerbewegung stehen, ginge der Umschalter beim
       // ersten Versuch kaputt, und zwar in die gefährliche Richtung: die Karte
       // folgte wieder, während der Nutzer noch schiebt.
       bind();
       clock.advance(const Duration(seconds: 1));
-      host.handleCameraMove(viewAt(zoom: 12));
+      handMoves(host, viewAt(zoom: 12));
       clock.advance(const Duration(seconds: 1));
-      host.handleCameraMove(viewAt(zoom: 13));
+      handMoves(host, viewAt(zoom: 13));
 
       expect(host.debugLastUnexplainedMoveAt, const Duration(seconds: 2));
     });
@@ -542,7 +603,7 @@ void main() {
       // es hergibt.
       bind();
       clock.advance(const Duration(seconds: 4));
-      host.handleCameraMove(viewAt(zoom: 12));
+      handMoves(host, viewAt(zoom: 12));
       expect(host.debugUserIsGesturing, isTrue);
 
       host.handleCameraIdle();
@@ -550,11 +611,40 @@ void main() {
     });
   });
 
+  group('Eigene Bewegung, spät gemeldet (P121, Fund 4)', () {
+    test('kommt das letzte Bild einer Fahrt zwei Sekunden zu spät, folgt die '
+        'Karte weiter', () {
+      bind();
+      host.submitIntent(gpsFollow(northOf(munich, 100)));
+      host.handleCameraMove(viewAt(center: northOf(munich, 20)));
+      clock.advance(const Duration(seconds: 3));
+      host.handleCameraMove(viewAt(center: northOf(munich, 100)));
+      host.handleCameraIdle();
+
+      expect(host.followsUser, isTrue);
+      host.submitIntent(gpsFollow(northOf(munich, 200)));
+      expect(driver.calls, hasLength(2));
+    });
+
+    test('meldet die Karte zwei Kompasswerte nacheinander, gilt der ältere '
+        'nicht als Drehung von Hand', () {
+      bind();
+      host
+        ..submitIntent(bearingFollow(10))
+        ..submitIntent(bearingFollow(20))
+        ..handleCameraMove(viewAt(bearing: 10))
+        ..handleCameraMove(viewAt(bearing: 20));
+
+      expect(host.debugBearingLocked, isFalse);
+      expect(host.followsUser, isTrue);
+    });
+  });
+
   group('Das Einrasten der Blickrichtung', () {
     test('rastet ein, wenn der Nutzer selbst dreht', () {
       bind(camera: viewAt(bearing: 0));
       clock.advance(const Duration(seconds: 4));
-      host.handleCameraMove(viewAt(bearing: 30));
+      handMoves(host, viewAt(bearing: 30), fingers: 2);
 
       expect(host.debugBearingLocked, isTrue);
     });
@@ -564,7 +654,7 @@ void main() {
       // Totzone des Kompass-Folgens.
       bind(camera: viewAt(bearing: 0));
       clock.advance(const Duration(seconds: 4));
-      host.handleCameraMove(viewAt(bearing: 0.1));
+      handMoves(host, viewAt(bearing: 0.1), fingers: 2);
 
       expect(host.debugBearingLocked, isFalse);
     });
@@ -572,7 +662,7 @@ void main() {
     test('hält danach jede Absicht auf, die die Blickrichtung anfasst', () {
       bind(camera: viewAt(bearing: 0));
       clock.advance(const Duration(seconds: 4));
-      host.handleCameraMove(viewAt(bearing: 30));
+      handMoves(host, viewAt(bearing: 30), fingers: 2);
       host.handleCameraIdle();
 
       host.submitIntent(bearingFollow(90));
@@ -586,10 +676,8 @@ void main() {
       // Verhaltensfehler dieses Schritts: der Nutzer übernimmt die Karte,
       // *während* das Blickrichtungs-Folgen sie dreht.
       //
-      // Das Folgen arbeitet mit `MapCameraImmediate`, und jeder Aufruf schob
-      // das Steuerfenster um weitere 200 ms nach vorn. Bei einem Tick alle
-      // 100 ms war es dauerhaft offen, `handleCameraMove` kehrte vor der
-      // Frage nach der Nutzerdrehung zurück, und es rastete **nie** ein.
+      // Solange der Host dafür auf die Uhr sah, rastete hier entweder nie oder
+      // bei jedem eigenen Wert etwas ein.
       bind(camera: viewAt(bearing: 0));
       for (int tick = 1; tick <= 5; tick++) {
         clock.advance(const Duration(milliseconds: 100));
@@ -604,19 +692,30 @@ void main() {
         reason: 'die eigenen Ticks sind keine Nutzerdrehung',
       );
 
-      // 60 ms nach dem letzten Tick, also mitten im Steuerfenster, dreht der
-      // Nutzer mit zwei Fingern um 45 Grad.
+      // 60 ms nach dem letzten Tick dreht der Nutzer mit zwei Fingern.
       clock.advance(const Duration(milliseconds: 60));
-      host.handleCameraMove(viewAt(bearing: 95));
+      handMoves(host, viewAt(bearing: 95), fingers: 2);
 
       expect(host.debugBearingLocked, isTrue);
       expect(host.debugUserIsGesturing, isTrue);
     });
 
+    test('ein einzelner Finger dreht nichts: ein spät gemeldeter Kompasswert '
+        'rastet beim Schieben nicht ein', () {
+      bind();
+      host
+        ..submitIntent(bearingFollow(10))
+        ..submitIntent(bearingFollow(20));
+      handMoves(host, viewAt(bearing: 10, center: northOf(munich, 40)));
+
+      expect(host.debugBearingLocked, isFalse);
+      expect(host.debugCameraFree, isTrue);
+    });
+
     test('löst sich nur durch einen Befehl, der es ausdrücklich sagt', () {
       bind(camera: viewAt(bearing: 0));
       clock.advance(const Duration(seconds: 4));
-      host.handleCameraMove(viewAt(bearing: 30));
+      handMoves(host, viewAt(bearing: 30), fingers: 2);
       expect(host.debugBearingLocked, isTrue);
 
       host.submitIntent(hardReset());
@@ -695,9 +794,9 @@ void main() {
     test('läuft ab der letzten Bewegung und nicht ab der ersten', () {
       final MapCameraHost graced = gracedHost();
       clock.advance(const Duration(seconds: 1));
-      graced.handleCameraMove(viewAt(zoom: 12));
+      handMoves(graced, viewAt(zoom: 12));
       clock.advance(const Duration(seconds: 1));
-      graced.handleCameraMove(viewAt(zoom: 13));
+      handMoves(graced, viewAt(zoom: 13));
 
       // 1,5 s nach der zweiten Bewegung, aber 2,5 s nach der ersten: gegen die
       // erste gemessen wäre die Karenzzeit schon vorbei.
@@ -713,7 +812,7 @@ void main() {
       // grün.
       final MapCameraHost graced = gracedHost();
       clock.advance(const Duration(seconds: 1));
-      graced.handleCameraMove(viewAt(zoom: 12));
+      handMoves(graced, viewAt(zoom: 12));
       clock.advance(const Duration(milliseconds: 2001));
       graced.submitIntent(gpsFollow(northOf(munich, 100)));
 

@@ -242,6 +242,10 @@ void main() {
         'round.room.removed.body',
         'round.room.ok',
         'map.levelUnknownAria',
+        // Was Coins und Level bringt, mit und ohne Konto (P121).
+        'map.coinsWithAccount',
+        'map.coinsGuest',
+        'level.guestNote',
         'map.levelPop.unknown',
         'kiosk.balanceUnknown',
         // Unbekannte Kategorie (P48), Schnitzeljagd ohne Freunde (P50, J35).
@@ -276,6 +280,12 @@ void main() {
         // P101: Karte zu einem schon gesammelten Fakt.
         'map.teaser.collected',
         'username.hintOnce',
+        'username.problem.space',
+        'username.problem.characters',
+        'username.problem.short',
+        'signup.errUsernameMissing',
+        'signup.errUsernameChecking',
+        'signup.errUsername',
         // P123: die Einzahl von „Coins“ (E-350), das nächste Level im Pass und
         // der Hinweis aufs Konto ohne Funktionen, die es nicht gibt (E-365).
         'kiosk.coinLine.one',
@@ -312,6 +322,7 @@ void main() {
         'daily.sendFailed',
         'daily.gone',
         'daily.none',
+        'daily.stats.cityOne',
         // Medaillen (P23). Namen, Einheiten und Stufen stehen in der PWA als
         // Daten in `medals.jsx`; Gast-Satz und Ladefehler sind neu (J42).
         for (final String medal in <String>[
@@ -328,6 +339,7 @@ void main() {
         'medal.tier.gold',
         'medal.tier.platinum',
         'medal.guest',
+        'medal.collectorNote',
         'medal.loadFailed',
         'showcase.saveFailed',
         // P66, P99, neu in P107: der Creator. Die Sätze der PWA versprechen

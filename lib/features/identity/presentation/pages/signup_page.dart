@@ -263,15 +263,28 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     widget.onDone();
   }
 
-  void _toggleTerms() => setState(() => _termsAccepted = !_termsAccepted);
+  void _toggleTerms() {
+    _inputChanged();
+    setState(() => _termsAccepted = !_termsAccepted);
+  }
 
-  void _toggleAge() => setState(() => _ageConfirmed = !_ageConfirmed);
+  void _toggleAge() {
+    _inputChanged();
+    setState(() => _ageConfirmed = !_ageConfirmed);
+  }
+
+  /// Die Meldung oben galt der alten Eingabe (P121, E-507).
+  void _inputChanged() => ref.read(signupProvider.notifier).inputChanged();
 
   void _togglePasswordVisibility() =>
       setState(() => _passwordVisible = !_passwordVisible);
 
-  void _onUsernameChanged(String value) =>
-      ref.read(usernameCheckProvider.notifier).onChanged(value);
+  void _onUsernameChanged(String value) {
+    _inputChanged();
+    ref.read(usernameCheckProvider.notifier).onChanged(value);
+    // Der Satz am Feld hängt am Text, nicht nur am Zustand der Prüfung.
+    setState(() {});
+  }
 
   /// Ein Tap auf eine Stadt. Ein zweiter nimmt sie zurück, das Feld ist
   /// freiwillig.
@@ -369,6 +382,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             checkingBadge: strings.text('username.checking'),
             takenBadge: strings.text('username.taken'),
             notAllowedBadge: strings.text('username.notAllowed'),
+            problem: switch (usernameProblemKey(_username.text)) {
+              final String key => strings.text(key),
+              null => null,
+            },
           ),
           AuthField(
             label: strings.text('onboarding.email'),

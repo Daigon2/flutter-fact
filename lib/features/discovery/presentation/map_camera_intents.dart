@@ -424,18 +424,20 @@ bool wayOverviewMovesCameraAt(double distanceInMeters) =>
     distanceInMeters > wayOverviewMinDistanceMeters;
 
 /// Ränder, innerhalb derer ein Ziel als „frei im Bild“ gilt, in Stilpixeln:
-/// seitlich 24, oben 150 (Kopfzeile), unten 280 (Karte und Tab-Leiste).
-/// `screen-map.jsx:4771`.
+/// seitlich 24, oben 150 (Kopfzeile), unten 320 (Karte und Tab-Leiste).
+/// `screen-map.jsx:4771` rechnet unten 280, die Karte reicht aber bis etwa 300
+/// und verdeckte das Ziel halb (P121, E-504).
 const double wayTargetInViewSide = 24;
 
 /// Siehe [wayTargetInViewSide].
 const double wayTargetInViewTop = 150;
 
 /// Siehe [wayTargetInViewSide].
-const double wayTargetInViewBottom = 280;
+const double wayTargetInViewBottom = 320;
 
 /// Ob das Ziel von „Weg zeigen“ frei im Bild steht, `screen-map.jsx:4766-4772`:
-/// `pt.x > 24 && pt.x < w - 24 && pt.y > 150 && pt.y < h - 280`.
+/// `pt.x > 24 && pt.x < w - 24 && pt.y > 150 && pt.y < h - 280`, unten hier
+/// [wayTargetInViewBottom].
 ///
 /// [x] und [y] in **Stilpixeln**, also die Projektion schon durch das
 /// Pixelverhältnis geteilt; [viewport] ist ohnehin in Stilpixeln. Wie
@@ -468,7 +470,15 @@ const double wayOverviewMaxPitch = 25;
 const double wayOverviewPaddingTop = 290;
 
 /// Siehe [wayOverviewPaddingTop].
-const double wayOverviewPaddingBottom = 250;
+const double wayOverviewPaddingBottom = 320;
+
+/// Der untere Rand der Übersicht auf einem [height] hohen Bildschirm.
+///
+/// [wayOverviewPaddingBottom], solange 100 für den Weg übrig bleiben, aber nie
+/// unter die 250 der Quelle. Auf kleinen Bildschirmen zöge der volle Rand die
+/// Übersicht sonst viel zu weit heraus.
+double wayOverviewPaddingBottomFor(double height) =>
+    (height - wayOverviewPaddingTop - 100).clamp(250, wayOverviewPaddingBottom);
 
 /// Siehe [wayOverviewPaddingTop], links und rechts gleich.
 const double wayOverviewPaddingSide = 70;
@@ -484,7 +494,7 @@ const double wayOverviewPaddingSide = 70;
 /// drehen“) und deckelt die Neigung auf 25. Gerechnet wird deshalb selbst:
 ///
 /// * **Zoom** mit [rectFitZoom] auf die Fläche **ohne** die Ränder, also
-///   Breite minus 140 und Höhe minus 540, höchstens [wayOverviewMaxZoom].
+///   Breite minus 140 und Höhe minus 610, höchstens [wayOverviewMaxZoom].
 /// * **Mittelpunkt** so, dass die Mitte des Rechtecks in der Mitte der
 ///   beschnittenen Fläche liegt. Das ist weiter oben als der Punkt, auf den
 ///   die Kamera schaut ([MapViewport.focusYInScreenPixels]); sie sieht deshalb
@@ -517,7 +527,7 @@ MapCameraOneShot wayOverviewIntent({
   final double paddedHeight =
       viewport.heightInScreenPixels -
       wayOverviewPaddingTop -
-      wayOverviewPaddingBottom;
+      wayOverviewPaddingBottomFor(viewport.heightInScreenPixels);
   final bool heightFits = paddedHeight > 0;
   final double zoom = rectFitZoom(
     rect: rect,

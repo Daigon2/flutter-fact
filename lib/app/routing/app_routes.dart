@@ -409,6 +409,9 @@ class MapRoute extends GoRouteData with $MapRoute {
           ),
           // P44b: „Zum Kiosk“ in der Münz-Blase.
           onOpenKiosk: () => unawaited(const KioskRoute().push<void>(context)),
+          onCreateAccount: () => unawaited(
+            const SignupRoute(returnToOrigin: true).push<void>(context),
+          ),
           // P42: das Städte-Blatt an der Stadt-Pille, derselbe Grund.
           onShowCities: () => unawaited(openCityOverview(context, ref)),
           // P54: Ballon und Karte unten öffnen `/daily`, das Kreuz merkt den
@@ -855,6 +858,9 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           onSignIn: () => unawaited(
             const LoginRoute(returnToOrigin: true).push<void>(context),
           ),
+          onCreateAccount: () => unawaited(
+            const SignupRoute(returnToOrigin: true).push<void>(context),
+          ),
           onSignOut: () => reportDetached(
             ref.read(accountSignOutProvider.notifier).signOut(),
             origin: 'app.account.sign_out',
@@ -1125,8 +1131,9 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
     puzzleId: puzzleId,
     number: number,
     onClose: () => _closeToMap(context),
+    // P121: zuerst zum neuen Konto, dort geht es auch zur Anmeldung.
     onSignIn: () =>
-        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+        unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
   );
 }
 
@@ -1202,8 +1209,9 @@ class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
   Widget build(BuildContext context, GoRouterState state) => HuntPuzzlePage(
     stopIndex: stopIndex,
     onClose: () => _closeToMap(context),
+    // P121: zuerst zum neuen Konto, dort geht es auch zur Anmeldung.
     onSignIn: () =>
-        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+        unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
     onShowResult: () => const ChallengesRoute().go(context),
   );
 }

@@ -398,7 +398,8 @@ class _Answering extends ConsumerWidget {
           _Message(text: strings.text('puzzle.signInHint')),
           PrimaryButton(
             key: PuzzleView.signInKey,
-            label: strings.text('auth.signIn'),
+            // P121, E-505: wer hier ohne Konto steht, hat meist keins.
+            label: strings.text('auth.createAccount'),
             onPressed: view.onSignIn,
           ),
           _SkipButton(onSkip: view.onSkip),
@@ -524,6 +525,10 @@ class _Answering extends ConsumerWidget {
         PuzzleHintPanel(
           puzzle: puzzle,
           session: session,
+          onOpened: () => reportDetached(
+            notifier.restoreHints(puzzle),
+            origin: 'puzzles.hints.restore',
+          ),
           onShowNext: () => reportDetached(
             notifier.showNextHint(puzzle),
             origin: 'puzzles.hint',

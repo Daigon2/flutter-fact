@@ -1090,8 +1090,11 @@ void main() {
             .first,
       );
       final List<Widget> children = stack.children;
+      // In einer Hülle, die den Ballons ihre Tipps lässt (P121).
       final int figure = children.indexWhere(
-        (Widget w) => w.key == const ValueKey<String>('figur'),
+        (Widget w) =>
+            w is SingleChildRenderObjectWidget &&
+            w.child?.key == const ValueKey<String>('figur'),
       );
       final int balloons = children.indexWhere(
         (Widget w) => w is FactBalloonOverlay,

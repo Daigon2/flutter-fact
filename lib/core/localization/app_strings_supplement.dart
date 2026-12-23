@@ -74,6 +74,19 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.coinsUnknownAria':
         'Coins: noch nicht bekannt. Tippen für eine Erklärung',
     'map.levelUnknownAria': 'Level noch nicht bekannt',
+    // P121, E-502: `map.coinsExplain` der PWA verspricht Coins „für jede
+    // gesammelte Geschichte“. Ohne Konto und für Funde von vor der Anmeldung
+    // stimmt das nicht.
+    'map.coinsWithAccount':
+        'Coins bekommst du für jede Geschichte, die du vor Ort mit deinem '
+        'Konto sammelst. Du gibst sie für Tipps bei Rätseln und im Kiosk im '
+        'Profil aus. Coins sind Spielgeld, kein echtes Geld.',
+    'map.coinsGuest':
+        'Coins bekommst du erst mit einem Konto. Was du bis dahin sammelst, '
+        'nimmst du mit, nachträglich gibt es dafür aber keine Coins. Coins '
+        'sind Spielgeld, kein echtes Geld.',
+    'level.guestNote':
+        'Dein Level steigt erst, wenn du mit einem Konto sammelst.',
     'map.levelPop.unknown':
         'Dein Level ist noch nicht geladen. Dafür braucht die App kurz Netz.',
     'kiosk.balanceUnknown':
@@ -225,6 +238,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // `docs/rebuild/fragen.md`.
     'username.hintOnce':
         'Sichtbar in der Rangliste, 3 bis 24 Zeichen. Lässt sich später nicht ändern.',
+    // P121, E-507: was am Benutzernamen nicht stimmt. Die PWA färbt nur das
+    // Feld rot und sagt oben „Pflichtfeld“.
+    'username.problem.space':
+        'Ein Leerzeichen geht hier nicht, ein Unterstrich schon.',
+    'username.problem.characters':
+        'Erlaubt sind nur a bis z, Ziffern und der Unterstrich.',
+    'username.problem.short': 'Mindestens 3 Zeichen.',
+    'signup.errUsernameMissing': 'Bitte gib einen Benutzernamen ein.',
+    'signup.errUsernameChecking':
+        'Der Benutzername wird noch geprüft. Versuch es gleich noch einmal.',
+    'signup.errUsername':
+        'Der Benutzername passt noch nicht. Der Grund steht am Feld.',
     // Die Aktennummer im Kopfbereich der Fakt-Akte,
     // `screen-fact.jsx:367`: `Akte #{fact.nr || fact.id}`. Der Text steht
     // dort wörtlich im JSX und nicht in `translations.jsx`, also kein
@@ -361,6 +386,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'daily.gone':
         'Die letzte Geschichte gibt es nicht mehr. Hier ist die nächste.',
     'daily.none': 'Gerade gibt es noch keine Geschichte. Bald kommt die erste.',
+    // „1 Städte kennengelernt“ in der PWA (E-515).
+    'daily.stats.cityOne': 'Stadt kennengelernt',
     // Warum es gerade keine Jagd gibt oder nur eine mit Vorbehalt (P52).
     'hunt.gen.noneInLanguage':
         'Auf Deutsch gibt es hier noch keine passenden Rätsel.',
@@ -447,6 +474,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Neu im Neubau: Medaillen vergibt nur der Server, also nur mit Konto.
     // Die PWA rechnet sie für Gäste lokal. Wortlaut offen in J42.
     'medal.guest': 'Medaillen verdienst du mit einem Konto.',
+    // P121, E-502: das Buch zählt jeden Fund, die Medaille nur bestätigte.
+    'medal.collectorNote':
+        'Hier zählen nur Geschichten, die du mit deinem Konto und mit Netz '
+        'gesammelt hast. Deshalb kann die Zahl kleiner sein als in deinem '
+        'Buch.',
     'medal.loadFailed':
         'Die Medaillen ließen sich nicht laden. Hast du gerade Netz?',
     // P62: die Vitrine speichert auf dem Server und kann scheitern; die PWA
@@ -1524,6 +1556,16 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'standing.unknown': 'We couldn’t load your numbers. Are you online?',
     'map.coinsUnknownAria': 'Coins: not known yet. Tap for an explanation',
     'map.levelUnknownAria': 'Level not known yet',
+    'map.coinsWithAccount':
+        'You earn coins for every story you collect on the spot with your '
+        'account. Spend them on puzzle hints and in the kiosk in your '
+        'profile. Coins are play money, not real money.',
+    'map.coinsGuest':
+        'You only earn coins with an account. What you collect until then '
+        'comes with you, but it won’t earn coins afterwards. Coins are play '
+        'money, not real money.',
+    'level.guestNote':
+        'Your level only goes up when you collect with an account.',
     'map.levelPop.unknown':
         'Your level hasn’t loaded yet. The app needs a moment online for that.',
     'kiosk.balanceUnknown': 'We can’t tell how many coins you have right now.',
@@ -1606,6 +1648,17 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Siehe den deutschen Eintrag `username.hintOnce`.
     'username.hintOnce':
         'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
+    'username.problem.space':
+        'You can’t use a space here, but an underscore is fine.',
+    'username.problem.characters':
+        'Only a to z, digits and the underscore are allowed.',
+    'username.problem.short': 'At least 3 characters.',
+    'signup.errUsernameMissing': 'Please enter a username.',
+    'signup.errUsernameChecking':
+        'We’re still checking that username. Please try again in a moment.',
+    'signup.errUsername':
+        'That username doesn’t work yet. You’ll find the reason next to the '
+        'field.',
     // Übersetzt, obwohl die Quelle auch hier deutsch zeigt: siehe den
     // deutschen Eintrag `fact.fileNumber` (E-61).
     'fact.fileNumber': 'File #{nr}',
@@ -1680,6 +1733,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.loadFailed': 'This fact couldn’t be loaded. Are you online?',
     'library.loadFailed': 'Your stories couldn’t be loaded. Are you online?',
     'daily.loadFailed': 'The stories couldn’t be loaded. Are you online?',
+    'daily.stats.cityOne': 'city explored',
     'daily.sendFailed': 'Your answer hasn’t arrived yet. Are you online?',
     'daily.gone': 'The last story is no longer available. Here’s the next one.',
     'daily.none': 'There’s no story yet. The first one is on its way.',
@@ -1720,6 +1774,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.tier.gold': 'Gold',
     'medal.tier.platinum': 'Platinum',
     'medal.guest': 'You earn medals with an account.',
+    'medal.collectorNote':
+        'Only stories you collected with your account and while online count '
+        'here. That’s why the number can be lower than in your book.',
     'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
     'showcase.saveFailed': 'Your showcase couldn’t be saved. Are you online?',
     'creator.guest.title': 'Do you know a story?',

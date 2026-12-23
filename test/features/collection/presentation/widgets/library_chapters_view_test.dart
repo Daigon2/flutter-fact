@@ -361,20 +361,28 @@ void main() {
     }
   }
 
-  testWidgets('die römische Zahl zählt über alle sechs, nicht über sichtbare', (
-    tester,
-  ) async {
-    // Eine Stadt mit ausschließlich Mythos-Fakten zeigt genau ein Kapitel,
-    // und das heißt **III** und nicht I. Die Zahl ist die Kennung des
-    // Kapitels im Band und keine laufende Nummer der Liste.
+  testWidgets('fehlt ein Kapitel, zählen die Zahlen trotzdem durch (P121, '
+      'Fund 25)', (tester) async {
+    // Vorher sprang das Verzeichnis von IV auf VI.
+    await pumpChapters(
+      tester,
+      chapters: chaptersOf(<int>[1, 1, 1, 1, 0, 1], <int>[2, 2, 2, 2, 0, 2]),
+    );
+    await tester.scrollUntilVisible(find.text('V'), 200);
+
+    expect(find.text('V'), findsOneWidget);
+    expect(find.text('VI'), findsNothing);
+  });
+
+  testWidgets('ein einziges Kapitel ist Kapitel I', (tester) async {
     await pumpChapters(
       tester,
       chapters: chaptersOf(<int>[0, 0, 2, 0, 0, 0], <int>[0, 0, 4, 0, 0, 0]),
     );
 
     expect(find.byKey(LibraryChaptersView.chapterKey('myth')), findsOneWidget);
-    expect(find.text('III'), findsOneWidget);
-    expect(find.text('I'), findsNothing);
+    expect(find.text('I'), findsOneWidget);
+    expect(find.text('III'), findsNothing);
   });
 
   testWidgets('die Seitenzahlen laufen über die gesammelten Fakten', (

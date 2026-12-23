@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
+import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 
 /// „Mit Konto geht noch mehr“ für Gäste, `screen-profil.jsx:1738-1748`
@@ -12,13 +13,21 @@ import 'package:flutter/material.dart';
 /// E-365).
 class ProfileGuestBox extends StatelessWidget {
   /// Erzeugt den Kasten.
-  const ProfileGuestBox({required this.strings, super.key});
+  const ProfileGuestBox({
+    required this.strings,
+    required this.onCreateAccount,
+    super.key,
+  });
 
   /// Schlüssel des Kastens, für Tests.
   static const Key surfaceKey = Key('profile-guest-box');
 
   /// Die Texte in der gewählten Sprache.
   final AppStrings strings;
+
+  /// Zur Registrierung (P121). Die Quelle verspricht hier nur etwas und lässt
+  /// einen den Knopf ganz unten suchen.
+  final VoidCallback onCreateAccount;
 
   static const BorderRadius _radius = BorderRadius.all(Radius.circular(18));
 
@@ -65,6 +74,11 @@ class ProfileGuestBox extends StatelessWidget {
                 height: 1.45,
                 color: colors.ink3Text,
               ),
+            ),
+            const SizedBox(height: 14),
+            PrimaryButton(
+              label: strings.text('auth.createAccount'),
+              onPressed: onCreateAccount,
             ),
           ],
         ),

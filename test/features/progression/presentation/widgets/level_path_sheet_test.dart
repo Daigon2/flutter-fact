@@ -219,6 +219,11 @@ void main() {
     expect(find.textContaining('🪙'), findsNothing);
     expect(find.textContaining('Kiosk'), findsNothing);
     expect(find.textContaining('Coins'), findsNothing);
+    // P121, Fund 1: „Noch 9 Geschichten“ stimmt nur mit diesem Satz.
+    expect(
+      find.text('Dein Level steigt erst, wenn du mit einem Konto sammelst.'),
+      findsOneWidget,
+    );
     // Der Titel ist keine Münze und bleibt: „Titel „Legende““.
     expect(find.text('🏷 Titel „Legende“'), findsOneWidget);
   });

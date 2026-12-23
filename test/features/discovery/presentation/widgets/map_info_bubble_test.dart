@@ -22,11 +22,13 @@ void main() {
   var showAllTaps = 0;
   var kioskTaps = 0;
   var backgroundTaps = 0;
+  var accountTaps = 0;
 
   setUp(() {
     showAllTaps = 0;
     kioskTaps = 0;
     backgroundTaps = 0;
+    accountTaps = 0;
   });
 
   void useSurface(WidgetTester tester, {Size size = const Size(390, 844)}) {
@@ -51,6 +53,7 @@ void main() {
     double textScale = 1,
     bool withShowAll = true,
     bool withKiosk = false,
+    bool isGuest = false,
   }) async {
     useSurface(tester, size: size);
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -88,6 +91,8 @@ void main() {
                   onModeSelected: (_) {},
                   onShowAllLevels: withShowAll ? () => showAllTaps++ : null,
                   onOpenKiosk: withKiosk ? () => kioskTaps++ : null,
+                  isGuest: isGuest,
+                  onCreateAccount: () => accountTaps++,
                 ),
               ],
             ),
@@ -246,6 +251,93 @@ void main() {
       await tapAndSettle(tester, find.textContaining('Coins bekommst du'));
       expect(bubble(), findsOneWidget);
       expect(backgroundTaps, 0);
+    });
+  });
+
+  group('P121, Fund 1: ohne Konto', () {
+    testWidgets('sagt die Münz-Blase, dass es Coins erst mit Konto gibt', (
+      tester,
+    ) async {
+      await pumpChrome(tester, withKiosk: true, isGuest: true);
+      await tapAndSettle(tester, coinPill());
+
+      expect(
+        find.textContaining('Coins bekommst du erst mit einem Konto.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('für jede'), findsNothing);
+      expect(find.textContaining('Zum Kiosk'), findsNothing);
+
+      await tapAndSettle(tester, find.text('Konto erstellen ›'));
+      expect(accountTaps, 1);
+      expect(bubble(), findsNothing);
+    });
+
+    testWidgets('verspricht die Level-Blase keinen Aufstieg', (tester) async {
+      await pumpChrome(tester, isGuest: true);
+      await tapAndSettle(tester, levelBadge());
+
+      expect(
+        find.text('Dein Level steigt erst, wenn du mit einem Konto sammelst.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Noch '), findsNothing);
+      expect(find.byType(MapInfoProgressBar), findsNothing);
+      // Der Weg zu allen Leveln bleibt.
+      expect(find.text('Alle Level ansehen ›'), findsOneWidget);
+
+      await tapAndSettle(tester, find.text('Konto erstellen ›'));
+      expect(accountTaps, 1);
+    });
+
+    testWidgets('auf Englisch englisch', (tester) async {
+      await pumpChrome(tester, language: AppLanguage.en, isGuest: true);
+      await tapAndSettle(tester, coinPill());
+      expect(
+        find.textContaining('You only earn coins with an account.'),
+        findsOneWidget,
+      );
+      await tapAndSettle(tester, coinPill());
+      await tapAndSettle(tester, levelBadge());
+      expect(
+        find.text('Your level only goes up when you collect with an account.'),
+        findsOneWidget,
+      );
+      expect(find.text('Create account ›'), findsOneWidget);
+    });
+  });
+
+  testWidgets(
+    'mit Konto steht dabei, welche Geschichten Coins bringen (P121)',
+    (tester) async {
+      await pumpChrome(tester);
+      await tapAndSettle(tester, coinPill());
+      expect(
+        find.textContaining(
+          'für jede Geschichte, die du vor Ort mit deinem Konto sammelst',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Konto erstellen ›'), findsNothing);
+    },
+  );
+
+  group('P121, Fund 8: Zurück-Taste', () {
+    testWidgets('schließt die offene Blase, erst danach geht es hinaus', (
+      tester,
+    ) async {
+      await pumpChrome(tester);
+      await tapAndSettle(tester, coinPill());
+
+      final NavigatorState navigator = tester.state<NavigatorState>(
+        find.byType(Navigator),
+      );
+      expect(await navigator.maybePop(), isTrue);
+      await tester.pumpAndSettle();
+      expect(bubble(), findsNothing);
+
+      // `false` heißt: niemand hält die Taste mehr auf.
+      expect(await navigator.maybePop(), isFalse);
     });
   });
 
