@@ -440,12 +440,11 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   „sehr wichtig“). Der eigene Standort ist voreingestellt, daneben „Anderen Ort
   wählen“. Auch ohne Standortzugriff, auch fern jeder FACT-Stadt.
   Erledigt am 22.12.2026 (`docs/rebuild/p99-ort-waehlen.md`): Kartenseite mit fester Nadel, Tasten statt Ziehen möglich, der Ort liegt im Entwurf und geht unverändert mit, Standort-Satz, iOS-Text, Rechts- und Store-Entwürfe angepasst. Keine Migration: Freigeben lässt sich eine Geschichte ohne Stadt erst nach D36. E-278 bis E-281.
-- [~] **P100 Store-Bilder mit Text** (J91). Janek hat am 22.12.2026 die **helle**
-  Reihe gewählt, die dunkle bleibt fertig in Reserve. Offen: Die Handys sind zu
-  breit, weil die Aufnahmen 16:9 sind; neu aufnehmen in 1080 x 2340, Rahmen im
-  echten Verhältnis, unten angeschnitten statt gestaucht. Dazu mehr Ballons auf der
-  Karte, mehrere Bände im Regal, „Tipp anzeigen“ frei, Englisch, Format für Apple.
-  *Fertig, wenn* `tool/store_screenshots.dart` beide Reihen für beide Stores erzeugt.
+- [x] **P100 Store-Bilder mit Text** (J91). Erledigt am 23.12.2026
+  (`docs/rebuild/p100-store-bilder.md`): helle Reihe für die Stores, dunkle in
+  Reserve, Deutsch und Englisch, Google Play und App Store, Handys in echten Maßen.
+  Ein Befehl baut alle 40 Bilder; sie liegen außerhalb des Repos, bis J98 geklärt
+  ist. Vor dem Einreichen bei Apple: vier Aufnahmen vom iPhone einsetzen.
 - [ ] **P101 Kleinteile aus J78, J86 und J92.** Knopf „Tipp anzeigen“ mit dem Satz
   „Jeder Tipp senkt deine Belohnung um 3 Münzen.“; ein Tipp auf den Ballon eines
   gesammelten Fakts öffnet vor Ort die Akte mit den Rätseln wieder (erst messen);
@@ -489,9 +488,11 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [?] **P105 Vertrag zum Löschen des Kontos** (D10, P79). Der Entwurf liegt seit
   22.12.2026 bei Dairen: `docs/rebuild/p105-vertrag-konto-loeschen.md`.
   *Fertig, wenn* Dairen ihn geprüft hat; dann baut P79 ihn.
-- [ ] **P106 Orte außerhalb einer FACT-Stadt** (D36, D27). Eigener Ort je
-  Geschichte, im Reisebuch bei der nächsten FACT-Stadt. Vorschlag als PR an Dairen,
-  Umsetzung nach dem Start.
+- [?] **P106 Orte außerhalb einer FACT-Stadt** (D36, D27). Der Vorschlag liegt seit
+  23.12.2026 bei Dairen: `docs/rebuild/p106-orte-ausserhalb.md`. Orte werden Zeilen
+  in `app.cities` mit einer neuen Art und fester Bezugsstadt. *Fertig, wenn* Dairen
+  (Abschnitt 11) und Janek (J95 bis J97) geantwortet haben; gebaut wird nach dem
+  Start in zwei Migrationen und einem App-Update.
 - [ ] **P102 Webseite für geteilte Geschichten** (J80), nach T0, gehört zur Website.
   Eine Vorlage unter `/fact/<Nummer>` und `/daily/<Kennung>`, die die Geschichte
   zeigt wie die App, darunter „App laden“. Inhalt aus der Datenbank, keine Web-App.

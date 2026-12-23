@@ -36,8 +36,8 @@ What the two of you agreed, so nobody has to ask again:
 - **Age 16 (D34):** the checkbox stays as it is. Whether the server stores a
   proof is decided later, together with the terms.
 - **Places outside a city (D36):** a story belongs to the actual town or village.
-  In the travel book it appears with the nearest larger FACT city. Claude writes
-  the proposal as a PR (P106).
+  In the travel book it appears with the nearest larger FACT city. The proposal
+  is ready for your review: `docs/rebuild/p106-orte-ausserhalb.md` (P106).
 - **Account deletion (D10):** required by both stores. The draft contract is
   ready for your review: `docs/rebuild/p105-vertrag-konto-loeschen.md`, four
   questions in section 10. Nothing is built before your yes.
@@ -236,16 +236,16 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
    store terms version and timestamp via sign-up metadata and the `auth.users`
    trigger, no birth date. In the call of 22.12.2026 you left this open on
    purpose: nothing to do until the terms are final.
-4. **Stories outside any FACT city (D36, with D27).** Since P99 people can pick
-   the place of their own story on the map, anywhere (Janek, 22.12.2026). The app
-   submits without `city_id` when no city is within 30 km, and approval rejects
-   that, so these stories stay "in review". You both want the real town or village
-   on the story (call of 22.12.2026). Recommendation: a column
-   `app.cities.kind` (`city` or `place`), `facts.city_id` stays mandatory, lists,
-   city ranking and city completion use `kind = 'city'` only, and the server
-   derives the city from the coordinates at approval instead of trusting the
-   client (E-279). The table of what depends on the city is in
-   `docs/rebuild/fragen.md`, D36. Claude writes the proposal as a PR (P106).
+4. **Stories outside any FACT city (D36, D27, P106).** Proposal ready for your
+   review: `docs/rebuild/p106-orte-ausserhalb.md`, five questions in section 11.
+   Nothing is built, and nothing will be before launch. In short: places are rows
+   in `app.cities` with `kind = 'place'` and a fixed `near_city_id`;
+   `facts.city_id` stays mandatory; collecting, puzzles and pipeline contracts
+   stay unchanged; `public.cities` keeps listing real cities only; approval
+   derives the city from the coordinates (closes E-279). One deviation to check:
+   within 30 km a story still counts as the city itself (Dachau as Munich).
+   Needs one new right: `fact_runtime` may insert places through `create_place`.
+   Until then such stories stay "in review".
 
 ## What Claude builds next (so nothing is done twice)
 
