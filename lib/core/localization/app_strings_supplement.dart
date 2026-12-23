@@ -348,6 +348,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.tooExpensive': 'Dafür hast du noch nicht genug Coins.',
 
     // Nach dem Rätsel einer Station.
+    // Die Geschichte einer erledigten Station (E-520). Eigener Wortlaut.
+    'hunt.story.read': 'Geschichte lesen',
+    'hunt.story.afterPuzzle':
+        'Dieser Ort gehört zu deiner Schnitzeljagd. Seine Geschichte liest du nach dem Rätsel.',
+    'hunt.result.openStory':
+        'Tippe auf einen Ort, um seine Geschichte zu lesen.',
     'hunt.station.total.one': 'An dieser Station: +1 Coin',
     'hunt.station.total.other': 'An dieser Station: +{n} Coins',
     'hunt.station.factHere': 'Der Fakt dieser Station liegt noch hier.',
@@ -389,6 +395,22 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // „1 Städte kennengelernt“ in der PWA (E-515).
     'daily.stats.cityOne': 'Stadt kennengelernt',
     // Warum es gerade keine Jagd gibt oder nur eine mit Vorbehalt (P52).
+    // Auf den Dauer-Karten. Wie viele es werden, hängt an den Wegen (E-521).
+    'hunt.stopsUpTo.one': 'bis zu 1 Station',
+    'hunt.stopsUpTo.other': 'bis zu {n} Stationen',
+    // Der Weg aus der Stationsliste zurück auf die Karte (E-522).
+    'hunt.toStation': 'Weiter zu Station {n}',
+    // Zwischen 50 und 150 m geht das Rätsel schon auf, da ist man noch nicht (E-523).
+    'hunt.pill.nearStop': 'Fast da. Geh noch etwas näher heran.',
+    // Wer weit weg steht, erfährt es vor dem Start (E-526).
+    'hunt.spot.nearestStory': 'Nächste Geschichte {d} entfernt',
+    'hunt.farStart.title': 'Bis zur ersten Station sind es etwa {n} Minuten',
+    'hunt.farStart.text':
+        'So lange gehst du vom Startpunkt aus zu Fuß. Das kommt zu deinen {m} Minuten dazu.',
+    'hunt.farStart.go': 'Trotzdem starten',
+    'hunt.farStart.other': 'Anderen Startpunkt wählen',
+    // Kopf des Assistenten. Erst die Schwierigkeit, dann die Dauer (E-524).
+    'challenge.step.both': 'Wie schwer, wie lange?',
     'hunt.gen.noneInLanguage':
         'Auf Deutsch gibt es hier noch keine passenden Rätsel.',
     'hunt.gen.allDone':
@@ -1715,6 +1737,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.priceChanged':
         'The price has just changed. You haven’t paid anything.',
     'puzzle.hint.tooExpensive': 'You don’t have enough coins for that yet.',
+    'hunt.story.read': 'Read the story',
+    'hunt.story.afterPuzzle':
+        'This place is part of your hunt. You can read its story after the riddle.',
+    'hunt.result.openStory': 'Tap a place to read its story.',
     'hunt.station.total.one': 'At this stop: +1 coin',
     'hunt.station.total.other': 'At this stop: +{n} coins',
     'hunt.station.factHere': 'This stop’s fact is still here to collect.',
@@ -1737,6 +1763,17 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'daily.sendFailed': 'Your answer hasn’t arrived yet. Are you online?',
     'daily.gone': 'The last story is no longer available. Here’s the next one.',
     'daily.none': 'There’s no story yet. The first one is on its way.',
+    'hunt.stopsUpTo.one': 'up to 1 stop',
+    'hunt.stopsUpTo.other': 'up to {n} stops',
+    'hunt.toStation': 'On to stop {n}',
+    'hunt.pill.nearStop': 'Almost there. Walk a little closer.',
+    'hunt.spot.nearestStory': 'Nearest story {d} away',
+    'hunt.farStart.title': 'The first stop is about {n} minutes away',
+    'hunt.farStart.text':
+        'That is the walk from your starting point. It comes on top of your {m} minutes.',
+    'hunt.farStart.go': 'Start anyway',
+    'hunt.farStart.other': 'Choose another starting point',
+    'challenge.step.both': 'How hard, how long?',
     'hunt.gen.noneInLanguage':
         'There are no matching riddles in English here yet.',
     'hunt.gen.allDone':

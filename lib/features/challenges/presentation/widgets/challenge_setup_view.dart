@@ -38,6 +38,7 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
     required this.onStart,
     this.cityName,
     this.onBack,
+    this.topics = FactTopic.values,
     super.key,
   });
 
@@ -49,6 +50,9 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
   /// sie nicht, der Assistent ist der erste Schritt.
   final VoidCallback? onBack;
 
+  /// Welche Themen zur Wahl stehen.
+  final List<FactTopic> topics;
+
   /// Der Knopf dazu, für Tests.
   static const Key backKey = Key('challenge-setup-back');
 
@@ -58,8 +62,9 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
   /// Reiterleiste frei. Hier macht das die Shell selbst: ihr `Scaffold` läuft
   /// mit `extendBody: true` und erhöht das untere `MediaQuery`-Padding um die
   /// Höhe der Leiste (`app/shell/app_shell.dart`). Beides zusammen wäre die
-  /// doppelte Lücke, deshalb steht unten ein `SafeArea` und keine 120.
-  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(16, 22, 16, 0);
+  /// doppelte Lücke, deshalb steht unten ein `SafeArea` und keine 120. Die 24
+  /// halten den Startknopf von der Leiste weg (E-524).
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(16, 22, 16, 24);
 
   /// `gap: 12` zwischen den Blöcken, `:1668`.
   static const double blockGap = 12;
@@ -116,7 +121,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       return;
     }
     widget.onStart(difficulty, duration, <FactCategory>{
-      for (final FactTopic genre in _genres) ...genre.categories,
+      for (final FactTopic genre in _chosenTopics) ...genre.categories,
     });
   }
 
@@ -137,7 +142,9 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
             children: <Widget>[
               ChallengeBubble(
                 title: strings.text('tab.challenge'),
-                subtitle: strings.text('challenge.step.time'),
+                // Die Quelle fragt hier nach der Zeit, darunter kommt aber zuerst
+                // die Schwierigkeit (E-524).
+                subtitle: strings.text('challenge.step.both'),
                 step: widget.onBack == null ? 1 : 2,
                 totalSteps: widget.onBack == null ? 2 : 3,
               ),
@@ -156,6 +163,10 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   }
 
   /// Fügt `gap: 12` zwischen die Blöcke, `:1668`.
+  /// Ohne die, die inzwischen nicht mehr zur Wahl stehen.
+  Set<FactTopic> get _chosenTopics =>
+      _genres.intersection(widget.topics.toSet());
+
   List<Widget> _spaced(List<Widget> blocks) {
     final List<Widget> spaced = <Widget>[];
     for (final Widget block in blocks) {
@@ -207,7 +218,8 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
         child: _routeCard(strings, colors),
       ),
       ChallengeGenreFilter(
-        selected: _genres,
+        topics: widget.topics,
+        selected: _chosenTopics,
         onToggle: (FactTopic genre) => setState(() {
           if (!_genres.remove(genre)) {
             _genres.add(genre);
@@ -623,7 +635,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       .copyWith(fontSize: 17, height: 1.1, color: colors.ink);
 
   String _stopsText(HuntDuration duration, AppStrings strings) =>
-      strings.plural('challenge.stopsN', duration.stopCount).toUpperCase();
+      strings.plural('hunt.stopsUpTo', duration.stopCount).toUpperCase();
 
   TextStyle _stopsStyle(FactColors colors) => FactTypography.mono.copyWith(
     fontSize: 11,

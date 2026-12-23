@@ -173,7 +173,7 @@ void main() {
       // Die Stationszahl kommt **nicht** aus der Dauer. `HuntPlan` beschreibt
       // den Fall ausdrücklich: findet der Generator weniger Stationen als die
       // Dauer vorsieht, laufen die beiden auseinander.
-      expect(hunt.duration.stopCount, 5);
+      expect(hunt.duration.stopCount, 4);
     });
 
     test('verwirft eine Station außerhalb der Stationszahl', () {

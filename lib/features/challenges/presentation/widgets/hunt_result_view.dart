@@ -7,6 +7,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_stop_list.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter/material.dart';
@@ -19,13 +20,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// und keine eigene Rechnung (E-44).
 class HuntResultView extends ConsumerWidget {
   /// Erzeugt den Bildschirm.
-  const HuntResultView({required this.run, required this.onClose, super.key});
+  const HuntResultView({
+    required this.run,
+    required this.onClose,
+    required this.onOpenStory,
+    super.key,
+  });
 
   /// Die beendete Jagd.
   final HuntRun run;
 
   /// „Fertig“.
   final VoidCallback onClose;
+
+  /// Öffnet die Geschichte einer Station (E-520).
+  final ValueChanged<int> onOpenStory;
 
   /// „Fertig“.
   static const Key closeKey = Key('hunt-result-close');
@@ -122,7 +131,21 @@ class HuntResultView extends ConsumerWidget {
                     ),
                 ])
                   Text(text, textAlign: TextAlign.center, style: line),
-                const SizedBox(height: 40),
+                const SizedBox(height: 24),
+                if (run.stops.any(
+                  (HuntRunStop stop) => stop.opensStory(
+                    isCollected: collected.contains(stop.stop.fact.id),
+                  ),
+                )) ...<Widget>[
+                  Text(
+                    strings.text('hunt.result.openStory'),
+                    textAlign: TextAlign.center,
+                    style: line.copyWith(fontSize: 14, color: colors.ink2),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                HuntStopList(run: run, onOpenStory: onOpenStory),
+                const SizedBox(height: 32),
                 PrimaryButton(
                   key: closeKey,
                   label: strings.text('hunt.result.done'),

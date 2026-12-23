@@ -17,6 +17,16 @@
 /// für sich allein zeigt. Deshalb liegt die Zahl **einmal** hier, und beide
 /// Seiten lesen sie.
 ///
+/// ## 30 Minuten sind hier vier Stationen, in der Quelle fünf
+///
+/// Gemessen an den 50 Geschichten in München (E-521): fünf Stationen mit den
+/// Abständen der Quelle dauern aus der Altstadt nie unter 45 Minuten. Bei vier
+/// Minuten je Station bleiben für fünf davon zehn Minuten zum Gehen, das reicht
+/// für etwa 100 Meter von einer zur nächsten.
+///
+/// Die Zahl ist eine Obergrenze. Der Generator nimmt weniger, wenn die Zeit
+/// sonst nicht reicht.
+///
 /// ## Die Quelle hat einen vierten Fall, dieser Typ nicht
 ///
 /// `:4333` schreibt `stopCountByDuration[duration] || 6`. Die 6 greift nur,
@@ -32,8 +42,8 @@
 /// der Assistent aus [minutes]; „5 Stationen" aus [stopCount] und einem
 /// Sprachschlüssel.
 enum HuntDuration {
-  /// 30 Minuten, fünf Stationen.
-  thirty(minutes: 30, stopCount: 5),
+  /// 30 Minuten, vier Stationen.
+  thirty(minutes: 30, stopCount: 4),
 
   /// 60 Minuten, sieben Stationen.
   sixty(minutes: 60, stopCount: 7),
@@ -46,6 +56,6 @@ enum HuntDuration {
   /// Die gewählte Dauer in Minuten, wie sie auf der Karte steht.
   final int minutes;
 
-  /// Wie viele Stationen der Generator dafür bauen soll.
+  /// Wie viele Stationen der Generator dafür höchstens baut.
   final int stopCount;
 }

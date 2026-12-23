@@ -72,9 +72,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('30 Min.'), findsOneWidget);
-    expect(find.text('5 STATIONEN'), findsOneWidget);
+    expect(find.text('BIS ZU 4 STATIONEN'), findsOneWidget);
     expect(fontSize(tester, easy), 14);
-    expect(fontSize(tester, '5 STATIONEN'), 11);
+    expect(fontSize(tester, 'BIS ZU 4 STATIONEN'), 11);
     expect(fontSize(tester, 'Themen (optional)'), 14);
     expect(fontSize(tester, 'Mythos'), 11);
   });

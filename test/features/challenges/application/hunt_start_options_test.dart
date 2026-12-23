@@ -163,15 +163,15 @@ void main() {
   });
 
   group('Fußweg', () {
-    // `Math.max(1, Math.round((m / 1000) / 4.5 * 60 * 1.3))`, `:3020`.
-    // Nachgerechnet: ein Kilometer sind 1/4.5*60*1.3 = 17,333 Minuten.
-    test('ein Kilometer sind 17 Minuten', () {
-      expect(walkingMinutesFor(1000), 17);
+    // `:3020` rechnet mit 1,3 für den Umweg, gemessen waren es 1,43 (E-381).
+    // Nachgerechnet: ein Kilometer sind 1/4.5*60*1.43 = 19,07 Minuten.
+    test('ein Kilometer sind 19 Minuten', () {
+      expect(walkingMinutesFor(1000), 19);
     });
 
-    test('drei Kilometer sind 52 Minuten', () {
-      // 3 / 4.5 * 60 * 1.3 = 52,0.
-      expect(walkingMinutesFor(3000), 52);
+    test('drei Kilometer sind 57 Minuten', () {
+      // 3 / 4.5 * 60 * 1.43 = 57,2.
+      expect(walkingMinutesFor(3000), 57);
     });
 
     test('die Untergrenze ist eine Minute', () {
@@ -180,14 +180,14 @@ void main() {
     });
 
     test('gerundet wird und nicht abgeschnitten', () {
-      // 100 m sind 1,733 Minuten, also 2 und nicht 1.
+      // 100 m sind 1,907 Minuten, also 2 und nicht 1.
       expect(walkingMinutesFor(100), 2);
-      // 60 m sind 1,04 Minuten, also 1.
+      // 60 m sind 1,14 Minuten, also 1.
       expect(walkingMinutesFor(60), 1);
     });
 
     test('der Umwegfaktor steckt wirklich drin', () {
-      // Ohne die 1,3 wären 1000 Meter 13 Minuten statt 17.
+      // Ohne die 1,43 wären 1000 Meter 13 Minuten statt 19.
       expect(walkingMinutesFor(1000), isNot(13));
     });
   });
@@ -224,6 +224,7 @@ void main() {
         ],
         userPosition: _origin,
       );
+      expect(options.single.metersToNearestStory, isNull);
 
       expect(options.single.density, HuntDensityLabel.localHigh);
     });
@@ -313,7 +314,7 @@ void main() {
       final HuntStartOption hotspot = options.last;
       expect(hotspot.hotspotName, 'Marienplatz');
       expect(hotspot.density, HuntDensityLabel.hotspotVeryHigh);
-      expect(hotspot.walkingMinutes, 17);
+      expect(hotspot.walkingMinutes, 19);
       expect(hotspot.isCurrentLocation, isFalse);
     });
 
