@@ -1780,7 +1780,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.balloon.collected': 'already collected',
     'map.balloon.open': 'not collected yet',
     'map.stories.failed':
-        "We can't load the stories right now. They'll appear as soon as the connection is back.",
+        "We can't load the stories right now. They'll appear on their own once it works again.",
     // Siehe den deutschen Eintrag `map.teaser.gpsTooInaccurate`.
     'map.teaser.gpsTooInaccurate':
         'GPS isn’t precise enough yet. Wait a moment or step out into the open.',
