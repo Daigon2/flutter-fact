@@ -215,6 +215,11 @@ void main() {
     Widget? userMarker,
     double textScale = 1,
   }) async {
+    // In der App ist der untere Rand die Tab-Leiste.
+    tester.view.padding = FakeViewPadding(
+      bottom: 82 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetPadding);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -1389,7 +1394,7 @@ void main() {
     testWidgets('die kleine Karte lässt mehr Platz als die festen 320', (
       tester,
     ) async {
-      // 844 − 144 − 94 = 606: bei 540 ist das Ziel gut zu sehen.
+      // 844 − 144 − 82 − 12 = 606: bei 540 ist das Ziel gut zu sehen.
       await cardOpen(
         tester,
         size: const Size(390, 844),

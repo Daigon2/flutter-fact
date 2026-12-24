@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:math' as math;
 
+import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
@@ -8,6 +8,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
+import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_balloon_anchor.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
@@ -19,6 +20,7 @@ import 'package:fact_app/features/discovery/presentation/location_status_layer.d
 import 'package:fact_app/features/discovery/presentation/map_atmosphere.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_city_orbs.dart';
+import 'package:fact_app/features/discovery/presentation/map_credit.dart';
 import 'package:fact_app/features/discovery/presentation/map_daily_circle.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/map_walk_trail.dart';
@@ -30,13 +32,13 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_prov
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
-import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/bearing_smoothing.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
@@ -1388,8 +1390,9 @@ class _MapPageState extends ConsumerState<MapPage> {
     final bool hasFix = ref.watch(
       userLocationProvider.select((state) => state.fix != null),
     );
-    final double huntBottom =
-        math.max(24, MediaQuery.paddingOf(context).bottom) + 70;
+    final double huntBottom = mapCardBottom(
+      MediaQuery.paddingOf(context).bottom,
+    );
 
     return Stack(
       fit: StackFit.expand,
@@ -1460,41 +1463,18 @@ class _MapPageState extends ConsumerState<MapPage> {
         // `FactBalloonOverlay`, damit beide dieselbe Kartenfläche als
         // Bezugspunkt für ihre Bildschirmlagen haben.
         const DiscoveryBalloonAnchor(),
-        // P83: der Kartennachweis, immer sichtbar, unten links knapp über
-        // der Tab-Leiste. Das untere `MediaQuery`-Padding ist hier die Höhe
-        // der Leiste (`Scaffold.extendBody` in `AppShell`). Über Ballons und
-        // Münzflug, unter Jagd-Pille, Karten und Top-Chrome, die alle höher
-        // liegen und ihn nicht verdecken.
-        Positioned(
-          left: MapAttribution.sideInset,
-          right: MapAttribution.sideInset,
-          bottom:
-              MediaQuery.paddingOf(context).bottom + MapAttribution.bottomGap,
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxHeight: MapAttribution.maxHeight,
-              ),
-              // Dann liegt das Blatt darüber und trägt einen eigenen.
-              child: ExcludeSemantics(
-                excluding: isPlanningTour,
-                child: const MapAttribution(),
-              ),
-            ),
-          ),
+        // P83: der Kartennachweis, immer sichtbar. Er weicht jeder Karte unten
+        // aus (E-754).
+        ExcludeSemantics(
+          // Dann liegt das Blatt darüber und trägt einen eigenen.
+          excluding: isPlanningTour,
+          child: const MapCredit(),
         ),
         // Die Jagd-Pille, `screen-map.jsx:1011-1135`: über der Tab-Leiste und
         // unter dem Top-Chrome, wie die Quelle sie zeigt. **Vor**
         // `MapTopChrome` im Baum, damit das Chrome bei einer zufälligen
         // Überlappung sichtbar bleibt (Malreihenfolge = Reihenfolge im Baum,
         // wie im Klassenkommentar von `MapTopChrome` begründet).
-        //
-        // `bottom: calc(max(24px, env(safe-area-inset-bottom, 0px)) + 70px)`,
-        // `left/right: 12`, `:1074`. Übernommen ist die Rechnung der Quelle
-        // wörtlich und nicht ein Bezug auf `FloatingTabBar`: die Pille kennt
-        // die Maße der schwebenden Tab-Leiste nicht, und beide sind
-        // unabhängig voneinander gegen die sichere Fläche bemessen.
         //
         // **Eine gemessene Abweichung in der Malreihenfolge, ohne sichtbare
         // Folge.** Die Quelle staffelt: Ballons im
@@ -1503,12 +1483,11 @@ class _MapPageState extends ConsumerState<MapPage> {
         // (`:1183`). Hier liegt die Pille **über** Karte und Münzflug,
         // weil `FactCollectOverlay` beide zusammen mit den Ballons trägt und
         // die Ballons unten bleiben müssen. Die Karte zum Ballon sitzt auf
-        // derselben Höhe wie die Pille (unten 94,
-        // `FactTeaserCard.bottomOffsetFor`), aber
-        // `FactCollectOverlay` sie während einer Jagd gar nicht, wie die
-        // Quelle (`!activeHunt`, `screen-map.jsx:5924`). Übrig bleibt der
-        // Münzflug unter der Pille, wenn während einer Jagd gesammelt wird.
-        if (widget.huntOverlay != null)
+        // derselben Höhe wie die Pille, aber `FactCollectOverlay` zeigt sie
+        // während einer Jagd gar nicht, wie die Quelle (`!activeHunt`,
+        // `screen-map.jsx:5924`). Übrig bleibt der Münzflug unter der Pille,
+        // wenn während einer Jagd gesammelt wird.
+        if (widget.huntOverlay case final Widget pill)
           Positioned(
             left: 12,
             right: MapTopChrome.cardRightInset(
@@ -1517,7 +1496,10 @@ class _MapPageState extends ConsumerState<MapPage> {
               inset: 12,
             ),
             bottom: huntBottom,
-            child: widget.huntOverlay!,
+            child: AnchorTarget(
+              anchorId: DiscoveryAnchors.gameCard,
+              child: pill,
+            ),
           ),
         // P36: GPS-Status-Pille oben. Über Ballons, Karte zum Ballon und
         // Jagd-Pille (`zIndex` 45 in der Quelle), unter dem Top-Chrome und

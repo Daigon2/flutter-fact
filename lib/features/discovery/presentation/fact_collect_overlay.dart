@@ -1208,7 +1208,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return Positioned(
         left: FactTeaserCard.horizontalInset,
         right: _cardRightInset(safeBottom),
-        bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
+        bottom: mapCardBottom(safeBottom),
         child: AnchorTarget(
           anchorId: DiscoveryAnchors.bottomCard,
           child: nudge,
@@ -1249,7 +1249,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           : distanceText(distance, strings.language);
       return Positioned(
         right: FactNextPill.rightInset,
-        bottom: FactNextPill.bottomOffsetFor(safeBottom),
+        bottom: mapCardBottom(safeBottom),
         child: AnchorTarget(
           anchorId: DiscoveryAnchors.bottomCard,
           child: FactNextPill(
@@ -1294,14 +1294,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     return Positioned(
       left: FactTeaserCard.horizontalInset,
       right: _cardRightInset(safeBottom),
-      bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
+      bottom: mapCardBottom(safeBottom),
       child: AnchorTarget(anchorId: DiscoveryAnchors.bottomCard, child: child),
     );
   }
 
   double _cardRightInset(double safeBottom) => MapTopChrome.cardRightInset(
     context,
-    bottomOffset: FactTeaserCard.bottomOffsetFor(safeBottom),
+    bottomOffset: mapCardBottom(safeBottom),
     inset: FactTeaserCard.horizontalInset,
   );
 
@@ -1383,7 +1383,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     return Positioned(
       left: FactTeaserCard.horizontalInset,
       right: _cardRightInset(safeBottom),
-      bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
+      bottom: mapCardBottom(safeBottom),
       child: AnchorTarget(
         anchorId: DiscoveryAnchors.bottomCard,
         child: MapDailyCard(
@@ -1545,9 +1545,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         MediaQuery.sizeOf(context).height -
             wayTargetInViewTop -
             wayStripMinHeight -
-            FactTeaserCard.bottomOffsetFor(
-              MediaQuery.paddingOf(context).bottom,
-            ),
+            mapCardBottom(MediaQuery.paddingOf(context).bottom),
       ),
       style: teaser.style,
       categoryName: _categoryNameOf(teaser.factId, teaser.style, strings),

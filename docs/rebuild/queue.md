@@ -560,14 +560,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß.
   Gebaut wird in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.
-- [ ] **P141 Seite für die Redaktion**, in Arbeit (Fund von Tester 5, 24.12.2026). Eingereichte Geschichten
-  kann heute niemand in einer Oberfläche lesen, freigeben oder ablehnen, es gibt nur die
-  Funktionen am Server. **Vorher das Einreichen nicht für alle öffnen.** Janek,
-  24.12.2026: in der App, eine Geschichte nach der anderen (J213 = A, J214 bis J217 nach Empfehlung).
-  Empfehlung: in der App, eine Geschichte nach der anderen. Bauschritte: Zugriff und Regeln;
-  Liste und Einstieg im Profil; Lesen und Zurückgeben; Ballon, Übersetzung und Freigeben;
-  zehn Sekunden Rückgängig; Zwischenstand; Gemeldetes und Herunternehmen; Durchspielen am Gerät.
-  Den mitgeschickten Ortsnamen ins Feld `place` vorbelegen, sonst geht er verloren (E-731).
+- [x] **P141 Seite für die Redaktion** (Fund von Tester 5), `p141-redaktion.md`. In der App unter
+  `/editorial`, Eintrag im Profil nur mit Rolle: lesen, zurückgeben oder nehmen, Ballon, zweite
+  Sprache, letzter Blick, zehn Sekunden Rückgängig. Offen: endgültiges Nein (D93), gemeldete
+  Geschichten ansehen, erschienene herunternehmen, ein Durchlauf am Handy.
 - [ ] **P124 bis P131 Alles, was der Prototyp noch voraus hat** (Janek, 23.12.2026).
   Regeln für diese Pakete:
   - Ablauf je Teil: Prototyp ausprobieren und Logikfehler suchen, Plan kritisch

@@ -65,9 +65,9 @@ void main() {
     ) async {
       await pumpApp(tester);
 
-      // Die fünf Kartenanker stehen mit in der Liste, weil der Zweig `/map`
-      // der Startzweig ist: vier melden sich über das Top-Chrome an, der
-      // fünfte, `balloon`, über `DiscoveryBalloonAnchor` ohne sichtbares
+      // Die Kartenanker stehen mit in der Liste, weil der Zweig `/map`
+      // der Startzweig ist: die meisten melden sich über das Top-Chrome an,
+      // `balloon` über `DiscoveryBalloonAnchor` ohne sichtbares
       // Hüllwidget. Absichtlich die vollständige Menge und keine
       // Teilmengenprüfung: eine unerwartete Anmeldung ist genauso ein Fund
       // wie eine fehlende.
@@ -82,6 +82,10 @@ void main() {
         // Die Ortung sucht noch, ihre Anzeige steht also da (P134).
         const AnchorId('location-status'),
         const AnchorId('coins'),
+        const AnchorId('city'),
+        const AnchorId('map-credit'),
+        // Der Platz der Jagd-Pille, auch ohne Jagd (E-754).
+        const AnchorId('game-card'),
         // Der Modus-Umschalter ist in v1 aus (J6, P32), seine Knöpfe melden
         // sich nur an, wenn `MapMode.switcherVisible` ihn einschaltet.
         if (MapMode.switcherVisible) ...<AnchorId>[
