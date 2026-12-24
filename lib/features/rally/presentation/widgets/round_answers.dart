@@ -5,15 +5,18 @@ library;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reveal.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/presentation/own_question_text.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/reveal_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:flutter/material.dart';
 
-/// Die Karte. Die Lösung eines FACT-Rätsels verrät sie nicht (E-440).
+/// Die Karte. Was bei einer eigenen Frage richtig war, steht dabei. Die Lösung
+/// eines FACT-Rätsels verrät sie nicht (E-440).
 class RoundAnswers extends StatelessWidget {
   /// Erzeugt sie.
   const RoundAnswers({
@@ -47,6 +50,8 @@ class RoundAnswers extends StatelessWidget {
     final bool isSomethingUnknown = _stations.any(
       (StationSummary station) =>
           station.estimate == null &&
+          station.own == null &&
+          station.question.isNotEmpty &&
           !station.isClosed &&
           station.right < station.teams,
     );
@@ -76,12 +81,17 @@ class RoundAnswers extends StatelessWidget {
   Widget _row(FactColors colors, StationSummary station) {
     final RoundStation? own = _ownAt(station.no);
     final VoidCallback? onTap =
-        own == null || station.isClosed || own.answers.isEmpty
+        own == null || station.isClosed || !hasStationResult(own)
         ? null
         : () => onOpen(station.no);
     final List<Widget> lines = <Widget>[
       WholeWordText(station.place, style: roundHeading(colors, 16)),
-      WholeWordText(station.question, style: roundText(colors)),
+      WholeWordText(
+        station.question.isEmpty
+            ? strings.text('rally.result.noQuestion')
+            : station.question,
+        style: roundText(colors),
+      ),
       const SizedBox(height: 2),
       if (station.isClosed)
         WholeWordText(
@@ -143,8 +153,12 @@ class RoundAnswers extends StatelessWidget {
   /// Wie es allen ging.
   List<String> _all(StationSummary station) {
     final EstimateResult? estimate = station.estimate;
+    if (station.question.isEmpty) {
+      return const <String>[];
+    }
     if (estimate == null) {
       return <String>[
+        if (station.own case final OwnQuestion own) ?solutionLine(own, strings),
         strings.text(
           station.right == 0 ? 'rally.result.knewNone' : 'rally.result.knew',
           params: <String, String>{

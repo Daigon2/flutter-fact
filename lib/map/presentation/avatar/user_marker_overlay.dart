@@ -92,6 +92,7 @@ import 'dart:async';
 import 'package:fact_app/core/anchors/anchor_id.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_host.dart';
@@ -475,7 +476,7 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
             button: true,
             label: widget.tapLabel,
             excludeSemantics: true,
-            child: GestureDetector(
+            child: TapArea(
               behavior: HitTestBehavior.opaque,
               onTap: onTap,
               child: figure,

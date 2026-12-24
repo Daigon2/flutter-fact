@@ -7,6 +7,7 @@ library;
 import 'package:fact_app/app/rally/rally_station_fact.dart';
 import 'package:fact_app/app/rally/rally_station_map.dart';
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
@@ -15,6 +16,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/user_location
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/round_page.dart';
 import 'package:fact_app/services/links/link_providers.dart';
@@ -31,6 +33,31 @@ Uri walkingRouteUri(RoundPoint point) =>
       'destination': '${point.latitude},${point.longitude}',
     });
 
+/// Das Eingabefeld zu [field], dasselbe wie bei jedem Rätsel von FACT. Kennung
+/// und Fassung braucht es nicht, abgeschickt wird über die Runde.
+Widget rallyAnswerInput(AnswerField field, AppLanguage language) {
+  final RoundStation station = field.station;
+  final RoundQuestion? question = station.question;
+  return PuzzleAnswerInput(
+    puzzle: Puzzle(
+      id: '${station.no}',
+      versionId: '',
+      languageCode: language.code,
+      question: question?.text ?? '',
+      type: question?.type,
+      choices: <PuzzleChoice>[
+        for (final RoundChoice choice
+            in question?.choices ?? const <RoundChoice>[])
+          PuzzleChoice(id: choice.id, label: choice.label),
+      ],
+    ),
+    draft: field.draft,
+    enabled: field.enabled,
+    onChanged: field.onChanged,
+    onSubmitted: field.onSubmitted,
+  );
+}
+
 /// Die Seite der eigenen Runde.
 class RallyRoundPage extends ConsumerWidget {
   /// Erzeugt die Seite.
@@ -41,6 +68,8 @@ class RallyRoundPage extends ConsumerWidget {
     required this.onCreateAccount,
     required this.onPickTeam,
     this.onReport,
+    this.onReportStation,
+    this.onOpenPlan,
     super.key,
   });
 
@@ -61,6 +90,12 @@ class RallyRoundPage extends ConsumerWidget {
 
   /// Meldet eine Person.
   final ValueChanged<RoundMember>? onReport;
+
+  /// Meldet, was die Leitung an einer Station geschrieben hat.
+  final ValueChanged<RoundStation>? onReportStation;
+
+  /// Öffnet den Plan, der aus einer schnellen Runde entstand.
+  final ValueChanged<PlanId>? onOpenPlan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,13 +126,8 @@ class RallyRoundPage extends ConsumerWidget {
       ),
       map: (RoundPoint point) =>
           RallyStationMap(key: ValueKey<RoundPoint>(point), point: point),
-      answerInput: (AnswerField field) => PuzzleAnswerInput(
-        puzzle: _puzzleOf(field.station, ref),
-        draft: field.draft,
-        enabled: field.enabled,
-        onChanged: field.onChanged,
-        onSubmitted: field.onSubmitted,
-      ),
+      answerInput: (AnswerField field) =>
+          rallyAnswerInput(field, ref.read(appLanguageProvider)),
       fact: (RoundStation station) => RallyStationFact(
         key: ValueKey<int>(station.no),
         station: station,
@@ -107,24 +137,8 @@ class RallyRoundPage extends ConsumerWidget {
       onCreateAccount: onCreateAccount,
       onPickTeam: onPickTeam,
       onReport: onReport,
-    );
-  }
-
-  /// Die Frage in der Form, die das Eingabefeld kennt. Kennung und Fassung
-  /// braucht es nicht, abgeschickt wird über die Runde.
-  static Puzzle _puzzleOf(RoundStation station, WidgetRef ref) {
-    final RoundQuestion? question = station.question;
-    return Puzzle(
-      id: '${station.no}',
-      versionId: '',
-      languageCode: ref.read(appLanguageProvider).code,
-      question: question?.text ?? '',
-      type: question?.type,
-      choices: <PuzzleChoice>[
-        for (final RoundChoice choice
-            in question?.choices ?? const <RoundChoice>[])
-          PuzzleChoice(id: choice.id, label: choice.label),
-      ],
+      onReportStation: onReportStation,
+      onOpenPlan: onOpenPlan,
     );
   }
 

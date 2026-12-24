@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/rally_plans.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 
 /// Der Weg zu den Plänen über ein Netz, das ausfallen kann.
 final class UnsteadyPlans implements RallyPlans {
@@ -62,4 +63,20 @@ final class UnsteadyPlans implements RallyPlans {
   @override
   Future<void> delete(PlanId id, String operationId) =>
       _over('delete', () => plans.delete(id, operationId));
+
+  @override
+  Future<SavedPlan> createFromRound(
+    RoundId round,
+    String operationId, {
+    required String title,
+    required String languageCode,
+  }) => _over(
+    'createFromRound',
+    () => plans.createFromRound(
+      round,
+      operationId,
+      title: title,
+      languageCode: languageCode,
+    ),
+  );
 }

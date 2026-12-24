@@ -268,8 +268,10 @@ void main() {
       ]);
       expect(properties.textAllowOverlap, isTrue);
       expect(properties.textColor, '#ffffff');
-      expect(properties.textHaloColor, 'rgba(0,0,0,0.25)');
-      expect(properties.textHaloWidth, 1);
+      // Die kleinen Haufen sind innen hellgelb, Weiß hat dort allein nur
+      // 1,4 : 1 (E-877). Die Quelle nimmt 0,25 und 1.
+      expect(properties.textHaloColor, 'rgba(58,10,4,0.8)');
+      expect(properties.textHaloWidth, 1.5);
     });
 
     test('die einzelnen Punkte hängen am Bild und stehen unten', () {

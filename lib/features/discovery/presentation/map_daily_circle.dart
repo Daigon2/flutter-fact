@@ -18,6 +18,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
@@ -307,7 +308,7 @@ class _MapDailyCircleState extends ConsumerState<MapDailyCircle>
       value: isRead ? strings.text('reader.relatedRead') : null,
       onTap: widget.onOpen,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onOpen,
         child: SizedBox.square(

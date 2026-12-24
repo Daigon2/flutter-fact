@@ -112,6 +112,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('E-916: der Pfeil klebt nicht am Kapitelnamen', (tester) async {
+    await pumpChapters(
+      tester,
+      chapters: chaptersOf(<int>[3], <int>[10]),
+      size: const Size(320, 1400),
+      textScale: 1.5,
+    );
+    final Finder row = find.byKey(
+      LibraryChaptersView.chapterKey(libraryCategoryOrder.first),
+    );
+    final Rect arrow = tester.getRect(
+      find.descendant(of: row, matching: find.text('›')),
+    );
+    final Rect texts = tester.getRect(
+      find.descendant(of: row, matching: find.byType(Expanded)).first,
+    );
+    expect(arrow.left - texts.right, greaterThanOrEqualTo(8));
+  });
+
   testWidgets(
     'die Kopfkarte zeigt Stadt, Geschichten, Kapitel und Gesamtzahl',
     (tester) async {

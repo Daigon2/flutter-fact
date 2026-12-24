@@ -66,7 +66,8 @@ final class FactHeadPhoto {
   /// Die Zeile samt Bildbeschreibung für Bildschirmleser.
   final String? label;
 
-  /// Der Knopf zum Melden, höchstens [FactStoryHead.reportSize] groß.
+  /// Der Knopf darauf: melden, am eigenen entfernen. Höchstens
+  /// [FactStoryHead.reportSize] groß.
   final Widget? report;
 }
 

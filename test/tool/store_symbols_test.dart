@@ -4,6 +4,10 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/features/city/application/city_pictures.dart';
+import 'package:fact_app/features/city/application/generated/city_intros.g.dart';
+import 'package:fact_app/features/city/domain/entities/city_picture.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +56,25 @@ void main() {
         'wahr': strings.text('daily.fmt.truefalse'),
       });
     }
+  });
+
+  test('der Kartennachweis steht so in der App', () {
+    expect(script()['nachweis'], <String>[
+      MapAttribution.dataCredit,
+      MapAttribution.schemaCredit,
+    ]);
+  });
+
+  test('der Fotonachweis nennt das Stadtbild von München wie die App', () {
+    final CityPicture picture = cityPictureOf(
+      cityIntrosBySlug['muenchen']!.welcome,
+    )!;
+    final String license = picture.license.shortName;
+    expect(script()['foto'], <String, List<String>>{
+      'de': <String>['Foto: ${picture.author},', license],
+      'en': <String>['Photo: ${picture.author},', license],
+    });
+    expect('${picture.author}, $license', 'Andrew Parlette, CC BY 2.0');
   });
 
   testWidgets('die Münze hat die Farben von AppCoin', (

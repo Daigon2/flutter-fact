@@ -31,7 +31,7 @@ final class _Round {
   final RoundId id;
   final CityId cityId;
   final RoundPoint startPoint;
-  final List<RallyPuzzle> stations;
+  final List<RoundStop> stations;
   final DateTime createdAt;
 
   /// Leer beim Schnellstart.
@@ -74,6 +74,9 @@ final class _Round {
   /// Alle Leitungen, die da sind.
   List<_Member> get leads =>
       members.where((_Member m) => m.isLead && m.isPresent).toList();
+
+  /// Muss man für eine Frage dort sein?
+  bool get opensOnSite => planned?.opensOnSite ?? true;
 
   /// Ohne geschlossene.
   int get stationCount => stations.length - (planned?.closed.length ?? 0);
@@ -171,7 +174,7 @@ final class _Round {
     if (present.length < 2) {
       return RewardRefusal.alone;
     }
-    if (!(planned?.opensOnSite ?? true)) {
+    if (!opensOnSite) {
       return RewardRefusal.placesOpen;
     }
     if (team == null || team.answered < RoundRules.rewardMinStations) {
@@ -305,13 +308,13 @@ final class _Team {
     stations: <StationRun>[
       for (final _Run run in runs)
         StationRun(
-          point: run.puzzle.point,
+          point: run.stop.point,
           state: run.state,
           points: run.points,
           isReported: run.isReported,
           settledAt: run.settledAt,
           wasAnswered: run.wasAnswered,
-          isOwn: run.puzzle.isOwn,
+          isOwn: run.stop.own != null,
         ),
     ],
   );
@@ -319,10 +322,10 @@ final class _Team {
 
 /// Eine Station für ein Team.
 final class _Run {
-  _Run(this.no, this.puzzle);
+  _Run(this.no, this.stop);
 
   final int no;
-  final RallyPuzzle puzzle;
+  final RoundStop stop;
   final List<TeamAnswer> answers = <TeamAnswer>[];
 
   StationState state = StationState.ahead;

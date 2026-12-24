@@ -190,7 +190,8 @@ void main() {
 
       await write('Wir treffen uns am Brunnen');
       await write('x' * (PlanRules.maxMessage + 1));
-      expect(find.text('Wir treffen uns am Brunnen'), findsOneWidget);
+      // Eingefügt wird, was hineinpasst.
+      expect(find.text('x' * PlanRules.maxMessage), findsOneWidget);
 
       await write('Du Arschloch');
       await tapRound(tester, find.byKey(LeadRunSheet.sendKey));

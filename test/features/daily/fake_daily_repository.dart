@@ -209,11 +209,11 @@ final class FakeDailyRepository implements DailyRepository {
 }
 
 /// Eine Frage mit zwei Möglichkeiten, Fassung `v-<id>`.
-DailyQuestion dailyQuestion(String id) => DailyQuestion(
+DailyQuestion dailyQuestion(String id, {String? teaser}) => DailyQuestion(
   storyId: id,
   versionId: 'v-$id',
   format: DailyFormat.trueFalse,
-  teaser: 'Anreißer $id',
+  teaser: teaser ?? 'Anreißer $id',
   question: 'Frage $id',
   choices: const <DailyChoice>[
     DailyChoice(id: 'c1', label: 'Nein'),

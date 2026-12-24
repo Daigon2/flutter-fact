@@ -87,6 +87,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_motion.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
@@ -534,7 +535,7 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
         container: true,
         button: onBalloonTap != null,
         label: widget.labels[point.id],
-        child: GestureDetector(
+        child: TapArea(
           onTap: onBalloonTap == null ? null : () => onBalloonTap(point),
           behavior: onBalloonTap == null
               ? HitTestBehavior.deferToChild

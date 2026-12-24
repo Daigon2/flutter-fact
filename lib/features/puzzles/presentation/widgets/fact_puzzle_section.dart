@@ -11,6 +11,7 @@ import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
@@ -194,7 +195,7 @@ class FactPuzzleSection extends ConsumerWidget {
       child: Semantics(
         container: true,
         button: true,
-        child: GestureDetector(
+        child: TapArea(
           key: rowKey(puzzle.id),
           behavior: HitTestBehavior.opaque,
           onTap: () => onOpen(puzzle, number: number),

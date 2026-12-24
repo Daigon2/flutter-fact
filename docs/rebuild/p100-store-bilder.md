@@ -17,12 +17,28 @@ und Sprache ein Übersichtsblatt für Handys und eins für Tablets.
 
 **Ohne Emulator, seit E-822.** `tool/store_capture.dart` zeichnet die App im
 Testlauf mit den echten Schriften. Nur die Karte und die Figur kann der Testlauf
-nicht, beide sind native Ansichten. Dafür liegen in `--map` zwei Aufnahmen vom
-Emulator, `roh-handy.png` (1080×2340) und `roh-tablet.png` (1600×2560).
-`karten.py` nimmt alte Ballons und alte Bedienung heraus, die App zeichnet ihre
-heutige darüber. Die Flecken in `karten.py` gelten für genau diese zwei
-Aufnahmen. Wer die Karte neu aufnimmt, muss sie nachziehen. Beide Dateien liegen
-wie die fertigen Bilder nicht im Repo.
+nicht, beide sind native Ansichten. Dafür liegen in `--map` fünf Aufnahmen vom
+Emulator, alle vom 24.12.2026 (P145). Keine davon liegt im Repo:
+
+| Datei | Was sie zeigt |
+|---|---|
+| `roh-handy.png` (1080×2340) | die Karte fürs Handy, Figur auf dem Marienplatz |
+| `roh-tablet.png` (1600×2560) | dieselbe Stelle auf dem Tablet, daraus entstehen beide Tabletbilder |
+| `hilfe-nord.png` (1600×2560) | Tablet hochkant, ein Stück weiter nördlich |
+| `hilfe-quer.png` (2560×1600) | Tablet quer |
+| `hilfe-ost.png` (1080×2400) | Handy, weiter östlich am Alten Rathaus |
+
+`karten.py` schneidet Ballons, Stiele und alte Bedienung heraus, die Figur bleibt
+stehen. In die Lücken kommt echte Karte aus den anderen Aufnahmen, gerade gerückt
+und in der Farbe angeglichen. Neun kleine Stellen auf dem Tablet zeigt keine
+Aufnahme, sie sind aus geraden Flächen nachgemalt (`MALEN`). Schmale Reste folgen
+den Kanten daneben. Nur unter der Leiste der App ist die Karte verwischt, dort
+liegt die neue Leiste darüber.
+
+Alle Zahlen in `karten.py` gelten für genau diese fünf Aufnahmen. Wer die Karte
+neu aufnimmt, misst sie neu, prüft das Ergebnis in voller Größe und zieht in
+`szene.js` die Fußpunkte der Ballons und den Weg nach. Am einfachsten wird es,
+wenn die Ballons beim Aufnehmen schon fehlen.
 
 Ohne `--map` kommen die acht Bildschirme der Handys vom Emulator, wie früher,
 Umgebung wie in `p87-screenshots.md`, Abschnitt 1. Dann entstehen keine neuen
@@ -30,7 +46,7 @@ Bilder für Tablets.
 
 | Schalter | Wirkung |
 |---|---|
-| `--map` | Ordner mit den zwei Aufnahmen der Karte, siehe oben |
+| `--map` | Ordner mit den fünf Aufnahmen der Karte, siehe oben |
 | `--photo` | Ordner mit `stadt.png` und `turm.png`. Ohne ihn entsteht nur die helle Reihe |
 | `--skip-capture` | nimmt die Aufnahmen, die schon in `--out` liegen, und braucht keinen Emulator |
 | `--skip-build` | nimmt die zuletzt gebaute App. Nur sinnvoll, wenn das die Bilder-App der Reihen war |
@@ -43,9 +59,9 @@ Die Emoji-Schrift von früher entfällt.
 **Zeichen und Farben kommen aus der App.** `zeichen.dart` schreibt bei jedem Lauf
 Symbole, Farben und Münze aus `FactCategory` und `AppSymbols` nach
 `<out>/teile/zeichen.js`, und `szene.js` malt daraus. Ändert sich ein Symbol,
-ändert es sich auf den Bildern mit. Drei Werte stehen in `zeichen.dart` ein
+ändert es sich auf den Bildern mit. Vier Werte stehen in `zeichen.dart` ein
 zweites Mal, weil das Werkzeug kein Flutter laden kann: Größe im Ballon, Farben
-der Münze und die drei Knopftexte. `test/tool/store_symbols_test.dart` vergleicht
+der Münze, die drei Knopftexte und der Kartennachweis. `test/tool/store_symbols_test.dart` vergleicht
 sie mit der App.
 
 | Teil | Wo |
@@ -103,13 +119,19 @@ sind Dekoration und keine echte Geografie.
 
 **Der Spielstand ist erfunden**, wie in P87, und passt in sich zusammen: 20
 Geschichten in fünf Städten. Die Geschichten und ihre Quellen sind die aus P87.
-Die zusätzlichen Orte auf der Karte (Schrannenhalle, Altes Rathaus,
-Weißwurstäquator) kommen mit Lage und Kategorie aus den Beispieldaten des
+Die zusätzlichen Orte auf der Karte (Bayerischer Hof, Fünf Höfe, Literaturhaus)
+kommen mit Lage und Kategorie aus den Beispieldaten des
 Projekts, ihr Text ist nirgends zu lesen.
 
-**Die Karte ist älter als der Rest.** Die Aufnahme fürs Handy ist vom 23.12., die
-fürs Tablet vom 24.12. Auf dem Handy steht die Figur noch in der Mitte, die App
-setzt sie inzwischen tiefer (`05f66c03`).
+**Die Karte ist seit E-866 von heute.** Die Figur steht auf Handy und Tablet auf
+dem Marienplatz und so tief im Bild, wie die App sie jetzt setzt. Der nächste
+Ballon ist das Rathaus, 63 m entfernt. Die Pille mit der Entfernung sitzt auf den
+Handys und dem großen Tablet etwas höher als in der App, sonst wäre sie
+abgeschnitten oder läge auf der Leiste.
+
+Auf dem Tablet stehen die Türme bei „Jeden Morgen“ tiefer, damit alle Knöpfe frei
+sind. Das Gerät mit 7 Zoll ist dort etwas kleiner als auf den anderen Bildern,
+sonst wären von den Türmen nur die Spitzen übrig.
 
 **Zu entscheiden:** Im Regal stehen München, Regensburg, Passau, Weimar und
 Göttingen. Die App bringt für alle fünf Farben und Einführung mit, zum Start ist
@@ -154,8 +176,16 @@ geprüft, hochgeladen wurde nichts.
   Lizenzseite und Name des Urhebers fehlen noch. Dieses Repo ist öffentlich. Bis
   beides geklärt ist, kommen weder Foto noch fertige dunkle Bilder hinein. Das
   Werkzeug lehnt einen Zielordner im Repo ab.
-- Karte: OpenStreetMap, OpenFreeMap, OpenMapTiles, auf Bild 2 in beiden Sprachen
-  genannt.
+- Karte: „© OpenStreetMap“ und „© OpenMapTiles“, derselbe Wortlaut wie in der App
+  und in beiden Sprachen gleich. Der Nachweis steht auf Bild 2 und seit E-866 auch
+  auf Bild 1, dort ragt das Gerät mit der Karte herein. Auf den Bildern 3 bis 5
+  ist keine Karte zu sehen. OpenFreeMap bittet nur um die Nennung und steht
+  deshalb nicht mehr da, so wie in der App (`map_attribution.dart`).
+- Das Foto von München im Gerät ist von Andrew Parlette, CC BY 2.0. Auf den großen
+  Titelbildern der Tablets steht das schon in der App dabei. Auf Bild 5 zeigt die
+  App es nur als kleine Vorschau ohne Namen. Dort steht seit E-915 unten am Rand
+  „Foto: Andrew Parlette, CC BY 2.0“, im Englischen „Photo: …“. Urheber und Lizenz
+  holt `zeichen.dart` aus `city_pictures.dart`, sie stehen kein zweites Mal da.
 - Hell: Stadt und Türme sind selbst gezeichnet, die Figur ist die der App.
 
 ## 7. Wenn die helle Reihe endgültig ist

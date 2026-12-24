@@ -537,7 +537,8 @@ sich über den Kopf, der schon dasteht, in dessen Höhe. Zeile und Fähnchen hab
 
 **Foto melden.** Das Fähnchen auf dem Foto öffnet dasselbe Blatt wie „Geschichte melden“, mit „Ich bin darauf zu sehen“ und
 „Das ist mein Foto“ an erster Stelle. „Das stimmt nicht“ heißt hier „Zeigt nicht diesen Ort“. Gäste bekommen „Anmelden“ und
-die Support-Adresse, samt Mail mit der Kennung des Fotos im Betreff (E5). An der eigenen Geschichte steht kein Fähnchen.
+die Support-Adresse, samt Mail mit der Kennung des Fotos im Betreff (E5). An der eigenen Geschichte steht
+statt des Fähnchens „Foto entfernen“ (E-816, siehe unten).
 
 | Fall | Was geschieht |
 |---|---|
@@ -558,8 +559,54 @@ die Support-Adresse, samt Mail mit der Kennung des Fotos im Betreff (E5). An der
 | Adressen | Der Zugang steht im Kopf der Anfrage. Fehler nennen weder Pfad noch Kennung, protokolliert wird nichts |
 | Schalter aus | Keine Anfrage, kein Adapter, derselbe Kopf wie vorher |
 
-**Offen:** Das eigene Foto lässt sich nach dem Erscheinen nirgends entfernen (E-816), obwohl der Vertrag es kann. 22023 hat beim
-Melden mehrere Bedeutungen, die App unterscheidet sie am Wortlaut (E-817, D102). Dazu die Prüfung am echten Handy.
+**Offen:** 22023 hat beim Melden mehrere Bedeutungen, die App unterscheidet sie am Wortlaut (E-817, D102). Dazu die Prüfung am echten Handy.
+
+### Stand von E-816, das eigene Foto entfernen (24.12.2026)
+
+Gebaut und getestet hinter `creator-photo`, gegen Nachbauten des Vertrags auf `vorschlag/p127-fotos`, noch nie gegen einen
+echten Server.
+
+**Was man sieht.** „Foto entfernen“ steht in „Meine Geschichten“ unter der Zeile, auf der Seite der eigenen Geschichte in
+der Karte mit dem Stand und in der erschienenen Geschichte als Papierkorb auf dem Foto, dort, wo an fremden das Fähnchen
+steht. Die Rückfrage sagt, dass die Geschichte bleibt und das Foto nicht zurückkommt. Ist es öffentlich, sagt sie auch,
+dass es bei Leuten mit offener Geschichte noch steht, bis sie sie schließen. Für alle anderen fragt die App bei jedem
+Öffnen neu und bekommt es nicht mehr.
+
+| Fall | Was geschieht |
+|---|---|
+| Vor der Prüfung, währenddessen, freigegeben, erschienen, wegen einer Meldung ausgeblendet | Geht überall gleich, die Geschichte bleibt, wie sie ist |
+| Abgelehnt, von der Redaktion entfernt, nie angekommen | Kein Knopf, es ist nirgends zu sehen (J337) |
+| Kein Netz | Das Foto bleibt stehen, die App sagt es. Nichts wird vorgemerkt (J336) |
+| Antwort geht verloren | „Wohl noch da“, danach fragt die App die Liste. Kam es an, verschwindet die Zeile |
+| Doppelt getippt, an zwei Stellen | Ein Aufruf, eine Meldung. Der Knopf ist solange gesperrt |
+| Redaktion war schneller | Der Server nimmt es ein zweites Mal hin. Kennt er das Foto gar nicht mehr (42501) und nennt die Liste es nicht, gilt es als weg |
+| Geschichte heruntergenommen oder archiviert | Geht über „Meine Geschichten“ |
+| Abgemeldet oder Kontowechsel bei offener Rückfrage | Es geht nichts hinaus. Der Satz sagt nicht, ob das Foto noch da ist: Bei einem Wechsel während der Anfrage weiß die App es nicht |
+| Fremde Geschichte, Gast, Entwurf, Schalter aus | Kein Knopf |
+| App mittendrin beendet | Danach gilt, was der Server hat |
+| Dasselbe Foto liegt noch am Entwurf, weil die Antwort auf das Abschicken fehlte | Es geht auch dort weg, samt Datei. Sonst brächte es der nächste Versuch zurück |
+| Genau dieser Versuch läuft gerade | „Dein Foto geht gerade hinaus. Versuch es gleich noch einmal.“ |
+
+**Am Gerät** bleibt nichts: Die Fakt-Seite hält Fotos nur, solange sie offen ist, und lässt es sofort los. Das Bild aus der
+Vorschau beim Schreiben blieb bisher im Bildspeicher von Flutter, auch nach dem Schließen. Auch das ist jetzt weg.
+
+**Proposal for the contract draft (D120).** The app works against the draft as it is. Three points should be settled before
+the switch goes on:
+
+1. `remove_submission_photo` should clear `reject_reason` when the owner removes the photo. The owner may call it on a
+   rejected photo; the reason then stays, `get_my_submission_photos` still lists the row as `removed`, and the app says
+   that the editors removed it. The app offers no button there, so this only affects other callers.
+2. Please guarantee when the file is deleted. `due_photo_files` runs only when another photo is checked, so without the
+   hourly sweep from D61 the file of a removed photo can stay in the bucket indefinitely. Nobody can read it through
+   `may_read_photo`, but the person asked for it to be gone. Suggested: hourly sweep, at most one hour.
+3. Please keep these as promises, because the app relies on them: `remove_submission_photo` accepts every state,
+   including `published` and `hidden`, and a withdrawn or archived story; it is idempotent, even with a new `p_operation`;
+   it answers `data.state = 'removed'`; and from then on `may_read_photo` refuses the file and `get_story_photo` no longer
+   returns it. This also answers D103.
+
+**Offen:** Wer ein Foto vom Entwurf nimmt, das schon hochgeladen, aber noch nicht eingereicht ist, löscht es beim Server
+erst mit dem nächsten Abschicken, sonst nach 30 Tagen (E-931). Sehen kann es bis dahin niemand sonst. Dazu die Prüfung
+am echten Handy.
 
 ### Stand von F4 und F5 (23.12.2026)
 

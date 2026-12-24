@@ -28,6 +28,7 @@ library;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_geometry.dart';
@@ -135,7 +136,7 @@ class LibraryBookSpine extends ConsumerWidget {
     // Knoten darunter, und ein Screenreader läse den Satz und danach die
     // Bruchteile noch einmal einzeln vor.
     excludeSemantics: true,
-    child: GestureDetector(
+    child: TapArea(
       onTap: onTap,
       child: Container(
         key: spineKey(volume.cityKey),

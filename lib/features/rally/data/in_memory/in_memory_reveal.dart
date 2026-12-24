@@ -72,6 +72,7 @@ extension on InMemoryRallyServer {
     startPoint: round.startPoint,
     startedAt: round.startedAt!,
     speed: round.planned?.speed ?? SpeedBonus.low,
+    isWalked: round.opensOnSite,
     teams: <TeamRun>[
       for (final _Team team in round.teams)
         team.asRun(estimates: _estimatesOf(round, team)),
@@ -88,8 +89,8 @@ extension on InMemoryRallyServer {
   /// Alle Schritte in ihrer Reihenfolge. Hinaus geht immer nur einer.
   List<RevealStage> _stagesOf(_Round round, String languageCode) {
     final List<int> asked = <int>[
-      for (final (int i, RallyPuzzle puzzle) in round.stations.indexed)
-        if (puzzle.estimate != null && !round.planned!.closed.contains(i + 1))
+      for (final (int i, RoundStop stop) in round.stations.indexed)
+        if (stop.estimate != null && !round.planned!.closed.contains(i + 1))
           i + 1,
     ];
     final List<RoundRank> ranking = List<RoundRank>.unmodifiable(
@@ -134,16 +135,15 @@ extension on InMemoryRallyServer {
     String languageCode, {
     required bool isSolved,
   }) {
-    final RallyPuzzle puzzle = round.stations[station - 1];
-    final RallyPuzzleText text = puzzle.textIn(languageCode);
+    final RoundStop stop = round.stations[station - 1];
     final Map<int, int> points = isSolved
         ? _guessPoints(round, station)
         : const <int, int>{};
     return EstimateResult(
       station: station,
-      place: text.place,
-      question: text.question,
-      value: isSolved ? puzzle.estimate : null,
+      place: stop.placeIn(languageCode),
+      question: stop.question!.wordingIn(languageCode),
+      value: isSolved ? stop.estimate : null,
       guesses: List<TeamGuess>.unmodifiable(<TeamGuess>[
         for (final _Team team in round.teams)
           if (team.runOf(station)!.guess case final PlanNumber guess)
@@ -159,19 +159,20 @@ extension on InMemoryRallyServer {
 
   List<StationSummary> _summaryOf(_Round round, String languageCode) =>
       List<StationSummary>.unmodifiable(<StationSummary>[
-        for (final (int i, RallyPuzzle puzzle) in round.stations.indexed)
+        for (final (int i, RoundStop stop) in round.stations.indexed)
           StationSummary(
             no: i + 1,
-            place: puzzle.textIn(languageCode).place,
-            question: puzzle.textIn(languageCode).question,
+            place: stop.placeIn(languageCode),
+            question: stop.question?.wordingIn(languageCode) ?? '',
             right: round.teams
                 .where((_Team t) => t.runOf(i + 1)!.state == StationState.right)
                 .length,
             teams: round.teams.length,
             isClosed: round.planned!.closed.contains(i + 1),
-            estimate: puzzle.estimate == null
+            estimate: stop.estimate == null
                 ? null
                 : _estimateAt(round, i + 1, languageCode, isSolved: true),
+            own: stop.own,
           ),
       ]);
 }

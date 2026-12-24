@@ -3,6 +3,7 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/application/round_setup_providers.dart';
 import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/round_clock.dart';
@@ -50,6 +51,9 @@ final class AppPhone {
   List<Override> overridesFor(RallyPlayer player) => <Override>[
     rallyRoundsProvider.overrideWithValue(player.phone),
     rallyAccountProvider.overrideWithValue(player.person.name),
+    roundAccountProvider.overrideWithValue(
+      player.person.isGuest ? null : player.person.name,
+    ),
     roundQueueStoreProvider.overrideWith(
       (Ref ref, String? account) =>
           KeyValueRoundQueueStore(storage, account: account),

@@ -7,6 +7,8 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/reveal_in_row.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -199,10 +201,19 @@ class _FilterButton extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Steht in der Reihe, die seitlich rollt.
   final bool round;
 
   @override
   Widget build(BuildContext context) {
+    void choose() {
+      if (round) {
+        revealInRow(context);
+      }
+      onTap();
+    }
+
     final FactColors colors = context.factColors;
     final Color accent = round ? colors.red : colors.goldDark;
     final Color tint = accent.withValues(alpha: 0.15);
@@ -228,10 +239,10 @@ class _FilterButton extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
+      onTap: choose,
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTap: choose,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: EdgeInsets.symmetric(horizontal: round ? 14 : 12),
@@ -373,7 +384,7 @@ class _PlayerRow extends StatelessWidget {
       ),
       excludeSemantics: true,
       onTap: open,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: open,
         child: Container(

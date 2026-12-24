@@ -196,46 +196,49 @@ class MapCompassButton extends StatelessWidget {
       container: true,
       button: true,
       label: tooltip,
-      child: RawGestureDetector(
-        behavior: HitTestBehavior.opaque,
-        gestures: _gestures(),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            2 * tapInset,
-            tapInset,
-            0,
-            tapInset,
-          ),
-          child: AnchorTarget(
-            anchorId: DiscoveryAnchors.compass,
-            child: Opacity(
-              // `opacity: compassDead ? 0.55 : 1`, `:3190`.
-              opacity: isDead ? 0.55 : 1,
-              child: _Blurred(
-                // 44x44, `borderRadius: 14`, `btnStyle` in `:3027`.
-                radius: 14,
-                sigma: _blurStrong,
-                background: palette.background,
-                border: palette.border,
-                size: const Size.square(MapTopChrome.compassSize),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: <Widget>[
-                    drawn,
-                    if (isDead)
-                      Positioned(
-                        // `top: 3, right: 5`, 8x8, `:3195`.
-                        top: 3,
-                        right: 5,
-                        child: MapNotificationDot(
-                          size: 8,
-                          // `boxShadow: '0 0 0 2px ' + pill.bg`, `:3196`.
-                          ringWidth: 2,
-                          ringColor: palette.background,
+      child: KeyTap(
+        onTap: onTap,
+        child: RawGestureDetector(
+          behavior: HitTestBehavior.opaque,
+          gestures: _gestures(),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              2 * tapInset,
+              tapInset,
+              0,
+              tapInset,
+            ),
+            child: AnchorTarget(
+              anchorId: DiscoveryAnchors.compass,
+              child: Opacity(
+                // `opacity: compassDead ? 0.55 : 1`, `:3190`.
+                opacity: isDead ? 0.55 : 1,
+                child: _Blurred(
+                  // 44x44, `borderRadius: 14`, `btnStyle` in `:3027`.
+                  radius: 14,
+                  sigma: _blurStrong,
+                  background: palette.background,
+                  border: palette.border,
+                  size: const Size.square(MapTopChrome.compassSize),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      drawn,
+                      if (isDead)
+                        Positioned(
+                          // `top: 3, right: 5`, 8x8, `:3195`.
+                          top: 3,
+                          right: 5,
+                          child: MapNotificationDot(
+                            size: 8,
+                            // `boxShadow: '0 0 0 2px ' + pill.bg`, `:3196`.
+                            ringWidth: 2,
+                            ringColor: palette.background,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
