@@ -8,7 +8,6 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
-import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
@@ -3461,13 +3460,7 @@ void main() {
       expect(sizeOf(tester, inSources('[1]')), 11);
       expect(sizeOf(tester, inSources('Wikipedia')), 14);
       expect(sizeOf(tester, find.text(stringsOf().text('cat.arch'))), 13);
-      expect(
-        tester
-            .widget<SymbolText>(findSymbolText('Glyptothek · Koenigsplatz'))
-            .style
-            .fontSize,
-        13,
-      );
+      expect(sizeOf(tester, findSymbolText('Glyptothek · Koenigsplatz')), 13);
       expect(
         sizeOf(tester, find.text('[ AM KOENIGSPLATZ ]')),
         greaterThanOrEqualTo(11),

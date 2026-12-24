@@ -4,9 +4,8 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbol_colors.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
-import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -80,14 +79,7 @@ class HuntResultView extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                SymbolIcon(
-                  symbol,
-                  size: 72,
-                  colors: playSymbolColors(
-                    symbol,
-                    Theme.of(context).brightness,
-                  ),
-                ),
+                TonedSymbol(symbol, size: 72),
                 const SizedBox(height: 8),
                 WholeWordText(
                   strings.text('hunt.result.title'),

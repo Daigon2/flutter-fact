@@ -57,38 +57,38 @@ Geschichte (Vorlesen, Ort, Entfernung, Freischalten, „Damals & Heute“). In d
 `challenge.pills.*`, `puzzle.hint.buy` und `fact.gpsRequired` steht kein Emoji mehr, das Zeichen ist
 daneben gezeichnet. Die Flagge am Hinweis „nur auf Deutsch“ ist weg.
 
-| Datei in `lib/core/symbols/` | Inhalt |
-|---|---|
-| `play_symbols.dart` | 18 weitere Zeichen, dieselbe Bauart. Wer eine Datei dazulegt, trägt sie in `allSymbols` in `app_symbols_test.dart` ein |
-| `play_symbol_colors.dart` | die Farben dieser Seiten, je Zeichen überall dieselben |
-| `symbol_text.dart` | `SymbolText`: Zeichen und Text in einem Absatz. Es wächst mit der Schrift und kostet bei großer Schrift nur in der ersten Zeile Platz |
+15 neue Zeichen liegen in `play_symbols.dart`. Farben und Textzeilen kommen aus denselben Bausteinen
+wie in Teil 3 (`symbol_tones.dart`, `symbol_text.dart`). Lupe, Stern und Fußspur sind die aus
+`book_symbols.dart`.
 
 - Ein Rätsel nimmt nie das Zeichen einer Kategorie. Zählen ist eine Strichliste, die Inschrift eine
   Steintafel mit römischer Zahl.
 - Die Stufen der Jagd sind eine Reihe: Hügel, zwei Berge, Gipfel mit Fahne (J296).
 - Ein Thema der Jagd trägt Zeichen und Farbe seiner ersten Kategorie, wie auf der Karte (J297).
-- Gold und Bernstein sind hier etwas dunkler als in der Tabelle unten (`AD7B00`, `CB6C00`). Mit den
-  Werten der Skizze lag der Hauptton auf den Kacheln unter 3 zu 1. Teil 3 braucht dasselbe.
-- `find.text` sieht einen `SymbolText` nicht, `findsNothing` ist dort also immer grün. Im Test
-  `findSymbolText` aus `test/support/symbols.dart` nehmen.
+- Glühbirne, Ohr und die zwei Berge sind etwas dunkler als in der Tabelle unten (`AD7B00`, `CB6C00`).
+  Mit den Werten der Skizze lag der Hauptton auf den Kacheln unter 3 zu 1.
+- `find.text` mit dem nackten Text sieht einen `SymbolText` nicht, `findsNothing` ist dort also immer
+  grün. Im Test `findSymbolText` nehmen.
 
 ## Was noch ein Emoji zeigt
 
-**Teil 3, Reisebuch und Profil**
+**Teil 3, Reisebuch und Profil: erledigt**
 
-- Reisebuch: `library_header_card.dart`, `library_more_cities.dart`, `library_saved_section.dart`,
-  `library_cover_view.dart`, `library_chapters_view.dart`, `library_gap_row.dart`, das Vorlesen in
-  `library_reader_view.dart`, Text `wallet.savedEmpty`
-- Medaillen und Stufen: `medal_look.dart`, `medal_section.dart`, `progression/domain/level.dart`. Die
-  Stufe steht auch in der Blase am Stufenring der Karte (`map_info_bubble.dart`)
-- Profil: `profile_passport.dart`, `profile_streak_card.dart`, `profile_kiosk_tile.dart`,
-  `profile_guest_box.dart`, `profile_page.dart`, `profile_audio_settings.dart`,
-  `audio_activation_dialog.dart` mit Text `audio.dialog.title`
-- Kiosk und Levelweg: `kiosk_look.dart`, `kiosk_page.dart`, `kiosk_nudge_card.dart`,
-  `level_path_sheet.dart`
-- Anmelden und Startseite: login, signup, new_password, `splash_language_row.dart`,
-  `city_picker.dart`, `city_overview_sheet.dart`; Fehlerseite `broken_screen.dart`
-- Sprechblase in `comment_reactions.dart`
+Reisebuch, Medaillen, Stufen (auch in der Blase am Stufenring der Karte), Profil, Kiosk, Levelweg,
+Anmelden, Startseite, Stadtwahl, Fehlerseite, Sprechblase unter der Geschichte, Dialog zum
+Audio-Guide.
+
+- Neue Zeichen: `book_symbols.dart`, 46 Stück. Farben für Zeichen ohne farbigen Grund:
+  `symbol_tones.dart` (`TonedSymbol`), auch für die Zeichen aus `app_symbols.dart`.
+- Zeichen in einer Textzeile: `symbol_text.dart` (`SymbolText`, `SymbolText.coin`). Es bricht mit um,
+  wächst mit der Schrift und wird nicht vorgelesen. Im Test findet `findSymbolText` so eine Zeile.
+- Stufen: aus einem Zelt wird in zehn Schritten eine Burg (J298), `level_symbol.dart`. Die Zuordnung
+  liegt in `application`, weil `domain` nichts aus `core` importieren darf.
+- Medaillen: dunkel graviert im Ton der Stufe, ohne Stufe grau.
+- Kiosk: Kleidung in ihrer Farbe, der Einband als Buch, der Rahmen um den Kopf der Figur (J299),
+  `kiosk_swatch.dart`. Unter hellen Waren ist der Grund dunkel, sonst sähe man sie nicht.
+- Zwischen Münze und Zahl kann eine Zeile brechen, auch mit geschütztem Leerzeichen. Deshalb beginnt
+  der Preis bei gesperrten Waren und im Kaufblatt eine eigene Zeile.
 
 **Teil 4, Rundgang und Rallye**
 

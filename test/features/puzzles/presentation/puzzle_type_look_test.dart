@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
@@ -56,7 +57,7 @@ void main() {
           'perspektiven': (AppSymbols.eye, 'puzzle.type.perspektive'),
           'kombi': (PlaySymbols.abacus, 'puzzle.type.kombi'),
           'kompass': (AppSymbols.compass, 'puzzle.type.kompass'),
-          'verstecktes-detail': (PlaySymbols.magnifier, 'puzzle.type.detail'),
+          'verstecktes-detail': (BookSymbols.magnifier, 'puzzle.type.detail'),
           'klang-sinnes-check': (PlaySymbols.ear, 'puzzle.type.sinnes'),
           'tap-counter': (PlaySymbols.tapFinger, 'puzzle.type.tap'),
           'zeitreise': (PlaySymbols.clockBack, 'puzzle.type.zeitreise'),
@@ -66,7 +67,7 @@ void main() {
           'inschrift': (PlaySymbols.plaque, 'puzzle.type.inschrift'),
           'perspektive': (AppSymbols.eye, 'puzzle.type.perspektive'),
           'sinne': (PlaySymbols.ear, 'puzzle.type.sinnes'),
-          'symbologie-check': (PlaySymbols.magnifier, 'puzzle.type.detail'),
+          'symbologie-check': (BookSymbols.magnifier, 'puzzle.type.detail'),
           'hotspot': (PlaySymbols.spot, 'puzzle.type.spot'),
         },
       );

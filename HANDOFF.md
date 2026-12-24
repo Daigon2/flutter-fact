@@ -28,7 +28,7 @@ steht in den Dokumenten der Tabelle.
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
 - **Die Datenbank ist Dairens Schema** (ADR-011). Live stehen seit dem
-  23.12.2026 alle Dateien bis `20261223116000` (117000 und 118000 folgen nach dem Merge); sie werden nicht mehr geändert, nur
+  24.12.2026 alle Dateien bis `20261223118000`; sie werden nicht mehr geändert, nur
   ergänzt. Konten und Inhalte gibt es dort noch nicht.
 - **D32:** Hinweisabzug und Mindestlohn für Rätsel sind versionierte Regelparameter
   (Start: 3 beziehungsweise 1 Münze), übernommen aus Dairens PR #97.

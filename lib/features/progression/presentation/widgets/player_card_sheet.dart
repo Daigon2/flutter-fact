@@ -1,5 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
@@ -185,10 +187,10 @@ class PlayerCardSheet extends ConsumerWidget {
                 ),
                 border: _podiumBorder(shown.rank),
               ),
-              child: const Text(
-                '🧭',
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(fontSize: 30),
+              child: const TonedSymbol(
+                AppSymbols.compass,
+                size: 40,
+                isDark: true,
               ),
             ),
           ),

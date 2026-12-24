@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:flutter/widgets.dart';
@@ -22,24 +23,25 @@ Rect drawnBounds(String data) {
   return bounds!;
 }
 
-/// Alle Zeichen der App. Wer eine Datei dazulegt, trägt sie hier ein.
-const List<AppSymbol> allSymbols = <AppSymbol>[
-  ...AppSymbols.all,
-  ...PlaySymbols.all,
-];
-
 /// Die eigenen Zeichen (P140): Raster, Töne und Pinsel.
 void main() {
+  const List<AppSymbol> all = <AppSymbol>[
+    ...AppSymbols.all,
+    ...BookSymbols.all,
+    ...PlaySymbols.all,
+  ];
   test('jedes Zeichen hat einen eigenen Namen', () {
     final Set<String> names = <String>{
-      for (final AppSymbol symbol in allSymbols) symbol.name,
+      for (final AppSymbol symbol in all) symbol.name,
     };
-    expect(names, hasLength(allSymbols.length));
+    expect(names, hasLength(all.length));
     expect(AppSymbols.all, hasLength(39));
-    expect(PlaySymbols.all, hasLength(18));
+    expect(BookSymbols.all, hasLength(46));
+    expect(BookSymbols.levels, hasLength(10));
+    expect(PlaySymbols.all, hasLength(15));
   });
 
-  for (final AppSymbol symbol in allSymbols) {
+  for (final AppSymbol symbol in all) {
     test('${symbol.name} bleibt im Raster und füllt es aus', () {
       Rect? bounds;
       for (final SymbolPart part in symbol.parts) {

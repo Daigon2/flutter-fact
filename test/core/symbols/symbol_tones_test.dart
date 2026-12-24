@@ -7,9 +7,9 @@ import 'package:fact_app/core/localization/app_strings_supplement.dart';
 import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbol_colors.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
 import 'package:flutter/widgets.dart';
@@ -41,17 +41,15 @@ void main() {
     PlaySymbols.mountains,
     PlaySymbols.summit,
     PlaySymbols.dice,
-    PlaySymbols.star,
     PlaySymbols.partyPopper,
     PlaySymbols.thenAndNow,
   };
 
-  for (final (Brightness brightness, FactColors colors)
-      in <(Brightness, FactColors)>[
-        (Brightness.light, FactColors.light),
-        (Brightness.dark, FactColors.dark),
-      ]) {
-    test('auf jedem Grund gut zu erkennen, ${brightness.name}', () {
+  for (final (bool isDark, FactColors colors) in <(bool, FactColors)>[
+    (false, FactColors.light),
+    (true, FactColors.dark),
+  ]) {
+    test('auf jedem Grund gut zu erkennen, ${isDark ? 'dunkel' : 'hell'}', () {
       final List<String> weak = <String>[
         for (final AppSymbol symbol in used)
           for (final Color ground in <Color>[
@@ -59,7 +57,7 @@ void main() {
             colors.surface,
             colors.surface2,
           ])
-            if (_contrast(playSymbolColors(symbol, brightness).main, ground)
+            if (_contrast(symbolTones(symbol, isDark: isDark).main, ground)
                 case final double contrast when contrast < 3)
               '${symbol.name} ${contrast.toStringAsFixed(2)}',
       ];
@@ -69,7 +67,7 @@ void main() {
 
   test('wer einen dritten Ton malt, hat auch eine Farbe dafür', () {
     for (final AppSymbol symbol in used) {
-      final SymbolColors colors = playSymbolColors(symbol, Brightness.light);
+      final SymbolColors colors = symbolTones(symbol, isDark: false);
       expect(
         colors.third != colors.light,
         symbol.parts.any((SymbolPart part) => part.tone == SymbolTone.third),

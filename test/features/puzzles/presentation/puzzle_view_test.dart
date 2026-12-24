@@ -706,14 +706,14 @@ void main() {
       await tester.pump();
 
       expect(repository.reveals, isEmpty);
-      final Finder buy = findSymbolText('Tipp anzeigen für 5');
+      final Finder buy = findSymbolText('Tipp anzeigen für 5 $symbolPlace');
       expect(buy, findsOneWidget);
       expect(
         find.descendant(of: buy, matching: find.byType(AppCoin)),
         findsOneWidget,
       );
       expect(
-        find.bySemanticsLabel(RegExp(r'^Tipp anzeigen für 5\s+Coins$')),
+        find.bySemanticsLabel('Tipp anzeigen für 5 Coins'),
         findsOneWidget,
       );
 

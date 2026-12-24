@@ -86,6 +86,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
@@ -167,6 +168,7 @@ import 'package:fact_app/features/progression/presentation/widgets/ranking_visib
 import 'package:fact_app/features/progression/presentation/widgets/showcase_card.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_section.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
@@ -826,6 +828,9 @@ class ChallengesRoute extends GoRouteData with $ChallengesRoute {
       onOpenRound: () => unawaited(const RallyRoundRoute().push<void>(context)),
       onNewRound: () => unawaited(const RallyNewRoute().push<void>(context)),
       onJoinRound: () => unawaited(const RallyJoinRoute().push<void>(context)),
+      onPlanRound: () => unawaited(const RallyPlanRoute().push<void>(context)),
+      onOpenAppointment: (RoundId round) =>
+          unawaited(RallyMeetRoute(id: round.value).push<void>(context)),
       hunt: (VoidCallback? onBackToStart) => Consumer(
         builder: (BuildContext context, WidgetRef ref, _) => ChallengesPage(
           overviewRequests: overviewRequests,
@@ -1350,6 +1355,47 @@ class RallyJoinRoute extends GoRouteData with $RallyJoinRoute {
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
     onShowRound: () => const RallyRoundRoute().pushReplacement(context),
+    onShowAppointment: (RoundId round) =>
+        RallyMeetRoute(id: round.value).pushReplacement(context),
+  );
+}
+
+/// Eine Rallye mit Termin verabreden, `/rally/plan` (P126, R16).
+@TypedGoRoute<RallyPlanRoute>(path: '/rally/plan')
+class RallyPlanRoute extends GoRouteData with $RallyPlanRoute {
+  /// Erzeugt die Route.
+  const RallyPlanRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.rally);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => RallyPlanScreen(
+    onClose: () => _closeToPlay(context),
+    onCreated: (RoundId round) =>
+        RallyMeetRoute(id: round.value).pushReplacement(context),
+  );
+}
+
+/// Eine Verabredung bis zum eigenen Team, `/rally/meet/:id` (P126, R16).
+@TypedGoRoute<RallyMeetRoute>(path: '/rally/meet/:id')
+class RallyMeetRoute extends GoRouteData with $RallyMeetRoute {
+  /// Erzeugt die Route.
+  const RallyMeetRoute({required this.id});
+
+  /// Die Runde.
+  final String id;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.rally);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => RallyMeetScreen(
+    round: RoundId(id),
+    onClose: () => _closeToPlay(context),
+    onShowRound: () => const RallyRoundRoute().pushReplacement(context),
   );
 }
 
@@ -1373,6 +1419,8 @@ class RallyRoundRoute extends GoRouteData with $RallyRoundRoute {
     onOpenFact: (int factId) => FactRoute(factId: factId).go(context),
     onCreateAccount: () =>
         unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
+    onPickTeam: (RoundId round) =>
+        RallyMeetRoute(id: round.value).pushReplacement(context),
   );
 }
 
@@ -1635,8 +1683,8 @@ class KioskRoute extends GoRouteData with $KioskRoute {
           const LoginRoute(returnToOrigin: true).push<void>(context),
         ),
         figure: switch (ref.watch(shownFigureProvider)) {
-          FigureChoice.male => '👦',
-          FigureChoice.female => '👧',
+          FigureChoice.male => BookSymbols.figureMale,
+          FigureChoice.female => BookSymbols.figureFemale,
         },
         // P44c: die 3D-Figur der Karte, angezogen mit dem, was der Kiosk
         // zeigt oder anprobiert. Über `avatarFigureBuilderProvider`, damit ein

@@ -5,9 +5,8 @@ import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbol_colors.dart';
-import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -92,11 +91,11 @@ class FactPuzzleSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           SymbolText(
-            AppSymbols.puzzlePiece,
             strings.text('puzzle.section.title'),
-            colors: playSymbolColors(
+            symbol: AppSymbols.puzzlePiece,
+            colors: symbolTones(
               AppSymbols.puzzlePiece,
-              Theme.of(context).brightness,
+              isDark: Theme.of(context).brightness == Brightness.dark,
             ),
             style: FactTypography.heading.copyWith(
               fontSize: 17,
@@ -200,16 +199,12 @@ class FactPuzzleSection extends ConsumerWidget {
             ),
             child: Row(
               children: <Widget>[
-                SymbolIcon(
+                TonedSymbol(
                   look.symbol,
                   // Wächst mit der Schrift, lässt dem Namen aber den Platz.
                   size: math.min(
                     MediaQuery.textScalerOf(context).scale(26),
                     44,
-                  ),
-                  colors: playSymbolColors(
-                    look.symbol,
-                    Theme.of(context).brightness,
                   ),
                 ),
                 const SizedBox(width: 12),

@@ -4,10 +4,10 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbol_colors.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
-import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -386,7 +386,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   /// gemeinsam“): Hier geht es allein los, die Auswahl steht mit dem Schalter
   /// `rally` davor (J35, P126).
   static const List<(AppSymbol, String)> _heroPills = <(AppSymbol, String)>[
-    (PlaySymbols.footprints, 'challenge.pills.routes'),
+    (BookSymbols.footprints, 'challenge.pills.routes'),
     (AppSymbols.puzzlePiece, 'challenge.pills.stops'),
     (AppSymbols.route, 'challenge.pills.photo'),
   ];
@@ -415,8 +415,8 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: SymbolText(
-          symbol,
           label,
+          symbol: symbol,
           style: FactTypography.bodyText.copyWith(
             fontSize: 12,
             color: const Color.fromRGBO(245, 240, 232, 0.78),
@@ -574,15 +574,9 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
         border: Border.all(color: colors.border2),
       ),
       alignment: Alignment.center,
-      child: _coloredSymbol(symbol, size: 34),
+      child: TonedSymbol(symbol, size: 34),
     );
   }
-
-  Widget _coloredSymbol(AppSymbol symbol, {required double size}) => SymbolIcon(
-    symbol,
-    size: size,
-    colors: playSymbolColors(symbol, Theme.of(context).brightness),
-  );
 
   /// Der Punkt, der die Auswahl markiert, `:1887`, `:1938`.
   Widget _selectedDot(FactColors colors, {required double size}) {
@@ -738,7 +732,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: <Widget>[
-            _coloredSymbol(
+            TonedSymbol(
               PlaySymbols.dice,
               size: math.min(MediaQuery.textScalerOf(context).scale(28), 48),
             ),

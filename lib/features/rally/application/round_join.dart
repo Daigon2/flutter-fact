@@ -1,9 +1,11 @@
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/application/open_appointment.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/application/round_sending.dart';
 import 'package:fact_app/features/rally/application/round_setup_providers.dart';
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
@@ -35,6 +37,9 @@ final class RoundJoin {
 
   /// Die gefundene Runde. Steht sie da, geht es um den Namen.
   final RoundPreview? preview;
+
+  /// Tritt ein Teamhandy bei? Dann fragt niemand nach einem Namen.
+  bool get needsName => !(preview?.planned?.naming == RoundNaming.teams);
 
   /// Der Code gehört zu der Runde, in der man schon ist.
   final bool isOwnRound;
@@ -196,14 +201,16 @@ class RoundJoinNotifier extends Notifier<RoundJoin> {
   /// `true`, wenn sie danach dabei ist.
   Future<bool> join({bool leaveOther = false}) async {
     final RoundCodeReading reading = RoundCode.read(state.code);
-    final RoundNameProblem? problem = RoundName.problemOf(state.name);
+    final RoundNameProblem? problem = state.needsName
+        ? RoundName.problemOf(state.name)
+        : null;
     if (reading is! RoundCodeRead || problem != null) {
       state = state._with(nameProblem: problem);
       return false;
     }
     state = state._with();
     final RallyRounds rounds = ref.read(rallyRoundsProvider);
-    final String name = RoundName.clean(state.name);
+    final String name = state.needsName ? RoundName.clean(state.name) : '';
     final RoundActionsNotifier actions = ref.read(
       roundActionsProvider.notifier,
     );
@@ -230,7 +237,11 @@ class RoundJoinNotifier extends Notifier<RoundJoin> {
         return false;
       }
       _startOver();
-      ref.read(currentRoundProvider.notifier).enter(joined);
+      if (joined.isAppointment) {
+        ref.read(openAppointmentProvider.notifier).enter(joined);
+      } else {
+        ref.read(currentRoundProvider.notifier).enter(joined);
+      }
       return true;
     } on RallyFailure catch (failure) {
       if (ref.mounted) {
@@ -253,8 +264,5 @@ class RoundJoinNotifier extends Notifier<RoundJoin> {
       RoundJoin(code: state.code, name: state.name, isOwnRound: true);
 
   static bool _isIn(RoundSnapshot? round, RoundCode code) =>
-      _isActive(round) && round?.code == code;
-
-  static bool _isActive(RoundSnapshot? round) =>
-      round?.state == RoundState.open || round?.state == RoundState.running;
+      (round?.isActive ?? false) && round?.code == code;
 }

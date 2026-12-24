@@ -10,10 +10,10 @@ import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbol_colors.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -1076,8 +1076,8 @@ class _FactPageState extends ConsumerState<FactPage> {
         child: symbol == null
             ? WholeWordText(label, textAlign: TextAlign.center, style: style)
             : SymbolText(
-                symbol,
                 label,
+                symbol: symbol,
                 textAlign: TextAlign.center,
                 style: style,
               ),
@@ -1867,7 +1867,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                   colors: SymbolColors.ink(foreground),
                 )
               else
-                _coloredSymbol(
+                TonedSymbol(
                   AppSymbols.headphones,
                   size: _symbolSize(24, atMost: 44),
                 ),
@@ -1893,12 +1893,6 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// daneben aber den Platz.
   double _symbolSize(double atOne, {required double atMost}) =>
       math.min(MediaQuery.textScalerOf(context).scale(atOne), atMost);
-
-  Widget _coloredSymbol(AppSymbol symbol, {required double size}) => SymbolIcon(
-    symbol,
-    size: size,
-    colors: playSymbolColors(symbol, Theme.of(context).brightness),
-  );
 
   /// `:564-579`, die Pillen unter dem Vorlesen-Knopf, oder `null`, wenn es
   /// keine gibt.
@@ -1950,8 +1944,8 @@ class _FactPageState extends ConsumerState<FactPage> {
         borderRadius: const BorderRadius.all(Radius.circular(999)),
       ),
       child: SymbolText(
-        symbol,
         text,
+        symbol: symbol,
         style: FactTypography.bodyText.copyWith(
           fontSize: 13,
           color: palette.ink2,
@@ -2081,7 +2075,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            _coloredSymbol(
+            TonedSymbol(
               distance == null ? AppSymbols.pin : AppSymbols.route,
               size: _symbolSize(28, atMost: 44),
             ),

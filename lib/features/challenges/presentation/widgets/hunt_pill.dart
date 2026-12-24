@@ -404,8 +404,8 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                             ),
                           )
                         : SymbolText(
-                            AppSymbols.lightBulb,
                             strings.text('hunt.pill.hints'),
+                            symbol: AppSymbols.lightBulb,
                             style: FactTypography.emphasis.copyWith(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -609,8 +609,8 @@ class _HuntPillState extends ConsumerState<HuntPill> {
         return symbol == null
             ? WholeWordText(label, style: style, textAlign: TextAlign.center)
             : SymbolText(
-                symbol,
                 label,
+                symbol: symbol,
                 style: style,
                 textAlign: TextAlign.center,
               );

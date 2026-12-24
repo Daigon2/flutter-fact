@@ -2,9 +2,8 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
-import 'package:fact_app/core/symbols/play_symbol_colors.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
-import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -60,15 +59,11 @@ class ThenAndNowButton extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: <Widget>[
-                  SymbolIcon(
+                  TonedSymbol(
                     PlaySymbols.thenAndNow,
                     size: math.min(
                       MediaQuery.textScalerOf(context).scale(28),
                       44,
-                    ),
-                    colors: playSymbolColors(
-                      PlaySymbols.thenAndNow,
-                      Theme.of(context).brightness,
                     ),
                   ),
                   const SizedBox(width: 12),

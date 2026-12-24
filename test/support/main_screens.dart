@@ -18,6 +18,8 @@ import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
@@ -357,7 +359,7 @@ Future<void> _open(
     await _settle(tester);
   }
 
-  Future<void> openSection(String icon) async {
+  Future<void> openSection(AppSymbol icon) async {
     await go(const ProfileRoute().location);
     final Finder section = find.byWidgetPredicate(
       (Widget widget) => widget is ProfileSection && widget.icon == icon,
@@ -476,9 +478,9 @@ Future<void> _open(
     case MainScreen.profile:
       await go(const ProfileRoute().location);
     case MainScreen.medals:
-      await openSection('🏅');
+      await openSection(AppSymbols.medal);
     case MainScreen.ranking:
-      await openSection('🏆');
+      await openSection(AppSymbols.trophy);
     case MainScreen.levels:
       unawaited(showLevelPathSheet(root()));
     case MainScreen.imprint:

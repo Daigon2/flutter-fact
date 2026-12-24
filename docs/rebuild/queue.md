@@ -564,8 +564,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   klären: wer diese Texte schreibt und prüft, was sie kosten, und dass der Ton heute beim
   Sperren des Bildschirms endet (J15).
 - [ ] **P140 Symbole statt Emojis** (E11). **Fassung D von Janek freigegeben am 24.12.2026**: alles selbst
-  gezeichnet, hell und leicht, Fingerabdruck bei „Dunkel & Kriminell“. **Teil 1 fertig**, Anleitung und Restliste in
-  `p140-symbole.md`, Teil 2 bis 4 in Arbeit. 224 Stellen zeigen ein Emoji als Symbol, auf dem
+  gezeichnet, hell und leicht, Fingerabdruck bei „Dunkel & Kriminell“. **Teil 1 und 3 fertig**, Anleitung und Restliste in
+  `p140-symbole.md`, Teil 2 und 4 in Arbeit. 224 Stellen zeigen ein Emoji als Symbol, auf dem
   iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß.
   Gebaut wird in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.
@@ -600,7 +600,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Entwurf bei Dairen (PR 121, nie selbst mergen; D42 bis D45, D51, D55 bis D57). Vor dem
   Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Stufe 2: R13 fertig (Pläne und
   ihre Prüfungen, ohne Bildschirme). **Skizze freigegeben (Janek, 24.12.2026)**,
-  Regeln in J240 bis J246. R16 (Einladen, Teams, Start) in Arbeit, dann R14, R15 und R17, R18.
+  Regeln in J240 bis J246. R16 (Einladen, Teams, Start) fertig, im Probebetrieb spielbar. Es folgen R17 und R18
+  (Nachrichten, Verlängern, Finale), dann R14 und R15 (Planer).
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
   `nv1-fotos-faelle.md`. F4 bis F8, F11 (Foto in der Redaktion) und F14 (Foto in der Geschichte, melden) fertig, hinter dem
   Schalter. Vor dem Einschalten: eigenes Foto entfernen (E-816), F13 (Texte). Server als Entwurf bei Dairen (PR 124 und

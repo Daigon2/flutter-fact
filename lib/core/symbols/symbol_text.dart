@@ -1,79 +1,93 @@
+import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/widgets.dart';
 
-/// Ein Text mit einem Zeichen davor, das in seiner ersten Zeile mitläuft
-/// (P140).
+/// Wie viel größer als die Schrift ein Zeichen in ihrer Zeile steht.
+const double _symbolToText = 1.35;
+
+/// Ein Zeichen mitten in einem Text der Schriftgröße [fontSize].
 ///
-/// Das Zeichen wächst mit der Schrift und bleibt stumm. Bei sehr großer Schrift
-/// kostet es nur in der ersten Zeile Platz, nicht in jeder.
+/// `Text.rich` vergrößert es mit der Schrift. Stumm: der Absatz braucht ein
+/// eigenes `semanticsLabel`.
+InlineSpan symbolSpan(
+  AppSymbol symbol, {
+  required double fontSize,
+  required SymbolColors colors,
+}) => WidgetSpan(
+  alignment: PlaceholderAlignment.middle,
+  child: SymbolIcon(symbol, size: fontSize * _symbolToText, colors: colors),
+);
+
+/// Die Münze mitten in einem Text der Schriftgröße [fontSize].
+InlineSpan coinSpan({required double fontSize}) => WidgetSpan(
+  alignment: PlaceholderAlignment.middle,
+  child: Padding(
+    // Platz für die Kante unter der Scheibe.
+    padding: EdgeInsets.only(bottom: fontSize * 0.1),
+    child: AppCoin(size: fontSize * 1.2),
+  ),
+);
+
+/// Ein Text mit einem Zeichen davor, das mit ihm umbricht und wächst.
+///
+/// Vorgelesen wird nur [text]. Wie bei `WholeWordText` bricht kein Wort.
 class SymbolText extends StatelessWidget {
-  /// Erzeugt ihn. Ohne [colors] ist das Zeichen einfarbig in der Schriftfarbe.
+  /// Erzeugt ihn mit [symbol], einfarbig in der Farbe der Schrift oder in
+  /// [colors].
   const SymbolText(
-    this.symbol,
     this.text, {
+    required AppSymbol this.symbol,
     required this.style,
     this.colors,
-    this.trailing,
     this.textAlign,
     super.key,
   });
 
-  /// Das Zeichen.
-  final AppSymbol symbol;
+  /// Mit der Münze statt eines Zeichens.
+  const SymbolText.coin(
+    this.text, {
+    required this.style,
+    this.textAlign,
+    super.key,
+  }) : symbol = null,
+       colors = null;
 
-  /// Der Text, ohne Zeichen.
+  /// Der Text.
   final String text;
 
-  /// Sein Stil.
+  /// Das Zeichen, `null` für die Münze.
+  final AppSymbol? symbol;
+
+  /// Der Stil. Er braucht Größe und Farbe.
   final TextStyle style;
 
-  /// Die Farben des Zeichens.
+  /// Eigene Farben des Zeichens.
   final SymbolColors? colors;
-
-  /// Was nach dem Text in der Zeile steht, etwa eine Münze.
-  final Widget? trailing;
 
   /// Die Ausrichtung.
   final TextAlign? textAlign;
 
   @override
-  Widget build(BuildContext context) {
-    final TextStyle drawn = DefaultTextStyle.of(context).style.merge(style);
-    final double fontSize = drawn.fontSize ?? 14;
-    // Der Absatz vergrößert ein `WidgetSpan` selbst (E-370).
-    return KeepWordsWhole(
-      child: Text.rich(
-        TextSpan(
-          children: <InlineSpan>[
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: EdgeInsets.only(right: fontSize * 0.45),
-                child: SymbolIcon(
-                  symbol,
-                  size: fontSize * 1.4,
-                  colors:
-                      colors ??
-                      SymbolColors.ink(drawn.color ?? const Color(0xFF000000)),
-                ),
-              ),
-            ),
-            TextSpan(text: text),
-            if (trailing case final Widget trailing)
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Padding(
-                  padding: EdgeInsets.only(left: fontSize * 0.35),
-                  child: trailing,
-                ),
-              ),
-          ],
-        ),
-        style: style,
-        textAlign: textAlign,
+  Widget build(BuildContext context) => KeepWordsWhole(
+    child: Text.rich(
+      TextSpan(
+        children: <InlineSpan>[
+          if (symbol case final AppSymbol symbol)
+            symbolSpan(
+              symbol,
+              fontSize: style.fontSize!,
+              colors: colors ?? SymbolColors.ink(style.color!),
+            )
+          else
+            coinSpan(fontSize: style.fontSize!),
+          TextSpan(text: ' $text'),
+        ],
       ),
-    );
-  }
+      style: style,
+      textAlign: textAlign,
+      semanticsLabel: text,
+    ),
+  );
 }

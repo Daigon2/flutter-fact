@@ -9,7 +9,7 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
@@ -352,7 +352,7 @@ void main() {
       );
       // E-115: genau ein Zeichen je Pille, und keines mehr im Text (P140).
       for (final (AppSymbol symbol, String key) in <(AppSymbol, String)>[
-        (PlaySymbols.footprints, 'challenge.pills.routes'),
+        (BookSymbols.footprints, 'challenge.pills.routes'),
         (AppSymbols.puzzlePiece, 'challenge.pills.stops'),
         (AppSymbols.route, 'challenge.pills.photo'),
       ]) {

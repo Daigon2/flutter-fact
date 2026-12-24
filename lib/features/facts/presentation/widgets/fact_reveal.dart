@@ -5,8 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbol_colors.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
@@ -267,8 +266,8 @@ class _FactRevealState extends ConsumerState<FactReveal>
             borderRadius: const BorderRadius.all(Radius.circular(20)),
           ),
           child: SymbolText(
-            AppSymbols.pin,
             place.toUpperCase(),
+            symbol: AppSymbols.pin,
             textAlign: TextAlign.center,
             style: FactTypography.mono.copyWith(
               fontSize: 11,
@@ -359,9 +358,9 @@ class _FactRevealState extends ConsumerState<FactReveal>
               ),
               _badge(
                 SymbolIcon(
-                  PlaySymbols.star,
+                  BookSymbols.star,
                   size: symbolSize,
-                  colors: playSymbolColors(PlaySymbols.star, Brightness.dark),
+                  colors: SymbolColors.ink(const Color(0xFFF5C518)),
                 ),
                 '+${reward.xp}',
                 strings.text('fact.xpLabel'),

@@ -245,8 +245,8 @@ class _HuntPuzzlePageState extends ConsumerState<HuntPuzzlePage> {
         else ...<Widget>[
           if (needsLocation)
             SymbolText(
-              AppSymbols.pin,
               strings.text('fact.gpsRequired'),
+              symbol: AppSymbols.pin,
               textAlign: TextAlign.center,
               style: body,
             )

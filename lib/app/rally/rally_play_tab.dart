@@ -11,7 +11,11 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/application/open_appointment.dart';
+import 'package:fact_app/features/rally/application/round_planning.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
+import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/own_round_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +35,8 @@ class RallyPlayTab extends ConsumerStatefulWidget {
     required this.onOpenRound,
     required this.onNewRound,
     required this.onJoinRound,
+    required this.onOpenAppointment,
+    required this.onPlanRound,
     super.key,
   });
 
@@ -39,6 +45,9 @@ class RallyPlayTab extends ConsumerStatefulWidget {
 
   /// Die Karte „Mit Freunden oder Familie“.
   static const Key friendsKey = Key('rally-play-friends');
+
+  /// Die Karte „Rallye verabreden“. Es gibt sie nur mit einem fertigen Plan.
+  static const Key planKey = Key('rally-play-plan');
 
   /// „Mit Code beitreten“. So heißt der Knopf auch in der Einladung.
   static const Key joinKey = Key('rally-play-join');
@@ -61,6 +70,12 @@ class RallyPlayTab extends ConsumerStatefulWidget {
 
   /// Mit einem Code beitreten.
   final VoidCallback onJoinRound;
+
+  /// Zu einer Verabredung.
+  final ValueChanged<RoundId> onOpenAppointment;
+
+  /// Aus einem Plan eine Verabredung machen.
+  final VoidCallback onPlanRound;
 
   @override
   ConsumerState<RallyPlayTab> createState() => _RallyPlayTabState();
@@ -100,6 +115,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
         totalSteps: 1,
         children: <Widget>[
           OwnRoundCard(round: round, onOpen: widget.onOpenRound),
+          ..._appointments(),
           if (hasHunt)
             RoundNotice(
               icon: '⏸️',
@@ -108,12 +124,35 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
         ],
       );
     }
-    final bool hasNews = round != null || own.wasRemoved;
+    // Am Tag der Verabredung geht sie einer Jagd vor, die noch offen steht.
+    final bool hasNews =
+        round != null && !round.isAppointment ||
+        own.wasRemoved ||
+        _meetings.any(_isToday);
     if (_isSolo ?? (hasHunt && !hasNews)) {
       return widget.hunt(() => setState(() => _isSolo = false));
     }
     return _choice(own, hasHunt: hasHunt);
   }
+
+  List<RoundSnapshot> get _meetings =>
+      ref.watch(appointmentsProvider).value ?? const <RoundSnapshot>[];
+
+  static bool _isToday(RoundSnapshot round) =>
+      round.state == RoundState.running ||
+      round.planned!.settings.appointment?.daysFrom(
+            round.planned!.todayAt(round.serverNow),
+          ) ==
+          0;
+
+  List<Widget> _appointments() => <Widget>[
+    for (final RoundSnapshot round in _meetings)
+      AppointmentCard(
+        round: round,
+        strings: ref.watch(appStringsProvider),
+        onOpen: () => widget.onOpenAppointment(round.id),
+      ),
+  ];
 
   Widget _choice(CurrentRound own, {required bool hasHunt}) {
     final AppStrings strings = ref.watch(appStringsProvider);
@@ -132,8 +171,10 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
                   ref.read(currentRoundProvider.notifier).acknowledgeRemoval(),
             ),
           ),
-        if (own.snapshot case final RoundSnapshot round)
+        if (own.snapshot case final RoundSnapshot round
+            when !round.isAppointment)
           OwnRoundCard(round: round, onOpen: widget.onOpenRound),
+        ..._appointments(),
         _PlayCard(
           key: RallyPlayTab.soloKey,
           icon: '🧭',
@@ -150,6 +191,14 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
           text: strings.text('rally.app.quick.desc'),
           onTap: widget.onNewRound,
         ),
+        if (ref.watch(playablePlansProvider).value?.isNotEmpty ?? false)
+          _PlayCard(
+            key: RallyPlayTab.planKey,
+            symbol: Icons.event_outlined,
+            title: strings.text('rally.meet.card.title'),
+            text: strings.text('rally.meet.card.body'),
+            onTap: widget.onPlanRound,
+          ),
         RoundQuietButton(
           key: RallyPlayTab.joinKey,
           label: '🔑 ${strings.text('rally.play.join.title')}',
@@ -198,14 +247,18 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
 /// Eine Möglichkeit zu spielen, `:1723-1739`.
 class _PlayCard extends StatelessWidget {
   const _PlayCard({
-    required this.icon,
     required this.title,
     required this.text,
     required this.onTap,
+    this.icon,
+    this.symbol,
     super.key,
   });
 
-  final String icon;
+  final String? icon;
+
+  /// Ein gezeichnetes Zeichen statt [icon].
+  final IconData? symbol;
   final String title;
   final String text;
   final VoidCallback onTap;
@@ -223,11 +276,13 @@ class _PlayCard extends StatelessWidget {
       ],
     );
     final Widget sign = ExcludeSemantics(
-      child: Text(
-        icon,
-        textScaler: TextScaler.noScaling,
-        style: const TextStyle(fontSize: 30),
-      ),
+      child: symbol == null
+          ? Text(
+              icon ?? '',
+              textScaler: TextScaler.noScaling,
+              style: const TextStyle(fontSize: 30),
+            )
+          : Icon(symbol, size: 34, color: colors.ink2),
     );
     return Semantics(
       button: true,

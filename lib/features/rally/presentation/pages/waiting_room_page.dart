@@ -535,10 +535,11 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
             WholeWordText(place, style: roundHeading(context.factColors, 18)),
           ],
           RoundFacts(<String>[
-            strings.text(
-              'round.join.minutes',
-              params: <String, String>{'n': '${round.limit.inMinutes}'},
-            ),
+            if (round.limit case final Duration limit)
+              strings.text(
+                'round.join.minutes',
+                params: <String, String>{'n': '${limit.inMinutes}'},
+              ),
             strings.text(
               'round.join.stations',
               params: <String, String>{'n': '${round.stationCount}'},

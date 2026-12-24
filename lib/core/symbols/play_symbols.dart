@@ -44,19 +44,6 @@ abstract final class PlaySymbols {
     ),
   ]);
 
-  /// Lupe mit Funkeln: Rätsel Verstecktes Detail.
-  static const AppSymbol magnifier = AppSymbol('magnifier', <SymbolPart>[
-    SymbolPart.line(SymbolTone.main, 'M16.4 16.4L20.4 20.4', 3.2),
-    SymbolPart(
-      SymbolTone.main,
-      'M2.2 10.4A8.2 8.2 0 1 1 18.6 10.4A8.2 8.2 0 1 1 2.2 10.4ZM4.5 10.4A5.9 5.9 0 1 1 16.3 10.4A5.9 5.9 0 1 1 4.5 10.4Z',
-    ),
-    SymbolPart(
-      SymbolTone.light,
-      'M10.07 7.05A0.35 0.35 0 0 1 10.73 7.05L11.41 9.17A0.35 0.35 0 0 0 11.63 9.39L13.75 10.07A0.35 0.35 0 0 1 13.75 10.73L11.63 11.41A0.35 0.35 0 0 0 11.41 11.63L10.73 13.75A0.35 0.35 0 0 1 10.07 13.75L9.39 11.63A0.35 0.35 0 0 0 9.17 11.41L7.05 10.73A0.35 0.35 0 0 1 7.05 10.07L9.17 9.39A0.35 0.35 0 0 0 9.39 9.17Z',
-    ),
-  ]);
-
   /// Ohr: Sinnes-Check.
   static const AppSymbol ear = AppSymbol('ear', <SymbolPart>[
     SymbolPart.line(
@@ -203,30 +190,6 @@ abstract final class PlaySymbols {
     ),
   ]);
 
-  /// Stern: Erfahrungspunkte.
-  static const AppSymbol star = AppSymbol('star', <SymbolPart>[
-    SymbolPart(
-      SymbolTone.main,
-      'M10.83 4.55A1.3 1.3 0 0 1 13.17 4.55L14.75 7.86A1.3 1.3 0 0 0 15.75 8.59L19.39 9.07A1.3 1.3 0 0 1 20.11 11.3L17.46 13.82A1.3 1.3 0 0 0 17.07 15L17.74 18.6A1.3 1.3 0 0 1 15.84 19.98L12.62 18.24A1.3 1.3 0 0 0 11.38 18.24L8.16 19.98A1.3 1.3 0 0 1 6.26 18.6L6.93 15A1.3 1.3 0 0 0 6.54 13.82L3.89 11.3A1.3 1.3 0 0 1 4.61 9.07L8.25 8.59A1.3 1.3 0 0 0 9.25 7.86Z',
-    ),
-    SymbolPart(
-      SymbolTone.light,
-      'M11.28 7.15A0.8 0.8 0 0 1 12.72 7.15L13.87 9.49A0.8 0.8 0 0 0 14.47 9.93L17.05 10.3A0.8 0.8 0 0 1 17.5 11.67L15.63 13.49A0.8 0.8 0 0 0 15.4 14.2L15.84 16.77A0.8 0.8 0 0 1 14.68 17.61L12.37 16.4A0.8 0.8 0 0 0 11.63 16.4L9.32 17.61A0.8 0.8 0 0 1 8.16 16.77L8.6 14.2A0.8 0.8 0 0 0 8.37 13.49L6.5 11.67A0.8 0.8 0 0 1 6.95 10.3L9.53 9.93A0.8 0.8 0 0 0 10.13 9.49Z',
-    ),
-  ]);
-
-  /// Fußspuren: Versteckte Spuren.
-  static const AppSymbol footprints = AppSymbol('footprints', <SymbolPart>[
-    SymbolPart(
-      SymbolTone.main,
-      'M2.77 12.32C2.46 9.44 4.04 7.66 6.73 7.38C9.55 7.08 10.55 8.89 10.39 11.22C10.27 12.64 9.96 13.58 9.95 14.78L4.04 15.41C3.65 14.24 2.9 13.61 2.77 12.32ZM4.36 17.18L10 16.59C10.38 18.86 9.7 20.14 7.55 20.37C5.4 20.59 4.47 19.48 4.36 17.18Z',
-    ),
-    SymbolPart(
-      SymbolTone.light,
-      'M21.2 8.07C21.6 5.2 20.09 3.37 17.41 2.99C14.6 2.6 13.54 4.37 13.62 6.7C13.69 8.12 13.97 9.07 13.93 10.28L19.82 11.1C20.25 9.95 21.02 9.35 21.2 8.07ZM19.43 12.87L13.82 12.08C13.36 14.34 14 15.64 16.14 15.94C18.28 16.24 19.25 15.16 19.43 12.87Z',
-    ),
-  ]);
-
   /// Geteiltes Bild: Damals und heute.
   static const AppSymbol thenAndNow = AppSymbol('thenAndNow', <SymbolPart>[
     SymbolPart(SymbolTone.light, 'M3.6 6H12V18H3.6Z'),
@@ -248,7 +211,6 @@ abstract final class PlaySymbols {
     tally,
     plaque,
     abacus,
-    magnifier,
     ear,
     tapFinger,
     clockBack,
@@ -260,8 +222,6 @@ abstract final class PlaySymbols {
     dice,
     partyPopper,
     pause,
-    star,
-    footprints,
     thenAndNow,
   ];
 }

@@ -41,6 +41,7 @@ library;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:flutter/foundation.dart';
 
@@ -121,7 +122,7 @@ const List<PuzzleTypeLook> puzzleTypeLooks = <PuzzleTypeLook>[
   ),
   PuzzleTypeLook(
     type: 'verstecktes-detail',
-    symbol: PlaySymbols.magnifier,
+    symbol: BookSymbols.magnifier,
     labelKey: 'puzzle.type.detail',
   ),
   PuzzleTypeLook(
@@ -172,7 +173,7 @@ const List<PuzzleTypeLook> puzzleTypeLooks = <PuzzleTypeLook>[
   ),
   PuzzleTypeLook(
     type: 'symbologie-check',
-    symbol: PlaySymbols.magnifier,
+    symbol: BookSymbols.magnifier,
     labelKey: 'puzzle.type.detail',
   ),
   // Die Bildstelle (F5), so heißt sie in der Pipeline.
