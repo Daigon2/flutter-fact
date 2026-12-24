@@ -386,8 +386,9 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   `validate_puzzle` weist bekannte Lösungsmarker ab. Migration mit pgTAP.
 - [x] **P77 Messalter statt Geräteuhr beim Sammeln** (D13, P49). Erledigt am 22.12.2026: Android liefert keine monotone Fixzeit, also bleibt `p_measured_at`; unplausibles Alter heißt einmal neu messen, nie senden (`p77-messalter.md`, E-234 bis E-237).
 - [x] **P78 entfällt** (J75, 21.12.2026): keine Ausnahme „nur Deutsch“, jeder Fakt in jeder Sprache der App.
-- [ ] **P79 Neuer Löschweg über die Admin-API** (D10). Sperrt beide Stores. Wird seit 24.12.2026
-  nach den Empfehlungen aus P105 als Vorschlag gebaut und kommt als Entwurf zu Dairen.
+- [?] **P79 Neuer Löschweg über die Admin-API** (D10). Sperrt beide Stores. Liegt seit 24.12.2026
+  fertig gebaut als Entwurf bei Dairen: PR #130, Fragen D74 bis D79. Nie selbst mergen. Danach
+  die Function ausrollen, ein Testkonto löschen, `inAppAccountDeletionLive` einschalten.
 
 ## Go-live in den Stores (Janek, 21.12.2026)
 
@@ -619,7 +620,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   weil P108 seit dem 23.12.2026 live ist.
 - [?] **P105 Vertrag zum Löschen des Kontos** (D10, P79). Der Entwurf liegt seit
   22.12.2026 bei Dairen: `docs/rebuild/p105-vertrag-konto-loeschen.md`.
-  *Fertig, wenn* Dairen ihn geprüft hat; dann baut P79 ihn.
+  P79 hat ihn seit 24.12.2026 gebaut (PR #130), geprüft wird dort.
 - [?] **P106 Orte außerhalb einer FACT-Stadt** (D36, D27). Der Vorschlag liegt seit
   23.12.2026 bei Dairen: `docs/rebuild/p106-orte-ausserhalb.md`. Orte werden Zeilen
   in `app.cities` mit einer neuen Art und fester Bezugsstadt. *Fertig, wenn* Dairen

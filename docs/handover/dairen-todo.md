@@ -15,7 +15,7 @@ In this order. Everything below this section is detail and background.
 | 1 | Janek's account needs the role `admin` in `private.user_roles`, once Janek has signed up in the app. One role is enough, every editor and moderator check also accepts `admin`. Janek can run the statement in the SQL editor; you only step in if that access is missing | without it no facts can go live | Must before T0, 6 |
 | 2 | Mail: Janek enters the SMTP values (sender name "FACT") if the dashboard access allows it. Yours: site URL, redirect `com.factguide.app://passwort-neu`, and paste the two mail templates | without it no tester gets a confirmation mail | Must before T0, 5 |
 | 3 | Nightly encrypted `pg_dump` plus one restore drill, before the first real content | the only backup without the Pro plan | Must before T0, 3 |
-| 4 | Say yes or no to the deletion contract, four questions in section 10 of `docs/rebuild/p105-vertrag-konto-loeschen.md` | both stores require deletion in the app; Claude builds SQL, function and app side as a draft PR, following the recommendations, so you can review the finished thing | Must before store, 1 |
+| 4 | Review **draft PR #130, delete an account inside the app**, and answer D74 to D79. Start with `docs/rebuild/p79-vorschlag-konto-loeschen.md` in that PR | the only draft that version 1 needs: both stores require deletion in the app | Must before store, 1 |
 | 5 | GitHub: protected environment `release` and its secrets, as soon as Janek hands you the values | needed for the first store build | Must before store, 2 |
 | 6 | Choose macOS access and run a first iOS build | the iOS app has never been built, first builds nearly always need fixes | Must before store, 3 |
 | 7 | Set `ORS_API_KEY`, deploy `walking-route` and `place-search` | until then the app shows the straight line instead of the footpath | Should, 2 |
@@ -49,6 +49,17 @@ It is live since 24.12.2026 (database was empty, dump taken before). The six dra
 - **D73:** two effects of the migration to check. The reason in `archive_fact` is now readable by the
   author, and a story more than 30 km from the centre of a city can no longer be approved for it,
   which closes the shortcut "if a place is urgent" in section 6 of P106. Recommendation: keep both.
+
+**Six about deleting an account (draft PR #130),** each explained in its cover text:
+
+- **D74:** may the append-only guard let rows of a closed account go? Recommendation: yes.
+- **D75:** may the foreign key from `profiles` to `auth.users` go? A trigger protects the login instead. Recommendation: yes.
+- **D76:** who runs the hourly job, and where does the list for restores live? Recommendation: Supabase Cron, and next to the dump.
+- **D77:** how long do backups and logs live? The privacy page needs the numbers. Please also turn off "Write audit
+  logs to the database": the e-mail address stayed in `auth.audit_log_entries` after a deletion (E-712).
+- **D78:** may the bare account number stay at published stories? Recommendation: yes.
+- **D79:** three rules for the other drafts (own erase function, check for closed accounts, `is_registered()` in
+  upload policies). Recommendation: yes. The six drafts already fit.
 
 - **D58:** a flag for grave stories? The final test found confetti under a story about the
   pogrom of 9 November 1938. The app now shows a calm line under every story, so nothing is
@@ -319,8 +330,8 @@ Functions. The first, large round runs before that on an emulator with a local S
    deletion during review, end to end, including submitted stories. Until then
    the app sends deletion requests by email (P73). Claude's draft contract
    (name, inputs, error codes, what is deleted when) is
-   `docs/rebuild/p105-vertrag-konto-loeschen.md`: approve or change it, then
-   Claude builds SQL, Edge Function and app side as a PR (P79). Deletion without the app (J67) also needs:
+   `docs/rebuild/p105-vertrag-konto-loeschen.md`. **It is built: draft PR #130** (SQL,
+   Edge Function `delete-account`, app side, still switched off). Deletion without the app (J67) also needs:
    who processes requests, log retention, and a list to re-delete after a
    restore.
 2. **Release pipeline, admin part.** Claude writes the workflow files (AAB build,
