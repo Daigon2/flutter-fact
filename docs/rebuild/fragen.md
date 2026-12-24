@@ -1173,6 +1173,9 @@ Regeln gelten für ihn genauso.
   **Empfehlung, so gebaut:** vorerst nein.
 - **J289 Nutzerfoto auch im Reisebuch?** **Empfehlung, so gebaut:** vorerst nein.
 
+### J290 Bleiben die Länderflaggen an den Stadtkugeln Emojis (P140)?
+**Empfehlung, so gelassen:** ja. Eine Flagge steht für ein Land und ist kein Symbol.
+
 ### J268 Was sagt der Rundgang, wenn der echte Weg deutlich länger dauert als gewünscht?
 **Lage (P142):** Ab 15 Prozent und zehn Minuten mehr steht da: „Zu Fuß dauert das etwa … Minuten
 länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“

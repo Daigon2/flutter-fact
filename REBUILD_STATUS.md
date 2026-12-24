@@ -6087,6 +6087,10 @@ eine Fundstelle.
 | E-816 | **Das eigene Foto lässt sich nach dem Erscheinen nirgends entfernen.** `remove_submission_photo` gibt es im Entwurf, einen Knopf nicht. | 2 | offen, vor dem Einschalten bauen (D103) |
 | E-817 | **`report_submission_photo` meldet vier Fälle mit demselben Code 22023.** Die App unterscheidet sie am englischen Satz. | 3 | umgangen, D102 |
 | E-818 | **Wer als Gast eine Geschichte meldet, bekommt nur „Anmelden“,** beim Foto auch die Support-Adresse. | 4 | offen |
+| E-821 | **Dieselbe Kategorie hatte je nach Seite ein anderes Zeichen.** Karte, Kopfbild, Startseite, Einführung und Reisebuch führten eigene Tabellen. Jetzt kommt alles aus `FactCategory`. | 3 | behoben (P140, Teil 1) |
+| E-822 | **Die Store-Bilder zeigen noch Emojis und das alte Kirchenblau** (`tool/store_bilder/szene.js`). Neu erzeugen, wenn alle vier Teile fertig sind. | 3 | offen (P140) |
+| E-823 | **Die Emojis der Geschichte gehörten zu keinem der vier Teile** (Vorlesen, Standort, Hingehen, Freischalten, Damals und heute). | 3 | offen (P140, Teil 2) |
+| E-824 | **Der Haken am gesammelten Ballon war ein Schriftzeichen, das in den Schriften der App fehlt.** Jetzt ist er gezeichnet. | 3 | behoben (P140, Teil 1) |
 | E-833 | **Das Feld „Highlights“ erschien erst ab drei Orten in einer Stadt,** obwohl der Planer ohnehin auffüllt. | 3 | behoben (P133) |
 | E-834 | **Die App weiß nicht, dass ein Haus geschlossen ist.** Neue Pinakothek voraussichtlich bis 2029, Goethes Wohnhaus seit November 2026. Von außen lohnen sich beide. | 4 | offen |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
