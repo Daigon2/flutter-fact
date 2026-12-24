@@ -190,6 +190,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // J23 in `docs/rebuild/fragen.md`.
     'ranking.points.one': '{n} Punkt',
     'ranking.points.other': '{n} Punkte',
+    // P121, E-636: wofür es Punkte gibt, stand nirgends.
+    'ranking.pointsNote':
+        'Jede gesammelte Geschichte bringt {n} Punkte, Rätsel keine.',
+    'ranking.weekNote':
+        'Jeden Montag beginnt die Woche für alle wieder bei null.',
     'ranking.failed':
         'Die Rangliste lässt sich gerade nicht laden. Prüf deine Verbindung.',
     'ranking.cardGone': 'Diese Person steht nicht mehr in der Rangliste.',
@@ -353,6 +358,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.next': 'Noch einen Tipp anzeigen',
     'puzzle.hint.lowersReward':
         'Jeder Tipp senkt deine Belohnung um {n} Coins.',
+    // P121, E-636: der Betrag, von dem abgezogen wird.
+    'puzzle.hint.fullReward': 'Ohne Tipp bringt dir das Rätsel {n} Coins.',
+    // P121, E-637: nach einem Neustart, wenn schon einer verbraucht ist.
+    'puzzle.oneTryLeft': 'Du hast noch einen Versuch.',
     'puzzle.hint.buy': 'Tipp anzeigen (🪙 {price})',
     'puzzle.hint.none': 'Zu diesem Rätsel gibt es keinen Tipp.',
     'puzzle.hint.priceChanged':
@@ -494,13 +503,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.name.teamplayer': 'Teamspieler',
     'medal.name.earlybird': 'Frühaufsteher',
     'medal.name.nightowl': 'Nachteule',
-    'medal.unit.collector': 'Geschichten',
-    'medal.unit.globetrotter': 'Städte mit 10+ Geschichten',
-    'medal.unit.riddler': 'Rätsel ohne große Hinweise',
-    'medal.unit.walker': 'km mit FACT',
-    'medal.unit.teamplayer': 'Gruppenrunden',
-    'medal.unit.earlybird': 'Geschichten vor 8 Uhr',
-    'medal.unit.nightowl': 'Geschichten nach 22 Uhr',
+    'medal.unit.collector.one': 'Geschichte',
+    'medal.unit.collector.other': 'Geschichten',
+    'medal.unit.globetrotter.one': 'Stadt mit 10+ Geschichten',
+    'medal.unit.globetrotter.other': 'Städte mit 10+ Geschichten',
+    'medal.unit.riddler.one': 'Rätsel ohne große Hinweise',
+    'medal.unit.riddler.other': 'Rätsel ohne große Hinweise',
+    'medal.unit.walker.one': 'km mit FACT',
+    'medal.unit.walker.other': 'km mit FACT',
+    'medal.unit.teamplayer.one': 'Gruppenrunde',
+    'medal.unit.teamplayer.other': 'Gruppenrunden',
+    'medal.unit.earlybird.one': 'Geschichte vor 8 Uhr',
+    'medal.unit.earlybird.other': 'Geschichten vor 8 Uhr',
+    'medal.unit.nightowl.one': 'Geschichte nach 22 Uhr',
+    'medal.unit.nightowl.other': 'Geschichten nach 22 Uhr',
     'medal.tier.bronze': 'Bronze',
     'medal.tier.silver': 'Silber',
     'medal.tier.gold': 'Gold',
@@ -513,6 +529,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Hier zählen nur Geschichten, die du mit deinem Konto und mit Netz '
         'gesammelt hast. Deshalb kann die Zahl kleiner sein als in deinem '
         'Buch.',
+    // P121, E-635: die Grenzen aus `private.medal_values`, Ortszeit der
+    // Stadt.
+    'medal.earlybirdNote':
+        'Es zählt die Uhr der Stadt, in der du sammelst: von Mitternacht bis '
+        '8 Uhr.',
+    'medal.nightowlNote':
+        'Es zählt die Uhr der Stadt, in der du sammelst: von 22 Uhr bis '
+        'Mitternacht.',
     'medal.loadFailed':
         'Die Medaillen ließen sich nicht laden. Hast du gerade Netz?',
     // P62: die Vitrine speichert auf dem Server und kann scheitern; die PWA
@@ -1666,6 +1690,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'FACT isn\'t here yet. Move the map to one of our cities and start there.',
     'ranking.points.one': '{n} point',
     'ranking.points.other': '{n} points',
+    'ranking.pointsNote':
+        'Every story you collect earns {n} points. Puzzles don’t earn any.',
+    'ranking.weekNote': 'Every Monday the weekly list starts again from zero.',
     'ranking.failed':
         "We can't load the leaderboard right now. Check your connection.",
     'ranking.cardGone': 'This person is no longer on the leaderboard.',
@@ -1768,6 +1795,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.ask': 'Show a hint',
     'puzzle.hint.next': 'Show another hint',
     'puzzle.hint.lowersReward': 'Each hint lowers your reward by {n} coins.',
+    'puzzle.hint.fullReward': 'Without a hint, the puzzle earns you {n} coins.',
+    'puzzle.oneTryLeft': 'You have one more try.',
     'puzzle.hint.buy': 'Show a hint (🪙 {price})',
     'puzzle.hint.none': 'There’s no hint for this puzzle.',
     'puzzle.hint.priceChanged':
@@ -1833,13 +1862,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.name.teamplayer': 'Team Player',
     'medal.name.earlybird': 'Early Bird',
     'medal.name.nightowl': 'Night Owl',
-    'medal.unit.collector': 'stories',
-    'medal.unit.globetrotter': 'cities with 10+ stories',
-    'medal.unit.riddler': 'puzzles without big hints',
-    'medal.unit.walker': 'km with FACT',
-    'medal.unit.teamplayer': 'group rounds',
-    'medal.unit.earlybird': 'stories before 8 am',
-    'medal.unit.nightowl': 'stories after 10 pm',
+    'medal.unit.collector.one': 'story',
+    'medal.unit.collector.other': 'stories',
+    'medal.unit.globetrotter.one': 'city with 10+ stories',
+    'medal.unit.globetrotter.other': 'cities with 10+ stories',
+    'medal.unit.riddler.one': 'puzzle without big hints',
+    'medal.unit.riddler.other': 'puzzles without big hints',
+    'medal.unit.walker.one': 'km with FACT',
+    'medal.unit.walker.other': 'km with FACT',
+    'medal.unit.teamplayer.one': 'group round',
+    'medal.unit.teamplayer.other': 'group rounds',
+    'medal.unit.earlybird.one': 'story before 8 am',
+    'medal.unit.earlybird.other': 'stories before 8 am',
+    'medal.unit.nightowl.one': 'story after 10 pm',
+    'medal.unit.nightowl.other': 'stories after 10 pm',
     'medal.tier.bronze': 'Bronze',
     'medal.tier.silver': 'Silver',
     'medal.tier.gold': 'Gold',
@@ -1848,6 +1884,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.collectorNote':
         'Only stories you collected with your account and while online count '
         'here. That’s why the number can be lower than in your book.',
+    'medal.earlybirdNote':
+        'What counts is the local time in the city where you collect: from '
+        'midnight to 8 am.',
+    'medal.nightowlNote':
+        'What counts is the local time in the city where you collect: from '
+        '10 pm to midnight.',
     'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
     'showcase.saveFailed': 'Your showcase couldn’t be saved. Are you online?',
     'creator.guest.title': 'Do you know a story?',

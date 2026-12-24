@@ -209,7 +209,7 @@ void main() {
     expect(
       find.descendant(
         of: owl,
-        matching: find.text('0 / 1 Geschichten nach 22 Uhr'),
+        matching: find.text('0 / 1 Geschichte nach 22 Uhr'),
       ),
       findsOneWidget,
     );
@@ -354,6 +354,83 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Munich'), findsOneWidget);
     expect(find.text('Bronze · 12 of 100 · next tier at 25%'), findsOneWidget);
+  });
+
+  group('ein Stück steht in der Einzahl (E-635)', () {
+    for (final (
+          AppLanguage language,
+          String key,
+          int value,
+          String now,
+          String bronze,
+          String silver,
+          String note,
+        )
+        in <(AppLanguage, String, int, String, String, String, String)>[
+          (
+            AppLanguage.de,
+            'earlybird',
+            1,
+            'Dein Stand: 1 Geschichte vor 8 Uhr',
+            '1 Geschichte vor 8 Uhr',
+            '10 Geschichten vor 8 Uhr',
+            'Es zählt die Uhr der Stadt, in der du sammelst: von Mitternacht '
+                'bis 8 Uhr.',
+          ),
+          (
+            AppLanguage.en,
+            'nightowl',
+            1,
+            'You\'re at 1 story after 10 pm',
+            '1 story after 10 pm',
+            '10 stories after 10 pm',
+            'What counts is the local time in the city where you collect: '
+                'from 10 pm to midnight.',
+          ),
+          (
+            AppLanguage.de,
+            'nightowl',
+            10,
+            'Dein Stand: 10 Geschichten nach 22 Uhr',
+            '1 Geschichte nach 22 Uhr',
+            '10 Geschichten nach 22 Uhr',
+            'Es zählt die Uhr der Stadt, in der du sammelst: von 22 Uhr bis '
+                'Mitternacht.',
+          ),
+        ]) {
+      testWidgets('${language.code}, $key mit $value', (tester) async {
+        repository.boards['konto-1'] = MedalBoard(
+          medals: <MedalProgress>[
+            MedalProgress(
+              key: key,
+              title: 'x',
+              thresholds: const <int>[1, 10, 30, 100],
+              value: value,
+              tier: MedalTier.bronze,
+            ),
+          ],
+          cities: const <CityMedalProgress>[],
+          citySteps: const <int>[10, 25, 50, 80],
+        );
+        await pump(tester, language: language);
+        await tester.tap(find.byKey(MedalSection.cardKey(key)));
+        await tester.pumpAndSettle();
+
+        final Finder sheet = find.byKey(MedalSection.sheetKey);
+        for (final String text in <String>[now, bronze, silver]) {
+          expect(
+            find.descendant(of: sheet, matching: find.text(text)),
+            findsOneWidget,
+            reason: text,
+          );
+        }
+        // Wann „früh“ und „spät“ ist, sagt der Server: Ortszeit der Stadt.
+        expect(
+          find.descendant(of: sheet, matching: find.text(note)),
+          findsOneWidget,
+        );
+      });
+    }
   });
 
   testWidgets('eine Medaille, die die App nicht kennt, zeigt ihren Titel', (

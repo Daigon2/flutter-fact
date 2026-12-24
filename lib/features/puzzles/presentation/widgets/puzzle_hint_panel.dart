@@ -147,6 +147,21 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
               ),
             ),
           ),
+          // Wovon ein Tipp abzieht (E-636). Ist einer offen, ist es vorbei.
+          if (next == null || next.number == 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                strings.text(
+                  'puzzle.hint.fullReward',
+                  params: const <String, String>{
+                    'n': '${PuzzleRewardRule.baseCoins}',
+                  },
+                ),
+                textAlign: TextAlign.center,
+                style: body.copyWith(fontSize: 13, color: colors.ink2),
+              ),
+            ),
           // Nur solange er stimmt, siehe [PuzzleRewardRule.hintLowersReward].
           if (PuzzleRewardRule.hintLowersReward(next?.number ?? 1))
             Padding(
