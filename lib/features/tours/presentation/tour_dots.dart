@@ -1,8 +1,8 @@
 /// Die freien Geschichten der Stadt als Farbpunkte auf der Karte, dazu der
 /// eigene Standort (`docs/rebuild/p133-einrichten.md`, Abschnitt 4).
 ///
-/// Eine Ebene der Karte mit wenigen Bildern, keine Widgets: Es können 5.000
-/// Punkte sein. Niemand hört auf ihre Tipps, und keiner trägt Text (E-378).
+/// Ebenen der Karte mit wenigen Bildern, keine Widgets: Es können 5.000 Punkte
+/// sein. Niemand hört auf ihre Tipps, und keiner trägt Text (E-378).
 library;
 
 import 'dart:typed_data';
@@ -24,11 +24,12 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Die Kennung der Ebene.
+/// Die Ebene der Geschichten.
 const String tourDotsOverlayId = 'tours.dots';
 
-/// Der Punkt für den eigenen Standort.
-const String tourMeDotId = 'me';
+/// Die Ebene des eigenen Standorts, sie liegt darüber. Eine eigene: Wer geht,
+/// schickte sonst mit jeder Ortung alle Geschichten noch einmal zur Karte.
+const String tourMeOverlayId = 'tours.me';
 
 /// Die Farbe eines Themas: die seiner ersten Kategorie.
 Color tourTopicColor(FactTopic topic) =>
@@ -75,8 +76,11 @@ class TourDots extends ConsumerStatefulWidget {
 class _TourDotsState extends ConsumerState<TourDots> {
   late final MapHost _host;
   final Set<String> _drawn = <String>{};
-  MapOverlay? _wanted;
-  int _turn = 0;
+
+  /// Was die Karte zuletzt zeigen sollte, je Ebene, und die wievielte Fassung
+  /// das war.
+  final Map<String, MapOverlay> _wanted = <String, MapOverlay>{};
+  final Map<String, int> _turns = <String, int>{};
 
   @override
   void initState() {
@@ -87,7 +91,8 @@ class _TourDotsState extends ConsumerState<TourDots> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _sync();
+    _showStories();
+    _showMe();
   }
 
   @override
@@ -95,20 +100,53 @@ class _TourDotsState extends ConsumerState<TourDots> {
     super.didUpdateWidget(old);
     if (!identical(old.stories, widget.stories) ||
         old.topics != widget.topics ||
-        old.highlights != widget.highlights ||
-        old.here != widget.here) {
-      _sync();
+        old.highlights != widget.highlights) {
+      _showStories();
+    }
+    if (old.here != widget.here) {
+      _showMe();
     }
   }
 
   @override
   void dispose() {
-    _host.removeOverlay(tourDotsOverlayId);
+    _wanted.keys.forEach(_host.removeOverlay);
     super.dispose();
   }
 
-  void _sync() {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  void _showMe() {
+    final MapPosition? here = widget.here;
+    if (here == null) {
+      _turns.update(tourMeOverlayId, (int turn) => turn + 1, ifAbsent: () => 1);
+      if (_wanted.remove(tourMeOverlayId) != null) {
+        _host.removeOverlay(tourMeOverlayId);
+      }
+      return;
+    }
+    // Schwarz mit weißem Rand, im Dunkeln andersherum.
+    final _Dot dot = _Dot(
+      color: _isDark ? Colors.white : tourInk,
+      edge: _isDark ? tourInk : Colors.white,
+      size: 14,
+      edgeWidth: 2.5,
+    );
+    final String id = dot.idAt(MediaQuery.devicePixelRatioOf(context));
+    _show(
+      MapOverlay(
+        id: tourMeOverlayId,
+        hasFixedSize: true,
+        points: <MapOverlayPoint>[
+          MapOverlayPoint(id: 'me', position: here, styleId: id, state: 'me'),
+        ],
+      ),
+      <String, _Dot>{id: dot},
+    );
+  }
+
+  void _showStories() {
+    final bool isDark = _isDark;
     final double pixelRatio = MediaQuery.devicePixelRatioOf(context);
     final Color ground = context.factColors.mapBg;
     final Map<String, _Dot> dots = <String, _Dot>{};
@@ -129,9 +167,9 @@ class _TourDotsState extends ConsumerState<TourDots> {
             : tourCategoryColor(category),
     };
     final Color edge = isDark ? tourInk : Colors.white;
-    final MapPosition? here = widget.here;
     final MapOverlay wanted = MapOverlay(
       id: tourDotsOverlayId,
+      below: tourMeOverlayId,
       hasFixedSize: true,
       points: <MapOverlayPoint>[
         // Die gewählten zuletzt, dann liegen sie obenauf.
@@ -145,29 +183,23 @@ class _TourDotsState extends ConsumerState<TourDots> {
                 edge: edge,
                 use: use,
               ),
-        if (here != null)
-          MapOverlayPoint(
-            id: tourMeDotId,
-            position: here,
-            // Schwarz mit weißem Rand, im Dunkeln andersherum.
-            styleId: use(
-              _Dot(
-                color: isDark ? Colors.white : tourInk,
-                edge: isDark ? tourInk : Colors.white,
-                size: 14,
-                edgeWidth: 2.5,
-              ),
-            ),
-            state: tourMeDotId,
-          ),
       ],
     );
-    if (wanted == _wanted) {
+    _show(wanted, dots);
+  }
+
+  void _show(MapOverlay overlay, Map<String, _Dot> dots) {
+    if (overlay == _wanted[overlay.id]) {
       return;
     }
-    _wanted = wanted;
+    _wanted[overlay.id] = overlay;
+    final int turn = _turns.update(
+      overlay.id,
+      (int turn) => turn + 1,
+      ifAbsent: () => 1,
+    );
     reportDetached(
-      _put(wanted, dots, pixelRatio, ++_turn),
+      _put(overlay, dots, MediaQuery.devicePixelRatioOf(context), turn),
       origin: 'tours.dots',
     );
   }
@@ -211,7 +243,7 @@ class _TourDotsState extends ConsumerState<TourDots> {
           ),
     ];
     // Eine neuere Fassung hat inzwischen gewonnen, oder die Ebene ist weg.
-    if (!mounted || turn != _turn) {
+    if (!mounted || turn != _turns[overlay.id]) {
       return;
     }
     if (fresh.isNotEmpty) {

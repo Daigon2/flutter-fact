@@ -5,7 +5,7 @@ was in welcher Lage passiert und welcher Test es beweist. Das Einrichten läuft 
 (F und G) stehen in `p133-einrichten.md`, hier ist angepasst, was dadurch anders ausgeht.
 
 ## 1. Tests für den Planer (RG2)
-Naht: `planTour` und `editTour`, reine Funktionen. Keine Uhr, kein Netz.
+Naht: `planTour` und `withoutTourStop`, reine Funktionen. Keine Uhr, kein Netz.
 
 | Nr. | Gegeben | Wenn | Dann |
 |---|---|---|---|
@@ -24,6 +24,7 @@ Naht: `planTour` und `editTour`, reine Funktionen. Keine Uhr, kein Netz.
 | P13 | Route mit 7 Stopps | Stopp entfernt | sechs Stopps, übrige gleich, die Nummer ist gesperrt |
 | P16 | drei Stopps | entfernt | derselbe Plan (P133) |
 | P17 | gesammelt, vorgemerkt, archiviert, ohne Ort, eigene in Prüfung, eigene veröffentlichte | Topf gebildet | nur die letzte ist drin |
+| P19 | vier Geschichten in 400 m; hundert dünne Gegenden | geplant für jeden Zehner von 40 bis 240 | reicht eine Zeit, reicht auch jede längere, und bleibt viel Zeit übrig, liegen die Stopps enger (J265, E-795) |
 
 ## 2. Tests für den laufenden Rundgang und den Speicher (RG4)
 Naht: `TourRun.apply`, der Port-Vertrag (derselbe Testsatz gegen beide Adapter), der Notifier mit
@@ -135,7 +136,7 @@ S4: 149 m und 150 m Abstand, S5: unbekannte Stadt, jeweils Abbruch mit Grund (be
 | B7 | Suche ohne Netz; 2 und 3 Zeichen | getippt | Satz, Orte bleiben; keine Anfrage, eine Anfrage |
 | B8 | Fakten laden; scheitern | Blatt offen | Warten; „Nochmal“, nie „zu wenige“ |
 | B9 | „Weiter“ zweimal schnell getippt | bei der Zeitfrage | ein Vorschlag, „Losgehen“ ist nicht mitgetippt |
-| B10 | Suche oder Nadel offen | Zurück | Startfrage, alter Startpunkt |
+| B10 | Suche oder Nadel offen | Zurück; „Entdecken“ | Startfrage, alter Startpunkt; Blatt zu, der Umschalter bleibt auch über der Nadel frei |
 | B11 | Orte mit 0, 3 und 3 freien Geschichten | Liste offen | zwei Orte, bei Gleichstand nach Kennung |
 | B12 | 320 dp, Schrift 3,0 | Blatt offen | kein Überlauf, Knopf erreichbar |
 | B13 | „Natur“, 3 von 6 passen; keiner passt; 85 % und 84 % der Zeit | Zeitfrage | Satz mit 3 von 6; „Davon liegt hier nichts am Weg“; kein Satz, Satz mit den echten Minuten |

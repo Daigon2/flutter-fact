@@ -170,7 +170,9 @@ Diese Regeln gehen vor, wo der Prototyp etwas anderes tut. Fertige Routen entfal
 | Umkreis der Kandidaten | `Minuten × 70 / 1,35 / 2,4` m Luftlinie um den Start, mindestens 450, höchstens 3000 |
 | Mindestabstand zweier Stopps | `max(35, 60 + 0,6 × Minuten)` m |
 | Teilstück | bis 900 m am Start und am Ende, dazwischen bis 650 m, die Grenze selbst zählt noch mit |
-| Dünne Lage, unter 3 Stopps | zweiter Lauf: Teilstücke × 1,5, Abstand × 0,7; dritter: × 2 und × 0,5; Abstand nie unter 35 m |
+| Dünne Lage, unter 3 Stopps | zweiter Lauf: Teilstücke × 1,5, Abstand × 0,7; dritter: × 2 und × 0,5; vierter: × 2 und nur noch 35 m; Abstand nie unter 35 m |
+| Viel Zeit übrig, unter 85 % (J265) | der Abstand sinkt in denselben Stufen, solange dadurch Stopps dazukommen, die Teilstücke bleiben |
+| Trotzdem unter 3 Stopps (J265) | die nächstkürzere Zeit in Zehnern, die einen Rundgang ergibt |
 | Wert eines Fakts | `(Thema passt ? 1,6 : 1) × (1 + 0,15 × Güte)`, Güte 1 bis 3, ohne Angabe 0 |
 | Auswahl | höchster `Wert / (Zusatzminuten + 1)`, bei Gleichstand die kleinere Nummer |
 | Zeit | wird nie überschritten, gerechnet ohne Runden; „+ 1 Stopp“ darf sie überschreiten |

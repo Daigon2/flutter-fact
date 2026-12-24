@@ -8,6 +8,7 @@ import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
@@ -561,6 +562,42 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('den Regler nur angetippt: gestrichene Stopps bleiben weg', (
+    tester,
+  ) async {
+    await phone.pump(tester);
+    phone.planning.answerAll();
+    phone.planning
+      ..remove(proposal().plan.stops.first.id)
+      ..edit(TourStep.minutes);
+    await tester.pump();
+    await tester.pump(change);
+    final TourPlan before = proposal().plan;
+    final Slider slider = tester.widget<Slider>(
+      find.byKey(TourMinutesQuestion.sliderKey),
+    );
+    slider.onChangeEnd!(slider.value);
+    await tester.pump();
+    await tapText(tester, 'Fertig');
+    expect(find.textContaining('Neu planen?'), findsNothing);
+    expect(proposal().plan, same(before));
+  });
+
+  testWidgets('die Stopps nennen Menschen wie das Themenfeld', (tester) async {
+    phone.facts = () async => <Fact>[
+      for (int i = 1; i <= 4; i++)
+        factAt(i, north: i * 200, categoryId: i == 1 ? 'pers' : 'hist'),
+    ];
+    await phone.pump(tester);
+    phone.planning
+      ..answerAll()
+      ..edit(TourStep.stops);
+    await tester.pump();
+    await tester.pump(change);
+    expect(find.textContaining('Menschen · '), findsOneWidget);
+    expect(find.textContaining('Persönlichkeit'), findsNothing);
   });
 
   group('Übersicht', () {

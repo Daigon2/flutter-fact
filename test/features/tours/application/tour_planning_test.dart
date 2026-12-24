@@ -70,14 +70,15 @@ void main() {
     return container;
   }
 
+  TourPlanningNotifier planning(ProviderContainer container) =>
+      container.read(tourPlanningProvider.notifier);
+
   Future<ProviderContainer> open({TourFix? fix}) async {
     final ProviderContainer container = build(fix: fix);
     await pumpEventQueue();
+    planning(container).open();
     return container;
   }
-
-  TourPlanningNotifier planning(ProviderContainer container) =>
-      container.read(tourPlanningProvider.notifier);
 
   TourPlanning wish(ProviderContainer container) =>
       container.read(tourPlanningProvider);
@@ -425,6 +426,135 @@ void main() {
       ..next();
     expect(wish(container).asked, isNull);
     expect(plan(container).minutes, 60);
+  });
+
+  group('den Regler nur berührt', () {
+    Future<ProviderContainer> withoutFirstStop() async {
+      final ProviderContainer container = await open();
+      planning(container).answerAll();
+      planning(container)
+        ..remove(plan(container).stops.first.id)
+        ..edit(TourStep.minutes);
+      return container;
+    }
+
+    test('gestrichene Stopps bleiben gestrichen, ohne Rückfrage', () async {
+      final ProviderContainer container = await withoutFirstStop();
+      final TourPlan before = plan(container);
+      planning(container).finishMinutes();
+      expect(wish(container).draft, isNull);
+      planning(container).next();
+      expect(wish(container).asked, isNull);
+      expect(wish(container).step, TourStep.overview);
+      expect(plan(container), same(before));
+    });
+
+    test('hin und wieder zurück gezogen ist dasselbe', () async {
+      final ProviderContainer container = await withoutFirstStop();
+      final TourPlan before = plan(container);
+      planning(container)
+        ..setMinutes(90)
+        ..setMinutes(60)
+        ..finishMinutes()
+        ..next();
+      expect(wish(container).asked, isNull);
+      expect(plan(container), same(before));
+    });
+
+    test('ein alter Vorschlag mit 30 Minuten wird zu 40', () async {
+      final ProviderContainer container = await open();
+      container
+          .read(activeTourProvider.notifier)
+          .propose(
+            TourPlan(start: center, minutes: 30, stops: facts.sublist(0, 3)),
+          );
+      planning(container)
+        ..open()
+        ..edit(TourStep.minutes)
+        ..finishMinutes();
+      expect(wish(container).minutes, 40);
+      planning(container).next();
+      expect(plan(container).minutes, 40);
+    });
+  });
+
+  test('alles gesammelt und nichts mehr da: der Regler holt es nicht '
+      'zurück', () async {
+    facts = <Fact>[for (int n = 1; n <= 3; n++) factAt(n, north: 200.0 * n)];
+    final ProviderContainer container = await open();
+    planning(container).answerAll();
+    for (final Fact stop in plan(container).stops) {
+      await container.read(collectedFactsProvider.notifier).collect(stop.id);
+    }
+    planning(container).setOff();
+    expect(wish(container).step, TourStep.minutes);
+    expect(wish(container).draft, isA<TooFewStories>());
+    planning(container).finishMinutes();
+    expect(wish(container).draft, isA<TooFewStories>());
+  });
+
+  test('beim Losgehen schon gesammelt: die Zahl bleibt stehen', () async {
+    final ProviderContainer container = await open();
+    planning(container).answerAll();
+    final List<Fact> stops = plan(container).stops;
+    Future<void> collect(Fact stop) =>
+        container.read(collectedFactsProvider.notifier).collect(stop.id);
+    await collect(stops.first);
+    planning(container).setOff();
+    expect(wish(container).leftOut, 1);
+    await collect(stops.last);
+    await pumpEventQueue();
+    expect(wish(container).leftOut, 1);
+    expect(wish(container).copyWith(minutes: 90).leftOut, 1);
+  });
+
+  group('laden Geschichten nach, während „Neu planen?“ offen ist', () {
+    for (final TourStep step in <TourStep>[TourStep.wish, TourStep.minutes]) {
+      Future<ProviderContainer> asked() async {
+        final ProviderContainer container = await open();
+        planning(container).answerAll();
+        planning(container)
+          ..remove(plan(container).stops.first.id)
+          ..edit(step);
+        if (step == TourStep.wish) {
+          planning(container).toggleTopic(FactTopic.myth);
+        } else {
+          planning(container)
+            ..setMinutes(120)
+            ..finishMinutes();
+        }
+        planning(container).next();
+        final Fact gone = wish(container).asked!.stops.first;
+        facts = <Fact>[
+          for (final Fact fact in facts)
+            if (fact.id != gone.id) fact,
+        ];
+        container.invalidate(allFactsProvider);
+        await pumpEventQueue();
+        return container;
+      }
+
+      test('${step.name}: Ja plant mit dem, was da ist', () async {
+        final ProviderContainer container = await asked();
+        planning(container).acceptAsked();
+        expect(wish(container).step, TourStep.overview);
+        expect(plan(container).minutes, step == TourStep.wish ? 60 : 120);
+        expect(
+          facts.map((Fact fact) => fact.id),
+          <Matcher>[
+            for (final Fact stop in plan(container).stops) contains(stop.id),
+          ].reduce(allOf),
+        );
+      });
+
+      test('${step.name}: Nein behält Stopps und Antworten', () async {
+        final ProviderContainer container = await asked();
+        planning(container).declineAsked();
+        expect(wish(container).step, TourStep.overview);
+        expect(wish(container).minutes, 60);
+        expect(wish(container).topics, isEmpty);
+      });
+    }
   });
 
   test('ein gesuchter Ort behält seinen Namen, bis die App zugeht', () async {

@@ -6,13 +6,16 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_prov
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/presentation/tour_dots.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
+import 'package:fact_app/features/tours/presentation/tour_pin.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:flutter/gestures.dart';
@@ -138,14 +141,62 @@ void main() {
     expect(isShown(factOverlayId), isTrue);
     phone.select(MapMode.tour);
     await phone.settleSheet(tester);
-    await phone.paintUntil(tester, () => isShown(tourDotsOverlayId));
-    expect(phone.map.overlays.keys, <String>[tourDotsOverlayId]);
+    await phone.paintUntil(
+      tester,
+      () => isShown(tourDotsOverlayId) && isShown(tourMeOverlayId),
+    );
+    expect(phone.map.overlays.keys.toSet(), <String>{
+      tourDotsOverlayId,
+      tourMeOverlayId,
+    });
     phone.planning.answerAll();
     await phone.paintUntil(tester, () => isShown(tourStopsOverlayId));
     expect(isShown(factOverlayId), isFalse);
     phone.select(MapMode.factFinder);
     await phone.settleSheet(tester);
     expect(phone.map.overlays.keys, <String>[factOverlayId]);
+  });
+
+  testWidgets('F10: auch über der Nadel schließt der Umschalter', (
+    tester,
+  ) async {
+    await phone.pump(tester);
+    await phone.walkTo(tester, 0);
+    phone.select(MapMode.tour);
+    await phone.settleSheet(tester);
+    phone.planning
+      ..next()
+      ..openSearch()
+      ..openPin();
+    await phone.settleSheet(tester);
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(TourPin), findsOneWidget);
+    // Der Tipp muss den Knopf treffen und nicht die Karte darüber.
+    expect(find.text('Entdecken').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Entdecken'));
+    await phone.settleSheet(tester);
+    expect(find.byType(StepSheet), findsNothing);
+  });
+
+  testWidgets('zu und wieder auf: die Antworten überleben die Kartenfahrt', (
+    tester,
+  ) async {
+    await phone.pump(tester);
+    await phone.walkTo(tester, 0);
+    phone.select(MapMode.tour);
+    await phone.settleSheet(tester);
+    phone.planning.toggleTopic(FactTopic.myth);
+    phone.select(MapMode.factFinder);
+    await phone.settleSheet(tester);
+    // Weit weg von jeder Stadt.
+    await phone.walkTo(tester, 300000);
+    phone.select(MapMode.tour);
+    await phone.settleSheet(tester);
+    await phone.walkTo(tester, 0);
+    expect(phone.container.read(tourPlanningProvider).topics, <FactTopic>{
+      FactTopic.myth,
+    });
   });
 
   testWidgets('der Nachweis der Karte ist beim Einrichten zu sehen', (

@@ -242,6 +242,7 @@ class TourMapHarness {
                   onOpenFact: opened.add,
                   onOpenDaily: onOpenDaily,
                   nudge: nudge,
+                  tourPin: const TourPinOnMainMap(),
                   tourOverlay: const ToursOnMainMap(),
                 ),
                 ...extras,

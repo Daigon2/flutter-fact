@@ -9,6 +9,7 @@ import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/features/tours/presentation/tour_dots.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
+import 'package:fact_app/features/tours/presentation/tour_pin.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_flag.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
@@ -17,6 +18,7 @@ import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
@@ -58,6 +60,9 @@ void main() {
     for (final MapOverlayPoint point in dots().points)
       if (point.state == state) point.id,
   };
+
+  List<MapOverlayPoint> me() =>
+      phone.map.overlays[tourMeOverlayId]?.points ?? const <MapOverlayPoint>[];
 
   MapCameraOneShot lastTrip() =>
       phone.map.intents.whereType<MapCameraOneShot>().last;
@@ -111,7 +116,7 @@ void main() {
         await paint(tester);
         // Nichts gewählt heißt alles.
         expect(idsIn('chosen'), <String>{'1', '2', '3'});
-        expect(idsIn('me'), hasLength(1));
+        expect(me(), hasLength(1));
         await go(tester, () => phone.planning.toggleTopic(FactTopic.myth));
         await paint(tester);
         expect(idsIn('chosen'), <String>{'2'});
@@ -155,7 +160,22 @@ void main() {
       phone.firstFix = phone.fixAt(0, accuracy: 101);
       await phone.pump(tester);
       await paint(tester);
-      expect(idsIn('me'), isEmpty);
+      expect(me(), isEmpty);
+    });
+
+    testWidgets('wer geht, schickt nicht die ganze Stadt noch einmal', (
+      tester,
+    ) async {
+      await phone.pump(tester);
+      await paint(tester);
+      final MapOverlay before = dots();
+      final MapPosition here = me().single.position;
+      await phone.locate(tester, phone.fixAt(30));
+      await paint(tester);
+      expect(dots(), same(before));
+      expect(me().single.position, isNot(here));
+      // Der eigene Punkt liegt obenauf, gleich welcher zuerst kam.
+      expect(before.below, tourMeOverlayId);
     });
 
     testWidgets('mit der Route sind sie weg, danach ist alles aufgeräumt', (
@@ -381,6 +401,21 @@ void main() {
     });
   });
 
+  testWidgets('schnell zu und wieder auf: die Karte fährt zur Stadt', (
+    tester,
+  ) async {
+    await phone.pump(tester);
+    phone.isPlanning.value = false;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(lastTrip().resumesFollow, isTrue);
+    phone.isPlanning.value = true;
+    await tester.pump();
+    await tester.pump(change);
+    expect(lastTrip().resumesFollow, isFalse);
+    expectInFreeStrip(tester, tourStopPosition(factAt(1)));
+  });
+
   group('Nadel', () {
     Future<void> open(WidgetTester tester, {bool stillness = false}) async {
       await phone.pump(
@@ -424,6 +459,27 @@ void main() {
       expect(lastTrip().motion, isA<MapCameraImmediate>());
     });
 
+    testWidgets('eine Vorlesehilfe schiebt die Karte in vier Richtungen', (
+      tester,
+    ) async {
+      await open(tester);
+      final Finder map = find.bySemanticsLabel('Karte rund um deinen Start');
+      expect(map, findsOneWidget);
+      final MapPosition before = phone.pin!.view.center;
+      final Map<CustomSemanticsAction, VoidCallback> steps = tester
+          .widget<Semantics>(find.byKey(TourPin.mapKey))
+          .properties
+          .customSemanticsActions!;
+      expect(steps, hasLength(4));
+      expect(steps.keys.first.label, contains('m'));
+      steps.values.first();
+      await tester.pump();
+      expect(phone.pin!.view.center.latitude, greaterThan(before.latitude));
+      steps.values.elementAt(1)();
+      await tester.pump();
+      expect(phone.pin!.view.center.longitude, greaterThan(before.longitude));
+    });
+
     testWidgets('der Satz folgt der Karte, „Hier starten“ nimmt die Stelle', (
       tester,
     ) async {
@@ -457,6 +513,12 @@ void main() {
       find.bySemanticsLabel('Karte mit den Geschichten der Stadt'),
       findsOneWidget,
     );
+    // Er liegt nur auf der freien Karte, nicht über Umschalter und Blatt.
+    final Rect spoken = tester.getRect(
+      find.bySemanticsLabel('Karte mit den Geschichten der Stadt'),
+    );
+    expect(spoken.top, 47 + 104);
+    expect(spoken.bottom, closeTo(sheetTop(tester), 1));
     await go(tester, phone.planning.answerAll);
     expect(find.bySemanticsLabel('Karte mit deiner Route'), findsOneWidget);
   });

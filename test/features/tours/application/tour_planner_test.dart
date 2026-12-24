@@ -503,6 +503,89 @@ void main() {
     );
   });
 
+  group('E-795: mehr Zeit nimmt keinen Rundgang weg', () {
+    test('vier Geschichten in 400 m reichen auch für vier Stunden', () {
+      final List<Fact> close = <Fact>[
+        for (int n = 1; n <= 4; n++) factAt(n, north: 100.0 * n),
+      ];
+      for (int minutes = 40; minutes <= 240; minutes += 10) {
+        expect(
+          planned(minutes, from: close).stops,
+          hasLength(4),
+          reason: '$minutes Minuten',
+        );
+      }
+    });
+
+    test('in keiner von hundert dünnen Gegenden', () {
+      int poor = 0;
+      for (int seed = 1; seed <= 100; seed++) {
+        final List<Fact> pool = referenceFacts(
+          3 + seed % 12,
+          200.0 + 70 * (seed % 25),
+          seed: seed,
+        );
+        for (final Set<FactTopic> topics in <Set<FactTopic>>[
+          const <FactTopic>{},
+          const <FactTopic>{FactTopic.history},
+        ]) {
+          bool hadOne = false;
+          for (int minutes = 40; minutes <= 240; minutes += 10) {
+            final TourProposal answer = propose(
+              minutes,
+              start: center,
+              topics: topics,
+              from: pool,
+            );
+            if (hadOne) {
+              expect(
+                answer,
+                isA<TourPlanned>(),
+                reason: 'Gegend $seed, $minutes Minuten, $topics',
+              );
+            }
+            if (answer case TourPlanned(:final TourPlan plan)) {
+              hadOne = true;
+              expect(plan.totalMinutes, lessThanOrEqualTo(minutes));
+            } else if (answer case TooFewStories(
+              :final int enoughFromMinutes?,
+            )) {
+              expect(
+                propose(
+                  enoughFromMinutes,
+                  start: center,
+                  topics: topics,
+                  from: pool,
+                ),
+                isA<TourPlanned>(),
+              );
+            } else {
+              poor++;
+            }
+          }
+        }
+      }
+      // Sonst wäre keine der Gegenden dünn gewesen.
+      expect(poor, greaterThan(0));
+    });
+
+    test('dafür kommen keine fremden Themen dazu', () {
+      final List<Fact> pool = <Fact>[
+        for (int n = 1; n <= 6; n++)
+          factAt(n, north: 90.0 * n, categoryId: 'geo'),
+        for (int n = 1; n <= 6; n++)
+          factAt(10 + n, east: 90.0 * n, categoryId: 'hist'),
+      ];
+      final TourPlan plan = planned(
+        240,
+        topics: const <FactTopic>{FactTopic.nature},
+        from: pool,
+      );
+      expect(plan.stops, hasLength(6));
+      expect(plan.matchingStops, 6);
+    });
+  });
+
   test('5.000 Fakten: dieselbe Route, ohne spürbare Wartezeit', () {
     final List<Fact> many = referenceFacts(5000, 3000, seed: 11);
     final Stopwatch watch = Stopwatch()..start();

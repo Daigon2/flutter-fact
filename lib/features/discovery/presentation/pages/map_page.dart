@@ -157,6 +157,7 @@ class MapPage extends ConsumerStatefulWidget {
     required this.mapSurface,
     this.userMarker,
     this.huntOverlay,
+    this.tourPin,
     this.tourOverlay,
     this.ownStories,
     this.storyPrompt,
@@ -208,6 +209,10 @@ class MapPage extends ConsumerStatefulWidget {
   /// laufende Jagd, trotzdem ein Widget zu bauen (und via `challenges`
   /// aufzulösen), nur um es sofort nichts zeichnen zu lassen.
   final Widget? huntOverlay;
+
+  /// Die Karte, auf der man den Start eines Rundgangs mit der Nadel wählt
+  /// (P133). Unter dem Umschalter, sonst käme man von dort nicht zurück.
+  final Widget? tourPin;
 
   /// Der Rundgang über der Karte (P125), aus demselben Grund hereingereicht wie
   /// [huntOverlay]. Er liegt zuoberst: Sein Blatt deckt bei großer Schrift auch
@@ -1520,6 +1525,7 @@ class _MapPageState extends ConsumerState<MapPage> {
         // Jagd-Pille (`zIndex` 45 in der Quelle), unter dem Top-Chrome und
         // seinen Blasen.
         const LocationStatusLayer(),
+        ?widget.tourPin,
         MapTopChrome(
           cityName:
               ref
