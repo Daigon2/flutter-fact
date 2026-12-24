@@ -13,39 +13,49 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/picture_credit.dart';
+import 'package:fact_app/core/widgets/picture_credit_labels.dart';
 import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
 import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
+import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Bildunterschrift und Nachweis in einer Zeile, leer ohne beides.
+/// Der Nachweis zum Bild im Lesemodus, `null`, wenn der Server nichts sagt.
 ///
-/// Der Nachweis steht ungekürzt da und nennt die Lizenz, sonst fehlte bei
-/// Bildern unter Creative Commons eine Pflichtangabe (E-268). Der Ersatzname
-/// ist der der Akte.
-String libraryStoryImageCredit(FactMedia media, PlacePictureText text) {
-  String? given(String? value) =>
-      value == null || value.trim().isEmpty ? null : value.trim();
-
-  final String? author =
-      given(media.attribution) ??
-      (media.sourceUrl == null ? null : 'Wikimedia');
-  final String? license = given(media.license);
-  final String rights = <String>[
-    if (author != null) '© $author',
-    if (license != null && license.toLowerCase() != 'unknown') license,
-  ].join(', ');
-  return <String>[
-    ?given(text.caption),
-    if (rights.isNotEmpty) rights,
-  ].join(' · ');
+/// Dieselben Angaben wie im Kopf der Akte: Creative Commons verlangt neben
+/// Urheber und Lizenz auch deren Text, die Fundstelle und den Hinweis auf
+/// Änderungen (E-268).
+PictureCredit? libraryStoryImageCredit(
+  FactMedia media,
+  PlacePictureText text,
+  AppStrings strings,
+) {
+  final Uri? source = webAddressOf(media.sourceUrl);
+  if (media.author == null && media.licenseName == null && source == null) {
+    return null;
+  }
+  return pictureCreditOf(
+    strings,
+    title: media.title,
+    author: media.author,
+    license: media.licenseName,
+    licenseUrl: webAddressOf(media.licenseUrl),
+    sourceUrl: source,
+    changes: <String>[
+      ?text.changes,
+      // Der Rahmen schneidet zu, und gezeigt wird die Vorschau.
+      strings.text('cityintro.credit.changes'),
+    ].join(', '),
+  );
 }
 
 /// Das gerahmte Bild mit Nachweis. Ein Tipp zeigt es groß.
-class LibraryStoryImage extends StatefulWidget {
+class LibraryStoryImage extends ConsumerStatefulWidget {
   /// [media] braucht ein Bild ([FactMedia.hasImage]).
   const LibraryStoryImage({
     required this.media,
@@ -83,10 +93,10 @@ class LibraryStoryImage extends StatefulWidget {
   final LibraryReaderPalette palette;
 
   @override
-  State<LibraryStoryImage> createState() => _LibraryStoryImageState();
+  ConsumerState<LibraryStoryImage> createState() => _LibraryStoryImageState();
 }
 
-class _LibraryStoryImageState extends State<LibraryStoryImage> {
+class _LibraryStoryImageState extends ConsumerState<LibraryStoryImage> {
   /// Erst die Vorschau, scheitert sie, das Original.
   late final List<String> _addresses = <String>{
     widget.media.previewUrl!,
@@ -100,6 +110,9 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
     widget.strings.language.code,
     fallbackLanguageCode: AppLanguage.fallback.code,
   );
+
+  Future<bool> _openLink(Uri address) =>
+      ref.read(linkOpenerProvider).open(address);
 
   void _failed(int attempt) =>
       // Der Fehler kommt mitten im Bildaufbau an.
@@ -116,8 +129,17 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
     }
     final int attempt = _attempt;
     final String address = _addresses[attempt];
-    final String credit = libraryStoryImageCredit(widget.media, _text);
-    void zoom() => unawaited(_showZoom(context, preview: address));
+    final PictureCredit? credit = libraryStoryImageCredit(
+      widget.media,
+      _text,
+      widget.strings,
+    );
+    final String line = <String>[
+      ?_text.caption?.trim(),
+      ?credit?.shortLine(widget.strings),
+    ].join(' · ');
+    void zoom() =>
+        unawaited(_showZoom(context, preview: address, credit: credit));
 
     return Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 4),
@@ -187,31 +209,66 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
                 ),
               ),
             ),
-            if (credit.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: LibraryWholeWordText(
-                  credit,
-                  textKey: LibraryStoryImage.creditKey,
-                  style: FactTypography.bodyText.copyWith(
-                    fontSize: 12,
-                    height: 1.4,
-                    // `opacity: 0.85` auf dem Papier.
-                    color: Color.alphaBlend(
-                      widget.palette.ink2.withAlpha(0xD9),
-                      widget.palette.page,
-                    ),
-                  ),
-                ),
-              ),
+            if (line.isNotEmpty) _creditLine(context, line, credit),
           ],
         ),
       ),
     );
   }
 
+  /// Unterschrift und Nachweis. Ein Tipp öffnet den ganzen Nachweis mit den
+  /// Links zu Lizenz und Fundstelle.
+  Widget _creditLine(BuildContext context, String line, PictureCredit? credit) {
+    final Widget text = Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: LibraryWholeWordText(
+        line,
+        textKey: LibraryStoryImage.creditKey,
+        style: FactTypography.bodyText.copyWith(
+          fontSize: 12,
+          height: 1.4,
+          // `opacity: 0.85` auf dem Papier.
+          color: Color.alphaBlend(
+            widget.palette.ink2.withAlpha(0xD9),
+            widget.palette.page,
+          ),
+        ),
+      ),
+    );
+    if (credit == null) {
+      return text;
+    }
+    void open() => unawaited(
+      showPictureCredit(context, credit: credit, onOpenLink: _openLink),
+    );
+    return Semantics(
+      button: true,
+      container: true,
+      excludeSemantics: true,
+      label: widget.strings.text(
+        'cityintro.credit.label',
+        params: <String, String>{'credit': line},
+      ),
+      hint: widget.strings.text('cityintro.credit.hint'),
+      onTap: open,
+      child: TapArea(
+        behavior: HitTestBehavior.opaque,
+        onTap: open,
+        // 48 für den Finger, die Zeile selbst ist flacher.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: text,
+        ),
+      ),
+    );
+  }
+
   /// Öffnet das Bild groß, ohne Übergang wie in der Quelle.
-  Future<void> _showZoom(BuildContext context, {required String preview}) {
+  Future<void> _showZoom(
+    BuildContext context, {
+    required String preview,
+    required PictureCredit? credit,
+  }) {
     final PlacePictureText text = _text;
     return showGeneralDialog<void>(
       context: context,
@@ -222,6 +279,8 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
         preview: preview,
         description: text.altText ?? text.caption ?? widget.title,
         strings: widget.strings,
+        credit: credit,
+        onOpenLink: _openLink,
       ),
     );
   }
@@ -234,6 +293,8 @@ class _StoryImageZoom extends StatelessWidget {
     required this.preview,
     required this.description,
     required this.strings,
+    required this.credit,
+    required this.onOpenLink,
   });
 
   final String address;
@@ -243,6 +304,10 @@ class _StoryImageZoom extends StatelessWidget {
 
   final String description;
   final AppStrings strings;
+
+  /// Steht auch auf dem großen Bild, wie auf jedem anderen (P128).
+  final PictureCredit? credit;
+  final OpenLink onOpenLink;
 
   @override
   Widget build(BuildContext context) {
@@ -282,6 +347,19 @@ class _StoryImageZoom extends StatelessWidget {
               ),
             ),
           ),
+          if (credit case final PictureCredit credit)
+            Positioned(
+              left: 12,
+              right: 4,
+              bottom: MediaQuery.paddingOf(context).bottom + 4,
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: PictureCreditBadge(
+                  credit: credit,
+                  onOpenLink: onOpenLink,
+                ),
+              ),
+            ),
           Positioned(
             // 44 sichtbar, 48 für den Finger.
             top: math.max(14, MediaQuery.paddingOf(context).top + 8) - 2,

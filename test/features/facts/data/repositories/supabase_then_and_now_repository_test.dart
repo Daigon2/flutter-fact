@@ -38,7 +38,7 @@ void main() {
   }
 
   Map<String, Object?> picture(String id) => <String, Object?>{
-    'small': 'published-media/${id}_480.jpg',
+    'small': 'published-media/${id}_800.jpg',
     'large': 'published-media/${id}_1600.jpg',
     'width': 1600,
     'height': 1200,
@@ -84,7 +84,7 @@ void main() {
     });
     const String bucket =
         'http://127.0.0.1:55621/storage/v1/object/public/published-media';
-    expect('${read.then.small}', '$bucket/${then}_480.jpg');
+    expect('${read.then.small}', '$bucket/${then}_800.jpg');
     expect('${read.then.large}', '$bucket/${then}_1600.jpg');
     expect('${read.now!.large}', '$bucket/${now}_1600.jpg');
     expect((read.then.width, read.then.height), (1600, 1200));
@@ -137,8 +137,8 @@ void main() {
   test('eine fremde Adresse wird nicht geladen', () async {
     for (final String address in <String>[
       'https://fremd.invalid/x.jpg',
-      'published-media/../geheim/x_480.jpg',
-      'submission-photos/${then}_480.jpg',
+      'published-media/../geheim/x_800.jpg',
+      'submission-photos/${then}_800.jpg',
       '',
     ]) {
       expect(

@@ -59,12 +59,12 @@ void pictureContract(World Function() world) {
     await world().stack.sql('''
 insert into storage.objects (bucket_id, name, metadata)
 select 'published-media', id || size, '{"size":300,"mimetype":"image/jpeg"}'
-from unnest(array[$list]) id, unnest(array['_1600.jpg', '_480.jpg']) size
+from unnest(array[$list]) id, unnest(array['_1600.jpg', '_800.jpg']) size
 returning name''');
     await world().stack.sql('''
 select public.finish_picture(id::uuid,
   '{"byte_size":300,"width":1600,"height":1200,"sha256":"${'b' * 64}"}',
-  '{"byte_size":300,"width":480,"height":360,"sha256":"${'c' * 64}"}')
+  '{"byte_size":300,"width":800,"height":600,"sha256":"${'c' * 64}"}')
 from unnest(array[$list]) id''');
   }
 
@@ -109,7 +109,7 @@ order by f.id desc limit 1''');
 
     final ThenAndNow pair = (await guest.thenAndNow.of(FactId(factId)))!;
     expect('${pair.then.large}', address(old, 1600));
-    expect('${pair.now!.small}', address(now, 480));
+    expect('${pair.now!.small}', address(now, 800));
     expect(pair.then.textIn('en').year, 'around 1890');
     expect('${pair.then.licenseUrl}', contains('creativecommons.org'));
     expect(pair.standpoint!.bearing, 45);

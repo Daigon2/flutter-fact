@@ -30,6 +30,19 @@ void main() {
     expect(credit.changes, 'Ausschnitt, verkleinert');
   });
 
+  test('Titel und Lizenztext der Redaktion kommen mit', () {
+    final PictureCredit credit = factPictureCreditOf(
+      const FactMedia(
+        title: 'Blick zum Turm',
+        license: 'CC BY 3.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by/3.0/deed.de',
+      ),
+      de,
+    )!;
+    expect(credit.title, 'Blick zum Turm');
+    expect('${credit.licenseUrl}', endsWith('/deed.de'));
+  });
+
   test('die Adresse der Lizenz kommt aus ihrem Namen', () {
     expect(
       <String, String?>{

@@ -61,6 +61,8 @@ List<int> _jpeg(int width, int height, [int noise = 1]) => <int>[
   0xff, 0xda, 0, 2, noise, 0xff, 0xd9,
 ];
 
+String _id(int n) => '7d0f0a52-0000-4000-8000-00000000000$n';
+
 /// Die Verträge, soweit das Werkzeug sich darauf verlässt.
 class _Server {
   final Map<String, Object?> _receipts = <String, Object?>{};
@@ -121,15 +123,40 @@ class _Server {
   Object? _answer(String name, Map<String, Object?> args) {
     switch (name) {
       case 'publish':
-        final String id = 'bild-${pictures.length + 1}';
+        final String id = _id(pictures.length + 1);
         pictures[id] = <String, Object?>{'state': 'ready', ...args};
         return <String, Object?>{'media_id': id, 'state': 'ready'};
       case 'withdraw':
         pictures[args['media_id']]!['state'] = 'blocked';
         return <String, Object?>{'media_id': args['media_id']};
       case 'attach_fact_media':
-        attached['${args['p_fact_id']}/${args['p_role']}'] = args;
+        final String place = '${args['p_fact_id']}/${args['p_role']}';
+        if (attached[place]?['p_media_id'] case final Object known
+            when known != args['p_media_id'] &&
+                pictures[known]!['state'] == 'ready') {
+          throw RpcError(
+            '55000',
+            'fact already has a picture in this role',
+            '$known',
+          );
+        }
+        attached[place] = args;
         return const <String, Object?>{'data': <String, Object?>{}};
+      case 'get_fact_media':
+        String path(Object? id) => 'published-media/${id}_1600.jpg';
+        return <Object?>[
+          for (final Map<String, Object?> row in attached.values)
+            if (pictures[row['p_media_id']]!['state'] == 'ready')
+              <String, Object?>{
+                'role': row['p_role'],
+                'large': path(row['p_media_id']),
+                'today': row['p_counterpart_media_id'] == null
+                    ? null
+                    : <String, Object?>{
+                        'large': path(row['p_counterpart_media_id']),
+                      },
+              },
+        ];
       case 'save_editor_puzzle_draft':
         final String id =
             args['p_id'] as String? ?? 'raetsel-${puzzles.length + 1}';
@@ -201,7 +228,7 @@ void main() {
     String name,
     String text, {
     (int, int) large = (1600, 1200),
-    (int, int) small = (480, 360),
+    (int, int) small = (800, 600),
     int noise = 1,
   }) {
     File('${folder.path}/$name.md').writeAsStringSync(text);
@@ -209,7 +236,7 @@ void main() {
       '${folder.path}/${name}_1600.jpg',
     ).writeAsBytesSync(_jpeg(large.$1, large.$2, noise));
     File(
-      '${folder.path}/${name}_480.jpg',
+      '${folder.path}/${name}_800.jpg',
     ).writeAsBytesSync(_jpeg(small.$1, small.$2, noise));
   }
 
@@ -319,6 +346,10 @@ void main() {
         'brunnen_1600.jpg ist 4000 x 3000 groß, erlaubt sind '
         'höchstens 1600',
       );
+      large.writeAsBytesSync(
+        _jpeg(1600, 1200) + List<int>.filled(1024 * 1024, 0),
+      );
+      expect(first(), 'brunnen_1600.jpg ist größer als 1024 KB');
       large.writeAsBytesSync(_jpeg(1200, 1600));
       expect(first(), 'die beiden Fassungen haben verschiedene Formate');
       large.deleteSync();
@@ -371,17 +402,19 @@ void main() {
   });
 
   test('gemeinfrei mit Grund für Deutschland geht durch', () {
-    expect(
-      problemsOf(
-        _spot
-            .replaceFirst('CC BY-SA 4.0', 'PD')
-            .replaceFirst(
-              'FOTO_AUSSCHNITT: ja',
-              'FOTO_AUSSCHNITT: nein\nFOTO_GEMEINFREI_DE: Fotograf † 1937',
-            ),
-      ),
-      isEmpty,
+    put(
+      'brunnen',
+      _spot
+          .replaceFirst('CC BY-SA 4.0', 'PD')
+          .replaceFirst(
+            'FOTO_AUSSCHNITT: ja',
+            'FOTO_AUSSCHNITT: nein\nFOTO_GEMEINFREI_DE: Fotograf † 1937',
+          ),
     );
+    final PictureFile file = readPictures(folder.path).single;
+    expect(file.problems, isEmpty);
+    // So kennt es die App, „PD“ stünde dort unübersetzt.
+    expect(file.picture['license'], 'Public domain');
   });
 
   group('schreiben:', () {
@@ -424,7 +457,7 @@ void main() {
       expect(server.puzzles, hasLength(1));
       final Map<String, Object?> puzzle = server.puzzles.values.single;
       expect(puzzle['picture'], <String, Object?>{
-        'media_id': 'bild-2',
+        'media_id': _id(2),
         'region': <String, Object?>{
           'polygons': <Object?>[
             <Object?>[
@@ -521,12 +554,102 @@ void main() {
 
     test('ein gesperrtes Bild kommt nicht von selbst zurück', () async {
       await save();
-      await importer.withdraw('bild-2', 'Rechte');
+      await importer.withdraw(_id(2), 'Rechte');
       await expectLater(save(), throwsA(isA<ImportRefused>()));
-      expect(server.pictures['bild-2']!['state'], 'blocked');
+      expect(server.pictures[_id(2)]!['state'], 'blocked');
       put('brunnen', _spot.replaceFirst('BILD:', 'FASSUNG: 2\nBILD:'));
       await save();
       expect(server.pictures, hasLength(4));
+    });
+
+    /// Wie die echten, damit sie sich in einer Adresse erkennen lassen.
+    String media(int n) => server.pictures.keys.elementAt(n - 1);
+
+    test('zurückziehen über die Kennung, die Adresse oder den Fakt', () async {
+      put(
+        'titel',
+        _then
+            .replaceFirst('damals', 'titelbild')
+            .replaceFirst('HEUTE: brunnen-heute\n', ''),
+        noise: 3,
+      );
+      await save();
+      await approve('titel');
+      expect(
+        await importer.withdraw('musterstadt/probebrunnen', 'Beschwerde'),
+        media(4),
+      );
+      expect(server.pictures[media(4)]!['state'], 'blocked');
+      expect(
+        await importer.withdraw(
+          'https://x.supabase.co/storage/v1/object/public/published-media/'
+              '${media(1)}_800.jpg',
+          'Beschwerde',
+        ),
+        media(1),
+      );
+      expect(await importer.withdraw(media(2), 'Beschwerde'), media(2));
+      await expectLater(
+        importer.withdraw('musterstadt/probebrunnen', 'Beschwerde'),
+        throwsA(
+          isA<ImportRefused>().having(
+            (ImportRefused e) => e.message,
+            'message',
+            'an musterstadt/probebrunnen hängt weder ein Titelbild noch ein '
+                'Damals-Bild. Ein Rätselbild geht nur über seine Kennung',
+          ),
+        ),
+      );
+      await expectLater(
+        importer.withdraw('irgendwas', 'Beschwerde'),
+        throwsA(isA<ImportRefused>()),
+      );
+    });
+
+    test('hängen mehrere Bilder am Fakt, nennt es sie und fragt', () async {
+      await save();
+      await approve('damals');
+      await expectLater(
+        importer.withdraw('musterstadt/probebrunnen', 'Beschwerde'),
+        throwsA(
+          isA<ImportRefused>().having(
+            (ImportRefused e) => e.message,
+            'message',
+            allOf(
+              contains('damals ${media(3)}'),
+              contains('heute ${media(1)}'),
+            ),
+          ),
+        ),
+      );
+      expect(
+        server.pictures.values.map((p) => p['state']),
+        everyElement('ready'),
+      );
+    });
+
+    test('tauschen: erst zurückziehen, dann freigeben', () async {
+      final String hero = _then
+          .replaceFirst('damals', 'titelbild')
+          .replaceFirst('HEUTE: brunnen-heute\n', '');
+      put('titel', hero, noise: 3);
+      await save();
+      await approve('titel');
+      put('titel', hero, noise: 4);
+      await save();
+      await expectLater(
+        approve('titel'),
+        throwsA(
+          isA<ImportRefused>().having(
+            (ImportRefused e) => e.message,
+            'message',
+            contains('erst zurückziehen: ${media(4)}'),
+          ),
+        ),
+      );
+      await importer.withdraw(media(4), 'falsches Bild');
+      await approve('titel');
+      expect(server.attached['7/hero']!['p_media_id'], media(5));
     });
 
     test('ein unbekannter Fakt hält alles auf', () async {

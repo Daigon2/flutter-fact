@@ -7,7 +7,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(135);
+select plan(154);
 -- Die Texte hier sind kurz, Längen und Tageslimit prüft 99_geschichten_danach.
 select private.configure_submission_rules(1000, 0, 10000, 120, 30000, 1, 'Test');
 
@@ -25,7 +25,7 @@ create function pg_temp.login(p_tag text) returns void language sql as $$
 $$;
 create function pg_temp.payload(p_more jsonb default '{}') returns jsonb language sql as $$
   select jsonb_build_object('file_sha256', repeat('a', 64), 'title', 'Blick zum Turm', 'author', 'Erika Beispiel', 'license', 'CC BY-SA 4.0',
-    'source_url', 'https://bilder.invalid/turm', 'year', 1890, 'texts', jsonb_build_array(
+    'license_url', 'https://creativecommons.org/licenses/by-sa/4.0/', 'source_url', 'https://bilder.invalid/turm', 'year', 1890, 'texts', jsonb_build_array(
       jsonb_build_object('language_code', 'de', 'alt_text', 'Eine Häuserzeile', 'year_label', 'um 1890'),
       jsonb_build_object('language_code', 'en', 'alt_text', 'A row of houses', 'year_label', 'around 1890'))) || p_more
 $$;
@@ -37,9 +37,9 @@ begin
   v := (public.register_picture(pg_temp.payload(p_more), gen_random_uuid()) #>> '{data,media_id}')::uuid;
   insert into storage.objects (bucket_id, name, metadata) values
     ('published-media', v || '_1600.jpg', '{"size":300000,"mimetype":"image/jpeg"}'),
-    ('published-media', v || '_480.jpg', '{"size":40000,"mimetype":"image/jpeg"}');
+    ('published-media', v || '_800.jpg', '{"size":40000,"mimetype":"image/jpeg"}');
   perform public.finish_picture(v, jsonb_build_object('byte_size', 300000, 'width', p_width, 'height', p_height, 'sha256', repeat('b', 64)),
-    jsonb_build_object('byte_size', 40000, 'width', p_width * 3 / 10, 'height', p_height * 3 / 10, 'sha256', repeat('c', 64)));
+    jsonb_build_object('byte_size', 40000, 'width', p_width / 2, 'height', p_height / 2, 'sha256', repeat('c', 64)));
   perform set_config('t.' || p_name, v::text, true);
   return v;
 end $$;
@@ -83,8 +83,8 @@ grant execute on all functions in schema pg_temp to anon, authenticated;
 select set_config('t.fact', min(id)::text, true), set_config('t.fact2', max(id)::text, true) from app.facts where status = 'published' and origin = 'editorial';
 
 -- 1. Speicher und Rechte ----------------------------------------------------------
-select is((select (public, file_size_limit, allowed_mime_types)::text from storage.buckets where id = 'published-media'), '(t,3145728,{image/jpeg})',
-  'published-media ist öffentlich lesbar, nur JPEG, höchstens 3 MB');
+select is((select (public, file_size_limit, allowed_mime_types)::text from storage.buckets where id = 'published-media'), '(t,1048576,{image/jpeg})',
+  'published-media ist öffentlich lesbar, nur JPEG, höchstens 1 MB');
 select is_empty($$ select policyname from pg_policies where schemaname = 'storage' and coalesce(qual, '') || coalesce(with_check, '') ~ 'published-media' $$,
   'keine Regel erlaubt einem Client, dort zu schreiben oder aufzulisten');
 select is_empty($$ select p.oid::regprocedure::text, r.role from pg_proc p, unnest(array['anon', 'authenticated']) r(role)
@@ -103,7 +103,14 @@ select throws_ok($$ select public.register_picture(pg_temp.payload(), gen_random
 select pg_temp.login('e');
 select throws_ok($$ select public.register_picture(pg_temp.payload('{"texts":[{"language_code":"de","alt_text":"x"}]}'), gen_random_uuid()) $$,
   '22023', 'alt text required in every app language', 'ohne Alternativtext in jeder Sprache kein Bild');
-select throws_ok($$ select public.register_picture(pg_temp.payload('{"license":" "}'), gen_random_uuid()) $$, '22023', null, 'ohne Lizenz kein Bild');
+select throws_ok(format($$ select public.register_picture(pg_temp.payload(%L), gen_random_uuid()) $$, v), '22023', 'picture credit incomplete or licence not allowed', 'Nachweis: ' || why)
+  from (values ('{"license":" "}', 'ohne Lizenz kein Bild'), ('{"author":null}', 'CC BY-SA ohne Urheber'), ('{"author":" "}', 'CC BY-SA mit leerem Urheber'),
+    ('{"license_url":null}', 'CC BY-SA ohne Lizenztext'), ('{"source_url":null}', 'ohne Fundstelle'), ('{"license":"CC0","source_url":null}', 'auch CC0 nicht ohne Fundstelle'),
+    ('{"license":"CC BY-NC 4.0"}', 'nicht kommerziell geht nicht'), ('{"license":"CC BY-ND 4.0"}', 'ohne Bearbeitung geht nicht'), ('{"license":"CC BY-SA"}', 'ohne Fassung der Lizenz'),
+    ('{"license":"unknown"}', 'unbekannte Lizenz')) x(v, why);
+select lives_ok(format($$ select public.register_picture(pg_temp.payload(%L), gen_random_uuid()) $$, v), 'Nachweis: ' || why)
+  from (values ('{"license":"CC0","author":null,"license_url":null}', 'CC0 ohne Urheber'), ('{"license":"Public domain","author":null,"license_url":null}', 'gemeinfrei ohne Urheber'),
+    ('{"license":"CC BY 3.0 de"}', 'CC BY mit Land')) x(v, why);
 select throws_ok(format($$ select public.register_picture(pg_temp.payload(%L), gen_random_uuid()) $$, v), '22023', 'invalid picture value', 'G10: nur ' || v || ' ist kein Standpunkt')
   from unnest(array['{"view_lat":48.1}', '{"view_bearing":90}', '{"view_lat":48.1,"view_lng":11.5}']) v;
 select set_config('t.receipt', public.register_picture(pg_temp.payload(), 'a1280000-0000-4000-8000-0000000000f1')::text, true);
@@ -115,7 +122,7 @@ select set_config('t.raw', current_setting('t.receipt')::jsonb #>> '{data,media_
 select throws_ok($$ select public.finish_picture(current_setting('t.raw')::uuid, '{"byte_size":5,"width":4,"height":3,"sha256":"x"}', '{"byte_size":5,"width":4,"height":3}') $$,
   null, null, 'ohne Datei im Speicher wird kein Bild fertig');
 insert into storage.objects (bucket_id, name, metadata) values ('published-media', current_setting('t.raw') || '_1600.jpg', '{"size":300,"mimetype":"image/jpeg"}'),
-  ('published-media', current_setting('t.raw') || '_480.jpg', '{"size":100,"mimetype":"image/png"}');
+  ('published-media', current_setting('t.raw') || '_800.jpg', '{"size":100,"mimetype":"image/png"}');
 select throws_ok(format($$ select public.finish_picture(current_setting('t.raw')::uuid, '{"byte_size":%s,"width":4,"height":3,"sha256":"%s"}', '{"byte_size":100,"width":4,"height":3,"sha256":"%s"}') $$, size, repeat('a', 64), repeat('a', 64)),
   '0A000', 'trusted storage finalization required', why) from (values (299, 'andere Größe als gemessen'), (300, 'eine der Dateien ist kein JPEG')) x(size, why);
 select is((select state from app.media_assets where id = current_setting('t.raw')::uuid), 'draft', 'das Bild bleibt Entwurf');
@@ -152,15 +159,15 @@ select throws_ok($$ insert into app.fact_media (fact_id, media_id, role, positio
 set local role anon;
 select pg_temp.login(null);
 select is(public.get_fact_media(current_setting('t.fact')::bigint) #> '{1}', jsonb_build_object('role', 'historical',
-  'small', 'published-media/' || current_setting('t.alt') || '_480.jpg', 'large', 'published-media/' || current_setting('t.alt') || '_1600.jpg', 'width', 1600, 'height', 1200,
-  'title', 'Blick zum Turm', 'author', 'Erika Beispiel', 'license', 'CC BY-SA 4.0', 'license_url', null, 'source_url', 'https://bilder.invalid/turm',
+  'small', 'published-media/' || current_setting('t.alt') || '_800.jpg', 'large', 'published-media/' || current_setting('t.alt') || '_1600.jpg', 'width', 1600, 'height', 1200,
+  'title', 'Blick zum Turm', 'author', 'Erika Beispiel', 'license', 'CC BY-SA 4.0', 'license_url', 'https://creativecommons.org/licenses/by-sa/4.0/', 'source_url', 'https://bilder.invalid/turm',
   'view_lat', 48.1, 'view_lng', 11.5, 'view_bearing', 45, 'texts', '{"de":{"alt_text":"Eine Häuserzeile","caption":null,"year_label":"um 1890","changes_note":null},"en":{"alt_text":"A row of houses","caption":null,"year_label":"around 1890","changes_note":null}}'::jsonb,
-  'today', jsonb_build_object('small', 'published-media/' || current_setting('t.heute') || '_480.jpg', 'large', 'published-media/' || current_setting('t.heute') || '_1600.jpg', 'width', 1600, 'height', 1200,
-    'title', 'Blick zum Turm', 'author', 'Erika Beispiel', 'license', 'CC BY-SA 4.0', 'license_url', null, 'source_url', 'https://bilder.invalid/turm',
+  'today', jsonb_build_object('small', 'published-media/' || current_setting('t.heute') || '_800.jpg', 'large', 'published-media/' || current_setting('t.heute') || '_1600.jpg', 'width', 1600, 'height', 1200,
+    'title', 'Blick zum Turm', 'author', 'Erika Beispiel', 'license', 'CC BY-SA 4.0', 'license_url', 'https://creativecommons.org/licenses/by-sa/4.0/', 'source_url', 'https://bilder.invalid/turm',
     'texts', '{"de":{"alt_text":"Eine Häuserzeile","caption":null,"year_label":"um 1890","changes_note":null},"en":{"alt_text":"A row of houses","caption":null,"year_label":"around 1890","changes_note":null}}'::jsonb)),
   'ein Gast liest Damals-Bild, Standpunkt und Heute-Bild mit allen Sprachen');
-select is((select hint_media - 'url' from public.facts where id = current_setting('t.fact')::bigint), jsonb_build_object('thumb_url', 'published-media/' || current_setting('t.titel') || '_480.jpg',
-  'width', 1600, 'height', 1200, 'source_url', 'https://bilder.invalid/turm', 'license', 'CC BY-SA 4.0', 'attribution', 'Erika Beispiel', 'year', 1890,
+select is((select hint_media - 'url' from public.facts where id = current_setting('t.fact')::bigint), jsonb_build_object('thumb_url', 'published-media/' || current_setting('t.titel') || '_800.jpg',
+  'width', 1600, 'height', 1200, 'source_url', 'https://bilder.invalid/turm', 'title', 'Blick zum Turm', 'license', 'CC BY-SA 4.0', 'license_url', 'https://creativecommons.org/licenses/by-sa/4.0/', 'attribution', 'Erika Beispiel', 'year', 1890,
   'texts', public.get_fact_media(current_setting('t.fact')::bigint) #> '{0,texts}'), 'das Titelbild steht in public.facts, mit den Texten aller Sprachen (E-542)');
 select is((select hint_media #>> '{texts,en,alt_text}' from public.facts where id = current_setting('t.fact')::bigint), 'A row of houses', 'auch auf Englisch');
 select is((select count(*)::int from public.facts where hint_media is not null), 1, 'und nur dort');
@@ -183,8 +190,8 @@ select is((select r - array['puzzle_id', 'question', 'image'] from jsonb_array_e
     'quality', null, 'findability', null, 'gpsRadius', null, 'choices', '["Stelle 1","Stelle 2","Stelle 3","Stelle 4","Stelle 5"]'::jsonb, 'choice_ids', '["c1","c2","c3","c4","c5"]'::jsonb),
   'die Antwort nennt Art, Sprachen und Liste');
 select is((select r -> 'image' from jsonb_array_elements(pg_temp.pictures('en')) r where r ->> 'puzzle_version_id' = current_setting('t.stelle')),
-  jsonb_build_object('small', 'published-media/' || current_setting('t.quer') || '_480.jpg', 'large', 'published-media/' || current_setting('t.quer') || '_1600.jpg', 'width', 1600, 'height', 1200,
-    'title', 'Blick zum Turm', 'author', 'Erika Beispiel', 'license', 'CC BY-SA 4.0', 'license_url', null, 'source_url', 'https://bilder.invalid/turm',
+  jsonb_build_object('small', 'published-media/' || current_setting('t.quer') || '_800.jpg', 'large', 'published-media/' || current_setting('t.quer') || '_1600.jpg', 'width', 1600, 'height', 1200,
+    'title', 'Blick zum Turm', 'author', 'Erika Beispiel', 'license', 'CC BY-SA 4.0', 'license_url', 'https://creativecommons.org/licenses/by-sa/4.0/', 'source_url', 'https://bilder.invalid/turm',
     'alt_text', 'A row of houses', 'changes_note', null, 'credit_reveals_answer', true, 'solvable_without_picture', false), 'das Bild kommt mit Nachweis und Alternativtext der Sprache');
 select ok(pg_temp.pictures()::text !~ 'polygon|"region":|margin|correct|Erklärung|\[400', 'G2: keine Fläche, keine richtige Kennung, keine Erklärung');
 reset role;
@@ -292,7 +299,7 @@ select is((select jsonb_agg(r ->> 'puzzle_version_id') from jsonb_array_elements
 select is((select jsonb_agg(r ->> 'role' || coalesce(r ->> 'today', ' allein')) from jsonb_array_elements(public.get_fact_media(current_setting('t.fact')::bigint)) r), '["historical allein"]', 'Titelbild und Heute-Bild sind weg, das Damals-Bild bleibt');
 select is((select count(*)::int from public.facts where hint_media is not null), 0, 'auch in public.facts');
 reset role;
-select is((select array_agg(p order by p) from unnest(public.unused_picture_files()) p), (select array_agg(current_setting('t.' || n) || '_' || w || '.jpg' order by current_setting('t.' || n) || '_' || w || '.jpg') from unnest(array['quer', 'titel', 'heute']) n, unnest(array['480', '1600']) w),
+select is((select array_agg(p order by p) from unnest(public.unused_picture_files()) p), (select array_agg(current_setting('t.' || n) || '_' || w || '.jpg' order by current_setting('t.' || n) || '_' || w || '.jpg') from unnest(array['quer', 'titel', 'heute']) n, unnest(array['800', '1600']) w),
   'die Dateien der gesperrten Bilder stehen sofort zum Löschen an, die abgebrochene noch nicht');
 update app.media_assets set created_at = now() - interval '25 hours' where id = current_setting('t.raw')::uuid;
 select is((select count(*)::int from unnest(public.unused_picture_files()) p where p like current_setting('t.raw') || '%'), 2, 'nach einem Tag auch die eines abgebrochenen Einspielens');
@@ -300,6 +307,19 @@ select is((select count(*)::int from unnest(public.unused_picture_files()) p whe
 select is(public.finish_picture(current_setting('t.raw')::uuid, '{}', '{}'), 'blocked', 'wer dann noch wiederholt, bekommt kein fertiges Bild ohne Datei');
 set local role authenticated;
 select lives_ok($$ select pg_temp.attach('hoch', 'hero') $$, 'ein gesperrtes Titelbild hält den Platz nicht besetzt');
+-- Ein Entwurf mit zurückgezogenem Bild ließ sich sonst nie mehr veröffentlichen, denn
+-- validate_fact verlangt, dass jedes angehängte Bild fertig ist.
+select set_config('t.new', public.save_editor_fact_draft(null, 0, jsonb_build_object('payload_version', 1, 'city_id', (select id from app.cities where slug = 'goettingen'), 'category_id', 'hist',
+  'latitude', 51.53, 'longitude', 9.93, 'quality_score', 2, 'texts', (select jsonb_agg(jsonb_build_object('language_code', l, 'title', 'Neu', 'body', 'Text', 'translation_status', 'approved')) from unnest(array['de', 'en']) l),
+  'sources', '[{"position":1,"citation":"Quelle"}]'::jsonb), gen_random_uuid())::text, true);
+select set_config('t.draftfact', current_setting('t.new')::jsonb #>> '{data,fact_id}', true);
+reset role;
+select pg_temp.picture('spaeter');
+set local role authenticated;
+select lives_ok($$ select pg_temp.attach('spaeter', 'hero', null, 'draftfact') $$, 'ein Entwurf bekommt ein Titelbild');
+select lives_ok($$ select public.withdraw_picture(current_setting('t.spaeter')::uuid, 'Beschwerde', gen_random_uuid()) $$, 'das wieder zurückgezogen wird');
+select lives_ok($$ select public.publish_fact(current_setting('t.draftfact')::bigint, (current_setting('t.new')::jsonb ->> 'entity_version')::bigint, 'Test', gen_random_uuid()) $$,
+  'danach lässt sich der Fakt ohne Bild veröffentlichen');
 
 -- 9. Blockierte Personen ---------------------------------------------------------------------------
 reset role;
@@ -323,6 +343,25 @@ select pg_temp.login('b');
 select is(jsonb_array_length(public.get_fact_media(current_setting('t.story')::bigint)), 1, 'vor dem Block ist das Bild da');
 select lives_ok($$ select public.block_user('fact', current_setting('t.story'), gen_random_uuid()) $$, 'B blockiert den Verfasser');
 select is(public.get_fact_media(current_setting('t.story')::bigint), '[]', 'G9: danach kommt kein Bild mehr');
+
+-- 10. Kontolöschung (P79) ----------------------------------------------------------------------------
+-- Die Verfasserin will ihre Geschichte entfernt haben, daran hängt ein Bild der Redaktion.
+-- Danach geht die Redakteurin selbst. Ohne 20261223119000 gibt es beides noch nicht.
+reset role;
+create function pg_temp.erase(p_tag text) returns text language plpgsql as $$
+declare v uuid := ('a1280000-0000-4000-8000-00000000000' || p_tag)::uuid; result text;
+begin
+  if to_regprocedure('private.erase_closed_account(uuid)') is null then return 'closed'; end if;
+  execute $q$ select private.close_account($1, 'restore', current_date, true) $q$ into result using v;
+  execute $q$ select private.erase_closed_account($1) $q$ using v;
+  return result;
+exception when others then return sqlerrm;
+end $$;
+select set_config('t.kept', (select jsonb_agg(to_jsonb(m) order by m.id)::text from app.media_assets m), true);
+select is(pg_temp.erase('a'), 'closed', 'ein Bild der Redaktion hält das Entfernen einer Geschichte nicht auf');
+select is(pg_temp.erase('e'), 'closed', 'das Konto einer Redakteurin lässt sich leeren');
+select is((select jsonb_agg(to_jsonb(m) order by m.id)::text from app.media_assets m), current_setting('t.kept'), 'alle Bilder der Redaktion bleiben, wie sie waren');
+select is((select count(*)::int from app.media_assets where owner_id is not null), 0, 'und nennen kein Konto');
 
 select * from finish();
 rollback;

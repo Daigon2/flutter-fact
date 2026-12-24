@@ -51,6 +51,8 @@ const STATUS = {
   rotated_picture: 422,
   /** Nothing was uploaded, or not the file that was announced. */
   wrong_file: 422,
+  /** More bytes than a picture of this size needs. */
+  file_too_large: 422,
   /** Too large, too small or not the proportions of the other size. */
   wrong_dimensions: 422,
   /** Asked too often, by this function's or the provider's count. */

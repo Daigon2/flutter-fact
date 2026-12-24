@@ -1,6 +1,6 @@
 begin;
 -- P128 (F10, F12, D47): Bilder der Redaktion und Bildrätsel.
--- Begleittext: docs/rebuild/p128-vorschlag-bildraetsel.md
+-- Beschreibung: docs/rebuild/p128-bilder-der-redaktion.md
 --
 -- Das Schema kennt Bilder seit 20261021225158, hat sie aber nie freigeschaltet:
 -- guard_media lehnt jedes fertige Bild mit 0A000 ab, „trusted storage
@@ -23,8 +23,10 @@ begin;
 --   werden nur von der Edge Function editor-pictures gerufen, denn SQL kann nicht in
 --   eine Datei sehen. Dafür bekommt service_role usage auf private. Gemessen: Vorher
 --   darf er dort keine einzige Funktion und keine Tabelle, nachher genau diese zwei.
--- * fact_media bekommt einen eigenen Wächter statt guard_fact_child, damit die
---   Ausnahme für veröffentlichte Fakten nur für Bilder gilt.
+-- * fact_media behält guard_fact_child als Wächter. Die zwei Ausnahmen für Bilder an
+--   veröffentlichten Fakten stehen in der Bedingung der Trigger. So gilt für Bilder
+--   alles weiter, was guard_fact_child sonst erlaubt, etwa das Entfernen einer
+--   Geschichte mit dem Konto (20261223119000, E-971).
 --
 -- Rückweg: get_fact_puzzles, puzzle_state, puzzle_is_correct, submit_puzzle_answer,
 -- validate_puzzle, guard_media, get_editor_puzzle_draft und die View public.facts aus
@@ -35,9 +37,10 @@ begin;
 
 -- 1. Speicher -----------------------------------------------------------------
 -- Öffentlich lesbar über die Adresse, ohne Regel auf storage.objects: Damit kann
--- niemand den Inhalt auflisten und außer service_role niemand schreiben.
+-- niemand den Inhalt auflisten und außer service_role niemand schreiben. Ein MB je
+-- Datei: Der kostenlose Tarif hat 1 GB, und eine große Fassung braucht etwa 330 KB.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values('published-media','published-media',true,3145728,array['image/jpeg']);
+values('published-media','published-media',true,1048576,array['image/jpeg']);
 
 create function private.stored_file(p_bucket text,p_path text) returns bigint language sql stable security definer set search_path='' as $$
  select (o.metadata->>'size')::bigint from storage.objects o
@@ -145,21 +148,15 @@ begin
  return new;
 end $$;
 
--- Wie guard_fact_child, mit einer Ausnahme: Titelbild und Damals-Bild kommen auch an
--- einen veröffentlichten Fakt, und ein gesperrtes Bild geht wieder weg. Text und Rätsel
--- des Fakts bleiben unveränderlich.
-create function private.guard_fact_media() returns trigger language plpgsql security definer set search_path='' as $$
-declare v_id bigint:=case when tg_op='DELETE' then old.fact_id else new.fact_id end; v_status text;
-begin
- if tg_op='UPDATE' and (new.fact_id,new.media_id,new.role) is distinct from (old.fact_id,old.media_id,old.role) then
-  raise exception using errcode='55000',message='fact child identity is immutable'; end if;
- select status into v_status from app.facts where id=v_id for update;
- if v_status is distinct from 'draft' and not coalesce(v_status='published' and case
-   when tg_op='DELETE' then exists(select 1 from app.media_assets where id=old.media_id and state='blocked')
-   else new.role in ('hero','historical') end,false) then
-  raise exception using errcode='55000',message='published fact edits require a new reviewed revision; not activated'; end if;
- if tg_op='DELETE' then return old; end if; return new;
-end $$;
+-- Die Ausnahmen von guard_fact_child: Titelbild und Damals-Bild kommen auch an einen
+-- veröffentlichten Fakt, und ein gesperrtes Bild geht wieder weg. Text und Rätsel des
+-- Fakts bleiben unveränderlich.
+create function private.takes_picture(p_fact_id bigint,p_role text) returns boolean language sql stable security definer set search_path='' as $$
+ select coalesce(p_role in ('hero','historical') and exists(select 1 from app.facts where id=p_fact_id and status='published'),false)
+$$;
+create function private.drops_picture(p_fact_id bigint,p_media_id uuid) returns boolean language sql stable security definer set search_path='' as $$
+ select exists(select 1 from app.facts where id=p_fact_id and status='published') and exists(select 1 from app.media_assets where id=p_media_id and state='blocked')
+$$;
 
 create function private.guard_puzzle_region() returns trigger language plpgsql security definer set search_path='' as $$
 declare v_state text;
@@ -213,6 +210,9 @@ end $$;
 -- Legt ein Bild mit Nachweis und Texten an, noch ohne Datei. Aufgerufen von der Edge
 -- Function editor-pictures mit dem Token der Redaktion. file_sha256 gehört zur Quittung:
 -- dieselbe Kennung mit einer anderen Datei ist ein Widerspruch und kein zweites Bild.
+-- Der Nachweis wird hier geprüft und nicht nur im Werkzeug: Eine Fundstelle braucht jedes
+-- Bild, CC BY und CC BY-SA auch Urheber und Lizenztext. NC und ND gehen nicht, denn die App
+-- ist ein Geschäft und schneidet zu. Dieselben Namen kennt licenseAddressOf in der App.
 create function private.register_picture(p_payload jsonb,p_operation uuid) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare args jsonb; cached jsonb; tr jsonb; m app.media_assets; langs text[]:='{}'; missing text;
@@ -222,10 +222,12 @@ begin
  cached:=private.command_begin(p_operation,'register_picture',args); if cached is not null then return cached; end if;
  perform private.editor_object(p_payload,array['file_sha256','title','author','license','license_url','source_url','year','view_lat','view_lng','view_bearing','texts'],array['file_sha256','license','texts']);
  perform private.editor_text_fields(p_payload,array['file_sha256','title','author','license','license_url','source_url'],2048);
- if octet_length(p_payload::text)>32768 or coalesce(p_payload->>'file_sha256','') !~ '^[0-9a-f]{64}$' or btrim(coalesce(p_payload->>'license',''))='' or
-  coalesce(p_payload->>'source_url','https://') !~ '^https://' or jsonb_typeof(p_payload->'texts') is distinct from 'array' or
+ if octet_length(p_payload::text)>32768 or coalesce(p_payload->>'file_sha256','') !~ '^[0-9a-f]{64}$' or jsonb_typeof(p_payload->'texts') is distinct from 'array' or
   exists(select 1 from jsonb_each(p_payload) e where e.key in ('view_lat','view_lng') and jsonb_typeof(e.value) not in ('number','null')) then
-  raise exception using errcode='22023',message='picture licence, fingerprint and texts required'; end if;
+  raise exception using errcode='22023',message='picture fingerprint and texts required'; end if;
+ if coalesce(p_payload->>'source_url','') !~ '^https://' or coalesce(p_payload->>'license','') !~ '^(CC0|Public domain|CC BY(-SA)? [1-4]\.[0-9]( [a-z]{2})?)$' or
+  (p_payload->>'license' like 'CC BY%' and (btrim(coalesce(p_payload->>'author',''))='' or p_payload->>'license_url' is null)) then
+  raise exception using errcode='22023',message='picture credit incomplete or licence not allowed'; end if;
  m.id:=gen_random_uuid();
  insert into app.media_assets(id,storage_bucket,storage_path,title,attribution,license,license_url,source_url,year,view_lat,view_lng,view_bearing,provenance)
  values(m.id,'published-media',m.id||'_1600.jpg',p_payload->>'title',nullif(btrim(p_payload->>'author'),''),p_payload->>'license',p_payload->>'license_url',p_payload->>'source_url',
@@ -258,7 +260,7 @@ begin
  select * into m from app.media_assets where id=p_media_id and provenance='editorial' for update;
  if not found then raise exception using errcode='22023',message='registered picture required'; end if;
  if m.state<>'draft' then return m.state; end if;
- insert into app.media_assets(storage_bucket,storage_path,provenance) values(m.storage_bucket,m.id||'_480.jpg','editorial') returning id into v_small;
+ insert into app.media_assets(storage_bucket,storage_path,provenance) values(m.storage_bucket,m.id||'_800.jpg','editorial') returning id into v_small;
  update app.media_assets a set state='ready',frozen_at=clock_timestamp(),mime_type='image/jpeg',content_sha256=f.file->>'sha256',
   byte_size=(f.file->>'byte_size')::bigint,width=(f.file->>'width')::integer,height=(f.file->>'height')::integer,
   thumbnail_asset_id=case when a.id=m.id then v_small end
@@ -266,8 +268,10 @@ begin
  return 'ready';
 end $$;
 
--- Sperrt ein Bild. Ab da liefert es keine Funktion mehr aus, die Dateien löscht
--- danach die Edge Function. Ein gesperrtes Bild kommt nicht zurück, es wird neu eingespielt.
+-- Sperrt ein Bild und löst es von seinen Fakten. Ab da liefert es keine Funktion mehr
+-- aus, die Dateien löscht danach die Edge Function. Ein gesperrtes Bild kommt nicht zurück,
+-- es wird neu eingespielt. Bliebe es an einem Entwurf hängen, ließe der sich nie mehr
+-- veröffentlichen (E-972). Wo es hing, steht im Protokoll unter attach_media.
 create function private.withdraw_picture(p_media_id uuid,p_reason text,p_operation uuid) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare args jsonb; cached jsonb; m app.media_assets;
@@ -276,9 +280,12 @@ begin
  args:=jsonb_build_object('media_id',p_media_id,'reason',p_reason);
  cached:=private.command_begin(p_operation,'withdraw_picture',args); if cached is not null then return cached; end if;
  if p_reason is null or btrim(p_reason)='' or length(p_reason)>4000 then raise exception using errcode='22023',message='withdrawal reason required'; end if;
+ -- Erst die Fakten, dann das Bild, wie attach_fact_media.
+ perform 1 from app.facts where id in (select fact_id from app.fact_media where media_id=p_media_id) order by id for update;
  select * into m from app.media_assets where id=p_media_id and provenance='editorial' for update;
  if not found or m.state<>'ready' or m.thumbnail_asset_id is null then raise exception using errcode='40001',message='ready picture required'; end if;
  update app.media_assets set state='blocked' where id in (m.id,m.thumbnail_asset_id);
+ delete from app.fact_media fm using app.facts f where fm.media_id=m.id and f.id=fm.fact_id and f.status in ('draft','published');
  insert into private.audit_log(actor_id,action,entity_type,entity_id,reason,operation_id) values(private.request_actor(),'withdraw','media',m.id::text,p_reason,p_operation);
  return private.command_finish(p_operation,'withdraw_picture',args,null,jsonb_build_object('media_id',m.id,'state','blocked'));
 end $$;
@@ -301,8 +308,6 @@ begin
  if not found then raise exception using errcode='55000',message='ready picture required'; end if;
  perform 1 from app.media_assets where id=p_counterpart_media_id and state='ready' and provenance='editorial' and thumbnail_asset_id is not null for share;
  if not found and p_counterpart_media_id is not null then raise exception using errcode='55000',message='ready picture required'; end if;
- -- Ein gesperrtes Bild hält den Platz nicht besetzt.
- delete from app.fact_media fm using app.media_assets m where fm.fact_id=p_fact_id and fm.role=p_role and m.id=fm.media_id and m.state='blocked';
  select media_id into v_known from app.fact_media where fact_id=p_fact_id and role=p_role;
  if not found then
   insert into app.fact_media(fact_id,media_id,role,position,counterpart_media_id) values(p_fact_id,p_media_id,p_role,1,p_counterpart_media_id);
@@ -418,7 +423,7 @@ $$;
 -- kostete 4 ms je Bild. Wer den Fakt sehen darf, hat die View schon entschieden.
 create function private.fact_hint_media(p_fact_id bigint) returns jsonb language sql stable security definer set search_path='' as $$
  select jsonb_build_object('url',m.storage_bucket||'/'||m.storage_path,'thumb_url',s.storage_bucket||'/'||s.storage_path,'width',m.width,'height',m.height,
-  'source_url',m.source_url,'license',m.license,'attribution',m.attribution,'year',m.year,
+  'title',m.title,'source_url',m.source_url,'license',m.license,'license_url',m.license_url,'attribution',m.attribution,'year',m.year,
   -- Alle Sprachen wie in get_fact_media. Eine deutsche Unterschrift allein stünde auch in der englischen App (E-542).
   'texts',(select jsonb_object_agg(t.language_code,to_jsonb(t)-'media_id'-'language_code') from app.media_texts t where t.media_id=m.id))
  from app.fact_media fm join app.facts f on f.id=fm.fact_id and f.status='published'
@@ -640,7 +645,7 @@ begin
  end loop;
 end $$;
 
-revoke all on function private.guard_media_text(),private.guard_fact_media(),private.guard_puzzle_region(),private.region_point(integer,integer,integer,integer),
+revoke all on function private.guard_media_text(),private.takes_picture(bigint,text),private.drops_picture(bigint,uuid),private.guard_puzzle_region(),private.region_point(integer,integer,integer,integer),
  private.region_shape(jsonb,integer,integer),private.check_puzzle_region(jsonb,integer,integer,integer),private.puzzle_route(app.puzzle_versions,text),
  private.picture_json(uuid),private.media_texts_json(uuid),private.fact_picture(bigint,text),private.fact_hint_media(bigint),
  private.get_fact_picture_puzzles(bigint,text),private.get_fact_media(bigint),private.register_picture(jsonb,uuid),private.withdraw_picture(uuid,text,uuid),
@@ -650,14 +655,19 @@ grant execute on function private.get_fact_picture_puzzles(bigint,text),private.
 grant execute on function private.register_picture(jsonb,uuid),private.withdraw_picture(uuid,text,uuid),private.attach_fact_media(bigint,uuid,text,uuid,uuid),
  private.set_puzzle_picture(uuid,bigint,uuid,jsonb,boolean,boolean,uuid) to authenticated;
 grant execute on function private.finish_picture(uuid,jsonb,jsonb),private.unused_picture_files() to service_role;
--- postgres legt unten die Trigger an.
-grant execute on function private.guard_media_text(),private.guard_fact_media(),private.guard_puzzle_region() to postgres;
+-- postgres legt unten die Trigger an, und beim Entfernen einer Geschichte löscht es selbst.
+grant execute on function private.guard_media_text(),private.guard_fact_child(),private.takes_picture(bigint,text),private.drops_picture(bigint,uuid),private.guard_puzzle_region() to postgres;
 
 set local role postgres;
 revoke create on schema private from fact_runtime;
 
 drop trigger fact_media_guard on app.fact_media;
-create trigger fact_media_guard before insert or update or delete on app.fact_media for each row execute function private.guard_fact_media();
+create trigger fact_media_guard before insert on app.fact_media for each row
+ when (not private.takes_picture(new.fact_id,new.role)) execute function private.guard_fact_child();
+create trigger fact_media_guard_update before update on app.fact_media for each row
+ when ((new.fact_id,new.media_id,new.role) is distinct from (old.fact_id,old.media_id,old.role) or not private.takes_picture(new.fact_id,new.role)) execute function private.guard_fact_child();
+create trigger fact_media_guard_delete before delete on app.fact_media for each row
+ when (not private.drops_picture(old.fact_id,old.media_id)) execute function private.guard_fact_child();
 create trigger media_text_guard before insert or update or delete on app.media_texts for each row execute function private.guard_media_text();
 create trigger puzzle_region_guard before insert or update or delete on private.puzzle_regions for each row execute function private.guard_puzzle_region();
 
