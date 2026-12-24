@@ -20,6 +20,12 @@ const double tourDetourFactor = 1.35;
 /// Minuten je Stopp zum Lesen, Umschauen und Sammeln.
 const double tourMinutesPerStop = 6;
 
+/// Länger plant niemand, fünf Stunden füllt der Planer nicht mehr.
+const int tourLongestMinutes = 240;
+
+/// Zeiten gibt es in Zehnern.
+const int tourMinutesStep = 10;
+
 /// Ab so vielen Stopps ist es ein Rundgang.
 const int tourMinStops = 3;
 
@@ -43,6 +49,17 @@ bool tourTopicsMatch(Fact fact, Set<FactTopic> topics) => topics.any(
       topic.categories.contains(FactCategory.ofId(fact.categoryId)),
 );
 
+/// Ob [fact] zum Wunsch passt: Er ist ein gewünschtes Highlight oder gehört zu
+/// einem der [topics]. Wer nichts wählt, dem passt alles.
+bool tourWishMatches(
+  Fact fact, {
+  required Set<FactTopic> topics,
+  required Set<FactId> highlights,
+}) =>
+    (topics.isEmpty && highlights.isEmpty) ||
+    highlights.contains(fact.id) ||
+    tourTopicsMatch(fact, topics);
+
 /// Der Startpunkt als Punkt der Karte.
 extension TourStartOnMap on TourStart {
   /// Derselbe Ort für Karte und Entfernungen.
@@ -62,9 +79,11 @@ final class TourPlan {
     required this.minutes,
     required List<Fact> stops,
     Set<FactTopic> topics = const <FactTopic>{},
+    Set<FactId> highlights = const <FactId>{},
     Set<FactId> removed = const <FactId>{},
   }) : stops = List<Fact>.unmodifiable(stops),
        topics = Set<FactTopic>.unmodifiable(topics),
+       highlights = Set<FactId>.unmodifiable(highlights),
        removed = Set<FactId>.unmodifiable(removed);
 
   /// Wo der Weg beginnt und endet.
@@ -75,6 +94,10 @@ final class TourPlan {
 
   /// Die gewünschten Themen, leer heißt alle.
   final Set<FactTopic> topics;
+
+  /// Die Geschichten, die beim Planen als Highlight gewünscht waren, auch die
+  /// außerhalb der Route. Leer heißt: Highlights waren nicht gewählt.
+  final Set<FactId> highlights;
 
   /// Die Stopps in Gehreihenfolge. Jeder hat einen Ort.
   final List<Fact> stops;
@@ -99,10 +122,16 @@ final class TourPlan {
   /// noch als erfüllt.
   bool get fallsShort => totalMinutes < minutes * tourShortfallShare;
 
-  /// Wie viele Stopps zu einem Thema passen, `null` ohne Themenwahl.
-  int? get matchingStops => topics.isEmpty
+  /// Wie viele Stopps zur Wahl passen, Highlights und Themen zusammen. `null`,
+  /// wenn nichts gewählt war.
+  int? get matchingStops => topics.isEmpty && highlights.isEmpty
       ? null
-      : stops.where((Fact stop) => tourTopicsMatch(stop, topics)).length;
+      : stops
+            .where(
+              (Fact stop) =>
+                  tourWishMatches(stop, topics: topics, highlights: highlights),
+            )
+            .length;
 
   List<double> _legs() {
     if (stops.isEmpty) {

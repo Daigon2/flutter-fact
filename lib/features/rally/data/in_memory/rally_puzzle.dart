@@ -3,6 +3,7 @@ library;
 
 import 'package:fact_app/features/rally/data/in_memory/answer_check.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/kernel/city_id.dart';
 
@@ -62,6 +63,7 @@ final class RallyPuzzleText {
 final class RallyPuzzle {
   /// Erzeugt ein Rätsel.
   const RallyPuzzle({
+    required this.puzzleId,
     required this.versionId,
     required this.factId,
     required this.cityId,
@@ -74,6 +76,9 @@ final class RallyPuzzle {
     this.tolerance,
     this.isFindable = true,
   });
+
+  /// Das Rätsel über alle Fassungen hinweg. Ein Plan zeigt hierauf.
+  final String puzzleId;
 
   /// Die Fassung.
   final String versionId;
@@ -114,10 +119,19 @@ final class RallyPuzzle {
 
   /// Taugt es in allen [languages] für einen Schnellstart?
   bool isEligible(Iterable<String> languages) =>
-      isFindable &&
-      grading != PuzzleGrading.estimate &&
-      grading != PuzzleGrading.photo &&
-      languages.every(texts.containsKey);
+      fitIn(languages) == PuzzleFit.good;
+
+  /// Taugt es in allen [languages], und wenn nicht, woran liegt es?
+  PuzzleFit fitIn(Iterable<String> languages) {
+    if (!isFindable ||
+        grading == PuzzleGrading.estimate ||
+        grading == PuzzleGrading.photo) {
+      return PuzzleFit.notForRounds;
+    }
+    return languages.every(texts.containsKey)
+        ? PuzzleFit.good
+        : PuzzleFit.missingLanguage;
+  }
 
   /// Stimmt [answer] in [languageCode]? `null` heißt: So kann man auf dieses
   /// Rätsel nicht antworten, das kostet keinen Versuch. Dieselbe Prüfung wie

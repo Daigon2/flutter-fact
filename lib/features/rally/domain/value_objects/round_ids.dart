@@ -67,6 +67,19 @@ final class RoundPoint {
     return RoundPoint(row, onGrid(longitude, width));
   }
 
+  /// Luftlinie zu [other] in Metern, auf einer Kugel gerechnet wie überall in
+  /// der App.
+  double metersTo(RoundPoint other) {
+    const double radius = 6371000;
+    double rad(double degrees) => degrees * math.pi / 180;
+    final double lat = math.sin(rad(other.latitude - latitude) / 2);
+    final double lng = math.sin(rad(other.longitude - longitude) / 2);
+    final double s =
+        lat * lat +
+        math.cos(rad(latitude)) * math.cos(rad(other.latitude)) * lng * lng;
+    return 2 * radius * math.atan2(math.sqrt(s), math.sqrt(1 - s));
+  }
+
   @override
   bool operator ==(Object other) =>
       other is RoundPoint &&

@@ -1,8 +1,8 @@
 # Rallye: jeder Fall, jede Regel, jeder Test
 
 Stand 23.12.2026. Gehört zu `nv1-rallye.md` (der Plan). Hier steht, was in **jeder** Lage passiert und welcher Test es
-belegt. Widersprechen sich beide, gilt dieses Dokument. Gebaut sind R1 bis R4, der Vertrag läuft gegen die Attrappe. Was R3 und
-R4 anders machen, steht im Plan 6.6.
+belegt. Widersprechen sich beide, gilt dieses Dokument. Gebaut sind R1 bis R7 und R13, die Verträge laufen gegen die Attrappe. Was
+R3 und R4 anders machen, steht im Plan 6.6, zu R13 in 2.6a und im Plan 6.9.
 
 Die Empfehlungen zu J140 bis J147 gelten als Arbeitsannahme. Was sich bei einer anderen Antwort ändert, steht in 1.10.
 
@@ -616,13 +616,14 @@ Sie stehen in `PlanRules` und ergänzen `RoundRules`.
 | Stationen | 1 bis 30, unter 3 ein Hinweis | | Prototyp |
 | Vorschlag für 60/90/120/150/180 min | Erwachsene 6/8/10/12/14, JGA und Schule 5/7/9/11/13, Kinder 4/6/8/9/11 | | nachgerechnet mit `stationCountFor` |
 | Tempo und Aufenthalt | Erwachsene 4 km/h und 4 min, JGA und Schule 3,5 und 4, Kinder 3 und 5; ohne Frage 2 min | | Prototyp |
-| Zeitlimit | ohne oder 15 bis 360 min in Schritten von 15 | | Prototyp |
+| Zeitlimit | ohne oder 15 bis 360 min in Schritten von 15; reicht es dem langsamsten Team nicht, ein Hinweis | genau gleich reicht | Prototyp, die Rechnung ist neu (E-741) |
 | Lange Tour | Hinweis ab 150 min ohne Limit | bei genau 150 kein Hinweis | Prototyp |
 | Zu nah | unter 30 m ein Hinweis | genau 30 m ist gut | Prototyp |
 | Faire Wege | längster durch kürzester Weg höchstens 1,25 | genau 1,25 ist fair | Prototyp |
 | Titel, Teamname, Name der Station | 60, 30, 60 Zeichen | | Prototyp, Plan |
 | Eigene Frage | Frage 300, Hinweis 200, Auflösung 500, Text 500, Nachricht 300 | | neu, der Prototyp hatte keine Grenze |
 | Auswahl | 2 bis 6 Antworten zu je 80 Zeichen, eine richtig, keine doppelt | | Prototyp; „doppelt“ ist neu |
+| Getippte Antwort | 1 bis 10 Schreibweisen zu je 80 Zeichen | | neu, beim Bauen von R13 |
 | Zahl und Schätzwert | höchstens 3 Nachkommastellen, Betrag bis 1 Milliarde | | neu, siehe 2.5 |
 | Gästeliste | 60 Namen zu je 20 Zeichen, keiner doppelt | | wie Plätze |
 | Pläne je Konto | 50 | der 51. sagt es vor dem Bauen | Plan 5.2 |
@@ -834,6 +835,28 @@ gehören der Leitung.
 App. Ein Weg von 800 m dauert zu Fuß 12 Minuten, das Handy steckt dabei in der Tasche. Der Alarm hätte also dauernd
 geläutet. Jetzt: hervorgehoben ab 20 Minuten, mit dem Satz „Vielleicht steckt das Handy nur in der Tasche.“
 
+#### 2.6a Beim Bauen von R13 entschieden
+
+| Lage | Was passiert | Warum |
+|---|---|---|
+| Gespeichert, die Antwort ging verloren, dann speichert das zweite Gerät, dann kommt die Wiederholung | `PlanConflict` (E-740) | Mit dem Stand des anderen Geräts als Antwort hielte dieses seinen Text für gespeichert und überschriebe beim nächsten Mal still |
+| Titel leer, keine Station, halbe Frage | wird gespeichert | Es speichert von selbst, auch mitten im Tippen. Erst die Runde verlangt mehr (D80) |
+| Etwas geht über eine Grenze: 61 Zeichen, 31 Stationen, 9 Teams, 20 Minuten Limit | `RoundRequestRejected`, nichts gespeichert | Der Editor lässt es nicht entstehen, also ein Programmfehler |
+| Verbotenes Wort im Titel | Speichern geht, das Anlegen der Runde nicht (R16) | Den Plan liest nur, wer ihn schrieb |
+| Fakt oder Rätsel im Plan ist inzwischen archiviert oder weg | Speichern geht weiter | Abgelehnt wird nur eine Stelle, die der Server noch nie kannte. Für R19: nur neue Verweise prüfen |
+| Dasselbe FACT-Rätsel an zwei Stationen | Fehler an der zweiten | Der Schnellstart nimmt es auch nicht, und die Antwort steht schon da |
+| Der Fakt ist weg, das Rätsel damit auch | eine Meldung, die zum Fakt | Ein anderes Rätsel hilft dort nicht |
+| Rätsel weg, Fakt noch da | eigene Meldung `puzzleGone`, Ersatz sind die übrigen Rätsel des Orts | Der Ort kann bleiben |
+| Station nah an mehreren anderen | eine Meldung, mit der Nummer der ersten | Der Prototyp wiederholte sie je Paar |
+| Station ohne Frage, aber mit Text | keine Meldung | Sie ist gewollt („Fakt, eigen oder Info“). Ohne beides ein Hinweis |
+| Kleine Schätzwerte von FACT | keine eigene Meldung mehr | FACT-Schätzfragen gehen gar nicht (J165) |
+| Reicht das Zeitlimit? | Gerechnet wird mit dem langsamsten Team bis zu seiner letzten Station (E-741) | Danach läuft die Uhr der Runde nicht mehr |
+| Auf dem anderen Gerät gelöscht, hier ungesendete Änderung | `PlanNotFound`, die App bietet „Als neuen Plan speichern“ an | nichts verschwindet still |
+| Die eigene Fassung als Kopie, aber schon 50 Pläne | `PlanLimit`, die Änderung bleibt auf dem Gerät | erst löschen, dann noch einmal |
+
+Ersatz für eine rote Station (T101) schlägt `replacementsFor` vor: die drei nächsten Fakten mit tauglichem Rätsel, die noch nicht im
+Plan stehen und keiner anderen Station näher als 30 m kommen.
+
 ### 2.7 Coins und Ergebnis in der geplanten Rallye
 
 - Stichtag aller Bedingungen aus 1.6 ist der **Beginn der Auflösung**. Wer danach geht, verliert nichts. Auch der Tag
@@ -976,8 +999,8 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T100 | `route_cases.json` | Fairness für 2 bis 8 Teams | Werte aus 2.5, genau 1,25 ist fair | D | R13 |
 | T101 | Plan mit archiviertem Fakt, geändertem Rätsel | öffnen | rot mit Ersatz, neue Fassung ohne Meldung | V | R13 |
 | T102 | zwei Geräte, derselbe Plan | beide speichern | `PlanConflict`, keine Änderung verloren | V | R13 |
-| T103 | 50 Pläne | anlegen, duplizieren, Tour speichern | `PlanLimit` | V | R13 |
-| T104 | fremder Plan | lesen, speichern, löschen, Runde anlegen | `PlanNotFound` | V | R13 |
+| T103 | 50 Pläne | anlegen, duplizieren, Tour speichern | `PlanLimit` | V | R13, „Tour speichern“ mit T143 in R14 |
+| T104 | fremder Plan | lesen, speichern, löschen, Runde anlegen | `PlanNotFound` | V | R13, „Runde anlegen“ in R16 |
 | T105 | Start und Ziel gleich, 1 km, 3 km auseinander; vier Zielgruppen, fünf Dauern | vorschlagen | Anzahl nach 2.1, Zeit höchstens Dauer plus 10 %, bei 3 km ohne Zickzack | reine Funktion in `lib/app/rally/` | R14 |
 | T106 | Änderung, App sofort beendet | neu öffnen | Änderung da und wird gesendet | P | R14 |
 | T107 | Karte, Knöpfe und Vorlesen | Station verschieben | Reihenfolge gleich, Nummern stimmen | S | R14 |
@@ -1022,6 +1045,13 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T146 | Leitung löscht ihr Konto, mit und ohne Nachfolge | | Verabredung geht weiter, wird abgesagt | V | R19 |
 | T147 | 320 dp, Schrift 3.0, dunkel, Englisch, Vorlesen | jede Seite der Stufe 2 | wie T84 und T85 | S | R14 bis R18 |
 | T148 | `EraseRound` | Mitspieler liest | „nicht gefunden“, eigene Ergebniszeile bleibt | V | R17, R19 |
+| T172 | Anlegen, Speichern, Löschen mit derselben Kennung; beim Speichern war dazwischen das andere Gerät dran | wiederholen | keine zweite Kopie, zählt einmal; `PlanConflict` statt der fremden Fassung (E-740) | V | R13 |
+| T173 | dasselbe FACT-Rätsel an zwei Stationen | prüfen | `puzzleRepeated` an der zweiten, mit der Nummer der ersten | D | R13 |
+| T174 | Plan ohne Titel und Station, halbe Frage; danach einer über jeder Grenze, fremde Stadt, Rätsel eines anderen Fakts | speichern | geht; wird abgelehnt, nichts gespeichert | V | R13 |
+| T175 | auf dem Tablet gelöscht, auf dem Handy geändert | speichern | `PlanNotFound`, der Inhalt geht als neuer Plan hinaus | V, S | R13, R14 |
+| T176 | 50 Pläne und ein Konflikt | „Meine als Kopie“ | `PlanLimit`, die Änderung bleibt auf dem Gerät | P | R14 |
+| T177 | Kreis mit 350 m Radius und 8 Stationen; Linie mit 6 Stationen, 2 Teams, Limit 90 | prüfen | 75 min reichen; das zweite Team braucht 98 min, ein Hinweis (E-741) | D | R13 |
+| T178 | Gast | auflisten, lesen, anlegen, speichern, löschen | immer `AccountRequired`, auch bei einem fremden Plan | V | R13 |
 
 **Nur am Gerät:** Karte im Editor mit 30 Stationen, Verschieben mit dem Finger; ein Finale mit vier echten Handys an einem
 Tisch; 15 Gäste nacheinander über ein WLAN (Grenze für Gastkonten, D42).

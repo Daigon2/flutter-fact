@@ -167,10 +167,6 @@ class LoginPage extends ConsumerStatefulWidget {
   /// am Rand klebt.
   static const double bottomInset = 28;
 
-  /// Deckkraft des Primärknopfes während der Anmeldung, `opacity: loading ? 0.6
-  /// : 1`.
-  static const double submittingOpacity = 0.6;
-
   /// Platzhalter des Passwortfeldes, in der Quelle hartcodiert
   /// (`screen-auth.jsx:509`). Es gibt dafür keinen i18n-Schlüssel.
   static const String passwordPlaceholder = '••••••••';
@@ -402,18 +398,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
           ),
           const SizedBox(height: LoginPage.buttonTopSpacing),
-          Opacity(
-            opacity: submitting ? LoginPage.submittingOpacity : 1,
-            child: PrimaryButton(
-              label: strings.text(
-                submitting ? 'onboarding.loading' : 'onboarding.loginBtn',
-              ),
-              onPressed: submitting ? null : _submit,
-              // `padding: '15px', fontSize: 17` überschreiben die Maße von
-              // `.btn`.
-              padding: const EdgeInsets.all(15),
-              fontSize: 17,
+          PrimaryButton(
+            label: strings.text(
+              submitting ? 'onboarding.loading' : 'onboarding.loginBtn',
             ),
+            onPressed: submitting ? null : _submit,
+            // `padding: '15px', fontSize: 17` überschreiben die Maße von
+            // `.btn`.
+            padding: const EdgeInsets.all(15),
+            fontSize: 17,
           ),
           AuthOAuthSection(strings: strings),
           const SizedBox(height: LoginPage.switchTopSpacing),
