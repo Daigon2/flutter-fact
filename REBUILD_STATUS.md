@@ -6084,7 +6084,7 @@ eine Fundstelle.
 | E-810 | **Keine Seite zeigt Nutzerfotos, also lassen sie sich auch nicht melden.** | 2 | behoben (P127, F14): Foto im Kopf der Geschichte, Fähnchen zum Melden, Gäste bekommen die Adresse |
 | E-811 | **`list_submission_photos` nennt weder Titel noch Fakt.** Bei gemeldeten Fotos kann die Redaktion nicht sehen, ob der Ort stimmt. | 3 | offen, D99 |
 | E-812 | **Ein schon freigegebenes Foto an einer neuen Fassung steht nicht in der Liste.** Die Redaktion gibt die Fassung frei, ohne es zu sehen. | 3 | offen, D100 |
-| E-816 | **Das eigene Foto lässt sich nach dem Erscheinen nirgends entfernen.** `remove_submission_photo` gibt es im Entwurf, einen Knopf nicht. | 2 | offen, vor dem Einschalten bauen (D103) |
+| E-816 | **Das eigene Foto ließ sich nach dem Erscheinen nirgends entfernen.** Jetzt in „Meine Geschichten“, auf der Seite der eigenen Geschichte und auf dem Foto selbst, vor, während und nach der Prüfung. | 2 | behoben (P127), hinter `creator-photo`, noch nicht gegen einen echten Server geprüft |
 | E-817 | **`report_submission_photo` meldet vier Fälle mit demselben Code 22023.** Die App unterscheidet sie am englischen Satz. | 3 | umgangen, D102 |
 | E-818 | **Wer als Gast eine Geschichte meldet, bekam nur „Anmelden“.** Jetzt wie beim Foto mit Support-Adresse und Mail, die Nummer steht im Betreff. | 4 | behoben |
 | E-821 | **Dieselbe Kategorie hatte je nach Seite ein anderes Zeichen.** Karte, Kopfbild, Startseite, Einführung und Reisebuch führten eigene Tabellen. Jetzt kommt alles aus `FactCategory`. | 3 | behoben (P140, Teil 1) |
@@ -6145,6 +6145,9 @@ eine Fundstelle.
 | E-908 | **Weitere Texte sagen am Tablet „Handy“,** etwa 11 Stellen in `app_strings_supplement.dart` (Anmeldung, Standort, Kamera, Foto, Uhrzeit). | 4 | offen (J325) |
 | E-915 | **Store-Bild 5 zeigte ein fremdes Foto ohne den Namen des Fotografen.** Jetzt steht unten am Rand der Nachweis (J328), Text aus `city_pictures.dart`. Urheber und Lizenz des Hintergrundfotos der dunklen Reihe fehlen weiter, sie bleibt gesperrt. | 2 | behoben |
 | E-916 | **Der Pfeil „›“ klebte am langen Titel der Geschichte des Tages,** ebenso bei „Schon gelesen“ und den Kapiteln. `RowArrow` bringt den Abstand mit und steht auf der Mitte der Zeile. | 4 | behoben (P145) |
+| E-931 | **Ein Foto, das schon hochgeladen, aber noch nicht eingereicht ist, löscht der Server erst mit dem nächsten Abschicken,** wenn man es vom Entwurf nimmt, sonst nach 30 Tagen. Sehen kann es bis dahin niemand sonst. | 3 | offen |
+| E-932 | **Der Entwurf #125 lässt beim Entfernen den Ablehnungsgrund stehen.** Ein zurückgezogenes Foto sähe aus wie von der Redaktion entfernt, die App bietet dort deshalb keinen Knopf an. | 4 | offen (D120) |
+| E-933 | **Die Datei eines entfernten Fotos löscht der Entwurf #125 erst bei der nächsten Fotoprüfung,** ohne den stündlichen Lauf (D61) vielleicht nie. Lesen kann sie niemand mehr. | 3 | offen (D120), vor dem Einschalten |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |

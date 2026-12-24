@@ -167,6 +167,13 @@ once they are on, so they need more thought.
   too long). The app tells them apart by the message. Proposal: a stable `detail` value for "photo gone".
 - **D103 (draft #125):** please confirm that `remove_submission_photo` works for the author after publication, and that
   `get_story_photo` and the file stop being served at once. The app needs it for a "Remove photo" button.
+- **D120 (draft #125, removing the own photo, the app side is built):** details in `docs/rebuild/nv1-fotos.md`,
+  section "Stand von E-816".
+  1. `remove_submission_photo` should clear `reject_reason` when the owner removes the photo.
+  2. Please guarantee when the file is deleted: with the hourly sweep from D61, at most one hour later.
+  3. Please keep as promises: every state is accepted, also `published` and `hidden` and for withdrawn or archived
+     stories; a second call with a new `p_operation` is fine; the answer is `data.state = 'removed'`; from then on
+     `may_read_photo` and `get_story_photo` refuse the photo.
 - **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
   Recommendation: yes, add 120 in the draft before the merge.
 - **D104 to D106 (rally, not in draft #121 yet, nothing is live):** full text in `docs/rebuild/nv1-rallye.md`, 5.7.

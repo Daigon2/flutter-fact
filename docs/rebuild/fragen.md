@@ -1218,6 +1218,12 @@ Regeln gelten für ihn genauso.
   gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
 - **J299 Im Kiosk zeigt jede Ware sich selbst in ihrer Farbe. Passt das?** **Empfehlung, so gebaut:** ja.
 
+### J336 und J337 Eigenes Foto entfernen (P127, E-816)
+- **J336 Kein Netz beim Entfernen: gleich sagen oder später nachholen?** **Empfehlung, so gebaut:**
+  gleich sagen. Vorgemerkt stünde das Foto für andere weiter da, während die App „weg“ sagt.
+- **J337 Auch ein abgelehntes Foto selbst entfernen können?** **Empfehlung, so gebaut:** nein. Es ist
+  nirgends zu sehen und wird nach 30 Tagen gelöscht.
+
 ### J325 „Gerät“ statt „Handy“ auf dem Tablet (E-908)
 Etwa elf Texte sagen „Handy“, auch wenn man ein Tablet hält. **Empfehlung:** nur dort ändern, wo der
 Text am Tablet erscheint und falsch wäre. Sonst bleibt „Handy“, es klingt wärmer.
