@@ -103,6 +103,7 @@ import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
 import 'package:fact_app/features/creator/presentation/pages/my_story_page.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_profile_hint.dart';
 import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
@@ -1446,6 +1447,11 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
       body: draft.body,
       source: draft.source,
       categoryId: draft.categoryId,
+      picture: switch (draft.photo?.file) {
+        final String file when ref.watch(creatorPhotosAreOnProvider) =>
+          CreatorPhotoPicture(file),
+        _ => null,
+      },
     ),
     onClose: () =>
         context.canPop() ? context.pop() : const ProfileRoute().go(context),
@@ -1529,7 +1535,9 @@ Widget _storyPreview({
   required String? categoryId,
   required String? author,
   bool isPale = false,
+  Widget? picture,
 }) => FactStoryPreview(
+  picture: picture,
   author: author,
   title: title.trim(),
   body: body.trim(),

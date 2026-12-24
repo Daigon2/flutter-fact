@@ -7,11 +7,14 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/creator/application/creator_photo_providers.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/story_name_providers.dart';
+import 'package:fact_app/features/creator/domain/submission_photo_repository.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_state.dart';
@@ -128,7 +131,13 @@ class MyStoryPage extends ConsumerWidget {
           below: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _state(context, strings, story, isRevised: newer != null),
+              _state(
+                context,
+                strings,
+                story,
+                isRevised: newer != null,
+                photo: ref.watch(myStoryPhotosProvider)[submissionId],
+              ),
               if (story.factId case final int factId
                   when canName &&
                       story.state == SubmissionState.approved) ...<Widget>[
@@ -220,6 +229,7 @@ class MyStoryPage extends ConsumerWidget {
     AppStrings strings,
     MyStory story, {
     required bool isRevised,
+    required SubmissionPhoto? photo,
   }) {
     final FactColors colors = context.factColors;
     final String? note = story.reviewNote ?? story.takenDown?.reason;
@@ -243,6 +253,8 @@ class MyStoryPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             StoryStateLine(story.state, isTakenDown: story.takenDown != null),
+            if (photo != null && story.state != SubmissionState.draft)
+              StoryPhotoLine(photo),
             const SizedBox(height: 4),
             KeepWordsWhole(
               child: Text(
