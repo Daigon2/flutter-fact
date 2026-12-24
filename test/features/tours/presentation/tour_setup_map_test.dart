@@ -401,6 +401,28 @@ void main() {
     });
   });
 
+  testWidgets('beim Einrichten bleibt die Karte flach, danach nicht (E-750)', (
+    tester,
+  ) async {
+    phone.firstFix = null;
+    await phone.pump(tester);
+    await go(tester, phone.planning.next);
+    expect(
+      phone.map.intents.whereType<MapCameraOneShot>(),
+      everyElement(
+        isA<MapCameraOneShot>()
+            .having((it) => it.keepsPitch, 'keepsPitch', isTrue)
+            .having((it) => it.change.pitch, 'pitch', 0),
+      ),
+    );
+
+    phone.isPlanning.value = false;
+    await tester.pumpAndSettle();
+    // Ohne Standort bleibt sie stehen und bekommt nur ihre Neigung zurück.
+    expect(lastTrip().keepsPitch, isFalse);
+    expect(lastTrip().change, const MapCameraChange());
+  });
+
   testWidgets('schnell zu und wieder auf: die Karte fährt zur Stadt', (
     tester,
   ) async {

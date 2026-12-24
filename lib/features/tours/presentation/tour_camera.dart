@@ -109,8 +109,17 @@ MapCameraOneShot tourSpotIntent({
     motion: _motion(isCalm: stage.isCalm),
     origin: MapCameraIntentOrigin.tours,
     freesCamera: true,
+    // Der Ausschnitt ist für eine flache Karte gerechnet.
+    keepsPitch: true,
   );
 }
+
+/// Ohne Standort bleibt die Karte, wo sie ist, und neigt sich wieder selbst.
+MapCameraOneShot tourLeaveIntent() => MapCameraOneShot(
+  change: const MapCameraChange(),
+  motion: _motion(isCalm: false),
+  origin: MapCameraIntentOrigin.tours,
+);
 
 /// Zurück zum eigenen Standort, die Karte folgt wieder.
 MapCameraOneShot tourHomeIntent(MapPosition user, {required bool isCalm}) =>
