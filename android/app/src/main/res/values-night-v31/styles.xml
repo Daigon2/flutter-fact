@@ -22,5 +22,7 @@
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/fact_splash_background</item>
+        <!-- Wie in values/styles.xml (E-907). -->
+        <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
 </resources>

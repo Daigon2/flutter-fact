@@ -441,7 +441,7 @@ void main() {
       expect(links.opened, isEmpty);
       await tester.tap(find.text('Original bei Flickr'));
       expect(links.opened, <Uri>[cityPicturesById['muenchen_1']!.originalUri!]);
-      await tester.tap(find.bySemanticsLabel('‹ Profil'));
+      await tester.tap(find.bySemanticsLabel('Profil'));
       expect(closed, 1);
     });
 

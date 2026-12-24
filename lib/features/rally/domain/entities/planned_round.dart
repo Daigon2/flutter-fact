@@ -5,6 +5,7 @@ library;
 import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reveal.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 
 /// Wer ein Handy braucht (J241).
 enum RoundNaming {
@@ -58,6 +59,17 @@ final class RoundAppointment implements Comparable<RoundAppointment> {
   /// vorbei.
   int daysFrom(DateTime today) =>
       day.difference(RoundAppointment(today).day).inDays;
+
+  /// Ist er vorbei, wenn die Uhr der Stadt [cityTime] zeigt? Eine Uhrzeit,
+  /// sobald sie schlägt, ein Tag ohne Uhrzeit erst am nächsten.
+  bool isPast(DateTime cityTime) {
+    final int days = daysFrom(cityTime);
+    final int? minute = minuteOfDay;
+    return days < 0 ||
+        days == 0 &&
+            minute != null &&
+            minute <= cityTime.hour * 60 + cityTime.minute;
+  }
 
   /// Der frühere zuerst. Ohne Uhrzeit steht er hinter denen am selben Tag.
   @override
@@ -201,10 +213,20 @@ final class PlannedRound {
     this.lead,
     this.reveal,
     this.summary = const <StationSummary>[],
+    this.opensOnSite = true,
+    this.plan,
   });
 
   /// Die Einstellungen.
   final RoundSettings settings;
+
+  /// Öffnet sich eine Frage erst mit der Ankunft? Sonst darf das Team die
+  /// nächste von überall beantworten.
+  final bool opensOnSite;
+
+  /// Aus welchem Plan sie entstand. Nur bei der Person, der er gehört: Ihr
+  /// Planer sagt damit, dass die Verabredung ihre Fragen behält.
+  final PlanId? plan;
 
   /// Wie der Treffpunkt heißt. Leer, wenn der Plan keinen Namen hat.
   final String place;
@@ -249,8 +271,11 @@ final class PlannedRound {
   /// Ein Handy je Team?
   bool get isTeamPhones => settings.naming == RoundNaming.teams;
 
-  /// Der Kalendertag in der Stadt, wenn es auf dem Server [now] ist.
-  DateTime todayAt(DateTime now) => RoundAppointment(now.add(cityOffset)).day;
+  /// Was die Uhr der Stadt zeigt, wenn es auf dem Server [now] ist.
+  DateTime cityTimeAt(DateTime now) => now.toUtc().add(cityOffset);
+
+  /// Der Kalendertag dazu.
+  DateTime todayAt(DateTime now) => RoundAppointment(cityTimeAt(now)).day;
 
   /// Wer von der Liste in [team] ist.
   List<RoundGuest> guestsOf(int? team) => <RoundGuest>[

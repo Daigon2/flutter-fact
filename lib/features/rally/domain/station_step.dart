@@ -10,6 +10,9 @@ enum StationStep {
   /// Hingehen.
   ahead,
 
+  /// Lesen und weitergehen: keine Frage, und niemand muss hin.
+  read,
+
   /// Antworten.
   open,
 
@@ -38,7 +41,12 @@ StationStep stepOf(
     for (final RoundStation each in round.stations) each.no,
   ];
   final int index = order.indexOf(station.no);
+  // Eine Verabredung kann erlauben, die Fragen überall zu öffnen.
+  final bool isOpenAnywhere = !(round.planned?.opensOnSite ?? true);
+  final bool hasQuestion = station.question != null;
   StationStep step = switch (station.state) {
+    StationState.ahead when isOpenAnywhere =>
+      hasQuestion ? StationStep.open : StationStep.read,
     StationState.ahead => StationStep.ahead,
     StationState.open => StationStep.open,
     StationState.secondTry => StationStep.secondTry,
@@ -49,7 +57,10 @@ StationStep stepOf(
     final bool movesOn =
         (action is ReportArrival || action is SkipStation) &&
         order.indexOf(action.station) > index;
-    if (movesOn || action == SkipStation(station.no)) {
+    // Ohne Frage ist mit der Ankunft alles getan.
+    final bool wasThere =
+        action is ReportArrival && action.station == station.no && !hasQuestion;
+    if (movesOn || wasThere || action == SkipStation(station.no)) {
       return StationStep.done;
     }
     if (action.station == station.no) {

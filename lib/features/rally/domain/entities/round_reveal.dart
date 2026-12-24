@@ -164,6 +164,7 @@ final class StationSummary {
     required this.teams,
     this.isClosed = false,
     this.estimate,
+    this.own,
   });
 
   /// Ihre Nummer im Plan.
@@ -172,7 +173,7 @@ final class StationSummary {
   /// Ihr Ort.
   final String place;
 
-  /// Die Frage.
+  /// Die Frage, leer an einer Station ohne.
   final String question;
 
   /// So viele Teams wussten es.
@@ -186,4 +187,8 @@ final class StationSummary {
 
   /// Bei einer Schätzfrage die Tipps und der echte Wert.
   final EstimateResult? estimate;
+
+  /// Eine Frage der Leitung samt Lösung. Mit ihr lässt sich nichts verdienen,
+  /// darum darf am Ende jeder nachlesen, was richtig war.
+  final OwnQuestion? own;
 }

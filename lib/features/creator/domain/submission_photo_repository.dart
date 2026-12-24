@@ -35,6 +35,14 @@ enum SubmissionPhotoState {
   /// Der Zustand zu einem Namen des Servers.
   static SubmissionPhotoState ofName(Object? name) =>
       values.asNameMap()[name] ?? unknown;
+
+  /// Ob es beim Server etwas gibt, das man zurückziehen kann (E-816). Ein
+  /// abgelehntes löscht er nach 30 Tagen von selbst, ein nie angekommenes nach
+  /// einem.
+  bool get canWithdraw => switch (this) {
+    reserved || rejected || removed => false,
+    uploaded || approved || published || hidden || unknown => true,
+  };
 }
 
 /// Warum die Redaktion ein Foto nicht nahm.
@@ -68,6 +76,8 @@ enum SubmissionPhotoReason {
 
 /// Der Stand eines Fotos zu einer eigenen Geschichte.
 typedef SubmissionPhoto = ({
+  /// Die Kennung, dieselbe wie am Foto in der erschienenen Geschichte.
+  String id,
   SubmissionPhotoState state,
   SubmissionPhotoReason? reason,
 
@@ -96,6 +106,11 @@ abstract interface class SubmissionPhotoRepository {
   /// Fehler.
   Future<void> remove(String account, {required String submissionId});
 
+  /// Zieht das eigene Foto [photoId] zurück, gleich wie weit es ist, auch nach
+  /// dem Erscheinen (E-816). Kommt kein Fehler, ist es weg; war es das schon,
+  /// ist das keiner. Noch einmal versuchen schadet deshalb nie.
+  Future<void> withdraw(String account, {required String photoId});
+
   /// Der Stand aller eigenen Fotos, nach Einreichung.
   Future<Map<String, SubmissionPhoto>> mine(String account);
 }
@@ -120,6 +135,10 @@ class _UnavailableSubmissionPhotoRepository
 
   @override
   Future<void> remove(String account, {required String submissionId}) async {}
+
+  @override
+  Future<void> withdraw(String account, {required String photoId}) async =>
+      throw const SubmissionFailure(SubmissionFailureKind.photoOff);
 
   @override
   Future<Map<String, SubmissionPhoto>> mine(String account) async =>

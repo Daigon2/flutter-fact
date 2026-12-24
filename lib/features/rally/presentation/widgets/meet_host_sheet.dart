@@ -155,7 +155,7 @@ class MeetHostSheet extends StatefulWidget {
   const MeetHostSheet({
     required this.edit,
     required this.round,
-    required this.today,
+    required this.cityTime,
     required this.failure,
     required this.isBusy,
     required this.mover,
@@ -183,8 +183,8 @@ class MeetHostSheet extends StatefulWidget {
   /// Die Verabredung.
   final RoundSnapshot round;
 
-  /// Der heutige Tag in der Stadt.
-  final DateTime today;
+  /// Was die Uhr der Stadt zeigt.
+  final DateTime Function() cityTime;
 
   /// Warum das Letzte nicht ging.
   final RallyFailure? failure;
@@ -211,6 +211,8 @@ class MeetHostSheet extends StatefulWidget {
 class _MeetHostSheetState extends State<MeetHostSheet> {
   final GlobalKey<GuestsQuestionState> _guestField =
       GlobalKey<GuestsQuestionState>();
+  final GlobalKey<WhenQuestionState> _whenField =
+      GlobalKey<WhenQuestionState>();
 
   late RoundAppointment? _when = _settings.appointment;
   late List<String> _guests = <String>[
@@ -234,11 +236,11 @@ class _MeetHostSheetState extends State<MeetHostSheet> {
   void _done() {
     switch (widget.edit) {
       case MeetEdit.when:
-        _send(
-          _when == _settings.appointment
-              ? null
-              : ChangeSettings(_settings.at(_when)),
-        );
+        if (_when == _settings.appointment) {
+          _send(null);
+        } else if (_whenField.currentState?.confirm() ?? true) {
+          _send(ChangeSettings(_settings.at(_when)));
+        }
       case MeetEdit.guests:
         // Was noch im Feld steht, war auch gemeint. Danach ist [_guests] neu.
         if (_guestField.currentState?.addTyped() ?? true) {
@@ -294,15 +296,18 @@ class _MeetHostSheetState extends State<MeetHostSheet> {
               onPressed: widget.isBusy ? null : _done,
             ),
       children: <Widget>[
-        if (widget.failure case final RallyFailure failure)
+        if (widget.failure case final RallyFailure failure
+            when failure is! AppointmentPast)
           QuestionNote(
             roundFailureText(context, failure, strings),
             isProblem: true,
           ),
         switch (widget.edit) {
           MeetEdit.when => WhenQuestion(
+            key: _whenField,
             appointment: _when,
-            today: widget.today,
+            cityTime: widget.cityTime,
+            isRefused: widget.failure is AppointmentPast,
             strings: strings,
             onChange: (RoundAppointment? when) => setState(() => _when = when),
           ),

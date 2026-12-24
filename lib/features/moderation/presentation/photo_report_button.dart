@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/moderation/presentation/moderation_actions.dart';
@@ -48,7 +49,7 @@ class PhotoReportButton extends ConsumerWidget {
       label: ref.watch(appStringsProvider).text('moderation.reportPhoto'),
       onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox.square(

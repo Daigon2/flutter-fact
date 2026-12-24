@@ -15,7 +15,7 @@
   eine eigene Aufräum-Entscheidung. Wer eine der beiden Dateien ändert, muss
   die andere mit ansehen.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bis der Flutter-Prozess läuft. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
@@ -23,5 +23,8 @@
     <!-- Ab dem Start des Prozesses, und danach hinter der laufenden App. -->
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/fact_splash_background</item>
+        <!-- Die App zeigt die Auswahl der Tastatur selbst, Android rahmte sonst das
+             ganze Fenster ein (E-907). Gibt es ab Android 8. -->
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
     </style>
 </resources>

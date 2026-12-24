@@ -12,6 +12,7 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
@@ -127,7 +128,7 @@ class _LibraryStoryImageState extends State<LibraryStoryImage> {
               excludeSemantics: true,
               label: widget.strings.text('wallet.imageZoom'),
               onTap: zoom,
-              child: GestureDetector(
+              child: TapArea(
                 onTap: zoom,
                 child: Transform.rotate(
                   angle: 0.6 * math.pi / 180,
@@ -284,7 +285,7 @@ class _StoryImageZoom extends StatelessWidget {
               excludeSemantics: true,
               label: strings.text('common.close'),
               onTap: close,
-              child: GestureDetector(
+              child: TapArea(
                 key: LibraryStoryImage.zoomCloseKey,
                 behavior: HitTestBehavior.opaque,
                 onTap: close,

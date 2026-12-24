@@ -983,7 +983,8 @@ List<MapOverlayGroupLayer> overlayGroupCircleLayers(String overlayId) {
 
 /// Die Beschriftung mit der Anzahl je Gruppe.
 ///
-/// `screen-map.jsx:2003-2029`, unverändert übernommen.
+/// `screen-map.jsx:2003-2029`, nur der Rand um die Ziffern ist kräftiger: Die
+/// kleinen Haufen sind innen hellgelb, dort war die weiße Zahl blass (E-877).
 ///
 /// **Ungeprüft und deshalb hier vermerkt:** diese Beschriftung ist die erste
 /// im ganzen Projekt, die wirklich Glyphen anfordert. Der gebackene Stil hat
@@ -1011,8 +1012,8 @@ SymbolLayerProperties overlayGroupCountProperties() =>
       ],
       textAllowOverlap: true,
       textColor: '#ffffff',
-      textHaloColor: 'rgba(0,0,0,0.25)',
-      textHaloWidth: 1,
+      textHaloColor: 'rgba(58,10,4,0.8)',
+      textHaloWidth: 1.5,
     );
 
 /// Die Zoom-Skalierung der einzelnen Punkte, als Ausdruck.

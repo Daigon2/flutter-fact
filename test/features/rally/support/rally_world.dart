@@ -159,4 +159,10 @@ abstract interface class PlanWorld implements RallyWorld {
   /// Die Redaktion veröffentlicht das Rätsel von [station] mit der Frage
   /// [question] in einer neuen Fassung.
   Future<void> revisePuzzleOf(TestStation station, {required String question});
+
+  /// Ein Fakt mit einer Schätzfrage von FACT. In eine Runde darf sie nicht.
+  Future<TestStation> estimateOfFact();
+
+  /// Der Wortlaut der gemeldeten Stationen, die älteste zuerst.
+  Future<List<String>> reportedTexts();
 }

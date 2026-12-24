@@ -100,6 +100,34 @@ class SupabaseSubmissionPhotoRepository implements SubmissionPhotoRepository {
   }
 
   @override
+  Future<void> withdraw(String account, {required String photoId}) async {
+    final Object? answer;
+    try {
+      answer = await _rpc(account, removeFunction, <String, Object?>{
+        'p_media_id': photoId,
+        // Der Server nimmt es auch ein zweites Mal hin. Eine feste Kennung für
+        // die Wiederholung braucht es deshalb nicht.
+        'p_operation': newOperationId(),
+      });
+    } on SubmissionFailure catch (failure) {
+      // 42501 heißt fremd oder längst gelöscht. Nennt die eigene Liste es
+      // nicht, gibt es nichts mehr zu entfernen.
+      if (failure.kind == SubmissionFailureKind.photoRefused &&
+          !(await _rows(account)).any((_Row row) => row.media == photoId)) {
+        return;
+      }
+      rethrow;
+    }
+    if (answer case {'data': {'state': 'removed'}}) {
+      return;
+    }
+    throw const SubmissionFailure(
+      SubmissionFailureKind.unavailable,
+      'unreadable',
+    );
+  }
+
+  @override
   Future<Map<String, SubmissionPhoto>> mine(String account) async =>
       <String, SubmissionPhoto>{
         for (final _Row row in await _rows(account)) row.submission: row.photo,
@@ -127,6 +155,7 @@ class SupabaseSubmissionPhotoRepository implements SubmissionPhotoRepository {
               media: media,
               submission: submission,
               photo: (
+                id: media,
                 state: SubmissionPhotoState.ofName(row['state']),
                 reason: SubmissionPhotoReason.ofName(row['reject_reason']),
                 isReplaced: row['replaced_by_editors'] == true,

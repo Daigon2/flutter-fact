@@ -8,6 +8,7 @@ import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/card_with_action.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -562,7 +563,7 @@ class _DialogButton extends StatelessWidget {
     return Semantics(
       button: true,
       container: true,
-      child: GestureDetector(
+      child: TapArea(
         // Die Quelle hat keinen Druck-, Hover- oder Ripple-Zustand, nur
         // `cursor: pointer`. Deshalb kein `InkWell`: eine Wasserwelle wäre eine
         // erfundene Rückmeldung.

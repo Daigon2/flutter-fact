@@ -301,6 +301,22 @@ void main() {
     await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
   });
 
+  testWidgets('E-871: ein angeschnittener Reiter rollt beim Wählen ganz ins '
+      'Bild, die Seite bleibt stehen', (tester) async {
+    await pump(tester);
+    tester.view.physicalSize = const Size(390, 700) * 3;
+    await tester.pumpAndSettle();
+    final Finder last = find.byKey(KioskPage.tabKey('profile'));
+    final Rect cut = tester.getRect(last);
+    expect(cut.left, lessThan(380));
+    expect(cut.right, greaterThan(390));
+    await tester.tapAt(Offset(cut.left + 5, cut.center.dy));
+    await tester.pumpAndSettle();
+    final Rect whole = tester.getRect(last);
+    expect(whole.right, lessThanOrEqualTo(390));
+    expect(whole.top, cut.top);
+  });
+
   testWidgets('P44d: englisch ebenso', (tester) async {
     await pump(tester, language: AppLanguage.en);
     expect(
