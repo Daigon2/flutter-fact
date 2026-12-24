@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
@@ -2346,6 +2347,25 @@ void main() {
       expect(find.text('⏸'), findsOneWidget);
       expect(find.text('🎧'), findsNothing);
       expect(find.text(stringsOf().text('audio.listenPause')), findsOneWidget);
+      // E-617: weiß auf der Kategoriefarbe war zu schwach, bei Mythen 4,0.
+      final Text pause = tester.widget<Text>(
+        find.text(stringsOf().text('audio.listenPause')),
+      );
+      final Container button = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(FactPage.listenKey),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect(
+        contrastBetween(
+          pause.style!.color!,
+          (button.decoration! as BoxDecoration).color!,
+        ),
+        greaterThanOrEqualTo(readableTextContrast),
+      );
     });
 
     testWidgets('ein zweiter Tipp hält an', (tester) async {

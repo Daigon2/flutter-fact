@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -1746,6 +1747,12 @@ class _FactPageState extends ConsumerState<FactPage> {
           ? 'audio.listenResume'
           : 'audio.listenAria',
     );
+    // Weiß auf der reinen Kategoriefarbe reicht nicht, bei Mythen 4,0 : 1.
+    // Abgedunkelt wird nur so weit wie nötig (E-617).
+    final Color active = readableInkOn(
+      look.color,
+      grounds: const <Color>[Color(0xFFFFFFFF)],
+    );
     final Color foreground = showPause ? const Color(0xFFFFFFFF) : palette.ink;
     return Semantics(
       button: true,
@@ -1774,10 +1781,10 @@ class _FactPageState extends ConsumerState<FactPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             // `showPause ? cat.color : card2`, `:554-556`.
-            color: showPause ? look.color : palette.card,
+            color: showPause ? active : palette.card,
             border: Border.fromBorderSide(
               BorderSide(
-                color: showPause ? look.color : palette.border,
+                color: showPause ? active : palette.border,
                 width: 1.5,
               ),
             ),
