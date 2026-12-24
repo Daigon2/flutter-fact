@@ -47,12 +47,12 @@ yes, because `main` goes live. If you want to steer early, read section 5 of a p
 
 | Topic | Plan | Your questions |
 |---|---|---|
-| Walking tour: start points and themed routes as content | `nv1-rundgang.md` | D40, D41 |
+| Walking tour: start points and themed routes as content | `p125-vorschlag-themenrouten.md` in draft PR #127 | D40, D41, D66 |
 | Rally and quick game with friends, guest sessions, Realtime | `p126-vorschlag-rallye.md` in draft PR #121 | D42, D43, D51, D55 to D57 |
 | Pictures of the editors, picture puzzles, then and now | `p128-vorschlag-bildraetsel.md` in draft PR #124 | D47, D59 |
 | Photos of users with their own story | `p127-vorschlag-fotos.md` in draft PR #125, on top of #124 | D46, D60 to D62 |
 | Comments, hearts, source addresses in `public.facts` | `p129f-vorschlag-kommentare.md` in draft PR #119 | D48, D53, D54 |
-| Questions about a place to an AI | `nv1-kommentare-und-guide.md` | D49 |
+| Questions about a place to an AI | `p130d-vorschlag-ortsfragen.md` in draft PR #126 | D49, D63, D64 |
 
 The most important one is D42 (guests without an account), because it touches sign-in.
 **The first proposal is ready: comments and hearts, draft PR #119.** Start with its two-page cover
@@ -82,6 +82,30 @@ be accepted one by one. Whoever merges a second one adjusts two counts in
 - **D62:** two things before user photos go on. May account deletion (P105) call
   `private.erase_photo_person(user)` before the delete in `auth.users`? And may the project move to the Pro plan first,
   because an exceeded quota on the free plan stops the whole app? Recommendation: yes to both.
+
+**Two more proposals: questions about a place (draft PR #126, text `docs/rebuild/p130d-vorschlag-ortsfragen.md`) and
+start points and themed routes for the walking tour (draft PR #127, text `docs/rebuild/p125-vorschlag-themenrouten.md`).**
+Both can be accepted alone and in any order with the other four. Whoever merges a second one adjusts the lists in
+`supabase/tests/database/00_katalog.test.sql`. The tours are small and need no service. The questions cost money for every answer
+once they are on, so they need more thought.
+
+- **D49:** accept the tables and functions for questions about a place? Limits are 2 dollars a day, 20 dollars a month, 10 attempts
+  an hour and 20 a day per person. Recommendation: yes. Nothing is asked until D63 is done and Janek has said yes to a real AI (J155).
+- **D63:** who turns the AI on? Recommendation: you set `ANTHROPIC_API_KEY` as a function secret in its own workspace, with a spending limit
+  of 20 dollars at the provider as a second lock. `ASK_PLACE_FIXED_ANSWER` must never be set in production.
+- **D64:** may account deletion (P105) call `private.erase_account_place_questions(user)` before the delete in `auth.users`, and may the
+  scheduled run from D48 and D61 also call `private.forget_old_place_questions(now())`? Recommendation: yes to both.
+- **D40:** start points and themed routes as content in five tables, and no server state for the tour of a person? The row "Tours" in
+  `docs/architecture/offline-and-sync.md` should then say "on the phone only". Recommendation: yes, after Janek's
+  answer to J187 (P140): with drawn symbols the column `emoji` goes away before the merge.
+- **D41:** the new field `stops` in `walking-route`: a whole tour in one request, not up to twelve. The old question works as
+  before. Recommendation: accept the code, let the app use it only when the free quota (2,000 a day) gets tight, and only after
+  Janek has decided on the sentence in the privacy text (J161).
+- **D66:** where should "this is a highlight of the city" live? The new design of the tour setup (P133) needs it, and it is in no proposal yet.
+  Recommendation: a flag at the fact with its own editor command, in a small migration once the design is final.
+
+That makes six drafts, and no more are planned. **Suggested order:** #124 (pictures), #119
+(comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).
 
 For the first iOS build: `Info.plist` has a new `NSPhotoLibraryAddUsageDescription` (add only),
 because the story of the day can be shared as a picture and iOS needs the text for "Save Image".

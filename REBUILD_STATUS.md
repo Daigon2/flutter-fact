@@ -5949,6 +5949,14 @@ eine Fundstelle.
 | E-574 | **Weiße Knöpfe vor hellem Himmel hatten 1,9:1 Kontrast.** | 2 | behoben (P121) |
 | E-575 | **„Akte #29“, der Ort doppelt und eine Bildunterschrift ohne Bild** standen über jeder Geschichte. | 3 | behoben (P121) |
 | E-576, E-577 | **Die Standortkarte passte bei Schrift 3,0 nicht auf das Handy**, und Coins und Kompass lagen darüber. | 2 | behoben (P121) |
+| E-578 | **`ask-place` startete in der Edge Runtime überhaupt nicht, obwohl alle 113 Tests grün waren.** Eine Schreibweise, die Node liest und die Edge Runtime nicht. Aufgefallen beim ersten Aufruf auf dem lokalen Stack. Ein Test bewacht jetzt die Stelle, ersetzt aber den Start nicht: Jede neue Function muss einmal wirklich laufen. | 1 | behoben im Vorschlag P130d |
+| E-579 | **`post_comment` (P129f) legt den Text eines Kommentars in die Prüfsumme der Quittung.** Einen kurzen Text könnte man daraus erraten, auch nachdem er gelöscht ist. Die Ortsfragen lassen den Text aus der Quittung heraus. | 3 | offen, vor der Annahme von P129f ansehen |
+| E-600 | **Der Plan der Ortsfragen kannte keinen Weg, ein Faktenblatt einzutragen**, nur die Tabelle. Es wäre ungeprüft mit vollen Rechten hineingekommen. | 2 | behoben im Vorschlag P130d |
+| E-601 | **Das geplante Aufräumen löschte nur eigene Zeilen beim eigenen Aufruf.** Wer nie wiederkommt, dessen Zeilen wären für immer geblieben. Jetzt für alle. Fragt lange niemand, läuft nichts, dafür D64. | 2 | behoben im Vorschlag P130d, Zeitplan offen |
+| E-602 | **Ein archivierter Startpunkt hätte seine Themenrouten still mitgenommen.** Die Datenbank lehnt es ab, solange eine veröffentlichte Route dort beginnt, auch bei zwei gleichzeitigen Aufrufen. | 2 | behoben im Vorschlag P125 |
+| E-603 | **Der Rückweg hätte den Standort genauer verraten als der Hinweg.** Der Start geht auf etwa zehn Meter gerundet an den Wegedienst, Ziele auf einen. Endet ein Rundgang am Start, wäre der genaue Punkt doch hinausgegangen. | 2 | behoben im Vorschlag P125 |
+| E-604 | **Ein Startpunkt, den nur der Server kennt, heißt nach einem Neustart „Punkt auf der Karte“.** `tourStartName` kennt nur die mitgelieferten. Tritt erst auf, wenn es Startpunkte auf dem Server gibt. | 3 | offen, P133 |
+| E-605 | **Archiviert die Redaktion alle Startpunkte einer Stadt, kommt die mitgelieferte Liste zurück.** Die App kann „leer“ nicht von „noch nicht gepflegt“ unterscheiden. | 3 | so gewollt, steht im Text für Dairen |
 
 ## Wie Tests hier blind werden
 
