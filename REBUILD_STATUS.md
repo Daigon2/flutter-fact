@@ -5898,7 +5898,7 @@ eine Fundstelle.
 | E-473 | **Beim Wechsel der Runde gingen Antworten verloren**, die noch auf einen neuen Versuch warteten. | 2 | behoben (P126) |
 | E-474 | **Die Einladung nannte einen Knopf, den es so nicht gab.** Beide heißen jetzt „Mit Code beitreten“, abweichend vom Prototyp. | 3 | behoben (P126) |
 | E-475 | **Der Prototyp verspricht Gästen in einer Runde Coins, die sie nie bekommen.** | 2 | eigener Text (P126) |
-| E-476 | **Das Ergebnis sagt nicht, warum es keinen Abschlussbonus gab.** | 3 | Server liefert `speed_refused` (PR 121), die App zeigt es noch nicht |
+| E-476 | **Das Ergebnis sagt nicht, warum es keinen Abschlussbonus gab.** | 3 | behoben: Der Endstand nennt der eigenen Gruppe den Grund; der Entwurf PR 121 liest `speed_refused` |
 | E-478 | **Der rote Knopf brach bei sehr großer Schrift mitten im Wort.** | 2 | behoben (P126) |
 | E-479 | **Bei größter Schrift auf 320 px bricht „Mein Profil“ im Wort**, und die Leiste einer Runde liegt über einem Teil der Kartenrechte. | 3 | offen |
 | E-480 | **`PrimaryButton` blendet sich gesperrt nicht selbst ab**, das war Sache des Aufrufers. Seit P133 ist er gesperrt von selbst grau und flach, 15 eigene Abblendungen sind weg. | 3 | behoben |
@@ -5914,7 +5914,7 @@ eine Fundstelle.
 | E-494 | **Eine englische Antwort auf ein deutsches Ortsblatt ist nur an Zahlen, Daten und Namen prüfbar.** | 2 | offen, J167 |
 | E-495 | **Ein Handy ohne Anmeldung hätte den Rallye-Server alle 15 Sekunden gefragt.** | 2 | behoben im Entwurf PR 121 |
 | E-496 | **Eine Runde mit 8 Handys sendet 40 Signale statt der geplanten 25** und lädt bis zu 4 MB. | 3 | offen, eine Antwort „nichts Neues“ würde rund die Hälfte sparen |
-| E-497 | **Schaltet der Server die Rallye ab, fragen die Handys weiter alle 15 Sekunden.** | 3 | offen, App |
+| E-497 | **Schaltet der Server die Rallye ab, fragen die Handys weiter alle 15 Sekunden.** | 3 | behoben: Meldet der Server „ausgeschaltet“, hört die Abfrage auf, zurück über Knopf oder App wieder vorn |
 | E-500, E-501 | **Die Karte verlor die Figur:** Eine eigene Kamerabewegung, die später als 200 ms zurückkam, galt als Hand. Jetzt zählt nur ein echter Finger. | 1 | behoben (P121), am echten Handy prüfen |
 | E-502 | **Blase und Level versprachen Gästen Coins**, die es nur mit Konto gibt. | 1 | behoben (P121) |
 | E-503 | **Konfetti unter einer Geschichte über die Pogromnacht.** Unter allen Geschichten steht jetzt ein ruhiger Satz. | 1 | behoben (P121), Kennzeichen siehe D58 |
@@ -6046,7 +6046,7 @@ eine Fundstelle.
 | E-735 | **Langsames Schieben der Karte öffnete zweimal von sechs „Hier weiß ich was“.** Vielleicht liegt es nur am Emulator. | 3 | offen, am Handy ansehen |
 | E-736 | **Einmal stürzte die App im Hintergrund ab**, in Androids Browser-Baustein, der die Figur zeichnet (`SIGILL` in `libwebviewchromium.so`). Sieben Wiederholungen liefen sauber, der Rechner hatte kaum Speicher frei. Verloren ging nichts. | 1 | offen, am echten Handy prüfen |
 | E-737 | **Der Hinweis „Server hat ihn nicht bestätigt“ verschwieg, dass Coins fehlen können.** | 3 | behoben (P121) |
-| E-738 | **Die englischen Texte mischen gerade und geschwungene Apostrophe**, manchmal im selben Satz. | 3 | offen |
+| E-738 | **Die englischen Texte mischen gerade und geschwungene Apostrophe**, manchmal im selben Satz. | 3 | behoben: `AppStrings` setzt überall ’, zwei Tests halten es fest |
 | E-739 | **Wer Googles Frage nach genauerem Standort ablehnte, wurde nie gefunden.** Das Paket meldet dann „Ortung aus“, obwohl GPS lief, und die App suchte endlos. Jetzt hört sie ohne Google weiter. | 1 | behoben, am Emulator gesehen |
 | E-750 | **Die Karte kippte sich beim Planen nach jedem Zoom von selbst**, und Stopps lagen unter dem Blatt. Im Rundgang bleibt sie jetzt flach. | 2 | behoben (P133 S3) |
 | E-751 | **Startorte ohne Entfernung standen zu hoch in ihrer Zeile.** | 3 | behoben (P133 S3) |
@@ -6059,7 +6059,7 @@ eine Fundstelle.
 | E-767 | **Beim Einreichen ist die Quelle freiwillig, die Freigabe verlangt eine.** Die Redaktion trägt sie nach. | 3 | behoben (P141) |
 | E-768 | **`42501` heißt am Server „keine Rolle“ und auch „Einreichung nicht zugänglich“.** Die App unterscheidet beides nur am Fehlertext. | 3 | offen, Hinweis an Dairen |
 | E-769 | **Der Server nennt die eigenen Rollen nicht.** Jedes normale Konto fragt deshalb einmal je Start vergeblich nach der Liste der Redaktion. | 3 | offen, D92 |
-| E-770 | **Flutter kürzt Beschriftungen in Chips und Feldern bei großer Schrift, und unser Prüfer sieht es bei Chips nicht.** In der Redaktion behoben, die Kommentarprüfung nutzt noch `ChoiceChip`. | 3 | teils behoben |
+| E-770 | **Flutter kürzt Beschriftungen in Chips und Feldern bei großer Schrift, und unser Prüfer sieht es bei Chips nicht.** | 3 | behoben: Chips brechen um, Feldnamen stehen darüber oder passen sich an, der Prüfer sieht abgeschnittene Beschriftungen |
 | E-771 | **Zurückgezogen und neu eingereicht behält eine Geschichte ihre Kennung, nur `version` steigt.** Wer nur nach der Kennung filtert, versteckt sie. | 2 | behoben (P141) |
 | E-772 | **Bei Schrift 3,0 auf 320 × 568 schob ein Sendefehler „Abschicken“ aus dem Bild**, auch ohne Foto. Der Satz rollt jetzt. | 2 | behoben (P127) |
 | E-773 | **`image_picker` nimmt den Foto-Wähler von Android ab Werk erst ab Android 16.** Darunter kommt die Dateiauswahl, ebenfalls ohne Rechte. | 3 | offen, J278 |
@@ -6080,6 +6080,10 @@ eine Fundstelle.
 | E-802 | **Jede Ortung schickte bis zu 5.000 Punkte neu an die Karte.** Der eigene Standort hat jetzt eine eigene Ebene. | 2 | behoben (P133 S3) |
 | E-803 | **Den Zeitregler nur zu berühren holte gestrichene Stopps zurück.** | 2 | behoben (P133 S3) |
 | E-804 | **Blatthöhe, „Schon gesammelt“ und eine offene Rückfrage gingen verloren.** | 3 | behoben (P133 S3) |
+| E-805 | **Tippte ein iPhone ’ und in der Lösung stand ', galt eine richtige Antwort als falsch.** Apostrophe und Anführungszeichen zählen jetzt so wenig wie Punkt und Komma (`20261223117000`). | 2 | behoben |
+| E-810 | **Keine Seite zeigt Nutzerfotos, also lassen sie sich auch nicht melden.** | 2 | in Arbeit (P127, F14) |
+| E-811 | **`list_submission_photos` nennt weder Titel noch Fakt.** Bei gemeldeten Fotos kann die Redaktion nicht sehen, ob der Ort stimmt. | 3 | offen, D99 |
+| E-812 | **Ein schon freigegebenes Foto an einer neuen Fassung steht nicht in der Liste.** Die Redaktion gibt die Fassung frei, ohne es zu sehen. | 3 | offen, D100 |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
 | E-713 | **Mit einem alten Anmeldeschlüssel ließe sich nach dem Löschen noch eine Datei hochladen,** wenn die Regel des Speichers nicht `is_registered()` prüft. | 2 | Regel vorgeschlagen (D79) |
 | E-714 | **Im Entwurf der Rallye galt ein geschlossenes Konto als Gast.** | 2 | behoben im Entwurf (PR #121) |

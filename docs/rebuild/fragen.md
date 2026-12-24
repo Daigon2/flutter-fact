@@ -1193,6 +1193,14 @@ Geschichten liegen, und „Drei Stopps bleiben mindestens.“ beim Streichen.
 - **J279 Soll beim Überarbeiten einer zurückgegebenen Geschichte das alte Foto mitkommen?** Heute wählt
   man es neu. **Empfehlung:** ja, sobald der Server steht.
 
+### J284 bis J286 Fotos in der Redaktion (P127, F11)
+- **J284 Eine Geschichte geht zurück, das Foto gefällt aber schon. Gleich freigeben?** **Empfehlung, so
+  gebaut:** nein, es wartet auf die neue Fassung. Nur ein Nein geht sofort mit.
+- **J285 Darf eine Geschichte auf die Karte, während ihr Foto noch wartet?** **Empfehlung, so gebaut:**
+  ja, mit „Foto später“.
+- **J286 Die Redaktion schreibt die Bildbeschreibung selbst, Deutsch und Englisch?** **Empfehlung, so
+  gebaut:** ja, ein Satz je Sprache.
+
 ### J268 Was sagt der Rundgang, wenn der echte Weg deutlich länger dauert als gewünscht?
 **Lage (P142):** Ab 15 Prozent und zehn Minuten mehr steht da: „Zu Fuß dauert das etwa … Minuten
 länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“

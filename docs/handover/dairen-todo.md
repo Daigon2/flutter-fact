@@ -41,6 +41,7 @@ Can wait until after launch: D36 (P106) and D37.
 `20261223115000_story_followup.sql`: the editors can list open submissions, and there are limits per day.
 It is live since 24.12.2026 (database was empty, dump taken before). The drafts contain it already.
 `20261223116000_reserved_names.sql` (24.12.2026) only adds eight blocked user names, such as `redaktion` and `fact`.
+`20261223117000_answer_quotes.sql` (24.12.2026) replaces one function, see D98.
 
 - **D70:** undo a decision, `reopen_submission` and `restore_fact`. Recommendation: both, with a
   reason and an audit entry.
@@ -150,6 +151,13 @@ once they are on, so they need more thought.
 - **D96 (draft #125):** the server deletes photos of drafts that were never submitted after 30 days, the app counts on 28.
   Please tell us before making that shorter.
 - **D97:** at the first iOS build, check the Swift channel `fact/photo_backup` and the privacy report for photos.
+- **D98 (done, for information):** `20261223117000_answer_quotes.sql` makes `private.puzzle_normalize` ignore apostrophes and
+  quotation marks. iPhones type ’ where the solution has ', and a right answer was refused.
+- **D99 (draft #125):** please add `title` (original language), `fact_id` (null before approval) and `is_mine` to
+  `list_submission_photos`. Today the editor cannot tell which place a reported photo should show. The app ignores unknown fields.
+- **D100 (draft #125):** `carry_submission_photo` also moves `published` photos to the revised submission, but the list does not
+  return them, so an editor approves the new version without seeing its photo. Proposal: return `published` photos while their
+  submission is `submitted`. The app needs a small change first, please tell us before shipping.
 - **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
   Recommendation: yes, add 120 in the draft before the merge.
 

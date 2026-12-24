@@ -28,7 +28,7 @@ steht in den Dokumenten der Tabelle.
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
 - **Die Datenbank ist Dairens Schema** (ADR-011). Live stehen seit dem
-  23.12.2026 alle Dateien bis `20261223116000`; sie werden nicht mehr geändert, nur
+  23.12.2026 alle Dateien bis `20261223117000`; sie werden nicht mehr geändert, nur
   ergänzt. Konten und Inhalte gibt es dort noch nicht.
 - **D32:** Hinweisabzug und Mindestlohn für Rätsel sind versionierte Regelparameter
   (Start: 3 beziehungsweise 1 Münze), übernommen aus Dairens PR #97.
@@ -110,11 +110,11 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
-### 24.12.2026, eigene Fotos zu eigenen Geschichten (P127, F6 bis F8)
+### 24.12.2026, eigene Fotos zu eigenen Geschichten (P127, F6 bis F8 und F11)
 
-Aufnehmen, zuschneiden, abschicken, hinter dem Schalter `creator-photo`. Das JPEG wird aus den
-Bildpunkten neu geschrieben, damit kein Aufnahmeort mitgeht. Es fehlen F9 (Server, PR 125), F11
-(Redaktion, in Arbeit), F13 (Texte) und ein echtes Handy. **Überraschend:** `image_picker` lässt die
+Aufnehmen, zuschneiden, abschicken, in der Redaktion prüfen, hinter dem Schalter `creator-photo`. Das JPEG wird aus den
+Bildpunkten neu geschrieben, damit kein Aufnahmeort mitgeht. Es fehlen F9 (Server, PR 125), F13
+(Texte), F14 (in der Geschichte zeigen und melden, in Arbeit) und ein echtes Handy. **Überraschend:** `image_picker` lässt die
 Originale samt Aufnahmeort liegen und fragt auf iOS ab Werk nach allen Fotos. Beides ist abgestellt.
 
 ### 24.12.2026, eine Seite für die Redaktion, und Karten knapp über der Leiste (P141, E-754)
