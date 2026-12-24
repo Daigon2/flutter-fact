@@ -21,7 +21,10 @@ In this order. Everything below this section is detail and background.
 | 7 | Nothing to deploy: `walking-route` (with the field `stops`) and `place-search` are live since 24.12.2026. The value of `ORS_API_KEY` still has to be corrected, Janek does that | until then the app shows the straight line instead of the footpath | done, except the key |
 | 8 | Look over the migrations you have not reviewed, run the advisors, close PR #97 | they are live since 23.12.2026; fixes only as new files | "Update 23.12.2026" |
 
-Can wait until after launch: D36 (P106) and D37.
+Can wait until after launch: D36 (P106) and D37. Janek answered his part of D36: a city reaches 100 km, same country only (J95).
+
+**Good to know:** submitted stories will probably be checked by an AI agent later, not by people. No decision yet and
+nothing to build. The agent would sign in with its own account and the role `editor`, so `reviewer_id` keeps working.
 
 **Three questions, the first two best answered before the first facts go live (P122):**
 
@@ -42,6 +45,8 @@ Can wait until after launch: D36 (P106) and D37.
 It is live since 24.12.2026 (database was empty, dump taken before). The drafts contain it already.
 `20261223116000_reserved_names.sql` (24.12.2026) only adds eight blocked user names, such as `redaktion` and `fact`.
 `20261223117000_answer_quotes.sql` (24.12.2026) replaces one function, see D98.
+`20261223118000_kiosk_levels.sql` (24.12.2026) lowers the minimum level of three shop items, because nobody could reach them
+(Janek's decision J203). Prices stay.
 
 - **D70:** undo a decision, `reopen_submission` and `restore_fact`. Recommendation: both, with a
   reason and an audit entry.
@@ -161,7 +166,7 @@ once they are on, so they need more thought.
 - **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
   Recommendation: yes, add 120 in the draft before the merge.
 
-That makes six drafts, and no more are planned. **Suggested order:** #124 (pictures), #119
+That makes seven drafts. **Suggested order:** #130 (account deletion, needed for version 1), #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).
 
 **Before each merge, check the time stamp of the migration.** `supabase db push` refuses a file

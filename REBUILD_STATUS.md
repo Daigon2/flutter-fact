@@ -6084,6 +6084,8 @@ eine Fundstelle.
 | E-810 | **Keine Seite zeigt Nutzerfotos, also lassen sie sich auch nicht melden.** | 2 | in Arbeit (P127, F14) |
 | E-811 | **`list_submission_photos` nennt weder Titel noch Fakt.** Bei gemeldeten Fotos kann die Redaktion nicht sehen, ob der Ort stimmt. | 3 | offen, D99 |
 | E-812 | **Ein schon freigegebenes Foto an einer neuen Fassung steht nicht in der Liste.** Die Redaktion gibt die Fassung frei, ohne es zu sehen. | 3 | offen, D100 |
+| E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
+| E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
 | E-713 | **Mit einem alten Anmeldeschlüssel ließe sich nach dem Löschen noch eine Datei hochladen,** wenn die Regel des Speichers nicht `is_registered()` prüft. | 2 | Regel vorgeschlagen (D79) |
 | E-714 | **Im Entwurf der Rallye galt ein geschlossenes Konto als Gast.** | 2 | behoben im Entwurf (PR #121) |

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142.
+**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -28,7 +28,7 @@ steht in den Dokumenten der Tabelle.
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
 - **Die Datenbank ist Dairens Schema** (ADR-011). Live stehen seit dem
-  23.12.2026 alle Dateien bis `20261223117000`; sie werden nicht mehr geändert, nur
+  23.12.2026 alle Dateien bis `20261223116000` (117000 und 118000 folgen nach dem Merge); sie werden nicht mehr geändert, nur
   ergänzt. Konten und Inhalte gibt es dort noch nicht.
 - **D32:** Hinweisabzug und Mindestlohn für Rätsel sind versionierte Regelparameter
   (Start: 3 beziehungsweise 1 Münze), übernommen aus Dairens PR #97.
@@ -110,6 +110,12 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 24.12.2026, Janeks Antworten, Namen und Kiosk-Level (P144)
+
+Die Skizze der geplanten Rallye, die Symbole D und die Highlights sind freigegeben. Tablets bleiben im Store, dafür
+kommt P143. Zwei neue Leitplanken stehen in `queue.md` (E13, E14). **Überraschend:** Zwei Teile im Kiosk
+konnte niemand kaufen, und kein Test sah es, weil keiner Preisliste und Levelkurve zusammen rechnet.
+
 ### 24.12.2026, eigene Fotos zu eigenen Geschichten (P127, F6 bis F8 und F11)
 
 Aufnehmen, zuschneiden, abschicken, in der Redaktion prüfen, hinter dem Schalter `creator-photo`. Das JPEG wird aus den
@@ -131,11 +137,3 @@ Tages ist ein fester Kreis rechts unten. Beide Edge Functions sind live. In Arbe
 (P141), Fotos (F6 bis F8), neue Symbole (P140). **Überraschend:** Supabase zeigt zu jedem Geheimnis
 den SHA-256 des Werts. So fiel auf, dass im Feld der Name des Schlüssels stand und nicht der
 Schlüssel, ohne dass ihn jemand lesen musste. Antwortet eine Function `not_configured`, zuerst das prüfen.
-
-### 24.12.2026, der Rundgang fragt Schritt für Schritt (P133 S3)
-
-Einrichten ist gebaut und am Emulator angesehen, dazu E-739 (Standort ohne Google), die Karte in
-FACT-Farben beim Zeigen (E-752) und der kleine Kartennachweis (E-753). **Überraschend:** Die Karte
-kippt sich nach jedem Zoom selbst, und kein Widget-Test sieht das. Lehnt jemand Googles Frage ab,
-stirbt der Standort-Strom. `animateTo(0)` endet mit `completed`, nicht mit `dismissed`. Und
-`flutter install` löscht die Daten der App, `adb install -r` nicht.
