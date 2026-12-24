@@ -6097,6 +6097,8 @@ eine Fundstelle.
 | E-834 | **Die App weiß nicht, dass ein Haus geschlossen ist.** Neue Pinakothek voraussichtlich bis 2029, Goethes Wohnhaus seit November 2026. Von außen lohnen sich beide. | 4 | offen |
 | E-837 | **Die Themen der Jagd trugen andere Bilder als dieselben Kategorien auf der Karte,** etwa eine Zielscheibe für Kurioses. Zeichen und Farbe kommen jetzt aus der ersten Kategorie des Themas. | 3 | behoben (P140, Teil 2) |
 | E-838 | **Bei großer Schrift bestand der Knopf „Tipps“ in der Jagdpille nur aus dem Emoji,** ohne das Wort für die Sprachausgabe. Ein eigener Test dafür fehlt. | 3 | behoben (P140, Teil 2) |
+| E-839 | **Gold, Bernstein und die gefaltete Karte lagen auf hellen Kacheln unter 3 zu 1.** Alle drei sind dunkler, der Kontrasttest misst sie auf allen drei Gründen. | 4 | behoben (P140, Teil 4) |
+| E-840 | **An der Rallye-Station fehlte neben „Sammeln geht nur vor Ort“ das Zeichen.** Jetzt steht dort die Nadel, mit Test. | 4 | behoben (P140, Teil 4) |
 | E-841 | **Den Schriften der App fehlen `✓` und `▾`, `№` gibt es nur in Nunito SemiBold.** Der Buchrücken setzt „№ 1“ in JetBrains Mono, im Testbild steht dort ein Kästchen. Auf dem Gerät müsste eine Systemschrift einspringen, ungeprüft. | 4 | offen |
 | E-842 | **`trophy_catalog.dart` trägt noch Emojis, kein Bildschirm benutzt es.** Löschen oder beim Einbau umstellen. | 4 | offen |
 | E-845 | **Android-Tablets waren auf Hochkant gesperrt,** über eine Ausnahme, die mit targetSdk 37 endet. | 3 | behoben (P143) |
@@ -6104,6 +6106,8 @@ eine Fundstelle.
 | E-847 | **Beim Drehen rechnete der Kartennachweis mit neuer Breite und alter Lage der Pille.** Der Abstand wurde negativ, im Debug-Build brach der Aufbau ab. | 3 | behoben (P143) |
 | E-848 | **Das Namensschild in der Geschichten-Vorschau warf bei reduzierter Bewegung einen Fehler, sobald sich die Breite änderte.** | 3 | behoben (P143) |
 | E-849 | **Kurze Meldungen unten gehen auf Tablets über die volle Breite.** Nur Optik. | 4 | offen |
+| E-853 | **Die Emojis der Startorte und die Texte `tour.start.here` und `tour.start.other` zeigt seit P133 kein Bildschirm mehr.** Das Feld ist aus Generator und Datei entfernt. Die zwei Schlüssel können weg, sobald die Texte aufgeräumt werden. | 4 | Feld behoben, Schlüssel offen |
+| E-854 | **Beim Beitritt als Gast ist die Lücke zwischen zwei Hinweisen etwa doppelt so groß wie sonst.** Schon vor P140 so, Ursache nicht untersucht. | 4 | offen |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |

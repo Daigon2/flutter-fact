@@ -1176,6 +1176,12 @@ Regeln gelten für ihn genauso.
 ### J290 Bleiben die Länderflaggen an den Stadtkugeln Emojis (P140)?
 **Empfehlung, so gelassen:** ja. Eine Flagge steht für ein Land und ist kein Symbol.
 
+### J303 und J304 Zeichen in Rundgang und Rallye (P140, Teil 4)
+- **J303 Tragen alle Startorte des Rundgangs dieselbe Nadel?** **Empfehlung, so gebaut:** ja. Die Liste
+  bleibt ruhig, der Name sagt, was es ist, und neue Städte brauchen keine Zuordnung.
+- **J304 „Gegeneinander in 2 Teams“ zeigt zwei Fahnen statt gekreuzter Schwerter. Passt das?**
+  **Empfehlung, so gebaut:** ja, das passt besser zu Familien.
+
 ### J300 bis J302 Tablets (P143)
 - **J300 Soll es eine eigene iPad-Fassung geben?** Heute läuft auf dem iPad die iPhone-Fassung im kleinen
   Fenster. Nach der Veröffentlichung lässt sich eine iPad-Fassung nicht zurücknehmen, und Apple will
