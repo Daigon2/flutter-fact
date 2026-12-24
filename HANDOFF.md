@@ -110,6 +110,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 24.12.2026, eigene Fotos zu eigenen Geschichten (P127, F6 bis F8)
+
+Aufnehmen, zuschneiden, abschicken, hinter dem Schalter `creator-photo`. Das JPEG wird aus den
+Bildpunkten neu geschrieben, damit kein Aufnahmeort mitgeht. Es fehlen F9 (Server, PR 125), F11
+(Redaktion, in Arbeit), F13 (Texte) und ein echtes Handy. **Überraschend:** `image_picker` lässt die
+Originale samt Aufnahmeort liegen und fragt auf iOS ab Werk nach allen Fotos. Beides ist abgestellt.
+
 ### 24.12.2026, eine Seite für die Redaktion, und Karten knapp über der Leiste (P141, E-754)
 
 Eingereichte Geschichten lassen sich in der App lesen, zurückgeben und freigeben. Alle Karten unten
@@ -132,13 +139,3 @@ FACT-Farben beim Zeigen (E-752) und der kleine Kartennachweis (E-753). **Überra
 kippt sich nach jedem Zoom selbst, und kein Widget-Test sieht das. Lehnt jemand Googles Frage ab,
 stirbt der Standort-Strom. `animateTo(0)` endet mit `completed`, nicht mit `dismissed`. Und
 `flutter install` löscht die Daten der App, `adb install -r` nicht.
-
-### 24.12.2026, Nachtest, und das Einrichten Frage für Frage beginnt (P121, P133)
-
-Der Nachtest ist durch (33 Abläufe, Note 2 bis 3), E-721 bis E-724 sind behoben und am Emulator
-bestätigt. **Am echten Handy prüfen:** ein Absturz im Hintergrund (E-736). Janek hat die Skizze
-für P133 und P134 freigegeben; S1 (Planer) und S2 (Blatt) sind gebaut, S3 (Rundgang) ist in Arbeit.
-**Überraschend:** Ein `Scaffold` verschweigt seinem Rumpf die Tastatur, und mehrere `PopScope` in
-einer Route feuern alle. Die Zahl der Wikipedia-Sprachen misst Bekanntheit, nicht ob sich ein
-Besuch lohnt: oben stehen Stadien. Und ein Fund kann echt sein und trotzdem kein Fehler (E-725),
-das zeigt erst das Nachzählen.

@@ -6061,6 +6061,12 @@ eine Fundstelle.
 | E-769 | **Der Server nennt die eigenen Rollen nicht.** Jedes normale Konto fragt deshalb einmal je Start vergeblich nach der Liste der Redaktion. | 3 | offen, D92 |
 | E-770 | **Flutter kürzt Beschriftungen in Chips und Feldern bei großer Schrift, und unser Prüfer sieht es bei Chips nicht.** In der Redaktion behoben, die Kommentarprüfung nutzt noch `ChoiceChip`. | 3 | teils behoben |
 | E-771 | **Zurückgezogen und neu eingereicht behält eine Geschichte ihre Kennung, nur `version` steigt.** Wer nur nach der Kennung filtert, versteckt sie. | 2 | behoben (P141) |
+| E-772 | **Bei Schrift 3,0 auf 320 × 568 schob ein Sendefehler „Abschicken“ aus dem Bild**, auch ohne Foto. Der Satz rollt jetzt. | 2 | behoben (P127) |
+| E-773 | **`image_picker` nimmt den Foto-Wähler von Android ab Werk erst ab Android 16.** Darunter kommt die Dateiauswahl, ebenfalls ohne Rechte. | 3 | offen, J278 |
+| E-774 | **`image_picker` fragt auf iOS ab Werk nach der ganzen Mediathek.** Mit `requestFullMetadata: false` nicht. | 2 | behoben (P127) |
+| E-775 | **`image_picker` lässt Originale samt Aufnahmeort in seinem Zwischenspeicher liegen.** Die App räumt sie weg. | 2 | behoben (P127) |
+| E-776 | **Der private Ordner der App landet auf iOS in der iCloud-Sicherung.** Ein kleiner Swift-Kanal nimmt den Fotoordner aus. | 2 | gebaut, auf iOS ungetestet |
+| E-777 | **Der Bilddecoder zeigt halb geladene JPEGs mit grauem Rest, statt zu scheitern.** Die Aufbereitung lehnt sie ab. | 3 | behoben (P127) |
 | E-785 | **Reichte die Zeit nicht, nannte der Rundgang eine zu lange.** Er probierte nur 60, 90, 120, 180 und 240 Minuten; im Beispiel P7 genügen 40. | 3 | behoben (P133 S1) |
 | E-786 | **Kleine Städte haben kaum Highlights.** Ab acht Wikipedia-Sprachen bleiben in Passau 1, in Piran 2 und in Göttingen 3 empfohlene Orte. | 3 | offen (J262) |
 | E-790 | **Wurde der rote Knopf unter dem Finger gesperrt, blieb er eingedrückt** und warf eine Ausnahme. | 3 | behoben (P133 S2) |

@@ -145,6 +145,11 @@ once they are on, so they need more thought.
   and an action `decline`.
 - **D94:** editors may approve their own stories, including the coins. Recommendation: keep it while there are two of you, write
   it into the audit row, add a switch later. Drafts for D92 to D94: `docs/rebuild/p141-redaktion.md`.
+- **D95 (draft #125):** please keep `photo_to_check` granted to `authenticated`. The app asks it before every retry, because a
+  refused upload keeps the connection open (E-536).
+- **D96 (draft #125):** the server deletes photos of drafts that were never submitted after 30 days, the app counts on 28.
+  Please tell us before making that shorter.
+- **D97:** at the first iOS build, check the Swift channel `fact/photo_backup` and the privacy report for photos.
 - **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
   Recommendation: yes, add 120 in the draft before the merge.
 

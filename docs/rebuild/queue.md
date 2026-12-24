@@ -587,7 +587,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   liegt Janek seit 24.12.2026 vor (J240 bis J246). R14 erst nach P133, weil es dasselbe Blatt
   benutzt. Dann R14 und R16, R15 und R17, R18.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
-  `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 in Arbeit (J149 = ja). Server als Entwurf bei Dairen (PR 124 und
+  `nv1-fotos-faelle.md`. F4 bis F8 fertig, hinter dem Schalter; F11 (Foto in der Redaktion) in Arbeit. Server als Entwurf bei Dairen (PR 124 und
   125, nie selbst mergen; D46, D47, D59 bis D62).
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
 - [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle

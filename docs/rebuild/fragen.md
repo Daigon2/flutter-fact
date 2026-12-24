@@ -1186,6 +1186,13 @@ Geschichten liegen, und „Drei Stopps bleiben mindestens.“ beim Streichen.
 - **J277 Passen die sechs fertigen Sätze zum Zurückgeben?** **Empfehlung:** so lassen und nach den
   ersten echten Geschichten nachschärfen.
 
+### J278 und J279 Fotos (P127)
+- **J278 Soll der Foto-Wähler von Android auch vor Android 16 kommen?** Sonst öffnet sich dort die
+  Dateiauswahl, die weniger schön ist. Dafür werden zwei Pakete direkt eingetragen, die schon im Bau
+  stecken (`image_picker_android`, `image_picker_platform_interface`). **Empfehlung:** ja.
+- **J279 Soll beim Überarbeiten einer zurückgegebenen Geschichte das alte Foto mitkommen?** Heute wählt
+  man es neu. **Empfehlung:** ja, sobald der Server steht.
+
 ### J268 Was sagt der Rundgang, wenn der echte Weg deutlich länger dauert als gewünscht?
 **Lage (P142):** Ab 15 Prozent und zehn Minuten mehr steht da: „Zu Fuß dauert das etwa … Minuten
 länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“
