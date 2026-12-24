@@ -57,9 +57,9 @@ void main() {
       (branch.routes.single as GoRoute).path;
 
   test(
-    'der Routenbaum besteht aus einer Shell und achtzehn Seiten daneben',
+    'der Routenbaum besteht aus einer Shell und zwanzig Seiten daneben',
     () {
-      expect($appRoutes, hasLength(19));
+      expect($appRoutes, hasLength(21));
       expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
     },
   );
@@ -83,6 +83,8 @@ void main() {
       // P126: die Rallye mit Freunden, hinter ihrem Schalter.
       '/rally/new',
       '/rally/join',
+      '/rally/plans',
+      '/rally/plans/:id',
       '/rally/plan',
       '/rally/meet/:id',
       '/rally/round',

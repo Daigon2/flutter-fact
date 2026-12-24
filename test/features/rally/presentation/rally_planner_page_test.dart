@@ -1,3 +1,4 @@
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
 import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/plan_facts.dart';
@@ -211,6 +212,25 @@ void main() {
       await screen.tap(TeamsQuestion.countKey(4));
       await screen.next();
       expect(find.text('12, in 4 Teams'), findsOneWidget);
+    });
+
+    testWidgets('zählt sie die Teams auch auf Englisch richtig', (
+      WidgetTester tester,
+    ) async {
+      final PlannerOnScreen screen = await PlannerOnScreen.open(
+        tester,
+        await PlannerPhone.of(town(80)),
+        look: const PhoneLook(language: AppLanguage.en),
+      );
+      await screen.tap(OccasionQuestion.keyOf(PlanOccasion.birthday));
+      expect(find.textContaining('3 teams of 4.'), findsOneWidget);
+      await screen.next();
+      await screen.tap(
+        PlaceQuestion.keyOf(const OwnPlace(planStart, name: 'Marienplatz')),
+      );
+      await screen.next();
+      await screen.next();
+      expect(find.text('12, in 3 teams'), findsOneWidget);
     });
 
     testWidgets('führt ein Hinweis dorthin, wo er sich beheben lässt', (

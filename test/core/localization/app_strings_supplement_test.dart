@@ -833,6 +833,8 @@ void main() {
         'rally.plan.stationCount.other',
         'rally.plan.peopleCount.one',
         'rally.plan.peopleCount.other',
+        'rally.plan.teamCount.one',
+        'rally.plan.teamCount.other',
         'rally.plan.occasion.title',
         'rally.plan.occasion.birthday',
         'rally.plan.occasion.birthdayBody',
@@ -945,6 +947,7 @@ void main() {
         'rally.plan.add.away',
         'rally.plan.swap.away',
         'rally.plan.issue.title',
+        'rally.plan.issue.fix',
         'rally.plan.issue.none',
         'rally.plan.issue.few.one',
         'rally.plan.issue.few.other',
@@ -1924,6 +1927,8 @@ void main() {
         'walk.stops.highlight': 'Highlight sagt man in beiden (P133)',
         'walk.overview.start': 'Start heißt auf Englisch Start (P133)',
         'walk.time.spoken': 'nur Platzhalter und Kommas (P133)',
+        'rally.plan.row.title': 'Name heißt auf Englisch Name (R14)',
+        'rally.plan.row.peopleTeams': 'nur Platzhalter und „in“ (R14)',
       };
 
       final Map<String, String> deutsch = supplementTextsFor(AppLanguage.de);

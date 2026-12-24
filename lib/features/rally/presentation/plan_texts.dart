@@ -49,7 +49,7 @@ String planDetail(RallyPlan plan, AppStrings strings) {
 String teamSizes(int people, int teams, AppStrings strings) {
   final int size = people ~/ teams;
   final Map<String, String> params = <String, String>{
-    'teams': strings.plural('rally.meet.teams.count', teams),
+    'teams': strings.plural('rally.plan.teamCount', teams),
     'n': '$size',
     'more': '${size + 1}',
   };

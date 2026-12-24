@@ -1563,6 +1563,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.stationCount.other': '{n} Stationen',
     'rally.plan.peopleCount.one': 'Eine Person',
     'rally.plan.peopleCount.other': '{n} Leute',
+    'rally.plan.teamCount.one': 'Ein Team',
+    'rally.plan.teamCount.other': '{n} Teams',
     'rally.plan.occasion.title': 'Was ist der Anlass?',
     'rally.plan.occasion.birthday': 'Geburtstag',
     'rally.plan.occasion.birthdayBody': 'Für alle, die mitfeiern',
@@ -1701,6 +1703,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.add.away': '{category}, {distance} von eurem Weg',
     'rally.plan.swap.away': '{category}, {distance} von der alten Stelle',
     'rally.plan.issue.title': 'Gib deiner Rallye noch einen Namen.',
+    'rally.plan.issue.fix': 'Ändern',
     'rally.plan.issue.none': 'Deine Rallye hat noch keine Stationen.',
     'rally.plan.issue.few.one':
         'Mit nur einer Station ist es schnell vorbei. Drei oder mehr machen mehr Spaß.',
@@ -3909,6 +3912,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.stationCount.other': '{n} stops',
     'rally.plan.peopleCount.one': 'One person',
     'rally.plan.peopleCount.other': '{n} people',
+    'rally.plan.teamCount.one': 'One team',
+    'rally.plan.teamCount.other': '{n} teams',
     'rally.plan.occasion.title': 'What’s the occasion?',
     'rally.plan.occasion.birthday': 'Birthday',
     'rally.plan.occasion.birthdayBody': 'For everyone at the party',
@@ -4045,6 +4050,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.add.away': '{category}, {distance} from your route',
     'rally.plan.swap.away': '{category}, {distance} from the old spot',
     'rally.plan.issue.title': 'Give your rally a name.',
+    'rally.plan.issue.fix': 'Change',
     'rally.plan.issue.none': 'Your rally doesn’t have any stops yet.',
     'rally.plan.issue.few.one':
         'With just one stop, it’s over quickly. Three or more are more fun.',

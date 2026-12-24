@@ -9,6 +9,7 @@ import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/text_symbols.dart';
+import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/step_answer.dart';
 import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/rally_planner.dart';
@@ -103,6 +104,7 @@ class PlannerOverview extends ConsumerWidget {
             _IssueRow(
               key: issueKey(issue),
               text: text,
+              fix: strings.text('rally.plan.issue.fix'),
               isError: issue.kind.level == PlanIssueLevel.error,
               onTap: () {
                 final PlannerStep step = issueStep(issue);
@@ -191,7 +193,7 @@ class PlannerOverview extends ConsumerWidget {
 
   String _people(PlanSettings settings) {
     final String teams = strings.plural(
-      'rally.meet.teams.count',
+      'rally.plan.teamCount',
       settings.teamCount,
     );
     return settings.people == null
@@ -277,12 +279,14 @@ Future<void> askAndDeletePlan(
 class _IssueRow extends StatelessWidget {
   const _IssueRow({
     required this.text,
+    required this.fix,
     required this.isError,
     required this.onTap,
     super.key,
   });
 
   final String text;
+  final String fix;
   final bool isError;
   final VoidCallback onTap;
 
@@ -301,6 +305,17 @@ class _IssueRow extends StatelessWidget {
           symbol: isError ? OutingSymbols.warning : AppSymbols.lightBulb,
           tone: isError ? RoundTone.warning : RoundTone.gold,
           text: text,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              fix,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: context.factColors.redText,
+              ),
+            ),
+          ),
         ),
       ),
     ),
