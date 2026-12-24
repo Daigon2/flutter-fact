@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings_supplement.dart';
 import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
+import 'package:fact_app/core/localization/number_text.dart';
 import 'package:flutter/foundation.dart';
 
 /// Nachschlagen der Oberflächentexte einer Sprache.
@@ -154,8 +155,13 @@ class AppStrings {
     String key,
     int n, {
     Map<String, String> params = const <String, String>{},
-  }) =>
-      text(n == 1 ? '$key.one' : '$key.other', params: {...params, 'n': '$n'});
+  }) => text(
+    n == 1 ? '$key.one' : '$key.other',
+    params: {...params, 'n': number(n)},
+  );
+
+  /// Eine Zahl, wie man sie in dieser Sprache schreibt: „1.500“, „1,500“.
+  String number(num value) => numberText(value, language);
 
   /// Listenwert zu [key], etwa `creator.steps` oder `profil.levelTitles`.
   ///

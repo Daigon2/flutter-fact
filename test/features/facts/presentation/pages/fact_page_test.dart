@@ -1351,6 +1351,23 @@ void main() {
       );
     });
 
+    testWidgets('wer davorsteht, liest nicht „0 m entfernt“ (P121, E-560)', (
+      tester,
+    ) async {
+      for (final double latitude in <double>[48, 48.00008]) {
+        await pumpFact(
+          tester,
+          fact: factFixture(coordinates: glyptothek),
+          userPosition: fixAt(latitude, 11),
+        );
+        expect(find.text(stringsOf().text('map.cities.here')), findsOneWidget);
+        expect(
+          find.textContaining(stringsOf().text('fact.away')),
+          findsNothing,
+        );
+      }
+    });
+
     testWidgets('gerundet wird und nicht abgeschnitten', (tester) async {
       // 0.0015° ergeben 166.8 Meter. Abschneiden ergäbe 166.
       await pumpFact(

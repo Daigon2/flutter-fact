@@ -14,7 +14,7 @@ import 'package:go_router/go_router.dart';
 /// „30 Punkte“. Punkte und nicht Geschichten: eine Geschichte bringt zehn.
 String leaderboardPoints(AppStrings strings, int score) => strings.text(
   score == 1 ? 'ranking.points.one' : 'ranking.points.other',
-  params: <String, String>{'n': '$score'},
+  params: <String, String>{'n': strings.number(score)},
 );
 
 /// Was die App unter eine fremde Spielerkarte stellt, Melden und Blockieren

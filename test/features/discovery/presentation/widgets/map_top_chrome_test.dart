@@ -430,6 +430,15 @@ void main() {
       expect(find.text('3'), findsOneWidget);
     });
 
+    testWidgets('über tausend Coins stehen mit Trennzeichen da (P121, E-560)', (
+      tester,
+    ) async {
+      await pumpChrome(tester, coins: 1500);
+      expect(find.text('1.500'), findsOneWidget);
+      await pumpChrome(tester, coins: 1500, language: AppLanguage.en);
+      expect(find.text('1,500'), findsOneWidget);
+    });
+
     testWidgets('die Münzzahl steht in Gold und Nunito 900/13', (tester) async {
       await pumpChrome(tester, coins: 42);
 

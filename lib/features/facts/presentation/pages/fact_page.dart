@@ -1781,8 +1781,11 @@ class _FactPageState extends ConsumerState<FactPage> {
       if (distance != null)
         _pill(
           '📏',
-          '${distanceText(distance, language)} '
-              '${strings.text('fact.away')}',
+          // Genauer ist keine Ortung, und „0 m entfernt“ sagt niemand (E-560).
+          distance < 10
+              ? strings.text('map.cities.here')
+              : '${distanceText(distance, language)} '
+                    '${strings.text('fact.away')}',
           palette,
         ),
     ];

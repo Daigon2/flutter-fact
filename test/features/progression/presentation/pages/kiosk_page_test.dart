@@ -147,6 +147,30 @@ void main() {
     expect(kiosk.calls.where((String c) => c.startsWith('equip:')), isEmpty);
   });
 
+  testWidgets('ein Preis über tausend steht mit Komma da (P121, E-560)', (
+    tester,
+  ) async {
+    kiosk.catalogs[anna] = const KioskCatalog(
+      level: 1,
+      coinBalance: 2000,
+      items: <KioskItem>[
+        KioskItem(
+          id: 'id-shirt_gold',
+          key: 'shirt_gold',
+          slot: 'shirt',
+          price: 1500,
+          minLevel: 1,
+        ),
+      ],
+    );
+    await pump(tester, language: AppLanguage.en, coins: 2000);
+    expect(find.text('🪙 2,000'), findsOneWidget);
+    expect(find.textContaining('1,500 coins'), findsOneWidget);
+    await tapButton(tester, 'shirt', 'shirt_gold');
+    expect(find.textContaining('for 1,500 coins?'), findsOneWidget);
+    expect(find.textContaining('1500'), findsNothing);
+  });
+
   testWidgets('P44c: Einband und Rahmen probiert die Figur nicht an', (
     tester,
   ) async {
@@ -265,7 +289,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('🪙 1000'), findsNothing);
+    expect(find.textContaining('🪙 1.000'), findsNothing);
     expect(find.text('T-Shirt'), findsOneWidget);
     await tester.tap(find.text('T-Shirt'));
     await tester.pumpAndSettle();
@@ -284,7 +308,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    expect(find.text('🪙 1000'), findsOneWidget);
+    expect(find.text('🪙 1.000'), findsOneWidget);
     await tester.tap(find.text('T-Shirt'));
     await tester.pumpAndSettle();
 
@@ -293,7 +317,7 @@ void main() {
       find.text('T-Shirt Marineblau für 100 Coins kaufen?'),
       findsOneWidget,
     );
-    expect(find.text('Du hast 1000 Coins.'), findsOneWidget);
+    expect(find.text('Du hast 1.000 Coins.'), findsOneWidget);
     await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     await tester.tap(find.byKey(KioskPage.sheetActionKey));
     await tester.pumpAndSettle();
@@ -382,7 +406,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapButton(tester, 'shirt', 'shirt_gold');
     expect(
-      find.text('Dir fehlen noch 1380 Coins. Sammle 28 weitere Geschichten.'),
+      find.text('Dir fehlen noch 1.380 Coins. Sammle 28 weitere Geschichten.'),
       findsOneWidget,
     );
     expect(find.byKey(KioskPage.sheetActionKey), findsNothing);
@@ -464,7 +488,7 @@ void main() {
     await tester.tap(find.text('Mantel'));
     await tester.pumpAndSettle();
     expect(
-      find.text('🔒 Ab Level 5 · Einheimischer · 🪙 2500'),
+      find.text('🔒 Ab Level 5 · Einheimischer · 🪙 2.500'),
       findsOneWidget,
     );
     await tapButton(tester, 'coat', 'coat_explorer');

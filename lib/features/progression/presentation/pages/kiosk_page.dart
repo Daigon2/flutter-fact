@@ -562,7 +562,7 @@ class _Header extends StatelessWidget {
                     border: Border.all(color: colors.coin),
                   ),
                   child: Text(
-                    '🪙 $n',
+                    '🪙 ${strings.number(n)}',
                     style: FactTypography.emphasis.copyWith(
                       fontSize: 14,
                       color: colors.goldText,
@@ -727,7 +727,7 @@ class _ItemRow extends StatelessWidget {
         : _nameOf(strings, item.key, item.label);
     final String price = strings.text(
       'kiosk.price',
-      params: <String, String>{'n': '${item?.price ?? 0}'},
+      params: <String, String>{'n': strings.number(item?.price ?? 0)},
     );
     // Ein Sticker gehört auf den Band seiner Stadt (`:653-658`).
     final String? stickerCity = slot == 'sticker' ? look?.city : null;
@@ -739,7 +739,7 @@ class _ItemRow extends StatelessWidget {
       sub = strings.text('kiosk.standardSub');
     } else if (lockLevel case final int n) {
       sub =
-          '🔒 ${strings.text('kiosk.levelLock', params: <String, String>{'n': '$n', 'name': _levelName(strings, n)})} · 🪙 ${item.price}';
+          '🔒 ${strings.text('kiosk.levelLock', params: <String, String>{'n': '$n', 'name': _levelName(strings, n)})} · 🪙 ${strings.number(item.price)}';
     } else if (owned) {
       sub = stickerCity == null
           ? strings.text('kiosk.owned')
@@ -1207,12 +1207,12 @@ class _BuySheet extends ConsumerWidget {
               Expanded(
                 child: Text(
                   lock != null || closeOnly
-                      ? '$name · 🪙 ${item.price}'
+                      ? '$name · 🪙 ${strings.number(item.price)}'
                       : strings.text(
                           'kiosk.confirm',
                           params: <String, String>{
                             'name': name,
-                            'price': '${item.price}',
+                            'price': strings.number(item.price),
                           },
                         ),
                   style: FactTypography.emphasis.copyWith(
@@ -1291,7 +1291,7 @@ class _BuySheet extends ConsumerWidget {
       : strings.plural(
           'kiosk.missing',
           (missing / coinsPerStory).ceil(),
-          params: <String, String>{'coins': '$missing'},
+          params: <String, String>{'coins': strings.number(missing)},
         );
 
   String _failureText(

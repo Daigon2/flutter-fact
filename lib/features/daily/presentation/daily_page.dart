@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/localization/number_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
@@ -24,7 +25,6 @@ import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/presentation/daily_city_extras.dart';
 import 'package:fact_app/features/daily/presentation/daily_header.dart';
-import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
 import 'package:fact_app/features/daily/presentation/daily_red_button.dart';
 import 'package:fact_app/features/daily/presentation/daily_share_button.dart';
 import 'package:flutter/material.dart';
@@ -590,7 +590,6 @@ class _CardViewState extends ConsumerState<_CardView>
     final DailyRecord? record = walk.recordFor(question.storyId);
     final DailyReveal? reveal = state.reveals[question.storyId];
     final bool answered = record != null;
-    final String languageCode = ref.watch(appLanguageProvider).code;
     final String? cityId = reveal?.cityId ?? question.cityId ?? record?.cityId;
     final bool still = MediaQuery.disableAnimationsOf(context);
 
@@ -650,14 +649,7 @@ class _CardViewState extends ConsumerState<_CardView>
                   ),
                 ),
                 if (question.format == DailyFormat.estimate)
-                  _estimate(
-                    question,
-                    record,
-                    reveal,
-                    strings,
-                    colors,
-                    languageCode,
-                  )
+                  _estimate(question, record, reveal, strings, colors)
                 else ...<Widget>[
                   const SizedBox(height: 16),
                   ..._choices(question, record, reveal, state, strings, colors),
@@ -714,7 +706,6 @@ class _CardViewState extends ConsumerState<_CardView>
                             reveal,
                             strings,
                             colors,
-                            languageCode,
                           ),
                         const SizedBox(height: 8),
                         _story(reveal, strings, colors),
@@ -951,7 +942,6 @@ class _CardViewState extends ConsumerState<_CardView>
     DailyReveal? reveal,
     AppStrings strings,
     FactColors colors,
-    String languageCode,
   ) {
     final num min = question.minimum ?? 0;
     final num max = question.maximum ?? 100;
@@ -1017,9 +1007,7 @@ class _CardViewState extends ConsumerState<_CardView>
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        shown == null
-                            ? '?'
-                            : dailyNumberText(shown, languageCode),
+                        shown == null ? '?' : strings.number(shown),
                         style: FactTypography.displayTitle.copyWith(
                           fontSize: 40,
                           height: 1.2,
@@ -1080,7 +1068,7 @@ class _CardViewState extends ConsumerState<_CardView>
                                 ? steps
                                 : null,
                             semanticFormatterCallback: (double value) =>
-                                '${dailyNumberText(snap(value), languageCode)} '
+                                '${strings.number(snap(value))} '
                                 '${question.unit ?? ''}',
                             onChanged: answered || widget.state.busy
                                 ? null
@@ -1115,8 +1103,8 @@ class _CardViewState extends ConsumerState<_CardView>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(dailyNumberText(min, languageCode), style: scale()),
-            Text(dailyNumberText(max, languageCode), style: scale()),
+            Text(strings.number(min), style: scale()),
+            Text(strings.number(max), style: scale()),
           ],
         ),
         if (!answered) ...<Widget>[
@@ -1185,7 +1173,6 @@ class _CardViewState extends ConsumerState<_CardView>
     DailyReveal reveal,
     AppStrings strings,
     FactColors colors,
-    String languageCode,
   ) {
     if (record.action == DailyAction.read) {
       return null;
@@ -1205,7 +1192,7 @@ class _CardViewState extends ConsumerState<_CardView>
         ? strings.text(
             'daily.res.estimate',
             params: <String, String>{
-              'you': dailyNumberText(guessed, languageCode),
+              'you': strings.number(guessed),
               'real': reveal.answerLabel ?? '',
             },
           )
@@ -1288,7 +1275,10 @@ class _StatsView extends ConsumerWidget {
         <({String value, String label})>[
           (value: '${stats.played}', label: strings.text('daily.stats.played')),
           (
-            value: stats.rate == null ? '–' : '${stats.rate} %',
+            value: switch (stats.rate) {
+              final int rate => percentText(rate, strings.language),
+              null => '–',
+            },
             label: strings.text('daily.stats.rate'),
           ),
           (

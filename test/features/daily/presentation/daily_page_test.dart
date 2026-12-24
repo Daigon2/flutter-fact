@@ -1,11 +1,12 @@
 import 'dart:async';
 
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/number_text.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
-import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_share_button.dart';
 import 'package:fact_app/features/daily/presentation/daily_share_picture.dart';
@@ -422,8 +423,8 @@ void main() {
   });
 
   test('Zahlen wie toLocaleString', () {
-    expect(dailyNumberText(4711, 'de'), '4.711');
-    expect(dailyNumberText(1234567.5, 'en'), '1,234,567.5');
-    expect(dailyNumberText(-12, 'de'), '-12');
+    expect(numberText(4711, AppLanguage.de), '4.711');
+    expect(numberText(1234567.5, AppLanguage.en), '1,234,567.5');
+    expect(numberText(-12, AppLanguage.de), '-12');
   });
 }
