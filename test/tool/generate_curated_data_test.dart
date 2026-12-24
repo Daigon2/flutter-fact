@@ -52,14 +52,6 @@ window.TOUR_HIGHLIGHTS = {
 };
 ''';
 
-  const validTrophyBlock = '''
-window.WalletTrophies = [
-  { key: 'chronist', cat: 'hist', threshold: 10, glyph: '§',
-    label_de: 'Chronist', label_en: 'Chronicler',
-    desc_de: '10 Fakten gesammelt', desc_en: '10 facts collected' },
-];
-''';
-
   // Der Städteblock der Ersatzdatei. **Der Schlüssel `münchen` steht hier mit
   // Absicht**: unquotierte Objektschlüssel mit Umlaut sind der Grund, warum
   // `_identifier()` mehr als `[A-Za-z0-9_$]` lesen muss.
@@ -146,19 +138,14 @@ window.CITY_INTROS = {
   void writeHotspots(String content) =>
       writeSource('hunt-hotspots.js', content);
 
-  // Die Registrierung liest `wallet-colors.jsx` **zweimal**: einmal für die
-  // Trophäen von `progression`, einmal für die Städte von `collection`.
-  // Beide Blöcke müssen deshalb in der Ersatzdatei stehen, sonst scheitert
-  // der Lauf an der fehlenden Zuweisung, auch wenn der Test mit dem
-  // anderen Block nichts zu tun hat. Deshalb setzt diese Funktion den
-  // jeweils **anderen** Block auf seinen Standard, und ein Test
-  // überschreibt nur den, dessen Verhalten er prüft.
-  void writeWalletColors(
-    String trophies, {
+  // Die Registrierung liest `wallet-colors.jsx` **zweimal**, für die Städte
+  // und für die Kapitel. Beide Blöcke müssen deshalb in der Ersatzdatei
+  // stehen. Ein Test überschreibt nur den, dessen Verhalten er prüft.
+  void writeWalletColors({
     String cities = validCityBlock,
     String categories = validCategoryBlock,
   }) {
-    writeSource('wallet-colors.jsx', '$trophies\n$cities\n$categories');
+    writeSource('wallet-colors.jsx', '$cities\n$categories');
   }
 
   setUp(() {
@@ -167,7 +154,7 @@ window.CITY_INTROS = {
     project = Directory.systemTemp.createTempSync('fact_curated_project');
     // Standardinhalt für jede registrierte Quelle, siehe Kopf der Datei.
     writeHotspots(validSource);
-    writeWalletColors(validTrophyBlock);
+    writeWalletColors();
     writeIntros(validIntros);
     writeTourStarts(validTourStarts);
     writeHighlights(validHighlights);
@@ -185,9 +172,6 @@ window.CITY_INTROS = {
   const outputRelativePath =
       'lib/features/challenges/application/generated/hunt_hotspots.g.dart';
 
-  const outputRelativePathTrophies =
-      'lib/features/progression/application/generated/wallet_trophies.g.dart';
-
   File output() => File('${project.path}/$outputRelativePath');
 
   const outputRelativePathCities =
@@ -195,8 +179,6 @@ window.CITY_INTROS = {
 
   const outputRelativePathCategories =
       'lib/features/collection/application/generated/wallet_categories.g.dart';
-
-  File outputTrophies() => File('${project.path}/$outputRelativePathTrophies');
 
   File outputCities() => File('${project.path}/$outputRelativePathCities');
 
@@ -471,138 +453,13 @@ window.HUNT_HOTSPOTS = {
     });
   });
 
-  group('wallet-colors.jsx: die zweite Quelle der Registrierung', () {
-    // Diese Gruppe ist der erste Beweis, ob das Registrierungsmuster aus dem
-    // Kopfkommentar von `generate_curated_data.dart` beim zweiten Fall
-    // trägt: eine Quelle mehr in `_curatedSources`, eine Render-Funktion,
-    // kein zweites Werkzeug. Sie prüft zusätzlich drei Eigenheiten, die
-    // `hunt-hotspots.js` nicht hat: eine **Liste** statt einer Abbildung als
-    // Top-Level-Wert, ein **optionales** Feld (`threshold`) und Sonderzeichen
-    // (`§`, `⌂`, „…"), die der JS-Leser noch nie sehen musste.
-
-    test('erzeugt die Datei aus einer Liste, und --check ist danach grün', () {
-      writeWalletColors(validTrophyBlock);
-
-      final generate = run(<String>[]);
-      expect(
-        generate.exitCode,
-        0,
-        reason: 'stdout: ${generate.stdout}\nstderr: ${generate.stderr}',
-      );
-      expect(outputTrophies().existsSync(), isTrue);
-      expect(outputTrophies().readAsStringSync(), contains("key: 'chronist'"));
-
-      final check = run(<String>['--check']);
-      expect(
-        check.exitCode,
-        0,
-        reason: 'stdout: ${check.stdout}\nstderr: ${check.stderr}',
-      );
-    });
-
-    test('--check ist rot, sobald sich die Quelle geändert hat', () {
-      writeWalletColors(validTrophyBlock);
-      expect(run(<String>[]).exitCode, 0);
-
-      writeWalletColors('''
-window.WalletTrophies = [
-  { key: 'chronist', cat: 'hist', threshold: 10, glyph: '§',
-    label_de: 'Chronist', label_en: 'Chronicler',
-    desc_de: '10 Fakten gesammelt', desc_en: '10 facts collected' },
-  { key: 'zweite', cat: 'hist', threshold: 25, glyph: '§§',
-    label_de: 'Meister', label_en: 'Master',
-    desc_de: '25 Fakten gesammelt', desc_en: '25 facts collected' },
-];
-''');
-
-      final check = run(<String>['--check']);
-      expect(check.exitCode, isNot(0));
-      expect(check.stderr, contains('weichen von der Quelle ab'));
-      expect(check.stderr, contains(outputRelativePathTrophies));
-    });
-
-    test(
-      'Sonderzeichen und typografische Anführungszeichen kommen unverändert an',
-      () {
-        // Probe für genau die Zeichen, vor denen die Aufgabe warnt: `§`, `⌂`,
-        // `☾`, `⚓` und die deutschen Anführungszeichen „…" innerhalb eines
-        // einfach gequoteten JS-Strings. Ein Leser, der zeichenweise über
-        // UTF-16-Code-Units kopiert, ohne eine Ebene zu unterscheiden, muss
-        // damit nichts Besonderes tun; ein Leser, der stattdessen etwa nach
-        // Bytes läse, könnte hier stolpern.
-        writeWalletColors('''
-window.WalletTrophies = [
-  { key: 'a', cat: 'hist', threshold: 10, glyph: '§',
-    label_de: 'Ein Test', label_en: 'A Test',
-    desc_de: '10 „Stadt heute"-Fakten', desc_en: '10 facts' },
-  { key: 'b', cat: 'arch', glyph: '⌂',
-    label_de: 'Zwei', label_en: 'Two',
-    desc_de: 'Zwei', desc_en: 'Two' },
-  { key: 'c', cat: 'myth', glyph: '☾',
-    label_de: 'Drei', label_en: 'Three',
-    desc_de: 'Drei', desc_en: 'Three' },
-  { key: 'd', cat: 'city', glyph: '⚓',
-    label_de: 'Vier', label_en: 'Four',
-    desc_de: 'Vier', desc_en: 'Four' },
-];
-''');
-
-        final result = run(<String>[]);
-        expect(result.exitCode, 0, reason: result.stderr);
-        final String written = outputTrophies().readAsStringSync();
-        expect(written, contains("glyph: '§'"));
-        expect(written, contains("glyph: '⌂'"));
-        expect(written, contains("glyph: '☾'"));
-        expect(written, contains("glyph: '⚓'"));
-        expect(written, contains('10 „Stadt heute"-Fakten'));
-      },
-    );
-
-    test(
-      'threshold fehlt bei Stadt- und Rangtrophäen und wird zu null, nicht 0',
-      () {
-        writeWalletColors('''
-window.WalletTrophies = [
-  { key: 'grand_tour', cat: 'city', glyph: '🌍',
-    label_de: 'Grand Tour', label_en: 'Grand Tour',
-    desc_de: 'Alle Städte', desc_en: 'All cities' },
-];
-''');
-
-        final result = run(<String>[]);
-        expect(result.exitCode, 0, reason: result.stderr);
-        expect(
-          outputTrophies().readAsStringSync(),
-          contains('threshold: null'),
-        );
-      },
-    );
-
-    test('ein doppelter Schlüssel innerhalb eines Eintrags bricht ab', () {
-      writeWalletColors('''
-window.WalletTrophies = [
-  { key: 'a', key: 'b', cat: 'hist', glyph: '§',
-    label_de: 'x', label_en: 'x', desc_de: 'x', desc_en: 'x' },
-];
-''');
-
-      final result = run(<String>[]);
-      expect(result.exitCode, 1);
-      expect(result.stderr, contains('Doppelter Schlüssel'));
-      expect(outputTrophies().existsSync(), isFalse);
-    });
-  });
-
-  group('wallet-colors.jsx: die Städte, dritter Eintrag auf zweiter Datei', () {
-    // Diese Gruppe prüft zwei Dinge: **zwei Einträge auf derselben
-    // Quelldatei** und einen unquotierten Objektschlüssel mit Umlaut.
-
-    test('erzeugt die Städte-Datei zusätzlich zu den Trophäen', () {
+  group('wallet-colors.jsx: die Städte, zweite Quelle der Registrierung', () {
+    test('erzeugt die Städte-Datei zusätzlich zu den Kapiteln', () {
       final generate = run(<String>[]);
       expect(generate.exitCode, 0, reason: generate.stderr);
 
-      // Dieselbe Quelldatei, zwei Ausgabedateien, zwei Features.
-      expect(outputTrophies().existsSync(), isTrue);
+      // Dieselbe Quelldatei, zwei Ausgabedateien.
+      expect(outputCategories().existsSync(), isTrue);
       expect(outputCities().existsSync(), isTrue);
 
       final String written = outputCities().readAsStringSync();
@@ -646,22 +503,18 @@ window.WalletTrophies = [
       expect(run(<String>[]).exitCode, 0);
 
       writeWalletColors(
-        validTrophyBlock,
         cities: validCityBlock.replaceAll('#1E5FAD', '#000000'),
       );
 
       final check = run(<String>['--check']);
       expect(check.exitCode, isNot(0));
       expect(check.stderr, contains(outputRelativePathCities));
-      // Die Trophäen-Datei stimmt weiter, es darf nur eine abweichen.
-      expect(check.stderr, isNot(contains(outputRelativePathTrophies)));
+      // Die Kapitel-Datei stimmt weiter, es darf nur eine abweichen.
+      expect(check.stderr, isNot(contains(outputRelativePathCategories)));
     });
 
     test('eine fehlende Bandnummer bricht ab, statt 0 zu erfinden', () {
-      writeWalletColors(
-        validTrophyBlock,
-        cities: validCityBlock.replaceAll(' bandNo: 1,', ''),
-      );
+      writeWalletColors(cities: validCityBlock.replaceAll(' bandNo: 1,', ''));
 
       final result = run(<String>[]);
       expect(result.exitCode, 1);
@@ -694,10 +547,7 @@ window.WalletTrophies = [
         ]) {
       test('$what bricht ab und nennt die Stelle', () {
         expect(validCityBlock, contains(from));
-        writeWalletColors(
-          validTrophyBlock,
-          cities: validCityBlock.replaceAll(from, to),
-        );
+        writeWalletColors(cities: validCityBlock.replaceAll(from, to));
 
         final result = run(<String>[]);
         expect(result.exitCode, 1);
@@ -710,7 +560,6 @@ window.WalletTrophies = [
 
     test('ein Name nur als Text ist die alte Form und bricht ab', () {
       writeWalletColors(
-        validTrophyBlock,
         cities: validCityBlock.replaceAll(
           "{ de: 'München', en: 'Munich' }",
           "'München'",
@@ -725,7 +574,6 @@ window.WalletTrophies = [
 
     test('eine fehlende Farbe bricht ab', () {
       writeWalletColors(
-        validTrophyBlock,
         cities: validCityBlock.replaceAll("accent: '#3B82F6',", ''),
       );
 
@@ -739,7 +587,6 @@ window.WalletTrophies = [
       // Regals ohnehin heraus. Gemeldet wird es trotzdem, weil es sonst
       // niemandem auffällt.
       writeWalletColors(
-        validTrophyBlock,
         cities: validCityBlock.replaceAll(
           "window.WalletCityOrder = ['münchen'];",
           "window.WalletCityOrder = ['münchen', 'gibtsnicht'];",
@@ -751,14 +598,13 @@ window.WalletTrophies = [
       expect(result.stdout, contains('ohne Palette: gibtsnicht'));
     });
   });
-  group('wallet-colors.jsx: die Kapitel, dritter Block derselben Datei', () {
-    test('erzeugt die Kapitel-Datei mit Glyph und Farbe', () {
+  group('wallet-colors.jsx: die Kapitel, zweiter Block derselben Datei', () {
+    test('erzeugt die Kapitel-Datei mit Farbe', () {
       final generate = run(<String>[]);
       expect(generate.exitCode, 0, reason: generate.stderr);
 
       final String written = outputCategories().readAsStringSync();
       expect(written, contains("key: 'hist'"));
-      expect(written, contains("glyph: '\u00a7'"));
       expect(written, contains("color: '#E8380D'"));
       expect(written, contains("dark: '#A82508'"));
       expect(written, contains("category: 'Historisch'"));
@@ -771,7 +617,6 @@ window.WalletTrophies = [
       // als Feld `key`. Laufen die auseinander, könnte niemand sagen, welche
       // Seite falsch ist.
       writeWalletColors(
-        validTrophyBlock,
         categories: '''
 window.WalletCats = {
   hist: { key: 'historisch', short: 'Hist.', glyph: 'x', color: '#000000', dk: '#000000', kategorie: 'Historisch' },
@@ -788,7 +633,6 @@ window.WalletCatOrder = ['hist'];
 
     test('ein Kapitel ohne Eintrag in der Reihenfolge bricht ab', () {
       writeWalletColors(
-        validTrophyBlock,
         categories: '''
 window.WalletCats = {
   hist: { key: 'hist', short: 'H', glyph: 'x', color: '#000000', dk: '#000000', kategorie: 'Historisch' },
@@ -805,7 +649,6 @@ window.WalletCatOrder = ['hist'];
 
     test('eine Reihenfolge mit unbekanntem Schlüssel bricht ab', () {
       writeWalletColors(
-        validTrophyBlock,
         categories: validCategoryBlock.replaceAll(
           "window.WalletCatOrder = ['hist'];",
           "window.WalletCatOrder = ['hist', 'gibtsnicht'];",
@@ -942,12 +785,12 @@ window.CITY_INTROS = {
   group('--only: eine einzelne Quelle', () {
     test('schreibt und prüft nur diese Quelle', () {
       // Die andere Quelle ist kaputt, und trotzdem läuft dieser Aufruf.
-      writeWalletColors('window.WalletTrophies = 1;');
+      writeWalletColors(cities: 'window.WalletCities = 1;');
       expect(run(<String>[]).exitCode, 1);
 
       final generate = run(<String>['--only', 'city-intros.jsx']);
       expect(generate.exitCode, 0, reason: generate.stderr);
-      expect(outputTrophies().existsSync(), isFalse);
+      expect(outputCities().existsSync(), isFalse);
       expect(run(<String>['--check', '--only', 'city-intros.jsx']).exitCode, 0);
       // Der volle Prüflauf bleibt rot.
       expect(run(<String>['--check']).exitCode, 1);

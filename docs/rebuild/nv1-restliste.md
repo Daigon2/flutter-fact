@@ -201,7 +201,7 @@ durch. Welche Geschichte läuft, weiß `factSpeechProvider`. Was die App von sic
 | P131e | gebaut | „Diese Seite fehlt“ nicht gebaut, Grund unten |
 | P131f | gebaut | Auf eine Leinwand gezeichnet statt aus einem Widget. So ändern Schriftgröße und Nachtmodus das Bild nicht |
 | P131h | gebaut, `tool/compare_prototype_keys.dart` | keine |
-| `trophy_list.dart` | gelöscht, dazu `trophy_tier_look.dart` | Katalog und erzeugte Daten der Trophäen bleiben, `generate_curated_data.dart` erzeugt sie noch. Auch sie zeigt niemand mehr |
+| `trophy_list.dart` | gelöscht, dazu `trophy_tier_look.dart` | Katalog und erzeugte Daten der Trophäen sind seit dem 24.12.2026 auch weg (E-842) |
 
 **J15 und J158 sind entschieden:** keine Gesten, und das Vorlesen läuft beim Wechsel der Seite weiter. Beim Sperren endet es, bis
 P131g kommt.
