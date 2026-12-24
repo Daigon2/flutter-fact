@@ -213,6 +213,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.deleteDoneTitle': 'Dein Konto ist gelöscht',
     'profil.deleteDoneBody':
         'Auch auf diesem Gerät liegt nichts mehr davon. Du kannst FACT als Gast weiter benutzen.',
+    // P79: gesperrt ist sofort, gelöscht erst nach dem nächsten Lauf.
+    // Vorläufig, Frage J226.
+    'profil.deleteClosedTitle': 'Dein Konto ist geschlossen',
+    'profil.deleteClosedBody':
+        'Niemand kann es mehr benutzen, und auf diesem Gerät liegt nichts mehr davon. Den Rest löschen wir auf unserem Server, darum musst du dich nicht kümmern. Du kannst FACT als Gast weiter benutzen.',
     'profil.deleteStillThereTitle': 'Dein Konto besteht noch',
     'profil.deleteOffline':
         'Keine Verbindung, deshalb wurde nichts gelöscht. Versuch es mit Netz noch einmal.',
@@ -1737,6 +1742,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.deleteDoneTitle': 'Your account is deleted',
     'profil.deleteDoneBody':
         'Nothing from it is left on this device either. You can keep using FACT as a guest.',
+    'profil.deleteClosedTitle': 'Your account is closed',
+    'profil.deleteClosedBody':
+        "Nobody can use it any more, and nothing from it is left on this device. We're deleting the rest on our server, so there's nothing left for you to do. You can keep using FACT as a guest.",
     'profil.deleteStillThereTitle': 'Your account is still there',
     'profil.deleteOffline':
         'No connection, so nothing was deleted. Try again once you are online.',

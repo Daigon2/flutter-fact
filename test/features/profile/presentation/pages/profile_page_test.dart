@@ -19,6 +19,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_pr
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
@@ -1050,6 +1051,57 @@ void main() {
       expect(find.text('Dein Konto ist gelöscht'), findsNothing);
       expect(auth.signOutCount, 0);
     });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets(
+        'ist das Konto erst geschlossen, sagt sie genau das, auch bei '
+        '320 px und doppelter Schrift (${language.code})',
+        (WidgetTester tester) async {
+          final bool german = language == AppLanguage.de;
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await pumpApp(
+            tester,
+            session: signedIn,
+            language: language,
+            screen: const Size(320, 568),
+            inAppDeletion: true,
+          );
+          await openProfile(tester);
+          auth.deleteAccountOutcome = AccountDeletionOutcome.closed;
+          unawaited(
+            ProviderScope.containerOf(
+              tester.element(find.byType(ProfilePage)),
+            ).read(accountDeletionProvider.notifier).delete(),
+          );
+          await tester.pumpAndSettle();
+
+          final Finder title = find.text(
+            german ? 'Dein Konto ist geschlossen' : 'Your account is closed',
+          );
+          expect(
+            tester.getSemantics(title),
+            isSemantics(isLiveRegion: true, isHeader: true),
+          );
+          expect(
+            find.textContaining(
+              german ? 'Den Rest löschen wir' : 'the rest on',
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.text(
+              german ? 'Dein Konto ist gelöscht' : 'Your account is deleted',
+            ),
+            findsNothing,
+          );
+          await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+          await tapText(tester, german ? 'Schließen' : 'Close');
+          expect(title, findsNothing);
+          expect(find.byType(SplashPage), findsOneWidget);
+        },
+      );
+    }
 
     testWidgets('ein Screenreader hört die Meldung und nichts darunter', (
       WidgetTester tester,

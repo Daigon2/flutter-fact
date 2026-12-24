@@ -4,30 +4,56 @@ import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/sign_out_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Ob „Konto löschen“ in der App den Server ruft (P14) oder per E-Mail
-/// beantragt wird (P73).
+/// Ob die App das Löschen überhaupt anbieten darf (P79).
 ///
-/// **Der eine Schalter für den Rückweg.** Dairen (D10, 21.12.2026): die
-/// Migration `20261216120000_delete_account.sql` geht so nicht live (seit P91
-/// ist sie leer, der Server hat `delete_my_account` nicht), und bis
-/// der neue Löschweg läuft, darf die App das Löschen nicht als betriebsbereit
-/// zeigen. Steht der neue Weg, wird hier `true` gesetzt; Profil und
-/// [AccountDeletionNotifier] lesen nur [inAppAccountDeletionProvider]. Der
-/// Test `der Standard ist aus, solange D10 offen ist` in
-/// `test/app/account/account_deletion_test.dart` fällt dann absichtlich und
-/// wird mit umgestellt.
+/// **Der eine Schalter.** Dairen (D10, 21.12.2026): bis der neue Löschweg
+/// läuft, darf die App das Löschen nicht als betriebsbereit zeigen. Der Weg
+/// liegt als Vorschlag vor (`docs/rebuild/p79-vorschlag-konto-loeschen.md`).
+/// Nach seinem Ja, dem Einspielen und dem geplanten Lauf wird hier `true`
+/// gesetzt. Der Test `der Standard ist aus, solange der Vorschlag offen ist`
+/// in `test/app/account/account_deletion_test.dart` fällt dann absichtlich.
+///
+/// Auch danach fragt die App erst den Server, siehe
+/// [inAppAccountDeletionProvider].
 const bool inAppAccountDeletionLive = false;
 
-/// [inAppAccountDeletionLive] als Provider, damit Tests den P14-Weg
-/// weiter prüfen können, solange er in der App nicht erreichbar ist.
-final Provider<bool> inAppAccountDeletionProvider = Provider<bool>(
+/// [inAppAccountDeletionLive] als Provider, damit Tests den Weg prüfen können,
+/// solange er in der App nicht erreichbar ist.
+final Provider<bool> inAppAccountDeletionSwitchProvider = Provider<bool>(
   (ref) => inAppAccountDeletionLive,
+);
+
+/// Ob der Server gerade sagt, dass er Konten löschen kann. Ein Ja gilt, bis
+/// jemand anderes angemeldet ist, ein Nein wird beim nächsten Öffnen des
+/// Profils neu gefragt.
+final accountDeletionReadyProvider = FutureProvider.autoDispose<bool>((
+  ref,
+) async {
+  if (ref.watch(authSessionProvider.select((session) => session.userId)) ==
+      null) {
+    return false;
+  }
+  final bool ready = await ref.watch(authRepositoryProvider).canDeleteAccount();
+  if (ready) {
+    ref.keepAlive();
+  }
+  return ready;
+});
+
+/// Ob „Konto löschen“ in der App den Server ruft (P79) oder per E-Mail
+/// beantragt wird (P73). Solange der Server nicht geantwortet hat, gilt die
+/// E-Mail: sie stimmt immer.
+final inAppAccountDeletionProvider = Provider.autoDispose<bool>(
+  (ref) =>
+      ref.watch(inAppAccountDeletionSwitchProvider) &&
+      (ref.watch(accountDeletionReadyProvider).value ?? false),
 );
 
 /// Wo das Löschen des Kontos steht. Alles außer [idle] zeigt
@@ -42,6 +68,10 @@ enum AccountDeletionStatus {
   /// Konto und Daten am Gerät sind weg, niemand ist mehr angemeldet.
   deleted,
 
+  /// Das Konto ist endgültig zu und am Gerät ist alles weg. Den Rest löscht
+  /// der Server von selbst (P79).
+  closed,
+
   /// Das Konto besteht nachweislich noch.
   notDeleted,
 
@@ -55,8 +85,10 @@ enum AccountDeletionStatus {
   unknown,
 }
 
-/// Konto löschen, P14. Ablauf und Fehlerbild stehen in
-/// `docs/rebuild/p14-konto-loeschen.md`, Abschnitt 5.
+/// Konto löschen, P14 und P79. Ablauf und Fehlerbild stehen in
+/// `docs/rebuild/p14-konto-loeschen.md`, Abschnitt 5. Seit P79 schließt der
+/// Server das Konto zuerst und leert es danach: ein Profil, das er nicht mehr
+/// zeigt, heißt „geschlossen“, nicht schon „gelöscht“.
 ///
 /// Behauptet weder Erfolg noch Fehlschlag, ohne es zu wissen: nach jeder
 /// unklaren Antwort fragt er den Server, ob es das Konto noch gibt.
@@ -84,7 +116,7 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
   /// Löscht das angemeldete Konto. Die Bestätigung holt der Aufrufer ein.
   ///
   /// Tut nichts, solange [inAppAccountDeletionProvider] aus ist (P73): kein
-  /// Aufruf am Profil vorbei soll den alten Server-Weg erreichen.
+  /// Aufruf am Profil vorbei soll einen Server erreichen, der es nicht kann.
   Future<void> delete() async {
     if (!ref.read(inAppAccountDeletionProvider)) return;
     final String? userId = ref.read(authSessionProvider).userId;
@@ -123,8 +155,9 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
     }
 
     await marker.write(userId);
+    final AccountDeletionOutcome outcome;
     try {
-      await auth.deleteAccount();
+      outcome = await auth.deleteAccount();
     } on AuthAccountHasRole {
       await marker.clear();
       return AccountDeletionStatus.hasRole;
@@ -134,7 +167,7 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
       // Profil vorher da war: sonst sagt sein Fehlen nichts über den Login.
       return hadProfile ? _ask(userId) : AccountDeletionStatus.unknown;
     }
-    return _finish(userId);
+    return _finish(userId, outcome);
   }
 
   Future<AccountDeletionStatus> _ask(String userId) async {
@@ -145,16 +178,19 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
       return AccountDeletionStatus.unknown;
     }
     if (!exists) {
-      return _finish(userId);
+      return _finish(userId, AccountDeletionOutcome.closed);
     }
     await ref.read(accountDeletionMarkerProvider).clear();
     return AccountDeletionStatus.notDeleted;
   }
 
-  /// Das Konto ist weg: abmelden, dann am Gerät aufräumen. In dieser
+  /// Das Konto ist zu oder weg: abmelden, dann am Gerät aufräumen. In dieser
   /// Reihenfolge, damit kein laufender Abgleich nach dem Aufräumen noch einmal
   /// in die Sammlung des Kontos schreibt.
-  Future<AccountDeletionStatus> _finish(String userId) async {
+  Future<AccountDeletionStatus> _finish(
+    String userId,
+    AccountDeletionOutcome outcome,
+  ) async {
     // Fehlt die Merkung, weil das Konto auf einem anderen Gerät gelöscht wurde,
     // hielte der Wächter das hier für ein gewöhnliches Abmelden und hübe
     // unbestätigte Funde auf.
@@ -168,7 +204,10 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
     if (ref.mounted) {
       await purgeAccountData(ref, userId);
     }
-    return AccountDeletionStatus.deleted;
+    return switch (outcome) {
+      AccountDeletionOutcome.deleted => AccountDeletionStatus.deleted,
+      AccountDeletionOutcome.closed => AccountDeletionStatus.closed,
+    };
   }
 
   /// Bringt ein Löschen zu Ende, dessen Ausgang offen blieb.
@@ -206,8 +245,9 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
     }
     // Das Profil fehlt, ob auch der Login weg ist, bestätigt nur der Server.
     // Wiederholen ist harmlos.
+    final AccountDeletionOutcome deletion;
     try {
-      await ref.read(authRepositoryProvider).deleteAccount();
+      deletion = await ref.read(authRepositoryProvider).deleteAccount();
     } on Object {
       return;
     }
@@ -215,7 +255,7 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
       return;
     }
     state = AccountDeletionStatus.running;
-    final AccountDeletionStatus outcome = await _finish(pending);
+    final AccountDeletionStatus outcome = await _finish(pending, deletion);
     if (ref.mounted) {
       state = outcome;
     }

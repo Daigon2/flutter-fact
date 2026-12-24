@@ -1,3 +1,4 @@
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
@@ -194,7 +195,13 @@ abstract interface class AuthRepository {
   /// oder unveränderten Passwort.
   Future<void> updatePassword(String password);
 
-  /// Löscht das angemeldete Konto endgültig auf dem Server, P14.
+  /// Ob der Server Konten aus der App löschen kann (P79).
+  ///
+  /// Wirft nicht. Ein alter Server, ein fehlender Schlüssel und kein Netz heißen
+  /// alle `false`, dann bleibt der Weg per E-Mail.
+  Future<bool> canDeleteAccount();
+
+  /// Löscht das angemeldete Konto endgültig auf dem Server, P79.
   ///
   /// Welches Konto, sagt allein die Sitzung. Meldet nicht ab und räumt am Gerät
   /// nichts auf, das tut `lib/app/account/account_deletion.dart`. Wiederholen
@@ -203,7 +210,7 @@ abstract interface class AuthRepository {
   /// Wirft [AuthAccountHasRole], solange das Konto eine Rolle hat, sonst eine
   /// andere [AuthFailure]. Nach jeder anderen ist **offen**, ob das Konto noch
   /// besteht; [accountExists] klärt das.
-  Future<void> deleteAccount();
+  Future<AccountDeletionOutcome> deleteAccount();
 
   /// Ob es das angemeldete Konto auf dem Server noch gibt, P14.
   ///
@@ -348,7 +355,10 @@ final class _UnavailableAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<bool> canDeleteAccount() async => false;
+
+  @override
+  Future<AccountDeletionOutcome> deleteAccount() async {
     throw _notConfigured;
   }
 

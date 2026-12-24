@@ -1,3 +1,4 @@
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
@@ -67,9 +68,12 @@ abstract interface class AuthRemoteDataSource {
   /// Schreibt den Username in das Profil. Wirft [AuthFailure].
   Future<void> setUsername({required String userId, required String username});
 
+  /// Siehe `AuthRepository.canDeleteAccount`. Wirft nicht.
+  Future<bool> canDeleteAccount();
+
   /// Löscht das angemeldete Konto. Wirft [AuthFailure], siehe
   /// `AuthRepository.deleteAccount`.
-  Future<void> deleteAccount();
+  Future<AccountDeletionOutcome> deleteAccount();
 
   /// Ob es das angemeldete Konto noch gibt. Wirft [AuthFailure].
   Future<bool> accountExists();

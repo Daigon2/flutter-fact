@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/data/password_reset_link.dart';
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/kernel/city_id.dart';
+import 'package:fact_app/services/supabase/edge_function_call.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -569,44 +571,64 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     }
   }
 
-  /// Löscht das Konto aus dem Token, ohne Parameter. Die PWA ruft denselben
-  /// Namen, hatte dahinter aber nie eine Funktion (E-103). Seit P91 legt auch
-  /// keine Migration sie an (Dairen, D10); gerufen wird sie nur, wenn
-  /// `inAppAccountDeletionLive` an ist, und ohne Funktion antwortet der Server
-  /// mit `PGRST202`, also [AuthRequestRejected].
-  static const String deleteAccountFunction = 'delete_my_account';
+  /// Die Edge Function hinter „Konto löschen“ (P79). Die App ruft nur sie, nie
+  /// die Datenbank: die Schritte danach brauchen den geheimen Schlüssel.
+  static const String deleteAccountFunction = 'delete-account';
 
-  /// SQLSTATE, solange das Konto eine aktive Rolle hat.
-  static const String activeRoleCode = '55000';
+  /// Das Kürzel der Function, solange das Konto eine aktive Rolle hat.
+  static const String activeRoleCode = 'active_role';
 
-  /// Mit dem langen Zeitlimit: die Datenbank bricht nach 8 Sekunden ab, danach
-  /// steht ihr Ergebnis fest und [accountExists] antwortet verlässlich.
   @override
-  Future<void> deleteAccount() async {
-    _signedInUserId();
-    final Object? answer;
+  Future<bool> canDeleteAccount() async {
     try {
-      answer = await _translateDataFailures(
-        () => _client.rpc<Object?>(
-          deleteAccountFunction,
-          // Ohne diese Angabe schickt der Client `null` als Rumpf.
-          params: const <String, dynamic>{},
-        ),
-        _timeout,
-      );
-    } on AuthRequestRejected catch (error) {
-      if (error.code == activeRoleCode) {
-        throw AuthAccountHasRole(
-          code: error.code,
-          stackTrace: error.stackTrace,
-        );
+      final Object? answer = await _askDeletion(const <String, Object?>{
+        'action': 'ready',
+      }, _shortTimeout);
+      return answer is Map && answer['state'] == 'ready';
+    } on AuthFailure {
+      return false;
+    }
+  }
+
+  /// Welches Konto, entnimmt der Server dem Token. Mit dem langen Zeitlimit:
+  /// geschlossen ist das Konto gleich, danach löscht die Function noch. Dauert
+  /// es länger, sagt [accountExists], ob es geschlossen ist.
+  @override
+  Future<AccountDeletionOutcome> deleteAccount() async {
+    _signedInUserId();
+    final Object? answer = await _askDeletion(<String, Object?>{
+      'operation_id': newOperationId(),
+    }, _timeout);
+    return switch (answer) {
+      {'state': 'deleted'} => AccountDeletionOutcome.deleted,
+      {'state': 'closed'} => AccountDeletionOutcome.closed,
+      _ => throw const AuthBackendUnavailable(
+        code: 'delete_account_unconfirmed',
+      ),
+    };
+  }
+
+  Future<Object?> _askDeletion(
+    Map<String, Object?> question,
+    Duration timeout,
+  ) async {
+    try {
+      return await EdgeFunctionCall(
+        _client.functions,
+        deleteAccountFunction,
+        question: question,
+        timeout: timeout,
+      ).answer;
+    } on EdgeFunctionFailure catch (failure, stackTrace) {
+      final String code = failure.code ?? failure.trouble.name;
+      if (failure.code == activeRoleCode) {
+        throw AuthAccountHasRole(code: code, stackTrace: stackTrace);
       }
-      rethrow;
+      final int? status = failure.status;
+      throw status != null && status < 500
+          ? AuthRequestRejected(code: code, stackTrace: stackTrace)
+          : AuthBackendUnavailable(code: code, stackTrace: stackTrace);
     }
-    if (answer case {'data': {'deleted': true}}) {
-      return;
-    }
-    throw const AuthBackendUnavailable(code: 'delete_account_unconfirmed');
   }
 
   @override

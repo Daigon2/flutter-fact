@@ -1,4 +1,5 @@
 import 'package:fact_app/features/identity/data/datasources/remote/auth_remote_data_source.dart';
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
@@ -77,7 +78,10 @@ class SupabaseAuthRepository implements AuthRepository {
       _remote.updatePassword(password);
 
   @override
-  Future<void> deleteAccount() => _remote.deleteAccount();
+  Future<bool> canDeleteAccount() => _remote.canDeleteAccount();
+
+  @override
+  Future<AccountDeletionOutcome> deleteAccount() => _remote.deleteAccount();
 
   @override
   Future<bool> accountExists() => _remote.accountExists();

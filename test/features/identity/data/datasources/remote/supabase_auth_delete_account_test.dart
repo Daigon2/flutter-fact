@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Konto löschen (P14) gegen den echten Vendor-Code über einem [MockClient].
+/// Konto löschen (P14, P79) gegen den echten Vendor-Code über einem [MockClient].
 void main() {
   late SupabaseClient client;
   late List<http.Request> requests;
@@ -70,68 +70,97 @@ void main() {
   Matcher failsWith<T extends AuthFailure>(String? code) =>
       throwsA(isA<T>().having((T failure) => failure.code, 'code', code));
 
+  /// Eine Absage der Function, wie `_shared/http.ts` sie schreibt.
+  http.Response refused(http.Request request, int status, String code) =>
+      reply(request, <String, dynamic>{'error': code}, status);
+
   group('deleteAccount', () {
-    test('ruft die Funktion ohne jede Angabe, welches Konto', () async {
+    test('ruft die Function ohne jede Angabe, welches Konto', () async {
       final SupabaseAuthRemoteDataSource target = await signedIn(
-        (http.Request request) => reply(request, <String, dynamic>{
-          'api_version': 1,
-          'data': <String, dynamic>{'deleted': true, 'already_deleted': false},
-        }),
+        (http.Request request) =>
+            reply(request, <String, dynamic>{'state': 'deleted'}),
       );
 
-      await target.deleteAccount();
+      expect(await target.deleteAccount(), AccountDeletionOutcome.deleted);
 
-      expect(requests.single.url.path, '/rest/v1/rpc/delete_my_account');
+      expect(requests.single.url.path, '/functions/v1/delete-account');
       expect(requests.single.url.query, isEmpty);
-      expect(jsonDecode(requests.single.body), isEmpty);
+      expect(
+        requests.single.headers['Authorization'],
+        'Bearer eyJhbGciOiJIUzI1NiJ9.ACCESS',
+      );
+      final Map<String, dynamic> body =
+          jsonDecode(requests.single.body) as Map<String, dynamic>;
+      expect(body.keys, <String>['operation_id']);
+      expect(body['operation_id'], matches(RegExp(r'^[0-9a-f-]{36}$')));
     });
+
+    test('die Function heißt im Repository genauso', () {
+      expect(
+        File(
+          'supabase/functions/'
+          '${SupabaseAuthRemoteDataSource.deleteAccountFunction}/index.ts',
+        ).existsSync(),
+        isTrue,
+      );
+    });
+
+    test(
+      'geschlossen, aber noch nicht leer, ist ein eigener Ausgang',
+      () async {
+        final SupabaseAuthRemoteDataSource target = await signedIn(
+          (http.Request request) =>
+              reply(request, <String, dynamic>{'state': 'closed'}, 202),
+        );
+
+        expect(await target.deleteAccount(), AccountDeletionOutcome.closed);
+      },
+    );
 
     test('eine aktive Rolle bekommt ihren eigenen Fehler', () async {
       final SupabaseAuthRemoteDataSource target = await signedIn(
-        (http.Request request) => reply(request, <String, dynamic>{
-          'code': '55000',
-          'message': 'active role must be revoked before account deletion',
-        }, 400),
+        (http.Request request) => refused(request, 409, 'active_role'),
       );
 
       await expectLater(
         target.deleteAccount(),
-        failsWith<AuthAccountHasRole>('55000'),
+        failsWith<AuthAccountHasRole>('active_role'),
       );
     });
 
     test('jede andere Absage ist eine Absage', () async {
       final SupabaseAuthRemoteDataSource target = await signedIn(
-        (http.Request request) => reply(request, <String, dynamic>{
-          'code': '42501',
-          'message': 'registered account required',
-        }, 403),
+        (http.Request request) => refused(request, 401, 'sign_in_required'),
       );
 
       await expectLater(
         target.deleteAccount(),
-        failsWith<AuthRequestRejected>('42501'),
+        failsWith<AuthRequestRejected>('sign_in_required'),
       );
     });
 
-    // P91: die Produktion bekommt delete_my_account nicht (Dairen, D10). Ruft
-    // der alte Weg sie trotzdem, antwortet PostgREST mit 404 und PGRST202.
-    // Das ist eine Absage wie jede andere, kein Absturz und kein Erfolg.
-    test('fehlt die Funktion am Server, ist das eine Absage', () async {
+    test('fehlt die Function am Server, ist das eine Absage', () async {
       final SupabaseAuthRemoteDataSource target = await signedIn(
         (http.Request request) => reply(request, <String, dynamic>{
-          'code': 'PGRST202',
-          'details': null,
-          'hint': null,
-          'message':
-              'Could not find the function public.delete_my_account without '
-              'parameters in the schema cache',
+          'code': 'NOT_FOUND',
+          'message': 'Requested function was not found',
         }, 404),
       );
 
       await expectLater(
         target.deleteAccount(),
-        failsWith<AuthRequestRejected>('PGRST202'),
+        failsWith<AuthRequestRejected>('refused'),
+      );
+    });
+
+    test('ein Fehler des Servers sagt nicht, das Konto bestehe noch', () async {
+      final SupabaseAuthRemoteDataSource target = await signedIn(
+        (http.Request request) => refused(request, 502, 'upstream_down'),
+      );
+
+      await expectLater(
+        target.deleteAccount(),
+        failsWith<AuthBackendUnavailable>('upstream_down'),
       );
     });
 
@@ -139,8 +168,9 @@ void main() {
       for (final Object? body in <Object?>[
         null,
         <String, dynamic>{},
+        <String, dynamic>{'state': 'done'},
         <String, dynamic>{
-          'data': <String, dynamic>{'deleted': false},
+          'data': <String, dynamic>{'deleted': true},
         },
       ]) {
         final SupabaseAuthRemoteDataSource target = await signedIn(
@@ -154,7 +184,7 @@ void main() {
       }
     });
 
-    test('wartet länger als die Datenbank, aber nicht ewig', () async {
+    test('wartet, aber nicht ewig', () async {
       final SupabaseAuthRemoteDataSource target = await signedIn(
         (_) => Completer<http.Response>().future,
         timeout: Duration.zero,
@@ -162,7 +192,7 @@ void main() {
 
       await expectLater(
         target.deleteAccount(),
-        failsWith<AuthBackendUnavailable>('timeout'),
+        failsWith<AuthBackendUnavailable>('unanswered'),
       );
     });
 
@@ -181,6 +211,43 @@ void main() {
         failsWith<AuthRequestRejected>('not_signed_in'),
       );
       expect(requests, isEmpty);
+    });
+  });
+
+  group('canDeleteAccount', () {
+    test('fragt die Function, ohne etwas auszulösen', () async {
+      final SupabaseAuthRemoteDataSource target = await signedIn(
+        (http.Request request) =>
+            reply(request, <String, dynamic>{'state': 'ready'}),
+      );
+
+      expect(await target.canDeleteAccount(), isTrue);
+      expect(requests.single.url.path, '/functions/v1/delete-account');
+      expect(jsonDecode(requests.single.body), <String, dynamic>{
+        'action': 'ready',
+      });
+    });
+
+    test('jede andere Antwort heißt nein, ohne zu werfen', () async {
+      final List<FutureOr<http.Response> Function(http.Request)> answers =
+          <FutureOr<http.Response> Function(http.Request)>[
+            // Der Server kennt die Function nicht.
+            (http.Request request) =>
+                reply(request, <String, dynamic>{'code': 'NOT_FOUND'}, 404),
+            // Sie ist da, aber der Schlüssel oder die Migration fehlt.
+            (http.Request request) => refused(request, 503, 'not_configured'),
+            (http.Request request) => reply(request, <String, dynamic>{}),
+            (http.Request request) => reply(request, null),
+            (http.Request request) => throw http.ClientException('kein Netz'),
+            (_) => Completer<http.Response>().future,
+          ];
+      for (final (int index, answer) in answers.indexed) {
+        final SupabaseAuthRemoteDataSource target = await signedIn(
+          answer,
+          shortTimeout: const Duration(milliseconds: 200),
+        );
+        expect(await target.canDeleteAccount(), isFalse, reason: '$index');
+      }
     });
   });
 
@@ -259,24 +326,5 @@ void main() {
         failsWith<AuthRequestRejected>('not_signed_in'),
       );
     });
-  });
-
-  // P91: bis 21.12.2026 hielt dieser Test Name, Antwort und Rollencode gegen
-  // 20261216120000_delete_account.sql. Die Datei ist seitdem leer, weil der
-  // alte Löschweg nicht live gehen darf (Dairen, D10). Solange keine Migration
-  // die Funktion anlegt, darf der Schalter den Weg nicht einschalten.
-  test('ohne Funktion am Server bleibt der Weg in der App aus', () {
-    final bool serverHasFunction = Directory('supabase/migrations')
-        .listSync()
-        .whereType<File>()
-        .any(
-          (File file) => file.readAsStringSync().contains(
-            'function public.'
-            '${SupabaseAuthRemoteDataSource.deleteAccountFunction}(',
-          ),
-        );
-
-    expect(serverHasFunction, isFalse);
-    expect(inAppAccountDeletionLive, isFalse);
   });
 }

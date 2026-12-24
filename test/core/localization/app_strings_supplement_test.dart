@@ -279,6 +279,9 @@ void main() {
         'profil.deleteRunning',
         'profil.deleteDoneTitle',
         'profil.deleteDoneBody',
+        // P79: geschlossen, der Rest folgt am Server.
+        'profil.deleteClosedTitle',
+        'profil.deleteClosedBody',
         'profil.deleteStillThereTitle',
         'profil.deleteOffline',
         'profil.deleteHasRole',

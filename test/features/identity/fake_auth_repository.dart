@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
@@ -374,6 +375,21 @@ class FakeAuthRepository implements AuthRepository {
     return accountIsThere;
   }
 
+  /// Was [canDeleteAccount] antwortet.
+  bool serverCanDelete = true;
+
+  /// Wie oft [canDeleteAccount] gerufen wurde.
+  int canDeleteAccountCount = 0;
+
+  @override
+  Future<bool> canDeleteAccount() async {
+    canDeleteAccountCount++;
+    return serverCanDelete;
+  }
+
+  /// Was [deleteAccount] antwortet, wenn es nicht wirft.
+  AccountDeletionOutcome deleteAccountOutcome = AccountDeletionOutcome.deleted;
+
   /// Was [deleteAccount] wirft, oder `null` für Erfolg.
   AuthFailure? deleteAccountFailure;
 
@@ -388,7 +404,7 @@ class FakeAuthRepository implements AuthRepository {
   int deleteAccountCount = 0;
 
   @override
-  Future<void> deleteAccount() async {
+  Future<AccountDeletionOutcome> deleteAccount() async {
     deleteAccountCount++;
     await deleteAccountGate?.future;
     final problem = deleteAccountFailure;
@@ -398,6 +414,7 @@ class FakeAuthRepository implements AuthRepository {
     if (problem != null) {
       throw problem;
     }
+    return deleteAccountOutcome;
   }
 
   /// Läuft zu Beginn von [signOut]: was vorher schon erledigt sein muss.
