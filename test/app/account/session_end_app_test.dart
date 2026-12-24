@@ -47,6 +47,7 @@ void main() {
     AuthSession session = const AuthSession.signedIn(userId: 'user-1'),
     String? last,
     AppLanguage language = AppLanguage.de,
+    TestRestorationData? restored,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 844)
@@ -76,6 +77,9 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    if (restored != null) {
+      await tester.restoreFrom(restored);
+    }
     await tester.pumpWidget(
       UncontrolledProviderScope(container: container, child: const FactApp()),
     );
@@ -136,6 +140,52 @@ void main() {
       language: AppLanguage.en,
     );
     expect(find.text(english), findsOneWidget);
+  });
+
+  Future<TestRestorationData> kill(WidgetTester tester) async {
+    await tester.pump();
+    final TestRestorationData data = await tester.getRestorationData();
+    await tester.pumpWidget(const SizedBox.shrink());
+    return data;
+  }
+
+  testWidgets('räumt Android die App ab und endet dabei die Sitzung, steht der '
+      'Hinweis da und nicht die alte Seite (E-697)', (tester) async {
+    await start(tester);
+    container.read(appRouterProvider).go(const KioskRoute().location);
+    await tester.pumpAndSettle();
+    final TestRestorationData data = await kill(tester);
+
+    await start(
+      tester,
+      session: const AuthSession.signedOut(),
+      last: 'user-1',
+      restored: data,
+    );
+    expect(find.text(german), findsOneWidget);
+    expect(find.byType(KioskPage), findsNothing);
+
+    // Auch als jemand anderes nicht, und als derselbe ohne Fehler.
+    auth.emit(const AuthSession.signedIn(userId: 'user-2'));
+    await tester.pumpAndSettle();
+    expect(find.byType(KioskPage), findsNothing);
+    auth.emit(const AuthSession.signedIn(userId: 'user-1'));
+    await tester.pumpAndSettle();
+    expect(find.byType(KioskPage), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('wer sich erst in der laufenden App anmeldet, findet seine Seite '
+      'danach auch wieder (E-697)', (WidgetTester tester) async {
+    await start(tester, session: const AuthSession.signedOut());
+    container.read(appRouterProvider).go(const KioskRoute().location);
+    await tester.pumpAndSettle();
+    auth.emit(const AuthSession.signedIn(userId: 'user-1'));
+    await tester.pumpAndSettle();
+    final TestRestorationData data = await kill(tester);
+
+    await start(tester, restored: data);
+    expect(find.byType(KioskPage), findsOneWidget);
   });
 
   group('der Link für ein neues Passwort, während jemand angemeldet ist '

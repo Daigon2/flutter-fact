@@ -168,6 +168,9 @@ enum MainScreen {
 ///
 /// Bewegungen sind aus: es geht um den Zustand, nicht um den Weg dorthin. Wer
 /// fertig ist, ruft [leaveMainScreen].
+///
+/// Mit [restored] startet die App so, wie Android sie nach dem Abräumen aus dem
+/// Speicher wieder öffnet, und niemand geht irgendwohin (P121, E-697).
 Future<ProviderContainer> showMainScreen(
   WidgetTester tester,
   MainScreen screen, {
@@ -177,6 +180,7 @@ Future<ProviderContainer> showMainScreen(
   AppLanguage language = AppLanguage.de,
   ThemeChoice theme = ThemeChoice.light,
   WayRoute? wayRoute,
+  TestRestorationData? restored,
 }) async {
   holdPlatformViews(tester);
   tester.view
@@ -265,10 +269,16 @@ Future<ProviderContainer> showMainScreen(
     ],
   );
 
+  if (restored != null) {
+    await tester.restoreFrom(restored);
+  }
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const FactApp()),
   );
   await _settle(tester);
+  if (restored != null) {
+    return container;
+  }
   // Die Karte lebt, sobald sie ihre Kamera meldet.
   map.look(map.camera!);
   await _settle(tester);

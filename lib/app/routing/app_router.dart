@@ -50,6 +50,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ? const MapRoute().location
         : const LoginRoute().location,
     routes: $appRoutes,
+    // P121, E-697: damit eine Seite ihren eigenen Stand behalten kann.
+    restorationScopeId: 'router',
     redirect: (context, state) => resolveRedirect(
       hasLaunched: ref.read(firstLaunchProvider),
       isSignedIn: ref.read(authSessionProvider).isSignedIn,
@@ -72,7 +74,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // P40: der dritte Zustand der Weiche, der Passwort-Reset.
   ref.listen(passwordRecoveryProvider, (_, _) => router.refresh());
   // P74: ein Link aus der Rücksetz-Mail, der sich nicht einlösen ließ, öffnet
-  // die Anmeldung, außer man ist angemeldet (P121, E-693); dort steht die Meldung und „Vergessen?“ für einen neuen.
+  // die Anmeldung, außer man ist angemeldet (P121, E-693); dort steht die
+  // Meldung und „Vergessen?“ für einen neuen.
   // Ein Ereignis und kein Zustand der Weiche: die Meldung ist mit der ersten
   // Handlung verbraucht, eine Weiche hielte den Nutzer auf `/login` fest.
   //

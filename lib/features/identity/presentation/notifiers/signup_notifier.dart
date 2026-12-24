@@ -264,6 +264,13 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
     }
   }
 
+  /// Die App war aus dem Speicher geräumt, etwa während jemand die Mail
+  /// suchte. Das Konto gibt es schon, der Hinweis gehört wieder hin (P121,
+  /// E-697).
+  void confirmationStillPending() => state = const AsyncData<SignupStatus>(
+    SignupStatus.emailConfirmationPending,
+  );
+
   /// Legt einen Eingabefehler in den Fehlerkanal.
   ///
   /// Über den Fehlerkanal und nicht über ein zweites Feld, damit es genau

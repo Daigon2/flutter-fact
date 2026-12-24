@@ -28,6 +28,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_switch_line.dart';
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
+import 'package:fact_app/features/identity/presentation/widgets/confirmation_mail_resend.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_ghost_button.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
@@ -1369,6 +1370,39 @@ void main() {
       );
       expect(auth.setUsernameCount, 0);
     });
+
+    testWidgets(
+      'räumt Android die App ab, während man die Mail sucht, steht der '
+      'Hinweis danach wieder da (P121, E-697)',
+      (tester) async {
+        auth.signUpCreatesSession = false;
+        await pumpSignup(tester);
+        await fillForm(tester);
+        await submit(tester);
+
+        await tester.restartAndRestore();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SignupPage), findsOneWidget);
+        expect(find.byType(AuthNoticeBox), findsOneWidget);
+        expect(
+          tester
+              .widget<ConfirmationMailResend>(
+                find.byType(ConfirmationMailResend),
+              )
+              .address,
+          'jan@example.de',
+        );
+        expect(
+          tester.widget<TextField>(usernameInput()).controller!.text,
+          'stadtfuchs_m',
+        );
+        expect(
+          tester.widget<TextField>(authFieldInput(1)).controller!.text,
+          isEmpty,
+        );
+      },
+    );
 
     testWidgets('ein fehlgeschlagenes Schreiben des Usernames wird gemeldet', (
       tester,
