@@ -1501,6 +1501,9 @@ void main() {
         'rally.lead.endAsk.onWay',
         'rally.lead.endAsk.silent',
         'rally.trial.estimate',
+        'rally.trial.question',
+        'rally.trial.words',
+        'rally.trial.note',
         // Ende geplante Runde.
         'rally.round.loading',
         'rally.round.needsNet',

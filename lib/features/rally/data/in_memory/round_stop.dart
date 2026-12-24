@@ -155,6 +155,11 @@ final class FactStopQuestion extends StopQuestion {
   bool? check(String language, String answer) => puzzle.check(language, answer);
 }
 
+/// [number], wie man sie auf Deutsch tippt: „12“, „1,5“.
+String germanNumber(PlanNumber number) => number.isWhole
+    ? '${number.thousandths ~/ 1000}'
+    : '${number.thousandths / 1000}'.replaceFirst('.', ',');
+
 /// Eine Frage der Leitung.
 final class OwnStopQuestion extends StopQuestion {
   /// Fragt [own]. [random] mischt die Auswahl, einmal für alle Teams. Die
@@ -199,6 +204,15 @@ final class OwnStopQuestion extends StopQuestion {
   };
 
   static String _idOf(int spot) => String.fromCharCode(0x61 + spot);
+
+  /// Was man auf Deutsch tippt, um richtigzuliegen. Nur für die Gespielten im
+  /// Probebetrieb, im Stand steht das nie.
+  String get rightAnswer => switch (own.solution) {
+    ChoiceSolution(:final int? correct) => _idOf(_order.indexOf(correct!)),
+    TextSolution(:final List<String> accepted) => accepted.first,
+    NumberSolution(:final PlanNumber? value) => germanNumber(value!),
+    EstimateSolution(:final PlanNumber? value) => germanNumber(value!),
+  };
 
   @override
   String? hintIn(String language) => own.hint.isEmpty ? null : own.hint;

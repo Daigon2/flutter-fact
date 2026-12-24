@@ -217,6 +217,18 @@ final class InMemoryRallyServer {
 
   String _newId() => 'r${++_lastId}';
 
+  /// Die eigene Frage an Station [no] von [round] samt Lösung, für die
+  /// Gespielten im Probebetrieb. Über ein Handy kommt niemand hier heran.
+  OwnStopQuestion? ownQuestionAt(RoundId round, int no) => switch (_rounds
+      .where((_Round each) => each.id == round)
+      .firstOrNull
+      ?.stations
+      .elementAtOrNull(no - 1)
+      ?.question) {
+    final OwnStopQuestion question => question,
+    _ => null,
+  };
+
   // Finden ------------------------------------------------------------------
 
   /// Die Runden von [person], fällige Übergänge nachgeholt.

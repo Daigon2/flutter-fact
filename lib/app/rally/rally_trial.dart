@@ -10,6 +10,7 @@ library;
 
 import 'dart:async';
 
+import 'package:fact_app/app/rally/rally_trial_plan.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -17,6 +18,7 @@ import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/rally/data/in_memory/in_memory_rally_server.dart';
 import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
+import 'package:fact_app/features/rally/data/in_memory/round_stop.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
@@ -32,7 +34,6 @@ import 'package:fact_app/features/rally/domain/round_route.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
-import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -117,73 +118,6 @@ RallyPuzzleText _textOf(
   );
 }
 
-/// Ein fertiger Plan aus [puzzles], solange es keinen Planer gibt (R14): in der
-/// Stadt mit den meisten Rätseln von Ort zu Ort, immer zum nächsten. An der
-/// zweiten Station steht die Schätzfrage [estimate], damit man das Finale
-/// erlebt. `null` ohne genug Orte.
-RallyPlan? trialPlanOf(
-  Iterable<RallyPuzzle> puzzles, {
-  required String languageCode,
-  required String title,
-  required String estimate,
-}) {
-  final Map<CityId, List<RallyPuzzle>> cities = <CityId, List<RallyPuzzle>>{};
-  final Set<int> facts = <int>{};
-  for (final RallyPuzzle puzzle in puzzles) {
-    if (puzzle.isEligible(<String>[languageCode]) && facts.add(puzzle.factId)) {
-      (cities[puzzle.cityId] ??= <RallyPuzzle>[]).add(puzzle);
-    }
-  }
-  if (cities.isEmpty) {
-    return null;
-  }
-  final List<RallyPuzzle> left = cities.values.reduce(
-    (List<RallyPuzzle> a, List<RallyPuzzle> b) => b.length > a.length ? b : a,
-  );
-  if (left.length < _trialStations) {
-    return null;
-  }
-  // In die Mitte der Liste, dort liegen nach Kennung meist bekannte Orte.
-  final List<RallyPuzzle> route = <RallyPuzzle>[
-    left.removeAt(left.length ~/ 2),
-  ];
-  while (route.length < _trialStations) {
-    final RoundPoint here = route.last.point;
-    final RallyPuzzle next = left.reduce(
-      (RallyPuzzle a, RallyPuzzle b) =>
-          here.metersTo(b.point) < here.metersTo(a.point) ? b : a,
-    );
-    left.remove(next);
-    route.add(next);
-  }
-  return RallyPlan(
-    cityId: route.first.cityId,
-    languageCode: languageCode,
-    title: title,
-    start: OwnPlace(
-      route.first.point,
-      name: route.first.texts[languageCode]!.place,
-    ),
-    stations: <PlanStation>[
-      for (final (int i, RallyPuzzle puzzle) in route.indexed)
-        PlanStation(
-          place: FactPlace(puzzle.factId),
-          question: i + 1 == _estimateStation
-              ? OwnQuestion(
-                  question: estimate,
-                  solution: const EstimateSolution(PlanNumber.whole(8430)),
-                )
-              : FactQuestion(puzzle.puzzleId),
-        ),
-    ],
-    // Mit Zeitlimit, sonst ließe sich das Verlängern nicht ausprobieren.
-    settings: const PlanSettings(limit: Duration(minutes: 60)),
-  );
-}
-
-const int _trialStations = 5;
-const int _estimateStation = 2;
-
 /// Der gespielte Server und wer außer der Person am Handy mitspielt.
 final class RallyTrial {
   /// Erzeugt den Probebetrieb. [pace] ist die Zeit, die eine gespielte Person
@@ -196,11 +130,12 @@ final class RallyTrial {
   /// Wer dazukommen kann, der Reihe nach.
   static const List<String> names = <String>['Mia', 'Ben', 'Lea'];
 
-  /// Was sie bei der Schätzfrage tippen.
-  static const Map<String, String> guesses = <String, String>{
-    'Mia': '6500',
-    'Ben': '9100',
-    'Lea': '12000',
+  /// Um wie viel sie bei einer Schätzfrage danebenliegen, in Prozent vom
+  /// echten Wert. Mia rät zu tief, Lea viel zu hoch.
+  static const Map<String, int> guesses = <String, int>{
+    'Mia': 77,
+    'Ben': 108,
+    'Lea': 142,
   };
 
   /// Siehe Konstruktor.
@@ -216,19 +151,18 @@ final class RallyTrial {
   RallyRounds phoneOf(String? account, {required String languageCode}) =>
       _phoneOf(account, languageCode);
 
-  /// Die Pläne von [account]. Der erste heißt [title] und liegt schon bereit.
+  /// Die Pläne von [account]. Der erste liegt schon bereit, mit den eigenen
+  /// Texten [words].
   RallyPlans plansOf(
     String? account, {
     required String languageCode,
-    required String title,
-    required String estimate,
+    required TrialWords words,
   }) {
     final InMemoryRallyPhone phone = _phoneOf(account, languageCode);
     final RallyPlan? example = trialPlanOf(
       _puzzles,
       languageCode: languageCode,
-      title: title,
-      estimate: estimate,
+      words: words,
     );
     if (account != null && example != null && _hasPlan.add(phone.person)) {
       // Der Aufruf kommt vor dem ersten `list` an, sie laufen der Reihe nach.
@@ -303,14 +237,12 @@ final class RallyTrial {
   /// andere ein Handy hat. Am Ende löst sie auf.
   Future<RoundCode?> beInvitedToMeeting({
     required String languageCode,
-    required String title,
-    required String estimate,
+    required TrialWords words,
   }) async {
     final RallyPlan? example = trialPlanOf(
       _puzzles,
       languageCode: languageCode,
-      title: title,
-      estimate: estimate,
+      words: words,
     );
     final _TrialMate? mate = example == null ? null : _nextMate();
     if (mate == null) {
@@ -326,7 +258,7 @@ final class RallyTrial {
           plan: plan.id,
           planVersion: plan.version,
           settings: RoundSettings(
-            title: title,
+            title: words.title,
             teamCount: 2,
             appointment: RoundAppointment(_server.now),
             limit: example.settings.limit,
@@ -384,6 +316,7 @@ final class RallyTrial {
       name,
       _server.phone(RallyPerson.account()),
       pace,
+      _server.ownQuestionAt,
     );
     _mates.add(mate);
     return mate;
@@ -403,11 +336,12 @@ final class RallyTrial {
 /// lässt sie ihm die Arbeit und antwortet nur an jeder dritten Station, damit
 /// man auch sieht, wie das ist.
 final class _TrialMate {
-  _TrialMate(this.name, this.phone, this._pace);
+  _TrialMate(this.name, this.phone, this._pace, this._ownQuestionAt);
 
   final String name;
   final InMemoryRallyPhone phone;
   final Duration _pace;
+  final OwnStopQuestion? Function(RoundId round, int station) _ownQuestionAt;
 
   StreamSubscription<RoundUpdate>? _watching;
   Timer? _next;
@@ -510,7 +444,7 @@ final class _TrialMate {
     }
     // Die Schätzfrage bleibt, sonst wäre das Finale nur halb so schön.
     final int? last = other.open
-        .where((int no) => no != _estimateStation)
+        .where((int no) => no != trialEstimateStation)
         .lastOrNull;
     return done >= 4 &&
             last != null &&
@@ -558,7 +492,8 @@ final class _TrialMate {
     if (station.state == StationState.ahead) {
       return hasHuman ? null : ReportArrival(station.no, ArrivalKind.located);
     }
-    if (hasHuman && !isThird) {
+    final RoundQuestion? question = station.question;
+    if (hasHuman && !isThird || question == null) {
       return null;
     }
     // Ohne Menschen geht jede dritte daneben, sonst wäre es kein Spiel.
@@ -569,9 +504,29 @@ final class _TrialMate {
       station.no,
       attempt: station.state == StationState.secondTry ? 2 : 1,
       languageCode: 'de',
-      answer: station.question!.isEstimate
-          ? RallyTrial.guesses[name]!
-          : trialAnswerOf(station.question!),
+      answer: _answerTo(question, _ownQuestionAt(round.id, station.no)),
     );
+  }
+
+  /// Was sie tippt. Zu einer eigenen Frage steht die Lösung nirgends im Stand,
+  /// deshalb schaut sie beim gespielten Server nach.
+  String _answerTo(RoundQuestion question, OwnStopQuestion? own) {
+    if (own == null) {
+      return trialAnswerOf(question);
+    }
+    return switch (own.own.solution) {
+      EstimateSolution(:final PlanNumber value?) => germanNumber(
+        // Ganze Zahlen bleiben ganz, sonst rät sie „2,31 Kinder“.
+        value.isWhole
+            ? PlanNumber.whole(
+                (value.thousandths * RallyTrial.guesses[name]! / 100000)
+                    .round(),
+              )
+            : PlanNumber.thousandths(
+                (value.thousandths * RallyTrial.guesses[name]! / 100).round(),
+              ),
+      ),
+      _ => own.rightAnswer,
+    };
   }
 }

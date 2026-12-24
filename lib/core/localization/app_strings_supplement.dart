@@ -2394,6 +2394,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.endAsk.silent':
         'Länger nicht verbunden: {teams}. Antworten, die dort noch auf Netz warten, kämen zu spät.',
     'rally.trial.estimate': 'Wie viele Schritte ist Mia gestern gegangen?',
+    'rally.trial.question': 'Wie heißt die App, mit der ihr gerade spielt?',
+    'rally.trial.words':
+        'Hier gibt es nichts zu lösen. Macht ein Foto von eurem Team und zieht weiter.',
+    'rally.trial.note': 'Läuft bei euch! Als Nächstes wird geschätzt.',
     // Ende geplante Runde.
     'rally.round.loading': 'Deine Runde wird geladen …',
     'rally.round.needsNet': 'Deine Runde erscheint, sobald du Netz hast.',
@@ -4993,6 +4997,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.endAsk.silent':
         'Not online for a while: {teams}. Answers still waiting there would arrive too late.',
     'rally.trial.estimate': 'How many steps did Mia take yesterday?',
+    'rally.trial.question': 'What’s the name of the app you’re playing with?',
+    'rally.trial.words':
+        'Nothing to solve here. Take a photo of your team and move on.',
+    'rally.trial.note': 'Nicely done! Next up: a wild guess.',
     // Ende geplante Runde.
     'rally.round.loading': 'Loading your round…',
     'rally.round.needsNet': 'Your round will show up as soon as you’re online.',
