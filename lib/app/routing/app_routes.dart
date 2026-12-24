@@ -622,8 +622,9 @@ class _FactDetail extends StatelessWidget {
           tourNote: tourNoteFor(ref, factId),
           // J172: der Kopf einer Geschichte ohne eigenes Bild.
           cityPicture: (Fact fact) => factCityPictureOf(fact, strings),
-          // P127: das Fähnchen auf einem Nutzerfoto.
-          photoReport: (Fact fact, String photoId) => storyPhotoReport(
+          // P127: auf einem Nutzerfoto das Fähnchen, auf dem eigenen „Foto
+          // entfernen“.
+          photoReport: (Fact fact, String photoId) => storyPhotoAction(
             fact,
             photoId,
             account: account,
@@ -1492,6 +1493,8 @@ class RallyRoundRoute extends GoRouteData with $RallyRoundRoute {
         unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
     onPickTeam: (RoundId round) =>
         RallyMeetRoute(id: round.value).pushReplacement(context),
+    onOpenPlan: (PlanId plan) =>
+        unawaited(RallyPlannerRoute(id: plan.value).push<void>(context)),
   ).inColumn();
 }
 

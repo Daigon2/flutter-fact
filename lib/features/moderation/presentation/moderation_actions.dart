@@ -308,9 +308,9 @@ String _messageOf(
   return '$message $undo';
 }
 
-/// Der Betreff, mit dem ein Gast eine Geschichte oder ein Foto per Mail meldet.
-/// Wer darauf oder darin vorkommt, soll dafür kein Konto anlegen müssen (E5,
-/// E-818).
+/// Der Betreff, mit dem ein Gast etwas per Mail meldet. Wer darauf oder darin
+/// vorkommt, soll dafür kein Konto anlegen müssen (E5, E-818, E-883). Eine
+/// Person sieht ein Gast nirgends, die Rangliste gibt es nur mit Konto.
 String? _mailSubject(AppStrings strings, ModerationTarget target) =>
     switch (target) {
       StoryTarget(:final int factId) =>
@@ -319,7 +319,11 @@ String? _mailSubject(AppStrings strings, ModerationTarget target) =>
         'moderation.photoMailSubject',
         params: <String, String>{'id': photoId},
       ),
-      PlayerTarget() || CommentTarget() => null,
+      CommentTarget(:final String commentId) => strings.text(
+        'moderation.commentMailSubject',
+        params: <String, String>{'id': commentId},
+      ),
+      PlayerTarget() => null,
     };
 
 /// Ohne Konto sagt die App das gleich, statt erst nach Grund oder

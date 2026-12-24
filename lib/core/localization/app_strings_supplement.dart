@@ -869,6 +869,24 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.photo.state.rejected': 'Dein Foto haben wir nicht genommen.',
     'creator.photo.state.removed': 'Die Redaktion hat dein Foto entfernt.',
     'creator.photo.state.replaced': 'Wir zeigen hier ein anderes Bild.',
+    // E-816: das eigene Foto wieder wegnehmen.
+    'creator.photo.removeTitle': 'Foto entfernen?',
+    'creator.photo.removeBody':
+        'Deine Geschichte bleibt, nur das Foto verschwindet. Zurückholen lässt '
+        'es sich nicht.',
+    'creator.photo.removeOpen':
+        'Wer die Geschichte gerade offen hat, sieht es dort noch, bis sie '
+        'wieder zu ist.',
+    'creator.photo.removing': 'Foto wird entfernt …',
+    'creator.photo.removed': 'Dein Foto ist weg. Die Geschichte bleibt.',
+    'creator.photo.removeFailed':
+        'Das hat nicht geklappt. Dein Foto ist wohl noch da, versuch es bitte '
+        'noch einmal.',
+    'creator.photo.removeSending':
+        'Dein Foto geht gerade hinaus. Versuch es gleich noch einmal.',
+    'creator.photo.removeAccount':
+        'Du bist nicht mehr mit diesem Konto angemeldet. Melde dich an und '
+        'versuch es noch einmal.',
     'creator.photo.reason.person': 'Darauf ist jemand zu erkennen.',
     'creator.photo.reason.plate': 'Darauf ist ein Kennzeichen zu lesen.',
     'creator.photo.reason.wrongPlace': 'Es zeigt einen anderen Ort.',
@@ -978,7 +996,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Was beim Abmelden verloren geht, weil es nur am Gerät liegt (P121,
     // E-634). Vorläufig, Frage J200.
     'profil.signOutLoses':
-        'Das liegt nur auf diesem Handy und wird beim Abmelden gelöscht:',
+        'Das ist nur auf diesem Gerät gespeichert und wird beim Abmelden gelöscht:',
     'profil.signOutLoses.streak.one': 'deine Lese-Serie ({n} Tag)',
     'profil.signOutLoses.streak.other': 'deine Lese-Serie ({n} Tage)',
     'profil.signOutLoses.hunt': 'deine offene Schnitzeljagd',
@@ -1023,6 +1041,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Zum Melden brauchst du ein Konto. Ohne Konto schreib uns eine Mail:\n{address}',
     'moderation.photoMail': 'Mail schreiben',
     'moderation.photoMailSubject': 'Foto melden ({id})',
+    // P145, E-883.
+    'moderation.commentMailSubject': 'Kommentar melden ({id})',
     'moderation.detailsLabel': 'Was sollen wir noch wissen? (freiwillig)',
     'moderation.send': 'Melden',
     'moderation.reported': 'Danke für deine Meldung. Wir sehen sie uns an.',
@@ -1572,7 +1592,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.teamCount.other': '{n} Teams',
     'rally.plan.occasion.title': 'Was ist der Anlass?',
     'rally.plan.occasion.birthday': 'Geburtstag',
-    'rally.plan.occasion.birthdayBody': 'Für alle, die mitfeiern',
+    'rally.plan.occasion.birthdayBody':
+        'Mit Fragen über das Geburtstagskind, wenn du magst',
     'rally.plan.occasion.company': 'Firma oder Verein',
     'rally.plan.occasion.companyBody': 'Das Los kann die Abteilungen mischen',
     'rally.plan.occasion.bachelorParty': 'Junggesellenabschied',
@@ -1657,6 +1678,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.discardTitle': 'Entwurf verwerfen?',
     'rally.plan.discardBody':
         'Er liegt nur auf diesem Handy und lässt sich danach nicht zurückholen.',
+    'rally.save.title': 'Diesen Weg behalten?',
+    'rally.save.body':
+        'Speicher ihn als eigene Rallye. Dann kannst du ihn ändern und andere damit losschicken.',
+    'rally.save.guest':
+        'Mit einem Konto kannst du ihn als eigene Rallye speichern und andere damit losschicken.',
+    'rally.save.save': 'Weg speichern',
+    'rally.save.name': 'Runde vom {date}',
+    'rally.save.doneTitle': 'Gespeichert',
+    'rally.save.done': 'Du findest den Weg unter „Spielen“ bei deinen Rallyes.',
+    'rally.save.open': 'Ansehen',
+    'rally.save.full':
+        'Du hast schon {n} Rallyes gespeichert. Lösch unter „Spielen“ eine davon, dann passt dieser Weg dazu.',
     'rally.plan.save': 'Speichern',
     'rally.plan.invite': 'Gäste einladen',
     'rally.plan.later': 'Später',
@@ -1701,6 +1734,143 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.station.laterOf': 'Station {n} später',
     'rally.plan.station.moved': 'Jetzt Station {n}',
     'rally.plan.station.add': 'Station dazunehmen',
+    'rally.plan.row.allFact': '{n}, alle von FACT',
+    'rally.plan.row.allOwn': '{n}, alle von dir',
+    'rally.plan.row.someOwn.one': '{all}, davon eine von dir',
+    'rally.plan.row.someOwn.other': '{all}, davon {n} von dir',
+    'rally.plan.arranged.title': 'Schon verabredet',
+    'rally.plan.arranged':
+        'Eure Verabredung behält die Stationen und Fragen vom Tag der Einladung. Was du jetzt änderst, gilt erst für die nächste.',
+    'rally.plan.station.yours': 'Deine Frage',
+    'rally.plan.station.yourEstimate': 'Deine Schätzfrage',
+    'rally.plan.station.textOnly': 'Nur ein Text',
+    'rally.plan.station.nothing': 'Keine Frage',
+    'rally.plan.station.empty':
+        'Hier kommen die Teams nur vorbei. Schreib ihnen etwas oder stell eine Frage.',
+    'rally.plan.station.unsolved': 'Die richtige Antwort fehlt noch.',
+    'rally.plan.station.own': 'Eigene Frage stellen',
+    'rally.plan.station.ownChange': 'Frage ändern',
+    'rally.plan.station.tip': 'Hinweis und Auflösung',
+    'rally.plan.station.explanation': 'Auflösung dazu',
+    'rally.plan.station.wordsOnly': 'Keine Frage, nur ein Text',
+    'rally.plan.station.words': 'Text für diese Station',
+    'rally.plan.station.fact': 'Wieder die Frage von FACT',
+    'rally.plan.station.note': 'Nachricht für danach',
+    'rally.plan.station.noteBody': 'Kommt, sobald ein Team hier fertig ist',
+    'rally.plan.station.preview': 'So sehen es die Teams',
+    'rally.plan.station.placeTitle': 'Ort und Reihenfolge',
+    'rally.plan.station.rename': 'Ort umbenennen',
+    'rally.plan.spot.unnamed': 'Dein Ort',
+    'rally.plan.spot.choose': 'Eigener Ort',
+    'rally.plan.spot.chooseBody': 'Du zeigst auf der Karte, wo',
+    'rally.plan.spot.title': 'Wo ist die Station?',
+    'rally.plan.spot.body':
+        'Schieb die Karte, bis die Fahne an der richtigen Stelle steht.',
+    'rally.plan.spot.here': 'Hier ist die Station',
+    'rally.plan.issue.write': 'Schreiben',
+    'rally.plan.issue.noEstimate':
+        'Noch keine Schätzfrage. Ohne sie steht oft schon vor dem Finale fest, wer gewinnt.',
+    'rally.plan.issue.noQuestion': 'An Station {n} steht noch keine Frage.',
+    'rally.plan.issue.noAnswer':
+        'An Station {n} fehlt noch die richtige Antwort.',
+    'rally.plan.issue.noWrong':
+        'An Station {n} fehlt noch eine falsche Antwort zur Auswahl.',
+    'rally.plan.issue.sameAnswers':
+        'An Station {n} steht dieselbe Antwort zweimal.',
+    'rally.plan.issue.number':
+        'Die Zahl an Station {n} ist zu groß, oder der Spielraum ist kleiner als null.',
+    'rally.plan.issue.tolerance':
+        'Die Zahl an Station {n} muss genau stimmen. Erlaub lieber ein bisschen Spielraum.',
+    'rally.plan.issue.nothing':
+        'An Station {n} gibt es noch nichts zu lesen und nichts zu lösen.',
+    'rally.plan.issue.noName': 'Station {n} hat noch keinen Namen.',
+    'rally.own.left.one': 'Noch ein Zeichen',
+    'rally.own.left.other': 'Noch {n} Zeichen',
+    'rally.own.take': 'Übernehmen',
+    'rally.own.care':
+        'Alle Teams lesen mit. Lass weg, was jemandem peinlich wäre.',
+    'rally.own.coins': 'Eigene Fragen bringen Punkte, aber keine Coins.',
+    'rally.own.question.title': 'Was willst du wissen?',
+    'rally.own.question.field': 'Deine Frage',
+    'rally.own.idea.title': 'Oder nimm einen Anfang:',
+    'rally.own.idea.birthday.bike':
+        'Wie viele Kilometer ist das Geburtstagskind letztes Jahr geradelt?',
+    'rally.own.idea.birthday.year':
+        'In welchem Jahr kam das Geburtstagskind in diese Stadt?',
+    'rally.own.idea.birthday.lost':
+        'Was hat das Geburtstagskind genau hier verloren?',
+    'rally.own.idea.birthday.pet':
+        'Wie hieß das erste Haustier des Geburtstagskinds?',
+    'rally.own.idea.company.coffee':
+        'Wie viele Tassen Kaffee trinken wir in einem Monat?',
+    'rally.own.idea.company.sign': 'Was stand auf unserem ersten Firmenschild?',
+    'rally.own.idea.company.longest': 'Wer ist schon am längsten bei uns?',
+    'rally.own.idea.bachelorParty.messages':
+        'Wie viele Nachrichten gingen in der ersten Woche hin und her?',
+    'rally.own.idea.bachelorParty.met':
+        'Wo haben sich die beiden kennengelernt?',
+    'rally.own.idea.bachelorParty.first':
+        'Wer hat zuerst „Ich liebe dich“ gesagt?',
+    'rally.own.idea.kids.steps':
+        'Wie viele Schritte sind es einmal um den Platz?',
+    'rally.own.idea.kids.windows': 'Wie viele Fenster hat das Haus vor euch?',
+    'rally.own.idea.kids.animal': 'Welches Tier versteckt sich hier?',
+    'rally.own.idea.justSo.stairs':
+        'Wie viele Stufen führen bis ganz nach oben?',
+    'rally.own.idea.justSo.before': 'Was war früher in diesem Haus?',
+    'rally.own.idea.justSo.door': 'Welche Farbe hat die Tür?',
+    'rally.own.kind.title': 'Wie antworten die Teams?',
+    'rally.own.kind.choice': 'Zum Auswählen',
+    'rally.own.kind.choiceBody': 'Mehrere Antworten, eine stimmt',
+    'rally.own.kind.text': 'Mit einem Wort',
+    'rally.own.kind.textBody': 'Kleine Tippfehler zählen nicht',
+    'rally.own.kind.number': 'Mit einer Zahl',
+    'rally.own.kind.numberBody': 'Sie muss genau stimmen',
+    'rally.own.kind.estimate': 'Schätzen',
+    'rally.own.kind.estimateBody':
+        'Wer am nächsten dran ist, gewinnt. Aufgelöst wird im Finale',
+    'rally.own.answer.title': 'Was ist richtig?',
+    'rally.own.answer.right': 'Richtige Antwort',
+    'rally.own.answer.wrong': 'Falsche Antwort',
+    'rally.own.answer.wrongToo': 'Noch eine falsche',
+    'rally.own.answer.spelling': 'Das zählt auch',
+    'rally.own.answer.number': 'Richtige Zahl',
+    'rally.own.answer.range': 'So weit daneben zählt auch',
+    'rally.own.answer.value': 'Echter Wert',
+    'rally.own.answer.more': 'Noch eine Antwort',
+    'rally.own.answer.moreSpelling': 'Noch etwas gelten lassen',
+    'rally.own.answer.choiceBody':
+        'Beim Spielen stehen die Antworten gemischt.',
+    'rally.own.answer.textBody':
+        'Groß oder klein, mit oder ohne Akzent: Das ist egal.',
+    'rally.own.answer.numberBody':
+        'Die Teams dürfen auch „1,5“ oder „1.5“ schreiben.',
+    'rally.own.answer.estimateBody': 'Alle sehen den Wert erst im Finale.',
+    'rally.own.tip.title': 'Hilfst du ein bisschen?',
+    'rally.own.tip.hint': 'Hinweis',
+    'rally.own.tip.hintBody': 'Wer ihn aufdeckt, bekommt weniger Punkte.',
+    'rally.own.tip.explanation': 'Auflösung',
+    'rally.own.tip.explanationBody':
+        'Die Geschichte dahinter. Wer richtig liegt, liest sie sofort, alle anderen nach der Rallye.',
+    'rally.own.words.title': 'Was sollen die Teams hier lesen?',
+    'rally.own.words.field': 'Dein Text',
+    'rally.own.words.body':
+        'Er steht da, sobald ein Team ankommt. Zu lösen gibt es nichts, also auch keine Punkte.',
+    'rally.own.words.bodyToo':
+        'Er steht über der Frage, sobald ein Team ankommt.',
+    'rally.own.message.title': 'Was kommt danach?',
+    'rally.own.message.field': 'Deine Nachricht',
+    'rally.own.message.body':
+        'Ein Team liest sie erst, wenn es hier fertig ist, auch nach einer falschen Antwort.',
+    'rally.own.spot.title': 'Wie heißt der Ort?',
+    'rally.own.spot.field': 'Name des Orts',
+    'rally.own.spot.body':
+        'Die Teams sehen ihn auf dem Weg. Schreib ihn so, dass sie die Stelle finden.',
+    'rally.preview.title': 'So sehen es die Teams',
+    'rally.preview.body': 'Zum Ansehen, nicht zum Antippen.',
+    'rally.preview.after': 'Und danach:',
+    'rally.preview.fact':
+        'Hier antworten die Teams, zum Tippen oder zum Auswählen.',
     'rally.plan.swap.title': 'Welcher Ort stattdessen?',
     'rally.plan.add.title': 'Welche Station kommt dazu?',
     'rally.plan.add.none': 'In der Nähe gibt es keine weiteren Stationen.',
@@ -1778,6 +1948,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.when.clock': 'Um wie viel Uhr?',
     'rally.meet.when.otherTime': 'Andere Uhrzeit',
     'rally.meet.when.noTime': 'Uhrzeit ist noch offen',
+    'rally.meet.when.late':
+        'Unsere Vorschläge sind für heute schon vorbei. Nimm eine andere Uhrzeit oder einen anderen Tag.',
     'rally.meet.guests.title': 'Wer kommt?',
     'rally.meet.guests.bodyTeams':
         'Vornamen reichen. Damit lost FACT die Teams aus. Jedes Teamhandy sieht nur die Namen seines Teams, und nach der Rallye ist die Liste weg.',
@@ -1814,7 +1986,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.fail.limit':
         'Du hast schon {n} offene Verabredungen. Sag erst eine davon ab.',
     'rally.meet.fail.past':
-        'Dieser Tag ist am Treffpunkt schon vorbei. Wähl einen anderen.',
+        'Dieser Termin ist am Treffpunkt schon vorbei. Wähl einen späteren.',
     'rally.meet.fail.notListed':
         'Dieser Name steht nicht auf der Liste oder ist schon vergeben. Frag die Spielleitung.',
     'rally.meet.fail.taken': 'Dieses Team hat schon ein Handy.',
@@ -2208,6 +2380,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.guess.later': 'Wie nah ihr dran seid, zeigt das Finale.',
     'rally.guess.yours': 'Euer Tipp',
     'rally.score.guessed': 'Tipp abgegeben',
+    'rally.score.visited': 'dort gewesen',
+    'rally.own.note': 'Eine Nachricht für euch',
+    'rally.own.writtenInGerman': 'Auf Deutsch geschrieben',
+    'rally.own.writtenInEnglish': 'Auf Englisch geschrieben',
+    'rally.own.report': 'Text melden',
+    'rally.own.reportName': 'Text zu „{place}“',
+    'rally.own.later': 'Was richtig ist, seht ihr nach der Rallye.',
+    'rally.own.solution': 'Richtig ist: {answer}',
+    'rally.own.solution.range': '{n}, {range} mehr oder weniger zählt auch',
+    'rally.visit.body': 'Hier gibt es nichts zu lösen.',
+    'rally.visit.empty':
+        'Hier gibt es nichts zu lösen. Schaut euch um, dann geht es weiter.',
+    'rally.late.note': 'Station {n}: Da ist noch eine Nachricht für euch',
+    'rally.late.read': 'Lesen',
+    'rally.result.noQuestion': 'Station ohne Frage',
     'rally.late.guessed': 'Station {n}: Euer Tipp ist angekommen',
     'rally.done.planned':
         'Sobald alle Teams fertig sind, beginnt das Finale. Bleibt in der Nähe.',
@@ -2236,6 +2423,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.endAsk.silent':
         'Länger nicht verbunden: {teams}. Antworten, die dort noch auf Netz warten, kämen zu spät.',
     'rally.trial.estimate': 'Wie viele Schritte ist Mia gestern gegangen?',
+    'rally.trial.question': 'Wie heißt die App, mit der ihr gerade spielt?',
+    'rally.trial.words':
+        'Hier gibt es nichts zu lösen. Macht ein Foto von eurem Team und zieht weiter.',
+    'rally.trial.note': 'Läuft bei euch! Als Nächstes wird geschätzt.',
     // Ende geplante Runde.
     'rally.round.loading': 'Deine Runde wird geladen …',
     'rally.round.needsNet': 'Deine Runde erscheint, sobald du Netz hast.',
@@ -2298,6 +2489,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Eine Antwort konnten wir nicht mehr abgeben. Sie zählt nicht.',
     'rally.notice.ok': 'Verstanden',
     'rally.failure.offline': 'Keine Verbindung. Versuch es gleich noch mal.',
+    // P145, E-876.
+    'rally.map.offline': 'Ohne Netz bleibt die Karte oft leer.',
     'rally.last.body':
         'Die letzten Antworten kommen noch an. Gleich steht hier das Ergebnis.',
     'rally.last.offline': 'Das Ergebnis kommt, sobald du Netz hast.',
@@ -3368,6 +3561,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.photo.state.rejected': 'We didn’t use your photo.',
     'creator.photo.state.removed': 'Our editors removed your photo.',
     'creator.photo.state.replaced': 'We’re showing a different picture here.',
+    'creator.photo.removeTitle': 'Remove this photo?',
+    'creator.photo.removeBody':
+        'Your story stays, only the photo goes. You can’t get it back.',
+    'creator.photo.removeOpen':
+        'Anyone who has the story open right now will still see it there until '
+        'they close it.',
+    'creator.photo.removing': 'Removing photo…',
+    'creator.photo.removed': 'Your photo is gone. The story stays.',
+    'creator.photo.removeFailed':
+        'That didn’t work. Your photo is probably still there, so please try '
+        'again.',
+    'creator.photo.removeSending':
+        'Your photo is being sent right now. Try again in a moment.',
+    'creator.photo.removeAccount':
+        'You’re no longer signed in to this account. Sign in and try again.',
     'creator.photo.reason.person': 'Someone can be recognized in it.',
     'creator.photo.reason.plate': 'A license plate can be read in it.',
     'creator.photo.reason.wrongPlace': 'It shows a different place.',
@@ -3460,7 +3668,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.deleteMailSubject': 'Delete account',
     'profil.deleteMailBody': 'Please delete my FACT account.\n\nMy username: ',
     'profil.signOutLoses':
-        'This is stored only on this phone and will be deleted when you sign out:',
+        'This is stored only on this device and will be deleted when you sign out:',
     'profil.signOutLoses.streak.one': 'your reading streak ({n} day)',
     'profil.signOutLoses.streak.other': 'your reading streak ({n} days)',
     'profil.signOutLoses.hunt': 'your unfinished scavenger hunt',
@@ -3499,6 +3707,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'You need an account to report this. Without one, send us an email:\n{address}',
     'moderation.photoMail': 'Write an email',
     'moderation.photoMailSubject': 'Report photo ({id})',
+    'moderation.commentMailSubject': 'Report comment ({id})',
     'moderation.detailsLabel': 'Anything else we should know? (optional)',
     'moderation.send': 'Report',
     'moderation.reported': "Thanks for reporting. We'll take a look.",
@@ -4018,7 +4227,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.teamCount.other': '{n} teams',
     'rally.plan.occasion.title': 'What’s the occasion?',
     'rally.plan.occasion.birthday': 'Birthday',
-    'rally.plan.occasion.birthdayBody': 'For everyone at the party',
+    'rally.plan.occasion.birthdayBody':
+        'With questions about the birthday star, if you like',
     'rally.plan.occasion.company': 'Company or club',
     'rally.plan.occasion.companyBody': 'A random draw can mix the departments',
     'rally.plan.occasion.bachelorParty': 'Bachelor or hen party',
@@ -4101,6 +4311,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.discardTitle': 'Discard this draft?',
     'rally.plan.discardBody':
         'It’s only on this phone and can’t be brought back afterwards.',
+    'rally.save.title': 'Keep this route?',
+    'rally.save.body':
+        'Save it as your own rally. Then you can change it and send others out on it.',
+    'rally.save.guest':
+        'With an account, you can save it as your own rally and send others out on it.',
+    'rally.save.save': 'Save the route',
+    'rally.save.name': 'Round from {date}',
+    'rally.save.doneTitle': 'Saved',
+    'rally.save.done': 'You’ll find the route under “Play”, with your rallies.',
+    'rally.save.open': 'Take a look',
+    'rally.save.full':
+        'You already have {n} saved rallies. Delete one under “Play” to make room for this route.',
     'rally.plan.save': 'Save',
     'rally.plan.invite': 'Invite guests',
     'rally.plan.later': 'Later',
@@ -4145,6 +4367,136 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.station.laterOf': 'Move stop {n} later',
     'rally.plan.station.moved': 'Now stop {n}',
     'rally.plan.station.add': 'Add a stop',
+    'rally.plan.row.allFact': '{n}, all from FACT',
+    'rally.plan.row.allOwn': '{n}, all yours',
+    'rally.plan.row.someOwn.one': '{all}, including one of yours',
+    'rally.plan.row.someOwn.other': '{all}, including {n} of yours',
+    'rally.plan.arranged.title': 'Already arranged',
+    'rally.plan.arranged':
+        'Your arranged rally keeps the stops and questions from the day you sent the invitation. Changes you make now only count for the next one.',
+    'rally.plan.station.yours': 'Your question',
+    'rally.plan.station.yourEstimate': 'Your guessing question',
+    'rally.plan.station.textOnly': 'Just a text',
+    'rally.plan.station.nothing': 'No question',
+    'rally.plan.station.empty':
+        'Teams only pass by here. Write them something or ask a question.',
+    'rally.plan.station.unsolved': 'The right answer is still missing.',
+    'rally.plan.station.own': 'Ask your own question',
+    'rally.plan.station.ownChange': 'Change the question',
+    'rally.plan.station.tip': 'Hint and explanation',
+    'rally.plan.station.explanation': 'Add an explanation',
+    'rally.plan.station.wordsOnly': 'No question, just a text',
+    'rally.plan.station.words': 'Text for this stop',
+    'rally.plan.station.fact': 'Back to the question from FACT',
+    'rally.plan.station.note': 'Message for afterwards',
+    'rally.plan.station.noteBody': 'Shows up once a team is done here',
+    'rally.plan.station.preview': 'See it the way teams do',
+    'rally.plan.station.placeTitle': 'Place and order',
+    'rally.plan.station.rename': 'Rename this place',
+    'rally.plan.spot.unnamed': 'Your place',
+    'rally.plan.spot.choose': 'A place of your own',
+    'rally.plan.spot.chooseBody': 'You show where on the map',
+    'rally.plan.spot.title': 'Where is the stop?',
+    'rally.plan.spot.body': 'Move the map until the flag is in the right spot.',
+    'rally.plan.spot.here': 'The stop is here',
+    'rally.plan.issue.write': 'Write one',
+    'rally.plan.issue.noEstimate':
+        'No guessing question yet. Without one, you often know the winner before the finale.',
+    'rally.plan.issue.noQuestion': 'Stop {n} doesn’t have a question yet.',
+    'rally.plan.issue.noAnswer': 'Stop {n} is still missing the right answer.',
+    'rally.plan.issue.noWrong':
+        'Stop {n} still needs a wrong answer to choose from.',
+    'rally.plan.issue.sameAnswers': 'Stop {n} has the same answer twice.',
+    'rally.plan.issue.number':
+        'The number at stop {n} is too large, or the leeway is below zero.',
+    'rally.plan.issue.tolerance':
+        'The number at stop {n} has to be spot on. Better to allow a little leeway.',
+    'rally.plan.issue.nothing':
+        'There’s nothing to read or solve at stop {n} yet.',
+    'rally.plan.issue.noName': 'Stop {n} doesn’t have a name yet.',
+    'rally.own.left.one': 'Room for one more',
+    'rally.own.left.other': 'Room for {n} more',
+    'rally.own.take': 'Use this',
+    'rally.own.care':
+        'Every team can read this. Leave out anything that would embarrass someone.',
+    'rally.own.coins': 'Your own questions earn points, but no coins.',
+    'rally.own.question.title': 'What do you want to know?',
+    'rally.own.question.field': 'Your question',
+    'rally.own.idea.title': 'Or start with one of these:',
+    'rally.own.idea.birthday.bike':
+        'How many kilometres did the birthday star cycle last year?',
+    'rally.own.idea.birthday.year':
+        'What year did the birthday star move to this city?',
+    'rally.own.idea.birthday.lost':
+        'What did the birthday star lose right here?',
+    'rally.own.idea.birthday.pet':
+        'What was the name of the birthday star’s first pet?',
+    'rally.own.idea.company.coffee':
+        'How many cups of coffee do we drink in a month?',
+    'rally.own.idea.company.sign': 'What did our very first company sign say?',
+    'rally.own.idea.company.longest': 'Who has been with us the longest?',
+    'rally.own.idea.bachelorParty.messages':
+        'How many messages did the two of them send in their first week?',
+    'rally.own.idea.bachelorParty.met': 'Where did the two of them meet?',
+    'rally.own.idea.bachelorParty.first': 'Who said “I love you” first?',
+    'rally.own.idea.kids.steps':
+        'How many steps does it take to walk around the square?',
+    'rally.own.idea.kids.windows':
+        'How many windows does the house in front of you have?',
+    'rally.own.idea.kids.animal': 'Which animal is hiding here?',
+    'rally.own.idea.justSo.stairs':
+        'How many steps lead all the way to the top?',
+    'rally.own.idea.justSo.before': 'What used to be in this building?',
+    'rally.own.idea.justSo.door': 'What colour is the door?',
+    'rally.own.kind.title': 'How do teams answer?',
+    'rally.own.kind.choice': 'Pick an answer',
+    'rally.own.kind.choiceBody': 'Several answers, one is right',
+    'rally.own.kind.text': 'Type a word',
+    'rally.own.kind.textBody': 'Small typos don’t matter',
+    'rally.own.kind.number': 'Type a number',
+    'rally.own.kind.numberBody': 'It has to be exactly right',
+    'rally.own.kind.estimate': 'Guess',
+    'rally.own.kind.estimateBody':
+        'The closest team wins. You find out in the finale',
+    'rally.own.answer.title': 'What’s the right answer?',
+    'rally.own.answer.right': 'Right answer',
+    'rally.own.answer.wrong': 'Wrong answer',
+    'rally.own.answer.wrongToo': 'Another wrong one',
+    'rally.own.answer.spelling': 'This counts too',
+    'rally.own.answer.number': 'Right number',
+    'rally.own.answer.range': 'Still counts if it’s off by',
+    'rally.own.answer.value': 'Actual value',
+    'rally.own.answer.more': 'Add another answer',
+    'rally.own.answer.moreSpelling': 'Accept something else too',
+    'rally.own.answer.choiceBody': 'Teams see the answers in a shuffled order.',
+    'rally.own.answer.textBody':
+        'Upper or lower case, with or without accents: it’s all fine.',
+    'rally.own.answer.numberBody': 'Teams can type “1.5” or “1,5”.',
+    'rally.own.answer.estimateBody': 'Nobody sees the value before the finale.',
+    'rally.own.tip.title': 'Want to help a little?',
+    'rally.own.tip.hint': 'Hint',
+    'rally.own.tip.hintBody': 'Teams that open it get fewer points.',
+    'rally.own.tip.explanation': 'Explanation',
+    'rally.own.tip.explanationBody':
+        'The story behind it. Teams that get it right read it straight away, everyone else after the rally.',
+    'rally.own.words.title': 'What should teams read here?',
+    'rally.own.words.field': 'Your text',
+    'rally.own.words.body':
+        'It shows up when a team arrives. There’s nothing to solve, so there are no points either.',
+    'rally.own.words.bodyToo':
+        'It shows up above the question when a team arrives.',
+    'rally.own.message.title': 'What comes next?',
+    'rally.own.message.field': 'Your message',
+    'rally.own.message.body':
+        'A team only reads it when they’re done here, even after a wrong answer.',
+    'rally.own.spot.title': 'What’s this place called?',
+    'rally.own.spot.field': 'Name of the place',
+    'rally.own.spot.body':
+        'Teams see it on their way. Pick a name that helps them find the spot.',
+    'rally.preview.title': 'What the teams see',
+    'rally.preview.body': 'Just for looking, nothing to tap here.',
+    'rally.preview.after': 'And afterwards:',
+    'rally.preview.fact': 'This is where teams type or pick their answer.',
     'rally.plan.swap.title': 'Which place instead?',
     'rally.plan.add.title': 'Which stop would you like to add?',
     'rally.plan.add.none': 'There are no more stops nearby.',
@@ -4220,6 +4572,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.when.clock': 'What time?',
     'rally.meet.when.otherTime': 'Another time',
     'rally.meet.when.noTime': 'Time still open',
+    'rally.meet.when.late':
+        'Our suggestions for today have already passed. Pick another time or another day.',
     'rally.meet.guests.title': 'Who’s coming?',
     'rally.meet.guests.bodyTeams':
         'First names are enough. FACT uses them to draw the teams. Each team’s phone only sees its own team’s names, and the list is gone after the rally.',
@@ -4255,7 +4609,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.fail.limit':
         'You already have {n} open rallies. Cancel one of them first.',
     'rally.meet.fail.past':
-        'That day is already over at the meeting point. Pick another one.',
+        'That time has already passed at the meeting point. Pick a later one.',
     'rally.meet.fail.notListed':
         'That name isn’t on the list or is already taken. Ask the host.',
     'rally.meet.fail.taken': 'This team already has a phone.',
@@ -4653,6 +5007,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.guess.later': 'The finale shows how close you were.',
     'rally.guess.yours': 'Your guess',
     'rally.score.guessed': 'Guess made',
+    'rally.score.visited': 'been there',
+    'rally.own.note': 'A message for you',
+    'rally.own.writtenInGerman': 'Written in German',
+    'rally.own.writtenInEnglish': 'Written in English',
+    'rally.own.report': 'Report this text',
+    'rally.own.reportName': 'the text at “{place}”',
+    'rally.own.later': 'You’ll see the right answer after the rally.',
+    'rally.own.solution': 'Correct answer: {answer}',
+    'rally.own.solution.range': '{n}, give or take {range}',
+    'rally.visit.body': 'Nothing to solve here.',
+    'rally.visit.empty':
+        'Nothing to solve here. Have a look around, then move on.',
+    'rally.late.note': 'Stop {n}: there’s a message for you',
+    'rally.late.read': 'Read it',
+    'rally.result.noQuestion': 'A stop without a question',
     'rally.late.guessed': 'Stop {n}: your guess has arrived',
     'rally.done.planned':
         'The finale starts once every team is done. Stay close by.',
@@ -4681,6 +5050,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.endAsk.silent':
         'Not online for a while: {teams}. Answers still waiting there would arrive too late.',
     'rally.trial.estimate': 'How many steps did Mia take yesterday?',
+    'rally.trial.question': 'What’s the name of the app you’re playing with?',
+    'rally.trial.words':
+        'Nothing to solve here. Take a photo of your team and move on.',
+    'rally.trial.note': 'Nicely done! Next up: a wild guess.',
     // Ende geplante Runde.
     'rally.round.loading': 'Loading your round…',
     'rally.round.needsNet': 'Your round will show up as soon as you’re online.',
@@ -4740,6 +5113,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'We couldn’t hand in one of your answers. It doesn’t count.',
     'rally.notice.ok': 'Got it',
     'rally.failure.offline': 'No connection. Try again in a moment.',
+    'rally.map.offline': 'Without a connection, the map often stays empty.',
     'rally.last.body':
         'The last answers are still coming in. Your result will be here in a moment.',
     'rally.last.offline': 'Your result will show up as soon as you’re online.',

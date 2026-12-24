@@ -611,7 +611,7 @@ void main() {
       // Im Zweig des Profils, die Tab-Leiste bleibt.
       expect(find.byType(FloatingTabBar), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('‹ Profil'));
+      await tester.tap(find.text('‹ Profil'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ImprintPage), findsNothing);
@@ -630,7 +630,7 @@ void main() {
       expect(links.opened, isEmpty);
       expect(find.byType(FloatingTabBar), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('‹ Profil'));
+      await tester.tap(find.text('‹ Profil'));
       await tester.pumpAndSettle();
 
       expect(find.byType(CityPictureCreditsPage), findsNothing);
@@ -648,7 +648,7 @@ void main() {
       expect(find.text('bert'), findsOneWidget);
       expect(find.byType(FloatingTabBar), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('‹ Profil'));
+      await tester.tap(find.text('‹ Profil'));
       await tester.pumpAndSettle();
 
       expect(find.byType(BlockedPeoplePage), findsNothing);

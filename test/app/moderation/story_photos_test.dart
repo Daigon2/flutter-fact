@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:fact_app/app/bootstrap.dart';
@@ -11,6 +10,9 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/features/creator/application/creator_photo_providers.dart';
+import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_photo_remove.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/user_photo_providers.dart';
@@ -29,10 +31,13 @@ import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:fact_app/services/supabase/supabase_config.dart';
 import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/creator/fake_photos.dart';
+import '../../features/creator/fake_submission_repository.dart';
 import '../../features/facts/fake_user_photo_repository.dart';
 import '../../features/moderation/fake_moderation_repository.dart';
 import '../../support/app_fonts.dart';
@@ -99,14 +104,20 @@ void main() {
       );
       c.read(moderationPhotoGoneProvider)('p1');
       expect(c.read(hiddenUserPhotosProvider), <String>{'p1'});
+      c.read(creatorPhotoGoneProvider)('p2');
+      expect(c.read(hiddenUserPhotosProvider), <String>{'p1', 'p2'});
     });
   });
 
   group('Auf der Seite', () {
     late FakeUserPhotoRepository photos;
     late FakeModerationRepository moderation;
+    late FakeSubmissionRepository stories;
+    late FakeSubmissionPhotoRepository sent;
     late ProviderContainer container;
     setUp(() {
+      stories = FakeSubmissionRepository();
+      sent = FakeSubmissionPhotoRepository(stories);
       photos = FakeUserPhotoRepository();
       moderation = FakeModerationRepository();
     });
@@ -127,6 +138,12 @@ void main() {
           moderationPhotoGoneProvider.overrideWith(
             (ref) => ref.read(hiddenUserPhotosProvider.notifier).hide,
           ),
+          creatorPhotoGoneProvider.overrideWith(
+            (ref) => ref.read(hiddenUserPhotosProvider.notifier).hide,
+          ),
+          creatorAccountProvider.overrideWithValue(signedIn ? 'user-a' : null),
+          submissionRepositoryProvider.overrideWithValue(stories),
+          submissionPhotoRepositoryProvider.overrideWithValue(sent),
           userPhotoRepositoryProvider.overrideWithValue(photos),
           photoDecoderProvider.overrideWithValue(
             (Uint8List bytes) async => drawn.clone(),
@@ -223,12 +240,93 @@ void main() {
       expect(moderation.reports, isEmpty);
     });
 
-    testWidgets('an der eigenen Geschichte steht das Foto ohne Fähnchen', (
+    final Finder bin = find.byKey(RemoveStoryPhotoIcon.buttonKey);
+
+    testWidgets('E-816: am eigenen steht statt des Fähnchens „Foto '
+        'entfernen“, danach ist es weg und die Geschichte nicht', (
       tester,
     ) async {
       await pump(tester, isMine: true);
       expect(photo, findsOneWidget);
       expect(flag, findsNothing);
+      expect(tester.getSize(bin), const Size.square(48));
+      // Zu sehen ist er so groß wie das Fähnchen.
+      expect(
+        tester.getSize(
+          find.descendant(of: bin, matching: find.byType(Material)),
+        ),
+        const Size.square(36),
+      );
+      expect(find.bySemanticsLabel('Foto entfernen'), findsOneWidget);
+      await tester.tap(bin);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('gerade offen hat'), findsOneWidget);
+      await tester.tap(find.byKey(removeStoryPhotoConfirmKey));
+      await tester.pumpAndSettle();
+      expect(sent.calls, <String>['withdraw ${testUserPhoto.id}']);
+      expect(photo, findsNothing);
+      expect(bin, findsNothing);
+      expect(find.text('Die Nachbarin'), findsOneWidget);
+      expect(
+        find.text('Dein Foto ist weg. Die Geschichte bleibt.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('E-816: ohne Netz bleibt es, und die App sagt es', (
+      tester,
+    ) async {
+      await pump(tester, isMine: true);
+      stories.isOffline = true;
+      await tester.tap(bin);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(removeStoryPhotoConfirmKey));
+      await tester.pumpAndSettle();
+      expect(photo, findsOneWidget);
+      expect(find.textContaining('wohl noch da'), findsOneWidget);
+    });
+
+    testWidgets('E-816: mit der Tastatur', (tester) async {
+      await pump(tester, isMine: true);
+      Future<void> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+
+      bool isOn(Finder finder) => Focus.of(
+        tester.element(
+          find
+              .descendant(
+                of: finder,
+                matching: find.byWidgetPredicate(
+                  (Widget w) => w is Icon || w is Text,
+                ),
+              )
+              .first,
+        ),
+      ).hasPrimaryFocus;
+      for (int i = 0; i < 40 && !isOn(bin); i++) {
+        await press(LogicalKeyboardKey.tab);
+      }
+      expect(isOn(bin), isTrue);
+      await press(LogicalKeyboardKey.enter);
+      final Finder yes = find.byKey(removeStoryPhotoConfirmKey);
+      for (int i = 0; i < 5 && !isOn(yes); i++) {
+        await press(LogicalKeyboardKey.tab);
+      }
+      await press(LogicalKeyboardKey.enter);
+      expect(photo, findsNothing);
+    });
+
+    testWidgets('E-816: an einem fremden Foto gibt es kein Entfernen', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(flag, findsOneWidget);
+      expect(bin, findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, signedIn: false, isMine: true);
+      expect(bin, findsNothing);
     });
 
     testWidgets('Schalter aus: kein Foto, keine Anfrage', (tester) async {

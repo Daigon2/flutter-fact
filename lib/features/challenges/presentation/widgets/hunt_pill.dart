@@ -35,6 +35,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/card_with_action.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/rolling_area.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/hunt_navigation_aids.dart';
@@ -146,7 +147,9 @@ class _HuntPillState extends ConsumerState<HuntPill> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(HuntPill.cornerRadius),
-          child: run.isFinished ? _finished(strings) : _running(strings, run),
+          child: run.isFinished
+              ? _finished(strings, run)
+              : _running(strings, run),
         ),
       ),
     );
@@ -154,8 +157,13 @@ class _HuntPillState extends ConsumerState<HuntPill> {
 
   /// Fahne, Text und Knopf nebeneinander. Bricht dabei ein Wort, rutscht der
   /// Knopf unter den Text.
-  Widget _finished(AppStrings strings) {
-    final String title = strings.text('hunt.pill.finishedTitle');
+  Widget _finished(AppStrings strings, HuntRun run) {
+    // Ohne ein gelöstes Rätsel dasselbe Wort wie auf dem Ergebnis (E-870).
+    final String title = strings.text(
+      run.countOf(HuntStopStatus.solved) > 0
+          ? 'hunt.pill.finishedTitle'
+          : 'hunt.result.title',
+    );
     final String sub = strings.text('hunt.pill.finishedSub');
     final String action = strings.text('hunt.pill.showResult');
     final TextStyle titleStyle = FactTypography.emphasis.copyWith(
@@ -309,7 +317,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
       container: true,
       button: true,
       expanded: _expanded,
-      child: GestureDetector(
+      child: TapArea(
         key: HuntPill.rowKey,
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _expanded = !_expanded),

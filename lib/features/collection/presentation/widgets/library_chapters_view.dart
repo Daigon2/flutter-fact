@@ -31,6 +31,8 @@ import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/row_arrow.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';
@@ -343,7 +345,7 @@ class LibraryChaptersView extends ConsumerWidget {
     label: strings.text('common.back'),
     excludeSemantics: true,
     onTap: onBack,
-    child: GestureDetector(
+    child: TapArea(
       key: backKey,
       behavior: HitTestBehavior.opaque,
       onTap: onBack,
@@ -504,12 +506,10 @@ class LibraryChaptersView extends ConsumerWidget {
             ),
           ),
           if (!locked)
-            Text(
-              '›',
+            RowArrow(
               style: FactTypography.heading.copyWith(
                 fontWeight: FontWeight.w900,
                 fontSize: 22,
-                height: 1,
                 color: accent,
               ),
             ),
@@ -531,7 +531,7 @@ class LibraryChaptersView extends ConsumerWidget {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: TapArea(
         onTap: open == null ? null : () => open(chapter.categoryKey),
         child: card,
       ),

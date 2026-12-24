@@ -44,7 +44,7 @@ class ImprintPage extends ConsumerWidget {
           children: <Widget>[
             PageBackHeader(
               title: strings.text('profil.imprint'),
-              backLabel: '‹ ${strings.text('tab.profil')}',
+              backLabel: strings.text('tab.profil'),
               onClose: onClose,
             ),
             Expanded(

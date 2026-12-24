@@ -164,6 +164,25 @@ final class ReportMember extends RoundAction {
   Object get _content => (member, reason);
 }
 
+/// Melden, was die Leitung an [station] geschrieben hat. Darf jede Person, auch
+/// ein Gast, sobald sie es sehen kann.
+///
+/// Kein [StationAction]: Es ändert nichts am Spiel und wartet nicht in der
+/// Reihe.
+final class ReportStation extends RoundAction {
+  /// Erzeugt die Aktion.
+  const ReportStation(this.station, this.reason);
+
+  /// Die Nummer der Station.
+  final int station;
+
+  /// Der Grund, wie bei [ReportMember].
+  final String reason;
+
+  @override
+  Object get _content => (station, reason);
+}
+
 /// Ein Team oder zwei. Darf, wer starten darf.
 final class SetTeamCount extends RoundAction {
   /// Erzeugt die Aktion.

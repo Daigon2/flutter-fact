@@ -18,6 +18,7 @@ import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/focus_ring.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/creator/application/creator_photo_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
@@ -170,9 +171,12 @@ class FactApp extends ConsumerWidget {
                 child: AppTextScale(
                   size: textSize,
                   child: AppWindowTheme(
-                    child: hold == null
-                        ? scoped
-                        : LaunchVeil(hold: hold, child: scoped),
+                    // E-874: zeigt, was die Tastatur gewählt hat.
+                    child: FocusRing(
+                      child: hold == null
+                          ? scoped
+                          : LaunchVeil(hold: hold, child: scoped),
+                    ),
                   ),
                 ),
               ),

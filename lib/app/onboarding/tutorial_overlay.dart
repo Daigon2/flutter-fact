@@ -9,6 +9,7 @@ import 'package:fact_app/core/anchors/anchor_registry.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/widgets/focus_trap.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
@@ -238,54 +239,56 @@ class _TutorialOverlayState extends ConsumerState<TutorialOverlay> {
     // Was dahinter liegt, ist verdunkelt und nicht zu treffen. Für Vorleser
     // gilt dasselbe.
     return BlockSemantics(
-      child: Semantics(
-        scopesRoute: true,
-        namesRoute: true,
-        explicitChildNodes: true,
-        label: title,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          // Für Vorleser gibt es „Weiter“; der ganze Schirm wäre ein Knopf ohne
-          // Namen.
-          excludeFromSemantics: true,
-          onTap: _next,
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              TutorialSpotlight(
-                spot: _spot,
-                demoBalloon: _demo,
-                reduceMotion: reduceMotion,
-              ),
-              TutorialBubble(
-                layout: TutorialBubbleLayout.compute(
-                  frame: frame,
+      child: FocusTrap(
+        child: Semantics(
+          scopesRoute: true,
+          namesRoute: true,
+          explicitChildNodes: true,
+          label: title,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            // Für Vorleser gibt es „Weiter“; der ganze Schirm wäre ein Knopf ohne
+            // Namen.
+            excludeFromSemantics: true,
+            onTap: _next,
+            child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                TutorialSpotlight(
                   spot: _spot,
-                  safeTop: padding.top + 8,
-                  safeBottom: padding.bottom + 8,
+                  demoBalloon: _demo,
+                  reduceMotion: reduceMotion,
                 ),
-                stepId: step.id,
-                stepLabel: strings.text(
-                  'tour.v3.stepOf',
-                  params: <String, String>{
-                    'n': '${_index + 1}',
-                    'total': '${steps.length}',
-                  },
+                TutorialBubble(
+                  layout: TutorialBubbleLayout.compute(
+                    frame: frame,
+                    spot: _spot,
+                    safeTop: padding.top + 8,
+                    safeBottom: padding.bottom + 8,
+                  ),
+                  stepId: step.id,
+                  stepLabel: strings.text(
+                    'tour.v3.stepOf',
+                    params: <String, String>{
+                      'n': '${_index + 1}',
+                      'total': '${steps.length}',
+                    },
+                  ),
+                  title: title,
+                  body: strings.text(step.bodyKey, params: params),
+                  stepCount: steps.length,
+                  stepIndex: _index,
+                  isLast: isLast,
+                  skipLabel: strings.text('tour.skip'),
+                  nextLabel: strings.text(
+                    isLast ? 'tour.v3.done' : 'tour.v3.next',
+                  ),
+                  onSkip: _finish,
+                  onNext: _next,
+                  reduceMotion: reduceMotion,
                 ),
-                title: title,
-                body: strings.text(step.bodyKey, params: params),
-                stepCount: steps.length,
-                stepIndex: _index,
-                isLast: isLast,
-                skipLabel: strings.text('tour.skip'),
-                nextLabel: strings.text(
-                  isLast ? 'tour.v3.done' : 'tour.v3.next',
-                ),
-                onSkip: _finish,
-                onNext: _next,
-                reduceMotion: reduceMotion,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

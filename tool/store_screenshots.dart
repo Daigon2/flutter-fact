@@ -27,8 +27,8 @@
 /// Dazu gehören:
 ///
 /// * `--map=<Ordner>` nimmt die Bildschirme im Testlauf auf, ohne Emulator, für
-///   Handy und beide Tablets (E-822). Im Ordner liegen `roh-handy.png` und
-///   `roh-tablet.png`, zwei Aufnahmen der Karte. Ohne den Schalter kommen nur
+///   Handy und beide Tablets (E-822). Im Ordner liegen fünf Aufnahmen der
+///   Karte, siehe `store_bilder/karten.py`. Ohne den Schalter kommen nur
 ///   die Handys neu, vom Emulator.
 /// * `--photo=<Ordner>` mit `stadt.png` und `turm.png` für die dunkle Reihe. Das
 ///   Foto liegt nicht im Repo. Ohne den Schalter entsteht nur die helle Reihe.

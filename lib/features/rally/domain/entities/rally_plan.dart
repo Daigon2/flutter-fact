@@ -217,6 +217,26 @@ final class PlanStation extends _Content {
   /// Was sie erst nach ihrer Antwort lesen.
   final String playerNote;
 
+  /// Hat hier jemand etwas Eigenes hineingesteckt: Frage, Ort oder Text?
+  bool get isOwn =>
+      place is OwnPlace ||
+      question is OwnQuestion ||
+      text.isNotEmpty ||
+      playerNote.isNotEmpty;
+
+  /// Dieselbe, wo nicht anders angegeben.
+  PlanStation copyWith({
+    PlanPlace? place,
+    PlanQuestion? Function()? question,
+    String? text,
+    String? playerNote,
+  }) => PlanStation(
+    place: place ?? this.place,
+    question: question == null ? this.question : question(),
+    text: text ?? this.text,
+    playerNote: playerNote ?? this.playerNote,
+  );
+
   @override
   List<Object?> get _parts => <Object?>[place, question, text, playerNote];
 }
@@ -296,13 +316,103 @@ final class OwnQuestion extends PlanQuestion {
   /// Die Auflösung.
   final String explanation;
 
+  /// Wie geantwortet wird, `null`, solange das niemand gesagt hat.
+  AnswerKind? get kind => solution.kind;
+
+  /// Steht noch gar nichts da?
+  bool get isBlank =>
+      question.isEmpty &&
+      hint.isEmpty &&
+      explanation.isEmpty &&
+      solution.answers.isEmpty &&
+      solution.number == null;
+
+  /// Dieselbe, wo nicht anders angegeben. Eine Schätzfrage hat keinen Hinweis.
+  OwnQuestion copyWith({
+    String? question,
+    OwnSolution? solution,
+    String? hint,
+    String? explanation,
+  }) => OwnQuestion(
+    question: question ?? this.question,
+    solution: solution ?? this.solution,
+    hint: (solution ?? this.solution) is EstimateSolution
+        ? ''
+        : hint ?? this.hint,
+    explanation: explanation ?? this.explanation,
+  );
+
   @override
   List<Object?> get _parts => <Object?>[question, solution, hint, explanation];
+}
+
+/// Wie Teams auf eine eigene Frage antworten.
+enum AnswerKind {
+  /// Eine von mehreren Antworten.
+  choice,
+
+  /// Ein getipptes Wort.
+  text,
+
+  /// Eine Zahl, die stimmen muss.
+  number,
+
+  /// Eine Zahl, bei der die nächste gewinnt.
+  estimate,
 }
 
 /// Die Lösung einer eigenen Frage.
 sealed class OwnSolution extends _Content {
   const OwnSolution();
+
+  /// Solange niemand gesagt hat, wie man antwortet.
+  static const OwnSolution unset = TextSolution(<String>[]);
+
+  /// Die Art, `null` für [unset].
+  AnswerKind? get kind => switch (this) {
+    TextSolution(accepted: <String>[]) => null,
+    TextSolution() => AnswerKind.text,
+    ChoiceSolution() => AnswerKind.choice,
+    NumberSolution() => AnswerKind.number,
+    EstimateSolution() => AnswerKind.estimate,
+  };
+
+  /// Was an Antworten getippt ist, die richtige zuerst. Eine Zahl steht nicht
+  /// dabei, die kennt [number].
+  List<String> get answers => <String>[
+    for (final String text in switch (this) {
+      TextSolution(:final List<String> accepted) => accepted,
+      ChoiceSolution(:final List<String> choices, :final int? correct) =>
+        <String>[
+          if (correct != null && correct < choices.length) choices[correct],
+          for (final (int i, String choice) in choices.indexed)
+            if (i != correct) choice,
+        ],
+      NumberSolution() || EstimateSolution() => const <String>[],
+    })
+      if (text.isNotEmpty) text,
+  ];
+
+  /// Die richtige Zahl oder der echte Wert.
+  PlanNumber? get number => switch (this) {
+    NumberSolution(:final PlanNumber? value) => value,
+    EstimateSolution(:final PlanNumber? value) => value,
+    TextSolution() || ChoiceSolution() => null,
+  };
+
+  /// Dieselbe Lösung für eine andere Art zu antworten, soweit das geht: Wer
+  /// aus einem Wort eine Auswahl macht, soll das Wort nicht noch einmal tippen.
+  OwnSolution as(AnswerKind kind) => kind == this.kind
+      ? this
+      : switch (kind) {
+          AnswerKind.text => TextSolution(<String>[answers.firstOrNull ?? '']),
+          AnswerKind.choice => ChoiceSolution(<String>[
+            answers.firstOrNull ?? '',
+            '',
+          ], correct: 0),
+          AnswerKind.number => NumberSolution(number),
+          AnswerKind.estimate => EstimateSolution(number),
+        };
 }
 
 /// Eine getippte Antwort.

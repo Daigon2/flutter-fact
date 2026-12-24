@@ -9,6 +9,7 @@ import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -347,7 +348,7 @@ class _TabButton extends StatelessWidget {
         selected: isActive,
         label: newsLabel ?? label,
         excludeSemantics: true,
-        child: GestureDetector(
+        child: TapArea(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: ConstrainedBox(
