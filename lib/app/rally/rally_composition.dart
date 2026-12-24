@@ -8,6 +8,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/app/new_features/new_features.dart';
+import 'package:fact_app/app/rally/rally_planning_connections.dart';
 import 'package:fact_app/app/rally/rally_trial.dart';
 import 'package:fact_app/app/rally/round_setup_connections.dart';
 import 'package:fact_app/app/routing/app_router.dart';
@@ -40,6 +41,7 @@ List<Override> rallyOverrides([
   RallyPlans Function(Ref ref) plans = _plansOf,
 ]) => <Override>[
   ...roundSetupConnections,
+  ...rallyPlanningConnections,
   rallyRoundsProvider.overrideWith(rounds),
   rallyPlansProvider.overrideWith(plans),
   groupRoundRunningProvider.overrideWith(
@@ -68,8 +70,8 @@ RallyRounds _roundsOf(Ref ref) {
   );
 }
 
-/// Die eigenen Pläne. Den Planer dazu gibt es noch nicht (R14), im Probebetrieb
-/// liegt schon einer bereit.
+/// Die eigenen Pläne. Im Probebetrieb liegt neben denen aus dem Planer (R14)
+/// schon ein fertiges Beispiel.
 RallyPlans _plansOf(Ref ref) {
   final RallyTrial? trial = ref.watch(rallyIsOnProvider)
       ? ref.watch(rallyTrialProvider)

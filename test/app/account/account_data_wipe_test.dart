@@ -44,10 +44,15 @@ import 'package:fact_app/features/place_questions/data/key_value_place_question_
 import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
+import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_plan_draft_store.dart';
 import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
+import 'package:fact_app/features/rally/domain/entities/plan_draft.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/waiting_action.dart';
+import 'package:fact_app/features/rally/domain/plan_occasion.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/settings/data/key_value_appearance_stores.dart';
 import 'package:fact_app/features/settings/data/key_value_audio_mode_store.dart';
@@ -67,6 +72,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/creator/fake_photos.dart';
 import '../../features/identity/fake_auth_repository.dart';
+import '../../features/rally/support/plans.dart';
 import '../../features/tours/tour_run_fixtures.dart';
 import '../../support/active_hunt_fixtures.dart';
 
@@ -174,6 +180,8 @@ void main() {
       KeyValueTourChoiceStore.storageKeyFor('user-2'): '{}',
       KeyValueRoundQueueStore.storageKeyFor('user-1'): '[]',
       KeyValueRoundQueueStore.storageKeyFor('user-2'): '[]',
+      KeyValuePlanDraftStore.storageKeyFor('user-1'): '[]',
+      KeyValuePlanDraftStore.storageKeyFor('user-2'): '[]',
       KeyValueStoryWorkStore.storageKeyFor('user-1'): '[]',
       KeyValueStoryWorkStore.storageKeyFor('user-2'): '[]',
       KeyValuePhotoWorkStore.storageKeyFor('user-1'): '[]',
@@ -229,6 +237,10 @@ void main() {
         roundQueueStoreProvider.overrideWith(
           (ref, String? account) =>
               KeyValueRoundQueueStore(device, account: account),
+        ),
+        planDraftStoreProvider.overrideWith(
+          (ref, String? account) =>
+              KeyValuePlanDraftStore(device, account: account),
         ),
         collectionRepositoryProvider.overrideWithValue(server),
         photoFilesProvider.overrideWithValue(photos),
@@ -356,6 +368,9 @@ void main() {
     // P126: was in der Rallye noch wartet, geht mit dem Konto.
     expect(stored(KeyValueRoundQueueStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueRoundQueueStore.storageKeyFor('user-2')), '[]');
+    // P126, R14: Entwürfe von Rallyes ebenso.
+    expect(stored(KeyValuePlanDraftStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValuePlanDraftStore.storageKeyFor('user-2')), '[]');
     // P141: halbe Übersetzungen der Redaktion.
     expect(stored(KeyValueStoryWorkStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueStoryWorkStore.storageKeyFor('user-2')), '[]');
@@ -442,6 +457,28 @@ void main() {
     await container.read(accountSignOutProvider.notifier).signOut();
     await pumpEventQueue();
     expect(container.read(roundActionsProvider).waiting, isEmpty);
+    expect(stored(key), isNull);
+  });
+
+  test('ein ungesendeter Rallye-Plan geht mit dem Abmelden', () async {
+    final String key = KeyValuePlanDraftStore.storageKeyFor('user-1');
+    container.listen<List<DraftEntry>>(planDraftsProvider, (_, _) {});
+    container
+        .read(planDraftsProvider.notifier)
+        .open(
+          PlanDraft(
+            key: 'k',
+            plan: planOf(
+              const <PlanStation>[],
+            ).copyWith(occasion: PlanOccasion.justSo),
+          ),
+        );
+    await pumpEventQueue();
+    expect(stored(key), isNotNull);
+
+    await container.read(accountSignOutProvider.notifier).signOut();
+    await pumpEventQueue();
+    expect(container.read(planDraftsProvider), isEmpty);
     expect(stored(key), isNull);
   });
 

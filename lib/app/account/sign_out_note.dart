@@ -7,6 +7,7 @@ import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
+import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Was die Rückfrage zum Abmelden dazusagt, `null` ohne Besonderes.
@@ -28,11 +29,21 @@ final signOutNoteProvider = Provider.autoDispose<String?>((ref) {
           draft.hasStory && draft.attempt?.submissionId == null,
     ),
   );
+  // P126, R14: ein Plan, den noch kein Server hat.
+  final bool hasRally =
+      ref.watch(rallyIsOnProvider) &&
+      ref.watch(
+        planDraftsProvider.select(
+          (List<DraftEntry> plans) =>
+              plans.any((DraftEntry plan) => plan.isLocal),
+        ),
+      );
   final List<String> losses = <String>[
     if (streak > 0) strings.plural('profil.signOutLoses.streak', streak),
     if (hasHunt) strings.text('profil.signOutLoses.hunt'),
     if (cities > 0) strings.plural('profil.signOutLoses.trip', cities),
     if (hasDraft) strings.text('profil.signOutLoses.draft'),
+    if (hasRally) strings.text('profil.signOutLoses.rally'),
   ];
   final List<String> notes = <String>[
     if (ref.watch(roundIsActiveProvider)) strings.text('round.signOut'),

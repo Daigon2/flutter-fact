@@ -774,6 +774,39 @@ stations.
 
 **Bonus for speed.** The fake server used to ignore `speed` from the plan (E-889). The calculation has to read it: `off`, `low` or `high`.
 
+### 5.10 The planner, proposal for the server (R14, for R19)
+
+The app side is built. It uses the port `RallyPlans` and nothing else, so the calls stay the five from 5.3. The fake server is
+`lib/features/rally/data/in_memory/in_memory_plans.dart`. Nothing here is live, no migration exists.
+
+**Four more values on `app.rally_plans`,** all nullable, because a plan made before the planner or outside it does not have them:
+
+| Column | Values | Why |
+|---|---|---|
+| `occasion` | `birthday`, `company`, `bachelor_party`, `kids`, `just_so` | the first question. `audience` alone cannot tell a birthday from a company party, both are `adults` |
+| `people` | 2 to 60 | the size the teams were suggested for. It is a guess by the planner, never a limit on who may join |
+| `naming` | `teams`, `people` | who needs a phone. Null means `teams` |
+| `starts_on`, `starts_at` | date and wall clock of the city, both nullable | the appointment is asked in the planner, not a second time in `rally_open_planned` |
+
+`team_count` is already among the last settings of the round. `rally_open_planned` still takes its own `p_settings`; the app fills them from
+the plan. The plan itself does not change when a round is opened from it (6.9).
+
+**Rules the app relies on**
+
+- A plan can be incomplete: without a title, without stations, with a date that has passed. Only limits are refused (6.9).
+  `starts_on` in the past is therefore no error in `rally_save_plan`, but still is in `rally_open_planned`.
+- `rally_save_plan` is called about a second after the last change, for as long as somebody is editing. One call carries the whole plan.
+  A rate limit has to allow roughly 30 calls a minute for one account.
+- A guest keeps drafts on the phone. After signing in they are created with `rally_save_plan` and a fresh `p_operation`, possibly several in
+  a row.
+- `40001` means another device was faster. The app reads the plan again and asks which version counts. "Keep mine as a copy" is a normal
+  create, so at 50 plans it can end in `54000 plan limit`, and the draft then stays on the phone (T176).
+- `rally_list_plans` returns the facts of today with every plan. The planner needs their position even for an archived fact, otherwise the
+  route on the map has a hole (T175).
+
+**What the planner does not send:** the search text, the position of the phone, the number of stories nearby. The meeting place goes along
+as `start` with the name the person chose.
+
 ## 6. App-Design
 
 ### 6.1 Wohin
@@ -1074,11 +1107,10 @@ Nur Logik, keine Seite. In der App ist nichts davon zu sehen. Alles liegt in `li
 | `station_order.dart` | in welcher Reihenfolge ein Team läuft. Die Attrappe nutzt dieselbe Funktion, auch in Stufe 1 |
 
 **Für R14.** Der Port hat noch keinen Provider: Ohne Seite fragt ihn niemand, und `production_connections_test.dart` verlangt für jeden
-einen Anschluss. R14 legt `rallyPlansProvider` an und schließt ihn in `rally_composition.dart` neben `rallyRoundsProvider` an.
+einen Anschluss. `rallyPlansProvider` steht seit R16 in `rally_composition.dart` neben `rallyRoundsProvider`.
 `InMemoryRallyPhone` ist beides, der Probebetrieb kann also dasselbe Handy nehmen. Kopieren ist `create` mit demselben Inhalt. Eine
 Kennung gehört zu einem Speichern: Ändert sich der Inhalt, solange eines unterwegs ist, wartet der neue bis zur Antwort und bekommt
-eine neue Kennung. Lädt die Person ihre Pläne und sind es `PlanRules.maxPlans`, sagt die App es vor dem Bauen. Texte für Meldungen
-und für `PlanNotFound`, `PlanConflict` und `PlanLimit` fehlen noch, bis dahin zeigt `roundFailureText` den allgemeinen Satz.
+eine neue Kennung. Lädt die Person ihre Pläne und sind es `PlanRules.maxPlans`, sagt die App es vor dem Bauen. So gebaut, siehe 6.13.
 
 **Für R15.** „1,5“ und „1.5“ in `PlanNumber` lesen.
 
@@ -1155,7 +1187,8 @@ Code und einer Einladung, in der Tag, Uhrzeit und Treffpunkt stehen. Am Treffpun
 
 **Pläne in der App.** `rallyPlansProvider` ist angelegt und in `rally_composition.dart` angeschlossen. Ohne Server gibt es keine Pläne und
 damit keine Karte. Im Probebetrieb liegt ein Beispielplan bereit (`trialPlanOf`: fünf nahe Rätsel in der Stadt mit den meisten), Mitspieler
-nehmen sich freie Teams, und „Zu einer Verabredung einladen lassen“ zeigt die Seite der Gäste. R14 ersetzt nur den Beispielplan.
+nehmen sich freie Teams, und „Zu einer Verabredung einladen lassen“ zeigt die Seite der Gäste. Der Beispielplan steht
+seit R14 neben den eigenen (6.13).
 
 **Noch nicht drin.**
 
@@ -1327,6 +1360,76 @@ antworten ohne Ankunft kommt mit R14 oder R15. Ein Tipp nimmt nur Ziffern, „ei
 - **E-895, Schwere 3, behoben (R17).** Im Probebetrieb spielten die Teams nicht, wenn jedes Team ein Handy hat: Die gespielte Person hielt ihr
   eigenes namenloses Handy für einen Menschen und wartete auf ihn.
 
+### 6.13 Eine Rallye planen (R14)
+
+**Was man sieht.** Oben die Karte, unten eine Frage, genau wie beim Rundgang: Anlass, Leute, Treffpunkt, Termin, Dauer. Vor dem Treffpunkt
+liegen alle Geschichten der Stadt als Punkte da. Bei der Dauer steht der Weg schon auf der Karte und wächst beim Ziehen am Regler. Danach
+kommt die Übersicht: eine Zeile je Antwort, jede führt zu ihrer Frage und wieder zurück. Stationen lassen sich tauschen, entfernen,
+dazunehmen und umsortieren, per Knopf, über die Nummer auf der Karte oder mit eigenen Befehlen der Vorlesehilfe. „Rückgängig“ nimmt Schritt
+für Schritt zurück.
+
+„Gäste einladen“ führt zur Verabredung (6.10). Sie fragt nur noch nach Gästen und Namen, nach dem Termin nur, wenn er vorbei ist.
+
+**Wie der Vorschlag entsteht** (`plan_suggester.dart`). Der Anlass bestimmt die Zielgruppe und damit Tempo und Abstand, die Dauer die Anzahl.
+Gesucht wird ein Rundweg um den Treffpunkt mit gleichmäßigen Wegen und ohne zwei Stationen am selben Fleck, höchstens zehn Prozent über der
+Dauer. Etwa vier Leute je Team, zwei bis acht Teams. Dieselbe Eingabe ergibt immer denselben Weg.
+
+**Randfälle**, durchgespielt:
+
+| Lage | Was passiert |
+|---|---|
+| Rund um den Treffpunkt gibt es weniger als drei Stationen | Der Ort wird nicht genommen. Ein Satz sagt, wie viele es sind, die Frage bleibt offen |
+| Eine Stadt ganz ohne Geschichten | Satz mit „Woanders“ darunter, nie eine leere Karte mit „Weiter“ (T108) |
+| Der Treffpunkt liegt in einer anderen Stadt | Der Plan gehört ab dann zu ihr, die Stationen auch |
+| Kein Netz | Fragen gehen, solange die Geschichten geladen sind. Der Entwurf liegt am Gerät und geht später von selbst hinaus |
+| Kein Netz beim Öffnen eines Plans | Es gilt, was die Liste noch weiß |
+| Kein Standort | Der Planer braucht keinen. Die Karte beginnt in der Stadt |
+| App mitten in den Fragen beendet | Unter „Spielen“, „Rallye planen“ steht der Entwurf ganz oben und geht bei der offenen Frage weiter (T106) |
+| Als Gast | Alles geht, auch das Behalten. Erst „Speichern“ verlangt ein Konto, danach steht alles noch da |
+| Eine Geschichte ist weg | Hinweis mit „Ändern“, „Gäste einladen“ ist so lange gesperrt (T175) |
+| Auf zwei Geräten geändert | „Diese als Kopie behalten“ oder „Die andere nehmen“. Bei 50 Plänen bleibt die Kopie auf dem Handy (T176) |
+| Auf einem anderen Gerät gelöscht | „Als neue Rallye speichern“ oder „Auch hier löschen“ |
+| Zwei oder drei Leute | „Gleich losspielen“ führt zur schnellen Runde |
+| Anlass, Treffpunkt oder Dauer in der Übersicht geändert | Der Weg entsteht neu. Eigene Änderungen daran sind weg, „Rückgängig“ holt sie zurück |
+
+| Datei | Aufgabe |
+|---|---|
+| `domain/plan_occasion.dart`, `plan_suggester.dart`, `plan_editing.dart` | Anlass, Vorschlag, Umbauen |
+| `domain/entities/plan_draft.dart`, `data/key_value_plan_draft_store.dart` | der Entwurf und wo er liegt, je Konto getrennt |
+| `application/plan_drafts.dart` | Entwürfe, automatisches Speichern, Konflikt, Anmelden |
+| `application/rally_planner.dart` | Schritt, Antworten, Rückgängig |
+| `application/plan_facts.dart` | was der Planer über Geschichten weiß. Der Titel ist nicht dabei (J260) |
+| `presentation/pages/rally_planner_page.dart`, `rally_plans_page.dart` | `/rally/plans/:id` und `/rally/plans` |
+| `presentation/widgets/planner_*.dart`, `presentation/plan_texts.dart` | Fragen, Übersicht, Stationen, Sätze zu den Prüfungen |
+| `lib/app/rally/rally_planner_map.dart`, `rally_planner_screens.dart`, `rally_planning_connections.dart` | Karte, Ortssuche und Fahne des Rundgangs, bekannte Orte der Stadt |
+
+Aus dem Rundgang kommen Suche, Fahne und wachsende Linie (`TourStartSearch`, `TourPinAction`, `TourGrowingLine`). Zeile und Zahlenfrage des
+Blatts liegen jetzt in `core/widgets/step_answer.dart` und `step_number.dart`.
+
+**Für R15.** Eine eigene Frage hängt an `PlanStation.question`, der Planer lässt sie beim Umsortieren und Tauschen in Ruhe. Einhängen:
+`StationView` bekommt die Zeile „Eigene Frage stellen“ über „Anderen Ort nehmen“, `PlannerStep` einen Schritt je Frage, `planIssueText` die
+Sätze zu eigenen Fragen (sie fehlen dort noch und bleiben bis dahin stumm), `PlannerOverview` die Zeile „Schätzfrage“. Der Untertitel
+„Für alle, die mitfeiern“ wird dann wieder „Mit Fragen über das Geburtstagskind, wenn du magst“.
+
+**Probebetrieb.** Der fertige Beispielplan steht in der Liste neben den eigenen. Pläne leben dort nur im Speicher: Nach einem Neustart sind
+gespeicherte weg, Entwürfe nicht.
+
+**Noch nicht drin.**
+
+- „Tour speichern“ nach einer schnellen Runde (T143). Der Knopf gehört in `round_result.dart`, an dem R18 gerade baut, und der Port kennt den
+  Weg von einer Runde zu einem Plan noch nicht.
+- Ein Ziel an einem anderen Ort kann der Plan, der Planer fragt nicht danach (J323).
+- Pausen und Einkehr gibt es nicht, der Hinweis bei langen Wegen sagt nur, dass man eine einplanen soll.
+
+**Funde**
+
+- **E-897, Schwere 2, behoben. Eine Rallye aus dem Planer hätte zwei Entwürfe bekommen.** Neu angelegt hat ein Plan nur seine Kennung vom
+  Handy, der Server gibt eine zweite. Nach „Die andere nehmen“ standen beide da. *Lösung:* Beide Kennungen meinen denselben Entwurf.
+- **E-898, Schwere 2, behoben. Ohne Netz hätte der Planer gemeint, die Stadt habe keine Geschichten.** Er fragte nach der gewählten Stadt,
+  und die ist ohne Netz unbekannt. *Lösung:* Dann gilt die Stadt der Geschichten im Umkreis von 20 Kilometern.
+- **E-899, Schwere 3, behoben.** Im Englischen hätte unter „How many are coming?“ gestanden: „3 teams in all of 4“. Der Text war für eine
+  andere Stelle geschrieben.
+
 ## 7. Arbeitspakete
 
 Jedes Paket beginnt mit dem Test an der genannten Naht. **[ohne]** geht jetzt mit `InMemoryRallyServer`, **[Dairen]**
@@ -1359,15 +1462,15 @@ Spielen-Tab erst mit Stufe 2.
 | Nr. | Liefert | Naht | Hängt an |
 |---|---|---|---|
 | R13 [ohne], **gebaut** | `RallyPlans` mit Attrappe, `PlanRules`, Prüfungen, Fairness der Wege, Ersatz für rote Stationen (6.9) | reine Funktionen, Port, T99 bis T104, T172 bis T175, T177, T178 | R2 |
-| R14 [ohne] | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche, „Tour speichern“ | Seiten mit Fake, T105 bis T108, T143, T176 | R13, R3 |
+| R14 [ohne], **gebaut** bis auf „Tour speichern“ | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche (6.13), „Tour speichern“ | Seiten mit Fake, T105 bis T108, T175, T176; offen T143 | R13, R3 |
 | R15 [ohne] | Eigene Fragen, Stationen ohne Frage, Nachrichten | Vertrag, Editor und Spiel, T109 bis T114 | R14, R5 |
 | R16 [ohne], **gebaut** | Runde anlegen, Termin, Gästeliste, Teams, Anwesenheit, Teamhandy (6.10) | Vertrag, Seite, T115 bis T125, T144 | R13, R4 |
 | R17 [ohne], **gebaut** | Leitungsansicht ohne Karte der Personen, weitere Leitung, Korrekturen, Station schließen (6.11) | Vertrag: Leitung handelt, Team sieht es; T126 bis T134, T148 | R16 |
 | R18 [ohne], **gebaut** | Finale mit Auflösung, Schätzfragen, Coins der geplanten Runde (6.12) | Vertrag, `RoundView`, Seite, T135 bis T142 | R17 |
 | R19 [Dairen] | Datenbank und Adapter für R13 bis R18 | die Verträge gegen die lokale Datenbank, T145, T146 | R8, R10 |
 
-Nach R13 können R14 und R16 nebeneinander gebaut werden. R14 braucht die Ortssuche aus `creator/domain/place_search.dart`,
-die vorher nach `services/` umzieht.
+Nach R13 können R14 und R16 nebeneinander gebaut werden. Die Ortssuche nimmt R14 aus
+dem Rundgang, zusammengesetzt in `lib/app`. Sie muss dafür nicht nach `services/` umziehen.
 
 ### Stufe 3, Bibliothek
 

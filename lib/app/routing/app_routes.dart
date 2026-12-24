@@ -67,6 +67,7 @@ import 'package:fact_app/app/puzzles/fact_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/app/puzzles/hunt_stories.dart';
 import 'package:fact_app/app/rally/rally_composition.dart';
+import 'package:fact_app/app/rally/rally_planner_screens.dart';
 import 'package:fact_app/app/rally/rally_play_tab.dart';
 import 'package:fact_app/app/rally/rally_screens.dart';
 import 'package:fact_app/app/rally/round_pill_or.dart';
@@ -169,6 +170,7 @@ import 'package:fact_app/features/progression/presentation/widgets/ranking_visib
 import 'package:fact_app/features/progression/presentation/widgets/showcase_card.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/fact_puzzle_section.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
@@ -832,7 +834,13 @@ class ChallengesRoute extends GoRouteData with $ChallengesRoute {
       onOpenRound: () => unawaited(const RallyRoundRoute().push<void>(context)),
       onNewRound: () => unawaited(const RallyNewRoute().push<void>(context)),
       onJoinRound: () => unawaited(const RallyJoinRoute().push<void>(context)),
-      onPlanRound: () => unawaited(const RallyPlanRoute().push<void>(context)),
+      onPlanRound: ({required bool hasPlans}) => unawaited(
+        hasPlans
+            ? const RallyPlansRoute().push<void>(context)
+            : const RallyPlannerRoute(
+                id: RallyPlannerRoute.fresh,
+              ).push<void>(context),
+      ),
       onOpenAppointment: (RoundId round) =>
           unawaited(RallyMeetRoute(id: round.value).push<void>(context)),
       hunt: (VoidCallback? onBackToStart) => Consumer(
@@ -1364,11 +1372,64 @@ class RallyJoinRoute extends GoRouteData with $RallyJoinRoute {
   ).inColumn();
 }
 
+/// Die eigenen Rallyes, `/rally/plans` (P126, R14).
+@TypedGoRoute<RallyPlansRoute>(path: '/rally/plans')
+class RallyPlansRoute extends GoRouteData with $RallyPlansRoute {
+  /// Erzeugt die Route.
+  const RallyPlansRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.rally);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => RallyPlansScreen(
+    onClose: () => _closeToPlay(context),
+    onNew: () => unawaited(
+      const RallyPlannerRoute(id: RallyPlannerRoute.fresh).push<void>(context),
+    ),
+    onOpen: (String plan) =>
+        unawaited(RallyPlannerRoute(id: plan).push<void>(context)),
+  ).inColumn();
+}
+
+/// Eine Rallye planen, `/rally/plans/:id` (P126, R14). Die Karte füllt auch ein
+/// Tablet, deshalb ohne Spalte.
+@TypedGoRoute<RallyPlannerRoute>(path: '/rally/plans/:id')
+class RallyPlannerRoute extends GoRouteData with $RallyPlannerRoute {
+  /// Erzeugt die Route.
+  const RallyPlannerRoute({required this.id});
+
+  /// Steht statt einer Kennung für eine neue Rallye.
+  static const String fresh = 'new';
+
+  /// Der Plan oder Entwurf, oder [fresh].
+  final String id;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.rally);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => RallyPlannerScreen(
+    planKey: id == fresh ? null : id,
+    onClose: () => _closeToPlay(context),
+    onInvite: (PlanId plan) =>
+        RallyPlanRoute(plan: plan.value).pushReplacement(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
+    onQuickRound: () => const RallyNewRoute().pushReplacement(context),
+  );
+}
+
 /// Eine Rallye mit Termin verabreden, `/rally/plan` (P126, R16).
 @TypedGoRoute<RallyPlanRoute>(path: '/rally/plan')
 class RallyPlanRoute extends GoRouteData with $RallyPlanRoute {
   /// Erzeugt die Route.
-  const RallyPlanRoute();
+  const RallyPlanRoute({this.plan});
+
+  /// Der Plan. Ohne ihn fragt die Seite.
+  final String? plan;
 
   @override
   String? redirect(BuildContext context, GoRouterState state) =>
@@ -1376,9 +1437,15 @@ class RallyPlanRoute extends GoRouteData with $RallyPlanRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => RallyPlanScreen(
+    plan: plan == null ? null : PlanId(plan!),
     onClose: () => _closeToPlay(context),
-    onCreated: (RoundId round) =>
-        RallyMeetRoute(id: round.value).pushReplacement(context),
+    onCreated: (RoundId round) {
+      // Zurück führt zu „Spielen“, wo die Verabredung liegt, und nicht zum
+      // Plan oder zur Liste.
+      final GoRouter router = GoRouter.of(context);
+      const ChallengesRoute().go(context);
+      unawaited(router.push<void>(RallyMeetRoute(id: round.value).location));
+    },
   ).inColumn();
 }
 

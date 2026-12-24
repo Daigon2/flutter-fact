@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
-import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/rally/domain/round_route.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/station_order.dart';
@@ -53,6 +52,22 @@ const double _farthestStartMeters = 5000;
 
 const double _metersPerSecond = 4000 / 3600;
 const Duration _timePerStation = Duration(minutes: 4);
+
+/// Taugt [puzzle] für eine Runde? In einer Sprache fehlen darf es trotzdem.
+bool isForRounds(FactPuzzle puzzle) =>
+    puzzle.versionId != null &&
+    puzzle.isFindable &&
+    !_notForARound.contains(puzzle.type);
+
+/// „Viktualienmarkt“ statt „Viktualienmarkt, Altstadt, München“. `null`, wenn
+/// am Fakt [fact] kein Ort steht.
+String? placeNameOf(Fact fact, String languageCode) {
+  final String place = (fact.contentFor(languageCode).place ?? '')
+      .split(',')
+      .first
+      .trim();
+  return place.isEmpty ? null : place;
+}
 
 /// Schätzfragen brauchen eine Auflösung, Fotos eine Jury. Beides kommt mit
 /// Stufe 2. Was die App nicht erkennt, lehnt der Server ab.
@@ -218,10 +233,7 @@ final class _Place {
     }
     final List<FactPuzzle> puzzles = <FactPuzzle>[
       for (final FactPuzzle puzzle in fact.puzzles)
-        if (puzzle.versionId != null &&
-            puzzle.isFindable &&
-            !_notForARound.contains(puzzle.type) &&
-            appLanguages.every(puzzle.isAvailableIn))
+        if (isForRounds(puzzle) && appLanguages.every(puzzle.isAvailableIn))
           puzzle,
     ];
     return puzzles.isEmpty
@@ -254,12 +266,9 @@ final class _Place {
     return left.isEmpty ? null : _Place(fact, cityId, position, left);
   }
 
-  /// „Viktualienmarkt“ statt „Viktualienmarkt, Altstadt, München“.
-  String? nameIn(String languageCode) {
-    final FactText text = fact.contentFor(languageCode);
-    final String place = (text.place ?? '').split(',').first.trim();
-    return place.isEmpty ? text.title : place;
-  }
+  /// Der Name des Orts, sonst der Titel.
+  String? nameIn(String languageCode) =>
+      placeNameOf(fact, languageCode) ?? fact.contentFor(languageCode).title;
 }
 
 typedef _Stop = ({_Place place, FactPuzzle puzzle});

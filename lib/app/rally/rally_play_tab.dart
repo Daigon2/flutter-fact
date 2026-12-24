@@ -17,8 +17,11 @@ import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/open_appointment.dart';
+import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/round_planning.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/own_round_card.dart';
@@ -51,7 +54,7 @@ class RallyPlayTab extends ConsumerStatefulWidget {
   /// Die Karte „Mit Freunden oder Familie“.
   static const Key friendsKey = Key('rally-play-friends');
 
-  /// Die Karte „Rallye verabreden“. Es gibt sie nur mit einem fertigen Plan.
+  /// Die Karte „Rallye planen“.
   static const Key planKey = Key('rally-play-plan');
 
   /// „Mit Code beitreten“. So heißt der Knopf auch in der Einladung.
@@ -79,8 +82,8 @@ class RallyPlayTab extends ConsumerStatefulWidget {
   /// Zu einer Verabredung.
   final ValueChanged<RoundId> onOpenAppointment;
 
-  /// Aus einem Plan eine Verabredung machen.
-  final VoidCallback onPlanRound;
+  /// Zum Planer, oder zu den eigenen Rallyes, wenn es schon welche gibt.
+  final void Function({required bool hasPlans}) onPlanRound;
 
   @override
   ConsumerState<RallyPlayTab> createState() => _RallyPlayTabState();
@@ -150,6 +153,14 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
           ) ==
           0;
 
+  /// Sicher ist es erst, wenn die Liste da ist. Bis dahin lieber hinsehen, als
+  /// jemanden am eigenen Plan vorbei von vorn anfangen zu lassen.
+  bool get _mayHavePlans {
+    final AsyncValue<List<SavedPlan>> plans = ref.read(allPlansProvider);
+    return (plans.value?.isNotEmpty ?? plans.error is! RallySwitchedOff) ||
+        ref.read(planDraftsProvider).any((DraftEntry each) => each.isLocal);
+  }
+
   List<Widget> _appointments() => <Widget>[
     for (final RoundSnapshot round in _meetings)
       AppointmentCard(
@@ -161,6 +172,8 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
 
   Widget _choice(CurrentRound own, {required bool hasHunt}) {
     final AppStrings strings = ref.watch(appStringsProvider);
+    // Lädt die Liste schon hier, damit der Tipp auf „Rallye planen“ sie kennt.
+    ref.watch(allPlansProvider);
     return _page(
       subtitleKey: 'challenge.step.friends',
       children: <Widget>[
@@ -196,14 +209,13 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
           text: strings.text('rally.app.quick.desc'),
           onTap: widget.onNewRound,
         ),
-        if (ref.watch(playablePlansProvider).value?.isNotEmpty ?? false)
-          _PlayCard(
-            key: RallyPlayTab.planKey,
-            symbol: BookSymbols.calendar,
-            title: strings.text('rally.meet.card.title'),
-            text: strings.text('rally.meet.card.body'),
-            onTap: widget.onPlanRound,
-          ),
+        _PlayCard(
+          key: RallyPlayTab.planKey,
+          symbol: BookSymbols.calendar,
+          title: strings.text('rally.plan.card.title'),
+          text: strings.text('rally.meet.card.body'),
+          onTap: () => widget.onPlanRound(hasPlans: _mayHavePlans),
+        ),
         RoundQuietButton(
           key: RallyPlayTab.joinKey,
           symbol: OutingSymbols.key,
