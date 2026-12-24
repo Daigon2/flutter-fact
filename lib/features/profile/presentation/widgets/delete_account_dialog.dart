@@ -88,15 +88,11 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 ),
               ),
               const SizedBox(height: 14),
-              // `PrimaryButton` sieht gesperrt genauso aus wie frei.
-              Opacity(
-                opacity: _understood ? 1 : 0.4,
-                child: PrimaryButton(
-                  label: strings.text('profil.deleteConfirmBtn'),
-                  onPressed: _understood ? () => context.pop(true) : null,
-                  padding: const EdgeInsets.all(12),
-                  fontSize: 15,
-                ),
+              PrimaryButton(
+                label: strings.text('profil.deleteConfirmBtn'),
+                onPressed: _understood ? () => context.pop(true) : null,
+                padding: const EdgeInsets.all(12),
+                fontSize: 15,
               ),
               const SizedBox(height: 12),
               OutlinedButton(

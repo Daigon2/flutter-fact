@@ -159,11 +159,11 @@ class ChallengeGenreFilter extends ConsumerWidget {
     );
   }
 
-  /// Vier Spalten, zwei Zeilen, `:1555-1571`. Bräche „Persönlichkeit“ mitten
-  /// im Wort, sind es so viele Spalten weniger, bis es passt.
+  /// Vier Spalten, zwei Zeilen, `:1555-1571`. Bräche ein Name mitten im Wort,
+  /// sind es so viele Spalten weniger, bis es passt.
   ///
   /// `IntrinsicHeight` je Zeile, weil ein CSS-Gitter alle Zellen einer Zeile
-  /// gleich hoch macht und „Persönlichkeit" mehr Zeilen braucht als „Natur".
+  /// gleich hoch macht und „Kunst & Kultur“ mehr Zeilen braucht als „Natur“.
   Widget _grid(AppStrings strings, FactColors colors) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints constraints) {
       final double longest = topics

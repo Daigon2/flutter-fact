@@ -11,6 +11,10 @@
 ///   dem Auffüllen, bis nichts mehr dazukommt.
 /// * Zu wenig Zeit und zu wenige Geschichten sind zwei Antworten (E-432).
 ///
+/// Mit gewählten Highlights plant er in zwei Runden: erst nur mit dem, was
+/// passt, dann mit anderen Geschichten dazwischen, wenn noch viel Zeit bleibt
+/// (`docs/rebuild/p133-einrichten.md`, Abschnitt 5).
+///
 /// Fertige Routen gibt es nicht (J137).
 library;
 
@@ -43,9 +47,6 @@ const double tourStopAtStartInMeters = 50;
 /// Ab so vielen passenden Fakten bleiben nur sie im Topf.
 const int tourMinMatchingFacts = 5;
 
-/// Diese Zeiten probiert der Planer, wenn die gewünschte nicht reicht.
-const List<int> tourLongerMinutes = <int>[60, 90, 120, 180, 240];
-
 /// Lockerung in dünner Lage: Faktor der Teilstücke, Faktor des Abstands.
 const List<(double, double)> _relaxations = <(double, double)>[
   (1, 1),
@@ -60,6 +61,7 @@ final class TourWish {
     required this.start,
     required this.minutes,
     this.topics = const <FactTopic>{},
+    this.highlights = const <FactId>{},
   });
 
   /// Wo es losgeht und endet.
@@ -70,6 +72,13 @@ final class TourWish {
 
   /// Welche Themen, leer heißt alle.
   final Set<FactTopic> topics;
+
+  /// Welche Geschichten Highlights sind, wenn jemand Highlights gewählt hat,
+  /// siehe `tourHighlightIdsProvider`. Leer heißt nicht gewählt.
+  final Set<FactId> highlights;
+
+  bool _matches(Fact fact) =>
+      tourWishMatches(fact, topics: topics, highlights: highlights);
 }
 
 /// Die Antwort des Planers.
@@ -95,7 +104,8 @@ final class TooFewStories extends TourProposal {
   /// So viele Stopps kamen zusammen.
   final int found;
 
-  /// Ab dieser Zeit reicht es hier, `null` heißt in keiner.
+  /// Ab dieser Zeit reicht es hier. `null` heißt in keiner, oder dass niemand
+  /// gesucht hat (`triesLonger` in [planTour]).
   final int? enoughFromMinutes;
 
   @override
@@ -149,43 +159,63 @@ List<Fact> tourCandidates(
 ];
 
 /// Plant einen Rundweg für [wish] aus [facts], siehe [tourCandidates].
-TourProposal planTour(TourWish wish, Iterable<Fact> facts) {
+///
+/// Reicht die Zeit nicht, sucht er in Zehnern bis [tourLongestMinutes] die
+/// erste, die reicht. Das sind bis zu zwanzig Rechnungen mehr, deshalb lässt
+/// der Regler es beim Ziehen mit [triesLonger] aus.
+TourProposal planTour(
+  TourWish wish,
+  Iterable<Fact> facts, {
+  bool triesLonger = true,
+}) {
   final List<_Candidate> all = _candidates(wish.start, facts);
-  final List<Fact> stops = _plan(all, wish.minutes, wish.topics);
+  final List<Fact> stops = _plan(all, wish, wish.minutes);
   if (stops.length >= tourMinStops) {
     return TourPlanned(
       TourPlan(
         start: wish.start,
         minutes: wish.minutes,
         topics: wish.topics,
+        highlights: wish.highlights,
         stops: stops,
       ),
     );
   }
   return TooFewStories(
     found: stops.length,
-    enoughFromMinutes: tourLongerMinutes
-        .where(
-          (int minutes) =>
-              minutes > wish.minutes &&
-              _plan(all, minutes, wish.topics).length >= tourMinStops,
-        )
-        .firstOrNull,
+    enoughFromMinutes: triesLonger ? _enoughFrom(all, wish) : null,
   );
+}
+
+int? _enoughFrom(List<_Candidate> all, TourWish wish) {
+  final int next = (wish.minutes ~/ tourMinutesStep + 1) * tourMinutesStep;
+  for (
+    int minutes = next;
+    minutes <= tourLongestMinutes;
+    minutes += tourMinutesStep
+  ) {
+    if (_plan(all, wish, minutes).length >= tourMinStops) {
+      return minutes;
+    }
+  }
+  return null;
 }
 
 /// Ändert einen gezeigten Plan, ohne ihn neu zu planen.
 ///
-/// Gibt **denselben** Plan zurück, wenn nichts zu ändern ist: der letzte
-/// Stopp bleibt, bei 20 Stopps oder ohne passenden Fakt kommt keiner dazu.
+/// Gibt **denselben** Plan zurück, wenn nichts zu ändern ist: [tourMinStops]
+/// bleiben, bei 20 Stopps oder ohne passenden Fakt kommt keiner dazu.
 TourPlan editTour(TourPlan plan, TourEdit edit, Iterable<Fact> facts) {
   switch (edit) {
     case RemoveTourStop(:final FactId id):
+      if (plan.stops.length <= tourMinStops) {
+        return plan;
+      }
       final List<Fact> left = <Fact>[
         for (final Fact stop in plan.stops)
           if (stop.id != id) stop,
       ];
-      if (left.isEmpty || left.length == plan.stops.length) {
+      if (left.length == plan.stops.length) {
         return plan;
       }
       final _Ring ring = _Ring.of(_candidates(plan.start, left), left);
@@ -205,7 +235,11 @@ TourPlan editTour(TourPlan plan, TourEdit edit, Iterable<Fact> facts) {
       );
       for (final (double legs, _) in _relaxations) {
         if (ring.addBest(
-          topics: plan.topics,
+          matches: (Fact fact) => tourWishMatches(
+            fact,
+            topics: plan.topics,
+            highlights: plan.highlights,
+          ),
           minutes: double.infinity,
           gap: tourAddGapInMeters,
           legs: legs,
@@ -227,39 +261,60 @@ TourPlan _edited(TourPlan plan, _Ring ring, {Set<FactId>? removed}) {
     start: plan.start,
     minutes: plan.minutes,
     topics: plan.topics,
+    highlights: plan.highlights,
     stops: ring.stops,
     removed: removed ?? plan.removed,
   );
 }
 
-List<Fact> _plan(List<_Candidate> all, int minutes, Set<FactTopic> topics) {
+List<Fact> _plan(List<_Candidate> all, TourWish wish, int minutes) {
   // So weit kommt man hin und zurück, mit etwas Luft.
   final double reach =
       (minutes * tourWalkMetersPerMinute / tourDetourFactor / 2.4).clamp(
         450,
         3000,
       );
-  List<_Candidate> pool = <_Candidate>[
+  final List<_Candidate> pool = <_Candidate>[
     for (final _Candidate candidate in all)
       if (candidate.toStart <= reach) candidate,
   ];
-  if (topics.isNotEmpty) {
-    final List<_Candidate> matching = <_Candidate>[
-      for (final _Candidate candidate in pool)
-        if (tourTopicsMatch(candidate.fact, topics)) candidate,
-    ];
-    if (matching.length >= tourMinMatchingFacts) {
-      pool = matching;
-    }
+  final List<_Candidate> matching = <_Candidate>[
+    for (final _Candidate candidate in pool)
+      if (wish._matches(candidate.fact)) candidate,
+  ];
+  if (wish.highlights.isEmpty) {
+    final _Ring ring = _filled(
+      matching.length >= tourMinMatchingFacts ? matching : pool,
+      wish,
+      minutes,
+    )..turnIfEndingAtStart();
+    return ring.stops;
   }
+  _Ring ring = _filled(matching, wish, minutes);
+  if (ring.length < tourMinStops ||
+      ring.totalMinutes < minutes * tourShortfallShare) {
+    ring = _filled(pool, wish, minutes, kept: ring.stops);
+  }
+  ring.turnIfEndingAtStart();
+  return ring.stops;
+}
 
-  final _Ring ring = _Ring(pool);
+/// Ein Ring aus [pool], der [kept] enthält und dazu, was passt. In dünner Lage
+/// gelten die [_relaxations].
+_Ring _filled(
+  List<_Candidate> pool,
+  TourWish wish,
+  int minutes, {
+  List<Fact> kept = const <Fact>[],
+}) {
+  final _Ring ring = _Ring.of(pool, kept);
+  final List<int> first = ring._stops;
   final double gap = math.max(tourMinGapInMeters, 60 + 0.6 * minutes);
   for (final (double legs, double gaps) in _relaxations) {
     ring
-      ..clear()
+      .._stops = List<int>.of(first)
       ..fill(
-        topics: topics,
+        matches: wish._matches,
         minutes: minutes.toDouble(),
         gap: math.max(tourMinGapInMeters, gap * gaps),
         legs: legs,
@@ -268,8 +323,7 @@ List<Fact> _plan(List<_Candidate> all, int minutes, Set<FactTopic> topics) {
       break;
     }
   }
-  ring.turnIfEndingAtStart();
-  return ring.stops;
+  return ring;
 }
 
 /// Alle [facts] mit Ort, nach Nummer sortiert und ohne Doppelte.
@@ -320,11 +374,9 @@ final class _Ring {
 
   List<Fact> get stops => <Fact>[for (final int i in _stops) _pool[i].fact];
 
-  void clear() => _stops = <int>[];
-
   /// Füllt auf und glättet im Wechsel, bis nichts mehr dazukommt.
   void fill({
-    required Set<FactTopic> topics,
+    required bool Function(Fact fact) matches,
     required double minutes,
     required double gap,
     required double legs,
@@ -333,7 +385,7 @@ final class _Ring {
     while (grew) {
       grew = false;
       while (_stops.length < tourMaxStops &&
-          addBest(topics: topics, minutes: minutes, gap: gap, legs: legs)) {
+          addBest(matches: matches, minutes: minutes, gap: gap, legs: legs)) {
         grew = true;
       }
       smooth(legs);
@@ -343,12 +395,12 @@ final class _Ring {
   /// Fügt den Fakt ein, der je Zusatzminute am meisten bringt. `false`, wenn
   /// keiner passt.
   bool addBest({
-    required Set<FactTopic> topics,
+    required bool Function(Fact fact) matches,
     required double minutes,
     required double gap,
     required double legs,
   }) {
-    final double left = minutes - _totalMinutes;
+    final double left = minutes - totalMinutes;
     int? best;
     int bestPlace = 0;
     double bestScore = 0;
@@ -366,8 +418,7 @@ final class _Ring {
       }
       final Fact fact = _pool[i].fact;
       final double value =
-          (topics.isEmpty || tourTopicsMatch(fact, topics) ? 1.6 : 1) *
-          (1 + 0.15 * (fact.qualityScore ?? 0));
+          (matches(fact) ? 1.6 : 1) * (1 + 0.15 * (fact.qualityScore ?? 0));
       final double score = value / (extra + 1);
       // Streng größer: bei Gleichstand bleibt die kleinere Nummer.
       if (score > bestScore) {
@@ -445,7 +496,8 @@ final class _Ring {
     _stops = _stops.reversed.toList();
   }
 
-  double get _totalMinutes {
+  /// Gehen und Verweilen zusammen, ohne Runden.
+  double get totalMinutes {
     double meters = 0;
     for (int i = 0; i <= _stops.length; i++) {
       meters += _between(_at(i - 1), _at(i));

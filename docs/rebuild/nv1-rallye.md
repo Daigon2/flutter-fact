@@ -1,8 +1,8 @@
 # Rallye und alles, was man zusammen spielt: Analyse und Vorschlag
 
-Stand 23.12.2026. **Gebaut sind R1 bis R7** hinter dem Schalter `rally`, dazu R8, R10 und der Server von R11 als Vorschlag an Dairen
-(`p126-vorschlag-rallye.md`, Einzelheiten in 6.9). Eingespielt ist davon nichts. Wie man auf R2 aufbaut, steht in
-6.6, das Spiel und das Ergebnis in 6.7, die Einbindung in die App und der Probebetrieb in 6.8. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
+Stand 24.12.2026. **Gebaut sind R1 bis R7 und R13** hinter dem Schalter `rally`, dazu R8, R10 und der Server von R11 als Vorschlag an Dairen
+(`p126-vorschlag-rallye.md`, Einzelheiten in 6.10). Eingespielt ist davon nichts. Wie man auf R2 aufbaut, steht in
+6.6, das Spiel und das Ergebnis in 6.7, die Einbindung in die App und der Probebetrieb in 6.8, die Pläne in 6.9. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
 Migrationen vom 17. und 18.10., die Entwürfe vom 03.06., 05.06. und 17.10. und das Schema in `supabase/migrations`.
 Umfasst Schritt 40 aus `steps.md` (Gruppe, Koop, Teams), die Rallye mit Spielleitung, den Schnellstart mit Freunden
 und die Bibliothek der Vorlagen.
@@ -552,7 +552,7 @@ Lesebefehl danach ist nie nötig.
 | `rally_appointments()` | die eigenen Verabredungen, daraus „Dein nächstes Event“; Tag in der Zeitzone der Stadt | |
 | `rally_enter(p_round, p_operation)` | „ich bin da“: öffnet eine Verabredung, vergibt nach dem Start ein Team | `55000 already in a round` |
 | `rally_choose_team(p_round, p_team, p_operation)` | nur bei Einteilung „selbst“ und beim Teamhandy | `55000 team taken` |
-| `rally_save_plan`, `rally_list_plans`, `rally_delete_plan` | Stufe 2 | `40001` |
+| `rally_save_plan`, `rally_list_plans`, `rally_delete_plan` | Stufe 2. Gelistet wird samt Inhalt, eigenen Lösungen und den Fakten von heute, mit einer Kennung nur dieser Plan (D81) | `40001`, `P0002`, `54000 plan limit` |
 | `rally_publish`, `rally_withdraw`, `rally_my_templates`, `rally_search_templates`, `rally_get_template`, `rally_adopt`, `rally_rate`, `rally_review` | Stufe 3, Suche mit Seiten zu 20, die nächste hinter dem letzten Eintrag. Suchen und Lesen geht ohne Konto | `42501`, `40001 template revision conflict`, `55000 finished round required` |
 
 **Zeit ohne Taktgeber.** Jede Funktion ruft zuerst `private.rally_settle(round)`. Sie schließt, was fällig ist: Zeit
@@ -903,7 +903,45 @@ Netz bekommt, sieht die Pille und die Karte unter „Spielen“ und wird nicht u
 - **E-479** Noch offen: Der Kopf des Profils („Mein Profil“) bricht bei dreifacher Schrift auf 320 dp mitten im Wort, und auf der Karte
   verdeckt eine Pille dort einen Teil des Kartennachweises. Beides gab es schon vor der Rallye.
 
-### 6.9 Was die Datenbank anders macht als Abschnitt 5 (R8, R10, R11)
+### 6.9 Pläne (R13)
+
+Nur Logik, keine Seite. In der App ist nichts davon zu sehen. Alles liegt in `lib/features/rally/domain/`.
+
+| Datei | Aufgabe |
+|---|---|
+| `rally_plans.dart` | der Port: `list`, `read`, `create`, `save`, `delete`. `SavedPlan` bringt die Fassung und die Fakten von heute mit |
+| `entities/rally_plan.dart` | der Inhalt. Ort und Frage einer Station sind getrennt (Fälle 2.6), Zahlen stehen in Tausendsteln. Gleicher Inhalt ist gleich, das braucht das automatische Speichern |
+| `entities/station_fact.dart` | ein Fakt für den Editor. Er kennt Frage und Hinweis eines FACT-Rätsels, nie die Lösung |
+| `plan_rules.dart` | die Zahlen aus 2.1 und der Vorschlag je Zielgruppe |
+| `rally_plan_check.dart` | alle Meldungen, ohne Texte. `isPlayable` für das Anlegen, `isSavable` für das Speichern |
+| `plan_route.dart` | Länge, Dauer, `playingTime` für das Zeitlimit, `fairness` |
+| `plan_replacements.dart` | Ersatz für eine rote Station |
+| `station_order.dart` | in welcher Reihenfolge ein Team läuft. Die Attrappe nutzt dieselbe Funktion, auch in Stufe 1 |
+
+**Für R14.** Der Port hat noch keinen Provider: Ohne Seite fragt ihn niemand, und `production_connections_test.dart` verlangt für jeden
+einen Anschluss. R14 legt `rallyPlansProvider` an und schließt ihn in `rally_composition.dart` neben `rallyRoundsProvider` an.
+`InMemoryRallyPhone` ist beides, der Probebetrieb kann also dasselbe Handy nehmen. Kopieren ist `create` mit demselben Inhalt. Eine
+Kennung gehört zu einem Speichern: Ändert sich der Inhalt, solange eines unterwegs ist, wartet der neue bis zur Antwort und bekommt
+eine neue Kennung. Lädt die Person ihre Pläne und sind es `PlanRules.maxPlans`, sagt die App es vor dem Bauen. Texte für Meldungen
+und für `PlanNotFound`, `PlanConflict` und `PlanLimit` fehlen noch, bis dahin zeigt `roundFailureText` den allgemeinen Satz.
+
+**Für R15.** „1,5“ und „1.5“ in `PlanNumber` lesen.
+
+**Für R16.** `rally_open_planned` prüft mit `RallyPlanCheck(...).isPlayable`, dazu den Wortfilter für den Titel. `PlanHasErrors`
+bekommt die Meldungen gleich mit, sie nennen ihre Station. Der Plan bleibt beim Anlegen unverändert.
+
+**Funde**
+
+- **E-740, Schwere 1. Zwei Geräte und ein Funkloch hätten eine Änderung verschluckt.** Der Plan kannte den Konflikt nur beim ersten
+  Senden. Kam das Speichern an, die Antwort aber nicht, und speicherte dann das andere Gerät, bekam die Wiederholung dessen Fassung
+  als Erfolg. Das nächste automatische Speichern hätte sie überschrieben. *Lösung:* Die Quittung merkt sich ihre Fassung; steht dort
+  eine neuere, kommt `PlanConflict` (T172). Das gilt auch für `rally_save_plan`.
+- **E-741, Schwere 2. Das Zeitlimit im Prototyp prüft den falschen Weg.** `validateTour` nimmt die Reihenfolge des Plans samt Rückweg.
+  Die Uhr endet aber mit der letzten Station, und die anderen Teams laufen anders. Acht Stationen im Kreis brauchen 75 Minuten,
+  gewarnt wird bis 82. Bei sechs Stationen in einer Linie und zwei Teams schweigt er bei 90 Minuten, obwohl Team 2 dafür 98 braucht.
+  *Lösung:* das langsamste Team bis zu seiner letzten Station (T177, J235).
+
+### 6.10 Was die Datenbank anders macht als Abschnitt 5 (R8, R10, R11)
 
 Der Vorschlag steht in `supabase/migrations/20261223130000_rally.sql`, der Begleittext in `p126-vorschlag-rallye.md`. Der Vertrag aus R2
 läuft gegen beide Server, die Datenbank hängt in `test/server_contract/rally_server_contract.dart`. Übersprungen wird dort nur S16, weil
@@ -963,8 +1001,8 @@ Spielen-Tab erst mit Stufe 2.
 
 | Nr. | Liefert | Naht | Hängt an |
 |---|---|---|---|
-| R13 [ohne] | `RallyPlans` mit Attrappe, `PlanRules`, Prüfungen, Fairness der Wege | reine Funktionen, Port, T99 bis T104 | R2 |
-| R14 [ohne] | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche, „Tour speichern“ | Seiten mit Fake, T105 bis T108, T143 | R13, R3 |
+| R13 [ohne], **gebaut** | `RallyPlans` mit Attrappe, `PlanRules`, Prüfungen, Fairness der Wege, Ersatz für rote Stationen (6.9) | reine Funktionen, Port, T99 bis T104, T172 bis T175, T177, T178 | R2 |
+| R14 [ohne] | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche, „Tour speichern“ | Seiten mit Fake, T105 bis T108, T143, T176 | R13, R3 |
 | R15 [ohne] | Eigene Fragen, Stationen ohne Frage, Nachrichten | Vertrag, Editor und Spiel, T109 bis T114 | R14, R5 |
 | R16 [ohne] | Runde anlegen, Termin, Gästeliste, Teams, Anwesenheit, Teamhandy | Vertrag, Seite, T115 bis T125, T144 | R13, R4 |
 | R17 [ohne] | Leitungsansicht ohne Karte der Personen, weitere Leitung, Korrekturen, Station schließen | Vertrag: Leitung handelt, Team sieht es; T126 bis T134, T148 | R16 |
@@ -1046,6 +1084,7 @@ Fassung 4.0.1, frisch gepflegt), scannen mit der Kamera-App. 3. Dazu ein Scanner
 (7.5.1, BSD-3): etwa 3 bis 10 MB mehr auf Android und die Kamera-Berechtigung. **Empfehlung: 2.** `qr_flutter` ist
 seit drei Jahren ohne neue Fassung und scheidet aus. Damit der Link die App öffnet, braucht es App-Links und die Seite
 `/join` auf der Website.
+**Antwort (Janek, 23.12.2026): 2.**
 
 **J145 Der alte Gruppenmodus?** 1. Weglassen, der Schnellstart ersetzt ihn. 2. Zusätzlich bauen. **Empfehlung: 1.**
 Gemeinsam und gegeneinander sind abgedeckt, drei bekannte Fehler entfallen, und Schritt 40 ist damit erledigt.
@@ -1070,7 +1109,22 @@ Stadt, von der Redaktion gepflegt. 3. Münchner Namen überall. **Empfehlung: 1.
 wäre schöner, braucht aber für jede neue Stadt acht Namen in jeder Sprache. So wird gebaut; eine andere Antwort ändert acht
 Zeilen Text.
 
+**J235 Wann warnt der Editor, dass das Zeitlimit nicht reicht?** 1. Wenn das langsamste Team seine letzte Station nicht mehr
+schafft. 2. Wie im Prototyp: Weg in der Reihenfolge des Plans, samt Rückweg. **Empfehlung: 1.** So wird gebaut (E-741). Weg 2 warnt
+manchmal umsonst und schweigt, wenn ein anderes Team weiter läuft.
+
 ### An Dairen
+
+**D80 Dürfen unfertige Pläne in der Datenbank stehen?** Die Tabelle in 5.2 verlangt einen Titel von 1 bis 60 Zeichen und 1 bis 30
+Stationen. Der Editor speichert aber von selbst, auch einen leeren Plan. 1. Nur die Obergrenzen prüfen, die Untergrenzen erst in
+`rally_open_planned`. 2. Untergrenzen in der Tabelle, Unfertiges bleibt auf dem Gerät. **Empfehlung: 1.** Sonst fehlt ein halber
+Plan auf dem zweiten Gerät.
+
+**D81 Wie liest die App einen Plan?** 1. `rally_list_plans` mit einer Kennung, die man weglassen kann. Sie liefert den ganzen Inhalt,
+für die eigene Person samt eigenen Lösungen, dazu die Fakten der Stationen von heute (Ort, Punkt, archiviert, gültige Rätsel mit
+Tauglichkeit, nie deren Lösung). 2. Eine zweite Funktion `rally_get_plan`, die Liste nur mit Titeln. **Empfehlung: 1.** 50 Pläne
+sind klein, und nach einem Konflikt braucht die App genau einen. „Nie lesbar für Clients“ bei eigenen Lösungen heißt dann: nicht
+über die Tabelle.
 
 **D51 Drei Abweichungen vom üblichen Muster, einverstanden?** (a) Quittungen der Runde speichern nur den Ausgang, die
 Wiederholung liest den Stand frisch. (b) `rally_get_round` und `rally_current` schreiben: Lebenszeichen und fällige

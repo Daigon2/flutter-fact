@@ -8,6 +8,7 @@ import 'package:fact_app/features/rally/data/in_memory/in_memory_rally_server.da
 import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_name_filter.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/kernel/city_id.dart';
 
@@ -21,7 +22,7 @@ const CityId testCity = CityId('stadt');
 const RoundPoint testStart = RoundPoint(48.137, 11.575);
 
 /// Eine Attrappe mit gestellter Uhr und der ganzen Wortliste.
-final class InMemoryRallyWorld implements RallyWorld {
+final class InMemoryRallyWorld implements PlanWorld {
   /// Erzeugt eine frische Welt. Mit [clock] läuft die Uhr, sonst steht sie. Ein
   /// eigener [server] geht auch.
   InMemoryRallyWorld({DateTime Function()? clock, InMemoryRallyServer? server})
@@ -37,7 +38,7 @@ final class InMemoryRallyWorld implements RallyWorld {
   final InMemoryRallyServer server;
 
   final Map<Person, RallyPerson> _people = <Person, RallyPerson>{};
-  final Map<String, int> _facts = <String, int>{};
+  final Map<String, RallyPuzzle> _puzzles = <String, RallyPuzzle>{};
 
   @override
   CityId get city => testCity;
@@ -72,7 +73,7 @@ final class InMemoryRallyWorld implements RallyWorld {
     final List<(RallyPuzzle, TestStation)> made = <(RallyPuzzle, TestStation)>[
       for (int i = 1; i <= count; i++)
         _station(
-          _facts.length + i,
+          _puzzles.length + i,
           kind,
           // Nach Norden: Ein Grad Breite sind 111.194,93 m.
           RoundPoint(
@@ -83,7 +84,7 @@ final class InMemoryRallyWorld implements RallyWorld {
         ),
     ];
     for (final (RallyPuzzle puzzle, _) in made) {
-      _facts[puzzle.versionId] = puzzle.factId;
+      _puzzles[puzzle.puzzleId] = puzzle;
     }
     server.addPuzzles(made.map(((RallyPuzzle, TestStation) m) => m.$1));
     return <TestStation>[for (final (_, TestStation station) in made) station];
@@ -98,7 +99,7 @@ final class InMemoryRallyWorld implements RallyWorld {
 
   @override
   Future<void> archiveFactOf(TestStation station) async =>
-      server.archiveFact(_facts[station.versionId]!);
+      server.archiveFact(station.factId);
 
   @override
   Future<void> closeAccount(Person person) async =>
@@ -106,6 +107,46 @@ final class InMemoryRallyWorld implements RallyWorld {
 
   @override
   Future<void> upgrade(Person guest) async => server.upgrade(_of(guest));
+
+  @override
+  Future<RallyPlans> plans(Person person, {String languageCode = 'de'}) =>
+      phone(person, languageCode: languageCode);
+
+  @override
+  Future<void> revisePuzzleOf(
+    TestStation station, {
+    required String question,
+  }) async {
+    final RallyPuzzle old = _puzzles[station.puzzleId]!;
+    server.addPuzzles(<RallyPuzzle>[
+      RallyPuzzle(
+        puzzleId: old.puzzleId,
+        versionId: '${old.versionId}-neu',
+        factId: old.factId,
+        cityId: old.cityId,
+        point: old.point,
+        grading: old.grading,
+        type: old.type,
+        correctChoiceId: old.correctChoiceId,
+        expectedNumber: old.expectedNumber,
+        texts: <String, RallyPuzzleText>{
+          for (final MapEntry<String, RallyPuzzleText>(
+                :String key,
+                :RallyPuzzleText value,
+              )
+              in old.texts.entries)
+            key: RallyPuzzleText(
+              place: value.place,
+              question: question,
+              explanation: value.explanation,
+              accepted: value.accepted,
+              choices: value.choices,
+              hint: value.hint,
+            ),
+        },
+      ),
+    ]);
+  }
 }
 
 /// Was nur ein Handy an der Attrappe kann: Funkloch, verlorene Antwort, Fehler.
@@ -173,6 +214,7 @@ extension FakePhone on RallyPlayer {
   }
 
   final RallyPuzzle puzzle = RallyPuzzle(
+    puzzleId: 'raetsel-$no',
     versionId: 'fassung-$no',
     factId: no,
     cityId: testCity,
@@ -186,6 +228,8 @@ extension FakePhone on RallyPlayer {
   return (
     puzzle,
     TestStation(
+      factId: puzzle.factId,
+      puzzleId: puzzle.puzzleId,
       versionId: puzzle.versionId,
       kind: kind,
       right: right,

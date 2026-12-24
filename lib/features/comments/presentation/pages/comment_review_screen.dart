@@ -529,14 +529,10 @@ class _ReasonSheetState extends ConsumerState<_ReasonSheet> {
               ),
             ],
             const SizedBox(height: 12),
-            // `PrimaryButton` sperrt nur, blass macht ihn der Aufrufer.
-            Opacity(
-              opacity: canConfirm ? 1 : 0.45,
-              child: PrimaryButton(
-                key: CommentReviewScreen.confirmKey,
-                label: strings.text('comments.review.${widget.decision.name}'),
-                onPressed: canConfirm ? () => unawaited(_confirm()) : null,
-              ),
+            PrimaryButton(
+              key: CommentReviewScreen.confirmKey,
+              label: strings.text('comments.review.${widget.decision.name}'),
+              onPressed: canConfirm ? () => unawaited(_confirm()) : null,
             ),
             TextButton(
               onPressed: isBusy ? null : () => context.pop(),

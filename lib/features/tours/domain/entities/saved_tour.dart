@@ -57,6 +57,7 @@ final class SavedTourProposal extends SavedTour {
     required this.stops,
     required this.removed,
     required this.changedAt,
+    this.hasHighlights = false,
   });
 
   static SavedTourProposal? _tryFrom(Object? content) {
@@ -66,6 +67,8 @@ final class SavedTourProposal extends SavedTour {
     final TourStart? start = TourStart.tryFromPayload(content['start']);
     final Object? minutes = content['minutes'];
     final Object? topics = content['topics'];
+    // Vorschläge von vor P133 haben das Feld nicht.
+    final Object hasHighlights = content['highlights'] ?? false;
     final List<int>? stops = tryTourFactIds(content['stops']);
     final List<int>? removed = tryTourFactIds(content['removed']);
     final DateTime? changedAt = tryTourTime(content['changedAt']);
@@ -73,6 +76,7 @@ final class SavedTourProposal extends SavedTour {
         minutes is! int ||
         topics is! List<Object?> ||
         topics.any((Object? topic) => topic is! String) ||
+        hasHighlights is! bool ||
         stops == null ||
         !isTourStopList(stops) ||
         removed == null ||
@@ -83,6 +87,7 @@ final class SavedTourProposal extends SavedTour {
       start: start,
       minutes: minutes,
       topics: topics.cast<String>(),
+      hasHighlights: hasHighlights,
       stops: stops,
       removed: removed,
       changedAt: changedAt,
@@ -99,6 +104,9 @@ final class SavedTourProposal extends SavedTour {
 
   /// Die Namen der gewählten Themen.
   final List<String> topics;
+
+  /// Ob Highlights gewählt waren. Welche es sind, sagt die Liste der App.
+  final bool hasHighlights;
 
   /// Die Fakten der Stopps in Gehreihenfolge.
   final List<int> stops;
@@ -117,6 +125,7 @@ final class SavedTourProposal extends SavedTour {
     'start': start.toPayload(),
     'minutes': minutes,
     'topics': topics,
+    'highlights': hasHighlights,
     'stops': stops,
     'removed': removed,
     'changedAt': changedAt.toIso8601String(),

@@ -20,9 +20,15 @@ void main() {
     int minutes, {
     TourStart start = center,
     Set<FactTopic> topics = const <FactTopic>{},
+    Set<FactId> highlights = const <FactId>{},
     Iterable<Fact>? from,
   }) => planTour(
-    TourWish(start: start, minutes: minutes, topics: topics),
+    TourWish(
+      start: start,
+      minutes: minutes,
+      topics: topics,
+      highlights: highlights,
+    ),
     from ?? facts,
   );
 
@@ -30,9 +36,16 @@ void main() {
     int minutes, {
     TourStart start = center,
     Set<FactTopic> topics = const <FactTopic>{},
+    Set<FactId> highlights = const <FactId>{},
     Iterable<Fact>? from,
   }) =>
-      (propose(minutes, start: start, topics: topics, from: from)
+      (propose(
+                minutes,
+                start: start,
+                topics: topics,
+                highlights: highlights,
+                from: from,
+              )
               as TourPlanned)
           .plan;
 
@@ -40,7 +53,7 @@ void main() {
     for (final Fact stop in plan.stops) stop.id.value,
   ];
 
-  group('P1: die festen Erwartungen aus der Referenz', () {
+  group('P1, P18: die festen Erwartungen aus der Referenz', () {
     const Map<int, (List<int>, double)> expected = <int, (List<int>, double)>{
       30: (<int>[235, 40, 106], 26.69),
       60: (<int>[106, 84, 107, 198, 40], 55.58),
@@ -207,7 +220,63 @@ void main() {
       );
       expect(
         propose(30, start: start),
-        const TooFewStories(found: 2, enoughFromMinutes: 60),
+        const TooFewStories(found: 2, enoughFromMinutes: 40),
+      );
+      // Und 40 Minuten reichen wirklich.
+      expect(planned(40, start: start).stops, hasLength(3));
+    });
+
+    test('P7: gesucht wird in Zehnern, bis 240 Minuten', () {
+      // Drei Geschichten in einer Reihe, das Dreieck wird mit dem Abstand
+      // länger. Zu jeder Weite gehört genau eine erste Zeit.
+      List<Fact> line(double step) => <Fact>[
+        for (int i = 1; i <= 3; i++) factAt(i, north: step * i),
+      ];
+      final Set<int> enough = <int>{};
+      for (double step = 150; step <= 1300; step += 50) {
+        final TourProposal proposal = propose(30, from: line(step));
+        if (proposal is! TooFewStories) {
+          continue;
+        }
+        final int? from = proposal.enoughFromMinutes;
+        if (from == null) {
+          continue;
+        }
+        enough.add(from);
+        expect(from % 10, 0);
+        expect(propose(from, from: line(step)), isA<TourPlanned>());
+        expect(propose(from - 10, from: line(step)), isA<TooFewStories>());
+      }
+      // Auch Zeiten, die der alte Planer übersprang.
+      expect(enough, containsAll(<int>[40, 50, 70, 80]));
+      expect(propose(240, from: line(5000)), const TooFewStories(found: 0));
+    });
+
+    test('P7: ein krummer Wunsch springt auf den nächsten Zehner', () {
+      const TourStart start = TourStart(
+        latitude: 48.1224,
+        longitude: 11.5615,
+        kind: TourStartKind.mapPoint,
+      );
+      expect(
+        propose(31, start: start),
+        const TooFewStories(found: 2, enoughFromMinutes: 40),
+      );
+    });
+
+    test('P7: beim Ziehen am Regler sucht niemand die längere Zeit', () {
+      const TourStart start = TourStart(
+        latitude: 48.1224,
+        longitude: 11.5615,
+        kind: TourStartKind.mapPoint,
+      );
+      expect(
+        planTour(
+          const TourWish(start: start, minutes: 30),
+          facts,
+          triesLonger: false,
+        ),
+        const TooFewStories(found: 2),
       );
     });
 
@@ -279,6 +348,108 @@ void main() {
     });
   });
 
+  group('Highlights (P133, Abschnitt 5)', () {
+    // Jede zehnte Nummer ist ein Highlight.
+    final Set<FactId> tenth = <FactId>{
+      for (int id = 10; id <= 300; id += 10) FactId(id),
+    };
+    bool isHighlight(Fact fact) => tenth.contains(fact.id);
+
+    /// Was herauskommt, wenn es nur Highlights gäbe.
+    List<int> onlyHighlights(int minutes) =>
+        ids(planned(minutes, from: facts.where(isHighlight)));
+
+    test('P19: füllen sie die Zeit, kommt nichts anderes dazu', () {
+      final TourPlan plan = planned(120, highlights: tenth);
+      expect(plan.stops.where(isHighlight), hasLength(plan.stops.length));
+      expect(plan.fallsShort, isFalse);
+      expect(ids(plan), onlyHighlights(120));
+    });
+
+    test('P20: füllen sie weniger, kommen andere dazu, und alle bleiben', () {
+      int filled = 0;
+      for (int minutes = 40; minutes <= 240; minutes += 10) {
+        final TourPlan plan = planned(minutes, highlights: tenth);
+        expect(plan.totalMinutes, lessThanOrEqualTo(minutes));
+        expect(plan.stops.toSet(), hasLength(plan.stops.length));
+        final TourProposal first = propose(
+          minutes,
+          from: facts.where(isHighlight),
+        );
+        if (first is! TourPlanned || first.plan.fallsShort) {
+          filled++;
+          expect(
+            plan.stops.where((Fact stop) => !isHighlight(stop)),
+            isNotEmpty,
+            reason: '$minutes Minuten',
+          );
+          // Nur bei 40 Minuten bleibt Zeit übrig, und das auch ohne die Wahl.
+          expect(
+            plan.fallsShort,
+            planned(minutes).fallsShort,
+            reason: '$minutes Minuten',
+          );
+        }
+        if (first is TourPlanned) {
+          expect(ids(plan), containsAll(ids(first.plan)));
+        }
+      }
+      // Sonst bewiese der Lauf nichts.
+      expect(filled, greaterThan(2));
+    });
+
+    test('P20: ein einziges Highlight bleibt drin, der Rest füllt auf', () {
+      final TourPlan plan = planned(
+        90,
+        highlights: <FactId>{const FactId(5)},
+        from: <Fact>[
+          for (int i = 0; i < 8; i++)
+            factAt(
+              i + 1,
+              north: 260 * math.sin(i * math.pi / 4),
+              east: 260 * math.cos(i * math.pi / 4),
+              quality: i == 4 ? 0 : 3,
+            ),
+        ],
+      );
+      expect(ids(plan), contains(5));
+      expect(plan.stops.length, greaterThan(3));
+      expect(plan.matchingStops, 1);
+    });
+
+    test('P21: Highlights und Natur passen beide und zählen beide', () {
+      final List<Fact> mixed = <Fact>[
+        for (int i = 0; i < 9; i++)
+          factAt(
+            i + 1,
+            north: 500 * math.sin(i * math.pi / 4.5),
+            east: 500 * math.cos(i * math.pi / 4.5),
+            categoryId: i % 3 == 0 ? 'geo' : 'hist',
+          ),
+      ];
+      // 1, 4 und 7 sind Natur, 2, 5 und 8 Highlights, 3, 6 und 9 nichts.
+      final TourPlan plan = planned(
+        240,
+        topics: const <FactTopic>{FactTopic.nature},
+        highlights: <FactId>{const FactId(2), const FactId(5), const FactId(8)},
+        from: mixed,
+      );
+      expect(ids(plan), containsAll(<int>[1, 2, 4, 5, 7, 8]));
+      expect(plan.matchingStops, 6);
+    });
+
+    test('eine Änderung vergisst die gewünschten Highlights nicht', () {
+      final TourPlan plan = planned(120, highlights: tenth);
+      final TourPlan next = editTour(
+        plan,
+        RemoveTourStop(plan.stops.first.id),
+        facts,
+      );
+      expect(next.highlights, tenth);
+      expect(next.matchingStops, next.stops.length);
+    });
+  });
+
   test('P12: „mehr geben die Geschichten nicht her“ unter 85 Prozent', () {
     TourPlan of(int minutes) =>
         TourPlan(start: center, minutes: minutes, stops: planned(90).stops);
@@ -331,15 +502,15 @@ void main() {
       );
     });
 
-    test('P16: der letzte Stopp bleibt', () {
+    test('P16: drei Stopps bleiben, sonst ist es kein Rundgang mehr', () {
       TourPlan plan = planned(90);
-      while (plan.stops.length > 1) {
+      for (int left = plan.stops.length - 1; left >= 3; left--) {
         plan = editTour(plan, RemoveTourStop(plan.stops.first.id), facts);
+        expect(plan.stops, hasLength(left));
       }
-      expect(
-        editTour(plan, RemoveTourStop(plan.stops.single.id), facts),
-        same(plan),
-      );
+      for (final Fact stop in plan.stops) {
+        expect(editTour(plan, RemoveTourStop(stop.id), facts), same(plan));
+      }
     });
 
     test('ein fremder Stopp ändert nichts', () {

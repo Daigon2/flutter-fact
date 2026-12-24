@@ -131,12 +131,18 @@ end \$\$''');
     double legMeters, {
     required bool hasHint,
   }) async {
+    // Vorab gezogen, damit eine Station ihren Fakt kennt.
+    final List<Map<String, Object?>> numbers = await world.stack.sql(
+      "select nextval(pg_get_serial_sequence('app.facts', 'id')) as id "
+      'from generate_series(1, 13)',
+    );
     final List<TestStation> all = <TestStation>[
-      for (int no = 1; no <= 13; no++) _station(no, kind, hasHint: hasHint),
+      for (final (int i, Map<String, Object?> row) in numbers.indexed)
+        _station(i + 1, kind, int.parse('${row['id']}'), hasHint: hasHint),
     ];
     final String editor = world.editor.id;
     final StringBuffer sql = StringBuffer(
-      'do \$\$ declare v_fact bigint; v_puzzle uuid; begin\n',
+      'do \$\$ declare v_fact bigint; begin\n',
     );
     for (final (int i, TestStation s) in all.indexed) {
       // Nach Norden, auf der Kugel aus st_distance: ein Grad sind 111.195,08 m.
@@ -149,15 +155,16 @@ end \$\$''');
         StationKind.compass => ('kompass', 'text'),
       };
       sql.write('''
-  insert into app.facts (city_id, category_id, location, quality_score, origin, author_id, default_language)
-  values ('${city.value}', (select min(id) from app.categories), extensions.st_setsrid(extensions.st_makepoint(${_start.longitude}, $latitude), 4326)::extensions.geography, 2, 'editorial', '$editor', 'de') returning id into v_fact;
+  v_fact := ${s.factId};
+  insert into app.facts (id, city_id, category_id, location, quality_score, origin, author_id, default_language)
+  overriding system value values (v_fact, '${city.value}', (select min(id) from app.categories), extensions.st_setsrid(extensions.st_makepoint(${_start.longitude}, $latitude), 4326)::extensions.geography, 2, 'editorial', '$editor', 'de');
   insert into app.fact_texts (fact_id, language_code, title, body, place, translation_status)
   values (v_fact, 'de', 'Geschichte', 'Text', 'Platz ${i + 1}, Rallyestadt', 'approved'), (v_fact, 'en', 'Story', 'Text', 'Square ${i + 1}, Rally Town', 'approved');
   insert into app.fact_sources (fact_id, position, citation) values (v_fact, 1, 'Quelle');
   insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) values (v_fact, 1, '$editor', '{}');
   update app.facts set status = 'published', published_revision = 1, published_at = now() where id = v_fact;
-  insert into app.puzzles (fact_id) values (v_fact) returning id into v_puzzle;
-  insert into app.puzzle_versions (id, puzzle_id, revision_no, presentation_type, evaluation_type, difficulty) values ('${s.versionId}', v_puzzle, 1, '$type', '$grading', 'mittel');
+  insert into app.puzzles (id, fact_id) values ('${s.puzzleId}', v_fact);
+  insert into app.puzzle_versions (id, puzzle_id, revision_no, presentation_type, evaluation_type, difficulty) values ('${s.versionId}', '${s.puzzleId}', 1, '$type', '$grading', 'mittel');
 ''');
       for (final String l in <String>['de', 'en']) {
         final bool german = l == 'de';
@@ -190,7 +197,7 @@ end \$\$''');
       }
       sql.write('''
   update app.puzzle_versions set state = 'published' where id = '${s.versionId}';
-  update app.puzzles set current_version_id = '${s.versionId}' where id = v_puzzle;
+  update app.puzzles set current_version_id = '${s.versionId}' where id = '${s.puzzleId}';
 ''');
     }
     sql.write(r'end $$');
@@ -200,7 +207,8 @@ end \$\$''');
 
   static TestStation _station(
     int no,
-    StationKind kind, {
+    StationKind kind,
+    int factId, {
     required bool hasHint,
   }) {
     final String thousandth = '$no'.padLeft(3, '0');
@@ -226,6 +234,8 @@ end \$\$''');
       ),
     };
     return TestStation(
+      factId: factId,
+      puzzleId: newOperationId(),
       versionId: newOperationId(),
       kind: kind,
       right: right,

@@ -205,13 +205,10 @@ class CreatorName extends ConsumerWidget {
           else
             _Foot(
               hint: hasTitle ? null : strings.text('creator.name.missing'),
-              child: Opacity(
-                opacity: hasTitle ? 1 : 0.45,
-                child: PrimaryButton(
-                  key: nextKey,
-                  label: strings.text('creator.name.look'),
-                  onPressed: hasTitle ? onNext : null,
-                ),
+              child: PrimaryButton(
+                key: nextKey,
+                label: strings.text('creator.name.look'),
+                onPressed: hasTitle ? onNext : null,
               ),
             ),
         ],

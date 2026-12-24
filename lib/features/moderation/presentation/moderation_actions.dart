@@ -375,14 +375,10 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            // `PrimaryButton` sperrt nur, blass macht ihn der Aufrufer.
-            Opacity(
-              opacity: canSend ? 1 : 0.45,
-              child: PrimaryButton(
-                key: ModerationActions.sendButtonKey,
-                label: strings.text('moderation.send'),
-                onPressed: canSend ? () => unawaited(_send()) : null,
-              ),
+            PrimaryButton(
+              key: ModerationActions.sendButtonKey,
+              label: strings.text('moderation.send'),
+              onPressed: canSend ? () => unawaited(_send()) : null,
             ),
             TextButton(
               onPressed: busy ? null : () => context.pop(),

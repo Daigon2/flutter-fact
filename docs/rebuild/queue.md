@@ -517,8 +517,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Alle sechs Tester
   sind durch (Gesamtnoten 3, 3, 4, 3, 2 und 3, für die Redaktion eine 6, siehe P141, und für die
   Reife zum Einreichen eine 5). Kein Tester sah einen Absturz, der Spaß bekam überall eine 2. Die 4 kommt von großer Schrift und Vorlesehilfe. Die
-  Funde aller sechs sind behoben. Als Nächstes der Nachtest mit 33
-  Abläufen auf einem neuen Bau. Die Anleitung für das echte Handy: `docs/operations/handytest.md`. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
+  Funde aller sechs sind behoben. Der Nachtest auf einem neuen Bau
+  hat 32 von 33 Abläufen geprüft, der Abgleich mit den Store-Texten fehlt noch. Seine Reste
+  E-721 bis E-724 sind behoben und werden am Emulator noch einmal angesehen; offen bleiben die
+  Website (J80, J81), das Löschen in der App (P79) und Tablets (J218). Die Anleitung für das echte Handy: `docs/operations/handytest.md`. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
@@ -526,21 +528,21 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P132 Goldene Ränder in der Fußgängerzone** (E-548, Janek, 23.12.2026).
   Fußgängerstraßen und Plätze haben jetzt denselben Rand wie Straßen, kleine Fußwege sind
   schmal und ohne Rand, Zufahrten bleiben weg. Am echten Gerät noch anzusehen.
-- [?] **P133 Einrichten, Frage für Frage** (E11). Janek hat am 23.12.2026 die Variante
-  „Karte“ gewählt, die Freigabe der überarbeiteten Skizze steht noch aus
-  (https://claude.ai/artifact/CpvcFqfUN8c24dzHitU9vR, nur für Janek sichtbar). Danach Plan mit
-  `refine-feature`. Bis dahin an `tour_wish_sheet.dart`, `challenge_setup_view.dart` und
-  `quick_start_page.dart` nichts am Aussehen ändern. Der Weg hinein gehört dazu:
-  - Rundgang: Karte und Umschalter bleiben stehen, die Kamera geht in die Übersicht, das
-    Blatt fährt von unten hoch. Heute steht es ohne Bewegung da (E-549).
-  - Schnitzeljagd und Rallye: Die Seite kommt aus dem Tab „Spielen“ von unten, wie heute
-    Fakt und Rätsel (`sheetTransitionPage`), oben dieselbe Karte, unten die Frage.
-  - Zwischen zwei Fragen bleibt das Blatt stehen, nur der Inhalt rückt nach. Schließen,
-    nach unten ziehen und „Entdecken“ führen dorthin zurück, wo man herkam.
-- [?] **P134 Geschichte des Tages als Kreis** (E12). Wartet auf dieselbe Freigabe. Ersetzt
-  die Regeln „nur nach drei Stunden Pause“ und „weg nach 150 m“. Rechts unten steht schon
-  die Entfernung zur nächsten Geschichte, der Kreis sitzt darüber. Achtung: E-546 ändert
-  gerade dieselbe Stelle (`map_daily.dart`).
+- [ ] **P133 Einrichten, Frage für Frage** (E11). **Skizze von Janek freigegeben am
+  24.12.2026** (https://claude.ai/artifact/CpvcFqfUN8c24dzHitU9vR, nur für Janek sichtbar,
+  Variante „Karte“). Plan: `p133-einrichten.md`, alles Weitere steht dort.
+  - Neu seit dem 24.12.: Beim Planen verschwinden Stadt, Coins und Tab-Leiste, der Umschalter
+    rückt nach oben, das Blatt wird niedriger. Auf kleinen Handys war zu wenig Karte zu sehen.
+  - Pakete in dieser Reihenfolge: S1 Planer mit Highlights und S2 Blatt (nebeneinander),
+    S3 Rundgang, S4 Schnitzeljagd, S5 schnelle Rallye, S6 Selbst planen (als R14), S7 QR-Code
+    (nach R12), S8 Highlight-Feld (nach Dairen).
+  - **S1 und S2 sind gebaut** (24.12.2026). Der Planer kann Highlights, zeigt aber keine, bis
+    Janek die Orte bestätigt (J261, Liste `highlights-vorschlag.md`). Bestätigen erst, wenn S3 das
+    Feld zeigt. Das Blatt `StepSheet` hat noch keinen Aufrufer, S3 schließt es an.
+  - Offen: J240 bis J246 und J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
+- [ ] **P134 Geschichte des Tages als Kreis** (E12), in derselben Skizze freigegeben. Plan:
+  `p134-tageskreis.md`. Ein Paket, unabhängig von P133. Berührt `map_page.dart` wie S3, deshalb
+  nicht gleichzeitig bauen.
 - [?] **P135 Rundgang zum Hören** (Janek, 23.12.2026), nach dem Start. Die Fakten sind zum
   Lesen gebaut, vorgelesen dauern sie 30 bis 40 Sekunden. Zum Hören bräuchte ein Platz
   einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu
@@ -577,7 +579,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Tests `nv1-rallye-faelle.md`. R1 bis R7 fertig, hinter dem Schalter, im Probebetrieb
   ohne Server spielbar (Plan, 6.8). R8, R10 und der Server-Teil von R11 liegen als
   Entwurf bei Dairen (PR 121, nie selbst mergen; D42 bis D45, D51, D55 bis D57). Vor dem
-  Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Danach Stufe 2: R13, dann R14 und R16, dann R15 und R17, dann R18.
+  Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Stufe 2: R13 fertig (Pläne und
+  ihre Prüfungen, ohne Bildschirme). R14 bis R18 warten auf die Freigabe der Skizze (E10), sie
+  liegt Janek seit 24.12.2026 vor (J240 bis J246). R14 erst nach P133, weil es dasselbe Blatt
+  benutzt. Dann R14 und R16, R15 und R17, R18.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
   `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 warten auf J149. Server als Entwurf bei Dairen (PR 124 und
   125, nie selbst mergen; D46, D47, D59 bis D62).

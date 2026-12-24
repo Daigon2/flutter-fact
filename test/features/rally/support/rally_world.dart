@@ -6,6 +6,7 @@
 /// lassen, ein Konto schließen.
 library;
 
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -46,6 +47,8 @@ enum StationKind {
 final class TestStation {
   /// Erzeugt eine Station.
   const TestStation({
+    required this.factId,
+    required this.puzzleId,
     required this.versionId,
     required this.kind,
     required this.right,
@@ -53,6 +56,12 @@ final class TestStation {
     required this.explanation,
     this.hint,
   });
+
+  /// Der Fakt, an dem sie hängt.
+  final int factId;
+
+  /// Das Rätsel über alle Fassungen hinweg.
+  final String puzzleId;
 
   /// Die Rätselfassung.
   final String versionId;
@@ -140,4 +149,14 @@ abstract interface class RallyWorld {
 
   /// Der Gast [guest] legt ein Konto an und behält seine Kennung.
   Future<void> upgrade(Person guest);
+}
+
+/// Was der Vertrag der Pläne dazu braucht (Stufe 2).
+abstract interface class PlanWorld implements RallyWorld {
+  /// Der Zugang dieser Person zu ihren Plänen. Zweimal gerufen: zwei Geräte.
+  Future<RallyPlans> plans(Person person, {String languageCode = 'de'});
+
+  /// Die Redaktion veröffentlicht das Rätsel von [station] mit der Frage
+  /// [question] in einer neuen Fassung.
+  Future<void> revisePuzzleOf(TestStation station, {required String question});
 }

@@ -2,10 +2,15 @@ part of 'in_memory_rally_server.dart';
 
 /// Was eine Vorgangskennung bewirkt hat. Nur der Ausgang, nie ein Stand: Der
 /// wäre veraltet und enthielte Namen, die gelöscht gehören (D51).
-final class _Receipt {
-  const _Receipt(this.payload, this.round, this.outcome);
+sealed class _Receipt {
+  const _Receipt(this.payload);
 
   final Object payload;
+}
+
+final class _RoundReceipt extends _Receipt {
+  const _RoundReceipt(super.payload, this.round, this.outcome);
+
   final RoundId round;
   final RoundOutcome? outcome;
 }
