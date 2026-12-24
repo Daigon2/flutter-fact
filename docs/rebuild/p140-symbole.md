@@ -57,7 +57,7 @@ Geschichte (Vorlesen, Ort, Entfernung, Freischalten, „Damals & Heute“). In d
 `challenge.pills.*`, `puzzle.hint.buy` und `fact.gpsRequired` steht kein Emoji mehr, das Zeichen ist
 daneben gezeichnet. Die Flagge am Hinweis „nur auf Deutsch“ ist weg.
 
-15 neue Zeichen liegen in `play_symbols.dart`. Farben und Textzeilen kommen aus denselben Bausteinen
+17 neue Zeichen liegen in `play_symbols.dart`, zwei davon (`clock`, `phone`) kamen mit R17 dazu. Farben und Textzeilen kommen aus denselben Bausteinen
 wie in Teil 3 (`symbol_tones.dart`, `symbol_text.dart`). Lupe, Stern und Fußspur sind die aus
 `book_symbols.dart`.
 
@@ -123,6 +123,8 @@ Aus der Skizze, für hellen Grund: Hauptton, heller Ton, dritter Ton.
 | `eye` | `5C4A30` `3B82F6` |
 | `backpack`, `suitcase` | `C76A0B` `F7BC6B` |
 | `camera` | `E23F8E` `F7ADD0` |
+| `clock` | `6D78F0` `E4E6FD` |
+| `phone` | wie `city` |
 | `shoe` | `16914A` `8FDDAE` |
 | `team` | `6D78F0` `BCC2FB` |
 | `sunrise` | `D67200` `FAC66C` |
