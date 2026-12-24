@@ -1,3 +1,5 @@
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -234,11 +236,8 @@ class AuthField extends StatefulWidget {
   /// `fontSize: 16` der Eingabe.
   static const double inputFontSize = 16;
 
-  /// `fontSize: 16` des Symbols.
-  static const double iconFontSize = 16;
-
-  /// `opacity: 0.75` des Symbols.
-  static const double iconOpacity = 0.75;
+  /// Kantenlänge des Symbols.
+  static const double iconSize = 22;
 
   /// Dauer von `transition: all 0.15s`.
   static const Duration focusDuration = Duration(milliseconds: 150);
@@ -267,8 +266,8 @@ class AuthField extends StatefulWidget {
   /// Der Text der Eingabe. Gehört dem Aufrufer, nicht diesem Widget.
   final TextEditingController controller;
 
-  /// Das Symbol links, in der Quelle ein Emoji-Zeichen.
-  final String icon;
+  /// Das Zeichen links.
+  final AppSymbol icon;
 
   /// Ob die Eingabe verdeckt wird.
   final bool obscureText;
@@ -369,14 +368,10 @@ class _AuthFieldState extends State<AuthField> {
             ),
             child: Row(
               children: <Widget>[
-                Opacity(
-                  opacity: AuthField.iconOpacity,
-                  child: ExcludeSemantics(
-                    child: Text(
-                      widget.icon,
-                      style: const TextStyle(fontSize: AuthField.iconFontSize),
-                    ),
-                  ),
+                SymbolIcon(
+                  widget.icon,
+                  size: AuthField.iconSize,
+                  colors: SymbolColors.ink(colors.ink3Text),
                 ),
                 const SizedBox(width: AuthField.gap),
                 Expanded(

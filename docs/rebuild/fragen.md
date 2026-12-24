@@ -1173,6 +1173,44 @@ Regeln gelten für ihn genauso.
   **Empfehlung, so gebaut:** vorerst nein.
 - **J289 Nutzerfoto auch im Reisebuch?** **Empfehlung, so gebaut:** vorerst nein.
 
+### J290 Bleiben die Länderflaggen an den Stadtkugeln Emojis (P140)?
+**Empfehlung, so gelassen:** ja. Eine Flagge steht für ein Land und ist kein Symbol.
+
+### J303 und J304 Zeichen in Rundgang und Rallye (P140, Teil 4)
+- **J303 Tragen alle Startorte des Rundgangs dieselbe Nadel?** **Empfehlung, so gebaut:** ja. Die Liste
+  bleibt ruhig, der Name sagt, was es ist, und neue Städte brauchen keine Zuordnung.
+- **J304 „Gegeneinander in 2 Teams“ zeigt zwei Fahnen statt gekreuzter Schwerter. Passt das?**
+  **Empfehlung, so gebaut:** ja, das passt besser zu Familien.
+
+### J300 bis J302 Tablets (P143)
+- **J300 Soll es eine eigene iPad-Fassung geben?** Heute läuft auf dem iPad die iPhone-Fassung im kleinen
+  Fenster. Nach der Veröffentlichung lässt sich eine iPad-Fassung nicht zurücknehmen, und Apple will
+  dann eigene Bilder. **Empfehlung, so gebaut:** noch nicht. Erst auf einem echten iPad ansehen, dann
+  mit einem Update einschalten.
+- **J301 Dürfen sich Android-Tablets ins Querformat drehen?** **Empfehlung, so gebaut:** ja. Handys
+  bleiben hochkant.
+- **J302 Eigene Tablet-Bilder für Google Play, 7 und 10 Zoll?** Sie sind freiwillig, ohne sie wirbt Play
+  auf Tablets schlechter für die App. **Empfehlung:** ja, vor dem Start. Noch nicht gemacht.
+
+### J296 und J297 Zeichen in der Jagd (P140, Teil 2)
+- **J296 Leicht, mittel, schwer sind Hügel, zwei Berge und ein Gipfel mit Fahne. Passt das?**
+  **Empfehlung, so gebaut:** ja, man sieht sofort, dass es schwerer wird.
+- **J297 Die Themen der Jagd sehen aus wie die Ballons auf der Karte. So lassen?** **Empfehlung, so
+  gebaut:** ja, dann lernt man jedes Zeichen nur einmal.
+
+### J298 und J299 Level und Waren in eigenen Zeichen (P140, Teil 3)
+- **J298 Die zehn Level sind eine wachsende Stadt, vom Zelt bis zur Burg. Passt das?** **Empfehlung, so
+  gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
+- **J299 Im Kiosk zeigt jede Ware sich selbst in ihrer Farbe. Passt das?** **Empfehlung, so gebaut:** ja.
+
+### J292 bis J294 Die verabredete Rallye (P126, R16)
+- **J292 Wer bekommt die Coins, wenn ein Ersatzhandy einspringt?** **Empfehlung, so gebaut:** das Konto
+  auf dem Handy, das am Ende spielt, eins je Team.
+- **J293 Wer sieht bei Kindern und Schulklassen die Namen?** **Empfehlung, so gebaut:** nur die
+  Spielleitung.
+- **J294 Wer darf starten, wenn die Spielleitung ausfällt?** **Empfehlung, so gebaut:** nur sie selbst,
+  mit ihrem Konto auch von einem anderen Handy. Eine Vertretung kommt mit R17.
+
 ### J268 Was sagt der Rundgang, wenn der echte Weg deutlich länger dauert als gewünscht?
 **Lage (P142):** Ab 15 Prozent und zehn Minuten mehr steht da: „Zu Fuß dauert das etwa … Minuten
 länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“

@@ -51,6 +51,9 @@ class RoundCodeCard extends ConsumerStatefulWidget {
   const RoundCodeCard({
     required this.invite,
     required this.title,
+    this.text,
+    this.shareText,
+    this.shareLabel,
     this.picture,
     super.key,
   });
@@ -69,6 +72,15 @@ class RoundCodeCard extends ConsumerStatefulWidget {
 
   /// Die Überschrift.
   final String title;
+
+  /// Der Satz darunter. Ohne Angabe, wie man beitritt.
+  final String? text;
+
+  /// Was „Teilen“ verschickt. Ohne Angabe die Einladung zum Mitspielen.
+  final String? shareText;
+
+  /// Was auf „Teilen“ steht.
+  final String? shareLabel;
 
   /// Das Bild zum Scannen, wenn es eins gibt.
   final Widget? picture;
@@ -115,12 +127,16 @@ class _RoundCodeCardState extends ConsumerState<RoundCodeCard> {
         .read(linkSharerProvider)
         .share(
           ShareMessage(
-            text: ref
-                .read(appStringsProvider)
-                .text(
-                  'round.room.shareText',
-                  params: <String, String>{'code': widget.invite.code.value},
-                ),
+            text:
+                widget.shareText ??
+                ref
+                    .read(appStringsProvider)
+                    .text(
+                      'round.room.shareText',
+                      params: <String, String>{
+                        'code': widget.invite.code.value,
+                      },
+                    ),
             link: widget.invite.link,
             // Auf dem iPad zeigt das Menü auf den Knopf.
             origin: box is RenderBox && box.hasSize
@@ -142,11 +158,13 @@ class _RoundCodeCardState extends ConsumerState<RoundCodeCard> {
     void copy() => reportDetached(_copy(), origin: 'rally.code.copy');
     return RouteTicket(
       title: widget.title,
-      text: strings.text(
-        widget.picture == null
-            ? 'round.room.howJoin'
-            : 'round.room.howJoinPicture',
-      ),
+      text:
+          widget.text ??
+          strings.text(
+            widget.picture == null
+                ? 'round.room.howJoin'
+                : 'round.room.howJoinPicture',
+          ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -178,7 +196,9 @@ class _RoundCodeCardState extends ConsumerState<RoundCodeCard> {
                 key: _shareButton,
                 child: TicketButton(
                   key: RoundCodeCard.shareKey,
-                  label: strings.text('rally.quick.lobby.share'),
+                  label:
+                      widget.shareLabel ??
+                      strings.text('rally.quick.lobby.share'),
                   isFilled: true,
                   onPressed: () =>
                       reportDetached(_share(), origin: 'rally.code.share'),

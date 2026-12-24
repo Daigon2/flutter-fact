@@ -9,6 +9,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/core/widgets/step_sheet_room.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -252,31 +253,35 @@ class _StepSheetState extends ConsumerState<StepSheet>
         _measureSoon(under);
         return Align(
           alignment: Alignment.bottomCenter,
-          child: AnimatedBuilder(
-            animation: _drag,
-            builder: (BuildContext context, Widget? child) =>
-                Transform.translate(
-                  offset: Offset(0, _drag.value),
-                  child: child,
+          child: ConstrainedBox(
+            // P143: wie jedes Blatt von Material auf einem Tablet.
+            constraints: const BoxConstraints(maxWidth: PageColumn.reading),
+            child: AnimatedBuilder(
+              animation: _drag,
+              builder: (BuildContext context, Widget? child) =>
+                  Transform.translate(
+                    offset: Offset(0, _drag.value),
+                    child: child,
+                  ),
+              child: _StepSheetScope(
+                room: room,
+                once: _once,
+                child: NotificationListener<SizeChangedLayoutNotification>(
+                  onNotification: (_) {
+                    _measureSoon(under);
+                    return true;
+                  },
+                  child: widget.above == null
+                      ? _surface(context, room, under)
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            widget.above!,
+                            Flexible(child: _surface(context, room, under)),
+                          ],
+                        ),
                 ),
-            child: _StepSheetScope(
-              room: room,
-              once: _once,
-              child: NotificationListener<SizeChangedLayoutNotification>(
-                onNotification: (_) {
-                  _measureSoon(under);
-                  return true;
-                },
-                child: widget.above == null
-                    ? _surface(context, room, under)
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          widget.above!,
-                          Flexible(child: _surface(context, room, under)),
-                        ],
-                      ),
               ),
             ),
           ),

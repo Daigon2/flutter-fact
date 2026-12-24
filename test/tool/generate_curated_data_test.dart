@@ -272,7 +272,12 @@ window.HUNT_HOTSPOTS = {
       expect(run(<String>[]).exitCode, 0);
       expect(
         File('${project.path}/$starts').readAsStringSync(),
-        allOf(contains('Marktplatz'), contains(r"St Peter\'s Square")),
+        allOf(
+          contains('Marktplatz'),
+          contains(r"St Peter\'s Square"),
+          // P140: Das Emoji der Quelle kommt nicht mit.
+          isNot(contains('emoji')),
+        ),
       );
       expect(run(<String>['--check']).exitCode, 0);
 

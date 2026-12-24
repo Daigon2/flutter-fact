@@ -1,3 +1,5 @@
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -23,7 +25,7 @@ class ProfileSection extends StatefulWidget {
   static const double headerMinHeight = 58;
 
   /// Symbol links, reine Zierde.
-  final String icon;
+  final AppSymbol icon;
 
   /// Überschrift des Bereichs.
   final String title;
@@ -96,11 +98,8 @@ class _ProfileSectionState extends State<ProfileSection> {
                     children: <Widget>[
                       SizedBox(
                         width: 28,
-                        child: Text(
-                          widget.icon,
-                          textAlign: TextAlign.center,
-                          textScaler: TextScaler.noScaling,
-                          style: TextStyle(fontSize: 20, color: colors.ink),
+                        child: Center(
+                          child: TonedSymbol(widget.icon, size: 26),
                         ),
                       ),
                       const SizedBox(width: 12),

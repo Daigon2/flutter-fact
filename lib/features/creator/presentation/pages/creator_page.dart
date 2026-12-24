@@ -4,6 +4,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_photo_providers.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
@@ -582,7 +583,10 @@ class _FlowState extends ConsumerState<_Flow> {
                     ),
                     child: sent == null
                         ? photo == null
-                              ? _step(step)
+                              // Beim Ort bleibt die Karte rundherum frei.
+                              ? step == StoryStep.place
+                                    ? _step(step)
+                                    : _step(step).inColumn()
                               : CreatorPhotoCrop(photo: photo)
                         : CreatorSent(
                             category: sent.category,

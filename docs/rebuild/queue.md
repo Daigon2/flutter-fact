@@ -563,15 +563,16 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu
   klären: wer diese Texte schreibt und prüft, was sie kosten, und dass der Ton heute beim
   Sperren des Bildschirms endet (J15).
-- [ ] **P140 Symbole statt Emojis** (E11). **Fassung D von Janek freigegeben am 24.12.2026**: alles selbst
-  gezeichnet, hell und leicht, Fingerabdruck bei „Dunkel & Kriminell“. Teil 1 in Arbeit. 224 Stellen zeigen ein Emoji als Symbol, auf dem
+- [x] **P140 Symbole statt Emojis** (E11). **Fassung D von Janek freigegeben am 24.12.2026**: alles selbst
+  gezeichnet, hell und leicht, Fingerabdruck bei „Dunkel & Kriminell“. **Alle vier Teile fertig**, Anleitung in
+  `p140-symbole.md`. Offen: Store-Bilder neu erzeugen (E-822), einmal am Handy ansehen. 224 Stellen zeigen ein Emoji als Symbol, auf dem
   iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß.
   Gebaut wird in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.
-- [ ] **P143 Tablets** (J218, E-682, E-727, E-728). Janek, 24.12.2026: nicht ausschließen, sondern
-  anpassen. Lesbare Schrift, Seiten in vernünftiger Breite, Karte und Figur auch im Querformat
-  richtig. Nach P140 Teil 1. *Fertig, wenn* alle Hauptseiten auf 7, 10 und 13 Zoll hoch und quer
-  angesehen sind; ein echtes Tablet vor dem Start.
+- [x] **P143 Tablets** (J218, E-682, E-727, E-728), `p143-tablets.md`. Janek, 24.12.2026: nicht
+  ausschließen, sondern anpassen. Größere Schrift, Seiten als Spalte, Karte unten quer neben der Figur,
+  Drehen ohne Verlust. Offen: ein echtes Tablet vor dem Start (Liste dort), iPad-Fassung (J300),
+  Tablet-Bilder für Google Play (J302).
 - [x] **P144 Ein Name je Sache, Level im Kiosk** (J129, J184, J203). „Geografie & Natur“, „Kurioses“,
   leicht, mittel, schwer. Goldene Spur und Goldschnitt ab Level 5, „Lebende Legende“ ab 6
   (`20261223118000_kiosk_levels.sql`).
@@ -599,7 +600,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Entwurf bei Dairen (PR 121, nie selbst mergen; D42 bis D45, D51, D55 bis D57). Vor dem
   Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Stufe 2: R13 fertig (Pläne und
   ihre Prüfungen, ohne Bildschirme). **Skizze freigegeben (Janek, 24.12.2026)**,
-  Regeln in J240 bis J246. R16 (Einladen, Teams, Start) in Arbeit, dann R14, R15 und R17, R18.
+  Regeln in J240 bis J246. R16 (Einladen, Teams, Start) fertig, im Probebetrieb spielbar. R17 (unterwegs leiten) in
+  Arbeit, dann R18 (Finale), R14 und R15 (Planer).
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
   `nv1-fotos-faelle.md`. F4 bis F8, F11 (Foto in der Redaktion) und F14 (Foto in der Geschichte, melden) fertig, hinter dem
   Schalter. Vor dem Einschalten: eigenes Foto entfernen (E-816), F13 (Texte). Server als Entwurf bei Dairen (PR 124 und

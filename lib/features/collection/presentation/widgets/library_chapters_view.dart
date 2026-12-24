@@ -24,6 +24,8 @@ library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -398,8 +400,9 @@ class LibraryChaptersView extends ConsumerWidget {
             border: Border.all(color: cityColor.withAlpha(0x40)),
             borderRadius: BorderRadius.circular(999),
           ),
-          child: LibraryWholeWordText(
-            '📖 ${strings.text('wallet.chaptersToc').toUpperCase()}',
+          child: SymbolText(
+            strings.text('wallet.chaptersToc').toUpperCase(),
+            symbol: AppSymbols.book,
             textAlign: TextAlign.center,
             style: FactTypography.heading.copyWith(
               fontWeight: FontWeight.w900,

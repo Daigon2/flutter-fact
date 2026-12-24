@@ -6,6 +6,8 @@ import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -35,6 +37,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../../../support/text_contrast.dart';
 
 /// Der Startbildschirm und die Weiche, die beim Erstlauf dorthin führt.
@@ -833,7 +836,7 @@ void main() {
       await pumpSplash(tester);
       Finder glyph() => find.descendant(
         of: find.byType(BubblePin).first,
-        matching: find.byType(RichText),
+        matching: find.byType(SymbolIcon),
       );
       final Size normal = tester.getSize(glyph());
 
@@ -911,20 +914,21 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    RenderBox fieldOf(WidgetTester tester, String text) {
+    // Ohne [text] der Knopf mit dem Kopfhörer.
+    Finder content(String? text) =>
+        text == null ? findSymbol(AppSymbols.headphones) : find.text(text);
+
+    RenderBox fieldOf(WidgetTester tester, String? text) {
       return tester.renderObject<RenderBox>(
         find.ancestor(
-          of: find.text(text),
+          of: content(text),
           matching: find.byType(SplashPressable),
         ),
       );
     }
 
-    Rect rectOf(WidgetTester tester, String text) => tester.getRect(
-      find.ancestor(
-        of: find.text(text),
-        matching: find.byType(SplashPressable),
-      ),
+    Rect rectOf(WidgetTester tester, String? text) => tester.getRect(
+      find.ancestor(of: content(text), matching: find.byType(SplashPressable)),
     );
 
     testWidgets('die Kartentitel stehen einzeilig', (tester) async {
@@ -971,7 +975,7 @@ void main() {
 
       final german = fieldOf(tester, 'Deutsch');
       final english = fieldOf(tester, 'English');
-      final audio = fieldOf(tester, '🎧');
+      final audio = fieldOf(tester, null);
 
       expect(
         german.size.width,
@@ -1000,7 +1004,7 @@ void main() {
       await pumpWidth(tester, 411);
 
       final german = fieldOf(tester, 'Deutsch');
-      final audio = fieldOf(tester, '🎧');
+      final audio = fieldOf(tester, null);
 
       expect(
         audio.size.width,
@@ -1024,7 +1028,7 @@ void main() {
 
       final german = fieldOf(tester, 'Deutsch');
       final english = fieldOf(tester, 'English');
-      final audio = fieldOf(tester, '🎧');
+      final audio = fieldOf(tester, null);
 
       expect(german.size.height, audio.size.height);
       expect(english.size.height, audio.size.height);
@@ -1045,7 +1049,7 @@ void main() {
       // schenkt, den sie nicht brauchen.
       await pumpWidth(tester, 600);
 
-      final audio = fieldOf(tester, '🎧');
+      final audio = fieldOf(tester, null);
 
       expect(audio.size.width, audio.getMaxIntrinsicWidth(double.infinity));
       expect(renderedLines(tester, 'Audio-Guide'), 1);
@@ -1071,7 +1075,7 @@ void main() {
 
       final row = tester.getSize(find.byType(SplashLanguageRow)).width;
       final card = fieldOf(tester, 'Deutsch');
-      final audio = fieldOf(tester, '🎧');
+      final audio = fieldOf(tester, null);
       // Die 8 kommen aus der Quelle und nicht aus
       // `SplashLanguageRow.fieldSpacing`: eine Zusicherung gegen die Konstante,
       // die sie festnageln soll, ist immer wahr.
@@ -1114,7 +1118,7 @@ void main() {
       // Die Zahlen sind mit den Innenabständen vom Oktober gemessen (P123): je
       // Karte 4 Pixel weniger als davor, der Knopf bekommt sie.
       expect(fieldOf(tester, 'Deutsch').size.width, 122);
-      expect(fieldOf(tester, '🎧').size.width, 86);
+      expect(fieldOf(tester, null).size.width, 86);
       expect(renderedLines(tester, 'Audio-Guide'), 2);
 
       await pumpWidth(tester, 360);
@@ -1129,7 +1133,7 @@ void main() {
 
       final Rect german = rectOf(tester, 'Deutsch');
       final Rect english = rectOf(tester, 'English');
-      final Rect audio = rectOf(tester, '🎧');
+      final Rect audio = rectOf(tester, null);
       expect(german.top, english.top);
       expect(german.width, english.width);
       expect(audio.top, german.bottom + 8);
@@ -1146,7 +1150,7 @@ void main() {
         await pumpWidth(tester, width);
         final Rect german = rectOf(tester, 'Deutsch');
         final Rect english = rectOf(tester, 'English');
-        final Rect audio = rectOf(tester, '🎧');
+        final Rect audio = rectOf(tester, null);
         expect(german.width, width - 2 * 22);
         expect(english.top, german.bottom + 8);
         expect(audio.top, english.bottom + 8);

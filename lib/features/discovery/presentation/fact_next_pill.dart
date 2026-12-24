@@ -16,6 +16,7 @@ library;
 
 import 'dart:ui' as ui;
 
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
@@ -192,11 +193,10 @@ class FactNextPill extends StatelessWidget {
         ),
       ],
     ),
-    child: Text(
-      style.emoji,
-      // `Math.round(34 * 0.52)`, ohne Skalierung wie in der Karte.
-      textScaler: TextScaler.noScaling,
-      style: const TextStyle(fontSize: 18, height: 1),
+    child: SymbolIcon(
+      style.symbol,
+      size: headSize * symbolInBalloon,
+      colors: style.symbolColors,
     ),
   );
 }

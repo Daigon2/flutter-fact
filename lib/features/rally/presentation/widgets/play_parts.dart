@@ -2,6 +2,8 @@
 library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -61,8 +63,8 @@ abstract final class RoundPageKeys {
 
 /// Das Zeichen und der Name von Team [no] (J164).
 ({String emoji, String name}) teamLabel(AppStrings strings, int no) => (
-  emoji: no == 1 ? '🦁' : '🦊',
-  name: strings.text(no == 1 ? 'rally.team.1' : 'rally.team.2'),
+  emoji: const <String>['🦁', '🦊', '🦉', '🐻', '🦔', '🦦', '🦅', '🦡'][no - 1],
+  name: strings.text('rally.team.$no'),
 );
 
 /// Der Name von [id], „Mitspieler“ ohne einen.
@@ -146,7 +148,13 @@ class PlayTitle extends StatelessWidget {
 /// Fließtext auf einer Karte.
 class PlayText extends StatelessWidget {
   /// Erzeugt den Text.
-  const PlayText(this.text, {this.isStrong = false, this.textAlign, super.key});
+  const PlayText(
+    this.text, {
+    this.isStrong = false,
+    this.textAlign,
+    this.symbol,
+    super.key,
+  });
 
   /// Der Text.
   final String text;
@@ -157,19 +165,27 @@ class PlayText extends StatelessWidget {
   /// Die Ausrichtung.
   final TextAlign? textAlign;
 
+  /// Ein Zeichen davor.
+  final AppSymbol? symbol;
+
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
-    return WholeWordText(
-      text,
-      textAlign: textAlign,
-      style: (isStrong ? FactTypography.heading : FactTypography.bodyText)
-          .copyWith(
-            fontSize: 15,
-            height: 1.45,
-            color: isStrong ? colors.ink : colors.ink2,
-          ),
-    );
+    final TextStyle style =
+        (isStrong ? FactTypography.heading : FactTypography.bodyText).copyWith(
+          fontSize: 15,
+          height: 1.45,
+          color: isStrong ? colors.ink : colors.ink2,
+        );
+    return switch (symbol) {
+      null => WholeWordText(text, textAlign: textAlign, style: style),
+      final AppSymbol symbol => SymbolText(
+        text,
+        symbol: symbol,
+        textAlign: textAlign,
+        style: style,
+      ),
+    };
   }
 }
 

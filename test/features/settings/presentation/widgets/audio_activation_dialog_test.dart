@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 
 /// Der Audio-Aktivierungsdialog, ausgelöst vom Kopfhörer-Knopf des
 /// Startbildschirms.
@@ -101,12 +103,10 @@ void main() {
 
   /// Tippt auf den Kopfhörer-Knopf.
   ///
-  /// Gesucht wird das Emoji und nicht die Beschriftung: `🎧` steht als eigener
-  /// `Text` im Knopf (`screen-auth.jsx:368`) und ist damit sprachunabhängig.
-  /// Der Titel des Dialogs enthält dasselbe Zeichen, aber in einem längeren
-  /// Text, und `find.text` vergleicht vollständig.
+  /// Gesucht wird das Zeichen und nicht die Beschriftung, die hängt an der
+  /// Sprache. Der Titel des Dialogs trägt dasselbe Zeichen, liegt aber darüber.
   Future<void> tapAudioGuide(WidgetTester tester) async {
-    final headphones = find.text('🎧');
+    final headphones = findSymbol(AppSymbols.headphones).first;
     await tester.ensureVisible(headphones);
     await tester.pumpAndSettle();
     await tester.tap(headphones);
@@ -121,17 +121,18 @@ void main() {
   ProviderContainer containerOf(WidgetTester tester) =>
       ProviderScope.containerOf(tester.element(find.byType(SplashPage)));
 
+  /// Ein Text des Dialogs. Vor dem Titel steht ein Zeichen.
+  Finder textOf(AppStrings strings, String key) => (key == 'audio.dialog.title'
+      ? findSymbolText
+      : find.text)(strings.text(key));
+
   Finder dialog() => find.byType(AudioActivationDialog);
 
   /// Der Lautstärke-Hinweis, gesucht über seinen **vollständigen** Inhalt.
   ///
-  /// Das `🔊` steht in der Quelle vor dem Aufruf und nicht im übersetzten Text
-  /// (`screen-auth.jsx:251`). Wer nur den Schlüsselwert sucht, findet den
-  /// Absatz nicht, und wer nur das Zeichen sucht, findet auch einen, in dem
-  /// die Übersetzung fehlt.
-  Finder volumeHint([AppLanguage language = AppLanguage.de]) => find.text(
-    '🔊 ${AppStrings.of(language).text('audio.dialog.volumeHint')}',
-  );
+  /// Der Lautsprecher steht vor dem Text und nicht im übersetzten Text.
+  Finder volumeHint([AppLanguage language = AppLanguage.de]) =>
+      findSymbolText(AppStrings.of(language).text('audio.dialog.volumeHint'));
 
   /// Der **Kasten** um den Hinweis, nicht sein Text.
   ///
@@ -166,7 +167,7 @@ void main() {
         'audio.dialog.activate',
         'audio.dialog.cancel',
       ]) {
-        expect(find.text(de.text(key)), findsOneWidget, reason: key);
+        expect(textOf(de, key), findsOneWidget, reason: key);
       }
     });
 
@@ -241,7 +242,7 @@ void main() {
         'audio.dialog.activate',
         'audio.dialog.cancel',
       ]) {
-        expect(find.text(en.text(key)), findsOneWidget, reason: key);
+        expect(textOf(en, key), findsOneWidget, reason: key);
         // Beide Richtungen: sonst wäre der Test auch mit einem Dialog grün,
         // der beide Sprachen gleichzeitig zeigt.
         expect(find.text(de.text(key)), findsNothing, reason: key);
@@ -309,7 +310,7 @@ void main() {
       await tapAudioGuide(tester);
 
       expect(dialog(), findsOneWidget);
-      expect(find.text(de.text('audio.dialog.title')), findsOneWidget);
+      expect(findSymbolText(de.text('audio.dialog.title')), findsOneWidget);
     });
   });
 
@@ -413,7 +414,9 @@ void main() {
       await tapAudioGuide(tester);
 
       final box = tester.getRect(boxOf());
-      final title = tester.getRect(find.text(de.text('audio.dialog.title')));
+      final title = tester.getRect(
+        findSymbolText(de.text('audio.dialog.title')),
+      );
 
       expect(title.left - box.left, AudioActivationDialog.boxPadding.left);
       expect(title.top - box.top, AudioActivationDialog.boxPadding.top);
@@ -452,7 +455,9 @@ void main() {
       await pumpSplash(tester);
       await tapAudioGuide(tester);
 
-      final title = tester.getRect(find.text(de.text('audio.dialog.title')));
+      final title = tester.getRect(
+        findSymbolText(de.text('audio.dialog.title')),
+      );
       final scroller = tester.getRect(
         find.descendant(
           of: dialog(),
@@ -543,7 +548,7 @@ void main() {
       await tapAudioGuide(tester);
 
       final title = tester
-          .widget<Text>(find.text(de.text('audio.dialog.title')))
+          .widget<Text>(findSymbolText(de.text('audio.dialog.title')))
           .style!;
       expect(title.fontFamily, 'Nunito');
       expect(title.fontWeight, FontWeight.w900);

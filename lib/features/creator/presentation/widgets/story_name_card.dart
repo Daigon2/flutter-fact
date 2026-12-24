@@ -125,11 +125,9 @@ class StoryNameCard extends ConsumerWidget {
                 // Die Stellung sagt schon der Schalter an, außer sie täuscht.
                 ExcludeSemantics(
                   excluding: !isHidden,
-                  child: AnimatedSize(
-                    duration: creatorMotion(context, 200),
-                    curve: creatorCurve,
-                    alignment: AlignmentDirectional.topStart,
-                    child: AnimatedSwitcher(
+                  child: _resizing(
+                    context,
+                    AnimatedSwitcher(
                       duration: creatorMotion(context, 200),
                       switchInCurve: creatorCurve,
                       layoutBuilder: (Widget? now, List<Widget> before) =>
@@ -212,6 +210,18 @@ class StoryNameCard extends ConsumerWidget {
       ),
     );
   }
+
+  /// Mit Dauer null verträgt [AnimatedSize] keine neue Breite, etwa beim Drehen
+  /// eines Tablets (P143).
+  static Widget _resizing(BuildContext context, Widget child) =>
+      MediaQuery.disableAnimationsOf(context)
+      ? child
+      : AnimatedSize(
+          duration: creatorMotion(context, 200),
+          curve: creatorCurve,
+          alignment: AlignmentDirectional.topStart,
+          child: child,
+        );
 }
 
 /// Das Schildchen: so steht es später an der Geschichte.
