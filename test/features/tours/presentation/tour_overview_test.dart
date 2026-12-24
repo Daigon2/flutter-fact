@@ -6,11 +6,15 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_overview.dart';
+import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/unbroken_words.dart';
+import '../fake_tour_walks.dart';
 import '../tour_answers.dart';
 import '../tour_fixtures.dart';
 import 'tour_harness.dart';
@@ -277,5 +281,135 @@ void main() {
     ];
     await overview(tester);
     expect(find.text('39 von 60 Minuten'), findsOneWidget);
+  });
+
+  group('der echte Weg (P142)', () {
+    late FakeTourWalks server;
+    final Finder estimated = find.text(
+      'Die Meter sind aus der Luftlinie geschätzt.',
+    );
+    final Finder real = find.text(
+      'Strecke und Zeit gelten für den echten Fußweg.',
+    );
+    final Finder longer = find.textContaining('länger, als du wolltest');
+
+    setUp(() {
+      phone
+        ..walks = server = FakeTourWalks()
+        ..facts = (() async => <Fact>[
+          for (int i = 1; i <= 4; i++) factAt(i, north: i * 200),
+        ]);
+    });
+
+    /// Ein Weg, der [meters] lang ist: geradeaus und zurück.
+    Future<void> answer(WidgetTester tester, double meters) async {
+      await tester.pump(tourWalkPause);
+      server.calls.last.answer(<MapPosition>[
+        phone.fixAt(meters / 2 * 111320 / 111194.93).position,
+      ]);
+      await tester.pump();
+      await tester.pump(change);
+    }
+
+    testWidgets('erst die Schätzung, dann Strecke und Zeit vom Weg', (
+      tester,
+    ) async {
+      await overview(tester);
+      expect(proposal().plan.stops, hasLength(4));
+      // 1,6 Kilometer Luftlinie mal 1,35.
+      expect(find.text('4 · 2,2 km'), findsOneWidget);
+      expect(find.text('60 Minuten'), findsOneWidget);
+      expect(estimated, findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(go, findsOneWidget);
+
+      await answer(tester, 2730);
+      expect(find.text('4 · 2,7 km'), findsOneWidget);
+      // 2.730 m sind 39 Minuten, vier Stopps 24.
+      expect(find.text('63 Minuten'), findsOneWidget);
+      expect(estimated, findsNothing);
+      expect(real, findsOneWidget);
+      expect(longer, findsNothing);
+      // Wer nicht sieht, was sich ändert, hört es, ohne unterbrochen zu
+      // werden.
+      expect(
+        tester.getSemantics(real),
+        isSemantics(isLiveRegion: true, label: tester.widget<Text>(real).data),
+      );
+    });
+
+    testWidgets('dauert er deutlich länger, sagt das Blatt es und streicht '
+        'nichts', (tester) async {
+      await overview(tester);
+      await answer(tester, 3920);
+      expect(find.text('80 Minuten'), findsOneWidget);
+      expect(longer, findsOneWidget);
+      expect(find.textContaining('20 Minuten länger'), findsOneWidget);
+      expect(real, findsNothing);
+      expect(proposal().plan.stops, hasLength(4));
+      expect(go, findsOneWidget);
+    });
+
+    testWidgets('ist er viel kürzer, steht beides da', (tester) async {
+      await overview(tester);
+      await answer(tester, 1120);
+      expect(find.text('40 von 60 Minuten'), findsOneWidget);
+    });
+
+    testWidgets('kommt keiner, bleibt alles, wie es war', (tester) async {
+      await overview(tester);
+      await tester.pump(tourWalkPause);
+      server.calls.single.answer(null);
+      await tester.pump(change);
+      expect(find.text('4 · 2,2 km'), findsOneWidget);
+      expect(estimated, findsOneWidget);
+    });
+
+    testWidgets('ein Stopp weniger ist ein neuer Weg, beim Regler gilt die '
+        'Schätzung', (tester) async {
+      await overview(tester);
+      await answer(tester, 2730);
+      await openStops(tester);
+      phone.planning.remove(const FactId(3));
+      await tester.pump();
+      await tester.pump(tourWalkPause);
+      expect(server.calls, hasLength(2));
+      phone.planning.next();
+      await tester.pump(change);
+      expect(estimated, findsOneWidget);
+      server.calls.last.answer(<MapPosition>[phone.fixAt(1500).position]);
+      await tester.pump(change);
+      expect(real, findsOneWidget);
+      expect(find.text('3 · 3,0 km'), findsOneWidget);
+
+      phone.planning.edit(TourStep.minutes);
+      await tester.pump(change);
+      expect(find.textContaining('2,2 km'), findsOneWidget);
+      phone.planning.setMinutes(90);
+      await tester.pump(const Duration(seconds: 1));
+      expect(server.calls, hasLength(2));
+    });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('der lange Satz passt bei Schrift 3,0, ${language.code}', (
+        tester,
+      ) async {
+        await phone.pump(
+          tester,
+          language: language,
+          size: const Size(320, 568),
+          textScale: 3,
+        );
+        phone.planning.answerAll();
+        await tester.pump(change);
+        await answer(tester, 3920);
+        expect(
+          find.textContaining('20 ', skipOffstage: false),
+          findsAtLeast(1),
+        );
+        expect(tester.takeException(), isNull);
+        expectNoBrokenWords(tester);
+      });
+    }
   });
 }
