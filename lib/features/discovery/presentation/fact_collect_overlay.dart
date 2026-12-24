@@ -1002,7 +1002,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     _collecting = true;
     // P117: der Münzflug wäre dasselbe Versprechen wie die Zahl auf der Karte.
     final bool withoutCoins =
-        ref.read(progressionAccountProvider) != null &&
+        ref.read(progressionAccountProvider) == null ||
         !ref.read(serverReachableProvider);
     ref.read(factTouchesProvider).note();
     widget.onCollected(factId, _fix);
@@ -1497,11 +1497,12 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         ? verb
         : '${distanceText(distance, strings.language)} · $verb';
     // P117, E-336: `collect_fact` bucht nur mit einer frischen Messung, ohne
-    // Netz gibt es also auch später keine Coins. Gäste bekommen nie welche.
-    final bool withoutCoins =
+    // Netz gibt es also auch später keine Coins.
+    final bool isGuest = ref.watch(progressionAccountProvider) == null;
+    final bool offline =
         decision.collects &&
         !collected &&
-        ref.watch(progressionAccountProvider) != null &&
+        !isGuest &&
         !ref.watch(serverReachableProvider);
     return FactTeaserCard(
       key: _teaserCardKey,
@@ -1516,11 +1517,12 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       ),
       style: teaser.style,
       categoryName: _categoryNameOf(teaser.factId, teaser.style, strings),
-      coins: collected || withoutCoins ? null : widget.coinAmount,
-      wholeLine: withoutCoins,
+      // Gäste bekommen nie welche (E-721).
+      coins: collected || offline || isGuest ? null : widget.coinAmount,
+      wholeLine: offline,
       line: collected
           ? strings.text('map.teaser.collected')
-          : withoutCoins
+          : offline
           ? strings.text('collect.offlineHint')
           : decision.collects
           ? strings.text('map.teaser.here')

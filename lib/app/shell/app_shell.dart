@@ -2,12 +2,14 @@ import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/mini_player_slot.dart';
+import 'package:fact_app/app/shell/planning_mode.dart';
 import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_anchors.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_resumed_toast.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_up_toast.dart';
 import 'package:fact_app/features/progression/presentation/widgets/medal_rank_up_toast.dart';
 import 'package:flutter/foundation.dart';
@@ -69,6 +71,11 @@ class AppShell extends ConsumerWidget {
         navigationShell.currentIndex == ShellTab.collection.index &&
         ref.watch(readingModeProvider);
 
+    // P133: beim Planen auf der Karte ebenso, sie braucht den Platz.
+    final bool planning =
+        navigationShell.currentIndex == ShellTab.map.index &&
+        ref.watch(planningModeProvider);
+
     final Widget shell = Scaffold(
       extendBody: true,
       // P21b: „Schnitzeljagd fortgesetzt" liegt über jedem Reiter, wie in
@@ -97,14 +104,17 @@ class AppShell extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   const MiniPlayerSlot(),
-                  FloatingTabBar(
-                    current: ShellTab.values[navigationShell.currentIndex],
-                    onSelected: (ShellTab tab) => _select(ref, tab),
-                    // P129d: neue Kommentare an eigenen Geschichten.
-                    marked: <ShellTab>{
-                      if (ref.watch(storyNewsProvider).isNotEmpty)
-                        ShellTab.collection,
-                    },
+                  _Sinking(
+                    isAway: planning,
+                    child: FloatingTabBar(
+                      current: ShellTab.values[navigationShell.currentIndex],
+                      onSelected: (ShellTab tab) => _select(ref, tab),
+                      // P129d: neue Kommentare an eigenen Geschichten.
+                      marked: <ShellTab>{
+                        if (ref.watch(storyNewsProvider).isNotEmpty)
+                          ShellTab.collection,
+                      },
+                    ),
                   ),
                 ],
               ),
@@ -152,5 +162,47 @@ class AppShell extends ConsumerWidget {
       // dieser Zähler steigt. Siehe `docs/rebuild/p32-tabs.md`.
       ref.read(tabOverviewRequestsProvider.notifier).request(tab);
     }
+  }
+}
+
+/// Fährt [child] nach unten aus dem Bild und gibt dabei seinen Platz frei. Übrig
+/// bleibt der Rand des Geräts.
+class _Sinking extends StatelessWidget {
+  const _Sinking({required this.isAway, required this.child});
+
+  final bool isAway;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final double edge = MediaQuery.paddingOf(context).bottom;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: isAway ? 1 : 0),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : MapTopChrome.planningDuration,
+      curve: MapTopChrome.planningCurve,
+      builder: (BuildContext context, double away, Widget? child) =>
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: edge * away),
+            child: away == 1
+                ? const SizedBox(width: double.infinity)
+                : IgnorePointer(
+                    ignoring: isAway,
+                    child: ExcludeSemantics(
+                      excluding: isAway,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        heightFactor: 1 - away,
+                        child: Transform.translate(
+                          offset: Offset(0, edge * away),
+                          child: child,
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
+      child: child,
+    );
   }
 }

@@ -10,6 +10,7 @@ import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planner.dart';
 import 'package:fact_app/features/tours/domain/active_tour_store.dart';
@@ -347,6 +348,9 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
               for (final FactTopic topic in FactTopic.values)
                 if (saved.topics.contains(topic.name)) topic,
             },
+            highlights: saved.hasHighlights
+                ? ref.read(tourHighlightIdsProvider)
+                : const <FactId>{},
             stops: <Fact>[for (final int id in saved.stops) ?stops[id]],
             removed: saved.removed.map(FactId.new).toSet(),
           ),
@@ -444,6 +448,7 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
         start: plan.start,
         minutes: plan.minutes,
         topics: <String>[for (final FactTopic topic in plan.topics) topic.name],
+        hasHighlights: plan.highlights.isNotEmpty,
         stops: <int>[for (final Fact stop in plan.stops) stop.id.value],
         removed: <int>[for (final FactId id in plan.removed) id.value],
         changedAt: changedAt,
@@ -454,6 +459,7 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
     start: plan.start,
     minutes: plan.minutes,
     topics: plan.topics,
+    highlights: plan.highlights,
     stops: stops.toList(),
     removed: plan.removed,
   );

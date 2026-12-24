@@ -21,6 +21,7 @@ const Set<String> failedTextKeys = <String>{
   'kiosk.loadFailed',
   'library.loadFailed',
   'map.cities.failed',
+  'map.stories.failed',
   'medal.loadFailed',
   'puzzle.loadFailed',
   'ranking.failed',

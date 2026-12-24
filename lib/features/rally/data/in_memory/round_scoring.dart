@@ -5,10 +5,9 @@
 /// steht in der Datenbank, `scoring_cases.json` hält beide zusammen.
 library;
 
-import 'dart:math';
-
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
+import 'package:fact_app/features/rally/domain/station_order.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 
 /// Tempo-Bonus für Platz 1 und 2.
@@ -16,9 +15,6 @@ const List<int> _speedBonus = <int>[50, 30];
 
 /// Schneller geht niemand zu Fuß über die ganze Runde.
 const double _maxPaceKmh = 8;
-
-/// So viel länger als die Luftlinie ist ein Fußweg.
-const double _detour = 1.3;
 
 /// So viele Stationen darf man auslassen, ohne den Bonus zu verlieren.
 const int _freeSkips = 1;
@@ -180,24 +176,11 @@ Map<int, int> _speed(
 /// zählen nicht, dorthin musste niemand. Der Rückweg auch nicht: Die Zeit
 /// endet mit der letzten Station.
 bool _isTooFast(RoundPoint startPoint, TeamRun team, Duration time) {
-  double meters = 0;
-  RoundPoint from = startPoint;
-  for (final StationRun station in team.stations) {
-    if (station.isAnswered) {
-      meters += _metersBetween(from, station.point);
-      from = station.point;
-    }
-  }
+  final double meters = airMetersAlong(<RoundPoint>[
+    startPoint,
+    for (final StationRun station in team.stations)
+      if (station.isAnswered) station.point,
+  ]);
   final double hours = time.inMilliseconds / Duration.millisecondsPerHour;
-  return meters * _detour / 1000 > _maxPaceKmh * hours;
-}
-
-double _metersBetween(RoundPoint a, RoundPoint b) {
-  const double radius = 6371000;
-  double rad(double degrees) => degrees * pi / 180;
-  final double lat = sin(rad(b.latitude - a.latitude) / 2);
-  final double lng = sin(rad(b.longitude - a.longitude) / 2);
-  final double s =
-      lat * lat + cos(rad(a.latitude)) * cos(rad(b.latitude)) * lng * lng;
-  return 2 * radius * atan2(sqrt(s), sqrt(1 - s));
+  return meters * RoundRules.detour / 1000 > _maxPaceKmh * hours;
 }

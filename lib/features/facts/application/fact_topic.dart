@@ -24,7 +24,7 @@ enum FactTopic {
     categories: <FactCategory>{FactCategory.hist, FactCategory.dark},
   ),
 
-  /// Persönlichkeit.
+  /// Menschen.
   people(
     emoji: '👤',
     labelKey: 'tour.genre.people.label',
