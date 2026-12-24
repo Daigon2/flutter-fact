@@ -293,7 +293,9 @@ declare s private.rally_settings;
 begin
  select * into strict s from private.rally_settings;
  if not s.enabled then raise exception using errcode='55000',message='rally disabled'; end if;
- if private.request_actor() is null or ((p_account or not s.guests_allowed) and not private.is_registered()) then
+ if private.request_actor() is null or ((p_account or not s.guests_allowed) and not private.is_registered())
+  -- Ein geschlossenes Konto (P79) ist kein Gast. Die Spalte kommt erst mit P79, darum über jsonb.
+  or exists(select 1 from app.profiles p where p.id=private.request_actor() and to_jsonb(p)->>'closed_at' is not null) then
   raise exception using errcode='42501',message='registered account required'; end if;
  return private.request_actor();
 end $$;
