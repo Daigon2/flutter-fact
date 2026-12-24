@@ -11,7 +11,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -198,7 +198,7 @@ class _LeadRunViewState extends ConsumerState<LeadRunView> {
                   ),
                   if (short.isNotEmpty && left! > Duration.zero)
                     RallyNote(
-                      symbol: PlaySymbols.clock,
+                      symbol: OutingSymbols.clock,
                       title: strings.text('rally.lead.short'),
                       text: strings.text(
                         'rally.lead.shortBody',
@@ -432,7 +432,7 @@ class _TimeCard extends StatelessWidget {
             (
               LeadRunView.timeKey,
               LeadQuestion.time,
-              PlaySymbols.clock,
+              OutingSymbols.clock,
               'rally.lead.time',
             ),
           ])

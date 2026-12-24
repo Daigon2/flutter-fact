@@ -15,26 +15,30 @@ extension _Home on _MeetHostState {
           ? _Step.phones
           : _Step.missing,
     );
-    MeetRow row(MeetEdit edit, IconData icon, String titleKey, String value) =>
-        MeetRow(
-          key: MeetHost.rowKey(edit),
-          leading: Icon(icon),
-          title: strings.text(titleKey),
-          detail: value,
-          label: strings.text(
-            'rally.meet.row.change',
-            params: <String, String>{
-              'label': strings.text(titleKey),
-              'value': value,
-            },
-          ),
-          onTap: () => _ask(edit),
-        );
+    MeetRow row(
+      MeetEdit edit,
+      AppSymbol symbol,
+      String titleKey,
+      String value,
+    ) => MeetRow(
+      key: MeetHost.rowKey(edit),
+      leading: InkSymbol(symbol),
+      title: strings.text(titleKey),
+      detail: value,
+      label: strings.text(
+        'rally.meet.row.change',
+        params: <String, String>{
+          'label': strings.text(titleKey),
+          'value': value,
+        },
+      ),
+      onTap: () => _ask(edit),
+    );
     return <Widget>[
       AppointmentCard(round: _round, strings: strings, now: now),
       if (days != null && days < 0)
         RoundNotice(
-          symbol: Icons.event_busy_outlined,
+          symbol: OutingSymbols.calendarOver,
           tone: RoundTone.gold,
           text: strings.text('rally.meet.home.pastBody'),
         ),
@@ -65,13 +69,13 @@ extension _Home on _MeetHostState {
       MeetRows(<Widget>[
         row(
           MeetEdit.when,
-          Icons.event_outlined,
+          BookSymbols.calendar,
           'rally.meet.row.when',
           appointmentText(context, strings, settings.appointment),
         ),
         row(
           MeetEdit.guests,
-          Icons.checklist,
+          OutingSymbols.guestList,
           'rally.meet.row.guests',
           _planned.guests.isEmpty
               ? strings.text('rally.meet.guests.none')
@@ -82,7 +86,7 @@ extension _Home on _MeetHostState {
         ),
         row(
           MeetEdit.phones,
-          Icons.smartphone,
+          OutingSymbols.phone,
           'rally.meet.row.phones',
           strings.text(
             _planned.isTeamPhones
@@ -92,14 +96,14 @@ extension _Home on _MeetHostState {
         ),
         row(
           MeetEdit.teams,
-          Icons.flag_outlined,
+          OutingSymbols.flags,
           'rally.meet.row.teams',
           strings.plural('rally.meet.teams.count', _round.teamCount),
         ),
         if (!_planned.isTeamPhones)
           row(
             MeetEdit.split,
-            Icons.shuffle,
+            splitSymbol(settings.assignment),
             'rally.meet.row.split',
             strings.text(switch (settings.assignment) {
               TeamAssignment.draw => 'rally.meet.split.draw',
@@ -109,7 +113,7 @@ extension _Home on _MeetHostState {
           ),
         row(
           MeetEdit.leads,
-          Icons.supervisor_account_outlined,
+          AppSymbols.team,
           'rally.lead.leads.row',
           leadsText(strings, _round),
         ),

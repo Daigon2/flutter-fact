@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
@@ -23,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
+import '../../../support/symbols.dart';
 import '../../../support/unbroken_words.dart';
 import '../tour_answers.dart';
 import '../tour_fixtures.dart';
@@ -294,7 +296,7 @@ void main() {
       phone.firstFix = null;
       await phone.pump(tester);
       await tapText(tester, 'Weiter');
-      final Finder icon = find.byIcon(Icons.place_outlined).first;
+      final Finder icon = findSymbol(AppSymbols.pin).first;
       final StepChoice row = tester.widget<StepChoice>(
         find.ancestor(of: icon, matching: find.byType(StepChoice)),
       );

@@ -110,6 +110,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 24.12.2026, eigene Symbole, Tablets und die verabredete Rallye (P140, P143, P126 R16)
+
+Die App zeigt keine Emojis mehr als Symbole, `no_emoji_test.dart` hält das fest. Ab 600 Punkten kürzester Seite
+wird die Schrift größer und Seiten stehen als Spalte (`PageColumn`). Eine Rallye lässt sich verabreden,
+verteilen und starten, im Probebetrieb. **Überraschend:** Das Standardfenster der Widgettests (800 × 600) zählt
+jetzt als Tablet. Wer Handymaße prüft, setzt die Fenstergröße selbst.
+
 ### 24.12.2026, Janeks Antworten, Namen und Kiosk-Level (P144)
 
 Die Skizze der geplanten Rallye, die Symbole D und die Highlights sind freigegeben. Tablets bleiben im Store, dafür
@@ -130,11 +137,3 @@ Eingereichte Geschichten lassen sich in der App lesen, zurückgeben und freigebe
 rechnen ihren Platz jetzt mit `mapCardBottom`. **Überraschend:** Die Lücke von 70 Punkten stand
 sogar in den Tests als richtig, weil die Zahl aus dem Prototyp stimmte und nur
 ihr Nullpunkt nicht. Wer ein Maß aus der PWA übernimmt, prüft auch, ab wo es zählt.
-
-### 24.12.2026, echter Fußweg und goldener Tageskreis (P142, P134)
-
-Der Rundgang holt für den fertigen Vorschlag einmal den Weg über alle Stopps, die Geschichte des
-Tages ist ein fester Kreis rechts unten. Beide Edge Functions sind live. In Arbeit: Redaktion
-(P141), Fotos (F6 bis F8), neue Symbole (P140). **Überraschend:** Supabase zeigt zu jedem Geheimnis
-den SHA-256 des Werts. So fiel auf, dass im Feld der Name des Schlüssels stand und nicht der
-Schlüssel, ohne dass ihn jemand lesen musste. Antwortet eine Function `not_configured`, zuerst das prüfen.

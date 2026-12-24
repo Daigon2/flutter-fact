@@ -169,7 +169,7 @@ void main() {
 
       await teams.first.act(const ReadNews(1));
       await tester.pumpAndSettle();
-      expect(find.textContaining('1 von 2 Teams'), findsOneWidget);
+      expect(find.textContaining('Gelesen: 1 von 2 Teams.'), findsOneWidget);
       await teams.last.act(const ReadNews(1));
       await tester.pumpAndSettle();
       expect(find.text('Alle Teams haben es gelesen.'), findsOneWidget);

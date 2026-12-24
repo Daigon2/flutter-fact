@@ -5,6 +5,11 @@ library;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
@@ -372,7 +377,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
     return text == null
         ? null
         : RoundNotice(
-            symbol: Icons.info_outline,
+            symbol: OutingSymbols.warning,
             tone: RoundTone.warning,
             isLive: true,
             text: text,

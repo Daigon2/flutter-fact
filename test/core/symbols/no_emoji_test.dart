@@ -16,7 +16,8 @@ void main() {
     'lib/features/discovery',
     'lib/features/creator',
     'lib/features/editorial',
-    'lib/features/tours/presentation',
+    'lib/features/tours',
+    'lib/features/rally',
     'lib/features/facts',
     'lib/features/puzzles',
     'lib/features/challenges',
@@ -34,6 +35,8 @@ void main() {
     'lib/app/routing/app_routes.dart',
     'lib/app/editorial',
     'lib/app/onboarding',
+    'lib/app/rally',
+    'lib/app/tours',
   ];
   // Was selbst Inhalt ist und Emoji bleibt (J189).
   const Map<String, List<String>> kept = <String, List<String>>{
@@ -43,6 +46,8 @@ void main() {
     'leaderboard_section.dart': <String>['🥇', '🥈', '🥉'],
     // Das Herz.
     'comment_reactions.dart': <String>['❤️', '🤍'],
+    // Die Mannschaften der Rallye.
+    'play_parts.dart': <String>['🦁', '🦊', '🦉', '🐻', '🦔', '🦦', '🦅', '🦡'],
   };
   // Haken und Kreuz in einfacher Form sind Schriftzeichen.
   final RegExp letterlike = RegExp('[✓✗]');
@@ -81,6 +86,8 @@ void main() {
       for (final String key in <String>[
         'audio.dialog.title',
         'wallet.savedEmpty',
+        'tour.start.here',
+        'tour.start.other',
       ]) {
         expect(strings.text(key), isNot(contains(emoji)), reason: key);
       }

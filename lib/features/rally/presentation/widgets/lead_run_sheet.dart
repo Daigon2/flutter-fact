@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -327,7 +328,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
     key: key,
     title: title,
     detail: detail,
-    leading: TonedSymbol(symbol, size: 24),
+    leading: InkSymbol(symbol),
     onTap: widget.isBusy ? null : onTap,
   );
 
@@ -435,7 +436,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
       if (later != null && _lead.extensions < PlanRules.maxExtensions)
         _row(
           LeadRunSheet.extendKey,
-          PlaySymbols.clock,
+          OutingSymbols.clock,
           _text('rally.lead.time.add', <String, String>{'n': '$minutes'}),
           _text('rally.lead.time.addBody', <String, String>{'time': later}),
           () => _send(
@@ -502,7 +503,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: RallyNote(
-            symbol: PlaySymbols.phone,
+            symbol: OutingSymbols.phone,
             isGold: true,
             title: _text('rally.lead.silent', _silence(seen)),
             text: _text('rally.lead.silentBody'),
@@ -535,7 +536,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
       if (phone != null)
         _row(
           LeadRunSheet.freeKey,
-          PlaySymbols.phone,
+          OutingSymbols.phone,
           _text('rally.lead.free'),
           _text('rally.lead.freeBody'),
           () => _do(
@@ -612,7 +613,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
     if (widget.invite != null)
       _row(
         LeadRunSheet.spareKey,
-        PlaySymbols.phone,
+        OutingSymbols.phone,
         _text(_planned.isTeamPhones ? 'rally.lead.spare' : 'rally.lead.join'),
         _text(
           _planned.isTeamPhones

@@ -2,6 +2,7 @@
 @font-face{font-family:DM;font-weight:400;src:url(../../assets/fonts/DMSans-Regular.ttf)}
 @font-face{font-family:DM;font-weight:500;src:url(../../assets/fonts/DMSans-Medium.ttf)}
 @font-face{font-family:JBM;font-weight:500;src:url(../../assets/fonts/JetBrainsMono-Medium.ttf)}
+@font-face{font-family:JBM;font-weight:600;src:url(../../assets/fonts/JetBrainsMono-SemiBold.ttf)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:9000px;height:var(--h);overflow:hidden}
 #s{position:relative;width:5400px;height:var(--h);overflow:hidden;background:var(--bg)}
@@ -20,4 +21,9 @@ html,body{width:9000px;height:var(--h);overflow:hidden}
 .p img{display:block;width:100%}
 .p:before{content:"";position:absolute;right:-9px;top:380px;width:9px;height:170px;border-radius:0 6px 6px 0;background:linear-gradient(90deg,#17110e,#3b302a)}
 .p:after{content:"";position:absolute;inset:3px;border-radius:119px;-webkit-mask:linear-gradient(105deg,#000 45%,transparent 86%);border:2px solid transparent;border-top-color:rgba(255,235,215,.34);border-left-color:rgba(255,235,215,.2);pointer-events:none}
+/* Tablet: derselbe Rahmen, flachere Ecken, der Rand breiter wie an echten Geräten */
+.t{border-radius:62px;padding:34px}
+.t .sch{border-radius:30px}
+.t:before{top:150px;height:120px}
+.t:after{border-radius:59px}
 .pop{filter:drop-shadow(0 26px 30px rgba(20,10,4,.42)) drop-shadow(0 6px 8px rgba(20,10,4,.3))}

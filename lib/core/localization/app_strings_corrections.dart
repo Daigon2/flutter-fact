@@ -67,6 +67,8 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       now:
           'Noch nichts gemerkt. Tippe in einer Geschichte auf das Lesezeichen, dann findest du sie hier wieder.',
     ),
+    'tour.start.here': (was: '📍 Mein Standort', now: 'Mein Standort'),
+    'tour.start.other': (was: '🚩 Anderer Ort', now: 'Anderer Ort'),
   },
   AppLanguage.en: <String, ({String was, String now})>{
     'audio.dialog.activate': (was: 'Activate', now: 'Turn on'),
@@ -513,6 +515,8 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'Get within 50 m to collect this fact here.',
       now: 'Get within 50 m to collect this story here.',
     ),
+    'tour.start.here': (was: '📍 Where I am', now: 'Where I am'),
+    'tour.start.other': (was: '🚩 Somewhere else', now: 'Somewhere else'),
     'tour.themeLabel': (
       was: 'What fits today?',
       now: 'What are you in the mood for?',

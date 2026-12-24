@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -102,14 +105,14 @@ class RouteTicket extends StatelessWidget {
 class TicketStatus extends StatelessWidget {
   /// Erzeugt den Satz.
   const TicketStatus({
-    required this.icon,
+    required this.symbol,
     required this.text,
     this.actions = const <Widget>[],
     super.key,
   });
 
-  /// Ein Emoji.
-  final String icon;
+  /// Das Sinnbild.
+  final AppSymbol symbol;
 
   /// Der Satz.
   final String text;
@@ -121,14 +124,7 @@ class TicketStatus extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
-      ExcludeSemantics(
-        child: Text(
-          icon,
-          textAlign: TextAlign.center,
-          textScaler: TextScaler.noScaling,
-          style: const TextStyle(fontSize: 34),
-        ),
-      ),
+      Center(child: TonedSymbol(symbol, size: 40, isDark: true)),
       const SizedBox(height: 8),
       Semantics(
         liveRegion: true,
@@ -268,11 +264,19 @@ class RouteOverview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _line(context, '📍', _start, isStrong: true),
+        _line(context, AppSymbols.pin, _start, isStrong: true),
         if (route.isMoved)
-          _line(context, '🚶', strings.plural('round.setup.walk', walk))
+          _line(
+            context,
+            AppSymbols.shoe,
+            strings.plural('round.setup.walk', walk),
+          )
         else if (!hasChosenStart)
-          _line(context, '🙈', strings.text('round.setup.start.hereBody')),
+          _line(
+            context,
+            AppSymbols.eye,
+            strings.text('round.setup.start.hereBody'),
+          ),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: actions),
         if (note case final String note)
@@ -296,7 +300,7 @@ class RouteOverview extends StatelessWidget {
 
   Widget _line(
     BuildContext context,
-    String icon,
+    AppSymbol symbol,
     String text, {
     bool isStrong = false,
   }) => Padding(
@@ -305,13 +309,7 @@ class RouteOverview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: <Widget>[
-        ExcludeSemantics(
-          child: Text(
-            icon,
-            textScaler: TextScaler.noScaling,
-            style: const TextStyle(fontSize: 15, height: 1.4),
-          ),
-        ),
+        TonedSymbol(symbol, size: 20, isDark: true),
         Expanded(
           child: WholeWordText(
             text,

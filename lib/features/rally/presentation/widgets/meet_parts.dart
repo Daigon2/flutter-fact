@@ -1,7 +1,4 @@
 /// Die Bausteine der geplanten Runde (R16): Fahne, Termin, Zeilen, Namen.
-///
-/// Zeichen sind hier Material-Icons und keine Emojis. Wo eigene gezeichnete
-/// hin sollen, steht in `nv1-rallye.md` 6.10.
 library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -240,7 +237,7 @@ class MeetRow extends StatelessWidget {
     super.key,
   });
 
-  /// Ein [Icon] oder eine [TeamFlag].
+  /// Ein Zeichen in Farbe und Größe der Zeile oder eine [TeamFlag].
   final Widget leading;
 
   /// Worum es geht.

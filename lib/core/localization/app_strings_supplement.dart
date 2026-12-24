@@ -1802,7 +1802,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.read.none':
         'Noch hat es kein Team gelesen. Es erscheint, sobald sie FACT öffnen.',
     'rally.lead.read.some':
-        '{n} von {total} Teams haben es gelesen. Bei den anderen erscheint es, sobald sie FACT öffnen.',
+        'Gelesen: {n} von {total} Teams. Bei den anderen erscheint es, sobald sie FACT öffnen.',
     'rally.lead.read.all': 'Alle Teams haben es gelesen.',
     'rally.lead.teams': 'Wo die Teams sind',
     'rally.lead.next': '{progress}, als Nächstes {place}',
@@ -3957,7 +3957,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.read.none':
         'No team has read it yet. It shows up as soon as they open FACT.',
     'rally.lead.read.some':
-        '{n} of {total} teams have read it. The others will see it as soon as they open FACT.',
+        'Read by {n} of {total} teams. The others will see it as soon as they open FACT.',
     'rally.lead.read.all': 'All the teams have read it.',
     'rally.lead.teams': 'Where the teams are',
     'rally.lead.next': '{progress}, next up: {place}',

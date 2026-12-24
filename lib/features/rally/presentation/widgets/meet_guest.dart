@@ -5,6 +5,8 @@ library;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/rally/application/open_appointment.dart';
@@ -118,6 +120,7 @@ class _MeetGuestState extends ConsumerState<MeetGuest> {
     final AppStrings strings = ref.watch(appStringsProvider);
     final DateTime now = widget.open.clock?.now ?? _round.serverNow;
     final bool isBusy = widget.open.phase == SendingPhase.sending;
+    final bool hasAccount = ref.watch(roundAccountProvider) != null;
     return RoundPageFrame(
       title: strings.text('rally.meet.home.guestTitle'),
       backLabel: strings.text('rally.play.back'),
@@ -128,11 +131,9 @@ class _MeetGuestState extends ConsumerState<MeetGuest> {
         ..._team(strings, now),
         if (_failure(strings) case final Widget failure) failure,
         RoundNotice(
-          symbol: Icons.account_circle_outlined,
+          symbol: hasAccount ? AppSymbols.coin : AppSymbols.backpack,
           text: strings.text(
-            ref.watch(roundAccountProvider) == null
-                ? 'rally.meet.guest.noCoins'
-                : 'rally.meet.guest.coins',
+            hasAccount ? 'rally.meet.guest.coins' : 'rally.meet.guest.noCoins',
           ),
         ),
         RoundQuietButton(
@@ -154,7 +155,7 @@ class _MeetGuestState extends ConsumerState<MeetGuest> {
       return isTeamPhone
           ? <Widget>[
               RoundNotice(
-                symbol: Icons.directions_walk,
+                symbol: AppSymbols.shoe,
                 tone: RoundTone.gold,
                 title: strings.text('rally.meet.late.title'),
                 text: strings.text('rally.meet.late.body'),
@@ -334,7 +335,7 @@ class _MeetGuestState extends ConsumerState<MeetGuest> {
       // Dazu kommt die Rückfrage.
       null || TeamTaken(isSilent: true) => null,
       AlreadyInRound() => RoundNotice(
-        symbol: Icons.info_outline,
+        symbol: OutingSymbols.hand,
         tone: RoundTone.gold,
         isLive: true,
         text: strings.text('rally.meet.fail.elsewhere'),
@@ -344,7 +345,7 @@ class _MeetGuestState extends ConsumerState<MeetGuest> {
         ),
       ),
       _ => RoundNotice(
-        symbol: Icons.info_outline,
+        symbol: OutingSymbols.warning,
         tone: RoundTone.warning,
         isLive: true,
         text: failure is TeamTaken && _isRunning

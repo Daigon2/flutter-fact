@@ -71,7 +71,7 @@ extension _AtTheStart on _MeetHostState {
         ),
       if (isTooFew)
         RoundNotice(
-          symbol: Icons.info_outline,
+          symbol: AppSymbols.team,
           tone: RoundTone.gold,
           text: there < PlanRules.minTeams
               ? strings.text('rally.meet.missing.few')
@@ -235,7 +235,7 @@ extension _AtTheStart on _MeetHostState {
         for (final int no in teams) _phoneRow(strings, no),
         MeetRow(
           key: MeetHost.rowKey(MeetEdit.mine),
-          leading: const Icon(Icons.smartphone),
+          leading: const InkSymbol(OutingSymbols.phone),
           title: strings.text('rally.meet.connect.mine'),
           detail: mine == null ? null : teamName(strings, mine),
           onTap: () => _ask(MeetEdit.mine),

@@ -7,7 +7,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -243,7 +243,7 @@ class RoundNewsCard extends ConsumerWidget {
         );
       case TimeExtended(:final DateTime endsAt):
         return NoteLine(
-          symbol: PlaySymbols.clock,
+          symbol: OutingSymbols.clock,
           title: text('rally.news.time'),
           text: text('rally.lead.time.added', <String, String>{
             'time': cityClockText(context, round, endsAt),

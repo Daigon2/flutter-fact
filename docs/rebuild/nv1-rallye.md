@@ -1097,10 +1097,10 @@ nehmen sich freie Teams, und „Zu einer Verabredung einladen lassen“ zeigt di
 - Das Zeitlimit kommt aus dem Plan und lässt sich in der Runde nicht ändern. `speed` und `opensOnSite` des Plans wertet noch niemand aus.
 - Eigene Orte und Fragen lehnt die Attrappe beim Anlegen ab, bis R15 sie spielen kann.
 
-**Wo eigene Zeichen hin sollen.** Heute stehen dort Material-Icons: die Karte „Rallye verabreden“ und die Zeile „Termin“ (Kalender),
-„Gästeliste“ (Liste), „Handys“ und „Mein Handy spielt für ein Team“ (Handy), „Eure Teams“ (Fahne), „Einteilung“ mit ihren drei Antworten
-(Los, Hand, Stift), „Termin ist vorbei“ (durchgestrichener Kalender), „Die Rallye läuft schon“ (gehende Person) und das Konto-Zeichen
-beim Satz über die Coins. Die Teams haben ein farbiges Kürzel (`TeamFlag`), dort gehört das gezeichnete Tier hin.
+**Zeichen.** Seit P140 Teil 4 stehen hier eigene Zeichen (`outing_symbols.dart`, `book_symbols.dart`), Material-Icons nur noch dort, wo man
+etwas bedient: Kalender, Gästeliste, Handy, zwei Fahnen für die Teams, Würfel, Hand und Stift für die Einteilung, ein Kalender mit
+Kreuz für den vergangenen Termin, der Schuh für „läuft schon“. Beim Satz über die Coins steht die Münze, ohne Konto der Rucksack. Nur die
+Teams haben noch ihr farbiges Kürzel (`TeamFlag`), dort gehört das gezeichnete Tier hin.
 
 **Funde**
 
