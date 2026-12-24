@@ -167,6 +167,10 @@ abstract final class PlanRules {
   /// So lange darf ein Team still sein, bevor die Leitung es gesagt bekommt.
   static const Duration teamSilence = Duration(minutes: 20);
 
+  /// Meldet sich in der Auflösung so lange keine Leitung, darf jede Person
+  /// weiterblättern.
+  static const Duration revealSilence = Duration(minutes: 30);
+
   /// Zeichen einer eigenen Nachricht an alle.
   static const int maxMessage = 160;
 

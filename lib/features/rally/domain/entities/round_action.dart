@@ -359,6 +359,22 @@ final class ReadNews extends PlannedAction {
   Object get _content => (no,);
 }
 
+/// Der nächste Schritt der Auflösung. Zurück geht es nicht.
+///
+/// Sie nennt den Schritt, den die Person vor sich hat: Drücken zwei zugleich
+/// oder ging eine Antwort verloren, geht es trotzdem nur einen weiter. Ist die
+/// Leitung lange still, darf es jede Person, siehe `RoundSnapshot.mayReveal`.
+final class RevealNext extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const RevealNext(this.from);
+
+  /// `RoundReveal.step`, wie er gerade dasteht.
+  final int from;
+
+  @override
+  Object get _content => (from,);
+}
+
 /// Etwas, das nur eine Leitung darf (R17). Ohne Netz geht es nicht, es wartet
 /// auch nie in einer Reihe: Niemand soll glauben, eine Nachricht sei da.
 sealed class LeadAction extends PlannedAction {
@@ -449,6 +465,16 @@ final class SetExcluded extends LeadAction {
   Object get _content => (team, isExcluded);
 }
 
+/// Das Spiel für alle beenden und auflösen. Was danach noch ankommt, ist zu
+/// spät.
+final class StartReveal extends LeadAction {
+  /// Erzeugt die Aktion.
+  const StartReveal();
+
+  @override
+  Object get _content => ();
+}
+
 /// Jemanden mit in die Leitung nehmen, auch schon vor dem Start (J244).
 final class AppointLead extends LeadAction {
   /// Erzeugt die Aktion.
@@ -484,7 +510,8 @@ final class EraseRound extends LeadAction {
   Object get _content => ();
 }
 
-/// Beenden, nur nach dem Start. Führt zum Ergebnis.
+/// Beenden, nur nach dem Start. Führt zum Ergebnis. Eine geplante Runde beendet
+/// man erst in ihrer Auflösung, siehe [StartReveal].
 final class EndRound extends RoundAction {
   /// Erzeugt die Aktion.
   const EndRound();

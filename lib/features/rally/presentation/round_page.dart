@@ -149,7 +149,9 @@ class _RoundPageState extends ConsumerState<RoundPage> {
     _wasWaiting = switch (round?.state) {
       RoundState.open => true,
       RoundState.cancelled || null => _wasWaiting,
-      RoundState.running || RoundState.finished => false,
+      RoundState.running ||
+      RoundState.revealing ||
+      RoundState.finished => false,
     };
     if (_wasWaiting) {
       return widget.waitingRoom(context);

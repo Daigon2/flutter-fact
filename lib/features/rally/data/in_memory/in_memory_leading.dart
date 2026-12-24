@@ -23,13 +23,20 @@ extension on InMemoryRallyServer {
         _requireClosed(round);
         _erase(round);
         return const Applied();
+      case StartReveal():
+        return _startReveal(round);
       case AdjustPoints() || SetExcluded():
-        if (round.state == RoundState.finished) {
+        final bool isRevealing = round.state == RoundState.revealing;
+        if (round.state == RoundState.finished ||
+            isRevealing && !_revealOf(round, languages.first).canCorrect) {
           throw const ResultIsFinal();
         }
+        if (!isRevealing) {
+          _requireState(round, RoundState.running);
+        }
       case SendMessage() || ExtendTime() || CloseStation():
+        _requireState(round, RoundState.running);
     }
-    _requireState(round, RoundState.running);
     switch (action) {
       case SendMessage(:final LeadPhrase? phrase, :final String? text):
         final String? words = text == null
@@ -132,7 +139,7 @@ extension on InMemoryRallyServer {
             isExcluded: isExcluded,
           ),
         );
-      case AppointLead() || DismissLead() || EraseRound():
+      case AppointLead() || DismissLead() || EraseRound() || StartReveal():
     }
     return const Applied();
   }
@@ -202,14 +209,15 @@ extension on InMemoryRallyServer {
   /// Was [me] noch nicht gelesen hat und angeht. Von sich selbst muss niemand
   /// lesen.
   List<RoundNews> _newsFor(_Round round, _Member me, String languageCode) {
-    if (round.state != RoundState.running) {
+    final bool isRevealing = round.state == RoundState.revealing;
+    if (round.state != RoundState.running && !isRevealing) {
       return const <RoundNews>[];
     }
     bool concerns(int team) => me.isLead || me.team?.no == team;
     return List<RoundNews>.unmodifiable(<RoundNews>[
       for (final RoundNews news in round.planned!.news)
         if (news.no > me.newsRead && news.by != me.id)
-          if (news case StationWasClosed(:final int station))
+          if (news case StationWasClosed(:final int station) when !isRevealing)
             StationWasClosed(
               no: news.no,
               at: news.at,
@@ -220,14 +228,17 @@ extension on InMemoryRallyServer {
           else if (switch (news) {
             PointsAdjusted(:final int team) ||
             ScoringChanged(:final int team) => concerns(team),
-            _ => true,
+            // Mehr Zeit oder „beeilt euch“ hilft im Finale niemandem mehr.
+            _ => !isRevealing,
           })
             news,
     ]);
   }
 
   LeadSight? _sightOf(_Round round, _Member me, String languageCode) {
-    if (!me.isLead || round.state != RoundState.running) {
+    if (!me.isLead ||
+        round.state != RoundState.running &&
+            round.state != RoundState.revealing) {
       return null;
     }
     final _Planned planned = round.planned!;

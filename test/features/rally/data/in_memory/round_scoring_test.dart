@@ -1,5 +1,7 @@
 import 'package:fact_app/features/rally/data/in_memory/round_scoring.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -63,6 +65,80 @@ void main() {
       }
     });
   }
+
+  for (final EstimateCase c in estimateCases) {
+    test('T138: ${c.no}, ${c.title}', () {
+      final Map<int, int> points = estimatePoints(c.value, <int, PlanNumber>{
+        for (final (int i, PlanNumber? guess) in c.guesses.indexed)
+          if (!c.excluded.contains(i + 1)) i + 1: ?guess,
+      });
+      expect(<int>[
+        for (int no = 1; no <= c.guesses.length; no++) points[no] ?? 0,
+      ], c.expected);
+    });
+  }
+
+  for (final (SpeedBonus speed, List<int> expected)
+      in <(SpeedBonus, List<int>)>[
+        (SpeedBonus.off, <int>[0, 0, 0, 0, 0, 0, 0, 0]),
+        (SpeedBonus.low, <int>[50, 30, 20, 10, 10, 10, 10, 10]),
+        (SpeedBonus.high, <int>[150, 100, 60, 30, 30, 30, 30, 30]),
+      ]) {
+    test('S26: acht Teams, Tempo ${speed.name}', () {
+      final DateTime start = DateTime.utc(2027, 1, 16, 14);
+      final List<RoundRank> ranking = rankTeams(
+        startPoint: const RoundPoint(48, 11),
+        startedAt: start,
+        speed: speed,
+        teams: <TeamRun>[
+          for (int no = 1; no <= 8; no++)
+            TeamRun(
+              no: no,
+              stations: <StationRun>[
+                StationRun(
+                  point: const RoundPoint(48, 11),
+                  state: StationState.right,
+                  points: 100,
+                  isReported: false,
+                  settledAt: start.add(Duration(minutes: no)),
+                ),
+              ],
+            ),
+        ],
+      );
+      expect(ranking.map((RoundRank r) => r.points.speed), expected);
+      expect(ranking.map((RoundRank r) => r.speedRefused).nonNulls, isEmpty);
+    });
+  }
+
+  test('Schätzfragen zählen in die Summe, und wer früher tippte, liegt bei '
+      'Gleichstand vorn', () {
+    final DateTime start = DateTime.utc(2027, 1, 16, 14);
+    TeamRun team(int no, int minute) => TeamRun(
+      no: no,
+      estimates: 100,
+      stations: <StationRun>[
+        StationRun(
+          point: const RoundPoint(48, 11),
+          state: StationState.guessed,
+          points: 0,
+          isReported: true,
+          settledAt: start.add(Duration(minutes: minute)),
+        ),
+      ],
+    );
+    final List<RoundRank> ranking = rankTeams(
+      startPoint: const RoundPoint(48, 11),
+      startedAt: start,
+      teams: <TeamRun>[team(1, 9), team(2, 5)],
+    );
+    expect(ranking.map((RoundRank r) => r.team), <int>[2, 1]);
+    expect(ranking.map((RoundRank r) => r.rank), <int>[1, 2]);
+    expect(ranking.first.points.estimates, 100);
+    expect(ranking.first.points.answers, 0);
+    expect(ranking.first.points.total, 100);
+    expect(ranking.first.speedRefused, SpeedRefusal.tooManyReported);
+  });
 
   test('wer nur den Tempo-Bonus hat, liegt bei Gleichstand hinten', () {
     final DateTime start = DateTime.utc(2027, 1, 16, 14);

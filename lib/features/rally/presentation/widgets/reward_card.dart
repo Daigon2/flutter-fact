@@ -19,6 +19,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 String refusalText(AppStrings strings, RewardRefusal reason) => strings.text(
   switch (reason) {
     RewardRefusal.guest => 'rally.reward.guestBody',
+    RewardRefusal.notPlaying => 'rally.reward.notPlaying',
+    RewardRefusal.placesOpen => 'rally.reward.placesOpen',
     RewardRefusal.left => 'rally.reward.left',
     RewardRefusal.alone => 'rally.reward.alone',
     RewardRefusal.tooFewStations => 'rally.reward.tooFew',

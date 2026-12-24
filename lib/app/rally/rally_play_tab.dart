@@ -144,7 +144,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
       ref.watch(appointmentsProvider).value ?? const <RoundSnapshot>[];
 
   static bool _isToday(RoundSnapshot round) =>
-      round.state == RoundState.running ||
+      round.state != RoundState.open ||
       round.planned!.settings.appointment?.daysFrom(
             round.planned!.todayAt(round.serverNow),
           ) ==
