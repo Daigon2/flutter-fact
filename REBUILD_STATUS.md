@@ -5932,11 +5932,48 @@ eine Fundstelle.
 | E-522 | **Nach „Fertig“ stand man mitten im Einrichten einer neuen Jagd**, und der Start führte auf eine leere Liste statt auf die Karte. | 2 | behoben (P121) |
 | E-523 | **„Du bist da“ stand schon 144 m vor der Station.** Jetzt ab 50 m, das Rätsel öffnet weiter ab 150 m. | 2 | behoben (P121) |
 | E-524 bis E-527 | **Assistent der Jagd:** Thema ohne Geschichten, springende Startliste, kein Hinweis auf einen weiten Weg zur ersten Station, Überlauf bei größter Schrift. | 3 | behoben (P121) |
+| E-535 | **Funktionen nur für den Server scheiterten mit „permission denied for schema private“, obwohl alle Datenbanktests grün waren.** Die Tests liefen als `postgres`, jetzt laufen sie als `service_role`. | 1 | behoben im Vorschlag P128 |
+| E-536 | **Nach einem abgelehnten Upload von etwa 250 KB antwortet der Speicher auf derselben Verbindung nicht mehr.** Die nächste Anfrage wartet lokal 60 Sekunden, auch die einer anderen Person. Ohne unseren Code nachgemessen (storage 1.70.3), im gehosteten Projekt ungeprüft. | 2 | offen, der Vertrag für F6 bis F8 verlangt vor jedem Upload eine gültige Reservierung |
+| E-537 | **`deleteUser` scheiterte bei jedem probierten Konto**, mit und ohne Fotos: `app.profiles` und weitere Tabellen halten es fest. | 2 | offen, P105 |
+| E-538 | **Im kostenlosen Tarif hält eine überschrittene Menge die ganze App an, nicht nur die Bilder.** Supabase antwortet dann auf alle Anfragen aller Projekte mit 402. | 1 | offen, D62 |
+| E-539 | **Die Redaktion bekam Bild und Fläche ihres Rätselentwurfs nicht zurück** und hätte ihn nicht prüfen können. | 2 | behoben im Vorschlag P128 |
+| E-540 | **Für die Kennung der Pipeline an einem Fakt gibt es keinen Leseweg.** Das Werkzeug findet sie über einen Schreibversuch, der scheitern muss. | 3 | offen |
+| E-541 | **Das Titelbild bremste die Faktenliste um 4 ms je Bild**, bei 300 Bildern um 1,2 Sekunden. Jetzt sind es etwa 0,3 ms. | 2 | behoben im Vorschlag P128 |
+| E-542 | **Englische Nutzer hätten unter dem Titelbild deutschen Text gelesen, und der Alternativtext fehlte ganz.** Jetzt kommen alle Texte je Sprache an, der Lesemodus nutzt sie. | 1 | behoben im Vorschlag P128, im Kopf der Akte fehlt eine Zeile |
 | E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
 | E-546 | **Ohne Standort gab es auf der Karte keinen Weg zur Geschichte des Tages**, dabei liest man sie zu Hause. | 1 | behoben (P121), der Ballon wird mit P134 zum festen Kreis |
 | E-547 | **Bei großer Schrift lag das Ziel von „Weg zeigen“ hinter der Karte unten.** Sie wird jetzt gemessen statt geschätzt. | 2 | behoben (P121) |
 | E-548 | **Die Fußgängerzone hatte keine Straßenränder, ausgerechnet in der Altstadt.** Unsere Regel für den Kartenstil blendet alle Wege aus, und die Kartendaten führen Fußgängerstraßen als Weg. Die PWA hat denselben Fehler. | 2 | behoben (P132). Rest: kurze goldene Stücke, wo zwei Platzflächen aneinanderstoßen |
 | E-549 | **Das Blatt des Rundgangs steht ohne Bewegung da,** während Fakt, Rätsel und Geschichte des Tages von unten kommen. | 3 | offen (P133) |
+| E-553 | **Wer die App im Funkloch öffnete, stand auch danach mit vollem Netz vor einer leeren Karte**, bis zum nächsten Start. Riverpod gab nach etwa zwei Minuten für immer auf. Jetzt lädt alles Gescheiterte gemeinsam nach, sobald der Server wieder antwortet (`load_recovery.dart`), und die Karte sagt es solange. | 1 | behoben (P121) |
+| E-554 | **Ohne Netz war das gekaufte T-Shirt weg.** Das Outfit stand nur im Speicher, jetzt je Konto auf dem Gerät. | 2 | behoben (P121) |
+| E-555 | **Wer nach der Registrierung zuerst das Passwort zurücksetzte, hatte seinen Benutzernamen verloren.** Er hing am Anmeldeknopf, jetzt an jeder neuen Sitzung. Der Name aus einem Google- oder Apple-Konto wird nie von selbst öffentlich. | 2 | behoben (P121) |
+| E-556 | **Ohne Netz Gesammeltes ging erst beim nächsten Start der App hoch.** Coins gibt es dafür weiter nicht, das ist die Regel des Servers. | 2 | behoben (P121) |
+| E-557 | **Die Schnitzeljagd führte zu schon gesammelten Geschichten**, obwohl neue in der Nähe lagen. | 2 | behoben (P121) |
+| E-558 | **Stimmen zum Vorlesen hießen „en-gb-x-gba-local“.** Jetzt „Stimme 2 · britisch“. | 3 | behoben (P121) |
+| E-559 | **Bei „Was ist erfunden?“ war die richtige Antwort rot.** | 2 | behoben (P121) |
+| E-560 | **Zahlen folgten nicht der Sprache**, und unter zehn Metern stand „0 m entfernt“. | 3 | behoben (P121) |
+| E-561 | **Im englischen Impressum stand „Deutschland“.** | 3 | behoben (P121) |
+| E-562 | **Die Suche nach der Heimatstadt sagte nur „Keine Stadt gefunden“**, als kenne die App London nicht. Jetzt nennt sie die Städte, die es gibt. | 3 | behoben (P121) |
+| E-563 | **Der Rückknopf im Kiosk hatte die falsche Beschriftung.** | 3 | behoben (P121) |
+| E-564 | **Nach dem neuen Passwort sagte nichts, dass es gilt.** | 3 | behoben (P121) |
+| E-565 | **Zwischen Registrierung und Anmeldung musste man die E-Mail zweimal tippen.** | 3 | behoben (P121) |
+| E-566 | **Mit VoiceOver oder TalkBack konnte man nach dem Elementbaum kein Konto anlegen:** Die Haken für Einwilligung und Alter ließen sich nicht auslösen. Insgesamt waren rund 56 Knöpfe mit Nachbartext verschmolzen oder ohne Aktion. Ein Wächtertest hält das fest, am Gerät ist es nicht geprüft. | 1 | behoben (P121) |
+| E-567 | **Die englischen Texte klangen übersetzt und nannten dieselbe Sache verschieden** (fact und story, riddle und puzzle). 236 Texte überarbeitet, Korrekturen am Prototyp stehen in `app_strings_corrections.dart`. Die Datenbank führt noch eigene englische Kategorienamen. | 2 | behoben (P121) |
+| E-568 | **Die Coin-Blase versprach Coins für Dinge, für die es keine gibt.** | 2 | behoben (P121) |
+| E-573 | **Ohne Bild war die halbe Geschichte ein leerer dunkler Verlauf**, die Knöpfe hingen darin 54 px zu tief. Jetzt das Bild der Stadt, 32 % hoch, je Geschichte ein anderer Ausschnitt. | 2 | behoben (P121) |
+| E-574 | **Weiße Knöpfe vor hellem Himmel hatten 1,9:1 Kontrast.** | 2 | behoben (P121) |
+| E-575 | **„Akte #29“, der Ort doppelt und eine Bildunterschrift ohne Bild** standen über jeder Geschichte. | 3 | behoben (P121) |
+| E-576, E-577 | **Die Standortkarte passte bei Schrift 3,0 nicht auf das Handy**, und Coins und Kompass lagen darüber. | 2 | behoben (P121) |
+| E-578 | **`ask-place` startete in der Edge Runtime überhaupt nicht, obwohl alle 113 Tests grün waren.** Eine Schreibweise, die Node liest und die Edge Runtime nicht. Aufgefallen beim ersten Aufruf auf dem lokalen Stack. Ein Test bewacht jetzt die Stelle, ersetzt aber den Start nicht: Jede neue Function muss einmal wirklich laufen. | 1 | behoben im Vorschlag P130d |
+| E-579 | **`post_comment` (P129f) legt den Text eines Kommentars in die Prüfsumme der Quittung.** Einen kurzen Text könnte man daraus erraten, auch nachdem er gelöscht ist. Die Ortsfragen lassen den Text aus der Quittung heraus. | 3 | offen, vor der Annahme von P129f ansehen |
+| E-600 | **Der Plan der Ortsfragen kannte keinen Weg, ein Faktenblatt einzutragen**, nur die Tabelle. Es wäre ungeprüft mit vollen Rechten hineingekommen. | 2 | behoben im Vorschlag P130d |
+| E-601 | **Das geplante Aufräumen löschte nur eigene Zeilen beim eigenen Aufruf.** Wer nie wiederkommt, dessen Zeilen wären für immer geblieben. Jetzt für alle. Fragt lange niemand, läuft nichts, dafür D64. | 2 | behoben im Vorschlag P130d, Zeitplan offen |
+| E-602 | **Ein archivierter Startpunkt hätte seine Themenrouten still mitgenommen.** Die Datenbank lehnt es ab, solange eine veröffentlichte Route dort beginnt, auch bei zwei gleichzeitigen Aufrufen. | 2 | behoben im Vorschlag P125 |
+| E-603 | **Der Rückweg hätte den Standort genauer verraten als der Hinweg.** Der Start geht auf etwa zehn Meter gerundet an den Wegedienst, Ziele auf einen. Endet ein Rundgang am Start, wäre der genaue Punkt doch hinausgegangen. | 2 | behoben im Vorschlag P125 |
+| E-604 | **Ein Startpunkt, den nur der Server kennt, heißt nach einem Neustart „Punkt auf der Karte“.** `tourStartName` kennt nur die mitgelieferten. Tritt erst auf, wenn es Startpunkte auf dem Server gibt. | 3 | offen, P133 |
+| E-605 | **Archiviert die Redaktion alle Startpunkte einer Stadt, kommt die mitgelieferte Liste zurück.** Die App kann „leer“ nicht von „noch nicht gepflegt“ unterscheiden. | 3 | so gewollt, steht im Text für Dairen |
+| E-630 | **Ließ sich eine gespeicherte Jagd nicht fortsetzen, brach das Aufräumen in Testversionen ab**, und Beobachter hielten sie weiter für laufend. `ref.invalidate` lehnt einen Provider ab, der vom eigenen abhängt; jetzt über den Container. Im fertigen Build läuft diese Prüfung nicht. | 3 | behoben (P121) |
 
 ## Wie Tests hier blind werden
 

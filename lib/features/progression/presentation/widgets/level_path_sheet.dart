@@ -214,7 +214,9 @@ class _CloseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      container: true,
       label: label,
+      onTap: () => context.pop(),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

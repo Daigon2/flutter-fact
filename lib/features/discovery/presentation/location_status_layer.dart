@@ -11,6 +11,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
+import 'package:fact_app/features/discovery/presentation/map_stories_missing.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
@@ -18,7 +19,7 @@ import 'package:fact_app/features/discovery/presentation/widgets/location_status
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Die GPS-Status-Pille oben und die Erklärkarte unten.
+/// Die GPS-Status-Pille oben.
 class LocationStatusLayer extends ConsumerWidget {
   /// Erzeugt die Schicht.
   const LocationStatusLayer({super.key});
@@ -30,10 +31,8 @@ class LocationStatusLayer extends ConsumerWidget {
       userLocationProvider.select((UserLocationState s) => s.fix != null),
     );
     // Blatt und Karte des Rundgangs sagen selbst, was mit dem Standort ist.
-    // Zwei Karten unten wären eine zu viel.
     final bool huntActive =
         ref.watch(huntRunningProvider) || ref.watch(mapHasTourProvider);
-    final bool held = ref.watch(locationPrimeHeldProvider);
     final AppStrings strings = ref.watch(appStringsProvider);
     final LocationStatusPalette palette = LocationStatusPalette.of(
       dark: Theme.of(context).brightness == Brightness.dark,
@@ -47,19 +46,26 @@ class LocationStatusLayer extends ConsumerWidget {
       hasFix: hasFix,
       huntActive: huntActive,
     );
-    final bool card = showsLocationPrimeCard(
-      phase: phase,
-      held: held,
-      huntActive: huntActive,
-    );
-
     void openSettings() => reportDetached(
       access.openSettings(),
       origin: 'discovery.location_status.settings',
     );
 
+    // Mit der Erklärkarte unten wartet der Hinweis, bei großer Schrift füllt
+    // jede von beiden den Schirm. Der Rundgang wartet mit einer eigenen Karte.
+    final bool storiesMissing =
+        ref.watch(storiesMissingProvider) &&
+        !ref.watch(mapHasTourProvider) &&
+        !showsLocationPrimeCard(
+          phase: phase,
+          held: ref.watch(locationPrimeHeldProvider),
+          huntActive: huntActive,
+        );
+
     final Widget? pillView = switch (pill) {
       GpsPill.none => null,
+      // Ohne Geschichten ist die Suche nach dem Standort Nebensache.
+      GpsPill.searching when storiesMissing => null,
       GpsPill.searching => GpsStatusPill(
         text: strings.text('map.gps.searching'),
         palette: palette,
@@ -84,26 +90,90 @@ class LocationStatusLayer extends ConsumerWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        if (pillView != null)
+        if (pillView != null || storiesMissing)
           Positioned(
             // Wie das Chrome der Karte unter der Statusleiste, sonst läge die
             // Pille auf dem Kompass (E-113).
             top: safe.top + GpsStatusPill.top,
             left: 14,
             right: 14,
-            child: Center(child: pillView),
-          ),
-        if (card)
-          Positioned(
-            left: 10,
-            right: 10,
             bottom: LocationPrimeCard.bottomOffsetFor(safe.bottom),
+            child: Align(
+              alignment: Alignment.topCenter,
+              // Bei großer Schrift höher als der Platz.
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 10,
+                  children: <Widget>[
+                    ?pillView,
+                    if (storiesMissing) MapStoriesMissing(palette: palette),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Die Erklärkarte unten. Über allem anderen auf der Karte: bei großer Schrift
+/// reicht sie bis unter die Uhr, und Coins oder Kompass lägen sonst auf ihrem
+/// Text (J173).
+class LocationPrimeLayer extends ConsumerWidget {
+  /// Erzeugt die Schicht.
+  const LocationPrimeLayer({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool card = showsLocationPrimeCard(
+      phase: ref.watch(locationAccessProvider),
+      held: ref.watch(locationPrimeHeldProvider),
+      // Zwei Karten unten wären eine zu viel.
+      huntActive:
+          ref.watch(huntRunningProvider) || ref.watch(mapHasTourProvider),
+    );
+    if (!card) {
+      return const SizedBox.shrink();
+    }
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final LocationStatusPalette palette = LocationStatusPalette.of(
+      dark: Theme.of(context).brightness == Brightness.dark,
+    );
+    final LocationAccessNotifier access = ref.read(
+      locationAccessProvider.notifier,
+    );
+    final EdgeInsets safe = MediaQuery.paddingOf(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        Positioned(
+          left: 10,
+          right: 10,
+          // Höchstens bis unter die Uhr, dann rollt der Text darin.
+          top: safe.top + 8,
+          bottom: LocationPrimeCard.bottomOffsetFor(safe.bottom),
+          child: Align(
+            alignment: Alignment.bottomCenter,
             child: LocationPrimeCard(
               title: strings.text('map.locPrime.title'),
-              body: strings.text('map.locPrime.bodyTrue'),
+              body: strings.text('map.locPrime.short'),
+              detailsLabel: strings.text('map.locPrime.detailsLink'),
               allowLabel: strings.text('map.locPrime.allow'),
               laterLabel: strings.text('map.locPrime.later'),
               palette: palette,
+              onDetails: () => reportDetached(
+                showLocationDetails(
+                  context,
+                  title: strings.text('map.locPrime.detailsLink'),
+                  paragraphs: strings
+                      .text('map.locPrime.details')
+                      .split('\n\n'),
+                  closeLabel: strings.text('common.close'),
+                ),
+                origin: 'discovery.location_status.details',
+              ),
               onAllow: () => reportDetached(
                 access.allow(),
                 origin: 'discovery.location_status.allow',
@@ -114,6 +184,7 @@ class LocationStatusLayer extends ConsumerWidget {
               ),
             ),
           ),
+        ),
       ],
     );
   }

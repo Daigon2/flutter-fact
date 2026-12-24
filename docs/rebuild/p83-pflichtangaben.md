@@ -20,7 +20,7 @@ deshalb nicht aus der Quelle übernommen.
 | Bildnachweise | Eintrag „Bildnachweise“, seit P95 | alle Nachweise der Stadtbilder, `p95-stadtbilder.md`. Die Lizenzseite nennt seit P95 auch die Schriften und three.js. |
 | Version | letzte Zeile unter Rechtliches | „Version 1.0.0 (1)“. |
 | Kartennachweis | `MapAttribution` auf der Karte | „© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles“ (EN „contributors“), immer unten links über der Tab-Leiste. Ein Tipp öffnet `www.openstreetmap.org/copyright`. |
-| Standort-Satz | `map.locPrime.bodyTrue` | nennt Sammeln und Einreichen, verspricht kein „nicht gespeichert“ mehr (E-238). |
+| Standort-Satz | `map.locPrime.details`, seit J173 hinter dem Link auf der Erklärkarte | nennt Sammeln und Einreichen, verspricht kein „nicht gespeichert“ mehr (E-238). |
 
 Alle Texte DE und EN in `lib/core/localization/app_strings_supplement.dart`,
 vorläufig (J84). Der Eintrag „Impressum“ nutzt den PWA-Schlüssel

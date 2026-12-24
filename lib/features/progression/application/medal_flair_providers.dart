@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -44,7 +45,10 @@ final class ShowcaseState {
 /// Die Vitrine eines Kontos (P62), je Konto geführt wie die Medaillen
 /// (E-100).
 final myShowcaseProvider = AsyncNotifierProvider.autoDispose
-    .family<ShowcaseNotifier, ShowcaseState, String>(ShowcaseNotifier.new);
+    .family<ShowcaseNotifier, ShowcaseState, String>(
+      ShowcaseNotifier.new,
+      retry: leaveToLoadRecovery,
+    );
 
 /// Liest die Vitrine und ändert sie über den Server.
 class ShowcaseNotifier extends AsyncNotifier<ShowcaseState> {
@@ -56,7 +60,10 @@ class ShowcaseNotifier extends AsyncNotifier<ShowcaseState> {
 
   @override
   Future<ShowcaseState> build() async => ShowcaseState(
-    showcase: await ref.watch(showcaseRepositoryProvider).mine(account),
+    showcase: await loadWithRecovery(
+      ref,
+      () => ref.watch(showcaseRepositoryProvider).mine(account),
+    ),
   );
 
   /// Stellt [key] hinein oder nimmt es heraus, `toggle` in `ProfShowcase`.

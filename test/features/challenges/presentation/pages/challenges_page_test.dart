@@ -25,8 +25,10 @@ import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
@@ -97,6 +99,7 @@ void main() {
     VoidCallback? onBackToStart,
     Stream<DevicePosition>? positions,
     CityPoint? knownPosition,
+    List<FactId> collected = const <FactId>[],
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -123,6 +126,9 @@ void main() {
           // und der Test endet mit „A Timer is still pending". Derselbe Grund,
           // aus dem `map_page_test.dart` `factOverlayProvider` überschreibt.
           allFactsProvider.overrideWith((ref) async => facts),
+          collectedFactsStoreProvider.overrideWithValue(
+            InMemoryCollectedFactsStore(collected),
+          ),
           positionCityProvider.overrideWithValue(city),
           if (position != null)
             locationServiceProvider.overrideWithValue(_FixedLocation(position)),
@@ -621,10 +627,10 @@ void main() {
     ) async {
       await pump(tester, language: AppLanguage.en);
 
-      expect(find.text('How hard, how long?'), findsOneWidget);
+      expect(find.text('Set up your hunt'), findsOneWidget);
       expect(
         find.text(
-          'Crack the clues, solve riddles on the spot and collect facts as '
+          'Crack the clues, solve puzzles on the spot and collect stories as '
           'you go.',
         ),
         findsOneWidget,
@@ -1151,6 +1157,26 @@ void main() {
           );
         });
       }
+
+      testWidgets('die Jagd beginnt nicht bei etwas schon Gesammeltem '
+          '(P121, E-557)', (WidgetTester tester) async {
+        FactId firstStop() => ProviderScope.containerOf(
+          tester.element(find.byType(ChallengesPage)),
+        ).read(huntRunProvider)!.stops.first.stop.fact.id;
+
+        await pump(tester, facts: _munichFacts());
+        await start(tester);
+        final FactId fountain = firstStop();
+        await tester.pumpWidget(const SizedBox.shrink());
+
+        await pump(
+          tester,
+          facts: _munichFacts(),
+          collected: <FactId>[fountain],
+        );
+        await start(tester);
+        expect(firstStop(), isNot(fountain));
+      });
 
       testWidgets('die Jagd nimmt nur, was offen ist', (
         WidgetTester tester,

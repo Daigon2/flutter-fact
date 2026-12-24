@@ -545,6 +545,7 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
+      container: true,
       button: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,

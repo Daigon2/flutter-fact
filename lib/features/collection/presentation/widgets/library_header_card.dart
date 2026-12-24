@@ -221,6 +221,7 @@ class LibraryHeaderCard extends ConsumerWidget {
   /// Der eigene Platz, `screen-wallet.jsx:888-899`. Ein Tipp führt zur
   /// Rangliste im Profil.
   Widget _rankPill(AppStrings strings, int rank) => Semantics(
+    container: true,
     button: true,
     label: strings.text(
       'wallet.rankAria',

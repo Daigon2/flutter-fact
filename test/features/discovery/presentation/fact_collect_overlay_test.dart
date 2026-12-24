@@ -756,8 +756,8 @@ void main() {
       await stand(tester, online: false, language: AppLanguage.en);
       expect(
         find.text(
-          'Without a connection, this goes into your travel book, but earns '
-          'no coins.',
+          'Without a connection, this goes into your travel book but doesn’t '
+          'earn any coins.',
         ),
         findsOneWidget,
       );

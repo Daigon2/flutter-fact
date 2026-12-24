@@ -467,7 +467,7 @@ class ProfilePassport extends StatelessWidget {
       ];
       final double widest = <double>[
         for (final (_, int? value, String key) in all) ...<double>[
-          longestWordWidth(context, '${value ?? '–'}', _valueStyle),
+          longestWordWidth(context, _numberText(value), _valueStyle),
           longestWordWidth(
             context,
             strings.text(key).toUpperCase(),
@@ -510,6 +510,8 @@ class ProfilePassport extends StatelessWidget {
     params: <String, String>{'what': what},
   );
 
+  String _numberText(int? value) => value == null ? '–' : strings.number(value);
+
   /// Zahl und Bedeutung als eine Ansage, „Fakten: 12“, statt drei einzelner
   /// Teile mit einem Emoji vorneweg. Mit Doppelpunkt, weil „1 Fakten“ falsch
   /// ist und die Beschriftung keine Einzahl kennt.
@@ -528,7 +530,7 @@ class ProfilePassport extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            '${value ?? '–'}',
+            _numberText(value),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: labelKey == 'profil.coins'
@@ -553,7 +555,7 @@ class ProfilePassport extends StatelessWidget {
     final String xp = switch (level) {
       null => '',
       ProfileLevelFacts(nextXp: null) => '${level.xp} XP',
-      _ => '${level.xp} / ${level.nextXp} XP',
+      _ => '${strings.number(level.xp)} / ${strings.number(level.nextXp!)} XP',
     };
     final String next = switch (level) {
       null => '',
@@ -566,7 +568,7 @@ class ProfilePassport extends StatelessWidget {
         'level.nextReward',
         params: <String, String>{
           'name': level.nextName!,
-          'coins': '${level.nextCoins}',
+          'coins': strings.number(level.nextCoins!),
         },
       ),
     };

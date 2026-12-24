@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
+import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_outcome.dart';
+import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/collection/domain/repositories/collection_repository.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
@@ -31,6 +35,7 @@ void main() {
         progressionAccountProvider.overrideWith((ref) => account),
         collectionRepositoryProvider.overrideWithValue(collection),
         collectionSignedInProvider.overrideWithValue(true),
+        collectedFactsAccountProvider.overrideWithValue('a'),
         collectClockProvider.overrideWithValue(
           () => DateTime.utc(2026, 12, 16, 12),
         ),
@@ -91,11 +96,45 @@ void main() {
 
     expect(shown.read()?.coinBalance, 7);
   });
+
+  testWidgets('kam der Fund ohne Netz nicht an, folgt der Abgleich mit der '
+      'Verbindung (E-556)', (tester) async {
+    await pumpBooking(tester);
+    collection.answer.completeError(
+      const CollectUnavailable(code: 'SocketException'),
+    );
+    // Erst versucht es der Dienst selbst noch dreimal.
+    for (final Duration pause in CollectFactService.retryDelays) {
+      await tester.pump(pause);
+    }
+    await tester.pump();
+    // Die Karte kann inzwischen weg sein.
+    await tester.pumpWidget(const SizedBox.shrink());
+    container.listen(collectionSyncProvider, (_, _) {});
+    await tester.pump();
+    collection.offline.clear();
+
+    container.read(loadRecoveryProvider).retryNow();
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump();
+    expect(collection.offline, <int>[7]);
+    expect(container.read(loadRecoveryProvider).isWaiting, isFalse);
+  });
+
+  testWidgets('eine Absage des Servers löst keinen Abgleich aus', (
+    tester,
+  ) async {
+    await pumpBooking(tester);
+    collection.answer.completeError(const CollectOutOfRange(code: '22023'));
+    await tester.pump();
+    expect(container.read(loadRecoveryProvider).isWaiting, isFalse);
+  });
 }
 
 /// Antwortet erst, wenn [answer] fertig ist.
 class _SlowCollection implements CollectionRepository {
   final Completer<void> answer = Completer<void>();
+  final List<int> offline = <int>[];
   int attempts = 0;
 
   @override
@@ -123,7 +162,7 @@ class _SlowCollection implements CollectionRepository {
   Future<void> recordOffline({
     required int factId,
     required String operationId,
-  }) async {}
+  }) async => offline.add(factId);
 }
 
 class _Progress implements ProgressRepository {

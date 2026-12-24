@@ -199,9 +199,13 @@ double huntMinutesFromFirstStop(List<HuntStop> stops) {
 /// [isPlayable] nimmt einzelne Rätsel heraus, siehe `hunt_playable_puzzles.dart`.
 /// Ein Fakt ohne spielbares Rätsel wird keine Station.
 ///
+/// [known] sind die schon gesammelten Fakten (P121, E-557). Die Jagd führt zu
+/// so viel Neuem wie möglich, dauert dafür nie länger und hat höchstens eine
+/// Station weniger. Reicht das Neue nicht, kommen bekannte dazu.
+///
 /// `null` heißt: keine einzige Station bildbar, weil kein Fakt der Liste ein
-/// Rätsel, eine Koordinate und die gewählte Kategorie hat (`:226`). Eine **zu kurze** Jagd ist
-/// dagegen kein Fehlschlag: die Greedy-Schleife bricht ab, sobald kein
+/// Rätsel, eine Koordinate und die gewählte Kategorie hat (`:226`). Eine **zu
+/// kurze** Jagd ist dagegen kein Fehlschlag: die Greedy-Schleife bricht ab, sobald kein
 /// Kandidat mehr in Reichweite liegt (`:298`), und liefert dann weniger als
 /// [duration]`.stopCount` Stationen. Die Quelle prüft danach nur noch auf
 /// „gar keine" (`screen-challenge.jsx:4347`).
@@ -227,6 +231,7 @@ HuntPlan? generateHuntRoute({
   MapPosition? startNear,
   Set<FactCategory> categories = const <FactCategory>{},
   bool Function(FactPuzzle puzzle) isPlayable = _always,
+  Set<FactId> known = const <FactId>{},
   String? seed,
 }) {
   // Die einzige Stelle, an der aus der Ansage eine Länge wird.
@@ -342,6 +347,11 @@ HuntPlan? generateHuntRoute({
   // `:230-250`. Ohne Startpunkt zieht die Quelle eine zufällige erste Station;
   // mit Startpunkt die nächstgelegene, siehe [_nearestFirst]. **Der
   // Zufallszweig ist im Auslieferstand unerreichbar**, Begründung oben.
+  double walkTo(_Candidate candidate) => startNear == null
+      ? 0
+      : walkingTimeInMinutes(
+          startNear.distanceInMetersTo(_positionOf(candidate.fact)),
+        );
   final _Candidate firstCandidate;
   if (startNear != null) {
     firstCandidate = _nearestFirst(candidates, startNear);
@@ -349,44 +359,93 @@ HuntPlan? generateHuntRoute({
     firstCandidate = candidates[(nextDouble() * candidates.length).floor()];
   }
 
-  final double walkToFirst = startNear == null
-      ? 0
-      : walkingTimeInMinutes(
-          startNear.distanceInMetersTo(_positionOf(firstCandidate.fact)),
-        );
-  final double budget = _budget(walkToFirst, duration);
+  // Die erste neue Station, solange der Weg dorthin nicht zum Umweg wird.
+  final List<_Candidate> fresh = <_Candidate>[
+    for (final _Candidate candidate in candidates)
+      if (!known.contains(candidate.fact.id)) candidate,
+  ];
+  _Candidate firstFresh = firstCandidate;
+  if (known.contains(firstCandidate.fact.id) &&
+      fresh.isNotEmpty &&
+      startNear != null) {
+    final _Candidate nearest = _nearestFirst(fresh, startNear);
+    if (isFirstWalkWithin(walkTo(nearest), duration)) {
+      firstFresh = nearest;
+    }
+  }
 
   // Die Quelle nimmt ihre Abstände, zählt die Zeit nie nach und schickt damit
   // in München jede 30-Minuten-Jagd auf rund 50 Minuten (E-521). Hier rücken
   // die Stationen zusammen, bis es passt, und erst danach werden es weniger.
-  List<HuntStop> route(int count, double scale) =>
-      _route(candidates, firstCandidate, stopCount: count, scale: scale);
-  for (int count = stopCount; count > 1; count--) {
-    for (final double scale in _scales) {
-      final List<HuntStop> stops = route(count, scale);
-      if (stops.length == count && huntMinutesFromFirstStop(stops) <= budget) {
-        return HuntPlan(
-          stops: stops,
-          difficulty: difficulty,
-          duration: duration,
+  //
+  // Es gewinnt der Weg mit den meisten neuen Stationen, bei Gleichstand der
+  // längere. Eine Station weniger als sonst ist das wert: in München kam sonst
+  // von 35 aus 121 Startpunkten dieselbe Jagd gleich noch einmal heraus.
+  final List<_Way> ways = <_Way>[
+    if (known.isNotEmpty && fresh.isNotEmpty) ...<_Way>[
+      if (!known.contains(firstFresh.fact.id))
+        (from: fresh, first: firstFresh, avoid: known),
+      (from: candidates, first: firstFresh, avoid: known),
+      (from: candidates, first: firstCandidate, avoid: known),
+    ],
+    (from: candidates, first: firstCandidate, avoid: const <FactId>{}),
+  ];
+  List<HuntStop>? best;
+  int mostNew = -1;
+  int shortest = 2;
+  for (int count = stopCount; count >= shortest; count--) {
+    for (final _Way way in ways) {
+      final double budget = _budget(walkTo(way.first), duration);
+      for (final double scale in _scales) {
+        final List<HuntStop> stops = _route(
+          way.from,
+          way.first,
+          stopCount: count,
+          scale: scale,
+          avoid: way.avoid,
         );
+        if (stops.length < count || huntMinutesFromFirstStop(stops) > budget) {
+          continue;
+        }
+        if (best == null) {
+          shortest = math.max(2, count - 1);
+        }
+        final int newStops = stops
+            .where((HuntStop stop) => !known.contains(stop.fact.id))
+            .length;
+        if (newStops > mostNew) {
+          best = stops;
+          mostNew = newStops;
+        }
+        // Enger zusammen als nötig rückt nur, wer damit etwas gewinnt.
+        if (newStops == count) {
+          break;
+        }
       }
     }
   }
+  if (best != null) {
+    return HuntPlan(stops: best, difficulty: difficulty, duration: duration);
+  }
   return HuntPlan(
-    stops: route(1, 1),
+    stops: _route(candidates, firstFresh, stopCount: 1, scale: 1, avoid: known),
     difficulty: difficulty,
     duration: duration,
   );
 }
 
+/// Ein Versuch: aus welchen Kandidaten, ab welchem, und was er meidet.
+typedef _Way = ({List<_Candidate> from, _Candidate first, Set<FactId> avoid});
+
 /// Läuft von [firstCandidate] aus immer zur besten nächsten Station. Alle
-/// Entfernungen der Quelle gelten mal [scale].
+/// Entfernungen der Quelle gelten mal [scale]. Was in [avoid] steht, kommt nur
+/// dran, wenn sonst nichts in Reichweite liegt.
 List<HuntStop> _route(
   List<_Candidate> candidates,
   _Candidate firstCandidate, {
   required int stopCount,
   required double scale,
+  required Set<FactId> avoid,
 }) {
   final double minDistance = huntMinDistanceInMeters * scale;
   final MapPosition start = _positionOf(firstCandidate.fact);
@@ -468,6 +527,14 @@ List<HuntStop> _route(
     }
     if (inRange.isEmpty) {
       break;
+    }
+
+    final List<_Reach> fresh = <_Reach>[
+      for (final _Reach reach in inRange)
+        if (!avoid.contains(reach.candidate.fact.id)) reach,
+    ];
+    if (fresh.isNotEmpty) {
+      inRange = fresh;
     }
 
     // `:300-310`. Die Quelle sortiert absteigend und nimmt das erste Element.

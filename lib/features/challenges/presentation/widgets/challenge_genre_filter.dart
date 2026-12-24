@@ -113,6 +113,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
                 ),
                 if (!allClear)
                   Semantics(
+                    container: true,
                     button: true,
                     child: GestureDetector(
                       key: clearKey,

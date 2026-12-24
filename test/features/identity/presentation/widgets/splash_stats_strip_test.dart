@@ -86,7 +86,7 @@ void main() {
         language: AppLanguage.en,
       );
       expect(find.text('50+'), findsOneWidget);
-      expect(find.text('FACTS'), findsOneWidget);
+      expect(find.text('STORIES'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       expect(find.text('CITIES'), findsOneWidget);
     });

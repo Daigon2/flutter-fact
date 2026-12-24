@@ -320,6 +320,7 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
         children: <Widget>[
           if (story.isReadable)
             Semantics(
+              container: true,
               button: true,
               child: InkWell(onTap: () => widget.onOpen(story.id), child: head),
             )

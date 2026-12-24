@@ -250,6 +250,7 @@ class _CreatorMapPromptState extends ConsumerState<CreatorMapPrompt> {
                 children: <Widget>[
                   Flexible(
                     child: Semantics(
+                      container: true,
                       button: true,
                       child: InkWell(
                         key: CreatorMapPrompt.openKey,

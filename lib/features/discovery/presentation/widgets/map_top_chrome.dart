@@ -409,7 +409,10 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                     ),
                     child: MapTopRightColumn(
                       palette: palette,
-                      coins: coins,
+                      coins: switch (coins) {
+                        final int n => strings.number(n),
+                        null => null,
+                      },
                       level: level,
                       levelPercent: levelPercent,
                       compassSymbol: compassSymbol,
@@ -421,7 +424,9 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                           ? strings.text('map.coinsUnknownAria')
                           : strings.text(
                               'map.coinsAria',
-                              params: <String, String>{'n': '$coins'},
+                              params: <String, String>{
+                                'n': strings.number(coins),
+                              },
                             ),
                       levelLabel: level == null
                           ? strings.text('map.levelUnknownAria')

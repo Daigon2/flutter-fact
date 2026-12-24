@@ -9,6 +9,7 @@ import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_email_draft.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
@@ -173,7 +174,12 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  final TextEditingController _email = TextEditingController();
+  /// Beginnt mit dem, was schon einmal getippt wurde ([AuthEmailDraft]).
+  late final TextEditingController _email =
+      TextEditingController(text: ref.read(authEmailDraftProvider))
+        ..addListener(
+          () => ref.read(authEmailDraftProvider.notifier).typed(_email.text),
+        );
   final TextEditingController _password = TextEditingController();
 
   /// Die Meldung über dem Formular, für [revealAuthMessage].
