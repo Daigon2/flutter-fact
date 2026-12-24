@@ -4,6 +4,11 @@ library;
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
 import 'package:fact_app/core/widgets/step_sheet_room.dart';
@@ -39,6 +44,13 @@ enum MeetEdit {
   /// Das Handy der Leitung spielt für ein Team.
   mine,
 }
+
+/// Das Zeichen zu jeder Art, die Leute einzuteilen.
+AppSymbol splitSymbol(TeamAssignment how) => switch (how) {
+  TeamAssignment.draw => PlaySymbols.dice,
+  TeamAssignment.choose => OutingSymbols.hand,
+  TeamAssignment.fixed => BookSymbols.pencil,
+};
 
 /// Jemand, den die Leitung abhakt oder umsetzt: ein Name von der Liste oder
 /// eine Person mit eigenem Handy.
@@ -329,40 +341,33 @@ class _MeetHostSheetState extends State<MeetHostSheet> {
         );
 
   Widget _split(AppStrings strings) {
-    StepChoice choice(
-      TeamAssignment how,
-      IconData icon,
-      String title,
-      String detail,
-    ) => StepChoice(
-      key: MeetHostSheet.splitKey(how),
-      title: strings.text(title),
-      detail: strings.text(detail),
-      leading: Icon(icon),
-      isChosen: _settings.assignment == how,
-      onTap: () => reportDetached(
-        widget.onRun(ChangeSettings(_settings.copyWith(assignment: how))),
-        origin: 'rally.meet.split',
-      ),
-    );
+    StepChoice choice(TeamAssignment how, String title, String detail) =>
+        StepChoice(
+          key: MeetHostSheet.splitKey(how),
+          title: strings.text(title),
+          detail: strings.text(detail),
+          leading: InkSymbol(splitSymbol(how)),
+          isChosen: _settings.assignment == how,
+          onTap: () => reportDetached(
+            widget.onRun(ChangeSettings(_settings.copyWith(assignment: how))),
+            origin: 'rally.meet.split',
+          ),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         choice(
           TeamAssignment.draw,
-          Icons.shuffle,
           'rally.meet.split.draw',
           'rally.meet.split.drawBody',
         ),
         choice(
           TeamAssignment.choose,
-          Icons.pan_tool_alt_outlined,
           'rally.meet.split.choose',
           'rally.meet.split.chooseBody',
         ),
         choice(
           TeamAssignment.fixed,
-          Icons.edit_outlined,
           'rally.meet.split.fixed',
           'rally.meet.split.fixedBody',
         ),

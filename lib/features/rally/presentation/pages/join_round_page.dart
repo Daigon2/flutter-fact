@@ -1,6 +1,9 @@
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -182,7 +185,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
       ),
       if (form.isOwnRound) ...<Widget>[
         RoundNotice(
-          icon: '👋',
+          symbol: OutingSymbols.hand,
           tone: RoundTone.gold,
           isLive: true,
           text: strings.text('round.join.own'),
@@ -203,7 +206,9 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
         )
       else if (failure != null) ...<Widget>[
         RoundNotice(
-          icon: failure is RallyOffline ? '📶' : '🔎',
+          symbol: failure is RallyOffline
+              ? OutingSymbols.offline
+              : BookSymbols.magnifier,
           tone: RoundTone.warning,
           isLive: true,
           text: failure is RallyOffline
@@ -270,7 +275,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
       ),
       if (preview.isRunning)
         RoundNotice(
-          icon: '🏃',
+          symbol: AppSymbols.shoe,
           tone: RoundTone.gold,
           text: strings.text(
             !form.needsName
@@ -282,7 +287,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
         ),
       if (isMeeting && !preview.isRunning)
         RoundNotice(
-          symbol: form.needsName ? Icons.event_outlined : Icons.smartphone,
+          symbol: form.needsName ? BookSymbols.calendar : OutingSymbols.phone,
           tone: RoundTone.gold,
           text: strings.text(
             form.needsName ? 'rally.meet.join.people' : 'rally.meet.join.phone',
@@ -290,7 +295,9 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
         ),
       if (failure != null && failure is! NameNotAllowed && !isFull)
         RoundNotice(
-          icon: '⚠️',
+          symbol: failure is RallyOffline
+              ? OutingSymbols.offline
+              : OutingSymbols.warning,
           tone: RoundTone.warning,
           isLive: true,
           text: failure is RallyOffline
@@ -299,7 +306,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
         ),
       if (isFull) ...<Widget>[
         RoundNotice(
-          icon: '🙈',
+          symbol: AppSymbols.team,
           tone: RoundTone.warning,
           isLive: true,
           text: roundFailureText(
@@ -336,14 +343,20 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
             onDone: () {},
           ),
         if (ref.watch(roundAccountProvider) == null) ...<Widget>[
-          RoundNotice(icon: '🎒', text: strings.text('round.join.guest')),
+          RoundNotice(
+            symbol: AppSymbols.backpack,
+            text: strings.text('round.join.guest'),
+          ),
           const RoundAgeNotice(),
         ],
         if (widget.hasHuntWaiting && !isMeeting)
-          RoundNotice(icon: '⏸️', text: strings.text('round.join.huntWaits')),
+          RoundNotice(
+            symbol: AppSymbols.target,
+            text: strings.text('round.join.huntWaits'),
+          ),
         if (isElsewhere) ...<Widget>[
           RoundNotice(
-            icon: '👋',
+            symbol: OutingSymbols.hand,
             tone: RoundTone.gold,
             text: strings.text('round.join.other'),
           ),

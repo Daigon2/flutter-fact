@@ -5,9 +5,11 @@ import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
-import 'package:flutter/widgets.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Der Kasten um das Gemalte. `Path.getBounds` zählt bei Bögen die Griffe mit.
@@ -28,6 +30,7 @@ void main() {
   const List<AppSymbol> all = <AppSymbol>[
     ...AppSymbols.all,
     ...BookSymbols.all,
+    ...OutingSymbols.all,
     ...PlaySymbols.all,
   ];
   test('jedes Zeichen hat einen eigenen Namen', () {
@@ -38,6 +41,7 @@ void main() {
     expect(AppSymbols.all, hasLength(39));
     expect(BookSymbols.all, hasLength(46));
     expect(BookSymbols.levels, hasLength(10));
+    expect(OutingSymbols.all, hasLength(12));
     expect(PlaySymbols.all, hasLength(15));
   });
 
@@ -158,5 +162,32 @@ void main() {
       findsNothing,
     );
     handle.dispose();
+  });
+
+  testWidgets('bunt ist die Münze immer die eine, in Zeilen folgt das Zeichen '
+      'der Zeile', (tester) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: IconTheme(
+          data: IconThemeData(size: 22, color: Color(0xFF112233)),
+          child: Row(
+            children: <Widget>[
+              TonedSymbol(AppSymbols.coin, size: 24),
+              InkSymbol(OutingSymbols.phone),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(AppCoin), findsOneWidget);
+    final SymbolIcon phone = tester.widget<SymbolIcon>(
+      find.descendant(
+        of: find.byType(InkSymbol),
+        matching: find.byType(SymbolIcon),
+      ),
+    );
+    expect(phone.size, 22);
+    expect(phone.colors, SymbolColors.ink(const Color(0xFF112233)));
   });
 }

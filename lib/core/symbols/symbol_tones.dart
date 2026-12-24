@@ -1,6 +1,8 @@
+import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:flutter/material.dart';
@@ -21,14 +23,46 @@ class TonedSymbol extends StatelessWidget {
   final bool? isDark;
 
   @override
-  Widget build(BuildContext context) => SymbolIcon(
-    symbol,
-    size: size,
-    colors: symbolTones(
+  Widget build(BuildContext context) => symbol == AppSymbols.coin
+      // Die Münze ist überall dieselbe. Ihre Kante braucht unten Platz.
+      ? SizedBox.square(
+          dimension: size,
+          child: Center(child: AppCoin(size: size * 0.86)),
+        )
+      : SymbolIcon(
+          symbol,
+          size: size,
+          colors: symbolTones(
+            symbol,
+            isDark: isDark ?? Theme.of(context).brightness == Brightness.dark,
+          ),
+        );
+}
+
+/// Ein Zeichen in Farbe und Größe des [IconTheme], dort wo sonst ein [Icon]
+/// steht: in ruhigen Zeilen und Auswahllisten.
+class InkSymbol extends StatelessWidget {
+  /// Erzeugt es.
+  const InkSymbol(this.symbol, {this.size, this.color, super.key});
+
+  /// Welches Zeichen.
+  final AppSymbol symbol;
+
+  /// Kantenlänge, sonst die des [IconTheme].
+  final double? size;
+
+  /// Die Farbe, sonst die des [IconTheme].
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final IconThemeData theme = IconTheme.of(context);
+    return SymbolIcon(
       symbol,
-      isDark: isDark ?? Theme.of(context).brightness == Brightness.dark,
-    ),
-  );
+      size: size ?? theme.size!,
+      colors: SymbolColors.ink(color ?? theme.color!),
+    );
+  }
 }
 
 /// Ein Zeichen auf einer goldenen Fläche, wie beim gesammelten Ballon braun.
@@ -66,7 +100,7 @@ const SymbolColors _levelOnDark = SymbolColors(
 const (int, int, int?) _figure = (0xFF4A2F22, 0xFFF4C9A3, 0xFFE3B558);
 const (int, int, int?) _red = (0xFFE8380D, 0xFFF7A48E, null);
 const (int, int, int?) _blue = (0xFF3B82F6, 0xFFA9C9FC, null);
-const (int, int, int?) _gold = (0xFFB98400, 0xFFFFD84D, null);
+const (int, int, int?) _gold = (0xFFAD7B00, 0xFFFFD84D, null);
 const (int, int, int?) _leather = (0xFFC76A0B, 0xFFF7BC6B, null);
 const (int, int, int?) _violet = (0xFF9B5CF0, 0xFFC9A6FA, null);
 const (int, int, int?) _amber = (0xFFCB6C00, 0xFFFAC66C, null);
@@ -76,14 +110,14 @@ const (int, int, int?) _wood = (0xFF6B573A, 0xFFB9A788, null);
 const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   AppSymbols.headphones: (0xFF5C4A30, 0xFFF2532A, null),
   AppSymbols.puzzlePiece: _violet,
-  AppSymbols.lightBulb: (0xFFAD7B00, 0xFFFFD84D, null),
+  AppSymbols.lightBulb: _gold,
   AppSymbols.route: _wood,
   AppSymbols.pin: _red,
   AppSymbols.questionMark: _red,
   AppSymbols.camera: (0xFFE23F8E, 0xFFF7ADD0, null),
-  AppSymbols.foldedMap: (0xFF00A892, 0xFF8FE3D8, null),
-  AppSymbols.trophy: (0xFFB98400, 0xFFF5C93C, null),
-  AppSymbols.medal: (0xFFB98400, 0xFFFFD84D, 0xFFF2532A),
+  AppSymbols.foldedMap: (0xFF0B8E84, 0xFF8FE3D8, null),
+  AppSymbols.trophy: (0xFFAD7B00, 0xFFF5C93C, null),
+  AppSymbols.medal: (0xFFAD7B00, 0xFFFFD84D, 0xFFF2532A),
   AppSymbols.flame: (0xFFF2532A, 0xFFFFD257, null),
   AppSymbols.shop: (0xFFE8380D, 0xFFF9B5A4, null),
   AppSymbols.city: _blue,
@@ -96,7 +130,7 @@ const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   AppSymbols.suitcase: _leather,
   AppSymbols.shoe: (0xFF16914A, 0xFF8FDDAE, null),
   AppSymbols.team: (0xFF6D78F0, 0xFFBCC2FB, null),
-  AppSymbols.sunrise: (0xFFD67200, 0xFFFAC66C, null),
+  AppSymbols.sunrise: _amber,
   AppSymbols.owl: (0xFF8A5A2B, 0xFFD9AE82, null),
   BookSymbols.magnifier: (0xFF6B573A, 0xFFA9C9FC, null),
   BookSymbols.globe: (0xFF2F74E0, 0xFFCFE0FD, null),
@@ -114,6 +148,18 @@ const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   BookSymbols.calendar: _gold,
   BookSymbols.figureMale: _figure,
   BookSymbols.figureFemale: _figure,
+  BookSymbols.star: _gold,
+  AppSymbols.target: _red,
+  OutingSymbols.position: _blue,
+  OutingSymbols.phone: _blue,
+  OutingSymbols.key: _gold,
+  OutingSymbols.hand: _leather,
+  OutingSymbols.hourglass: _leather,
+  OutingSymbols.offline: (0xFF6B573A, 0xFFF2532A, null),
+  OutingSymbols.warning: (0xFFCB6C00, 0xFFFFD257, null),
+  OutingSymbols.scales: (0xFF6D78F0, 0xFFBCC2FB, null),
+  OutingSymbols.flags: (0xFFE8380D, 0xFFF5B83D, null),
+  OutingSymbols.calendarOver: (0xFFE8380D, 0xFFF9CFC3, null),
   PlaySymbols.tally: (0xFF5C4A30, 0xFFF2532A, null),
   PlaySymbols.plaque: (0xFF826C4A, 0xFFF0E4CB, null),
   PlaySymbols.abacus: (0xFF0B8E84, 0xFF7FD6CD, null),

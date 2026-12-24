@@ -8,6 +8,9 @@ import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/labelled_field.dart';
@@ -79,7 +82,7 @@ class PhonesQuestion extends StatelessWidget {
         key: keyOf(RoundNaming.teams),
         title: strings.text('rally.meet.phones.team'),
         detail: strings.text('rally.meet.phones.teamBody'),
-        leading: const Icon(Icons.smartphone),
+        leading: const InkSymbol(OutingSymbols.phone),
         isChosen: naming == RoundNaming.teams,
         onTap: () => onChoose(RoundNaming.teams),
       ),
@@ -87,7 +90,7 @@ class PhonesQuestion extends StatelessWidget {
         key: keyOf(RoundNaming.people),
         title: strings.text('rally.meet.phones.own'),
         detail: strings.text('rally.meet.phones.ownBody'),
-        leading: const Icon(Icons.groups_outlined),
+        leading: const InkSymbol(AppSymbols.team),
         isChosen: naming == RoundNaming.people,
         onTap: () => onChoose(RoundNaming.people),
       ),

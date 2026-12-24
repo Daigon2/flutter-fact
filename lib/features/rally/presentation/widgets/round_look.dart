@@ -2,6 +2,9 @@
 /// Warteraum.
 library;
 
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -202,20 +205,16 @@ class RoundNotice extends StatelessWidget {
   /// Erzeugt den Hinweis.
   const RoundNotice({
     required this.text,
-    this.icon,
     this.symbol,
     this.title,
     this.tone = RoundTone.calm,
     this.isLive = false,
     this.child,
     super.key,
-  }) : assert(icon == null || symbol == null, 'Nur eins von beiden');
+  });
 
-  /// Ein Emoji. Der Vorleser übergeht es.
-  final String? icon;
-
-  /// Ein gezeichnetes Zeichen statt [icon], für alles Neue.
-  final IconData? symbol;
+  /// Das Sinnbild. Der Vorleser übergeht es.
+  final AppSymbol? symbol;
 
   /// Die Zeile darüber.
   final String? title;
@@ -254,11 +253,6 @@ class RoundNotice extends StatelessWidget {
         ],
       ),
     );
-    final Widget sign = ExcludeSemantics(
-      child: symbol == null
-          ? Text(icon ?? '', style: const TextStyle(fontSize: 18))
-          : Icon(symbol, size: 22, color: colors.ink2),
-    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ground,
@@ -272,14 +266,15 @@ class RoundNotice extends StatelessWidget {
           spacing: 10,
           children: <Widget>[
             // Bei großer Schrift nähme das Sinnbild dem Text die halbe Breite.
-            if (isLarge || icon == null && symbol == null)
+            if (isLarge)
               words
             else
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 12,
                 children: <Widget>[
-                  sign,
+                  if (symbol case final AppSymbol symbol)
+                    TonedSymbol(symbol, size: 24),
                   Expanded(child: words),
                 ],
               ),
@@ -297,6 +292,7 @@ class RoundQuietButton extends StatelessWidget {
   const RoundQuietButton({
     required this.label,
     required this.onPressed,
+    this.symbol,
     this.color,
     this.borderColor,
     this.ground,
@@ -308,6 +304,9 @@ class RoundQuietButton extends StatelessWidget {
 
   /// `null` sperrt ihn.
   final VoidCallback? onPressed;
+
+  /// Ein Zeichen davor.
+  final AppSymbol? symbol;
 
   /// Schriftfarbe.
   final Color? color;
@@ -322,6 +321,10 @@ class RoundQuietButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     final Color ink = color ?? colors.ink;
+    final TextStyle style = FactTypography.emphasis.copyWith(
+      fontSize: 14.5,
+      color: ink,
+    );
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
@@ -335,11 +338,15 @@ class RoundQuietButton extends StatelessWidget {
           borderRadius: BorderRadius.all(Radius.circular(14)),
         ),
       ),
-      child: WholeWordText(
-        label,
-        textAlign: TextAlign.center,
-        style: FactTypography.emphasis.copyWith(fontSize: 14.5, color: ink),
-      ),
+      child: switch (symbol) {
+        null => WholeWordText(label, textAlign: TextAlign.center, style: style),
+        final AppSymbol symbol => SymbolText(
+          label,
+          symbol: symbol,
+          textAlign: TextAlign.center,
+          style: style,
+        ),
+      },
     );
   }
 }
@@ -376,7 +383,7 @@ class RoundMainButton extends StatelessWidget {
 class RoundOption extends StatelessWidget {
   /// Erzeugt die Karte.
   const RoundOption({
-    required this.icon,
+    required this.symbol,
     required this.title,
     required this.text,
     required this.isSelected,
@@ -384,8 +391,8 @@ class RoundOption extends StatelessWidget {
     super.key,
   });
 
-  /// Ein Emoji.
-  final String icon;
+  /// Das Sinnbild.
+  final AppSymbol symbol;
 
   /// Worum es geht.
   final String title;
@@ -413,11 +420,7 @@ class RoundOption extends StatelessWidget {
           borderRadius: const BorderRadius.all(Radius.circular(14)),
           border: Border.all(color: colors.border2),
         ),
-        child: Text(
-          icon,
-          textScaler: TextScaler.noScaling,
-          style: const TextStyle(fontSize: 22),
-        ),
+        child: TonedSymbol(symbol, size: 28),
       ),
     );
     final Widget words = Column(

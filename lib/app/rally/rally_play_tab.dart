@@ -5,6 +5,11 @@ library;
 import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
@@ -118,7 +123,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
           ..._appointments(),
           if (hasHunt)
             RoundNotice(
-              icon: '⏸️',
+              symbol: AppSymbols.target,
               text: ref.watch(appStringsProvider).text('round.join.huntWaits'),
             ),
         ],
@@ -161,7 +166,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
       children: <Widget>[
         if (own.wasRemoved)
           RoundNotice(
-            icon: '👋',
+            symbol: OutingSymbols.hand,
             title: strings.text('rally.play.removed.title'),
             text: strings.text('round.room.removed.body'),
             child: RoundQuietButton(
@@ -177,7 +182,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
         ..._appointments(),
         _PlayCard(
           key: RallyPlayTab.soloKey,
-          icon: '🧭',
+          symbol: AppSymbols.compass,
           title: strings.text('challenge.select.solo'),
           text: strings.text(
             hasHunt ? 'round.choice.huntRuns' : 'challenge.select.soloDesc',
@@ -186,7 +191,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
         ),
         _PlayCard(
           key: RallyPlayTab.friendsKey,
-          icon: '🎉',
+          symbol: AppSymbols.team,
           title: strings.text('rally.app.quick.title'),
           text: strings.text('rally.app.quick.desc'),
           onTap: widget.onNewRound,
@@ -194,14 +199,15 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
         if (ref.watch(playablePlansProvider).value?.isNotEmpty ?? false)
           _PlayCard(
             key: RallyPlayTab.planKey,
-            symbol: Icons.event_outlined,
+            symbol: BookSymbols.calendar,
             title: strings.text('rally.meet.card.title'),
             text: strings.text('rally.meet.card.body'),
             onTap: widget.onPlanRound,
           ),
         RoundQuietButton(
           key: RallyPlayTab.joinKey,
-          label: '🔑 ${strings.text('rally.play.join.title')}',
+          symbol: OutingSymbols.key,
+          label: strings.text('rally.play.join.title'),
           onPressed: widget.onJoinRound,
         ),
       ],
@@ -247,18 +253,14 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
 /// Eine Möglichkeit zu spielen, `:1723-1739`.
 class _PlayCard extends StatelessWidget {
   const _PlayCard({
+    required this.symbol,
     required this.title,
     required this.text,
     required this.onTap,
-    this.icon,
-    this.symbol,
     super.key,
   });
 
-  final String? icon;
-
-  /// Ein gezeichnetes Zeichen statt [icon].
-  final IconData? symbol;
+  final AppSymbol symbol;
   final String title;
   final String text;
   final VoidCallback onTap;
@@ -275,15 +277,7 @@ class _PlayCard extends StatelessWidget {
         WholeWordText(text, style: roundText(colors, size: 13.5)),
       ],
     );
-    final Widget sign = ExcludeSemantics(
-      child: symbol == null
-          ? Text(
-              icon ?? '',
-              textScaler: TextScaler.noScaling,
-              style: const TextStyle(fontSize: 30),
-            )
-          : Icon(symbol, size: 34, color: colors.ink2),
-    );
+    final Widget sign = TonedSymbol(symbol, size: 38);
     return Semantics(
       button: true,
       container: true,
@@ -300,7 +294,7 @@ class _PlayCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: isLarge
                 ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 8,
                     children: <Widget>[sign, words],
                   )

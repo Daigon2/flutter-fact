@@ -3,6 +3,11 @@ import 'dart:math' as math;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/labelled_field.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -138,7 +143,7 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
         children: <Widget>[
           if (plans.error case final RallyFailure failure)
             RoundNotice(
-              symbol: Icons.wifi_off,
+              symbol: OutingSymbols.offline,
               tone: RoundTone.warning,
               isLive: true,
               text: roundFailureText(context, failure, strings),
@@ -149,7 +154,7 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
             )
           else
             RoundNotice(
-              symbol: Icons.route_outlined,
+              symbol: AppSymbols.route,
               isLive: true,
               text: strings.text(
                 all == null ? 'round.sending' : 'rally.meet.plan.none',
@@ -360,7 +365,7 @@ class _PlanChoice extends StatelessWidget {
           key: PlanRoundPage.planKey(plan.id),
           title: plan.plan.title,
           detail: planDetail(strings, plan),
-          leading: const Icon(Icons.route_outlined),
+          leading: const InkSymbol(AppSymbols.route),
           isChosen: plan.id == chosen,
           onTap: () => onChoose(plan),
         ),
@@ -417,15 +422,11 @@ class _SoFar extends StatelessWidget {
                     plan.plan.title,
                     style: roundHeading(colors, 22),
                   ),
-                  _line(
-                    colors,
-                    Icons.route_outlined,
-                    planDetail(strings, plan),
-                  ),
+                  _line(colors, AppSymbols.route, planDetail(strings, plan)),
                   if (ask.index > _Ask.phones.index)
                     _line(
                       colors,
-                      Icons.smartphone,
+                      OutingSymbols.phone,
                       strings.text(
                         form.naming == RoundNaming.teams
                             ? 'rally.meet.phones.team'
@@ -435,13 +436,13 @@ class _SoFar extends StatelessWidget {
                   if (ask.index > _Ask.when.index)
                     _line(
                       colors,
-                      Icons.event_outlined,
+                      BookSymbols.calendar,
                       appointmentText(context, strings, form.appointment),
                     ),
                   if (ask.index > _Ask.guests.index)
                     _line(
                       colors,
-                      Icons.checklist,
+                      OutingSymbols.guestList,
                       form.guests.isEmpty
                           ? strings.text('rally.meet.guests.none')
                           : strings.plural(
@@ -452,7 +453,7 @@ class _SoFar extends StatelessWidget {
                   if (ask.index > _Ask.teams.index)
                     _line(
                       colors,
-                      Icons.flag_outlined,
+                      OutingSymbols.flags,
                       strings.plural('rally.meet.teams.count', form.teamCount),
                     ),
                 ],
@@ -464,11 +465,11 @@ class _SoFar extends StatelessWidget {
     },
   );
 
-  Widget _line(FactColors colors, IconData icon, String text) => Row(
+  Widget _line(FactColors colors, AppSymbol symbol, String text) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 12,
     children: <Widget>[
-      ExcludeSemantics(child: Icon(icon, size: 21, color: colors.ink2)),
+      InkSymbol(symbol, size: 22, color: colors.ink2),
       Expanded(
         child: WholeWordText(
           text,

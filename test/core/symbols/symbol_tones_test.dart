@@ -7,6 +7,8 @@ import 'package:fact_app/core/localization/app_strings_supplement.dart';
 import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
@@ -29,7 +31,8 @@ String? _rawText(String key, AppLanguage language) =>
     generatedTextsByLanguage[language.code]?[key] ??
     supplementTextsByLanguage[language]?[key];
 
-/// Die Farben der Zeichen aus Rätsel, Jagd und Geschichte (P140, Teil 2).
+/// Die Farben der Zeichen aus Rätsel, Jagd und Geschichte, aus Rundgang und
+/// Rallye und alles in Gold und Bernstein (P140, Teil 2 und 4, E-839).
 void main() {
   final Set<AppSymbol> used = <AppSymbol>{
     for (final PuzzleTypeLook look in puzzleTypeLooks) look.symbol,
@@ -43,6 +46,23 @@ void main() {
     PlaySymbols.dice,
     PlaySymbols.partyPopper,
     PlaySymbols.thenAndNow,
+    ...OutingSymbols.all,
+    AppSymbols.pin,
+    AppSymbols.target,
+    AppSymbols.shoe,
+    AppSymbols.team,
+    AppSymbols.compass,
+    AppSymbols.eye,
+    AppSymbols.backpack,
+    AppSymbols.foldedMap,
+    AppSymbols.trophy,
+    AppSymbols.medal,
+    AppSymbols.sunrise,
+    BookSymbols.star,
+    BookSymbols.sparkle,
+    BookSymbols.calendar,
+    BookSymbols.pencil,
+    BookSymbols.magnifier,
   };
 
   for (final (bool isDark, FactColors colors) in <(bool, FactColors)>[
@@ -83,9 +103,16 @@ void main() {
       unicode: true,
     );
     final Set<String> found = <String>{
-      for (final String feature in <String>['facts', 'puzzles', 'challenges'])
+      for (final String folder in <String>[
+        'lib/features/facts',
+        'lib/features/puzzles',
+        'lib/features/challenges',
+        'lib/features/tours',
+        'lib/features/rally',
+        'lib/app/rally',
+      ])
         for (final FileSystemEntity file in Directory(
-          'lib/features/$feature',
+          folder,
         ).listSync(recursive: true))
           if (file is File && file.path.endsWith('.dart'))
             for (final DartStringLiteral literal in dartStringLiterals(

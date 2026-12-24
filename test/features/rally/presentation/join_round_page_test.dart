@@ -1,3 +1,4 @@
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/symbols.dart';
 import '../support/in_memory_rally_world.dart';
 import '../support/rally_game.dart';
 import '../support/rally_page.dart';
@@ -226,6 +228,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Deine Schnitzeljagd wartet so lange.'), findsOneWidget);
+    expect(findSymbol(AppSymbols.backpack), findsOneWidget);
+    expect(findSymbol(AppSymbols.target), findsOneWidget);
     await takeName(tester);
     await tapRound(tester, find.byKey(JoinRoundPage.joinKey));
     expect(events, <String>['round']);

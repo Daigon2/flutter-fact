@@ -65,8 +65,8 @@ wie in Teil 3 (`symbol_tones.dart`, `symbol_text.dart`). Lupe, Stern und Fußspu
   Steintafel mit römischer Zahl.
 - Die Stufen der Jagd sind eine Reihe: Hügel, zwei Berge, Gipfel mit Fahne (J296).
 - Ein Thema der Jagd trägt Zeichen und Farbe seiner ersten Kategorie, wie auf der Karte (J297).
-- Glühbirne, Ohr und die zwei Berge sind etwas dunkler als in der Tabelle unten (`AD7B00`, `CB6C00`).
-  Mit den Werten der Skizze lag der Hauptton auf den Kacheln unter 3 zu 1.
+- Gold (`AD7B00`), Bernstein (`CB6C00`) und die Karte (`0B8E84`) sind etwas dunkler als in der Skizze.
+  Mit deren Werten lag der Hauptton auf den Kacheln unter 3 zu 1 (E-839). Der Test misst nach.
 - `find.text` mit dem nackten Text sieht einen `SymbolText` nicht, `findsNothing` ist dort also immer
   grün. Im Test `findSymbolText` nehmen.
 
@@ -90,11 +90,20 @@ Audio-Guide.
 - Zwischen Münze und Zahl kann eine Zeile brechen, auch mit geschütztem Leerzeichen. Deshalb beginnt
   der Preis bei gesperrten Waren und im Kaufblatt eine eigene Zeile.
 
-**Teil 4, Rundgang und Rallye**
+**Teil 4, Rundgang und Rallye: erledigt**
 
-- Startorte: `tour_starts.g.dart`, gezeigt in `tour_start_options.dart`, Texte `tour.start.here` und
-  `tour.start.other`
-- Rallye: `rally/presentation/pages/`, `app/rally/rally_play_tab.dart`
+Start des Rundgangs, Highlights, Spielen-Tab, Schnellstart, Beitritt, Warteraum, Verabredung (für
+Leitung und Gäste), Rallye zusammenstellen, die Karte am Weg zur Station.
+
+- Neue Zeichen: `outing_symbols.dart`, 12 Stück. Stern, Lupe, Kalender und Stift kommen aus
+  `book_symbols.dart`, der Würfel aus `play_symbols.dart`.
+- Bunt (`TonedSymbol`) auf Karten und in Hinweisen, ruhig in einer Farbe (`InkSymbol`, folgt dem
+  `IconTheme` der Zeile) in Listen und Auswahlen. In Hinweisen fällt das Zeichen ab Schrift 2,0 weg.
+- Startorte tragen alle dieselbe Nadel (J303). Das Feld `emoji` der Quelle übernimmt
+  `tool/generate_curated_data.dart` nicht mehr.
+- „Gegeneinander“ zeigt zwei Fahnen statt der gekreuzten Schwerter (J304).
+- Material-Icons bleiben, wo sie bedienen: Zurück, Schließen, Teilen, Pfeile, Haken, Datum und
+  Uhrzeit in der Eingabe.
 
 **Bleibt vorerst Emoji (J189):** Sticker im Kiosk, Herz, Plätze 1 bis 3, Mannschaften der Rallye. Die
 Flaggen an den Stadtkugeln der Karte (`map_city_orbs.dart`) sind Frage J290.
@@ -110,12 +119,12 @@ Aus der Skizze, für hellen Grund: Hauptton, heller Ton, dritter Ton.
 |---|---|
 | `headphones` | `5C4A30` `F2532A` |
 | `puzzlePiece` | `9B5CF0` `C9A6FA` |
-| `lightBulb` | `B98400` `FFD84D` |
+| `lightBulb` | `AD7B00` `FFD84D` |
 | `target`, `bookmark`, `questionMark` | `E8380D` `F7A48E` |
 | `route`, `skip` | `6B573A` `B9A788` |
 | `pin` | `E8380D` `F7B3A2` |
-| `trophy` | `B98400` `F5C93C` |
-| `medal` | `B98400` `FFD84D` `F2532A` |
+| `trophy` | `AD7B00` `F5C93C` |
+| `medal` | `AD7B00` `FFD84D` `F2532A` |
 | `flame` | `F2532A` `FFD257` |
 | `shop` | `E8380D` `F9B5A4` |
 | `city`, `speechBubble`, `book` | `3B82F6` `A9C9FC` |
@@ -125,7 +134,7 @@ Aus der Skizze, für hellen Grund: Hauptton, heller Ton, dritter Ton.
 | `camera` | `E23F8E` `F7ADD0` |
 | `shoe` | `16914A` `8FDDAE` |
 | `team` | `6D78F0` `BCC2FB` |
-| `sunrise` | `D67200` `FAC66C` |
+| `sunrise` | `CB6C00` `FAC66C` |
 | `owl` | `8A5A2B` `D9AE82` |
 
 Dunkel ändert sich nur der Hauptton: `headphones`, `route`, `compass`, `skip` und `eye` nehmen
