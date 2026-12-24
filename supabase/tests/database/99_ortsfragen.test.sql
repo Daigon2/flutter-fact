@@ -554,7 +554,7 @@ select results_eq($$ select conrelid::regclass::text collate "default" from pg_c
 do $$ begin if not exists (select 1 from information_schema.columns where table_schema = 'app' and table_name = 'profiles' and column_name = 'closed_at') then
   alter table app.profiles add column closed_at timestamptz; end if; end $$;
 select is(pg_temp.ask('bea', 'zu1', pg_temp.sec(100)), '1', 'I14: mit P105, Konto offen');
-update app.profiles set closed_at = now() where id = pg_temp.id('bea');
+update app.profiles set closed_at = now(), show_in_rankings = false where id = pg_temp.id('bea');
 select is(pg_temp.ask('bea', 'zu2', pg_temp.sec(300)), '42501 registered account required', 'I14: geschlossen: keine Frage mehr');
 
 -- I15. Aufbewahren -------------------------------------------------------------------------------------------------------------------------------------
