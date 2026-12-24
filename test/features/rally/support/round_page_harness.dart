@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/round_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
@@ -37,6 +38,12 @@ final class PagePhone {
 
   /// Die Orte, die an die Karten-App gingen.
   final List<RoundPoint> openedMaps = <RoundPoint>[];
+
+  /// Die Stationen, deren Texte jemand gemeldet hat.
+  final List<int> reportedStations = <int>[];
+
+  /// Die Pläne, die jemand ansehen wollte.
+  final List<PlanId> openedPlans = <PlanId>[];
 
   /// Wie oft die Seite geschlossen wurde.
   int closed = 0;
@@ -124,6 +131,9 @@ final class PagePhone {
       fact: (RoundStation station) => Text('fact ${station.factId}'),
       waitingRoom: (_) => const Text('waiting room'),
       onCreateAccount: () => createdAccounts++,
+      onOpenPlan: openedPlans.add,
+      onReportStation: (RoundStation station) =>
+          reportedStations.add(station.no),
     ),
   );
 

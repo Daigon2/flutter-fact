@@ -13,6 +13,7 @@ import 'package:fact_app/features/rally/domain/typed_number.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/question_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/reveal_parts.dart';
+import 'package:fact_app/features/rally/presentation/widgets/station_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -120,6 +121,7 @@ class GuessCard extends StatelessWidget {
     required this.strings,
     required this.nextLabel,
     required this.onNext,
+    this.onReport,
     super.key,
   });
 
@@ -137,6 +139,9 @@ class GuessCard extends StatelessWidget {
 
   /// Geht weiter.
   final VoidCallback onNext;
+
+  /// Meldet, was die Leitung geschrieben hat.
+  final ValueChanged<RoundStation>? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -210,7 +215,12 @@ class GuessCard extends StatelessWidget {
           PlayText(text),
           const SizedBox(height: 14),
         ],
+        if (station.note case final String note) ...<Widget>[
+          StationNote(note, strings: strings),
+          const SizedBox(height: 14),
+        ],
         PlayMainButton(nextLabel, key: RoundPageKeys.next, onPressed: onNext),
+        OwnTextsFooter(station: station, strings: strings, onReport: onReport),
       ],
     );
   }

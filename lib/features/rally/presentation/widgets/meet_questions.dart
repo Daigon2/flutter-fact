@@ -598,6 +598,7 @@ class MeetTextField extends StatelessWidget {
     this.onSubmitted,
     this.isSentence = false,
     this.formatters,
+    this.keyboardType,
     super.key,
   });
 
@@ -629,6 +630,9 @@ class MeetTextField extends StatelessWidget {
   /// Was das Feld annimmt.
   final List<TextInputFormatter>? formatters;
 
+  /// Die Tastatur, ohne Angabe die für Text.
+  final TextInputType? keyboardType;
+
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
@@ -652,7 +656,7 @@ class MeetTextField extends StatelessWidget {
         inputFormatters: formatters,
         minLines: 1,
         maxLines: maxLines,
-        keyboardType: TextInputType.text,
+        keyboardType: keyboardType ?? TextInputType.text,
         textInputAction: TextInputAction.done,
         autocorrect: isSentence,
         style: FactTypography.heading.copyWith(fontSize: 17, color: colors.ink),

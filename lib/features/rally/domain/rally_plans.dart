@@ -4,6 +4,7 @@ library;
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 
 /// Pläne lesen, speichern und löschen.
 ///
@@ -43,6 +44,19 @@ abstract interface class RallyPlans {
 
   /// Löscht [id]. Angelegte Runden bleiben, wie sie sind.
   Future<void> delete(PlanId id, String operationId);
+
+  /// Macht aus der beendeten schnellen Runde [round] einen eigenen Plan: ihre
+  /// Stationen in ihrer Reihenfolge, vom selben Startpunkt aus (T143).
+  ///
+  /// Darf jede Person mit Konto, die dabei war. Der Plan heißt [title], seine
+  /// Sprache ist [languageCode]. Aus einer geplanten Runde geht das nicht, die
+  /// Fragen gehören der Leitung. [PlanLimit] wie bei [create].
+  Future<SavedPlan> createFromRound(
+    RoundId round,
+    String operationId, {
+    required String title,
+    required String languageCode,
+  });
 }
 
 /// Die Voreinstellung ohne Server: Jeder Aufruf sagt [RallySwitchedOff].
@@ -72,6 +86,14 @@ class _UnavailableRallyPlans implements RallyPlans {
   @override
   Future<void> delete(PlanId id, String operationId) async =>
       throw const RallySwitchedOff();
+
+  @override
+  Future<SavedPlan> createFromRound(
+    RoundId round,
+    String operationId, {
+    required String title,
+    required String languageCode,
+  }) async => throw const RallySwitchedOff();
 }
 
 /// Kennung eines Plans.

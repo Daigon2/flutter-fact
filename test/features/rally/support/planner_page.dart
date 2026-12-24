@@ -1,11 +1,13 @@
 /// Die Seite des Planers im Widget-Test, mit gespielter Karte und Suche.
 library;
 
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
 import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/rally_planner.dart';
 import 'package:fact_app/features/rally/domain/entities/plan_draft.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/plan_occasion.dart';
 import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
@@ -13,6 +15,7 @@ import 'package:fact_app/features/rally/presentation/pages/rally_planner_page.da
 import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
 import 'package:fact_app/features/rally/presentation/widgets/planner_overview.dart';
 import 'package:fact_app/features/rally/presentation/widgets/planner_questions.dart';
+import 'package:fact_app/features/rally/presentation/widgets/question_card.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:flutter/material.dart';
@@ -62,15 +65,26 @@ final class PlannerOnScreen {
             StepChoice(key: pinRowKey, title: 'Karte', onTap: onPin),
           ],
         ),
-        pinAction: (MapSpotPicker picker, ValueChanged<OwnPlace> onChoose) =>
-            TextButton(
+        pinAction:
+            (
+              MapSpotPicker picker,
+              String label,
+              ValueChanged<OwnPlace> onChoose,
+            ) => TextButton(
               key: pinHereKey,
               onPressed: () {
                 final MapPosition at = picker.view.center;
                 onChoose(OwnPlace(RoundPoint(at.latitude, at.longitude)));
               },
-              child: const Text('Hier treffen wir uns'),
+              child: WholeWordText(label, style: const TextStyle(fontSize: 16)),
             ),
+        answerInput: (AnswerField field) => Column(
+          children: <Widget>[
+            for (final RoundChoice choice
+                in field.station.question?.choices ?? const <RoundChoice>[])
+              Text(choice.label),
+          ],
+        ),
         attribution: const SizedBox(height: 20),
         onClose: () => screen.closed++,
         onInvite: screen.invited.add,
