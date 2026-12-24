@@ -5,6 +5,7 @@ import 'package:fact_app/features/identity/presentation/formatting/auth_failure_
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/new_password_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Die dritte Station der Fehlerübersetzung: Fehlschlag zu i18n-Schlüssel.
@@ -93,9 +94,25 @@ void main() {
         'signup.errConfirmAge',
       );
       expect(
-        authFailureTextKey(const SignupUsernameUnusable()),
-        'username.required',
+        authFailureTextKey(const SignupUsernameUnusable(UsernameStatus.idle)),
+        'signup.errUsernameMissing',
       );
+      expect(
+        authFailureTextKey(
+          const SignupUsernameUnusable(UsernameStatus.checking),
+        ),
+        'signup.errUsernameChecking',
+      );
+      for (final UsernameStatus status in <UsernameStatus>[
+        UsernameStatus.invalid,
+        UsernameStatus.taken,
+        UsernameStatus.notAllowed,
+      ]) {
+        expect(
+          authFailureTextKey(SignupUsernameUnusable(status)),
+          'signup.errUsername',
+        );
+      }
     });
 
     test('die Eingabeprüfungen des neuen Passworts', () {
@@ -132,7 +149,9 @@ void main() {
           authRateLimitKey,
           authInvalidEmailKey,
           authTermsNotAcceptedKey,
-          authUsernameRequiredKey,
+          authUsernameMissingKey,
+          authUsernameCheckingKey,
+          authUsernameUnusableKey,
           authAlreadyRegisteredKey,
           authPasswordRejectedKey,
           newPasswordTooShortKey,

@@ -9,8 +9,8 @@ import 'package:go_router/go_router.dart';
 /// „Wirklich abmelden?“, `screen-profil.jsx:2220-2260`, P40.
 ///
 /// Liefert `true` nur nach einem Tipp auf „Abmelden“. Danebentippen und die
-/// Zurück-Geste heißen nein. [note] sagt, was das Abmelden noch beendet, etwa
-/// eine laufende Runde (P126).
+/// Zurück-Geste heißen nein. [note] sagt, was das Abmelden noch beendet oder
+/// löscht, etwa eine laufende Runde (P126) oder die Lese-Serie (E-634).
 Future<bool> confirmSignOut(
   BuildContext context,
   AppStrings strings, {

@@ -2,12 +2,15 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
-import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -29,6 +32,7 @@ import 'package:fact_app/features/facts/presentation/fact_picture_credit.dart';
 import 'package:fact_app/features/facts/presentation/fact_sources.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_reveal.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_sheet_parts.dart';
+import 'package:fact_app/features/facts/presentation/widgets/fact_story_head.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/links/link_providers.dart';
@@ -67,10 +71,9 @@ import 'package:go_router/go_router.dart';
 /// * **Die Lightbox** (`:906-927`) und die Wisch-nach-unten-Geste
 ///   (`:218-223`). Beide hängen an der Blatt-Darstellung, die diese Route
 ///   nicht hat.
-/// * **Die Streifentextur des Hero ohne Bild** (`:411`,
-///   `repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0 16px,
-///   transparent 16px 32px)`). Rein dekorativ und braucht einen eigenen
-///   `CustomPainter`; wer sie nachzieht, findet die Werte hier.
+/// * **Der hohe Kopf ohne Bild** (`:411`). Dort springt das Stadtbild oder ein
+///   Farbband ein, siehe `fact_story_head.dart` (J172).
+/// * **Die Zeile „Akte #29“** (`:367`). Sie sagte niemandem etwas (J172).
 /// Weggelassen und nicht leer gebaut: ein Knopf, der nichts tut, ist gegenüber
 /// dem Nutzer eine Unwahrheit (E-33).
 ///
@@ -80,14 +83,6 @@ import 'package:go_router/go_router.dart';
 /// Link auf `www.fact-guide.com/fact/<Kennung>`, nie der Text der Akte: der
 /// gehört weiter nur dem, der vor Ort war. Auch Gäste dürfen teilen, die
 /// Quelle fragt nach keinem Konto.
-///
-/// ## Die zwei Texte ohne PWA-Schlüssel
-///
-/// Zwei sichtbare Texte der Quelle führt die PWA nicht als i18n-Schlüssel:
-/// die Zeile „Akte #" (`:367`) und die Platzhalterzeile der Quellenliste
-/// (`:474`). Beide liegen als `fact.fileNumber` und `fact.sourceMissing` in
-/// `core/localization/app_strings_supplement.dart`, wörtlich aus der Quelle.
-/// Der Wortlaut ist dort begründet, hier stehen nur die Aufrufe.
 ///
 /// ## Der Ort im Ordnerbaum
 ///
@@ -112,6 +107,7 @@ class FactPage extends ConsumerStatefulWidget {
     this.reactions,
     this.conversation,
     this.tourNote,
+    this.cityPicture,
     super.key,
   });
 
@@ -160,11 +156,16 @@ class FactPage extends ConsumerStatefulWidget {
   /// `minHeight: 52` des Sammelknopfs, `:878`.
   static const double collectButtonMinHeight = 52;
 
-  /// `minHeight: 44` für Vorlesen und Mehr/Weniger, `:553`, `:589`.
-  static const double minTapHeight = 44;
+  /// Vorlesen und Mehr/Weniger. Die Quelle hat 44 (`:553`, `:589`); Android
+  /// verlangt 48, und seit E-566 sind beide für Vorleser eigene Knöpfe.
+  static const double minTapHeight = 48;
 
-  /// `top: 54` der Navigationszeile, `:302`, gezählt ab der sicheren Fläche.
-  static const double navigationRowTop = 54;
+  /// Abstand der Knöpfe zur sicheren Fläche.
+  ///
+  /// Die Quelle setzt `top: 54` (`:302`) und zählt dabei ab dem Bildschirmrand
+  /// eines iPhones im Browser. Hier zählte es unter der Uhr noch einmal dazu
+  /// und schob die Knöpfe mitten ins Bild (J172).
+  static const double navigationRowTop = 8;
 
   /// `left: 16` und `right: 16` der Navigationszeile, `:302`.
   static const double navigationRowInset = 16;
@@ -312,10 +313,6 @@ class FactPage extends ConsumerStatefulWidget {
   @visibleForTesting
   static const Key heroImageLoadingKey = Key('fact-hero-image-loading');
 
-  /// Das Medienbild, wenn es nicht geladen werden konnte.
-  @visibleForTesting
-  static const Key heroImageErrorKey = Key('fact-hero-image-error');
-
   /// Welcher Fakt angezeigt wird.
   final FactId factId;
 
@@ -376,6 +373,11 @@ class FactPage extends ConsumerStatefulWidget {
   /// „Stopp 2 von 9“ während eines Rundgangs (P125), sonst `null`.
   final String? tourNote;
 
+  /// Das Bild der Stadt für eine Geschichte ohne eigenes Bild (J172), oder
+  /// `null`, wenn die Stadt keines hat. Von außen, weil die Stadtbilder `city`
+  /// gehören.
+  final FactCityPicture? Function(Fact fact)? cityPicture;
+
   @override
   ConsumerState<FactPage> createState() => _FactPageState();
 }
@@ -386,6 +388,16 @@ class _FactPageState extends ConsumerState<FactPage> {
 
   final GlobalKey _sourcesAnchor = GlobalKey();
   final GlobalKey _conversationAnchor = GlobalKey();
+
+  /// Der Kopf, für die Fläche hinter der Uhr.
+  final GlobalKey _headAnchor = GlobalKey();
+
+  /// Wie weit gescrollt ist.
+  final ValueNotifier<double> _scrolled = ValueNotifier<double>(0);
+
+  /// Das eigene Bild und das Stadtbild, die sich nicht laden ließen. Der Kopf
+  /// nimmt dann das nächste, das er hat.
+  final Set<Object> _brokenPictures = <Object>{};
 
   /// Die Rückmeldung zum Merken, solange sie sichtbar ist.
   String? _notice;
@@ -460,6 +472,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       _noticeTimer?.cancel();
       _notice = null;
       _reveal = null;
+      _brokenPictures.clear();
       _listenToFact();
     }
   }
@@ -492,9 +505,20 @@ class _FactPageState extends ConsumerState<FactPage> {
     _showNotice(ref.read(appStringsProvider).text(message));
   }
 
+  /// Merkt sich ein Bild, das nicht zu laden war. Nach dem Bild, weil `Image`
+  /// es mitten im Aufbau meldet.
+  void _pictureBroke(Object picture) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _brokenPictures.add(picture)) {
+        setState(() {});
+      }
+    });
+  }
+
   @override
   void dispose() {
     _noticeTimer?.cancel();
+    _scrolled.dispose();
     _factSubscription?.close();
     _factSubscription = null;
     // Der Vortrag läuft weiter (P131b, J15). Beendet wird er im Mini-Player.
@@ -656,16 +680,17 @@ class _FactPageState extends ConsumerState<FactPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  strings.text('fact.loadFailed'),
+                WholeWordText(
+                  ref.watch(failedTextProvider('fact.loadFailed')),
                   style: FactTypography.bodyText.copyWith(color: palette.ink),
                 ),
                 const SizedBox(height: 20),
                 PrimaryButton(
                   key: FactPage.retryKey,
                   label: strings.text('creator.locationRetry'),
-                  onPressed: () =>
-                      ref.invalidate(fetchedFactProvider(widget.factId)),
+                  onPressed: () => ref
+                      .read(loadRecoveryProvider)
+                      .retryNow(also: fetchedFactProvider(widget.factId)),
                 ),
               ],
             ),
@@ -685,7 +710,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     child: SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(40),
-        child: Text(
+        child: WholeWordText(
           strings.text('fact.notFound'),
           style: FactTypography.bodyText.copyWith(color: palette.ink),
         ),
@@ -720,15 +745,13 @@ class _FactPageState extends ConsumerState<FactPage> {
       ]),
       missingLabel: strings.text('fact.sourceMissing'),
     );
-    // `min(50dvh, 480px)` mit `minHeight: 280`. Bezug ist die ganze
-    // Bildschirmhöhe und nicht die Fläche innerhalb der sicheren Kanten:
-    // `dvh` zählt in CSS den Viewport.
-    final double heroHeight = math.max(
-      math.min(
-        MediaQuery.sizeOf(context).height * FactPage.heroHeightFraction,
-        FactPage.heroMaxHeight,
-      ),
-      FactPage.heroMinHeight,
+    final ({Widget head, bool isFlat}) head = _head(
+      context,
+      fact,
+      content,
+      look,
+      palette,
+      strings,
     );
 
     final bool collected = ref.watch(isFactCollectedProvider(fact.id));
@@ -739,38 +762,26 @@ class _FactPageState extends ConsumerState<FactPage> {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          SafeArea(
-            // Nur oben. Die Quelle zählt `top: 54` ab der Oberkante der
-            // `.app-frame`, und die liegt unterhalb der Notch
-            // (`index.html:101-107`, `padding-top: env(safe-area-inset-top)`).
-            // Unten holt sich das Inhaltsblatt den Freiraum der Tab-Leiste
-            // selbst.
-            bottom: false,
+          // Der Kopf reicht unter die Uhr. Unten holt sich das Blatt den
+          // Freiraum der Tab-Leiste selbst.
+          NotificationListener<ScrollNotification>(
+            onNotification: (ScrollNotification notification) {
+              if (notification.depth == 0 &&
+                  notification.metrics.axis == Axis.vertical) {
+                _scrolled.value = notification.metrics.pixels;
+              }
+              return false;
+            },
             child: SingleChildScrollView(
-              child: Stack(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  // Der Hero liegt hinten und in voller Höhe, das Blatt
-                  // darüber beginnt 40 Pixel höher: `marginTop: -40`
-                  // (`:346`). In einer `Column` ginge das nicht, ein
-                  // negativer Abstand ist dort verboten.
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: _hero(
-                      context,
-                      fact,
-                      content,
-                      look,
-                      palette,
-                      strings,
-                      heroHeight,
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  KeyedSubtree(key: _headAnchor, child: head.head),
+                  // Das Blatt liegt über dem Kopf, der unter seinen runden
+                  // Ecken weitergeht: `marginTop: -40` (`:346`).
+                  Stack(
+                    clipBehavior: Clip.none,
                     children: <Widget>[
-                      SizedBox(height: heroHeight - FactPage.sheetOverlap),
                       _sheet(
                         context,
                         fact,
@@ -781,11 +792,32 @@ class _FactPageState extends ConsumerState<FactPage> {
                         language,
                         sources,
                         collected: collected,
+                        underCoin: head.isFlat,
                       ),
+                      if (head.isFlat)
+                        Positioned(
+                          top: -FactStoryHead.coinSize / 2,
+                          left: 0,
+                          right: 0,
+                          child: Center(
+                            child: FactHeadCoin(
+                              look: look,
+                              ground: palette.background,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ],
               ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: FactStatusCover(
+              scrolled: _scrolled,
+              head: _headAnchor,
+              color: palette.background,
             ),
           ),
           // `(!isCollected || isHuntStop) && …`, `:875`. Die Jagdstation
@@ -799,7 +831,7 @@ class _FactPageState extends ConsumerState<FactPage> {
             ),
           if (_notice case final String notice)
             Positioned(
-              top: MediaQuery.paddingOf(context).top + 110,
+              top: MediaQuery.paddingOf(context).top + 64,
               left: 20,
               right: 20,
               child: Center(child: _noticePill(notice)),
@@ -934,7 +966,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           borderRadius: const BorderRadius.all(Radius.circular(14)),
           boxShadow: const <BoxShadow>[_collectButtonShadow],
         ),
-        child: Text(
+        child: WholeWordText(
           strings.text('collect.offlineHint'),
           textAlign: TextAlign.center,
           style: FactTypography.bodyText.copyWith(
@@ -985,7 +1017,7 @@ class _FactPageState extends ConsumerState<FactPage> {
             borderRadius: const BorderRadius.all(Radius.circular(16)),
             boxShadow: const <BoxShadow>[_collectButtonShadow],
           ),
-          child: Text(
+          child: WholeWordText(
             label,
             textAlign: TextAlign.center,
             style: FactTypography.emphasis.copyWith(
@@ -1018,7 +1050,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: const <BoxShadow>[_collectButtonShadow],
         ),
-        child: Text(
+        child: WholeWordText(
           label,
           textAlign: TextAlign.center,
           style: FactTypography.heading.copyWith(
@@ -1038,126 +1070,174 @@ class _FactPageState extends ConsumerState<FactPage> {
     blurRadius: 16,
   );
 
-  // ── Hero ───────────────────────────────────────────────────────────────
+  // ── Kopf ───────────────────────────────────────────────────────────────
 
-  Widget _hero(
+  /// Das eigene Bild, sonst das der Stadt, sonst ein Farbband (J172).
+  ({Widget head, bool isFlat}) _head(
     BuildContext context,
     Fact fact,
     FactText content,
     FactCategory look,
     FactDetailPalette palette,
     AppStrings strings,
-    double height,
   ) {
-    final FactMedia? media = fact.media;
-    final String? imageUrl = media?.previewUrl;
-    final PictureCredit? credit = media == null || imageUrl == null
-        ? null
-        : factPictureCreditOf(media, strings);
+    final String? own = fact.media?.previewUrl;
+    if (own != null && !_brokenPictures.contains(own)) {
+      return (
+        head: _ownHead(context, fact, content, own, look, palette, strings),
+        isFlat: false,
+      );
+    }
+    final String place = (content.place ?? '').trim();
+    final List<Widget> buttons = _headButtons(context, fact, content, strings);
+    final FactCityPicture? city = widget.cityPicture?.call(fact);
+    if (city != null && !_brokenPictures.contains(city.image)) {
+      return (
+        head: FactCityHead(
+          key: FactPage.heroKey,
+          picture: city,
+          place: place,
+          captionLabel: strings.text(
+            'fact.head.pictureLabel',
+            params: <String, String>{'what': city.caption},
+          ),
+          crop: cityPictureCropOf(fact.id.value),
+          ground: factHeroGradientOf(fact.heroColors),
+          onBroken: () => _pictureBroke(city.image),
+          onOpenLink: ref.watch(linkOpenerProvider).open,
+          buttons: buttons,
+        ),
+        isFlat: false,
+      );
+    }
+    return (
+      head: FactFlatHead(
+        key: FactPage.heroKey,
+        look: look,
+        place: place,
+        buttons: buttons,
+      ),
+      isFlat: true,
+    );
+  }
 
+  /// Zurück, Merken und Teilen, auf jedem Kopf an derselben Stelle.
+  ///
+  /// P96: ein archivierter Fakt lässt sich nicht mehr merken
+  /// (`set_saved(true)` lehnt ab) und nicht teilen: der Link führte auf eine
+  /// Seite, die außer dem Sammler niemand öffnen kann. Ein schon gemerkter
+  /// behält das Lesezeichen, damit es sich entfernen lässt.
+  List<Widget> _headButtons(
+    BuildContext context,
+    Fact fact,
+    FactText content,
+    AppStrings strings,
+  ) => <Widget>[
+    _navigationRow(context, strings),
+    ?_saveButton(fact, strings),
+    if (!fact.isArchived) _shareButton(fact.id, content.title, strings),
+  ];
+
+  /// Der Kopf mit dem eigenen Bild. Er steht 40 Pixel unter das Blatt hinein,
+  /// `marginTop: -40` (`:346`).
+  Widget _ownHead(
+    BuildContext context,
+    Fact fact,
+    FactText content,
+    String imageUrl,
+    FactCategory look,
+    FactDetailPalette palette,
+    AppStrings strings,
+  ) {
+    final FactMedia media = fact.media!;
+    final PictureCredit? credit = factPictureCreditOf(media, strings);
+    // `min(50dvh, 480px)` mit `minHeight: 280`, gezählt ab dem oberen
+    // Bildschirmrand.
+    final double height = math.max(
+      math.min(
+        MediaQuery.sizeOf(context).height * FactPage.heroHeightFraction,
+        FactPage.heroMaxHeight,
+      ),
+      FactPage.heroMinHeight,
+    );
     return SizedBox(
-      key: FactPage.heroKey,
-      height: height,
-      child: ClipRect(
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            FactHeroBackdrop(
-              colors: factHeroGradientOf(fact.heroColors),
-              tint: look.color,
-              palette: palette,
-              height: height,
-              image: imageUrl == null
-                  ? null
-                  : Image.network(
-                      imageUrl,
-                      key: FactPage.heroImageKey,
-                      fit: BoxFit.cover,
-                      // `objectPosition: 'center 25%'`, `:276`. In Alignment-Einheiten
-                      // ist 25 Prozent von oben `2 * 0.25 - 1 = -0.5`.
-                      alignment: const Alignment(0, -0.5),
-                      // `loading="lazy"` ohne Platzhalter (`:405`): bis das erste
-                      // Bild da ist, sieht man den Verlauf darunter. Ein eigener
-                      // Schlüssel macht den Zustand prüfbar, ohne etwas zu zeigen.
-                      frameBuilder:
-                          (
-                            BuildContext context,
-                            Widget child,
-                            int? frame,
-                            bool wasSynchronouslyLoaded,
-                          ) => wasSynchronouslyLoaded || frame != null
-                          ? child
-                          : const SizedBox.shrink(
-                              key: FactPage.heroImageLoadingKey,
-                            ),
-                      // Ohne diesen Zweig wirft `Image` im Debug-Build bei jedem
-                      // Ladefehler, und in `flutter test` scheitert **jede**
-                      // Netzanfrage. Die Quelle zeigt bei einem kaputten Bild den
-                      // Verlauf darunter, also tut es das hier auch.
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(
-                        key: FactPage.heroImageErrorKey,
-                      ),
-                    ),
-            ),
-            ?_heroCaption(content, media, imageUrl != null),
-            if (credit != null) _heroCredit(credit),
-            _navigationRow(context, strings),
-            // P96: ein archivierter Fakt lässt sich nicht mehr merken
-            // (`set_saved(true)` lehnt ab) und nicht teilen: der Link führte
-            // auf eine Seite, die außer dem Sammler niemand öffnen kann. Ein
-            // schon gemerkter behält das Lesezeichen, damit es sich entfernen
-            // lässt.
-            ?_saveButton(fact, strings),
-            if (!fact.isArchived) _shareButton(fact.id, content.title, strings),
-          ],
+      height: height - FactPage.sheetOverlap,
+      child: OverflowBox(
+        alignment: Alignment.topCenter,
+        minHeight: height,
+        maxHeight: height,
+        child: ClipRect(
+          key: FactPage.heroKey,
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              FactHeroBackdrop(
+                colors: factHeroGradientOf(fact.heroColors),
+                tint: look.color,
+                palette: palette,
+                height: height,
+                image: Image.network(
+                  imageUrl,
+                  key: FactPage.heroImageKey,
+                  fit: BoxFit.cover,
+                  // `objectPosition: 'center 25%'`, `:276`. In
+                  // Alignment-Einheiten ist 25 Prozent von oben
+                  // `2 * 0.25 - 1 = -0.5`.
+                  alignment: const Alignment(0, -0.5),
+                  // `loading="lazy"` ohne Platzhalter (`:405`): bis das erste
+                  // Bild da ist, sieht man den Verlauf darunter. Ein eigener
+                  // Schlüssel macht den Zustand prüfbar, ohne etwas zu zeigen.
+                  frameBuilder:
+                      (
+                        BuildContext context,
+                        Widget child,
+                        int? frame,
+                        bool wasSynchronouslyLoaded,
+                      ) => wasSynchronouslyLoaded || frame != null
+                      ? child
+                      : const SizedBox.shrink(
+                          key: FactPage.heroImageLoadingKey,
+                        ),
+                  errorBuilder: (_, _, _) {
+                    _pictureBroke(imageUrl);
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ),
+              ?_heroCaption(content, media),
+              if (credit != null) _heroCredit(credit),
+              ..._headButtons(context, fact, content, strings),
+            ],
+          ),
         ),
       ),
     );
   }
 
   /// Die Bildzeile, `:414-426`, oder `null`, wenn sie nichts zu sagen hat.
-  Widget? _heroCaption(FactText content, FactMedia? media, bool hasImage) {
-    // Liegt eine Bildbeschreibung vor, steht sie in Klammern und bei mehr als
-    // 60 Zeichen mit Auslassungszeichen. Sonst seit `70314b3` Ort und
-    // Bildunterschrift: die Klammern der Pipeline („[ Ort ]“) fallen weg, ein
-    // Ort steht nicht doppelt, und ohne beides gibt es keine Zeile. Die Quelle
-    // setzt „Historisches Foto“ unter jedes Bild ohne Unterschrift; ob es
-    // eines ist, sagt der Server nicht (N7).
-    final String? mediaCaption = media?.caption;
-    final String text;
-    if (mediaCaption != null && mediaCaption.isNotEmpty) {
-      final String clipped = mediaCaption.length > 60
-          ? '${mediaCaption.substring(0, 60)}…'
-          : mediaCaption;
-      text = '[ $clipped ]';
-    } else {
-      final String place = (content.place ?? '').trim();
-      final String caption = (content.caption ?? '')
-          .replaceAll(_pipelineBrackets, '')
-          .trim();
-      final String second =
-          caption.isNotEmpty && caption.toLowerCase() != place.toLowerCase()
-          ? caption
-          : '';
-      final String label = <String>[
-        place,
-        second,
-      ].where((String part) => part.isNotEmpty).join(' · ');
-      if (label.isEmpty) {
-        return null;
-      }
-      text = '[ $label ]';
+  Widget? _heroCaption(FactText content, FactMedia media) {
+    // Die Bildbeschreibung, sonst die Bildunterschrift ohne die Klammern der
+    // Pipeline („[ Ort ]“), bei mehr als 60 Zeichen mit Auslassungszeichen.
+    // Der Ort steht in der Pille im Blatt und nicht noch einmal hier (J172).
+    // Die Quelle setzt „Historisches Foto“ unter jedes Bild ohne Unterschrift;
+    // ob es eines ist, sagt der Server nicht (N7).
+    final String described = (media.caption ?? '').trim();
+    final String caption = described.isNotEmpty
+        ? described
+        : (content.caption ?? '').replaceAll(_pipelineBrackets, '').trim();
+    if (caption.isEmpty ||
+        caption.toLowerCase() == (content.place ?? '').trim().toLowerCase()) {
+      return null;
     }
+    final String text = caption.length > 60
+        ? '[ ${caption.substring(0, 60)}… ]'
+        : '[ $caption ]';
 
     const EdgeInsets pad = FactPage.heroCaptionScrimPadding;
     return Positioned(
       bottom: FactPage.heroCaptionBottom - pad.bottom,
       left: FactPage.heroCaptionInset - pad.left,
-      right:
-          (hasImage
-              ? FactPage.heroCaptionRightWithImage
-              : FactPage.heroCaptionInset) -
-          pad.right,
+      right: FactPage.heroCaptionRightWithImage - pad.right,
       // Die Unterlage reicht nur so weit wie die Schrift, nicht über die
       // ganze Breite.
       child: Align(
@@ -1227,7 +1307,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         color: const Color(0xEB140806),
         borderRadius: BorderRadius.circular(22),
       ),
-      child: Text(
+      child: WholeWordText(
         text,
         textAlign: TextAlign.center,
         style: FactTypography.heading.copyWith(
@@ -1237,6 +1317,12 @@ class _FactPageState extends ConsumerState<FactPage> {
       ),
     ),
   );
+
+  /// Die Oberkante der Knöpfe samt Tipp-Rand, unter Uhr und Akku.
+  static double _buttonTop(BuildContext context) =>
+      MediaQuery.paddingOf(context).top +
+      FactPage.navigationRowTop -
+      FactPage.tapInset;
 
   /// Das Lesezeichen oben rechts, `screen-fact.jsx` am Stand `e24d67d`.
   ///
@@ -1250,7 +1336,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       return null;
     }
     return Positioned(
-      top: FactPage.navigationRowTop - FactPage.tapInset,
+      top: _buttonTop(context),
       // Links neben Teilen, `gap: 8`.
       right:
           FactPage.navigationRowInset -
@@ -1258,6 +1344,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           FactPage.backButtonSize +
           FactPage.navigationGap,
       child: Semantics(
+        container: true,
         button: true,
         label: strings.text(isSaved ? 'fact.unsaveAria' : 'fact.saveAria'),
         child: GestureDetector(
@@ -1274,10 +1361,11 @@ class _FactPageState extends ConsumerState<FactPage> {
               height: FactPage.backButtonSize,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                // Gemerkt `rgba(232,56,13,0.55)`, sonst `rgba(0,0,0,0.28)`.
+                // Die Quelle: gemerkt `rgba(232,56,13,0.55)`. Deckend, damit
+                // das Zeichen auch vor hellem Himmel zu sehen ist.
                 color: isSaved
-                    ? const Color(0x8CE8380D)
-                    : const Color(0x47000000),
+                    ? const Color(0xFFE8380D)
+                    : FactStoryHead.buttonGround,
                 borderRadius: BorderRadius.circular(FactPage.backButtonRadius),
                 border: Border.all(
                   color: isSaved
@@ -1303,9 +1391,10 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// Teilen ganz rechts, `screen-fact.jsx:452-455` (P94).
   Widget _shareButton(FactId factId, String? title, AppStrings strings) {
     return Positioned(
-      top: FactPage.navigationRowTop - FactPage.tapInset,
+      top: _buttonTop(context),
       right: FactPage.navigationRowInset - FactPage.tapInset,
       child: Semantics(
+        container: true,
         button: true,
         label: strings.text('fact.shareAria'),
         child: Builder(
@@ -1323,7 +1412,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                 height: FactPage.backButtonSize,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0x47000000),
+                  color: FactStoryHead.buttonGround,
                   borderRadius: BorderRadius.circular(
                     FactPage.backButtonRadius,
                   ),
@@ -1413,9 +1502,10 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// [_shareButton].
   Widget _navigationRow(BuildContext context, AppStrings strings) {
     return Positioned(
-      top: FactPage.navigationRowTop - FactPage.tapInset,
+      top: _buttonTop(context),
       left: FactPage.navigationRowInset - FactPage.tapInset,
       child: Semantics(
+        container: true,
         button: true,
         label: strings.text('fact.back'),
         child: GestureDetector(
@@ -1431,8 +1521,8 @@ class _FactPageState extends ConsumerState<FactPage> {
               height: FactPage.backButtonSize,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                // `rgba(0,0,0,0.28)`, Rand `rgba(255,255,255,0.2)`, wie rechts.
-                color: const Color(0x47000000),
+                // Rand `rgba(255,255,255,0.2)`, wie rechts.
+                color: FactStoryHead.buttonGround,
                 borderRadius: BorderRadius.circular(FactPage.backButtonRadius),
                 border: Border.all(color: const Color(0x33FFFFFF)),
               ),
@@ -1462,6 +1552,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     AppLanguage language,
     List<FactSource> sources, {
     required bool collected,
+    required bool underCoin,
   }) {
     final bool canReadAll = _canReadAll(collected);
     final Widget? pills = _pills(fact, content, palette, strings, language);
@@ -1488,8 +1579,15 @@ class _FactPageState extends ConsumerState<FactPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            FactPullHandle(palette: palette),
-            _categoryRow(fact, look, palette, strings),
+            if (underCoin)
+              const SizedBox(height: FactStoryHead.coinSize / 2 + 6)
+            else
+              FactPullHandle(palette: palette),
+            FactCategoryChip(
+              look: look,
+              palette: palette,
+              label: _categoryName(fact, look, strings),
+            ),
             if (widget.tourNote case final String note) ...<Widget>[
               const SizedBox(height: 8),
               FactTourNote(note),
@@ -1534,7 +1632,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                 canReadAll: canReadAll,
               ),
             ),
-            if (collected) _discoveredBanner(look, palette, strings),
+            if (collected) _inTravelBookLine(palette, strings),
             if (canReadAll)
               ?widget.reactions?.call(
                 fact,
@@ -1568,53 +1666,18 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// Kein Gegenstück in der PWA, die kennt kein Archiv. Er erklärt, warum
   /// Teilen und Merken fehlen und der Ort nicht mehr auf der Karte steht.
   /// Wortlaut vorläufig, offen in J79.
-  Widget _archivedNote(FactDetailPalette palette, AppStrings strings) => Text(
-    strings.text('fact.archivedNote'),
-    key: FactPage.archivedNoteKey,
-    style: FactTypography.bodyText.copyWith(
-      fontSize: 13,
-      height: 1.4,
-      color: palette.ink2,
-    ),
-  );
+  Widget _archivedNote(FactDetailPalette palette, AppStrings strings) =>
+      WholeWordText(
+        strings.text('fact.archivedNote'),
+        key: FactPage.archivedNoteKey,
+        style: FactTypography.bodyText.copyWith(
+          fontSize: 13,
+          height: 1.4,
+          color: palette.ink2,
+        ),
+      );
 
   /// `:353-369`.
-  Widget _categoryRow(
-    Fact fact,
-    FactCategory look,
-    FactDetailPalette palette,
-    AppStrings strings,
-  ) {
-    // `flexWrap: 'wrap'`: was nicht daneben passt, rutscht in die nächste
-    // Zeile. Der Ort stand früher rechts; die Quelle nennt ihn nur noch in der
-    // Pille darunter.
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: <Widget>[
-        FactCategoryChip(
-          look: look,
-          palette: palette,
-          label: _categoryName(fact, look, strings),
-        ),
-        Text(
-          // Ohne redaktionelle Nummer steht die Kennung da. Der Server liefert
-          // die Nummer noch nicht (`docs/rebuild/p123c-spielen-und-karte.md`).
-          strings.text(
-            'fact.fileNumber',
-            params: <String, String>{'nr': fact.number ?? '${fact.id.value}'},
-          ),
-          style: FactTypography.mono.copyWith(
-            fontSize: 11,
-            color: palette.ink3,
-            letterSpacing: 0.1,
-          ),
-        ),
-      ],
-    );
-  }
-
   /// Der Name der Kategorie, bei einer unbekannten der vom Server.
   static String _categoryName(
     Fact fact,
@@ -1693,38 +1756,45 @@ class _FactPageState extends ConsumerState<FactPage> {
           ? 'audio.listenResume'
           : 'audio.listenAria',
     );
+    // Weiß auf der reinen Kategoriefarbe reicht nicht, bei Mythen 4,0 : 1.
+    // Abgedunkelt wird nur so weit wie nötig (E-617).
+    final Color active = readableInkOn(
+      look.color,
+      grounds: const <Color>[Color(0xFFFFFFFF)],
+    );
     final Color foreground = showPause ? const Color(0xFFFFFFFF) : palette.ink;
+    void onTap() {
+      final FactSpeechNotifier notifier = ref.read(factSpeechProvider.notifier);
+      if (showPause) {
+        reportDetached(notifier.pause(), origin: 'facts.speech.pause');
+        return;
+      }
+      if (showResume) {
+        reportDetached(notifier.resume(), origin: 'facts.speech.resume');
+        return;
+      }
+      _speak(fact);
+    }
+
     return Semantics(
       button: true,
       container: true,
+      onTap: onTap,
       label: semanticLabel,
       excludeSemantics: true,
       child: GestureDetector(
         key: FactPage.listenKey,
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          final FactSpeechNotifier notifier = ref.read(
-            factSpeechProvider.notifier,
-          );
-          if (showPause) {
-            reportDetached(notifier.pause(), origin: 'facts.speech.pause');
-            return;
-          }
-          if (showResume) {
-            reportDetached(notifier.resume(), origin: 'facts.speech.resume');
-            return;
-          }
-          _speak(fact);
-        },
+        onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: FactPage.minTapHeight),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             // `showPause ? cat.color : card2`, `:554-556`.
-            color: showPause ? look.color : palette.card,
+            color: showPause ? active : palette.card,
             border: Border.fromBorderSide(
               BorderSide(
-                color: showPause ? look.color : palette.border,
+                color: showPause ? active : palette.border,
                 width: 1.5,
               ),
             ),
@@ -1735,14 +1805,14 @@ class _FactPageState extends ConsumerState<FactPage> {
             children: <Widget>[
               // `⏸` und `🎧`, `:560`. Emoji und kein `Icons`-Symbol: die
               // Quelle zeichnet den Knopf so.
-              Text(
+              WholeWordText(
                 showPause ? '⏸' : '🎧',
                 style: const TextStyle(fontSize: 18, height: 1),
               ),
               // `gap: 8`, `:552`.
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
+                child: WholeWordText(
                   label,
                   style: FactTypography.heading.copyWith(
                     fontSize: 15,
@@ -1757,8 +1827,8 @@ class _FactPageState extends ConsumerState<FactPage> {
     );
   }
 
-  /// `:564-579`, die Pillen unter dem Vorlesen-Knopf, oder `null` ohne Ort
-  /// und ohne Entfernung.
+  /// `:564-579`, die Pillen unter dem Vorlesen-Knopf, oder `null`, wenn es
+  /// keine gibt.
   Widget? _pills(
     Fact fact,
     FactText content,
@@ -1766,22 +1836,29 @@ class _FactPageState extends ConsumerState<FactPage> {
     AppStrings strings,
     AppLanguage language,
   ) {
-    final String place = content.place ?? '';
+    // Ohne eigenes Bild steht der Ort schon im Kopf (J172).
+    final String? own = fact.media?.previewUrl;
+    final String place = own == null || _brokenPictures.contains(own)
+        ? ''
+        : (content.place ?? '').trim();
     final double? distance = _distanceInMeters(fact.coordinates);
     final List<Widget> pills = <Widget>[
       // `factField(fact, 'ort', lang) || 'Passau'` im alten Stand. Der
       // Ersatzwert ist **nicht** übernommen, und die Quelle hat ihn im
       // Oktober selbst gestrichen. Ohne Ort entfällt die Pille.
-      if (place.isNotEmpty) _pill('📍', place, palette),
+      if (place.isNotEmpty) _pill(Icons.place, place, palette),
       // `distLabel + ' ' + t('fact.away')`, `:569`, nur mit Ortung. Bis P38
       // stand ohne Ortung hier `fact.gpsRequired`; den Satz sagt seit
       // Oktober der gesperrte Knopf unten, und nur, solange es etwas zu
       // sammeln gibt.
       if (distance != null)
         _pill(
-          '📏',
-          '${distanceText(distance, language)} '
-              '${strings.text('fact.away')}',
+          Icons.straighten,
+          // Genauer ist keine Ortung, und „0 m entfernt“ sagt niemand (E-560).
+          distance < 10
+              ? strings.text('map.cities.here')
+              : '${distanceText(distance, language)} '
+                    '${strings.text('fact.away')}',
           palette,
         ),
     ];
@@ -1791,7 +1868,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     return Wrap(spacing: 8, runSpacing: 8, children: pills);
   }
 
-  Widget _pill(String? icon, String text, FactDetailPalette palette) {
+  Widget _pill(IconData icon, String text, FactDetailPalette palette) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -1802,12 +1879,10 @@ class _FactPageState extends ConsumerState<FactPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (icon != null) ...<Widget>[
-            Text(icon, style: const TextStyle(fontSize: 13)),
-            const SizedBox(width: 5),
-          ],
+          Icon(icon, size: 16, color: palette.ink2, applyTextScaling: true),
+          const SizedBox(width: 5),
           Flexible(
-            child: Text(
+            child: WholeWordText(
               text,
               style: FactTypography.bodyText.copyWith(
                 fontSize: 13,
@@ -1942,7 +2017,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             ExcludeSemantics(
-              child: Text(
+              child: WholeWordText(
                 distance == null ? '📍' : '🚶',
                 style: const TextStyle(fontSize: 22, height: 1.2),
               ),
@@ -1953,7 +2028,7 @@ class _FactPageState extends ConsumerState<FactPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
+                  WholeWordText(
                     strings.text(
                       hasMore ? 'fact.teaserRest' : 'fact.teaserCollect',
                     ),
@@ -1963,7 +2038,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  WholeWordText(
                     line,
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 15,
@@ -1991,6 +2066,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   ) {
     final bool expanded = _showMore;
     return Semantics(
+      container: true,
       button: true,
       expanded: expanded,
       child: GestureDetector(
@@ -2003,7 +2079,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           padding: const EdgeInsets.symmetric(vertical: 10),
           margin: const EdgeInsets.only(bottom: 8),
           alignment: Alignment.centerLeft,
-          child: Text(
+          child: WholeWordText(
             strings.text(expanded ? 'fact.showLess' : 'fact.showMore'),
             style: FactTypography.heading.copyWith(
               fontSize: 15,
@@ -2019,79 +2095,39 @@ class _FactPageState extends ConsumerState<FactPage> {
     );
   }
 
-  /// Das Banner nach dem Sammeln, `:621-635`.
+  /// Unter einer gesammelten Geschichte: sie steht im Reisebuch.
   ///
-  /// **Ohne Zahl**, wie die ehrliche Münzanzeige der Quelle (`d7474cf`): ein
-  /// fester Wert wie `fact.xpCoins` stimmt nicht mit dem überein, was
-  /// gebucht wurde. Was gutgeschrieben ist, zeigt die Münzpille der Karte
-  /// mit dem Stand des Servers.
-  Widget _discoveredBanner(
-    FactCategory look,
-    FactDetailPalette palette,
-    AppStrings strings,
-  ) {
-    final ({Alignment begin, Alignment end}) gradient = cssLinearGradientEnds(
-      angleDegrees: 135,
-      box: const Size(320, 64),
-    );
-    return Padding(
-      // `marginBottom: 16`, `:626`.
-      padding: const EdgeInsets.only(bottom: 16),
-      child: _PopIn(
-        child: Container(
+  /// Die Quelle jubelt hier mit 🎉 und „Fakt entdeckt!“ (`:621-635`), auch
+  /// unter Geschichten über Verbrechen und Tote. Welche ernst sind, weiß die
+  /// App nicht, deshalb ist die Zeile bei allen ruhig (P121, E-503). Gefeiert
+  /// wird vorher auf der Karte, mit dem Münzflug.
+  Widget _inTravelBookLine(FactDetailPalette palette, AppStrings strings) =>
+      Padding(
+        // `marginBottom: 16`, `:626`.
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Row(
           key: FactPage.discoveredKey,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            // `linear-gradient(135deg, ${cat.color}18, transparent)` und
-            // `1px solid ${cat.color}30`, `:625-626`.
-            gradient: LinearGradient(
-              begin: gradient.begin,
-              end: gradient.end,
-              colors: <Color>[
-                look.color.withAlpha(0x18),
-                look.color.withAlpha(0),
-              ],
-            ),
-            border: Border.fromBorderSide(
-              BorderSide(color: look.color.withAlpha(0x30)),
-            ),
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-          ),
-          child: Row(
-            children: <Widget>[
-              const ExcludeSemantics(
-                child: Text('🎉', style: TextStyle(fontSize: 28)),
+          spacing: 8,
+          children: <Widget>[
+            ExcludeSemantics(
+              child: Icon(
+                Icons.check_circle_outline,
+                size: 18,
+                color: palette.ink3,
               ),
-              // `gap: 12`, `:624`.
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      strings.text('fact.discovered'),
-                      style: FactTypography.emphasis.copyWith(
-                        fontSize: 15,
-                        color: palette.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      strings.text('fact.inTravelBook'),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 13,
-                        color: palette.ink3,
-                      ),
-                    ),
-                  ],
+            ),
+            Expanded(
+              child: WholeWordText(
+                strings.text('fact.inTravelBook'),
+                style: FactTypography.bodyText.copyWith(
+                  fontSize: 14,
+                  color: palette.ink3,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ),
-    );
-  }
+      );
 
   /// Ein Absatz mit Zitat-Hochziffern, `:407`.
   Widget _paragraph(String? text, FactDetailPalette palette, int sourceCount) {
@@ -2099,23 +2135,25 @@ class _FactPageState extends ConsumerState<FactPage> {
     return Padding(
       // `margin: '0 0 10px'`, `:407`.
       padding: const EdgeInsets.only(bottom: 10),
-      child: Text.rich(
-        TextSpan(
-          children: <InlineSpan>[
-            for (final CitedSegment segment in parseCitedText(text))
-              switch (segment) {
-                CitedRun(:final String text) => TextSpan(text: text),
-                CitedReference() => _citationSpan(
-                  segment,
-                  sourceCount,
-                  palette,
-                ),
-              },
-          ],
+      child: KeepWordsWhole(
+        child: Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              for (final CitedSegment segment in parseCitedText(text))
+                switch (segment) {
+                  CitedRun(:final String text) => TextSpan(text: text),
+                  CitedReference() => _citationSpan(
+                    segment,
+                    sourceCount,
+                    palette,
+                  ),
+                },
+            ],
+          ),
+          style: bodyStyle,
+          // Linksbündig und nicht im Blocksatz der PWA: Flutter trennt keine
+          // Silben, dadurch rissen Lücken auf (E-132).
         ),
-        style: bodyStyle,
-        // Linksbündig und nicht im Blocksatz der PWA: Flutter trennt keine
-        // Silben, dadurch rissen Lücken auf (E-132).
       ),
     );
   }
@@ -2215,25 +2253,3 @@ class _FactPageState extends ConsumerState<FactPage> {
 /// Die Klammern, mit denen die Pipeline Bildunterschriften schreibt,
 /// `/^\[\s*|\s*\]$/g` in `screen-fact.jsx:420`.
 final RegExp _pipelineBrackets = RegExp(r'^\[\s*|\s*\]$');
-
-/// `popIn 0.4s cubic-bezier(.34,1.56,.64,1)`: von 85 Prozent und durchsichtig
-/// auf volle Größe. Bei reduzierter Bewegung steht das Kind sofort da.
-class _PopIn extends StatelessWidget {
-  const _PopIn({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween<double>(begin: 0, end: 1),
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 400),
-    curve: const Cubic(0.34, 1.56, 0.64, 1),
-    builder: (BuildContext context, double t, Widget? child) => Opacity(
-      opacity: t.clamp(0, 1),
-      child: Transform.scale(scale: 0.85 + 0.15 * t, child: child),
-    ),
-    child: child,
-  );
-}

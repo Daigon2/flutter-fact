@@ -162,7 +162,7 @@ void main() {
       );
 
       expect(find.text('STOP 1'), findsOneWidget);
-      expect(find.text('Riddle 1'), findsOneWidget);
+      expect(find.text('Puzzle 1'), findsOneWidget);
       expect(
         find.text(stringsOf(AppLanguage.en).text('puzzle.task').toUpperCase()),
         findsOneWidget,

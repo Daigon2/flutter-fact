@@ -1,5 +1,7 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
+import 'package:fact_app/features/daily/domain/daily_time_zone.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
@@ -71,13 +73,15 @@ class DailyGuestRecords extends Notifier<List<DailyRecord>> {
 /// beantwortet, bleibt dessen Antwort. Doppelt zählt also nichts.
 ///
 /// Aus der Gast-Liste verschwindet nur, was angekommen ist oder nie ankommen
-/// kann. Ohne Netz bleibt der Rest liegen und geht beim nächsten Abgleich hoch.
+/// kann. Ohne Netz bleibt der Rest liegen und geht hoch, sobald der Server
+/// wieder zu erreichen ist.
 final dailyHandoverProvider = FutureProvider<void>((ref) async {
   final String? account = ref.watch(dailyAccountProvider);
   if (account == null) {
     return;
   }
   final DailyRepository repository = ref.watch(dailyRepositoryProvider);
+  final void Function() finishLater = reloadLater(ref);
   final List<DailyRecord> guest = ref.read(dailyGuestRecordsProvider);
   final Set<String> settled = <String>{};
   for (final DailyRecord record in guest) {
@@ -101,6 +105,7 @@ final dailyHandoverProvider = FutureProvider<void>((ref) async {
     } on DailyInputRejected {
       settled.add(record.storyId);
     } on DailyFailure {
+      finishLater();
       break;
     }
   }
@@ -116,8 +121,11 @@ typedef DailyKey = ({String? account, String languageCode});
 /// Heute und der Feed, für die Zeile im Reisebuch.
 ///
 /// Der Schlüssel trägt das Konto: nach einem Kontowechsel steht nichts vom
-/// vorigen da (E-100). Ohne stille Wiederholung, ein Fehler blendet die Zeile
-/// aus.
+/// vorigen da (E-100). Ein Fehler blendet die Zeile aus, bis sie nachgeladen
+/// ist.
+///
+/// Beginnt ein neuer Tag, lädt der Feed neu (E-679). Das Vollbild hört nicht
+/// darauf: wer gerade liest, behält seine Geschichte.
 final dailyFeedProvider = FutureProvider.autoDispose
     .family<DailyFeed, DailyKey>((ref, DailyKey key) async {
       if (key.account != null) {
@@ -129,5 +137,36 @@ final dailyFeedProvider = FutureProvider.autoDispose
       };
       ref.watch(dailyRepositoryProvider);
       // P64: für ein Konto zuerst die Zone des Geräts, damit der Tag stimmt.
-      return loadDailyFeed(ref, key, exclude: exclude);
-    }, retry: (int retryCount, Object error) => null);
+      final DailyFeed feed = await loadWithRecovery(
+        ref,
+        () => loadDailyFeed(ref, key, exclude: exclude),
+      );
+      await _refreshNextDay(ref, feed);
+      return feed;
+    }, retry: leaveToLoadRecovery);
+
+/// So viel später als der Tageswechsel wird gefragt, weil die Uhr des Handys
+/// etwas vorgehen kann.
+const Duration dailyDayMargin = Duration(minutes: 1);
+
+/// Ist es nach der Uhr des Handys schon morgen, für den Server aber noch nicht,
+/// geht die Uhr falsch. Dann fragt die App höchstens so oft.
+const Duration dailyDayRecheck = Duration(minutes: 15);
+
+Future<void> _refreshNextDay(Ref ref, DailyFeed feed) async {
+  final String? zone = feed.timezone;
+  final String? deviceZone = zone == null || zone == dailyDefaultZone
+      ? null
+      : await ref.read(dailyDeviceZoneProvider)();
+  final DateTime? end = dailyDayEnd(
+    serverDay: feed.serverDay,
+    serverZone: zone,
+    deviceZone: deviceZone,
+  );
+  if (end == null || !ref.mounted) {
+    return;
+  }
+  final DateTime due = end.add(dailyDayMargin);
+  final DateTime earliest = ref.read(dailyClockProvider)().add(dailyDayRecheck);
+  refreshAt(ref, due.isBefore(earliest) ? earliest : due);
+}

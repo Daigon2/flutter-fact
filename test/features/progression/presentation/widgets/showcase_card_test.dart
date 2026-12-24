@@ -204,7 +204,10 @@ void main() {
     await tester.tap(find.byKey(ShowcaseCard.pickKey('collector')));
     await tester.pumpAndSettle();
     expect(
-      find.text('Your showcase couldn’t be saved. Are you online?'),
+      find.text(
+        'Your showcase couldn’t be saved. '
+        'That’s on our side, not your connection.',
+      ),
       findsWidgets,
     );
   });
@@ -277,7 +280,7 @@ void main() {
       );
       await pump(tester, language: AppLanguage.en, child: host());
       expect(find.text('NEW MEDAL: SILVER'), findsOneWidget);
-      expect(find.text('Munich Expert'), findsOneWidget);
+      expect(find.text('Munich expert'), findsOneWidget);
       expect(
         container.read(medalRankUpProvider).single.kind,
         MedalRankUpKind.city,

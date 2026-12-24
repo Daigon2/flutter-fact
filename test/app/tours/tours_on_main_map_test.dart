@@ -12,6 +12,7 @@ import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_wish_sheet.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -162,6 +163,30 @@ void main() {
       await tester.tap(find.text('📍 Mein Standort'));
       await tester.pump();
       expect(phone.permission.requests, 1);
+    });
+
+    testWidgets('dreifache Schrift: nichts von der Karte liegt auf der '
+        'Erklärkarte (J173)', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      phone.permission.access = DeviceLocationAccess.askable;
+      await phone.pump(tester, size: const Size(320, 640));
+      await tester.pump();
+      final Finder card = find.byType(LocationPrimeCard);
+      final Rect area = tester.getRect(card).deflate(24);
+      final RenderObject box = tester.renderObject(card);
+      for (double y = area.top; y < area.bottom; y += 20) {
+        for (final double x in <double>[area.left, area.right]) {
+          expect(
+            tester
+                .hitTestOnBinding(Offset(x, y))
+                .path
+                .map((HitTestEntry entry) => entry.target),
+            contains(box),
+            reason: '$x, $y',
+          );
+        }
+      }
     });
 
     testWidgets('abgelehnt führt der Tipp in die Einstellungen', (

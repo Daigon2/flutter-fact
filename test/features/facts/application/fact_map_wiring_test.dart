@@ -1,5 +1,10 @@
+import 'dart:async';
+
+import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_batch.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
@@ -85,6 +90,44 @@ void main() {
       );
     },
   );
+
+  test('nach einem Kontowechsel verschwinden die Haken des vorigen Kontos '
+      'sofort, auch während die Fakten neu laden (E-665)', () async {
+    final _RecordingFactRepository repository = _RecordingFactRepository(<Fact>[
+      factAt(const FactId(11), latitude: 52.52, longitude: 13.405),
+    ]);
+    String? account = 'anna';
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        factRepositoryProvider.overrideWithValue(repository),
+        collectedFactsAccountProvider.overrideWith((ref) => account),
+        collectedFactsStoreForAccountProvider.overrideWith(
+          (ref, String? of) => InMemoryCollectedFactsStore(
+            of == 'anna' ? const <FactId>[FactId(11)] : const <FactId>[],
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(factOverlayProvider, (_, _) {});
+    String shown() =>
+        container.read(factOverlayProvider).requireValue.points.single.state;
+    await container.read(factOverlayProvider.future);
+    expect(shown(), factCollectedState);
+
+    // Bert meldet sich an, und das Netz lässt sich Zeit.
+    final Completer<void> slow = Completer<void>();
+    repository.hold = slow.future;
+    account = 'bert';
+    container.invalidate(collectedFactsAccountProvider);
+    await pumpEventQueue();
+    expect(container.read(allFactsProvider).isLoading, isTrue);
+    expect(shown(), factNotCollectedState);
+
+    slow.complete();
+    await pumpEventQueue();
+    expect(shown(), factNotCollectedState);
+  });
 }
 
 /// Ein Repository, das sich die zuletzt gestellte Abfrage merkt.
@@ -96,9 +139,13 @@ class _RecordingFactRepository implements FactRepository {
   /// Die Abfrage des letzten Aufrufs von [fetchFacts].
   FactQuery? lastQuery;
 
+  /// Hält den nächsten Abruf auf.
+  Future<void>? hold;
+
   @override
   Future<FactBatch> fetchFacts({FactQuery query = FactQuery.all}) async {
     lastQuery = query;
+    await hold;
     return FactBatch(facts: _facts, report: FactImportReport.clean);
   }
 

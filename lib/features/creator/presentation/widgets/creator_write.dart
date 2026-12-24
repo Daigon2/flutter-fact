@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
@@ -316,8 +317,15 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
     final int missing = draft.missingLength;
     // Ist es ganz eng, gehört der Platz dem Text; der Satz kommt, sobald die
     // Tastatur zugeht.
-    final String? hint = missing == 0 || isCramped
+    // Reicht der Text, steht an derselben Stelle, was nicht hineingehört
+    // (P121, E-661).
+    // Bei großer Schrift nähme er dem Text den Platz, dann steht er in der
+    // Vorschau.
+    final String? hint =
+        isCramped || (missing == 0 && hasCreatorLargeText(context))
         ? null
+        : missing == 0
+        ? strings.text('creator.write.care')
         : draft.bodyLength == 0
         ? strings.text('creator.write.start')
         : strings.text('creator.write.missing');
@@ -325,7 +333,9 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
         ? null
         : MediaQuery.withClampedTextScaling(
             maxScaleFactor: creatorHeadingMaxScale,
-            child: Text(hint, style: creatorText(colors)),
+            child: KeepWordsWhole(
+              child: Text(hint, style: creatorText(colors)),
+            ),
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -409,7 +419,9 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
                       ),
                       child: MediaQuery.withClampedTextScaling(
                         maxScaleFactor: creatorHeadingMaxScale,
-                        child: Text(strings.text('creator.write.note')),
+                        child: KeepWordsWhole(
+                          child: Text(strings.text('creator.write.note')),
+                        ),
                       ),
                     ),
                   ],
@@ -435,12 +447,12 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
     context: context,
     builder: (BuildContext context) => AlertDialog(
       scrollable: true,
-      title: Text(strings.text('creator.story.note')),
-      content: Text(note),
+      title: KeepWordsWhole(child: Text(strings.text('creator.story.note'))),
+      content: CreatorNote(child: Text(note)),
       actions: <Widget>[
         TextButton(
           onPressed: () => context.pop(),
-          child: Text(strings.text('common.close')),
+          child: KeepWordsWhole(child: Text(strings.text('common.close'))),
         ),
       ],
     ),
@@ -545,6 +557,7 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
+      container: true,
       button: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -561,13 +574,15 @@ class _Bubble extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(9),
                   child: Center(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: FactTypography.heading.copyWith(
-                        fontSize: 12.5,
-                        height: 1.2,
-                        color: colors.ink,
+                    child: KeepWordsWhole(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: FactTypography.heading.copyWith(
+                          fontSize: 12.5,
+                          height: 1.2,
+                          color: colors.ink,
+                        ),
                       ),
                     ),
                   ),

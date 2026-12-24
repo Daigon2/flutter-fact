@@ -18,6 +18,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
 import 'package:flutter/material.dart';
@@ -174,7 +175,7 @@ class StoryPlayerBar extends ConsumerWidget {
         // Von selbst vorgelesen: die Meldung ersetzt eine Stimme, die
         // ausbleibt.
         liveRegion: true,
-        child: Text(
+        child: WholeWordText(
           strings.text('audio.player.noVoice'),
           style: FactTypography.bodyText.copyWith(
             fontSize: 14,

@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/keyboard_scroll_padding.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
@@ -122,6 +123,10 @@ class ModerationActions extends ConsumerWidget {
     final ModerationResult? result =
         await showModalBottomSheet<ModerationResult>(
           context: context,
+          // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+          barrierLabel: MaterialLocalizations.of(
+            context,
+          ).modalBarrierDismissLabel,
           useRootNavigator: true,
           isScrollControlled: true,
           useSafeArea: true,
@@ -314,80 +319,81 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
     final bool busy = ref.watch(moderationProvider);
     final bool canSend = _reason != null && !busy && !_isTooLong;
     final FactColors colors = context.factColors;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        22,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Semantics(
-            header: true,
-            child: Text(
-              widget.title,
-              style: FactTypography.emphasis.copyWith(
-                fontSize: 20,
-                color: colors.ink,
+    // Außen und nicht als Rand der Rolle: sonst reicht sie unter die Tastatur
+    // und hält für sichtbar, was dort liegt (P121, E-694).
+    return Padding(
+      padding: MediaQuery.viewInsetsOf(context),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: Text(
+                widget.title,
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 20,
+                  color: colors.ink,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            strings.text('moderation.reportIntro'),
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 14,
-              color: colors.ink2,
-            ),
-          ),
-          const SizedBox(height: 8),
-          ReportReasonList(
-            reasons: ReportReason.forTarget(widget.target),
-            selected: _reason,
-            onSelected: (ReportReason? value) =>
-                setState(() => _reason = value),
-            strings: strings,
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            key: ModerationActions.detailsFieldKey,
-            controller: _details,
-            onChanged: (_) => setState(() {}),
-            minLines: 2,
-            maxLines: 4,
-            style: FactTypography.bodyText.copyWith(color: colors.ink),
-            decoration: InputDecoration(
-              labelText: strings.text('moderation.detailsLabel'),
-              border: const OutlineInputBorder(),
-              counterText: '$_length/$reportDetailsMaxLength',
-              counterStyle: FactTypography.bodyText.copyWith(
-                fontSize: 12.5,
-                color: _isTooLong ? colors.redText : colors.ink2,
+            const SizedBox(height: 6),
+            Text(
+              strings.text('moderation.reportIntro'),
+              style: FactTypography.bodyText.copyWith(
+                fontSize: 14,
+                color: colors.ink2,
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          // `PrimaryButton` sperrt nur, blass macht ihn der Aufrufer.
-          Opacity(
-            opacity: canSend ? 1 : 0.45,
-            child: PrimaryButton(
-              key: ModerationActions.sendButtonKey,
-              label: strings.text('moderation.send'),
-              onPressed: canSend ? () => unawaited(_send()) : null,
+            const SizedBox(height: 8),
+            ReportReasonList(
+              reasons: ReportReason.forTarget(widget.target),
+              selected: _reason,
+              onSelected: (ReportReason? value) =>
+                  setState(() => _reason = value),
+              strings: strings,
             ),
-          ),
-          TextButton(
-            onPressed: busy ? null : () => context.pop(),
-            style: TextButton.styleFrom(
-              foregroundColor: colors.ink2,
-              minimumSize: const Size.fromHeight(48),
+            const SizedBox(height: 8),
+            TextField(
+              key: ModerationActions.detailsFieldKey,
+              controller: _details,
+              onChanged: (_) => setState(() {}),
+              minLines: 2,
+              maxLines: 4,
+              scrollPadding: keyboardScrollPadding(context),
+              style: FactTypography.bodyText.copyWith(color: colors.ink),
+              decoration: InputDecoration(
+                labelText: strings.text('moderation.detailsLabel'),
+                border: const OutlineInputBorder(),
+                counterText: '$_length/$reportDetailsMaxLength',
+                counterStyle: FactTypography.bodyText.copyWith(
+                  fontSize: 12.5,
+                  color: _isTooLong ? colors.redText : colors.ink2,
+                ),
+              ),
             ),
-            child: Text(strings.text('common.cancel')),
-          ),
-        ],
+            const SizedBox(height: 12),
+            // `PrimaryButton` sperrt nur, blass macht ihn der Aufrufer.
+            Opacity(
+              opacity: canSend ? 1 : 0.45,
+              child: PrimaryButton(
+                key: ModerationActions.sendButtonKey,
+                label: strings.text('moderation.send'),
+                onPressed: canSend ? () => unawaited(_send()) : null,
+              ),
+            ),
+            TextButton(
+              onPressed: busy ? null : () => context.pop(),
+              style: TextButton.styleFrom(
+                foregroundColor: colors.ink2,
+                minimumSize: const Size.fromHeight(48),
+              ),
+              child: Text(strings.text('common.cancel')),
+            ),
+          ],
+        ),
       ),
     );
   }

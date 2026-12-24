@@ -445,4 +445,54 @@ void main() {
       expect(bestSpeechVoice(<SpeechVoice>[first, better], 'de-DE'), better);
     });
   });
+
+  group('wie eine Stimme in der Auswahl heißt (P121, E-558)', () {
+    SpeechVoice voice(String name, String locale, {bool network = false}) =>
+        SpeechVoice(name: name, locale: locale, requiresNetwork: network);
+
+    test('technische Namen von Android werden Nummern, dieselbe Stimme behält '
+        'ihre, und das Netz steht dabei', () {
+      final List<NamedSpeechVoice> named = namedSpeechVoices(<SpeechVoice>[
+        voice('en-gb-x-gbb-network', 'en-GB', network: true),
+        voice('en-us-x-iob-local', 'en-US'),
+        voice('en-gb-x-gba-network', 'en-GB', network: true),
+        voice('en-gb-x-gbb-local', 'en-GB'),
+      ]);
+      expect(
+        named.map((NamedSpeechVoice v) => (v.voice.name, v.name, v.number)),
+        <(String, String?, int?)>[
+          ('en-gb-x-gba-network', null, 1),
+          ('en-gb-x-gbb-local', null, 2),
+          ('en-gb-x-gbb-network', null, 2),
+          ('en-us-x-iob-local', null, 3),
+        ],
+      );
+      expect(named.first.region, 'GB');
+      expect(named.last.region, 'US');
+    });
+
+    test('die Reihenfolge des Geräts ändert keine Nummer', () {
+      final List<SpeechVoice> voices = <SpeechVoice>[
+        voice('de-de-x-nfh-local', 'de-DE'),
+        voice('de-de-x-deb-local', 'de-DE'),
+        voice('de-DE-language', 'de-DE'),
+      ];
+      List<(String, int?)> of(List<SpeechVoice> list) => <(String, int?)>[
+        for (final NamedSpeechVoice v in namedSpeechVoices(list))
+          (v.voice.name, v.number),
+      ];
+      expect(of(voices), of(voices.reversed.toList()));
+    });
+
+    test('ein richtiger Name bleibt, wie er ist', () {
+      final List<NamedSpeechVoice> named = namedSpeechVoices(<SpeechVoice>[
+        voice('Daniel', 'en-GB'),
+        voice('Anna (Erweitert)', 'de-DE'),
+      ]);
+      expect(named.map((NamedSpeechVoice v) => v.name), <String>[
+        'Daniel',
+        'Anna (Erweitert)',
+      ]);
+    });
+  });
 }

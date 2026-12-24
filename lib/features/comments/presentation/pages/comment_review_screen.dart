@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/keyboard_scroll_padding.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/comments/application/comment_providers.dart';
 import 'package:fact_app/features/comments/application/comment_review.dart';
@@ -214,6 +215,10 @@ class _ReviewRow extends ConsumerWidget {
       final CommentFailureKind? failure =
           await showModalBottomSheet<CommentFailureKind>(
             context: context,
+            // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+            barrierLabel: MaterialLocalizations.of(
+              context,
+            ).modalBarrierDismissLabel,
             useRootNavigator: true,
             isScrollControlled: true,
             useSafeArea: true,
@@ -448,100 +453,101 @@ class _ReasonSheetState extends ConsumerState<_ReasonSheet> {
       fontSize: 14,
       color: colors.ink2,
     );
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        22,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Semantics(
-            header: true,
-            child: Text(
-              strings.text('comments.review.${widget.decision.name}Title'),
-              style: FactTypography.emphasis.copyWith(
-                fontSize: 20,
-                color: colors.ink,
+    // Außen und nicht als Rand der Rolle: sonst reicht sie unter die Tastatur
+    // und hält für sichtbar, was dort liegt (P121, E-694).
+    return Padding(
+      padding: MediaQuery.viewInsetsOf(context),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: Text(
+                strings.text('comments.review.${widget.decision.name}Title'),
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 20,
+                  color: colors.ink,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(strings.text('comments.review.reasonIntro'), style: body),
-          const SizedBox(height: 8),
-          RadioGroup<CommentReason>(
-            groupValue: _reason,
-            onChanged: (CommentReason? value) =>
-                setState(() => _reason = value),
-            child: Column(
-              children: <Widget>[
-                for (final CommentReason reason in CommentReason.values)
-                  RadioListTile<CommentReason>(
-                    key: Key('review-reason-${reason.wireName}'),
-                    value: reason,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      commentReasonText(strings, reason),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 15,
-                        color: colors.ink,
+            const SizedBox(height: 6),
+            Text(strings.text('comments.review.reasonIntro'), style: body),
+            const SizedBox(height: 8),
+            RadioGroup<CommentReason>(
+              groupValue: _reason,
+              onChanged: (CommentReason? value) =>
+                  setState(() => _reason = value),
+              child: Column(
+                children: <Widget>[
+                  for (final CommentReason reason in CommentReason.values)
+                    RadioListTile<CommentReason>(
+                      key: Key('review-reason-${reason.wireName}'),
+                      value: reason,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        commentReasonText(strings, reason),
+                        style: FactTypography.bodyText.copyWith(
+                          fontSize: 15,
+                          color: colors.ink,
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            key: CommentReviewScreen.noteKey,
-            controller: _note,
-            onChanged: (_) => setState(() {}),
-            minLines: 2,
-            maxLines: 5,
-            style: FactTypography.bodyText.copyWith(color: colors.ink),
-            decoration: InputDecoration(
-              labelText: strings.text('comments.review.note'),
-              border: const OutlineInputBorder(),
-              counterText: '$_length/$commentNoteMaxLength',
-              counterStyle: FactTypography.bodyText.copyWith(
-                fontSize: 12.5,
-                color: isTooLong ? colors.redText : colors.ink2,
+                ],
               ),
             ),
-          ),
-          if (_needsNote) ...<Widget>[
             const SizedBox(height: 8),
-            CommentNotice(strings.text('comments.review.noteNeeded')),
-          ],
-          if (_failure case final CommentFailureKind failure) ...<Widget>[
-            const SizedBox(height: 8),
-            CommentNotice(
-              _decisionFailureText(strings, failure),
-              isProblem: true,
+            TextField(
+              key: CommentReviewScreen.noteKey,
+              controller: _note,
+              onChanged: (_) => setState(() {}),
+              minLines: 2,
+              maxLines: 5,
+              scrollPadding: keyboardScrollPadding(context),
+              style: FactTypography.bodyText.copyWith(color: colors.ink),
+              decoration: InputDecoration(
+                labelText: strings.text('comments.review.note'),
+                border: const OutlineInputBorder(),
+                counterText: '$_length/$commentNoteMaxLength',
+                counterStyle: FactTypography.bodyText.copyWith(
+                  fontSize: 12.5,
+                  color: isTooLong ? colors.redText : colors.ink2,
+                ),
+              ),
+            ),
+            if (_needsNote) ...<Widget>[
+              const SizedBox(height: 8),
+              CommentNotice(strings.text('comments.review.noteNeeded')),
+            ],
+            if (_failure case final CommentFailureKind failure) ...<Widget>[
+              const SizedBox(height: 8),
+              CommentNotice(
+                _decisionFailureText(strings, failure),
+                isProblem: true,
+              ),
+            ],
+            const SizedBox(height: 12),
+            // `PrimaryButton` sperrt nur, blass macht ihn der Aufrufer.
+            Opacity(
+              opacity: canConfirm ? 1 : 0.45,
+              child: PrimaryButton(
+                key: CommentReviewScreen.confirmKey,
+                label: strings.text('comments.review.${widget.decision.name}'),
+                onPressed: canConfirm ? () => unawaited(_confirm()) : null,
+              ),
+            ),
+            TextButton(
+              onPressed: isBusy ? null : () => context.pop(),
+              style: TextButton.styleFrom(
+                foregroundColor: colors.ink2,
+                minimumSize: const Size.fromHeight(48),
+              ),
+              child: Text(strings.text('common.cancel')),
             ),
           ],
-          const SizedBox(height: 12),
-          // `PrimaryButton` sperrt nur, blass macht ihn der Aufrufer.
-          Opacity(
-            opacity: canConfirm ? 1 : 0.45,
-            child: PrimaryButton(
-              key: CommentReviewScreen.confirmKey,
-              label: strings.text('comments.review.${widget.decision.name}'),
-              onPressed: canConfirm ? () => unawaited(_confirm()) : null,
-            ),
-          ),
-          TextButton(
-            onPressed: isBusy ? null : () => context.pop(),
-            style: TextButton.styleFrom(
-              foregroundColor: colors.ink2,
-              minimumSize: const Size.fromHeight(48),
-            ),
-            child: Text(strings.text('common.cancel')),
-          ),
-        ],
+        ),
       ),
     );
   }

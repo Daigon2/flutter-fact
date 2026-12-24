@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/challenges/application/hunt_start_options.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
@@ -46,6 +50,7 @@ class HuntStartPointView extends ConsumerStatefulWidget {
     required this.onBack,
     this.isLocating = false,
     this.emptyTextKey = 'challenge.hotspot.empty',
+    this.steps = 2,
     super.key,
   });
 
@@ -104,13 +109,6 @@ class HuntStartPointView extends ConsumerStatefulWidget {
   /// unteren Rand, hier fällt also nichts zusammen.
   static const double backButtonGap = 8;
 
-  /// Der Zähler der Kickerzeile, `:3055`. Die Quelle zählt 3 von 3, hier sind es seit
-  /// P50 zwei Schritte, siehe `ChallengeBubble`.
-  static const int stepNumber = 2;
-
-  /// Siehe [stepNumber]. Gleich der Gesamtzahl des Assistenten.
-  static const int totalSteps = 2;
-
   /// Die Sprachschlüssel zu den sieben Dichte-Beschriftungen.
   ///
   /// Die Zuordnung steht hier und nicht in `hunt_start_options.dart`, weil
@@ -160,6 +158,11 @@ class HuntStartPointView extends ConsumerStatefulWidget {
   /// Warum nichts da ist, weiß nur der Aufrufer (J18).
   final String emptyTextKey;
 
+  /// Aus wie vielen Schritten der Assistent besteht. Dieser hier ist der
+  /// letzte: der zweite, und der dritte, wenn vorher „alleine oder mit
+  /// Freunden“ gefragt wird.
+  final int steps;
+
   /// Der Nutzer hat gewählt, `onPick(options[selectedIdx].point)`, `:3088`.
   ///
   /// Die Quelle ruft das an genau einer Stelle, und sie übergibt **immer**
@@ -177,19 +180,26 @@ class HuntStartPointView extends ConsumerStatefulWidget {
 class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// `const [selectedIdx, setSelectedIdx] = React.useState(defaultIdx)`,
   /// `:3041`. `defaultIdx` ist immer 0, siehe Klassenkopf.
-  int _selected = 0;
+  /// Die angetippte Zeile. Bis dahin gilt [_selected].
+  int? _picked;
+
+  /// Vorausgewählt ist die erste Zeile, bei der auch etwas liegt (E-526).
+  int get _selected =>
+      _picked ??
+      math.max(
+        0,
+        widget.options.indexWhere(
+          (HuntStartOption option) => option.metersToNearestStory == null,
+        ),
+      );
 
   @override
   void didUpdateWidget(HuntStartPointView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Die Zeilen ändern sich, während der Picker offen ist: jede neue Ortung
-    // sortiert die Hotspots um. Die Quelle hält `selectedIdx` dabei fest und
-    // wählt damit unter Umständen einen anderen Hotspot aus als vorher; das
-    // ist Parität. Was sie nicht kann und hier auffiele: eine Liste, die
-    // **kürzer** wird, ließe `options[selectedIdx]` auf `undefined` laufen.
-    // Deshalb hier die einzige Abweichung, und sie ist eine Absturzsicherung.
-    if (_selected >= widget.options.length) {
-      _selected = 0;
+    // Die Reihenfolge bleibt, solange die Liste offen ist (E-525). Kürzer
+    // werden kann sie, dann zeigte die Auswahl ins Leere.
+    if ((_picked ?? 0) >= widget.options.length) {
+      _picked = null;
     }
   }
 
@@ -217,13 +227,13 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
               children: <Widget>[
                 // `fontSize: 12, fontWeight: 700, letterSpacing: 1.5`,
                 // `textTransform: 'uppercase'`, Farbe `var(--stamp)`, `:3054`.
-                Text(
+                WholeWordText(
                   strings
                       .text(
                         'hunt.spot.step',
                         params: <String, String>{
-                          'n': '${HuntStartPointView.stepNumber}',
-                          'total': '${HuntStartPointView.totalSteps}',
+                          'n': '${widget.steps}',
+                          'total': '${widget.steps}',
                         },
                       )
                       .toUpperCase(),
@@ -236,7 +246,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 ),
                 // `marginBottom: 4` an der Kickerzeile, `:3054`.
                 const SizedBox(height: 4),
-                Text(
+                WholeWordText(
                   strings.text('hunt.spot.title'),
                   style: FactTypography.emphasis.copyWith(
                     fontSize: 26,
@@ -251,7 +261,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 // zurücksetzt: `1em` bei `font-size: 14`, also 14. Ränder fallen
                 // zusammen, es gilt 14.
                 const SizedBox(height: 14),
-                Text(
+                WholeWordText(
                   strings.text('hunt.spot.sub'),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 14,
@@ -299,7 +309,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 if (widget.isLocating)
                   ..._locating(strings, colors, isDark)
                 else
-                  Text(
+                  WholeWordText(
                     strings.text(widget.emptyTextKey),
                     style: FactTypography.bodyText.copyWith(color: colors.ink),
                   ),
@@ -333,7 +343,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                         child: Center(
                           widthFactor: 1,
                           heightFactor: 1,
-                          child: Text(
+                          child: WholeWordText(
                             strings.text('common.back'),
                             style: FactTypography.bodyText.copyWith(
                               color: const Color(0xFFFFFFFF),
@@ -360,12 +370,12 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   ) => <Widget>[
     const ExcludeSemantics(child: Text('📍', style: TextStyle(fontSize: 32))),
     const SizedBox(height: 8),
-    Text(
+    WholeWordText(
       strings.text('hunt.spot.locatingTitle'),
       style: FactTypography.emphasis.copyWith(fontSize: 24, color: colors.ink),
     ),
     const SizedBox(height: 8),
-    Text(
+    WholeWordText(
       strings.text('hunt.spot.locatingText'),
       style: FactTypography.bodyText.copyWith(
         fontSize: 15,
@@ -385,74 +395,80 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
     final HuntStartOption option = widget.options[index];
     final bool selected = _selected == index;
 
-    return GestureDetector(
-      key: HuntStartPointView.optionKey(index),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _selected = index),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          // `rgba(232,56,13,0.10)` gegen `cardBg`, `:3068`. Der ausgewählte
-          // Ton ist `--stamp` mit 10 Prozent und steht als Literal in der
-          // Quelle; [FactColors.redSoft] trägt 0.12 und wäre der falsche Wert.
-          color: selected
-              ? const Color.fromRGBO(232, 56, 13, 0.10)
-              : _cardBackground(isDark),
-          borderRadius: const BorderRadius.all(Radius.circular(14)),
-          // `1.5px solid ${selected ? stamp : 'transparent'}`, `:3069`. Der
-          // durchsichtige Rahmen bleibt stehen, sonst hüpfte die Zeile beim
-          // Auswählen um drei Pixel.
-          border: Border.all(
-            color: selected ? colors.red : const Color(0x00000000),
-            width: 1.5,
-          ),
-        ),
-        child: Padding(
-          // `padding: '14px 16px'`, `:3067`.
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            // `alignItems: 'flex-start'`, `:3066`.
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // `marginTop: 2` am Punkt, `:3078`.
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: KeyedSubtree(
-                  key: HuntStartPointView.radioKey(index),
-                  child: _radio(selected, colors, isDark),
-                ),
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
+          key: HuntStartPointView.optionKey(index),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _picked = index),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              // `rgba(232,56,13,0.10)` gegen `cardBg`, `:3068`. Der ausgewählte
+              // Ton ist `--stamp` mit 10 Prozent und steht als Literal in der
+              // Quelle; [FactColors.redSoft] trägt 0.12 und wäre der falsche Wert.
+              color: selected
+                  ? const Color.fromRGBO(232, 56, 13, 0.10)
+                  : _cardBackground(isDark),
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
+              // `1.5px solid ${selected ? stamp : 'transparent'}`, `:3069`. Der
+              // durchsichtige Rahmen bleibt stehen, sonst hüpfte die Zeile beim
+              // Auswählen um drei Pixel.
+              border: Border.all(
+                color: selected ? colors.red : const Color(0x00000000),
+                width: 1.5,
               ),
-              // `gap: 12`, `:3066`.
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      option.isCurrentLocation
-                          ? strings.text('hunt.spot.here')
-                          : option.hotspotName!,
-                      // `fontWeight: 700` ohne eigene Schriftfamilie, erbt
-                      // also DM Sans aus `body` (`styles.css:116`), `:3081`.
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: colors.ink,
-                      ),
+            ),
+            child: Padding(
+              // `padding: '14px 16px'`, `:3067`.
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                // `alignItems: 'flex-start'`, `:3066`.
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // `marginTop: 2` am Punkt, `:3078`.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: KeyedSubtree(
+                      key: HuntStartPointView.radioKey(index),
+                      child: _radio(selected, colors, isDark),
                     ),
-                    // `marginBottom: 2` am Titel, `:3081`.
-                    const SizedBox(height: 2),
-                    Text(
-                      _hintOf(option, strings),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 13,
-                        color: _inkSoft(isDark),
-                      ),
+                  ),
+                  // `gap: 12`, `:3066`.
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        WholeWordText(
+                          option.isCurrentLocation
+                              ? strings.text('hunt.spot.here')
+                              : option.hotspotName!,
+                          // `fontWeight: 700` ohne eigene Schriftfamilie, erbt
+                          // also DM Sans aus `body` (`styles.css:116`), `:3081`.
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: colors.ink,
+                          ),
+                        ),
+                        // `marginBottom: 2` am Titel, `:3081`.
+                        const SizedBox(height: 2),
+                        WholeWordText(
+                          _hintOf(option, strings),
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 13,
+                            color: _inkSoft(isDark),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -464,6 +480,12 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// Das Trennzeichen ` · ` steht in der Quelle im Template-String und nicht
   /// im übersetzbaren Teil; deshalb steht es hier und nicht im Sprachwert.
   String _hintOf(HuntStartOption option, AppStrings strings) {
+    if (option.metersToNearestStory case final double meters) {
+      return strings.text(
+        'hunt.spot.nearestStory',
+        params: <String, String>{'d': distanceText(meters, strings.language)},
+      );
+    }
     final String density = strings.text(
       HuntStartPointView.densityTextKeys[option.density]!,
     );
@@ -537,12 +559,13 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// Schatten `0 3px 0` statt zweien und ohne Drück-Animation. Wer den
   /// gemeinsamen Knopf einsetzt, zeigt einen anderen Knopf, als die PWA zeigt.
   Widget _startButton(AppStrings strings, FactColors colors) {
-    return GestureDetector(
-      key: HuntStartPointView.startKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: () => widget.onPick(widget.options[_selected].point),
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: HuntStartPointView.startKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => widget.onPick(widget.options[_selected].point),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.red,
@@ -557,7 +580,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
             // `padding: 14`, `minHeight: 48`.
             padding: const EdgeInsets.all(14),
             constraints: const BoxConstraints(minHeight: 48),
-            child: Text(
+            child: WholeWordText(
               strings.text('hunt.spot.start'),
               textAlign: TextAlign.center,
               // `fontFamily: 'Nunito', fontWeight: 700`, `:3091`. `.h` ist
@@ -579,18 +602,19 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// `common.back` aus den erzeugten Tabellen, nicht ein neuer Schlüssel: der
   /// Wert ist dort „Zurück" und „Back", also genau der Text der Quelle.
   Widget _backButton(AppStrings strings, bool isDark) {
-    return GestureDetector(
-      key: HuntStartPointView.backKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onBack,
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: HuntStartPointView.backKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onBack,
         child: Container(
           // `padding: 10`, `minHeight: 44`.
           padding: const EdgeInsets.all(10),
           constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
-          child: Text(
+          child: WholeWordText(
             strings.text('common.back'),
             textAlign: TextAlign.center,
             style: FactTypography.bodyText.copyWith(

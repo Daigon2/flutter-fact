@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -58,7 +59,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
+              WholeWordText(
                 strings.text('profil.deleteConfirmTitle'),
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 20,
@@ -71,7 +72,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 'profil.deleteKept',
               ]) ...<Widget>[
                 const SizedBox(height: 8),
-                Text(strings.text(key), style: body),
+                WholeWordText(strings.text(key), style: body),
               ],
               const SizedBox(height: 12),
               CheckboxListTile(
@@ -81,7 +82,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 activeColor: colors.red,
-                title: Text(
+                title: WholeWordText(
                   strings.text('profil.deleteUnderstood'),
                   style: body.copyWith(color: colors.ink),
                 ),

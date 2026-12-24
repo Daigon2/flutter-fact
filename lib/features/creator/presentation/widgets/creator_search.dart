@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/application/place_search_providers.dart';
 import 'package:fact_app/features/creator/domain/place_search.dart';
 import 'package:fact_app/features/creator/presentation/creator_place_text.dart';
@@ -97,11 +98,13 @@ class CreatorSearch extends ConsumerWidget {
                       ? _field(context, ref, strings, colors)
                       : Padding(
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          child: Text(
-                            strings.text('creator.where.question'),
-                            style: creatorQuestion(
-                              colors,
-                            ).copyWith(color: colors.ink),
+                          child: KeepWordsWhole(
+                            child: Text(
+                              strings.text('creator.where.question'),
+                              style: creatorQuestion(
+                                colors,
+                              ).copyWith(color: colors.ink),
+                            ),
                           ),
                         ),
                 ),
@@ -217,12 +220,14 @@ class CreatorSearch extends ConsumerWidget {
         if (_unknownNumber(state.places) case final String number)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 2),
-            child: Text(
-              strings.text(
-                'creator.where.noNumber',
-                params: <String, String>{'number': number},
+            child: KeepWordsWhole(
+              child: Text(
+                strings.text(
+                  'creator.where.noNumber',
+                  params: <String, String>{'number': number},
+                ),
+                style: creatorText(colors),
               ),
-              style: creatorText(colors),
             ),
           ),
         for (final FoundPlace place in state.places)
@@ -237,9 +242,11 @@ class CreatorSearch extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
             child: Semantics(
               liveRegion: true,
-              child: Text(
-                strings.text(message ?? 'creator.where.searching'),
-                style: creatorText(colors, 15).copyWith(color: colors.ink),
+              child: KeepWordsWhole(
+                child: Text(
+                  strings.text(message ?? 'creator.where.searching'),
+                  style: creatorText(colors, 15).copyWith(color: colors.ink),
+                ),
               ),
             ),
           ),
@@ -256,7 +263,9 @@ class CreatorSearch extends ConsumerWidget {
                   minimumSize: const Size(48, 48),
                   textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
                 ),
-                child: Text(strings.text('creator.locationRetry')),
+                child: KeepWordsWhole(
+                  child: Text(strings.text('creator.locationRetry')),
+                ),
               ),
             ),
           ),
@@ -264,9 +273,11 @@ class CreatorSearch extends ConsumerWidget {
         // soll wissen, wohin es geht.
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-          child: Text(
-            strings.text(ref.watch(placeSearchCreditProvider)),
-            style: creatorText(colors, 12),
+          child: KeepWordsWhole(
+            child: Text(
+              strings.text(ref.watch(placeSearchCreditProvider)),
+              style: creatorText(colors, 12),
+            ),
           ),
         ),
       ],
@@ -323,6 +334,7 @@ class _Suggestion extends StatelessWidget {
       color: colors.ink,
     );
     return Semantics(
+      container: true,
       button: true,
       child: InkWell(
         onTap: onTap,
@@ -350,7 +362,12 @@ class _Suggestion extends StatelessWidget {
                     ),
                     if (place.detail.isNotEmpty) ...<Widget>[
                       const SizedBox(height: 1),
-                      Text(place.detail, style: creatorText(colors, 13)),
+                      KeepWordsWhole(
+                        child: Text(
+                          place.detail,
+                          style: creatorText(colors, 13),
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -358,7 +375,9 @@ class _Suggestion extends StatelessWidget {
               if (distance case final String far
                   when !hasCreatorLargeText(context)) ...<Widget>[
                 const SizedBox(width: 12),
-                Text(far, style: creatorText(colors, 13)),
+                KeepWordsWhole(
+                  child: Text(far, style: creatorText(colors, 13)),
+                ),
               ],
             ],
           ),

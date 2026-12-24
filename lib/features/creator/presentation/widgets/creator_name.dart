@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
@@ -58,6 +60,9 @@ class CreatorName extends ConsumerWidget {
   /// „Ansehen“.
   static const Key nextKey = Key('creator-next');
 
+  /// Eine Sprache der Geschichte.
+  static Key languageKey(String code) => Key('creator-language-$code');
+
   /// Ein Ballon aus dem Strauß.
   static Key categoryKey(String id) => Key('creator-category-$id');
 
@@ -88,9 +93,11 @@ class CreatorName extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   ExcludeSemantics(
-                    child: Text(
-                      strings.text('creator.name.question'),
-                      style: creatorQuestion(colors),
+                    child: KeepWordsWhole(
+                      child: Text(
+                        strings.text('creator.name.question'),
+                        style: creatorQuestion(colors),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -113,26 +120,40 @@ class CreatorName extends ConsumerWidget {
                   const SizedBox(height: 6),
                   _source(strings, colors),
                   const SizedBox(height: 8),
-                  Text(
-                    strings.text('creator.name.sourceShown'),
-                    style: creatorText(colors, 13),
+                  KeepWordsWhole(
+                    child: Text(
+                      strings.text('creator.name.sourceShown'),
+                      style: creatorText(colors, 13),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  _Language(
+                    selected:
+                        draft.languageCode ??
+                        ref.watch(appLanguageProvider).code,
+                    onTap: (String code) =>
+                        onEdit((StoryDraft d) => d.inLanguage(code)),
                   ),
                   const SizedBox(height: 34),
                   Semantics(
                     header: true,
-                    child: Text(
-                      strings.text('creator.name.balloon'),
-                      textAlign: TextAlign.center,
-                      style: creatorQuestion(
-                        colors,
-                      ).copyWith(fontSize: 17, color: colors.ink),
+                    child: KeepWordsWhole(
+                      child: Text(
+                        strings.text('creator.name.balloon'),
+                        textAlign: TextAlign.center,
+                        style: creatorQuestion(
+                          colors,
+                        ).copyWith(fontSize: 17, color: colors.ink),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    strings.text('creator.name.balloonOpen'),
-                    textAlign: TextAlign.center,
-                    style: creatorText(colors),
+                  KeepWordsWhole(
+                    child: Text(
+                      strings.text('creator.name.balloonOpen'),
+                      textAlign: TextAlign.center,
+                      style: creatorText(colors),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _Bunch(
@@ -160,9 +181,16 @@ class CreatorName extends ConsumerWidget {
                   Expanded(
                     child: hasTitle
                         ? const SizedBox.shrink()
-                        : Text(
-                            strings.text('creator.name.missing'),
-                            style: creatorText(colors),
+                        // Wie beim Schreiben: neben der Tastatur ist für mehr
+                        // kein Platz (E-666).
+                        : MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: creatorHeadingMaxScale,
+                            child: KeepWordsWhole(
+                              child: Text(
+                                strings.text('creator.name.missing'),
+                                style: creatorText(colors),
+                              ),
+                            ),
                           ),
                   ),
                   const SizedBox(width: 12),
@@ -277,6 +305,80 @@ class CreatorName extends ConsumerWidget {
   );
 }
 
+/// In welcher Sprache die Geschichte steht (P121, E-663). Vorgewählt ist die der
+/// App; geraten wird nichts.
+class _Language extends ConsumerWidget {
+  const _Language({required this.selected, required this.onTap});
+
+  final String selected;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final FactColors colors = context.factColors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        KeepWordsWhole(
+          child: Text(
+            strings.text('creator.name.language'),
+            style: creatorQuestion(colors),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: <Widget>[
+            for (final AppLanguage language in AppLanguage.values)
+              Semantics(
+                key: CreatorName.languageKey(language.code),
+                container: true,
+                inMutuallyExclusiveGroup: true,
+                checked: language.code == selected,
+                child: Material(
+                  color: language.code == selected
+                      ? colors.ink
+                      : colors.surface3,
+                  shape: const StadiumBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => onTap(language.code),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 6,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: KeepWordsWhole(
+                            child: Text(
+                              strings.text('lang.${language.code}'),
+                              style: FactTypography.heading.copyWith(
+                                fontSize: 14,
+                                color: language.code == selected
+                                    ? colors.bg
+                                    : colors.ink,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// Der Fuß mit dem Knopf, darüber höchstens ein Satz.
 class _Foot extends StatelessWidget {
   const _Foot({required this.hint, required this.child});
@@ -304,10 +406,12 @@ class _Foot extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (hint case final String text) ...<Widget>[
-              Text(
-                text,
-                textAlign: TextAlign.center,
-                style: creatorText(colors),
+              KeepWordsWhole(
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: creatorText(colors),
+                ),
               ),
               const SizedBox(height: 10),
             ],
@@ -406,6 +510,7 @@ class _Picked extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
+      container: true,
       inMutuallyExclusiveGroup: true,
       checked: isSelected,
       child: GestureDetector(
@@ -477,13 +582,15 @@ class _NameTag extends StatelessWidget {
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: FactTypography.heading.copyWith(
-          fontSize: 11,
-          height: 1.15,
-          color: isSelected ? colors.bg : colors.ink,
+      child: KeepWordsWhole(
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: FactTypography.heading.copyWith(
+            fontSize: 11,
+            height: 1.15,
+            color: isSelected ? colors.bg : colors.ink,
+          ),
         ),
       ),
     ),
@@ -508,6 +615,7 @@ class _Capsule extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
+      container: true,
       inMutuallyExclusiveGroup: true,
       checked: isSelected,
       child: Material(
@@ -533,9 +641,11 @@ class _Capsule extends StatelessWidget {
                           shape: BoxShape.circle,
                           color: Color(category.colorArgb),
                         ),
-                        child: Text(
-                          category.emoji,
-                          style: const TextStyle(fontSize: 18, height: 1),
+                        child: KeepWordsWhole(
+                          child: Text(
+                            category.emoji,
+                            style: const TextStyle(fontSize: 18, height: 1),
+                          ),
                         ),
                       ),
                     ),
@@ -546,11 +656,13 @@ class _Capsule extends StatelessWidget {
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        style: FactTypography.heading.copyWith(
-                          fontSize: 14,
-                          color: isSelected ? colors.bg : colors.ink,
+                      child: KeepWordsWhole(
+                        child: Text(
+                          label,
+                          style: FactTypography.heading.copyWith(
+                            fontSize: 14,
+                            color: isSelected ? colors.bg : colors.ink,
+                          ),
                         ),
                       ),
                     ),

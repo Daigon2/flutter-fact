@@ -16,13 +16,10 @@
 /// wichtig: „gibt es hier nicht" und „hast du noch nicht" sehen sonst gleich
 /// aus.
 ///
-/// ## Die römische Zahl zählt über alle sechs, nicht über die sichtbaren
+/// ## Die römische Zahl zählt die sichtbaren Kapitel
 ///
-/// `wltToRoman(idx + 1)` mit `idx` aus `order.map(...)`, also **vor** dem
-/// Filter (`:629`, `:724`). Eine Stadt, die nur Mythos-Fakten hat, zeigt
-/// deshalb ein einzelnes Kapitel „III" und nicht „I". Das sieht nach einem
-/// Fehler aus und ist keiner: die Zahl ist die Kennung des Kapitels im Band
-/// und keine laufende Nummer der Liste. Ein Test nagelt es fest.
+/// Die Quelle zählt vor dem Filter (`:629`, `:724`), das Verzeichnis sprang
+/// dort und bis P121 auch hier von IV auf VI, als fehlte eine Seite (E-516).
 library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -31,6 +28,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';
@@ -158,7 +156,10 @@ class LibraryChaptersView extends ConsumerWidget {
                           strings,
                           colors,
                           chapters[i],
-                          number: i + 1,
+                          number: chapters
+                              .take(i + 1)
+                              .where((LibraryChapter c) => c.total > 0)
+                              .length,
                           startPage: startPages[i],
                         ),
                       ),
@@ -456,7 +457,7 @@ class LibraryChaptersView extends ConsumerWidget {
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
+            child: WholeWordText(
               libraryRomanNumeral(number),
               style: FactTypography.heading.copyWith(
                 fontWeight: FontWeight.w900,
@@ -525,6 +526,7 @@ class LibraryChaptersView extends ConsumerWidget {
       );
     }
     return Semantics(
+      container: true,
       button: true,
       child: GestureDetector(
         onTap: open == null ? null : () => open(chapter.categoryKey),

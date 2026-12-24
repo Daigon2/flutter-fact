@@ -23,8 +23,10 @@ void main() {
   setUpAll(loadAppFonts);
 
   late FakeAuthRepository auth;
+  int left = 0;
 
   setUp(() {
+    left = 0;
     auth = FakeAuthRepository(
       initial: const AuthSession.signedIn(userId: 'user-1'),
     );
@@ -53,7 +55,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: theme,
-          home: NewPasswordPage(onDone: () {}),
+          home: NewPasswordPage(onDone: () => left++),
         ),
       ),
     );
@@ -69,6 +71,45 @@ void main() {
     await tester.tap(find.byType(PrimaryButton));
     await tester.pumpAndSettle();
     expectInView(tester, find.byType(AuthErrorBox));
+  });
+
+  testWidgets('nach dem Speichern steht da, dass es geklappt hat, erst dann '
+      'geht es weiter (P121, E-564)', (WidgetTester tester) async {
+    await pumpPage(tester, FactTheme.light());
+    await tester.enterText(find.byType(TextField).at(0), 'geheim-genug-1');
+    await tester.enterText(find.byType(TextField).at(1), 'geheim-genug-1');
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dein neues Passwort gilt'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(left, 0);
+    await tester.tap(find.text('Zur Karte'));
+    await tester.pumpAndSettle();
+    expect(left, 1);
+  });
+
+  testWidgets('ein zu langes Passwort sagt es am Feld, vor dem Speichern '
+      '(P121, E-691)', (WidgetTester tester) async {
+    await pumpPage(tester, FactTheme.light());
+    final Finder tooLong = find.textContaining('Das Passwort ist zu lang.');
+    await tester.enterText(find.byType(TextField).at(0), 'x' * 72);
+    await tester.pump();
+    expect(tooLong, findsNothing);
+    await tester.enterText(find.byType(TextField).at(0), 'x' * 73);
+    await tester.pump();
+    expect(tooLong, findsOneWidget);
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pumpAndSettle();
+    expect(auth.updatedPasswords, isEmpty);
+    expectInView(tester, find.byType(AuthErrorBox));
+  });
+
+  testWidgets('„Später“ geht ohne Umweg', (WidgetTester tester) async {
+    await pumpPage(tester, FactTheme.light());
+    await tester.tap(find.text('Später'));
+    await tester.pumpAndSettle();
+    expect(left, 1);
   });
 
   group('P67: jede Schrift ist auf ihrem Grund lesbar', () {

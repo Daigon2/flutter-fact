@@ -1,5 +1,5 @@
-/* P82: system location prompt. Same sentence as map.locPrime.bodyTrue in the app (P83, J84); test/app/release_config_test.dart keeps both equal. */
-"NSLocationWhenInUseUsageDescription" = "To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it. When you collect a story, we use it to check that you are really there. While you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route. A story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.";
+/* P82: system location prompt. Same sentence as map.locPrime.short in the app (J173); test/app/release_config_test.dart keeps both equal. */
+"NSLocationWhenInUseUsageDescription" = "FACT shows you stories nearby and checks that you’re there when you collect one. For that, the app needs your location.";
 
 /* P131f: "Save Image" in the share sheet. Add only, no read access. */
 "NSPhotoLibraryAddUsageDescription" = "So you can save the picture of the story of the day to your photos. FACT cannot see your photos.";

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
@@ -63,6 +64,16 @@ void main() {
       expect(state().hasError, isFalse);
       expect(state().value, SignupStatus.untouched);
     });
+  });
+
+  test('ein Passwort über 72 Bytes geht nicht an den Server, und die Meldung '
+      'fällt mit der nächsten Eingabe (P121, E-691)', () async {
+    openScreen();
+    expect(await submit(password: 'ä' * 37), isFalse);
+    expect(state().error, isA<PasswordTooLong>());
+    expect(repository.signUpCount, 0);
+    scope.read(signupProvider.notifier).inputChanged();
+    expect(state().hasError, isFalse);
   });
 
   group('Die Reihenfolge der drei Prüfungen', () {

@@ -65,6 +65,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -78,6 +79,7 @@ import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/next_fact.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
+import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
@@ -99,10 +101,12 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_tar
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_touch_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/tour_stop_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -113,6 +117,7 @@ import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
@@ -122,6 +127,7 @@ import 'package:fact_app/map/domain/map_screen_point.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/reachability/server_reachability.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -377,6 +383,23 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Der Zeitgeber der zweiten Suche nach dem Schließen des Blatts.
   Timer? _rescanTimer;
 
+  /// Läuft, solange Standort oder Fakten fehlen (E-546).
+  ///
+  /// Eine eigene Uhr, weil es keine andere gibt: `LocationPhase.active` heißt
+  /// „erlaubt“ und bleibt drinnen für immer so, und die Zeitgrenze für ungenaue
+  /// Ortungen zählt erst, wenn eine eintrifft.
+  Timer? _searchTimer;
+
+  /// Ob [mapDailySearchPatience] seit Beginn der Suche vorbei ist.
+  bool _searchedLongEnough = false;
+
+  /// Ob die Geschichte des Tages unten steht und erst nach [keepsDailyCard]
+  /// weicht (E-546).
+  bool _dailyHeld = false;
+
+  /// Die erste Ortung, seit sie steht, oder `null`.
+  MapPosition? _dailyHeldFrom;
+
   @override
   void initState() {
     super.initState();
@@ -468,6 +491,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       AsyncValue<MapOverlay> next,
     ) {
       _latestOverlay = next.value ?? _latestOverlay;
+      _syncSearchTimer();
       // Die Karte „Nächster Fakt“ wählt aus diesen Punkten (P27c). Nicht beim
       // sofortigen Feuern in `initState`, dort folgt das erste Bild ohnehin.
       if (previous != null) {
@@ -493,6 +517,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       UserLocationState next,
     ) {
       _fix = next.fix;
+      _syncSearchTimer();
       // P27d, der GPS-Takt des Wegs (`screen-map.jsx:4008-4017`): Ankunft
       // oder neue Linie. Vor dem Scan, damit ein Fakt, der gleich von selbst
       // gesammelt wird, keinen Weg mehr hat.
@@ -519,6 +544,37 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // der Projektion.
       _scanForAutomaticCollect();
     }, fireImmediately: true);
+
+    ref.listenManual<LocationPhase>(
+      locationAccessProvider,
+      (LocationPhase? previous, LocationPhase next) => _syncSearchTimer(),
+      fireImmediately: true,
+    );
+  }
+
+  /// Startet die Wartezeit, wenn eine Suche beginnt, und beendet sie mit ihr
+  /// (E-546).
+  ///
+  /// Solange die Frage nach dem Standort offen ist, zählt sie nicht: deren
+  /// Karte liegt unten auf demselben Platz.
+  void _syncSearchTimer() {
+    final bool asking = switch (ref.read(locationAccessProvider)) {
+      LocationPhase.primeCard || LocationPhase.requesting => _fix == null,
+      _ => false,
+    };
+    if (asking || !_isSearchingNext(ref.read(locationAccessProvider))) {
+      _searchTimer?.cancel();
+      _searchTimer = null;
+      _searchedLongEnough = false;
+      return;
+    }
+    if (_searchedLongEnough || _searchTimer != null) {
+      return;
+    }
+    _searchTimer = Timer(mapDailySearchPatience, () {
+      _searchTimer = null;
+      setState(() => _searchedLongEnough = true);
+    });
   }
 
   /// Fängt den Augenblick, in dem das Fakt-Blatt sich schließt.
@@ -541,6 +597,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final bool isCurrent = ModalRoute.isCurrentOf(context) ?? true;
     final bool wasCurrent = _routeIsCurrent;
     _routeIsCurrent = isCurrent;
+    if (!isCurrent || !_mapTabVisible) {
+      // Verdeckt liegt kein Finger mehr auf der Karte unten. Wer von der
+      // Geschichte zurückkommt, findet dort den nächsten Fakt (E-546).
+      _dailyHeld = false;
+    }
     if (isCurrent && !wasCurrent) {
       _rescanTimer?.cancel();
       _rescanTimer = Timer(factAutoCollectRescanDelay, () {
@@ -570,6 +631,8 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     _revealTimer = null;
     _rescanTimer?.cancel();
     _rescanTimer = null;
+    _searchTimer?.cancel();
+    _searchTimer = null;
     _justExpandedTimer?.cancel();
     _justExpandedTimer = null;
     super.dispose();
@@ -997,6 +1060,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     widget.onOpenFact(factId);
   }
 
+  /// Die Ebene der Ballons, damit die Figur ihnen den Tipp lassen kann.
+  final GlobalKey _balloonLayerKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
     final _FactBurst? burst = _burst;
@@ -1015,13 +1081,23 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       children: <Widget>[
         ?widget.ownStories,
         if (!ref.watch(mapShowsTourRouteProvider))
-          FactBalloonOverlay(onBalloonTap: _onBalloonTap),
+          FactBalloonOverlay(
+            key: _balloonLayerKey,
+            onBalloonTap: _onBalloonTap,
+            labels: _balloonLabels(),
+          ),
         // Über den Ballons, wie in der Quelle (`z-index: MAP_AVATAR_Z - 50`,
         // `sm:2664`), und unter Münzflug und Karte.
         const FactWayTargetPin(),
         // P30: die Figur vor allen Pins und unter Münzflug und Karte, siehe
         // [FactCollectOverlay.userMarker].
-        ?widget.userMarker,
+        if (widget.userMarker case final Widget marker)
+          _YieldsTapsTo(
+            layer: _balloonLayerKey,
+            // Ein eigener Stapel: die Figur setzt ihre Lage mit `Positioned`,
+            // und das versteht nur ein Stapel direkt darüber (E-610).
+            child: Stack(fit: StackFit.expand, children: <Widget>[marker]),
+          ),
         // P54: der Tagesballon neben der Figur, über ihr und unter Münzflug
         // und Karte unten.
         ?widget.dailyBalloon,
@@ -1088,6 +1164,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final List<FactId> collected = ref.watch(collectedFactsProvider);
     _cardTargetId = null;
     if (huntActive || mode != MapMode.factFinder) {
+      _dailyHeld = false;
       return null;
     }
     final double safeBottom = MediaQuery.paddingOf(context).bottom;
@@ -1105,19 +1182,17 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     if (widget.nudge case final Widget nudge when _teaser == null && !near) {
       return Positioned(
         left: FactTeaserCard.horizontalInset,
-        right: FactTeaserCard.horizontalInset,
+        right: _cardRightInset(safeBottom),
         bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
         child: nudge,
       );
     }
+    if (hasTour) {
+      _dailyHeld = false;
+    }
     final Widget? daily = hasTour
         ? null
-        : _dailyCard(
-            hasPick: card != null,
-            near: near,
-            pickDistance: live?.distanceInMeters,
-            safeBottom: safeBottom,
-          );
+        : _dailyCard(hasPick: card != null, near: near, safeBottom: safeBottom);
     if (daily != null) {
       return daily;
     }
@@ -1175,16 +1250,29 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           }
         },
         onPointerCancel: (_) => _swipeStartY = null,
-        child: child,
+        // Wer den Text schiebt, wischt die Karte nicht weg.
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (_) {
+            _swipeStartY = null;
+            return false;
+          },
+          child: child,
+        ),
       );
     }
     return Positioned(
       left: FactTeaserCard.horizontalInset,
-      right: FactTeaserCard.horizontalInset,
+      right: _cardRightInset(safeBottom),
       bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
       child: child,
     );
   }
+
+  double _cardRightInset(double safeBottom) => MapTopChrome.cardRightInset(
+    context,
+    bottomOffset: FactTeaserCard.bottomOffsetFor(safeBottom),
+    inset: FactTeaserCard.horizontalInset,
+  );
 
   /// Der Fakt, auf den unten Karte oder Pille zeigen, gesetzt von
   /// [_bottomCard] bei jedem Aufbau (P65).
@@ -1214,13 +1302,13 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Die Geschichte des Tages unten statt der Fakten-Karte, oder `null`
   /// (P54, `screen-map.jsx:5926-5942`).
   ///
-  /// Die Regel steht in `showsDailyCard`. Beobachtet wird die Einladung nur,
+  /// Ob sie erscheint, steht in `showsDailyCard`, wie lange sie bleibt, in
+  /// `keepsDailyCard`. Beobachtet wird die Einladung nur,
   /// wenn es ein Ziel zum Öffnen gibt; ändert sie sich (beantwortet,
   /// ausgeblendet, Schalter), baut diese Überlagerung neu, nicht die Karte.
   Widget? _dailyCard({
     required bool hasPick,
     required bool near,
-    required double? pickDistance,
     required double safeBottom,
   }) {
     final VoidCallback? open = widget.onOpenDaily;
@@ -1228,23 +1316,42 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return null;
     }
     final MapDailyInvite? invite = ref.watch(mapDailyInviteProvider);
+    final LocationPhase phase = ref.watch(locationAccessProvider);
+    final bool tapped = _teaser != null;
     final DevicePosition? fix = _fix;
+    if (_dailyHeld) {
+      final MapPosition? at = fix == null ? null : mapPositionOf(fix);
+      final MapPosition? from = _dailyHeldFrom ??= at;
+      _dailyHeld =
+          // Die Frage nach dem Standort steht auf demselben Platz.
+          !(at == null && phase == LocationPhase.primeCard) &&
+          keepsDailyCard(
+            invite,
+            tapped: tapped,
+            near: near,
+            movedInMeters: at == null || from == null
+                ? 0
+                : from.distanceInMetersTo(at),
+          );
+    }
     if (invite == null ||
-        !showsDailyCard(
-          invite,
-          tapped: _teaser != null,
-          near: near,
-          hasPick: hasPick,
-          collapsed: _nextCollapsed,
-          located: fix != null,
-          pickDistance: pickDistance,
-          walking: isWalkingSpeed(fix?.speedInMetersPerSecond),
-        )) {
+        !(_dailyHeld ||
+            showsDailyCard(
+              invite,
+              tapped: tapped,
+              near: near,
+              hasPick: hasPick,
+              searching: !_searchedLongEnough && _isSearchingNext(phase),
+            ))) {
       return null;
+    }
+    if (!_dailyHeld && _routeIsCurrent && _mapTabVisible) {
+      _dailyHeld = true;
+      _dailyHeldFrom = fix == null ? null : mapPositionOf(fix);
     }
     return Positioned(
       left: FactTeaserCard.horizontalInset,
-      right: FactTeaserCard.horizontalInset,
+      right: _cardRightInset(safeBottom),
       bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
       child: MapDailyCard(
         invite: invite,
@@ -1253,6 +1360,21 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       ),
     );
   }
+
+  /// Ob noch offen ist, welcher Fakt der nächste ist: mit Ortung fehlen nur
+  /// noch die Fakten, ohne sie kommt entweder noch eine oder es gibt keine.
+  bool _isSearchingNext(LocationPhase phase) => _fix != null
+      ? _latestOverlay == null
+      : switch (phase) {
+          LocationPhase.approximate ||
+          LocationPhase.denied ||
+          LocationPhase.serviceOff ||
+          LocationPhase.later => false,
+          LocationPhase.checking ||
+          LocationPhase.primeCard ||
+          LocationPhase.requesting ||
+          LocationPhase.active => true,
+        };
 
   /// Der nächste offene Fakt als Karte, `nearbyFact` (`sm:2477-2485`), oder
   /// `null` ohne Ortung, ohne Fakten oder ohne offenen Fakt.
@@ -1382,8 +1504,18 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         ref.watch(progressionAccountProvider) != null &&
         !ref.watch(serverReachableProvider);
     return FactTeaserCard(
+      key: _teaserCardKey,
+      maxHeight: math.max(
+        mapCardSmallestHeight,
+        MediaQuery.sizeOf(context).height -
+            wayTargetInViewTop -
+            wayStripMinHeight -
+            FactTeaserCard.bottomOffsetFor(
+              MediaQuery.paddingOf(context).bottom,
+            ),
+      ),
       style: teaser.style,
-      categoryName: _categoryNameOf(teaser, strings),
+      categoryName: _categoryNameOf(teaser.factId, teaser.style, strings),
       coins: collected || withoutCoins ? null : widget.coinAmount,
       wholeLine: withoutCoins,
       line: collected
@@ -1459,10 +1591,46 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     return null;
   }
 
+  /// Was ein Vorleser zu den nahen Ballons sagt: Kategorie, Entfernung, ob
+  /// gesammelt, und den Satz, der auch auf der Karte zum Ballon steht (E-616).
+  ///
+  /// Während einer Jagd ohne diesen Satz, er verriete das Ziel.
+  Map<String, String> _balloonLabels() {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final List<FactId> collected = ref.watch(collectedFactsProvider);
+    final bool hunting = ref.watch(huntRunningProvider);
+    return <String, String>{
+      for (final FactProximityPoint point
+          in ref.watch(factProximityProvider).points)
+        point.id: <String>[
+          strings.text(
+            'map.balloon.label',
+            params: <String, String>{
+              'category': _categoryNameOf(point.id, point.style, strings),
+              'distance': distanceText(
+                point.distanceInMeters,
+                strings.language,
+              ),
+              'state': strings.text(
+                _isCollected(point.id, collected)
+                    ? 'map.balloon.collected'
+                    : 'map.balloon.open',
+              ),
+            },
+          ),
+          if (!hunting) ?_hookOf(point.id),
+        ].join('. '),
+    };
+  }
+
   /// Der Name der Kategorie in der Kopfzeile der Karte (`:5945`), bei einer
   /// unbekannten Kategorie der vom Server.
-  String _categoryNameOf(_FactTeaser teaser, AppStrings strings) {
-    final Fact? fact = _factOf(teaser.factId);
+  String _categoryNameOf(
+    String factId,
+    FactCategoryStyle style,
+    AppStrings strings,
+  ) {
+    final Fact? fact = _factOf(factId);
     final String? label = fact == null
         ? null
         : unlistedCategoryLabel(
@@ -1470,7 +1638,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             languageCode: strings.language.code,
             fallbackLanguageCode: AppLanguage.fallback.code,
           );
-    return label ?? strings.text(FactCategory.ofId(teaser.style.key).nameKey);
+    return label ?? strings.text(FactCategory.ofId(style.key).nameKey);
   }
 
   static String? _nonBlank(String? value) =>
@@ -1555,14 +1723,48 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return;
     }
     final MapPosition user = mapPositionOf(fix);
-    if (!wayOverviewMovesCameraAt(user.distanceInMetersTo(teaser.position))) {
-      // Bis 250 m bleibt die Kamera (`:4774-4776`).
-      return;
-    }
+    // Bis 250 m bleibt die Kamera (`:4774-4776`), außer das Ziel steckt hinter
+    // der Karte oder neben dem Bild. Die Quelle lässt es dort (P121, E-504).
+    final bool isFar = wayOverviewMovesCameraAt(
+      user.distanceInMetersTo(teaser.position),
+    );
     if (_host.camera == null || _host.viewport == null) {
       // Vor dem ersten Bild der Karte gibt es nichts einzupassen.
       return;
     }
+    // Erst nach dem nächsten Bild: mit dem Weg kommt die Zeile mit seiner Länge
+    // dazu, und gerechnet wird mit der Karte, wie sie dann dasteht (E-547).
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) {
+          _frameWay(teaser, user: user, isFar: isFar);
+        }
+      })
+      ..ensureVisualUpdate();
+  }
+
+  /// Die Karte zum Ballon, um sie zu messen.
+  final GlobalKey _teaserCardKey = GlobalKey();
+
+  /// Wie viel die Karte zum Ballon unten verdeckt, von der Unterkante bis zu
+  /// ihrer Oberkante (E-547).
+  double _coveredBelow() {
+    final RenderObject? card = _teaserCardKey.currentContext
+        ?.findRenderObject();
+    final RenderObject? area = context.findRenderObject();
+    if (card is! RenderBox || area is! RenderBox || !card.hasSize) {
+      return 0;
+    }
+    return area.size.height -
+        card.localToGlobal(Offset.zero, ancestor: area).dy;
+  }
+
+  /// Fährt in die Übersicht, wenn das Ziel nicht frei im Bild steht.
+  void _frameWay(
+    _FactTeaser teaser, {
+    required MapPosition user,
+    required bool isFar,
+  }) {
     reportDetached(
       _host.projectToScreen(<MapPosition>[teaser.position]).then((
         List<MapScreenPoint?> located,
@@ -1583,9 +1785,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         if (camera == null || viewport == null) {
           return;
         }
+        final double coveredBelow = _coveredBelow();
         final MapScreenPoint? at = located.isEmpty ? null : located.first;
         // Keine Antwort oder ein gespiegelter Punkt zählt als „nicht im
         // Bild“, wie der `catch` der Quelle `onScreen` auf `false` lässt.
+        // Nah am Ziel bleibt der Blick ohne Antwort stehen.
+        if (at == null && !isFar) {
+          return;
+        }
         if (at != null && at.isInFrontOfCamera) {
           // Gerätepixel in Stilpixel, Begründung an
           // `FactBalloonOverlay._balloonAt`.
@@ -1594,6 +1801,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             x: at.xInScreenPixels / pixelRatio,
             y: at.yInScreenPixels / pixelRatio,
             viewport: viewport,
+            coveredBelow: coveredBelow,
           )) {
             return;
           }
@@ -1608,6 +1816,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             viewport: viewport,
             currentPitch: camera.pitch,
             currentBearing: camera.bearing,
+            coveredBelow: coveredBelow,
           ),
         );
         setState(() {
@@ -1902,4 +2111,44 @@ class _FactTeaser {
     zoomBeforeOverview: inOverview ? zoomBeforeOverview : null,
     isForTour: isForTour,
   );
+}
+
+/// Lässt einen Tipp zu [layer] durch, wenn dort etwas liegt (P121, E-519).
+///
+/// Am eigenen Ort steht die Figur genau vor dem Ballon, wie in der Quelle. Der
+/// Tipp gilt dann der Geschichte und nicht der Figur.
+class _YieldsTapsTo extends SingleChildRenderObjectWidget {
+  const _YieldsTapsTo({required this.layer, required super.child});
+
+  final GlobalKey layer;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderYieldsTapsTo(layer);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderYieldsTapsTo renderObject,
+  ) => renderObject.layerKey = layer;
+}
+
+class _RenderYieldsTapsTo extends RenderProxyBox {
+  _RenderYieldsTapsTo(this.layerKey);
+
+  GlobalKey layerKey;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final RenderObject? below = layerKey.currentContext?.findRenderObject();
+    if (below is RenderBox &&
+        below.hasSize &&
+        below.hitTest(
+          BoxHitTestResult(),
+          position: below.globalToLocal(localToGlobal(position)),
+        )) {
+      return false;
+    }
+    return super.hitTest(result, position: position);
+  }
 }

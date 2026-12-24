@@ -100,8 +100,9 @@ void main() {
       citySteps: const <int>[10, 25, 50, 80],
     );
 
-    test('zählt verdiente Medaillen', () {
-      expect(board.earnedCount, 1);
+    test('zählt verdiente Medaillen, der Stadtkenner gehört dazu (P121)', () {
+      expect(board.earnedCount, 3);
+      expect(board.shownCount, 4);
     });
 
     test('trennt angefangene und unberührte Städte', () {

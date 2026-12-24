@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
@@ -86,10 +87,13 @@ void main() {
 
       expect(session().isSubmitting, isTrue);
       expect(session().result, isNull);
+      // Es kann Coins geben, also liest solange niemand den Stand (E-680).
+      expect(container.read(loadRecoveryProvider).isHolding, isTrue);
 
       pending.complete(right());
       await running;
       expect(session().isSubmitting, isFalse);
+      expect(container.read(loadRecoveryProvider).isHolding, isFalse);
     });
 
     test('ein zweiter Tipp währenddessen schickt nichts', () async {
@@ -321,6 +325,41 @@ void main() {
       await notifier().showNextHint(_puzzle);
       expect(repository.reveals.single.shownPrice, 3);
       expect(coins('anna'), 42);
+    });
+
+    group('schon geholt, aber hier noch nicht zu sehen (P121, Fund 18)', () {
+      const PuzzleHint opened = PuzzleHint(
+        number: 1,
+        price: 0,
+        isOpen: true,
+        text: 'Text 1',
+      );
+
+      test('der Knopf zeigt ihn und nimmt nicht gleich den nächsten', () async {
+        repository
+          ..hintList = <PuzzleHint>[opened, closed(2)]
+          ..onReveal = (SentReveal sent) async => bought(sent);
+
+        await notifier().showNextHint(_puzzle);
+        expect(texts(), <String?>['Text 1', null]);
+        expect(repository.reveals, isEmpty);
+
+        await notifier().showNextHint(_puzzle);
+        expect(texts(), <String?>['Text 1', 'Text 2']);
+      });
+
+      test('beim Öffnen kommt er von allein, ohne etwas zu holen', () async {
+        repository.hintList = <PuzzleHint>[opened, closed(2)];
+        await notifier().restoreHints(_puzzle);
+        expect(texts(), <String?>['Text 1', null]);
+        expect(repository.reveals, isEmpty);
+      });
+
+      test('ist noch keiner offen, bleibt alles wie vorher', () async {
+        repository.hintList = <PuzzleHint>[closed(1, price: 3)];
+        await notifier().restoreHints(_puzzle);
+        expect(session().hints, isNull);
+      });
     });
 
     test('ein geänderter Preis kauft nicht, sondern zeigt den neuen', () async {

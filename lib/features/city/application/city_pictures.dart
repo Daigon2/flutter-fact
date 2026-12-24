@@ -68,6 +68,7 @@ const List<CityPicture> _pictures = <CityPicture>[
   ),
   CityPicture(
     id: 'regensburg_1',
+    showsWholeCity: false,
     title: 'Regensburg danube night jan25',
     author: 'Noahidsmith',
     license: CityPictureLicense.ccBySa40,
@@ -76,6 +77,7 @@ const List<CityPicture> _pictures = <CityPicture>[
   ),
   CityPicture(
     id: 'weimar_1',
+    showsWholeCity: false,
     title: 'Stadtschloss weimar bastille ilmpark 2025',
     author: 'Thuringius',
     license: CityPictureLicense.cc0,
@@ -84,6 +86,7 @@ const List<CityPicture> _pictures = <CityPicture>[
   ),
   CityPicture(
     id: 'goettingen_1',
+    showsWholeCity: false,
     title: 'Goettingen Marktplatz Oct06 Antilived',
     author: 'Daniel Schwen',
     editor: 'Antilived',

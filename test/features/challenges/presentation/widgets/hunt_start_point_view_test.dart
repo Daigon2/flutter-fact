@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../../support/text_contrast.dart';
+import '../../../../support/unbroken_words.dart';
 
 /// Der Startpunkt-Picker, `HotspotPickView` in
 /// `02_Frontend/app/screen-challenge.jsx:2979-3102`.
@@ -110,6 +111,30 @@ void main() {
   });
 
   group('Kopfbereich', () {
+    testWidgets('der gewählte Startpunkt ist auch zu hören (P121, E-621)', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pump(tester, options: _twoOptions);
+      await tester.tap(find.byKey(HuntStartPointView.optionKey(1)));
+      await tester.pump();
+      for (final (int index, bool selected) in <(int, bool)>[
+        (0, false),
+        (1, true),
+      ]) {
+        expect(
+          tester.getSemantics(find.byKey(HuntStartPointView.optionKey(index))),
+          isSemantics(
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: selected,
+            hasTapAction: true,
+          ),
+        );
+      }
+      handle.dispose();
+    });
+
     testWidgets('zeigt Zähler, Überschrift und Unterzeile', (
       WidgetTester tester,
     ) async {
@@ -203,6 +228,29 @@ void main() {
 
       // `defaultIdx` ist in der Quelle immer 0, `:3040`.
       expect(picked, <MapPosition>[_userPosition]);
+    });
+
+    testWidgets('E-526: liegt bei „Hier“ nichts, ist die nächste Zeile '
+        'vorausgewählt', (WidgetTester tester) async {
+      final List<MapPosition> picked = <MapPosition>[];
+      await pump(
+        tester,
+        options: <HuntStartOption>[
+          const HuntStartOption(
+            point: _userPosition,
+            density: HuntDensityLabel.localLow,
+            metersToNearestStory: 6700,
+          ),
+          _twoOptions.last,
+        ],
+        onPick: picked.add,
+        language: AppLanguage.en,
+      );
+      expect(find.text('Nearest story 6.7 km away'), findsOneWidget);
+      await tester.tap(find.byKey(HuntStartPointView.startKey));
+      await tester.pumpAndSettle();
+
+      expect(picked, <MapPosition>[_marienplatz]);
     });
 
     testWidgets('ein Tipp auf die zweite Zeile ändert das Ergebnis', (
@@ -575,6 +623,26 @@ void main() {
       final Rect back = tester.getRect(find.byKey(HuntStartPointView.backKey));
 
       expect(back.top - start.bottom, closeTo(8, 0.01));
+    });
+
+    testWidgets('E-526: auf 320 bei Schrift 3 bricht kein Wort', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        options: <HuntStartOption>[
+          const HuntStartOption(
+            point: _userPosition,
+            density: HuntDensityLabel.localLow,
+            metersToNearestStory: 6700,
+          ),
+          ..._fourOptions,
+        ],
+        size: const Size(320, 568),
+        textScale: 3,
+      );
+      expect(tester.takeException(), isNull);
+      expectNoBrokenWords(tester);
     });
 
     // Muster 1 und 2 aus `REBUILD_STATUS.md`: ein Umbruch ist kein Überlauf,

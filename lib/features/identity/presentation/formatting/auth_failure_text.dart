@@ -20,10 +20,12 @@
 library;
 
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/new_password_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 
 /// Schlüssel für falsche Zugangsdaten, PWA `screen-auth.jsx:174`.
 const String authInvalidLoginKey = 'onboarding.errInvalidLogin';
@@ -55,13 +57,19 @@ const String authTermsNotAcceptedKey = 'signup.errAcceptTerms';
 /// ist vorläufig (J82).
 const String authAgeNotConfirmedKey = 'signup.errConfirmAge';
 
-/// Schlüssel für einen fehlenden oder unbrauchbaren Username, PWA
-/// `screen-auth.jsx:723-727`.
+/// Schlüssel für einen fehlenden Benutzernamen.
 ///
-/// Der Text ist "Pflichtfeld" und deckt damit auch die Fälle "schon vergeben"
-/// und "ungültig" ab. Das Feld selbst sagt über Rahmenfarbe und Abzeichen
-/// schon, was los ist.
-const String authUsernameRequiredKey = 'username.required';
+/// Die PWA sagt hier `username.required`, also nur „Pflichtfeld“, auch wenn
+/// der Name dasteht und vergeben oder ungültig ist (`screen-auth.jsx:723-727`).
+/// Seit P121 sagt jeder Fall, was fehlt.
+const String authUsernameMissingKey = 'signup.errUsernameMissing';
+
+/// Schlüssel, solange die Prüfung des Namens noch läuft (P121).
+const String authUsernameCheckingKey = 'signup.errUsernameChecking';
+
+/// Schlüssel für einen Namen, der vergeben, ungültig oder gesperrt ist
+/// (P121). Der genaue Grund steht am Feld.
+const String authUsernameUnusableKey = 'signup.errUsername';
 
 /// Schlüssel für eine schon registrierte Adresse, PWA `screen-auth.jsx:176`.
 const String authAlreadyRegisteredKey = 'onboarding.errAlreadyRegistered';
@@ -72,6 +80,9 @@ const String authPasswordRejectedKey = 'auth.error.weakPassword';
 /// Schlüssel für ein zu kurzes neues Passwort, PWA `screen-auth.jsx:923`.
 /// Trägt den Platzhalter `{n}`.
 const String newPasswordTooShortKey = 'auth.newPw.tooShort';
+
+/// Schlüssel für ein Passwort, das der Server als zu lang ablehnt (P121).
+const String passwordTooLongKey = 'auth.pw.tooLong';
 
 /// Schlüssel für zwei verschiedene neue Passwörter, PWA
 /// `screen-auth.jsx:924`.
@@ -105,9 +116,14 @@ String authFailureTextKey(Object error) {
     LoginInputIncomplete() || SignupInputIncomplete() => authRequiredKey,
     SignupTermsNotAccepted() => authTermsNotAcceptedKey,
     SignupAgeNotConfirmed() => authAgeNotConfirmedKey,
-    SignupUsernameUnusable() => authUsernameRequiredKey,
+    SignupUsernameUnusable(:final UsernameStatus status) => switch (status) {
+      UsernameStatus.idle => authUsernameMissingKey,
+      UsernameStatus.checking => authUsernameCheckingKey,
+      _ => authUsernameUnusableKey,
+    },
     NewPasswordTooShort() => newPasswordTooShortKey,
     NewPasswordMismatch() => newPasswordMismatchKey,
+    PasswordTooLong() => passwordTooLongKey,
     PasswordResetEmailMissing() => passwordResetEmailMissingKey,
     // Antworten des Backends.
     AuthResetLinkInvalid() => resetLinkInvalidKey,

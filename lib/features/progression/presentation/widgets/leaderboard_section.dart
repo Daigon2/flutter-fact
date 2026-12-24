@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -112,8 +114,20 @@ class LeaderboardSection extends ConsumerWidget {
             ],
           ),
         ),
+        // Wofür es Punkte gibt, stand nirgends (P121, E-636).
+        _note(
+          <String>[
+            strings.text(
+              'ranking.pointsNote',
+              params: const <String, String>{'n': '$scorePerStory'},
+            ),
+            if (filter.period == RankingPeriod.week)
+              strings.text('ranking.weekNote'),
+          ].join(' '),
+          colors,
+        ),
         if (top.hasError) ...<Widget>[
-          _note(strings.text('ranking.failed'), colors),
+          _note(ref.watch(failedTextProvider('ranking.failed')), colors),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton(
@@ -164,7 +178,7 @@ class LeaderboardSection extends ConsumerWidget {
 
   static Widget _note(String text, FactColors colors) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Text(
+    child: WholeWordText(
       text,
       style: FactTypography.bodyText.copyWith(fontSize: 14, color: colors.ink2),
     ),
@@ -209,6 +223,7 @@ class _FilterButton extends StatelessWidget {
       ],
     );
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       label: label,
@@ -317,7 +332,7 @@ class _PlayerRow extends StatelessWidget {
               ),
             ],
           );
-    final Widget pointsText = Text(
+    final Widget pointsText = WholeWordText(
       points,
       style: FactTypography.mono.copyWith(fontSize: 12, color: colors.ink2),
     );

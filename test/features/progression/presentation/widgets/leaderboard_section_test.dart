@@ -152,7 +152,41 @@ void main() {
     expect(find.text('120 Punkte'), findsNWidgets(2));
     expect(find.text('1 Punkt'), findsOneWidget);
     // `score` sind Punkte; „120 Geschichten“ wäre falsch.
-    expect(find.textContaining('Geschichte'), findsNothing);
+    expect(find.textContaining('120 Geschichten'), findsNothing);
+  });
+
+  group('wofür es Punkte gibt (E-636)', () {
+    const Map<AppLanguage, ({String points, String week, String all})> texts =
+        <AppLanguage, ({String points, String week, String all})>{
+          AppLanguage.de: (
+            points:
+                'Jede gesammelte Geschichte bringt 10 Punkte, Rätsel keine.',
+            week: 'Jeden Montag beginnt die Woche für alle wieder bei null.',
+            all: 'Gesamt',
+          ),
+          AppLanguage.en: (
+            points:
+                'Every story you collect earns 10 points. Puzzles don’t earn '
+                'any.',
+            week: 'Every Monday the weekly list starts again from zero.',
+            all: 'All time',
+          ),
+        };
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('${language.code}: ein Satz, für die Woche einer mehr', (
+        tester,
+      ) async {
+        final ({String points, String week, String all}) text =
+            texts[language]!;
+        await pumpSection(tester, language: language);
+        expect(find.text('${text.points} ${text.week}'), findsOneWidget);
+
+        await tester.tap(find.text(text.all));
+        await tester.pumpAndSettle();
+        expect(find.text(text.points), findsOneWidget);
+        expect(find.textContaining(text.week), findsNothing);
+      });
+    }
   });
 
   group('Filter (P24)', () {
@@ -663,7 +697,7 @@ void main() {
     repository.ownByAccount['konto-1'] = far;
     await pumpSection(tester, language: AppLanguage.en);
 
-    for (final String label in <String>['Week', 'All-time', 'Global']) {
+    for (final String label in <String>['This week', 'All time', 'Global']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     expect(find.text('120 points'), findsNWidgets(2));

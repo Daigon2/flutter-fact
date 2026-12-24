@@ -5,7 +5,6 @@ library;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
-import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
@@ -112,22 +111,6 @@ class ToursOnMainMap extends ConsumerWidget {
   void _explore(WidgetRef ref) =>
       ref.read(mapModeProvider.notifier).select(MapMode.factFinder);
 
-  Future<void> _askLocation(WidgetRef ref) {
-    final LocationAccessNotifier access = ref.read(
-      locationAccessProvider.notifier,
-    );
-    switch (ref.read(locationAccessProvider)) {
-      case LocationPhase.primeCard || LocationPhase.later:
-        // Wer hier tippt, hat gerade gesagt, wofür. Die Erklärkarte wäre eine
-        // zweite Frage.
-        access.showCard();
-        return access.allow();
-      case LocationPhase.denied || LocationPhase.serviceOff:
-        return access.openSettings();
-      case LocationPhase.active ||
-          LocationPhase.checking ||
-          LocationPhase.requesting:
-        return Future<void>.value();
-    }
-  }
+  Future<void> _askLocation(WidgetRef ref) =>
+      ref.read(locationAccessProvider.notifier).turnOn();
 }

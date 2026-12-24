@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
 import 'package:fact_app/features/daily/application/daily_session.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,6 +63,90 @@ void main() {
 
   const DailyKey guestKey = (account: null, languageCode: 'de');
   const DailyKey accountKey = (account: 'konto-a', languageCode: 'de');
+
+  group('Lese-Serie (P121, Fund 6)', () {
+    for (final DailyKey key in <DailyKey>[guestKey, accountKey]) {
+      test('die Geschichte des Tages zählt als gelesen, '
+          '${key.account == null ? 'ohne' : 'mit'} Konto', () async {
+        final ProviderContainer c = container(account: key.account);
+        await open(c, key);
+        expect(
+          c.read(readDaysProvider),
+          isEmpty,
+          reason: 'die Frage allein ist noch keine Geschichte',
+        );
+
+        await c.read(dailySessionProvider(key).notifier).choose('c2');
+        await settle();
+        expect(c.read(readDaysProvider), hasLength(1));
+      });
+    }
+
+    test('auch ohne Tipp, mit „Direkt lesen“', () async {
+      final ProviderContainer c = container();
+      await open(c, guestKey);
+      await c.read(dailySessionProvider(guestKey).notifier).skip();
+      await settle();
+      expect(c.read(readDaysProvider), hasLength(1));
+    });
+  });
+
+  group('wer das Blatt vor der Antwort schließt (E-631)', () {
+    Future<ProviderContainer> answerAndLeave(DailyKey key) async {
+      final ProviderContainer c = container(account: key.account)
+        ..listen(dailyFeedProvider(key), (_, _) {});
+      final ProviderSubscription<DailySessionState> page = c.listen(
+        dailySessionProvider(key),
+        (_, _) {},
+      );
+      await settle();
+      final Completer<void> answer = server.hold = Completer<void>();
+      unawaited(c.read(dailySessionProvider(key).notifier).choose('c2'));
+      await settle();
+      page.close();
+      await settle();
+      server.excludes.clear();
+      answer.complete();
+      await settle();
+      return c;
+    }
+
+    test('hat als Gast trotzdem geantwortet und gelesen', () async {
+      final ProviderContainer c = await answerAndLeave(guestKey);
+      expect(guestStore.read().single.storyId, 'h');
+      expect(c.read(readDaysProvider), hasLength(1));
+      expect(server.excludes, isNotEmpty, reason: 'der Ballon lädt neu');
+      expect(c.exists(dailySessionProvider(guestKey)), isFalse);
+    });
+
+    test('hat mit Konto den Tag für die Serie', () async {
+      final ProviderContainer c = await answerAndLeave(accountKey);
+      expect(c.read(readDaysProvider), hasLength(1));
+      expect(server.excludes, isNotEmpty, reason: 'der Ballon lädt neu');
+    });
+
+    test('schenkt den Tag nicht dem nächsten Konto', () async {
+      String? account = accountKey.account;
+      final ProviderContainer c = ProviderContainer(
+        overrides: [
+          dailyRepositoryProvider.overrideWithValue(server),
+          dailyGuestStoreProvider.overrideWithValue(guestStore),
+          dailyAccountProvider.overrideWith((ref) => account),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(dailySessionProvider(accountKey), (_, _) {});
+      await settle();
+      final Completer<void> answer = server.hold = Completer<void>();
+      unawaited(c.read(dailySessionProvider(accountKey).notifier).choose('c2'));
+      await settle();
+      account = 'konto-b';
+      c.invalidate(dailyAccountProvider);
+      answer.complete();
+      await settle();
+      expect(c.read(readDaysProvider), isEmpty);
+    });
+  });
 
   group('Gast', () {
     test(
@@ -198,6 +286,21 @@ void main() {
         final DailySessionState failed = await open(c, accountKey);
         expect(failed.phase, DailyPhase.failed);
         await c.read(dailySessionProvider(accountKey).notifier).reload();
+        expect(
+          c.read(dailySessionProvider(accountKey)).phase,
+          DailyPhase.ready,
+        );
+      },
+    );
+
+    test(
+      'nach einem Funkloch lädt das Vollbild von selbst (P121, E-553)',
+      () async {
+        server.feedFailure = const DailyUnavailable(code: 'offline');
+        final ProviderContainer c = container(account: 'konto-a');
+        await open(c, accountKey);
+        c.read(loadRecoveryProvider).retryNow();
+        await settle();
         expect(
           c.read(dailySessionProvider(accountKey)).phase,
           DailyPhase.ready,

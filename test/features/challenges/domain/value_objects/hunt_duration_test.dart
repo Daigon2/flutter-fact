@@ -16,7 +16,7 @@ void main() {
     // stehen hier als Literale und nicht als Ausdruck über die Aufzählung:
     // eine Zusicherung gegen die Konstante, die sie festnageln soll, ist immer
     // wahr.
-    expect(HuntDuration.thirty.stopCount, 5);
+    expect(HuntDuration.thirty.stopCount, 4);
     expect(HuntDuration.sixty.stopCount, 7);
     expect(HuntDuration.ninety.stopCount, 9);
   });

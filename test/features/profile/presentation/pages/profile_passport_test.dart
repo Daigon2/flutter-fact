@@ -3,6 +3,7 @@ import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
@@ -11,6 +12,7 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
@@ -27,6 +29,7 @@ import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/identity/presentation/pages/signup_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_header_band.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
@@ -56,6 +59,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/text_contrast.dart';
 import '../../../creator/fake_submission_repository.dart';
 import '../../../identity/fake_auth_repository.dart';
 import '../../../progression/fake_kiosk_repository.dart';
@@ -108,6 +112,7 @@ void main() {
         key: UniqueKey(),
         retry: (int count, Object error) => null,
         overrides: [
+          loadRecoveryProbeProvider.overrideWithValue(() async => !offline),
           lastStandingStoreProvider.overrideWithValue(
             KeyValueLastStandingStore(device),
           ),
@@ -156,10 +161,13 @@ void main() {
             FakeSubmissionRepository()
               ..isOffline = offline
               ..list = <MySubmission>[
-                for (int i = 0; i < stories; i++)
+                // Eine wartet noch und zählt nicht mit (E-664).
+                for (int i = 0; i < (stories == 0 ? 0 : stories + 1); i++)
                   MySubmission(
                     id: 'story-$i',
-                    state: SubmissionState.submitted,
+                    state: i == stories
+                        ? SubmissionState.submitted
+                        : SubmissionState.approved,
                     createdAt: DateTime.utc(2026, 12, 18),
                     title: 'Geschichte $i',
                     isReadable: true,
@@ -215,6 +223,19 @@ void main() {
 
   ThemeMode themeMode(WidgetTester tester) =>
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+
+  testWidgets('der Kasten für Gäste führt gleich zur Registrierung (P121, '
+      'Fund 25)', (tester) async {
+    await pumpApp(tester);
+    final Finder button = inside(guestKey, find.text('Konto erstellen'));
+
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SignupPage), findsOneWidget);
+  });
 
   group('Gekaufter Rahmen und Titel (P44c)', () {
     testWidgets('ohne Kauf weder Rahmen noch Titel', (tester) async {
@@ -501,7 +522,7 @@ void main() {
       );
       expect(inside(bandKey, find.text('PASSPORT')), findsOneWidget);
       for (final String label in <String>[
-        'FACTS',
+        'STORIES',
         'CREATED',
         'MEDALS',
         'COINS',
@@ -579,6 +600,8 @@ void main() {
       ]) {
         expect(find.bySemanticsLabel(heard), findsOneWidget, reason: heard);
       }
+      // Eigene Geschichten haben keine Fotos.
+      expect(find.text('📸'), findsNothing);
       // Nebeneinander in dieser Reihenfolge.
       final List<double> x = <double>[
         for (final String label in <String>[
@@ -762,13 +785,15 @@ void main() {
     Finder settingLabels() => find.descendant(
       of: find.byType(ProfileSettingRow),
       matching: find.byWidgetPredicate(
-        (Widget w) => w is Text && w.key == ProfileSettingRow.labelKey,
+        (Widget w) => w is WholeWordText && w.key == ProfileSettingRow.labelKey,
       ),
     );
 
     List<String> order(WidgetTester tester) => <String>[
-      for (final Text label in tester.widgetList<Text>(settingLabels()))
-        label.data!,
+      for (final WholeWordText label in tester.widgetList<WholeWordText>(
+        settingLabels(),
+      ))
+        label.text,
     ];
 
     testWidgets('mit Konto, in dieser Reihenfolge', (tester) async {
@@ -923,6 +948,38 @@ void main() {
       );
       semantics.dispose();
     });
+
+    for (final bool dark in <bool>[false, true]) {
+      testWidgets('der Knopf im Kopfband hebt sich vom Verlauf ab, '
+          '${dark ? 'dunkel' : 'hell'} (P121, Fund 25)', (tester) async {
+        if (dark) {
+          await device.writeString(KeyValueThemeChoiceStore.storageKey, 'dark');
+        }
+        await pumpApp(tester);
+        final Finder toggle = find.byKey(ProfileHeaderBand.themeToggleKey);
+        final Color ground = tester
+            .widget<Material>(
+              find.descendant(of: toggle, matching: find.byType(Material)),
+            )
+            .color!;
+        final Icon icon = tester.widget<Icon>(
+          find.descendant(of: toggle, matching: find.byType(Icon)),
+        );
+
+        // Rechts endet der Verlauf in Gold, darauf war der gelbe Mond weg.
+        expect(
+          contrastRatioOf(
+            icon.color!,
+            Color.alphaBlend(ground, ProfileHeaderBand.gold),
+          ),
+          greaterThanOrEqualTo(3),
+        );
+        expect(
+          icon.icon,
+          dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+        );
+      });
+    }
 
     testWidgets('dunkel übersteht den Neustart', (tester) async {
       await device.writeString(KeyValueThemeChoiceStore.storageKey, 'dark');

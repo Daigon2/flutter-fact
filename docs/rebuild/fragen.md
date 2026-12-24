@@ -834,7 +834,7 @@ Nach deinem Ja schreibe ich die Migration.
 
 ## An Janek
 
-### J136 bis J171 Alles nach v1
+### J136 bis J189 Alles nach v1, dazu Fragen aus dem Abschlusstest
 Diese Fragen stehen mit Lage, Möglichkeiten und Empfehlung in den Plänen und werden nur dort
 gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die sich ändern lässt.
 
@@ -858,6 +858,114 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J171 Den Level-Namen als Titel tragen?** Der Prototyp lässt „Kenner“ und die anderen
   Level-Namen als Titel wählen. Unser Server kennt nur gekaufte Titel. **Empfehlung:** nach dem
   Start, es braucht eine kleine Datenbankänderung.
+- **J172 Kopf einer Geschichte ohne Bild: entschieden (Janek, 23.12.2026).** Ziel ist ein Bild zu
+  jeder Geschichte. Bis dahin steht oben niedrig das Bild der Stadt mit „Blick über München“;
+  hat eine Stadt keines, das Farbband der Kategorie. Die kleine Karte ist verworfen. Gebaut
+  mit 32 % der Bildschirmhöhe, die Höhe liegt Janek mit 26 und 38 % zum Vergleich vor.
+- **J173 Kurzer Text vor der Standortabfrage: ja (Janek, 23.12.2026)**, mit einem Link auf alle
+  Einzelheiten.
+- **J174 Jede begonnene Stadt zählt als Medaille mit: ja (Janek, 23.12.2026).**
+- **J176 Geschichte einer Station nach falscher Antwort lesen?** **Empfehlung, so gebaut:** nur,
+  wenn sie gesammelt ist, sonst verrät sie die Lösung.
+- **J177 30 Minuten mit höchstens vier statt fünf Stationen, auf den Karten „bis zu“?**
+  **Empfehlung, so gebaut:** ja, mit fünf dauert es rund 50 Minuten (E-521).
+- **J178 Ab wann vor einem weiten Weg zur ersten Station warnen?** **Empfehlung, so gebaut:** ab
+  einem Drittel der gewählten Zeit, bei 30 Minuten also ab 10 Minuten Weg.
+- **Zu J172, was die Fakten-Pipeline je Bild liefern muss** (P128): Bilddatei, Urheber, Quelle,
+  Lizenz mit Link und eine Bildbeschreibung auf Deutsch und Englisch. Das Einspielen macht
+  `tool/import_pictures.dart`, sobald Dairen den Vorschlag (PR 124) angenommen hat.
+- **J179 „Foto aus Weimar“ statt „Blick über Weimar“?** Drei Stadtbilder (Weimar, Regensburg,
+  Göttingen) sind von unten aufgenommen. **Empfehlung, so gebaut:** ja. Die Vorschau im Creator
+  behält ihren alten Kopf, bis dort Fotos dazukommen (P127).
+- **J180 Zwei Sätze im Datenschutz angepasst.** Die Karte vor der Standortabfrage nennt nur noch
+  das Wichtigste, der Text hinter ihrem Link alle drei Fälle. Beide Sprachfassungen sagen das
+  jetzt so. Gehört mit zur Prüfung durch den Anwalt.
+- **J181 Goldener Ballon nach jedem Start: überholt durch E12 (Janek, 23.12.2026).** Die Geschichte
+  des Tages bekommt einen festen goldenen Kreis (P134). Bis der gebaut ist, steht der Ballon nach
+  jedem Start da, solange sie ungelesen ist.
+- **J182 „Beliebt“ im Kiosk?** So heißt die mittlere Preisstufe, gemessen ist nichts.
+  **Empfehlung:** das Wort weglassen, bis die App es wirklich weiß.
+- **J183 Heißt eine Rallye mit Freunden auf Englisch „round“ oder „game“?** **Empfehlung, so
+  gebaut:** „round“.
+- **J184 Ein Name je Sache auch auf Deutsch?** Eine Kategorie heißt mal „Fun-Fact“, mal
+  „Kurioses“. Die Schwierigkeit heißt in der Jagd „Besucher, Entdecker, Urgestein“, im Rätsel
+  „leicht, mittel, schwer“. **Empfehlung:** „Kurioses“ und überall leicht, mittel, schwer.
+- **J185 Schätzrätsel sagen „wer am nächsten dran ist, gewinnt“**, dabei spielt man allein. Das
+  steht in elf Rätseln der Datenbank. **Empfehlung:** Die neuen Rätsel aus der Pipeline nennen
+  stattdessen, wie nah man dran sein muss.
+- **J186 Mails in der Sprache des Kontos?** Heute stehen Deutsch und Englisch in einer Mail.
+  **Empfehlung:** für den Start so lassen.
+- **Zu E-567:** In zwei von Janeks eigenen englischen Sätzen (P47) sind nur Wörter getauscht:
+  „Your travel book keeps every story you've collected.“ und „Crack the clues, solve puzzles on
+  the spot and collect stories as you go.“
+- **J195 Liste „Geschichten in der Nähe“ für Menschen, die nichts sehen?** Nahe Ballons lassen
+  sich jetzt vorlesen, weiter entfernte nicht. **Empfehlung:** ja, als eigener Schritt mit Skizze.
+- **J196 Soll der Knopf „Audio-Guide“ auf dem Startbild zeigen, dass er an ist?** **Empfehlung:**
+  ja, „Audio-Guide an“, und ein zweiter Tipp schaltet ihn aus.
+- **J197 „Spielen“ und „1/2“ im roten Kopf sind etwas blass** (4,2 zu 1 statt 4,5). **Empfehlung:**
+  mit P133 dunkler machen.
+- **J198 Der goldene Ballon hat für Vorlesehilfen keine Aktion**, und seine Blase kann unter der
+  Standort-Anzeige liegen. **Empfehlung:** mit dem goldenen Kreis lösen (P134).
+- **J199 Der Kartennachweis wächst ab 200 Prozent nur so weit, wie er Platz hat.**
+  **Empfehlung:** so lassen.
+- **J200 Lese-Serie nach dem Abmelden behalten?** Heute wird sie gelöscht, und der Dialog sagt es.
+  **Empfehlung:** auf dem Handy unter dem Konto aufheben, dann ist sie nach dem Anmelden wieder
+  da. Auf einem neuen Handy beginnt sie trotzdem bei null.
+- **J201 Pausen in der Jagd als Spielzeit zählen?** **Empfehlung:** Pausen über drei Stunden nicht.
+- **J202 Zählt eine Geschichte um 2 Uhr nachts für „Nachteule“?** Heute zählt sie als
+  „Frühaufsteher“. **Empfehlung:** Nachteule von 22 bis 4 Uhr, Frühaufsteher von 4 bis 8 Uhr.
+- **J203 Coins und Level** (`docs/rebuild/p121-vorschlag-coins-und-level.md`): Zwei Dinge im Kiosk
+  kann heute niemand bekommen, und ab Woche zwei gibt es kaum etwas zu verdienen. A: drei
+  Level senken. B: Rätsel besser bezahlen. C: Coins für die Geschichte des Tages.
+  **Empfehlung:** A sofort, C nach dem Start.
+- **J204 Zum Start etwa fünf Geschichten zurückhalten** und jede Woche neue bringen?
+  **Empfehlung:** ja.
+- **J207 Höchstens zehn eingereichte Geschichten in 24 Stunden je Konto?** Gilt auch für die
+  Redaktion, und Zurückgezogenes zählt mit. **Empfehlung:** ja.
+- **J208 Höchstens 10000 Zeichen je Geschichte?** Die Grenze ist neu. **Empfehlung:** ja.
+- **J209 Die Person liest den Grund wörtlich, wenn ihre Geschichte heruntergenommen wird.**
+  **Empfehlung:** ja, und die Redaktionsseite sagt es direkt am Feld.
+- **J210 Soll der Name der Stelle unter der Geschichte stehen?** **Empfehlung:** ja, die
+  Redaktion bestätigt ihn bei der Freigabe.
+- **J211 Passen die neuen Texte rund um eigene Geschichten?** Sie stehen im Protokoll des PR.
+  **Empfehlung:** ja.
+- **J213 Wie soll die Redaktion arbeiten (P141)?** A: in der App, eine Geschichte nach der
+  anderen. B: Liste in der App, je Geschichte eine lange Seite. C: zwei Spalten am Computer.
+  **Empfehlung:** A. C später dazu, wenn an vielen Abenden mehr als zehn Geschichten warten.
+- **J214 Abends nur entscheiden und später am Stück übersetzen?** Bis dahin steht die Geschichte
+  nicht auf der Karte. **Empfehlung:** ja.
+- **J215 Soll eine KI die Übersetzung vorschlagen?** **Empfehlung:** ohne anfangen, mit Kopieren
+  in die eigene Übersetzer-App. Bei etwa zehn Geschichten in der Woche neu entscheiden.
+- **J216 Zehn Sekunden „Rückgängig“ nach jeder Entscheidung?** Danach ist sie endgültig.
+  **Empfehlung:** ja.
+- **J217 Ein endgültiges Nein neben „Verbessern lassen“?** Heute bekommt auch Werbung „Überarbeite
+  sie und schick sie wieder ab“. **Empfehlung:** ja, braucht eine kleine Änderung am Server.
+- **J218 Tablets im Play Store vorerst ausschließen?** Die App läuft dort, aber mit winziger
+  Schrift und gedehnten Seiten. **Empfehlung:** ja, das lässt sich jederzeit zurücknehmen.
+- **J219 Darf die Ortung in Reisebuch und Profil nach zwei Minuten ruhen?** Nicht bei Audio,
+  Rundgang, Rallye, Schnitzeljagd oder gekaufter Spur. **Empfehlung:** ja, aber erst nach einer
+  Messung am echten Handy, wie viel Akku es spart und wie lange die Ortung danach braucht.
+- **J222 „Passwort ändern“ im Profil?** Heute muss man sich dafür abmelden und „Vergessen?“
+  antippen. **Empfehlung:** ja.
+- **J223 `fun_fact` ist als Name gesperrt,** weil „fact“ als eigenes Wort zählt. **Empfehlung:** so
+  lassen.
+- **J226 Text, wenn das Konto schon geschlossen, aber noch nicht ganz gelöscht ist (P79)?** Er steht
+  im Entwurf PR #130. **Empfehlung:** so lassen.
+- **J227 Mit dem Konto verschwinden auch alle Sperren gegen diese Person.** Wer sie blockiert
+  hatte, sieht ihre namenlosen Geschichten wieder. **Empfehlung:** in Ordnung.
+- **J228 Liest einmal in der Woche jemand die Geschichten gelöschter Konten auf Namen im Text
+  durch?** **Empfehlung:** ja, das Löschen wartet nicht darauf.
+- **J229 Die Seite zum Löschen verspricht, dass „jeder Verweis“ verschwindet.** Eine Kontonummer ohne
+  Person bleibt an veröffentlichten Geschichten. **Empfehlung:** den Satz ändern, sobald Dairen D74
+  und D78 beantwortet hat.
+- **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
+  gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
+  **Empfehlung:** C, kein neues Paket nötig.
+- **J188 Neue Motive?** Laterne statt Totenkopf bei „Dunkel & Kriminell“, weil dort auch der
+  9. November steht. Schüssel statt Bierkrug, weil es mehrere Städte gibt. Stadttor statt Tokyo
+  Tower bei „Architektur“. **Empfehlung:** ja.
+- **J189 Emojis bei Stickern, Herz und Podestplätzen behalten?** **Empfehlung:** vorerst ja,
+  Medaillen und Stufen aber zeichnen.
 
 ### J135 Zurückwischen auf dem iPhone bei Fakt, Rätsel und Geschichte des Tages
 **Lage (P123):** Die drei Seiten schieben sich jetzt wie im Prototyp von unten herein. Das Wischen

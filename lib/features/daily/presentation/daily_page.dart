@@ -11,7 +11,9 @@ import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/localization/number_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
@@ -24,7 +26,6 @@ import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/presentation/daily_city_extras.dart';
 import 'package:fact_app/features/daily/presentation/daily_header.dart';
-import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
 import 'package:fact_app/features/daily/presentation/daily_red_button.dart';
 import 'package:fact_app/features/daily/presentation/daily_share_button.dart';
 import 'package:flutter/material.dart';
@@ -71,6 +72,9 @@ class DailyPage extends ConsumerWidget {
   /// „Teilen“ unter der aufgelösten Geschichte (P94).
   static const Key shareKey = DailyShareButton.buttonKey;
 
+  /// Die Leiste hinter Uhr und ×, sobald der Kopf weggescrollt ist (P121).
+  static const Key topBarKey = Key('daily-top-bar');
+
   /// Die Geschichte nach der Auflösung.
   static const Key storyKey = Key('daily-story');
 
@@ -103,7 +107,7 @@ class DailyPage extends ConsumerWidget {
     Widget plain(Widget child, {String kicker = 'daily.kicker'}) => ListView(
       padding: EdgeInsets.zero,
       children: <Widget>[
-        DailyHeader(kicker: strings.text(kicker), onClose: onClose),
+        DailyHeader(kicker: strings.text(kicker)),
         child,
       ],
     );
@@ -114,47 +118,138 @@ class DailyPage extends ConsumerWidget {
       extendBody: true,
       bottomNavigationBar: ahead == null
           ? null
-          : _NextBar(
-              question: ahead.question,
-              onPressed: state.busy ? null : session.next,
-            ),
-      body: switch (state.phase) {
-        DailyPhase.loading => plain(
-          const Padding(
-            padding: EdgeInsets.all(48),
-            child: Center(child: CircularProgressIndicator()),
-          ),
-        ),
-        DailyPhase.failed => plain(
-          _Message(
-            text: strings.text('daily.loadFailed'),
-            action: TextButton(
-              key: retryLoadKey,
-              onPressed: session.reload,
-              child: Text(strings.text('creator.locationRetry')),
+          : _NextBar(card: ahead, onPressed: state.busy ? null : session.next),
+      body: _PinnedClose(
+        onClose: onClose,
+        label: strings.text('daily.close'),
+        child: switch (state.phase) {
+          DailyPhase.loading => plain(
+            const Padding(
+              padding: EdgeInsets.all(48),
+              child: Center(child: CircularProgressIndicator()),
             ),
           ),
+          DailyPhase.failed => plain(
+            _Message(
+              text: ref.watch(failedTextProvider('daily.loadFailed')),
+              action: TextButton(
+                key: retryLoadKey,
+                onPressed: session.reload,
+                child: Text(strings.text('creator.locationRetry')),
+              ),
+            ),
+          ),
+          DailyPhase.ready when card == null => _End(
+            state: state,
+            onBackToMap: onBackToMap,
+            onOpenCity: onOpenCity,
+            creditBuilder: creditBuilder,
+          ),
+          DailyPhase.ready => _CardView(
+            // Eine neue Geschichte beginnt oben und ohne alten Zustand
+            // (`key={story.id}`, `scrollTop = 0`).
+            key: ValueKey<String>('daily-card-${card!.question.storyId}'),
+            state: state,
+            session: session,
+            isLast: shown && ahead == null,
+            onBackToMap: onBackToMap,
+            onOpenCity: onOpenCity,
+            creditBuilder: creditBuilder,
+          ),
+        },
+      ),
+    );
+  }
+}
+
+/// Das × bleibt stehen, der Rest scrollt darunter durch (P121, E-514).
+///
+/// Ist der Kopf mit dem Bild weg, liegt hinter dem × eine Leiste in der Farbe
+/// der Seite. Ohne sie liefe der Text durch Uhr und Akkuanzeige.
+class _PinnedClose extends StatefulWidget {
+  const _PinnedClose({
+    required this.child,
+    required this.onClose,
+    required this.label,
+  });
+
+  final Widget child;
+  final VoidCallback onClose;
+  final String label;
+
+  @override
+  State<_PinnedClose> createState() => _PinnedCloseState();
+}
+
+class _PinnedCloseState extends State<_PinnedClose> {
+  /// Abstand des × nach oben, unter der Statusleiste. Sichtbar 44, für den
+  /// Finger 48.
+  static const double _inset = 6;
+  static const double _button = 48;
+
+  bool _isPastHeader = false;
+
+  double get _barHeight =>
+      MediaQuery.paddingOf(context).top + _inset + _button + _inset;
+
+  bool _onMetrics(ScrollMetrics metrics) {
+    if (metrics.axis != Axis.vertical) {
+      return false;
+    }
+    final bool past = metrics.pixels > DailyHeader.height - _barHeight;
+    if (past != _isPastHeader) {
+      setState(() => _isPastHeader = past);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double top = MediaQuery.paddingOf(context).top;
+    final Color bg = context.factColors.bg;
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (ScrollMetricsNotification n) =>
+          n.depth == 0 && _onMetrics(n.metrics),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (ScrollUpdateNotification n) =>
+            n.depth == 0 && _onMetrics(n.metrics),
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            widget.child,
+            if (_isPastHeader)
+              Positioned(
+                key: DailyPage.topBarKey,
+                top: 0,
+                left: 0,
+                right: 0,
+                height: _barHeight,
+                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                  value:
+                      ThemeData.estimateBrightnessForColor(bg) ==
+                          Brightness.dark
+                      ? SystemUiOverlayStyle.light
+                      : SystemUiOverlayStyle.dark,
+                  child: ColoredBox(color: bg),
+                ),
+              ),
+            Positioned(
+              top: top + _inset,
+              right: 10,
+              child: IconButton(
+                tooltip: widget.label,
+                onPressed: widget.onClose,
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(44),
+                  backgroundColor: const Color(0x730E0B09),
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.close, size: 20),
+              ),
+            ),
+          ],
         ),
-        DailyPhase.ready when card == null => _End(
-          state: state,
-          onClose: onClose,
-          onBackToMap: onBackToMap,
-          onOpenCity: onOpenCity,
-          creditBuilder: creditBuilder,
-        ),
-        DailyPhase.ready => _CardView(
-          // Eine neue Geschichte beginnt oben und ohne alten Zustand
-          // (`key={story.id}`, `scrollTop = 0`).
-          key: ValueKey<String>('daily-card-${card!.question.storyId}'),
-          state: state,
-          session: session,
-          isLast: shown && ahead == null,
-          onClose: onClose,
-          onBackToMap: onBackToMap,
-          onOpenCity: onOpenCity,
-          creditBuilder: creditBuilder,
-        ),
-      },
+      ),
     );
   }
 }
@@ -165,17 +260,22 @@ const Cubic _ease = Cubic(0.2, 0.8, 0.2, 1);
 /// „Nächste Geschichte“, immer erreichbar, sobald die Geschichte da ist
 /// (`daily-story.jsx:1022-1042`).
 class _NextBar extends ConsumerWidget {
-  const _NextBar({required this.question, required this.onPressed});
+  const _NextBar({required this.card, required this.onPressed});
 
-  final DailyQuestion question;
+  final DailyCard card;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final Color bg = context.factColors.bg;
+    final DailyQuestion question = card.question;
+    // „Rätselstadt“ nur, wenn auch gefragt wird. Eine Lese-Karte nennt die
+    // Stadt gleich oben, und vorher weiß sie die App nicht (P121, E-510).
     final String? city = question.format == DailyFormat.city
-        ? strings.text('daily.mystery')
+        ? card.isReadCard
+              ? null
+              : strings.text('daily.mystery')
         : ref
               .watch(dailyCitiesProvider)[question.cityId]
               ?.nameIn(ref.watch(appLanguageProvider).code);
@@ -205,7 +305,7 @@ class _NextBar extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 10,
             children: <Widget>[
-              Text(
+              WholeWordText(
                 strings.text('daily.next'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 17.5),
@@ -214,7 +314,7 @@ class _NextBar extends ConsumerWidget {
               // kleinen Geräten ein Drittel der Seite ein.
               if (city != null &&
                   MediaQuery.textScalerOf(context).scale(10) <= 14)
-                Text(
+                WholeWordText(
                   city.toUpperCase(),
                   style: FactTypography.mono.copyWith(
                     fontWeight: FontWeight.w600,
@@ -222,9 +322,11 @@ class _NextBar extends ConsumerWidget {
                     letterSpacing: 0.9,
                   ),
                 ),
-              const ExcludeSemantics(
-                child: Text('→', style: TextStyle(fontSize: 17.5)),
-              ),
+              // Der Pfeil fiele dann in eine eigene Zeile (P121, E-622).
+              if (MediaQuery.textScalerOf(context).scale(10) <= 14)
+                const ExcludeSemantics(
+                  child: Text('→', style: TextStyle(fontSize: 17.5)),
+                ),
             ],
           ),
         ),
@@ -248,7 +350,7 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(
+            WholeWordText(
               text,
               textAlign: TextAlign.center,
               style: FactTypography.bodyText.copyWith(
@@ -286,7 +388,7 @@ class _EndCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
+          WholeWordText(
             strings.text('daily.feed.end'),
             textAlign: TextAlign.center,
             style: FactTypography.emphasis.copyWith(
@@ -314,14 +416,12 @@ class _EndCard extends ConsumerWidget {
 class _End extends ConsumerWidget {
   const _End({
     required this.state,
-    required this.onClose,
     required this.onBackToMap,
     required this.onOpenCity,
     required this.creditBuilder,
   });
 
   final DailySessionState state;
-  final VoidCallback onClose;
   final VoidCallback onBackToMap;
   final ValueChanged<String>? onOpenCity;
   final Widget? Function(BuildContext context, String cityId)? creditBuilder;
@@ -341,7 +441,6 @@ class _End extends ConsumerWidget {
           kicker: strings.text(
             nothingEver ? 'daily.kicker' : 'daily.feed.kicker',
           ),
-          onClose: onClose,
           cityId: today?.question.cityId ?? today?.reveal?.cityId,
           creditBuilder: creditBuilder,
         ),
@@ -381,7 +480,6 @@ class _CardView extends ConsumerStatefulWidget {
     required this.state,
     required this.session,
     required this.isLast,
-    required this.onClose,
     required this.onBackToMap,
     required this.onOpenCity,
     required this.creditBuilder,
@@ -393,7 +491,6 @@ class _CardView extends ConsumerStatefulWidget {
 
   /// Ist nach dieser Geschichte nichts mehr offen?
   final bool isLast;
-  final VoidCallback onClose;
   final VoidCallback onBackToMap;
   final ValueChanged<String>? onOpenCity;
   final Widget? Function(BuildContext context, String cityId)? creditBuilder;
@@ -496,7 +593,6 @@ class _CardViewState extends ConsumerState<_CardView>
     final DailyRecord? record = walk.recordFor(question.storyId);
     final DailyReveal? reveal = state.reveals[question.storyId];
     final bool answered = record != null;
-    final String languageCode = ref.watch(appLanguageProvider).code;
     final String? cityId = reveal?.cityId ?? question.cityId ?? record?.cityId;
     final bool still = MediaQuery.disableAnimationsOf(context);
 
@@ -514,7 +610,6 @@ class _CardViewState extends ConsumerState<_CardView>
                 ? 'daily.cities.kicker'
                 : 'daily.feed.kicker',
           ),
-          onClose: widget.onClose,
           cityId: cityId,
           hidesCity: question.format == DailyFormat.city && !answered,
           stamp: record == null ? null : _stampOf(record, question, strings),
@@ -529,7 +624,7 @@ class _CardViewState extends ConsumerState<_CardView>
               if (state.storyGone)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
+                  child: WholeWordText(
                     strings.text('daily.gone'),
                     style: FactTypography.bodyText.copyWith(
                       color: colors.ink3Text,
@@ -537,7 +632,7 @@ class _CardViewState extends ConsumerState<_CardView>
                   ),
                 ),
               if (!card.isReadCard) ...<Widget>[
-                Text(
+                WholeWordText(
                   strings
                       .text('daily.fmt.${question.format.code}')
                       .toUpperCase(),
@@ -557,14 +652,7 @@ class _CardViewState extends ConsumerState<_CardView>
                   ),
                 ),
                 if (question.format == DailyFormat.estimate)
-                  _estimate(
-                    question,
-                    record,
-                    reveal,
-                    strings,
-                    colors,
-                    languageCode,
-                  )
+                  _estimate(question, record, reveal, strings, colors)
                 else ...<Widget>[
                   const SizedBox(height: 16),
                   ..._choices(question, record, reveal, state, strings, colors),
@@ -597,7 +685,7 @@ class _CardViewState extends ConsumerState<_CardView>
                 ),
               if (state.actionFailure != null && !state.busy)
                 _Message(
-                  text: strings.text('daily.sendFailed'),
+                  text: ref.watch(failedTextProvider('daily.sendFailed')),
                   action: TextButton(
                     key: DailyPage.retryActionKey,
                     onPressed: widget.session.retry,
@@ -621,7 +709,6 @@ class _CardViewState extends ConsumerState<_CardView>
                             reveal,
                             strings,
                             colors,
-                            languageCode,
                           ),
                         const SizedBox(height: 8),
                         _story(reveal, strings, colors),
@@ -718,7 +805,7 @@ class _CardViewState extends ConsumerState<_CardView>
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          WholeWordText(
             reveal.body,
             style: FactTypography.bodyEmphasis.copyWith(
               fontSize: 16,
@@ -728,7 +815,7 @@ class _CardViewState extends ConsumerState<_CardView>
           ),
           if (reveal.source.isNotEmpty) ...<Widget>[
             const SizedBox(height: 8),
-            Text(
+            WholeWordText(
               '${strings.text('daily.source')}: ${reveal.source}',
               style: FactTypography.mono.copyWith(
                 fontSize: 11,
@@ -771,16 +858,18 @@ class _CardViewState extends ConsumerState<_CardView>
               Color fill = colors.surface;
               String? badge;
               if (isAnswer) {
-                border = odd ? colors.red : DailyPage.green;
-                ink = odd ? colors.redText : dailyGreenText(context);
-                fill = Color.alphaBlend(
-                  odd ? const Color(0x14E8380D) : const Color(0x1A16A34A),
-                  colors.bg,
-                );
-                badge = odd ? strings.text('daily.badge.fake') : '✓';
+                // Grün auch für das Erfundene (P121, E-559): es ist die
+                // gesuchte Antwort. Die Quelle malt es rot, und wer richtig
+                // lag, glaubte sich im Irrtum.
+                border = DailyPage.green;
+                ink = dailyGreenText(context);
+                fill = Color.alphaBlend(const Color(0x1A16A34A), colors.bg);
+                badge = odd ? '✓ ${strings.text('daily.badge.fake')}' : '✓';
               } else if (isMine) {
                 border = colors.ink3;
-                badge = answered ? strings.text('daily.badge.mine') : null;
+                badge = answered
+                    ? '✗ ${strings.text('daily.badge.mine')}'
+                    : null;
               }
               final TextStyle style = FactTypography.bodyText.copyWith(
                 fontSize: 15.5,
@@ -831,7 +920,7 @@ class _CardViewState extends ConsumerState<_CardView>
                           child: WholeWordText(choice.label, style: style),
                         ),
                         if (badge != null)
-                          Text(
+                          WholeWordText(
                             badge,
                             style: FactTypography.emphasis.copyWith(
                               fontSize: 12,
@@ -856,7 +945,6 @@ class _CardViewState extends ConsumerState<_CardView>
     DailyReveal? reveal,
     AppStrings strings,
     FactColors colors,
-    String languageCode,
   ) {
     final num min = question.minimum ?? 0;
     final num max = question.maximum ?? 100;
@@ -877,6 +965,7 @@ class _CardViewState extends ConsumerState<_CardView>
 
     // `stepBtn`, 44 × 44 mit „−“ und „+“.
     Widget stepButton(int direction, String label) => Semantics(
+      container: true,
       button: true,
       label: label,
       excludeSemantics: true,
@@ -921,10 +1010,8 @@ class _CardViewState extends ConsumerState<_CardView>
                   children: <Widget>[
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        shown == null
-                            ? '?'
-                            : dailyNumberText(shown, languageCode),
+                      child: WholeWordText(
+                        shown == null ? '?' : strings.number(shown),
                         style: FactTypography.displayTitle.copyWith(
                           fontSize: 40,
                           height: 1.2,
@@ -934,7 +1021,7 @@ class _CardViewState extends ConsumerState<_CardView>
                       ),
                     ),
                     if (question.unit case final String unit)
-                      Text(
+                      WholeWordText(
                         unit,
                         textAlign: TextAlign.center,
                         style: FactTypography.bodyText.copyWith(
@@ -985,7 +1072,7 @@ class _CardViewState extends ConsumerState<_CardView>
                                 ? steps
                                 : null,
                             semanticFormatterCallback: (double value) =>
-                                '${dailyNumberText(snap(value), languageCode)} '
+                                '${strings.number(snap(value))} '
                                 '${question.unit ?? ''}',
                             onChanged: answered || widget.state.busy
                                 ? null
@@ -1020,15 +1107,15 @@ class _CardViewState extends ConsumerState<_CardView>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(dailyNumberText(min, languageCode), style: scale()),
-            Text(dailyNumberText(max, languageCode), style: scale()),
+            WholeWordText(strings.number(min), style: scale()),
+            WholeWordText(strings.number(max), style: scale()),
           ],
         ),
         if (!answered) ...<Widget>[
           if (_guess == null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(
+              child: WholeWordText(
                 strings.text('daily.estimate.hint'),
                 textAlign: TextAlign.center,
                 style: FactTypography.bodyText.copyWith(
@@ -1081,13 +1168,15 @@ class _CardViewState extends ConsumerState<_CardView>
   }
 
   /// Die Zeile über der Geschichte (`resultLine`, `:803-816`).
+  ///
+  /// Anders als dort steht sie auch bei „Richtig!“ da (P121, E-559): der
+  /// Stempel oben rutscht aus dem Bild, sobald die Geschichte aufrückt.
   Widget? _resultLine(
     DailyRecord record,
     DailyQuestion question,
     DailyReveal reveal,
     AppStrings strings,
     FactColors colors,
-    String languageCode,
   ) {
     if (record.action == DailyAction.read) {
       return null;
@@ -1101,37 +1190,47 @@ class _CardViewState extends ConsumerState<_CardView>
       return null;
     }
 
-    final String? text = switch (question.format) {
-      DailyFormat.estimate when record.number == null => strings.text(
-        'daily.res.answer',
-        params: <String, String>{'a': reveal.answerLabel ?? ''},
-      ),
-      DailyFormat.estimate => strings.text(
-        'daily.res.estimate',
-        params: <String, String>{
-          'you': dailyNumberText(record.number!, languageCode),
-          'real': reveal.answerLabel ?? '',
-        },
-      ),
-      DailyFormat.odd when record.correct != true => strings.text(
+    final num? guessed = record.number;
+    final String? compared =
+        question.format == DailyFormat.estimate && guessed != null
+        ? strings.text(
+            'daily.res.estimate',
+            params: <String, String>{
+              'you': strings.number(guessed),
+              'real': reveal.answerLabel ?? '',
+            },
+          )
+        : null;
+    if (record.correct ?? false) {
+      return WholeWordText(
+        <String>['✓ ${strings.text('daily.stamp.right')}', ?compared].join(' '),
+        style: FactTypography.emphasis.copyWith(
+          fontSize: 15,
+          color: dailyGreenText(context),
+        ),
+      );
+    }
+
+    final String text = switch (question.format) {
+      DailyFormat.estimate =>
+        compared ??
+            strings.text(
+              'daily.res.answer',
+              params: <String, String>{'a': reveal.answerLabel ?? ''},
+            ),
+      DailyFormat.odd => strings.text(
         'daily.res.odd',
         params: <String, String>{'a': label(reveal.correctChoiceId) ?? ''},
       ),
-      DailyFormat.city when record.correct != true => strings.text(
+      _ => strings.text(
         'daily.res.answer',
         params: <String, String>{'a': label(reveal.correctChoiceId) ?? ''},
       ),
-      _ => null,
     };
-    return text == null
-        ? null
-        : Text(
-            text,
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 14,
-              color: colors.ink2,
-            ),
-          );
+    return WholeWordText(
+      text,
+      style: FactTypography.bodyText.copyWith(fontSize: 14, color: colors.ink2),
+    );
   }
 }
 
@@ -1180,12 +1279,20 @@ class _StatsView extends ConsumerWidget {
         <({String value, String label})>[
           (value: '${stats.played}', label: strings.text('daily.stats.played')),
           (
-            value: stats.rate == null ? '–' : '${stats.rate} %',
+            value: switch (stats.rate) {
+              final int rate => percentText(rate, strings.language),
+              null => '–',
+            },
             label: strings.text('daily.stats.rate'),
           ),
-          (value: '${stats.cities}', label: strings.text('daily.stats.cities')),
+          (
+            value: '${stats.cities}',
+            label: strings.text(
+              stats.cities == 1 ? 'daily.stats.cityOne' : 'daily.stats.cities',
+            ),
+          ),
         ];
-    Widget value(String text) => Text(
+    Widget value(String text) => WholeWordText(
       text,
       style: FactTypography.displayTitle.copyWith(
         fontSize: 22,
@@ -1221,7 +1328,7 @@ class _StatsView extends ConsumerWidget {
                         isAhead: i > stats.todayIndex,
                       ),
                       const SizedBox(height: 5),
-                      Text(
+                      WholeWordText(
                         i < letters.length ? letters[i] : '',
                         style: FactTypography.mono.copyWith(
                           fontSize: 11,
@@ -1258,7 +1365,7 @@ class _StatsView extends ConsumerWidget {
                             child: Column(
                               children: <Widget>[
                                 value(number.value),
-                                Text(
+                                WholeWordText(
                                   number.label,
                                   textAlign: TextAlign.center,
                                   style: labelStyle,
@@ -1278,7 +1385,7 @@ class _StatsView extends ConsumerWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: <Widget>[
                               value(number.value),
-                              Text(number.label, style: labelStyle),
+                              WholeWordText(number.label, style: labelStyle),
                             ],
                           ),
                       ],

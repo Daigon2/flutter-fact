@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
@@ -13,12 +14,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Die Tipps unter der Antwort, `puzzle-sheet.jsx:296-316`, mit den bis zu
 /// drei Stufen und dem Preis des Servers (P15, J30).
-class PuzzleHintPanel extends ConsumerWidget {
+class PuzzleHintPanel extends ConsumerStatefulWidget {
   /// Erzeugt die Anzeige.
   const PuzzleHintPanel({
     required this.puzzle,
     required this.session,
     required this.onShowNext,
+    required this.onOpened,
     super.key,
   });
 
@@ -37,8 +39,29 @@ class PuzzleHintPanel extends ConsumerWidget {
   /// Deckt den nächsten Tipp auf oder holt die Liste.
   final VoidCallback onShowNext;
 
+  /// Einmal, sobald die Anzeige steht: holt schon bezahlte Tipps zurück.
+  final VoidCallback onOpened;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PuzzleHintPanel> createState() => _PuzzleHintPanelState();
+}
+
+class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
+  @override
+  void initState() {
+    super.initState();
+    // Nach dem Bild: ein Provider darf während des Aufbaus nicht schreiben.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.onOpened();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Puzzle puzzle = widget.puzzle;
+    final PuzzleSession session = widget.session;
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
     final List<PuzzleHint>? hints = session.hintsFor(puzzle);
@@ -66,19 +89,19 @@ class PuzzleHintPanel extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
+                  WholeWordText(
                     '💡 ${strings.text('puzzle.tip')} ${hint.number}',
                     style: body.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  Text(hint.text ?? '', style: body),
+                  WholeWordText(hint.text ?? '', style: body),
                 ],
               ),
             ),
         if (hints != null && hints.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 16),
-            child: Text(
+            child: WholeWordText(
               strings.text('puzzle.hint.none'),
               textAlign: TextAlign.center,
               style: body.copyWith(color: colors.ink2),
@@ -89,7 +112,7 @@ class PuzzleHintPanel extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 12),
             child: Semantics(
               liveRegion: true,
-              child: Text(
+              child: WholeWordText(
                 puzzleHintFailureText(failure, strings),
                 textAlign: TextAlign.center,
                 style: body.copyWith(color: colors.redText),
@@ -106,8 +129,8 @@ class PuzzleHintPanel extends ConsumerWidget {
                 borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
               child: OutlinedButton(
-                key: buttonKey,
-                onPressed: session.isLoadingHints ? null : onShowNext,
+                key: PuzzleHintPanel.buttonKey,
+                onPressed: session.isLoadingHints ? null : widget.onShowNext,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                   padding: const EdgeInsets.all(12),
@@ -117,7 +140,7 @@ class PuzzleHintPanel extends ConsumerWidget {
                     borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                 ),
-                child: Text(
+                child: WholeWordText(
                   '💡 ${_label(hints, next, strings)}',
                   textAlign: TextAlign.center,
                   style: body.copyWith(color: colors.ink2),
@@ -125,18 +148,33 @@ class PuzzleHintPanel extends ConsumerWidget {
               ),
             ),
           ),
+          // Wovon ein Tipp abzieht (E-636). Ist einer offen, ist es vorbei.
+          if (next == null || next.number == 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                strings.text(
+                  'puzzle.hint.fullReward',
+                  params: const <String, String>{
+                    'n': '${PuzzleRewardRule.baseCoins}',
+                  },
+                ),
+                textAlign: TextAlign.center,
+                style: body.copyWith(fontSize: 13, color: colors.ink2),
+              ),
+            ),
           // Nur solange er stimmt, siehe [PuzzleRewardRule.hintLowersReward].
           if (PuzzleRewardRule.hintLowersReward(next?.number ?? 1))
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
+              child: WholeWordText(
                 strings.text(
                   'puzzle.hint.lowersReward',
                   params: const <String, String>{
                     'n': '${PuzzleRewardRule.coinsPerHint}',
                   },
                 ),
-                key: rewardNoteKey,
+                key: PuzzleHintPanel.rewardNoteKey,
                 textAlign: TextAlign.center,
                 style: body.copyWith(fontSize: 13, color: colors.ink2),
               ),

@@ -1,3 +1,4 @@
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
@@ -84,10 +85,13 @@ final class SignupAgeNotConfirmed implements Exception {
 /// Siehe `blocksSignup`: `idle` blockiert nicht, auch nicht in der Quelle.
 final class SignupUsernameUnusable implements Exception {
   /// Erzeugt den Fehlschlag.
-  const SignupUsernameUnusable();
+  const SignupUsernameUnusable(this.status);
+
+  /// Warum. [UsernameStatus.idle] heißt hier: das Feld ist leer.
+  final UsernameStatus status;
 
   @override
-  String toString() => 'SignupUsernameUnusable()';
+  String toString() => 'SignupUsernameUnusable(${status.name})';
 }
 
 /// Besitzer des Registriervorgangs.
@@ -123,7 +127,8 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
   /// Passworts.** Die Quelle hat keine, und die Länge kommt als Serverfehler
   /// zurück ([AuthPasswordRejected] und `auth.error.weakPassword`). Eine
   /// strengere Prüfung im Client würde Konten aussperren, die der Server
-  /// annimmt.
+  /// annimmt. Nur die Höchstlänge steht auch hier (E-691): der Server lehnt sie
+  /// immer ab, und seine Antwort nennt keinen eigenen Code.
   ///
   /// ## Der Bestätigungsfall ist kein Fehler
   ///
@@ -182,6 +187,10 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
       _fail(const SignupInputIncomplete());
       return false;
     }
+    if (isPasswordTooLong(password)) {
+      _fail(const PasswordTooLong());
+      return false;
+    }
     if (!termsAccepted) {
       _fail(const SignupTermsNotAccepted());
       return false;
@@ -191,7 +200,11 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
       return false;
     }
     if (username.isEmpty || blocksSignup(usernameStatus)) {
-      _fail(const SignupUsernameUnusable());
+      _fail(
+        SignupUsernameUnusable(
+          username.isEmpty ? UsernameStatus.idle : usernameStatus,
+        ),
+      );
       return false;
     }
 
@@ -237,6 +250,26 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
     state = const AsyncData<SignupStatus>(SignupStatus.untouched);
     return true;
   }
+
+  /// Das Formular hat sich geändert: eine Meldung über die Eingabe ist damit
+  /// überholt (P121, E-507). Was der Server gemeldet hat, bleibt stehen.
+  void inputChanged() {
+    if (state.error
+        case SignupInputIncomplete() ||
+            SignupTermsNotAccepted() ||
+            SignupAgeNotConfirmed() ||
+            PasswordTooLong() ||
+            SignupUsernameUnusable()) {
+      state = const AsyncData<SignupStatus>(SignupStatus.untouched);
+    }
+  }
+
+  /// Die App war aus dem Speicher geräumt, etwa während jemand die Mail
+  /// suchte. Das Konto gibt es schon, der Hinweis gehört wieder hin (P121,
+  /// E-697).
+  void confirmationStillPending() => state = const AsyncData<SignupStatus>(
+    SignupStatus.emailConfirmationPending,
+  );
 
   /// Legt einen Eingabefehler in den Fehlerkanal.
   ///

@@ -36,6 +36,7 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/map_camera_driver.dart';
 import 'package:fact_app/map/presentation/map_camera_host.dart';
+import 'package:fact_app/map/presentation/map_finger_watch.dart';
 import 'package:fact_app/map/presentation/map_overlay_driver.dart';
 import 'package:fact_app/map/presentation/map_projection_driver.dart';
 import 'package:flutter/material.dart';
@@ -350,40 +351,48 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         _reportViewport(constraints, devicePixelRatio);
-        return MapLibreMap(
-          styleString: style,
-          initialCameraPosition: _positionOf(widget.initialCamera),
-          // **Pflicht und kein Schalter.** Ohne `trackCameraPosition` gibt es
-          // überhaupt keine Kamerarückmeldung: auf Android kehrt
-          // `onCameraMove()` sofort zurück und `onCameraIdle()` sendet keine
-          // Position, auf iOS liefert `getCamera()` `nil`. Der ganze Host
-          // hinge dann in der Luft.
-          trackCameraPosition: true,
-          // **Stabile Methodenreferenzen, keine frisch erzeugten Closures.**
-          // `maplibre_map.dart:406-410` liest diese beiden Rückrufe **genau
-          // einmal**, bei der Erzeugung des Controllers; `didUpdateWidget`
-          // gleicht nur Optionen ab. Eine Closure, die beim Bauen entsteht,
-          // wäre damit für immer die erste Fassung, ohne jede Fehlermeldung.
-          onMapCreated: _onMapCreated,
-          onCameraMove: _onCameraMove,
-          onCameraIdle: _onCameraIdle,
-          // P107: „Hier weiß ich was“. Kommt nicht beim Schieben.
-          onMapLongClick: _onLongPress,
-          // P36: nach einem Wechsel hell/dunkel die eigenen Ebenen neu.
-          onStyleLoadedCallback: _onStyleLoaded,
-          // Die App zeichnet ihren eigenen Kompass im Top-Chrome
-          // (`screen-map.jsx:3145-3190`). Der native läge darunter und wäre
-          // ein zweiter Knopf für dieselbe Sache.
-          compassEnabled: false,
-          // E-248: über der Tab-Leiste, deren Höhe als unteres Padding
-          // ankommt, und rechts neben dem Text des Nachweises.
-          attributionButtonMargins: Point<double>(
-            mapCreditButtonInset,
-            MediaQuery.paddingOf(context).bottom + mapCreditButtonBottomGap,
-          ),
-          minMaxZoomPreference: const MinMaxZoomPreference(
-            null,
-            factMapMaxZoom,
+        // P121: Nur wer den Finger sieht, kann ein Schieben von der eigenen,
+        // spät gemeldeten Fahrt unterscheiden, siehe
+        // `MapCameraHost.handleCameraMove`.
+        return MapFingerWatch(
+          onDown: _host.handleFingerDown,
+          onDrag: _host.handleFingerDrag,
+          onUp: _host.handleFingerUp,
+          child: MapLibreMap(
+            styleString: style,
+            initialCameraPosition: _positionOf(widget.initialCamera),
+            // **Pflicht und kein Schalter.** Ohne `trackCameraPosition` gibt es
+            // überhaupt keine Kamerarückmeldung: auf Android kehrt
+            // `onCameraMove()` sofort zurück und `onCameraIdle()` sendet keine
+            // Position, auf iOS liefert `getCamera()` `nil`. Der ganze Host
+            // hinge dann in der Luft.
+            trackCameraPosition: true,
+            // **Stabile Methodenreferenzen, keine frisch erzeugten Closures.**
+            // `maplibre_map.dart:406-410` liest diese beiden Rückrufe **genau
+            // einmal**, bei der Erzeugung des Controllers; `didUpdateWidget`
+            // gleicht nur Optionen ab. Eine Closure, die beim Bauen entsteht,
+            // wäre damit für immer die erste Fassung, ohne jede Fehlermeldung.
+            onMapCreated: _onMapCreated,
+            onCameraMove: _onCameraMove,
+            onCameraIdle: _onCameraIdle,
+            // P107: „Hier weiß ich was“. Kommt nicht beim Schieben.
+            onMapLongClick: _onLongPress,
+            // P36: nach einem Wechsel hell/dunkel die eigenen Ebenen neu.
+            onStyleLoadedCallback: _onStyleLoaded,
+            // Die App zeichnet ihren eigenen Kompass im Top-Chrome
+            // (`screen-map.jsx:3145-3190`). Der native läge darunter und wäre
+            // ein zweiter Knopf für dieselbe Sache.
+            compassEnabled: false,
+            // E-248: über der Tab-Leiste, deren Höhe als unteres Padding
+            // ankommt, und rechts neben dem Text des Nachweises.
+            attributionButtonMargins: Point<double>(
+              mapCreditButtonInset,
+              MediaQuery.paddingOf(context).bottom + mapCreditButtonBottomGap,
+            ),
+            minMaxZoomPreference: const MinMaxZoomPreference(
+              null,
+              factMapMaxZoom,
+            ),
           ),
         );
       },

@@ -45,7 +45,6 @@ class DailyHeader extends ConsumerStatefulWidget {
   /// Erzeugt den Kopf.
   const DailyHeader({
     required this.kicker,
-    required this.onClose,
     this.cityId,
     this.hidesCity = false,
     this.stamp,
@@ -71,9 +70,6 @@ class DailyHeader extends ConsumerStatefulWidget {
 
   /// Die Zeile über dem Namen.
   final String kicker;
-
-  /// Schließt das Vollbild.
-  final VoidCallback onClose;
 
   /// Die Stadt, `null` ohne.
   final String? cityId;
@@ -238,7 +234,7 @@ class _DailyHeaderState extends ConsumerState<DailyHeader> {
                                   ),
                                 ),
                               ),
-                            Text(
+                            WholeWordText(
                               widget.kicker.toUpperCase(),
                               style: FactTypography.mono.copyWith(
                                 fontWeight: FontWeight.w600,
@@ -260,21 +256,6 @@ class _DailyHeaderState extends ConsumerState<DailyHeader> {
               ),
               if (mark != null && beside)
                 Positioned(right: 18, bottom: 22, child: mark),
-              Positioned(
-                // Sichtbar 44, für den Finger 48.
-                top: top + 6,
-                right: 10,
-                child: IconButton(
-                  tooltip: strings.text('daily.close'),
-                  onPressed: widget.onClose,
-                  style: IconButton.styleFrom(
-                    fixedSize: const Size.square(44),
-                    backgroundColor: const Color(0x730E0B09),
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.close, size: 20),
-                ),
-              ),
             ],
           );
         },
@@ -330,7 +311,10 @@ class _StampMark extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(15.5, 10.5, 15.5, 9.5),
-          child: Text(stamp.text, style: style.copyWith(color: stamp.color)),
+          child: WholeWordText(
+            stamp.text,
+            style: style.copyWith(color: stamp.color),
+          ),
         ),
       ),
     );

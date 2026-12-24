@@ -5,11 +5,14 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_email_draft.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/ended_session_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
@@ -43,6 +46,10 @@ import 'package:go_router/go_router.dart';
 /// Ließ sich ein Link nicht einlösen, öffnet der Router diese Seite, und die
 /// Meldung aus `passwordResetLinkFailureProvider` steht in der Fehlerbox. Sie
 /// verschwindet, sobald der Nutzer handelt: neue Mail, Anmelden oder Zurück.
+///
+/// Hat die Sitzung von außen geendet, öffnet der Router diese Seite ebenso, und
+/// ein Kasten sagt, dass man sich neu anmelden muss (P121, E-690). Er bleibt,
+/// bis das geschehen ist oder jemand die Seite verlässt.
 ///
 /// ## "Angemeldet bleiben" gibt es hier nicht
 ///
@@ -173,7 +180,12 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  final TextEditingController _email = TextEditingController();
+  /// Beginnt mit dem, was schon einmal getippt wurde ([AuthEmailDraft]).
+  late final TextEditingController _email =
+      TextEditingController(text: ref.read(authEmailDraftProvider))
+        ..addListener(
+          () => ref.read(authEmailDraftProvider.notifier).typed(_email.text),
+        );
   final TextEditingController _password = TextEditingController();
 
   /// Die Meldung über dem Formular, für [revealAuthMessage].
@@ -199,6 +211,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// ihn hinführt.
   void _close() {
     _dismissLinkFailure();
+    ref.read(endedSessionProvider.notifier).dismiss();
     if (context.canPop()) {
       context.pop();
       return;
@@ -323,6 +336,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         submission.error ??
         reset.error ??
         ref.watch(passwordResetLinkFailureProvider);
+    final bool isEnded = ref.watch(endedSessionProvider) != null;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: LoginPage.formHorizontalPadding,
@@ -345,6 +359,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 if (error is AuthEmailNotConfirmed)
                   ConfirmationMailResend(address: _attempted),
               ],
+            )
+          else if (isEnded && reset.value == null)
+            Semantics(
+              liveRegion: true,
+              child: AuthErrorBox(message: strings.text('login.sessionEnded')),
             ),
           // `screen-auth.jsx:611-617`, derselbe grüne Kasten wie der Hinweis
           // zur Bestätigungsmail der Registrierung.
@@ -413,7 +432,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     return SplashPressable(
       onPressed: _togglePasswordVisibility,
       child: AuthField.trailingTapArea(
-        Text(
+        WholeWordText(
           strings
               .text(_passwordVisible ? 'login.pwHide' : 'login.pwShow')
               .toUpperCase(),

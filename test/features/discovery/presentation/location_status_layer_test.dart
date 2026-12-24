@@ -1,20 +1,32 @@
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/location_status_layer.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../support/accessibility.dart';
+import '../../../support/app_fonts.dart';
 import '../../../support/fake_location.dart';
+import '../../../support/unbroken_words.dart';
 
 /// Pille und Erklärkarte über der Karte (P36).
 void main() {
+  setUpAll(loadAppFonts);
+
   late FakeLocationPermissionService permissions;
   late InMemoryLocationPrimeStore store;
   late ProviderContainer container;
@@ -30,6 +42,7 @@ void main() {
     DeviceLocationAccess access = DeviceLocationAccess.askable,
     bool held = false,
     Brightness brightness = Brightness.light,
+    AppLanguage language = AppLanguage.de,
   }) async {
     permissions.access = access;
     container = ProviderContainer(
@@ -37,16 +50,35 @@ void main() {
         locationPermissionServiceProvider.overrideWithValue(permissions),
         locationPrimeStoreProvider.overrideWithValue(store),
         locationPrimeHeldProvider.overrideWithValue(held),
+        languagePreferenceStoreProvider.overrideWithValue(
+          InMemoryLanguagePreferenceStore(language),
+        ),
+        allFactsProvider.overrideWith((ref) async => const <Fact>[]),
       ],
     );
     addTearDown(container.dispose);
     strings = container.read(appStringsProvider);
+    final GoRouter router = GoRouter(
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(
+            body: Stack(
+              children: <Widget>[LocationStatusLayer(), LocationPrimeLayer()],
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          theme: ThemeData(brightness: brightness),
-          home: const Scaffold(body: LocationStatusLayer()),
+        child: MaterialApp.router(
+          theme: brightness == Brightness.dark
+              ? FactTheme.dark()
+              : FactTheme.light(),
+          routerConfig: router,
         ),
       ),
     );
@@ -57,11 +89,111 @@ void main() {
     await pumpLayer(tester);
 
     expect(find.text(strings.text('map.locPrime.title')), findsOneWidget);
-    // J13: der Satz, der stimmt, und nicht der aus der PWA (E-85).
-    expect(find.text(strings.text('map.locPrime.bodyTrue')), findsOneWidget);
+    // J173: kurz auf der Karte, und nicht der Satz der PWA (E-85).
+    expect(find.text(strings.text('map.locPrime.short')), findsOneWidget);
+    expect(find.textContaining('openrouteservice'), findsNothing);
     expect(find.textContaining('bleibt auf deinem Gerät'), findsNothing);
     expect(find.byType(GpsStatusPill), findsNothing);
   });
+
+  for (final AppLanguage language in AppLanguage.values) {
+    testWidgets('was mit dem Standort passiert, steht vor der Entscheidung '
+        'hinter dem Link (${language.code}, J173)', (tester) async {
+      await pumpLayer(tester, language: language);
+
+      await tester.tap(find.text(strings.text('map.locPrime.detailsLink')));
+      await tester.pumpAndSettle();
+
+      // Jeder Absatz des langen Textes ist da, nichts fragt schon das System.
+      final List<String> paragraphs = strings
+          .text('map.locPrime.details')
+          .split('\n\n');
+      expect(paragraphs, hasLength(4));
+      for (final String paragraph in paragraphs) {
+        expect(find.text(paragraph), findsOneWidget);
+      }
+      expect(permissions.requests, 0);
+
+      await tester.tap(find.text(strings.text('common.close')));
+      await tester.pumpAndSettle();
+      expect(find.text(paragraphs.first), findsNothing);
+      // Die Karte steht noch da, und die Frage ist offen.
+      expect(find.byKey(LocationPrimeCard.allowKey), findsOneWidget);
+      expect(container.read(locationAccessProvider), LocationPhase.primeCard);
+    });
+
+    testWidgets('dreifache Schrift auf 320 Pixeln (${language.code}): Karte '
+        'und Blatt bleiben bedienbar', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1
+        // Unten samt der schwebenden Tab-Leiste.
+        ..padding = const FakeViewPadding(top: 24, bottom: 100);
+      tester.platformDispatcher.textScaleFactorTestValue = 3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpLayer(tester, language: language);
+
+      expect(tester.takeException(), isNull);
+      final Rect card = tester.getRect(find.byType(LocationPrimeCard));
+      expect(card.top, greaterThanOrEqualTo(24));
+      for (final Key key in <Key>[
+        LocationPrimeCard.allowKey,
+        LocationPrimeCard.laterKey,
+      ]) {
+        final Rect button = tester.getRect(find.byKey(key));
+        expect(button.bottom, lessThanOrEqualTo(card.bottom));
+        expect(button.top, greaterThanOrEqualTo(card.top));
+      }
+      expectNoBrokenWords(tester, within: find.byType(LocationPrimeCard));
+      // Ein Zeichen der App und kein Emoji (E11).
+      expect(
+        find.descendant(
+          of: find.byType(LocationPrimeCard),
+          matching: find.byIcon(Icons.place),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('📍'), findsNothing);
+      // Der Text beginnt über den Knöpfen: man sieht, dass es weitergeht.
+      expect(
+        tester.getRect(find.text(strings.text('map.locPrime.short'))).top + 24,
+        lessThan(tester.getRect(find.byKey(LocationPrimeCard.allowKey)).top),
+      );
+
+      final Finder link = find.text(strings.text('map.locPrime.detailsLink'));
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expectNoBrokenWords(tester);
+      final Finder close = find.text(strings.text('common.close'));
+      await tester.ensureVisible(close);
+      await tester.pumpAndSettle();
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      expect(find.byType(LocationPrimeCard), findsOneWidget);
+    });
+  }
+
+  for (final Brightness brightness in Brightness.values) {
+    testWidgets('Barrierefreiheit von Karte und Blatt, ${brightness.name}', (
+      tester,
+    ) async {
+      await pumpLayer(tester, brightness: brightness);
+      await expectMeetsGuidelines(tester);
+
+      final Finder link = find.text(strings.text('map.locPrime.detailsLink'));
+      expect(
+        tester.getSemantics(link),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      await expectMeetsGuidelines(tester);
+    });
+  }
 
   testWidgets('die Karte wartet auf das Tutorial', (tester) async {
     await pumpLayer(tester, held: true);
@@ -123,18 +255,61 @@ void main() {
     ]);
   });
 
-  testWidgets('Ortung aus: derselbe Text, Tipp in die Ortungseinstellungen', (
+  testWidgets('Ortung aus: eigener Satz, Tipp in die Ortungseinstellungen', (
     tester,
   ) async {
     await pumpLayer(tester, access: DeviceLocationAccess.serviceOff);
 
-    expect(find.text(strings.text('map.gps.denied')), findsOneWidget);
+    // E-677: „erlauben“ wäre falsch, erlaubt war es ja.
+    expect(find.text(strings.text('map.gps.denied')), findsNothing);
+    expect(find.text(strings.text('map.gps.serviceOff')), findsOneWidget);
     await tester.tap(find.byType(GpsStatusPill));
     await tester.pump();
     expect(permissions.openedFor, <DeviceLocationAccess>[
       DeviceLocationAccess.serviceOff,
     ]);
   });
+
+  testWidgets('nur ungefähr erlaubt: ein Satz, und der Tipp fragt nach dem '
+      'genauen Standort (E-676)', (tester) async {
+    permissions.answer = DeviceLocationAccess.granted;
+    await pumpLayer(tester, access: DeviceLocationAccess.approximate);
+
+    expect(find.text(strings.text('map.gps.searching')), findsNothing);
+    expect(find.text(strings.text('map.gps.approximate')), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byType(GpsStatusPill)),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+
+    await tester.tap(find.byType(GpsStatusPill));
+    await tester.pumpAndSettle();
+    expect(permissions.requests, 1);
+    expect(find.text(strings.text('map.gps.approximate')), findsNothing);
+  });
+
+  for (final AppLanguage language in AppLanguage.values) {
+    for (final DeviceLocationAccess access in <DeviceLocationAccess>[
+      DeviceLocationAccess.approximate,
+      DeviceLocationAccess.serviceOff,
+    ]) {
+      testWidgets('dreifache Schrift auf 320 Pixeln: der Satz zu '
+          '${access.name} passt (${language.code})', (tester) async {
+        tester.view
+          ..physicalSize = const Size(320, 640)
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(top: 24, bottom: 100);
+        tester.platformDispatcher.textScaleFactorTestValue = 3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpLayer(tester, access: access, language: language);
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(GpsStatusPill), findsOneWidget);
+        expectNoBrokenWords(tester, within: find.byType(GpsStatusPill));
+      });
+    }
+  }
 
   testWidgets('mit Position verschwindet die Pille', (tester) async {
     final StreamingFakeLocationService positions =
@@ -145,6 +320,7 @@ void main() {
       overrides: [
         locationPermissionServiceProvider.overrideWithValue(permissions),
         locationServiceProvider.overrideWithValue(positions),
+        allFactsProvider.overrideWith((ref) async => const <Fact>[]),
       ],
     );
     addTearDown(container.dispose);
@@ -169,6 +345,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GpsStatusPill), findsNothing);
+
+    // E-677: unterwegs ausgeschaltet. Die Figur steht noch da, der Hinweis
+    // kommt trotzdem, und er geht von selbst.
+    permissions.switchService(DeviceLocationAccess.serviceOff);
+    await tester.pump(LocationAccessNotifier.serviceSettles);
+    await tester.pump();
+    expect(find.text(strings.text('map.gps.serviceOff')), findsOneWidget);
+
+    permissions.switchService(DeviceLocationAccess.granted);
+    await tester.pump(LocationAccessNotifier.serviceSettles);
+    await tester.pump();
+    expect(find.byType(GpsStatusPill), findsNothing);
+    expect(positions.hasListener, isTrue);
   });
 
   testWidgets('die Pille rückt mit der Statusleiste nach unten (E-113)', (

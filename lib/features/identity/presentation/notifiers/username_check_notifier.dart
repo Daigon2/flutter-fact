@@ -183,6 +183,23 @@ class UsernameCheckNotifier extends Notifier<UsernameStatus> {
   }
 }
 
+/// Der Schlüssel zu dem, was an [name] nicht stimmt, `null` für einen gültigen
+/// oder leeren Namen (P121, E-507).
+///
+/// Ein Leerzeichen zuerst: das ist der häufigste Fall, und man sieht es dem
+/// Feld nicht an.
+String? usernameProblemKey(String name) {
+  if (name.isEmpty || UsernameCheckNotifier.syntax.hasMatch(name)) {
+    return null;
+  }
+  if (name.contains(RegExp(r'\s'))) {
+    return 'username.problem.space';
+  }
+  return name.contains(RegExp('[^a-zA-Z0-9_]'))
+      ? 'username.problem.characters'
+      : 'username.problem.short';
+}
+
 /// Ob mit diesem Zustand abgeschickt werden darf,
 /// `screen-auth.jsx:614` (`usernameStatus === 'taken' || ... 'invalid' || ...
 /// 'checking'`).
