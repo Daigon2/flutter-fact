@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3.
+**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P142.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -110,6 +110,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 24.12.2026, echter Fußweg und goldener Tageskreis (P142, P134)
+
+Der Rundgang holt für den fertigen Vorschlag einmal den Weg über alle Stopps, die Geschichte des
+Tages ist ein fester Kreis rechts unten. Beide Edge Functions sind live. In Arbeit: Redaktion
+(P141), Fotos (F6 bis F8), neue Symbole (P140). **Überraschend:** Supabase zeigt zu jedem Geheimnis
+den SHA-256 des Werts. So fiel auf, dass im Feld der Name des Schlüssels stand und nicht der
+Schlüssel, ohne dass ihn jemand lesen musste. Antwortet eine Function `not_configured`, zuerst das prüfen.
+
 ### 24.12.2026, der Rundgang fragt Schritt für Schritt (P133 S3)
 
 Einrichten ist gebaut und am Emulator angesehen, dazu E-739 (Standort ohne Google), die Karte in
@@ -138,11 +146,3 @@ als Entwürfe bei Dairen, nie selbst mergen: PR 130 (Konto löschen, braucht Ver
 nach zwei Minuten still aufgibt (E-553). Wer etwas lädt, nimmt deshalb `loadWithRecovery`. Und
 ein `Semantics` ohne `container: true` verschmilzt mit seinem Nachbarn: Mit Vorlesehilfe ließ
 sich kein Konto anlegen (E-566). Eine Function lief in Node grün und startete am Server nicht (E-578).
-
-### 23.12.2026, Rundgang, Rallye, Ortsfragen und der erste von sechs Testern (P121, P125, P126, P130)
-
-Alles hinter Schaltern; die Rallye spielt man mit `NEW_FEATURES=rally` und `RALLY_TRIAL=true`
-ohne Server. Vorschläge an Dairen kommen als PR-Entwurf (119) und nie in den Arbeitszweig.
-**Überraschend:** Tester 1 gab eine 3, obwohl 7000 Tests grün waren. Kein Fund war ein Absturz:
-Texte widersprechen der Regel, und unter einer Geschichte über die Pogromnacht steht Konfetti.
-So etwas sieht nur, wer die App wie ein Mensch liest. Der Bericht wird Fund für Fund behoben.
