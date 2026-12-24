@@ -25,6 +25,8 @@ const STATUS = {
   not_allowed: 401,
   /** No account, or its session is over. */
   sign_in_required: 401,
+  /** The session is over or began too long ago for something that cannot be undone. */
+  recent_sign_in_required: 401,
   /** Signed in without an account of their own. */
   guest: 403,
   /** The person has not agreed to the current wording. */

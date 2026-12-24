@@ -26,13 +26,9 @@ export class AccountServer {
    * Closes the account with the token of the person. Which one it is comes out
    * of the checked token, never out of the question.
    */
-  async close(request: Request, operation: string): Promise<ClosedAccount> {
-    const apikey = request.headers.get('apikey') ?? '';
-    const token = /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1];
-    if (token === undefined || token === apikey) {
-      throw new Refusal('sign_in_required');
-    }
-    const answer = await this.#rpc('close_my_account', { p_operation: operation }, { apikey, authorization: `Bearer ${token}` });
+  async close(request: Request, operation: string, removeStories: boolean): Promise<ClosedAccount> {
+    const { apikey, token } = this.requireSession(request);
+    const answer = await this.#rpc('close_my_account', { p_operation: operation, p_remove_stories: removeStories }, { apikey, authorization: `Bearer ${token}` });
     const { account_id, state, run } = fieldsOf(fieldsOf(answer).data);
     if (typeof account_id !== 'string' || (state !== 'closed' && state !== 'deleted')) {
       throw new Refusal('upstream_down');
@@ -40,14 +36,21 @@ export class AccountServer {
     return { account: account_id, state, run: run === true };
   }
 
+  /** The public key is no session. Whether the token is any good, only the database knows. */
+  requireSession(request: Request): { apikey: string; token: string } {
+    const apikey = request.headers.get('apikey') ?? '';
+    const token = /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1];
+    if (token === undefined || token === apikey) {
+      throw new Refusal('sign_in_required');
+    }
+    return { apikey, token };
+  }
+
   /** Calls an SQL function that only the server may call. */
   call(name: string, parameters: Record<string, unknown>): Promise<unknown> {
     return this.#rpc(name, parameters, this.#serverHeaders());
   }
 
-  requireSecretKey(): void {
-    this.#serverHeaders();
-  }
 
   /** The database refuses this call by its own rule only if function and key are both right. */
   async checkSetup(): Promise<void> {
@@ -148,7 +151,7 @@ async function bodyOf(answer: Response): Promise<unknown> {
 function refusalOf(status: number, { code, message }: Record<string, unknown>): Refusal {
   switch (code) {
     case '42501':
-      return new Refusal(message === 'account required' ? 'guest' : 'sign_in_required');
+      return new Refusal(message === 'account required' ? 'guest' : message === 'recent sign-in required' ? 'recent_sign_in_required' : 'sign_in_required');
     case '55000':
       return new Refusal(message === 'active role must be revoked before account deletion' ? 'active_role' : 'upstream_down');
     case 'PGRST202':

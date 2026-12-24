@@ -14,7 +14,7 @@ const ASK = { operation_id: OPERATION };
 const refusal = (code: string, message: string, status = 400) => Response.json({ code, message }, { status });
 const nothing = () => new Response(null, { status: 204 });
 
-type Step = 'close_my_account' | 'list_account_files' | 'storage' | 'erase_closed_account' | 'login' | 'finish_account_erasure';
+type Step = 'ready' | 'close_my_account' | 'list_account_files' | 'storage' | 'erase_closed_account' | 'login' | 'finish_account_erasure';
 
 /**
  * Database, storage and sign-in service with the rules of the migration: a step
@@ -30,6 +30,7 @@ class FakeProject {
   role = false;
   busy = false;
   broken: Step | null = null;
+  problems: [string, string][] = [];
   answers: Partial<Record<Step, () => Response | Promise<Response>>> = {};
 
   readonly provider: FakeProvider = new FakeProvider(() => this.#answer(this.provider.requests.at(-1)!));
@@ -76,6 +77,11 @@ class FakeProject {
         this.files[bucket] = this.files[bucket].filter((name) => !body.prefixes.includes(name));
         return Response.json([]);
       }
+      case 'note_erasure_problem':
+        this.problems.push([body.p_user, body.p_problem]);
+        return nothing();
+      case 'ready':
+        return refusal('55000', 'account not closed');
       case 'erase_closed_account':
         if (!this.closed.has(body.p_user)) {
           return refusal('55000', 'account not closed');
@@ -101,8 +107,12 @@ class FakeProject {
   }
 }
 
-function stepOf({ url }: SentRequest): string {
+/** The check before anything else is the erasing step without an account. */
+function stepOf({ url, body }: SentRequest): string {
   const { pathname } = new URL(url);
+  if (pathname.endsWith('/erase_closed_account') && JSON.parse(body!).p_user === null) {
+    return 'ready';
+  }
   return pathname.startsWith('/storage/') ? 'storage' : pathname.startsWith('/auth/') ? 'login' : pathname.split('/').at(-1)!;
 }
 
@@ -113,7 +123,7 @@ test('closes, clears the files, erases, deletes the login, finishes', async () =
   project.files = { 'submission-photos': ['a.jpg', 'b.jpg', 'c.jpg'] };
   assert.deepEqual(await read(await project.ask(ASK)), [200, { state: 'deleted' }]);
   assert.deepEqual(project.steps(), [
-    'close_my_account',
+    'ready', 'close_my_account',
     'list_account_files', 'storage', 'list_account_files', 'storage', 'list_account_files',
     'erase_closed_account', 'login', 'finish_account_erasure',
   ]);
@@ -123,14 +133,29 @@ test('closes, clears the files, erases, deletes the login, finishes', async () =
 test('closes with the token of the person, does the rest with the secret key', async () => {
   const project = new FakeProject();
   await project.ask(ASK);
-  const [close, ...rest] = project.provider.requests;
+  const close = project.provider.requests.find((request) => stepOf(request) === 'close_my_account')!;
+  const rest = project.provider.requests.filter((request) => request !== close);
   assert.equal(close.headers.apikey, APP_KEY);
   assert.equal(close.headers.authorization, `Bearer ${TOKEN}`);
-  assert.deepEqual(JSON.parse(close.body!), { p_operation: OPERATION });
+  assert.deepEqual(JSON.parse(close.body!), { p_operation: OPERATION, p_remove_stories: false });
   assert.ok(rest.length > 0);
   for (const request of rest) {
     assert.equal(request.headers.apikey, SECRET);
     assert.equal(request.headers.authorization, undefined);
+  }
+});
+
+test('passes on the wish to take the published stories along, and only a clear one', async () => {
+  for (const wish of [true, false]) {
+    const project = new FakeProject();
+    assert.equal((await project.ask({ ...ASK, remove_stories: wish })).status, 200);
+    const close = project.provider.requests.find((request) => stepOf(request) === 'close_my_account')!;
+    assert.equal(JSON.parse(close.body!).p_remove_stories, wish);
+  }
+  for (const wish of ['true', 1, null, {}]) {
+    const project = new FakeProject();
+    assert.deepEqual(await read(await project.ask({ ...ASK, remove_stories: wish })), [400, { error: 'invalid_request' }]);
+    assert.deepEqual(project.steps(), []);
   }
 });
 
@@ -146,8 +171,8 @@ test('the login goes for good, no soft delete', async () => {
 test('an old secret key goes into both headers', async () => {
   const project = new FakeProject({ SUPABASE_SECRET_KEYS: undefined, SUPABASE_SERVICE_ROLE_KEY: 'old.jwt.key' });
   await project.ask(ASK);
-  assert.equal(project.provider.requests[1].headers.apikey, 'old.jwt.key');
-  assert.equal(project.provider.requests[1].headers.authorization, 'Bearer old.jwt.key');
+  assert.equal(project.provider.requests[0].headers.apikey, 'old.jwt.key');
+  assert.equal(project.provider.requests[0].headers.authorization, 'Bearer old.jwt.key');
 });
 
 test('nobody can name an account: a foreign one in the question is refused', async () => {
@@ -179,6 +204,7 @@ test('what the database says about the person', async () => {
     [refusal('PGRST301', 'JWT expired', 401), 401, 'sign_in_required'],
     [refusal('42501', 'permission denied for function close_my_account', 401), 401, 'sign_in_required'],
     [refusal('42501', 'account required', 403), 403, 'guest'],
+    [refusal('42501', 'recent sign-in required', 403), 401, 'recent_sign_in_required'],
     [refusal('55000', 'active role must be revoked before account deletion'), 409, 'active_role'],
     [refusal('PGRST202', 'Could not find the function', 404), 503, 'not_configured'],
     [refusal('XX000', 'something with anna@example.test'), 502, 'upstream_down'],
@@ -191,7 +217,7 @@ test('what the database says about the person', async () => {
     const project = new FakeProject();
     project.answers.close_my_account = () => answer;
     assert.deepEqual(await read(await project.ask(ASK)), [status, { error }]);
-    assert.deepEqual(project.steps(), ['close_my_account']);
+    assert.deepEqual(project.steps(), ['ready', 'close_my_account']);
   }
 });
 
@@ -209,6 +235,20 @@ test('without the secret key the account is not even closed', async () => {
   }
 });
 
+test('a secret key that does not work never closes an account', async () => {
+  for (const answer of [Response.json({ message: 'Invalid API key' }, { status: 401 }), refusal('PGRST202', 'Could not find the function', 404), nothing()]) {
+    const project = new FakeProject();
+    project.answers.ready = () => answer;
+    assert.deepEqual(await read(await project.ask(ASK)), [503, { error: 'not_configured' }]);
+    assert.deepEqual(project.steps(), ['ready']);
+    assert.equal(project.closed.size, 0);
+  }
+});
+
+const PROBLEM: Partial<Record<Step, string>> = {
+  list_account_files: 'files', storage: 'files', erase_closed_account: 'data', login: 'login', finish_account_erasure: 'finish',
+};
+
 const LATER: Step[] = ['list_account_files', 'storage', 'erase_closed_account', 'login', 'finish_account_erasure'];
 
 for (const step of LATER) {
@@ -220,9 +260,11 @@ for (const step of LATER) {
     const text = await answer.text();
     assert.equal(answer.status, 202);
     assert.equal(text, '{"state":"closed"}');
-    assert.equal(project.steps().at(-1), step);
+    assert.deepEqual(project.steps().slice(-2), [step, 'note_erasure_problem']);
+    assert.deepEqual(project.problems, [[ACCOUNT, PROBLEM[step]]]);
+    assert.deepEqual(await read(await project.ask({ action: 'sweep' }, {})), [200, { state: 'open', open: 1 }]);
     project.broken = null;
-    assert.deepEqual(await read(await project.ask({ action: 'sweep' }, {})), [200, { state: 'done' }]);
+    assert.deepEqual(await read(await project.ask({ action: 'sweep' }, {})), [200, { state: 'done', open: 0 }]);
     assert.deepEqual([...project.finished], [ACCOUNT]);
     assert.deepEqual([...project.logins], [OTHER]);
     assert.deepEqual(project.files, { photos: [] });
@@ -244,14 +286,14 @@ test('after the end the same call says deleted and does nothing', async () => {
   await project.ask(ASK);
   project.provider.requests.length = 0;
   assert.deepEqual(await read(await project.ask(ASK)), [200, { state: 'deleted' }]);
-  assert.deepEqual(project.steps(), ['close_my_account']);
+  assert.deepEqual(project.steps(), ['ready', 'close_my_account']);
 });
 
 test('while another call is at it, this one only says closed', async () => {
   const project = new FakeProject();
   project.busy = true;
   assert.deepEqual(await read(await project.ask(ASK)), [202, { state: 'closed' }]);
-  assert.deepEqual(project.steps(), ['close_my_account']);
+  assert.deepEqual(project.steps(), ['ready', 'close_my_account']);
 });
 
 test('files that do not go away end the attempt instead of running for ever', async () => {
@@ -265,7 +307,7 @@ test('files that do not go away end the attempt instead of running for ever', as
 
 test('sweep needs no session, never closes anybody, and one stuck account does not stop the next', async () => {
   const project = new FakeProject();
-  assert.deepEqual(await read(await project.ask({ action: 'sweep' }, {})), [200, { state: 'done' }]);
+  assert.deepEqual(await read(await project.ask({ action: 'sweep' }, {})), [200, { state: 'done', open: 0 }]);
   assert.deepEqual(project.steps(), ['list_open_erasures']);
   project.closed = new Set([OTHER, ACCOUNT]);
   let first = true;
@@ -274,7 +316,7 @@ test('sweep needs no session, never closes anybody, and one stuck account does n
     first = false;
     return stuck ? new Response('', { status: 500 }) : Response.json({});
   };
-  await project.ask({ action: 'sweep' }, {});
+  assert.deepEqual(await read(await project.ask({ action: 'sweep' }, {})), [200, { state: 'open', open: 1 }]);
   assert.deepEqual([...project.finished], [ACCOUNT]);
   assert.deepEqual([...project.logins], [OTHER]);
 });
@@ -285,7 +327,7 @@ test('ready only if key and database are, and it changes nothing', async () => {
   assert.deepEqual(JSON.parse(project.provider.requests[0].body!), { p_user: null });
   for (const answer of [refusal('PGRST202', 'Could not find the function', 404), refusal('42501', 'permission denied for function erase_closed_account', 401), nothing()]) {
     const old = new FakeProject();
-    old.answers.erase_closed_account = () => answer;
+    old.answers.ready = () => answer;
     assert.deepEqual(await read(await old.ask({ action: 'ready' }, {})), [503, { error: 'not_configured' }]);
   }
   assert.equal((await new FakeProject({ SUPABASE_SECRET_KEYS: undefined }).ask({ action: 'ready' }, {})).status, 503);

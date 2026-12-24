@@ -11,11 +11,11 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(114);
+select plan(144);
 
 create function pg_temp.login(p_user text, p_anonymous boolean default false) returns void language sql as $$
   select set_config('request.jwt.claims', case when p_user is null then '' else jsonb_build_object(
-    'sub', current_setting('t.' || p_user), 'role', 'authenticated', 'is_anonymous', p_anonymous)::text end, true)
+    'sub', current_setting('t.' || p_user), 'role', 'authenticated', 'is_anonymous', p_anonymous, 'session_id', md5(p_user)::uuid)::text end, true)
 $$;
 create function pg_temp.id(p_name text) returns uuid language sql as $$ select current_setting('t.' || p_name)::uuid $$;
 
@@ -98,17 +98,26 @@ select results_eq($$ select col from unnest(private.account_columns_kept()) col 
 select results_eq($$ select (c.relname || '.' || a.attname)::text collate "default" from pg_attribute a join pg_class c on c.oid = a.attrelid
     where a.attrelid in ('app.profiles'::regclass, 'private.account_closures'::regclass) and a.attnum > 0 and not a.attisdropped order by 1 $$,
   $$ values ('account_closures.closed_at'), ('account_closures.erased_at'), ('account_closures.last_run_at'), ('account_closures.login_deleted_at'),
-     ('account_closures.requested_on'), ('account_closures.stories_read_on'), ('account_closures.user_id'), ('account_closures.via'),
+     ('account_closures.problem'), ('account_closures.remove_stories'), ('account_closures.requested_on'), ('account_closures.stories_read_on'),
+     ('account_closures.user_id'), ('account_closures.via'),
      ('profiles.closed_at'), ('profiles.created_at'), ('profiles.id'), ('profiles.public_handle'), ('profiles.show_in_rankings'),
      ('profiles.updated_at'), ('profiles.username'), ('profiles.username_changed_at'), ('profiles.username_set_at'), ('profiles.version') $$,
   'Profil und Löscheintrag haben genau diese Spalten; eine neue braucht eine Entscheidung');
 
 -- 2. Testdaten ---------------------------------------------------------------------------
 select set_config('t.a', 'a1111111-1111-4111-8111-111111111111', true), set_config('t.b', 'b2222222-2222-4222-8222-222222222222', true),
-       set_config('t.c', 'c3333333-3333-4333-8333-333333333333', true), set_config('t.d', 'd4444444-4444-4444-8444-444444444444', true);
+       set_config('t.c', 'c3333333-3333-4333-8333-333333333333', true), set_config('t.d', 'd4444444-4444-4444-8444-444444444444', true),
+       set_config('t.e', 'e5555555-5555-4555-8555-555555555555', true);
 create function pg_temp.sign_up(p_user text, p_tag text) returns void language sql as $$
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, created_at, updated_at, is_anonymous, raw_app_meta_data, raw_user_meta_data)
-  values ('00000000-0000-0000-0000-000000000000', pg_temp.id(p_user), 'authenticated', 'authenticated', p_tag || '@p79.test', 'x', now(), now(), false, '{}', '{}')
+  values ('00000000-0000-0000-0000-000000000000', pg_temp.id(p_user), 'authenticated', 'authenticated', p_tag || '@p79.test', 'x', now(), now(), false, '{}', '{}');
+  -- Was der Anmeldedienst dazu schreibt: Sitzung, Protokoll und einen Anlauf zum neuen Passwort.
+  insert into auth.sessions (id, user_id, created_at, updated_at, aal) values (md5(p_user)::uuid, pg_temp.id(p_user), now(), now(), 'aal1');
+  insert into auth.audit_log_entries (id, payload, created_at) values
+    (gen_random_uuid(), json_build_object('action', 'login', 'actor_id', pg_temp.id(p_user), 'actor_username', p_tag || '@p79.test'), now()),
+    (gen_random_uuid(), json_build_object('action', 'user_deleted', 'actor_id', '00000000-0000-0000-0000-000000000000',
+      'traits', json_build_object('user_id', pg_temp.id(p_user), 'user_email', p_tag || '@p79.test')), now());
+  insert into auth.flow_state (id, user_id, provider_type, authentication_method) values (gen_random_uuid(), pg_temp.id(p_user), 'recovery', 'recovery');
 $$;
 select pg_temp.sign_up('a', 'p79anna'), pg_temp.sign_up('b', 'p79bert'), pg_temp.sign_up('d', 'p79dora');
 insert into private.user_roles (user_id, role, granted_by)
@@ -322,17 +331,18 @@ end $$;
 select is_empty($$ select * from pg_temp.columns_without('a') $$, 'jede Spalte mit Verweis auf ein Konto kommt in den Testdaten vor');
 
 -- 3. Wer darf ----------------------------------------------------------------------------
-select ok(has_function_privilege('authenticated', 'public.close_my_account(uuid)', 'execute'), 'ein Konto darf sich selbst schließen');
-select is_empty($$ select r, f from unnest(array['anon', 'service_role']) r, unnest(array['public', 'private']) s, format('%s.close_my_account(uuid)', s) f
+select ok(has_function_privilege('authenticated', 'public.close_my_account(uuid,boolean)', 'execute'), 'ein Konto darf sich selbst schließen');
+select is_empty($$ select r, f from unnest(array['anon', 'service_role']) r, unnest(array['public', 'private']) s, format('%s.close_my_account(uuid,boolean)', s) f
   where has_function_privilege(r, f, 'execute') $$, 'sonst niemand über die API');
 create temp table nur_server (f text);
 insert into nur_server select s || '.' || f from unnest(array['public', 'private']) s,
-  unnest(array['erase_closed_account(uuid)', 'finish_account_erasure(uuid)', 'list_open_erasures()', 'list_account_files(uuid)']) f;
+  unnest(array['erase_closed_account(uuid)', 'finish_account_erasure(uuid)', 'list_open_erasures()', 'list_account_files(uuid)', 'note_erasure_problem(uuid,text)']) f;
 select is_empty($$ select r, f from nur_server, unnest(array['anon', 'authenticated', 'fact_public_reader']) r where has_function_privilege(r, f, 'execute') $$,
-  'die vier Schritte danach erreicht die App nicht');
+  'die Schritte danach erreicht die App nicht');
 select is_empty($$ select f from nur_server where not has_function_privilege('service_role', f, 'execute') $$, 'die Edge Function schon');
 select is_empty($$ select r, f from unnest(array['anon', 'authenticated', 'service_role']) r,
-    unnest(array['private.close_account(uuid,text,date)', 'private.erase_feature_data(uuid)', 'private.account_leftovers(uuid)']) f where has_function_privilege(r, f, 'execute') $$,
+    unnest(array['private.close_account(uuid,text,date,boolean)', 'private.erase_feature_data(uuid)', 'private.account_leftovers(uuid)',
+      'private.is_fresh_session(uuid,uuid)', 'private.lock_login(uuid)', 'private.clear_sign_in_log(uuid)', 'private.story_is_removed(bigint)']) f where has_function_privilege(r, f, 'execute') $$,
   'den Weg von Hand und die Bausteine erreicht keine API-Rolle');
 select is_empty($$ select r, p from unnest(array['anon', 'authenticated', 'service_role', 'fact_public_reader']) r, unnest(array['select', 'insert', 'update', 'delete']) p
   where has_table_privilege(r, 'private.account_closures', p) $$, 'die Löschliste liest keine API-Rolle');
@@ -371,6 +381,27 @@ reset role;
 select throws_ok($$ delete from auth.users where id = current_setting('t.a')::uuid $$, '55000', 'close and erase the account first', 'den Login allein löscht auch das Dashboard nicht');
 select pg_temp.snapshot('nachher');
 select is_empty($$ select * from pg_temp.diff('vorher', 'nachher') $$, 'bis hierhin hat sich keine Zeile geändert');
+-- Ein altes oder gestohlenes Token löscht kein Konto.
+create function pg_temp.try_close(p_user text) returns text language plpgsql as $$
+begin
+  perform pg_temp.login(p_user);
+  set local role authenticated;
+  perform public.close_my_account(gen_random_uuid());
+  return 'lief';
+exception when others then return sqlstate || ' ' || sqlerrm;
+end $$;
+create function pg_temp.session(p_user text, p_change text) returns void language plpgsql as $$
+begin execute format('update auth.sessions set %s where user_id = $1', p_change) using pg_temp.id(p_user); end $$;
+select pg_temp.session('d', $$ created_at = now() - interval '11 minutes', updated_at = now(), refreshed_at = now() $$);
+select is(pg_temp.try_close('d'), '42501 recent sign-in required', 'eine verlängerte, aber alte Sitzung genügt nicht');
+select pg_temp.session('d', $$ created_at = now(), not_after = now() - interval '1 second' $$);
+select is(pg_temp.try_close('d'), '42501 recent sign-in required', 'eine abgelaufene auch nicht');
+select pg_temp.session('d', $$ not_after = null, id = md5('neu')::uuid $$);
+select is(pg_temp.try_close('d'), '42501 recent sign-in required', 'und kein Token einer beendeten Sitzung, auch wenn eine neue läuft');
+select pg_temp.session('d', $$ id = md5('d')::uuid $$);
+select is(private.is_fresh_session(pg_temp.id('d'), md5('a')::uuid), false, 'die Sitzung einer anderen Person zählt nicht');
+select is(private.is_fresh_session(pg_temp.id('d'), null), false, 'ein Token ohne Sitzung auch nicht');
+select is_empty($$ select 1 from private.account_closures $$, 'geschlossen wurde dabei nichts');
 
 -- 5. Schließen -----------------------------------------------------------------------------
 update private.user_roles set revoked_at = clock_timestamp() where user_id = pg_temp.id('a');
@@ -398,7 +429,10 @@ select throws_ok($$ select public.approve_new_fact_submission(current_setting('t
 reset role;
 select pg_temp.snapshot('zu');
 select results_eq($$ select tbl, count(*)::integer from pg_temp.diff('offen', 'zu') group by 1 order by 1 $$,
-  $$ values ('app.fact_submissions', 2), ('app.profiles', 2), ('private.account_closures', 1) $$, 'geändert haben sich nur Profil und wartende Einreichung, dazu der Löscheintrag');
+  $$ values ('app.fact_submissions', 2), ('app.profiles', 2), ('auth.sessions', 1), ('auth.users', 2), ('private.account_closures', 1) $$,
+  'geändert haben sich nur Profil, wartende Einreichung und Login, dazu der Löscheintrag');
+select is_empty($$ select 1 from auth.sessions where user_id = current_setting('t.a')::uuid $$, 'alle Sitzungen sind beendet');
+select ok((select banned_until > now() + interval '90 years' from auth.users where id = pg_temp.id('a')), 'und anmelden kann sich niemand mehr');
 select throws_ok($$ update app.profiles set username = 'wieder_da' where id = current_setting('t.a')::uuid $$, '55000', 'account closed', 'ein geschlossenes Konto bekommt keinen Namen mehr');
 
 -- 6. Ein alter Token kann nichts mehr --------------------------------------------------------
@@ -537,10 +571,17 @@ begin
 end $$;
 select pg_temp.drop_files();
 set local role service_role;
+select lives_ok($$ select public.note_erasure_problem(current_setting('t.a')::uuid, 'login') $$, 'woran es hing, steht im Löscheintrag');
+select throws_ok($$ select public.note_erasure_problem(current_setting('t.a')::uuid, 'anna@p79.test') $$, '23514', null, 'aber nie ein freier Text');
 select lives_ok($$ select public.finish_account_erasure(current_setting('t.a')::uuid) $$, 'ohne schon');
 select lives_ok($$ select public.finish_account_erasure(current_setting('t.a')::uuid) $$, 'auch zweimal');
 select is(public.list_open_erasures(), '[]'::jsonb, 'der Fall ist zu');
 reset role;
+select is((select problem from private.account_closures where user_id = pg_temp.id('a')), null, 'ohne offenes Problem');
+select pg_temp.snapshot('fertig');
+select is_empty($$ select tbl, line from snap where phase = 'fertig' and tbl like 'auth.%' and (pg_temp.names_a(line) or line like '%p79anna%') $$,
+  'im Anmeldedienst stehen weder Nummer noch Adresse, auch nicht im Protokoll und nicht in einem Anlauf zum neuen Passwort');
+select is((select count(*)::integer from auth.audit_log_entries where payload::text like '%p79bert%'), 2, 'das Protokoll der anderen bleibt');
 update private.account_closures set last_run_at = null;
 select is(private.list_open_erasures(), '[]'::jsonb, 'und bleibt es');
 select pg_temp.login('a');
@@ -568,13 +609,43 @@ select is((select coin_balance from public.wallet_balance), 0::bigint, 'und fän
 reset role;
 select throws_ok($$ select private.close_account(current_setting('t.c')::uuid, 'laune') $$, '23514', null, 'einen anderen Weg kennt die Liste nicht');
 
+-- E nimmt ihre Geschichte mit. B hat sie gesammelt und behält, was daran hängt.
+select pg_temp.sign_up('e', 'p79emma');
+select set_config('t.p79emma_sub', pg_temp.submission('e', 'p79emma Geschichte', true)::text, true);
+select pg_temp.login('b');
+select set_config('t.p79emma_fact', public.approve_new_fact_submission(pg_temp.id('p79emma_sub'), 2, 2::smallint, 'Schön', gen_random_uuid()) #>> '{data,fact_id}', true);
+insert into app.media_assets (id, owner_id, external_url) values (md5('p79emma')::uuid, pg_temp.id('e'), 'https://example.test/p79emma.jpg');
+select public.collect_fact(current_setting('t.p79emma_fact')::bigint, 51.53, 9.93, 5, clock_timestamp(), gen_random_uuid());
+create temp table coins as select coin_balance from app.wallet_balances where user_id = pg_temp.id('b');
+select throws_ok($$ delete from app.fact_texts where fact_id = current_setting('t.p79emma_fact')::bigint $$, '55000', null, 'solange das Konto offen ist, löscht ihren Text niemand');
+select pg_temp.login('e');
+set local role authenticated;
+select is(public.close_my_account(gen_random_uuid(), true) #>> '{data,state}', 'closed', 'E schließt ihr Konto und will auch die Geschichte entfernen');
+select is(public.close_my_account(gen_random_uuid()) #>> '{data,state}', 'closed', 'ein zweiter Aufruf ohne den Wunsch nimmt ihn nicht zurück');
+reset role;
+select lives_ok($$ select private.erase_closed_account(current_setting('t.e')::uuid) $$, 'das Leeren kennt den Wunsch, auch wenn es erst später läuft');
+select lives_ok($$ select private.erase_closed_account(current_setting('t.e')::uuid) $$, 'auch ein zweites Mal');
+select is_empty($$ select 1 from public.facts where id = current_setting('t.p79emma_fact')::bigint $$, 'die Geschichte ist aus der App verschwunden');
+select pg_temp.snapshot('ohne');
+select is_empty($$ select tbl, line from snap where phase = 'ohne' and line ~ 'p79emma' and tbl not like 'auth.%' $$, 'und ihr Text steht nirgends mehr, auch nicht in früheren Fassungen');
+select results_eq($$ select status, location is null from app.facts where id = current_setting('t.p79emma_fact')::bigint $$, $$ values ('archived', true) $$, 'es bleibt eine leere Nummer ohne Ort');
+select pg_temp.login('b');
+set local role authenticated;
+select is((select count(*)::integer from public.collected_facts where fact_id = current_setting('t.p79emma_fact')::bigint), 1, 'B behält den Fund');
+select is(public.get_my_archived_facts() @? '$[*] ? (@.titel like_regex "p79emma")', false, 'ohne den Text im Reisebuch');
+reset role;
+select results_eq($$ select coin_balance from app.wallet_balances where user_id = current_setting('t.b')::uuid $$, 'select * from coins', 'und die Münzen dafür');
+select throws_ok($$ delete from app.fact_texts where fact_id = current_setting('t.p79anna_fact')::bigint $$, '55000', null, 'die Geschichte von A, die bleiben sollte, lässt sich weiter nicht löschen');
+select throws_ok($$ update private.fact_revisions set snapshot = '{}' where fact_id = current_setting('t.p79anna_fact')::bigint $$, '55000', 'append-only record', 'ihre Fassung auch nicht leeren');
+select throws_ok($$ update private.fact_revisions set snapshot = '{"titel":"neu"}' where fact_id = current_setting('t.p79emma_fact')::bigint $$, '55000', 'append-only record', 'und die von E nicht umschreiben');
+
 -- 12. Für alle anderen bleibt Angehängtes unveränderlich --------------------------------------------------
-select is((select count(*)::integer from pg_trigger where not tgisinternal and tgfoid in ('private.append_only'::regproc, 'private.guard_reward_source'::regproc)), 17, 'siebzehn Tabellen nehmen nur neue Zeilen an');
+select is((select count(*)::integer from pg_trigger where not tgisinternal and tgfoid in ('private.append_only'::regproc, 'private.guard_revision'::regproc, 'private.guard_reward_source'::regproc)), 17, 'siebzehn Tabellen nehmen nur neue Zeilen an');
 create function pg_temp.still_mutable() returns setof text language plpgsql as $$
 declare r record; v_count integer;
 begin
   for r in select tgrelid::regclass::text tbl, (select attname from pg_attribute where attrelid = tgrelid and attnum = 2) col
-             from pg_trigger where not tgisinternal and tgfoid in ('private.append_only'::regproc, 'private.guard_reward_source'::regproc) loop
+             from pg_trigger where not tgisinternal and tgfoid in ('private.append_only'::regproc, 'private.guard_revision'::regproc, 'private.guard_reward_source'::regproc) loop
     begin execute format('delete from %s', r.tbl); return next r.tbl || ' delete'; exception when sqlstate '55000' or foreign_key_violation then null; end;
     begin execute format('update %s set %I = %I', r.tbl, r.col, r.col); return next r.tbl || ' update'; exception when sqlstate '55000' then null; end;
   end loop;
@@ -609,6 +680,12 @@ select results_eq('select * from outbox', $$ values ('POST', 'https://p79.test/f
   'mit dem öffentlichen Schlüssel und sonst keinem: die Warteschlange kann jede Datenbankrolle lesen');
 select is_empty($$ select r from unnest(array['anon', 'authenticated', 'service_role', 'fact_runtime']) r where has_function_privilege(r, 'private.request_deletion_sweep()', 'execute') $$,
   'auslösen kann ihn nur, wer in der Datenbank arbeitet');
+
+-- 14. Wiederherstellung ------------------------------------------------------------------------------------
+-- Danach ist auch eine frühere Redakteurin wieder da, mit ihrer Rolle.
+select is(private.close_account(pg_temp.id('b')), 'active role', 'sonst muss eine Rolle erst weg');
+select is(private.close_account(pg_temp.id('b'), 'restore'), 'closed', 'nach einer Wiederherstellung schließt es trotzdem');
+select is_empty($$ select 1 from private.user_roles where user_id = current_setting('t.b')::uuid and revoked_at is null $$, 'und nimmt die Rolle mit');
 
 select * from finish();
 rollback;
