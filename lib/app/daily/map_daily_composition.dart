@@ -2,9 +2,8 @@
 ///
 /// `discovery` fragt mit `mapDailyInviteProvider`, was es zeigen soll, und
 /// kennt `daily` nicht. Hier, in der App-Komposition (Regel 10), sehen sich
-/// beide: Feed und Gast-Einträge aus `daily`, Schalter und Starts am Gerät,
-/// das Tutorial aus `lib/app/onboarding/`, die Sammlung aus `facts` und der
-/// Stadtname aus `city`. Einen zweiten Weg zum Server gibt es nicht: gelesen
+/// beide: Feed und Gast-Einträge aus `daily`, der Schalter am Gerät, das
+/// Tutorial aus `lib/app/onboarding/` und der Stadtname aus `city`. Einen zweiten Weg zum Server gibt es nicht: gelesen
 /// wird derselbe `dailyFeedProvider` wie in der Zeile im Reisebuch.
 library;
 
@@ -21,7 +20,6 @@ import 'package:fact_app/features/daily/domain/daily_map_settings.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
-import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 DailyKey _keyOf(Ref ref) => (
@@ -32,7 +30,7 @@ DailyKey _keyOf(Ref ref) => (
 /// Die Antwort auf `mapDailyInviteProvider`, eingesetzt in `bootstrap.dart`.
 ///
 /// `null`, solange der Feed lädt, wenn er scheitert und wenn es heute keine
-/// Geschichte gibt. Ein Fehler zeigt also keinen Ballon, statt eines
+/// Geschichte gibt. Ein Fehler zeigt also keinen Kreis, statt eines
 /// kaputten.
 MapDailyInvite? mapDailyInviteOf(Ref ref) {
   final DailyKey key = _keyOf(ref);
@@ -53,11 +51,6 @@ MapDailyInvite? mapDailyInviteOf(Ref ref) {
     return null;
   }
   final bool done = walk.todayDone;
-  final bool allRead =
-      done &&
-      feed.next.every(
-        (DailyQuestion question) => walk.recordFor(question.storyId) != null,
-      );
   final bool hidesCity = today.question.format == DailyFormat.city && !done;
   final DailyCityInfo? city = hidesCity
       ? null
@@ -70,13 +63,7 @@ MapDailyInvite? mapDailyInviteOf(Ref ref) {
     cityName: city?.nameIn(key.languageCode),
     hidesCity: hidesCity,
     answered: done,
-    allRead: allRead,
-    eligible: dailyBalloonEligible(
-      balloonOn: settings.balloonOn,
-      appStarts: settings.appStarts,
-      tutorialShown: ref.watch(tutorialShownProvider),
-      collectedCount: ref.watch(collectedFactsProvider).length,
-    ),
+    eligible: settings.isOn,
     hiddenToday: settings.hiddenFor(feed.serverDay),
     duringTutorial: ref.watch(tutorialPendingProvider),
     day: feed.serverDay,

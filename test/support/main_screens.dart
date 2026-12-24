@@ -180,6 +180,8 @@ Future<ProviderContainer> showMainScreen(
   AppLanguage language = AppLanguage.de,
   ThemeChoice theme = ThemeChoice.light,
   WayRoute? wayRoute,
+  MapDailyInvite? Function(Ref ref)? dailyInvite,
+  LocationService? location,
   TestRestorationData? restored,
 }) async {
   holdPlatformViews(tester);
@@ -207,7 +209,7 @@ Future<ProviderContainer> showMainScreen(
       ...storeOverrides(
         language: language,
         standpoint: StoreStandpoint.oldTown,
-        location: _Standing(_placeOf(screen)),
+        location: location ?? _Standing(_placeOf(screen)),
         isGuest: screen._isGuest,
         kiosk: const _Kiosk(),
         hasLaunched: screen != MainScreen.splash,
@@ -260,11 +262,13 @@ Future<ProviderContainer> showMainScreen(
       submissionRepositoryProvider.overrideWithValue(_submissions()),
       creatorDraftStoreProvider.overrideWithValue(_drafts(screen)),
       kioskNudgeOnMapProvider.overrideWithValue(screen == MainScreen.mapNudge),
-      mapDailyInviteProvider.overrideWithValue(
-        screen == MainScreen.mapDaily ||
-                screen == MainScreen.mapLocationSearching
-            ? _dailyInvite
-            : null,
+      mapDailyInviteProvider.overrideWith(
+        dailyInvite ??
+            (Ref ref) =>
+                screen == MainScreen.mapDaily ||
+                    screen == MainScreen.mapLocationSearching
+                ? _dailyInvite
+                : null,
       ),
     ],
   );

@@ -14,24 +14,32 @@ import 'package:fact_app/features/facts/application/collected_facts_providers.da
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/generated/highlights.g.dart';
+import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/presentation/tour_overlay.dart';
+import 'package:fact_app/features/tours/presentation/tour_pin.dart';
 import 'package:fact_app/features/tours/presentation/tour_underway.dart';
-import 'package:fact_app/features/tours/presentation/widgets/tour_start_options.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_spot_picker.dart';
+import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../support/recording_map_host.dart';
+import '../fake_tour_walks.dart';
 import '../tour_fixtures.dart';
 import '../tour_run_fixtures.dart';
 
@@ -51,8 +59,17 @@ class TourHarness {
   TourLocationAccess access = TourLocationAccess.granted;
   City? city = _munich;
 
-  /// Was „Auf der Karte antippen“ ergibt.
-  TourPickedStart? picked;
+  /// Die bestätigten Highlight-Orte. Ohne sie fehlt das Feld.
+  List<TourHighlightRecord> highlights = const <TourHighlightRecord>[];
+
+  /// Wer echte Fußwege kennt, sonst niemand.
+  FakeTourWalks? walks;
+
+  /// Die Nadel, solange ihre Karte zu sehen ist.
+  MapSpotPicker? pin;
+
+  /// Ob das Blatt offen ist; ein Test macht es mittendrin zu.
+  final ValueNotifier<bool> isPlanning = ValueNotifier<bool>(true);
 
   /// Was die übrige Karte beiträgt.
   TourMapLink Function() link = () => const TourMapLink();
@@ -109,13 +126,23 @@ class TourHarness {
     bool hasSearch = true,
     bool isOpened = true,
     Widget? background,
+    Widget pinMap = const SizedBox.expand(),
     ThemeData Function(ThemeData theme)? restyle,
   }) async {
+    this.isPlanning.value = isPlanning;
+    map.viewport = MapViewport(
+      widthInScreenPixels: size.width,
+      heightInScreenPixels: size.height,
+    );
     final ThemeData theme = isDark ? FactTheme.dark() : FactTheme.light();
     tester.view
       ..physicalSize = size * 3
       ..devicePixelRatio = 3
-      ..padding = const FakeViewPadding(top: 47 * 3, bottom: 83 * 3);
+      // Beim Einrichten ist die Leiste weg, unten bleibt der Rand.
+      ..padding = FakeViewPadding(
+        top: 47 * 3,
+        bottom: (isPlanning ? 34 : 83) * 3,
+      );
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
@@ -137,12 +164,19 @@ class TourHarness {
           collectedFactsStoreProvider.overrideWithValue(
             InMemoryCollectedFactsStore(collected),
           ),
-          allFactsProvider.overrideWith((ref) => facts()),
+          allFactsProvider.overrideWith(
+            (ref) async => <Fact>[
+              for (final Fact fact in await facts())
+                fact.copyWith(city: const FactCity('München')),
+            ],
+          ),
+          tourHighlightRecordsProvider.overrideWithValue(highlights),
+          askTourWalkProvider.overrideWithValue(walks?.ask),
           positionCityProvider.overrideWithValue(city),
           currentCityProvider.overrideWithValue(null),
           placeSearchProvider.overrideWithValue(hasSearch ? search : null),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: restyle?.call(theme) ?? theme,
           debugShowCheckedModeBanner: false,
           builder: (BuildContext context, Widget? child) => MediaQuery(
@@ -152,25 +186,43 @@ class TourHarness {
             ),
             child: child!,
           ),
-          home: Scaffold(
-            extendBody: true,
-            body: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                background ?? const SizedBox.expand(),
-                TourOverlay(
-                  isPlanning: isPlanning,
-                  onClose: () => events.add('close'),
-                  onPickOnMap: () async {
-                    events.add('pick');
-                    return picked;
-                  },
-                  onAskLocation: () => events.add('ask'),
-                  onPlanAgain: () => events.add('plan'),
-                  map: link(),
+          routerConfig: GoRouter(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/',
+                builder: (_, _) => Scaffold(
+                  extendBody: true,
+                  body: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      background ?? const SizedBox.expand(),
+                      TourPinLayer(
+                        map: (MapSpotPicker picker) {
+                          pin = picker;
+                          return pinMap;
+                        },
+                      ),
+                      ValueListenableBuilder<bool>(
+                        valueListenable: this.isPlanning,
+                        builder: (_, bool isPlanning, _) => TourOverlay(
+                          isPlanning: isPlanning,
+                          onClose: () => events.add('close'),
+                          onShowCities: () => events.add('cities'),
+                          attribution: const Text(
+                            '© OpenStreetMap',
+                            textScaler: TextScaler.noScaling,
+                          ),
+                          mapTop: 104,
+                          onAskLocation: () => events.add('ask'),
+                          onPlanAgain: () => events.add('plan'),
+                          map: link(),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

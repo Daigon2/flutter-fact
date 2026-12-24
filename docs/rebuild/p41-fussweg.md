@@ -32,6 +32,7 @@ Nachgemessen ist das nicht.
 | | An unseren Server | An openrouteservice |
 |---|---|---|
 | Fußweg | Start auf vier Nachkommastellen (rund zehn Meter), Ziel | dasselbe |
+| Rundgang (P142, `p142-rundgang-fussweg.md`) | Start ebenso gerundet, alle Stopps, wieder der Start | dasselbe |
 | Adresssuche | Text (3 bis 120 Zeichen), Sprache, Kartenmitte auf eine Nachkommastelle | dasselbe |
 
 Weder IP-Adresse noch Konto noch Sitzung gehen weiter. Schon die App schickt keine

@@ -36,14 +36,6 @@ class MapModeNotifier extends Notifier<MapMode> {
   }
 }
 
-/// Ob die Karte gerade die Route eines Rundgangs zeigt. Die Fakten sind dann
-/// weg, sonst ginge sie zwischen den Ballons unter (RG6).
-final Provider<bool> mapShowsTourRouteProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(mapModeProvider) == MapMode.tour &&
-      ref.watch(tourRouteIsShownProvider),
-);
-
 /// Ob der Rundgang die Karte gerade für sich hat, beim Planen oder unterwegs.
 /// Dann ruhen Geschichte des Tages, Stadt-Begrüßung, Creator und die Karten zum
 /// Standort (N10). Ohne Schalter immer `false`.
@@ -52,8 +44,8 @@ final Provider<bool> mapHasTourProvider = Provider<bool>(
       ref.watch(tourUnderwayProvider) || ref.watch(mapIsPlanningTourProvider),
 );
 
-/// Ob jemand gerade einen Rundgang plant. Dann springt kein Fakt auf, und kein
-/// Ballon öffnet eine Karte hinter dem Blatt.
+/// Ob jemand gerade einen Rundgang einrichtet. Dann zeichnet er die Karte
+/// selbst: Ballons und Figur ruhen, und kein Fakt springt auf (P133).
 final Provider<bool> mapIsPlanningTourProvider = Provider<bool>(
   (ref) =>
       ref.watch(mapModeProvider) == MapMode.tour &&

@@ -919,6 +919,60 @@ void main() {
       expect(driver.calls.last.target.zoom, 15);
     });
 
+    group('eine Fahrt, die ihre Neigung behält (E-750)', () {
+      MapCameraOneShot trip({
+        bool keepsPitch = false,
+        MapCameraChange change = const MapCameraChange(zoom: 15, pitch: 0),
+      }) => MapCameraOneShot(
+        change: change,
+        motion: const MapCameraImmediate(),
+        origin: MapCameraIntentOrigin.tours,
+        keepsPitch: keepsPitch,
+      );
+
+      void rest(double zoom, {double pitch = 0}) {
+        host
+          ..handleCameraMove(viewAt(zoom: zoom, pitch: pitch))
+          ..handleCameraIdle();
+      }
+
+      setUp(() {
+        bind(camera: viewAt(zoom: 12, pitch: 0));
+        host.submitIntent(trip(keepsPitch: true));
+        rest(15);
+      });
+
+      test('bleibt flach, auch wenn danach jemand zoomt', () {
+        clock.advance(const Duration(seconds: 4));
+        rest(16.5);
+
+        expect(driver.calls, hasLength(1));
+      });
+
+      test('nach der nächsten Fahrt neigt sich die Karte wieder', () {
+        host.submitIntent(trip(change: const MapCameraChange(zoom: 17)));
+        rest(17);
+
+        expect(driver.calls, hasLength(3));
+        expect(driver.calls.last.target.pitch, 58);
+      });
+
+      test('auch wenn diese Fahrt den Zoom nicht ändert', () {
+        host.submitIntent(trip(change: const MapCameraChange(bearing: 90)));
+        rest(15);
+
+        expect(driver.calls.last.target.pitch, 58);
+      });
+
+      test('eine Absicht ohne Ziel gibt nur die Neigung frei', () {
+        host.submitIntent(trip(change: const MapCameraChange()));
+
+        expect(driver.calls, hasLength(2));
+        expect(driver.calls.last.target.pitch, 58);
+        expect(driver.calls.last.target.zoom, 15);
+      });
+    });
+
     test('weicht einer laufenden Animation', () {
       // Der Wächter `if (map.isEasing()) return;` aus `:1761`, hier über das
       // Gate statt über einen Sonderfall im Host.
