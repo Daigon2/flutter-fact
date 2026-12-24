@@ -84,6 +84,7 @@ RallyPlans _plansOf(Ref ref) {
     ref.watch(rallyAccountProvider),
     languageCode: ref.watch(appLanguageProvider).code,
     title: ref.watch(appStringsProvider).text('rally.meet.trial.plan'),
+    estimate: ref.watch(appStringsProvider).text('rally.trial.estimate'),
   );
 }
 

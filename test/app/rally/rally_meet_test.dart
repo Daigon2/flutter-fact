@@ -6,10 +6,12 @@ import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/outing_symbols.dart';
+import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/presentation/pages/join_round_page.dart';
 import 'package:fact_app/features/rally/presentation/pages/plan_round_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/lead_run_sheet.dart';
@@ -19,6 +21,7 @@ import 'package:fact_app/features/rally/presentation/widgets/meet_host.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_host_sheet.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
+import 'package:fact_app/features/rally/presentation/widgets/reveal_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_news_card.dart';
 import 'package:flutter/material.dart';
@@ -179,6 +182,94 @@ void main() {
     await app.tap(find.byKey(RoundNewsCard.readKey));
     await app.go(const ChallengesRoute().location);
     expect(find.text('Neues von der Spielleitung'), findsNothing);
+
+    // Das eigene Team macht seine Stationen, dann löst Mia auf.
+    final RallyRounds phone = trial.phoneOf('Anna', languageCode: 'de');
+    final RoundSnapshot mine = app.round!;
+    for (final RoundStation station in mine.stations) {
+      if (!station.state.isSettled) {
+        await phone.act(mine.id, SkipStation(station.no), newOperationId());
+      }
+    }
+    await app.go(const RallyRoundRoute().location);
+    expect(app.round!.state, RoundState.revealing);
+    // Mia ist weg. Nach einer halben Stunde darf man selbst blättern.
+    await tester.pump(trial.pace);
+    await tester.pumpAndSettle();
+    await app.tap(find.byKey(RallyTrialStrip.toggleKey));
+    await app.tap(find.byKey(RallyTrialStrip.quietKey));
+    expect(find.byKey(RevealPage.nextKey), findsNothing);
+    await app.tap(find.byKey(RallyTrialStrip.laterKey));
+    await app.tap(find.byKey(RallyTrialStrip.laterKey));
+    await app.tap(find.byKey(RevealPage.nextKey));
+    await app.tap(find.byKey(RallyTrialStrip.quietKey));
+    await app.tap(find.byKey(RallyTrialStrip.toggleKey));
+    // Unter „Spielen“ und auf der Karte sieht man es auch.
+    await app.go(const ChallengesRoute().location);
+    expect(app.text('rally.reveal.own.title'), findsWidgets);
+    await app.go(const RallyRoundRoute().location);
+    for (int i = 0; i < 8; i++) {
+      await tester.pump(trial.pace);
+      await tester.pumpAndSettle();
+    }
+    expect(app.round!.state, RoundState.finished);
+    expect(app.text('rally.result.answers'), findsOneWidget);
+    trial.dispose();
+    await app.close();
+  });
+
+  testWidgets('Probebetrieb: leiten, ohne selbst zu spielen, bis zum '
+      'Siegerteam', (tester) async {
+    size(tester);
+    final RallyTrial trial = RallyTrial(server: world.server)
+      ..learn(rallyFacts);
+    final RallyApp app = RallyApp(
+      tester,
+      await game.account('Anna'),
+      trial: trial,
+      rounds: (_) => trial.phoneOf('Anna', languageCode: 'de'),
+    );
+    await app.show();
+    await app.go(const RallyPlanRoute().location);
+    await app.tap(find.byKey(PhonesQuestion.keyOf(RoundNaming.teams)));
+    for (int i = 0; i < 4; i++) {
+      await app.tap(find.byKey(PlanRoundPage.nextKey));
+    }
+    await app.tap(find.byKey(MeetHost.goKey));
+    await app.tap(find.byKey(RallyTrialStrip.toggleKey));
+    for (int i = 0; i < 3; i++) {
+      await app.tap(find.byKey(RallyTrialStrip.addKey));
+      await tester.pump(trial.pace);
+      await tester.pumpAndSettle();
+    }
+    await app.tap(find.byKey(RallyTrialStrip.toggleKey));
+    await app.tap(find.byKey(MeetHost.nextKey));
+    // Das vierte Team hat kein Handy.
+    await app.tap(find.byKey(confirmRoundKey));
+
+    for (int i = 0; i < 12; i++) {
+      await tester.pump(trial.pace);
+      await tester.pumpAndSettle();
+    }
+    // Auf das Team ohne Handy wartet niemand.
+    expect(app.text('rally.reveal.soon'), findsOneWidget);
+    // Zwischendurch weg: „Spielen“ sagt, dass aufgelöst wird.
+    await app.go(const ChallengesRoute().location);
+    expect(app.text('rally.reveal.own.title'), findsOneWidget);
+    await app.tapText('rally.meet.home.open');
+    await app.tap(find.byKey(RevealPage.nextKey));
+    expect(app.text('rally.trial.estimate'), findsOneWidget);
+    expect(find.text('6500'), findsWidgets);
+    await app.tap(find.byKey(RevealPage.nextKey));
+    expect(find.text('8430'), findsOneWidget);
+    for (int i = 0; i < 3; i++) {
+      await app.tap(find.byKey(RevealPage.nextKey));
+    }
+    expect(app.text('rally.reveal.winner'), findsOneWidget);
+    await app.tap(find.byKey(RevealPage.nextKey));
+    expect(app.path, const RallyRoundRoute().location);
+    expect(app.round!.state, RoundState.finished);
+    expect(app.text('rally.result.answers'), findsOneWidget);
     trial.dispose();
     await app.close();
   });
@@ -202,6 +293,9 @@ void main() {
     expect(app.text('rally.meet.run.title'), findsOneWidget);
     await app.tap(find.byKey(LeadRunView.moreKey));
     await app.tap(find.byKey(LeadRunSheet.endKey));
+    await app.tap(find.byKey(confirmRoundKey));
+    expect(app.text('rally.reveal.soon'), findsOneWidget);
+    await app.tap(find.byKey(RevealPage.skipKey));
     await app.tap(find.byKey(confirmRoundKey));
     expect(app.path, const RallyRoundRoute().location);
     expect(app.round!.state, RoundState.finished);

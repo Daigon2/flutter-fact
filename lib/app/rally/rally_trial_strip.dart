@@ -85,8 +85,15 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
     final RoundCode? code = await trial.beInvitedToMeeting(
       languageCode: strings.language.code,
       title: strings.text('rally.meet.trial.plan'),
+      estimate: strings.text('rally.trial.estimate'),
     );
     _say(code == null ? 'round.trial.nobody' : 'round.trial.invited', code);
+  }
+
+  /// Die Uhr am Handy merkt den Sprung nicht, darum wird neu gelesen.
+  Future<void> _skipAhead(RallyTrial trial) async {
+    trial.skipAhead();
+    await ref.read(currentRoundProvider.notifier).refresh();
   }
 
   void _say(String? key, [RoundCode? code]) {
@@ -126,8 +133,9 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
   Widget _strip(RallyTrial trial) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final RoundSnapshot? round = ref.watch(currentRoundProvider).snapshot;
-    // Wer kein eigenes Team hat, leitet über die Verabredung.
-    final bool isLeading =
+    // Wer kein eigenes Team hat, leitet über die Verabredung. Im Finale darf
+    // jede Person die Zeit vorspulen: Bleibt die Leitung still, blättert sie.
+    final bool canTurnTime =
         <RoundSnapshot?>[
           round,
           ref.watch(openAppointmentProvider).snapshot,
@@ -135,8 +143,8 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
           (RoundSnapshot? each) =>
               each != null &&
               each.planned != null &&
-              each.state == RoundState.running &&
-              each.me.isLead,
+              (each.state == RoundState.revealing ||
+                  each.state == RoundState.running && each.me.isLead),
         );
     final RoundCode? code =
         widget.code ?? ((round?.isActive ?? false) ? round?.code : null);
@@ -203,11 +211,11 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
                             () => _beInvitedToMeeting(trial),
                           ),
                         ],
-                        if (isLeading) ...<Widget>[
+                        if (canTurnTime) ...<Widget>[
                           button(
                             RallyTrialStrip.laterKey,
                             'rally.lead.trial.later',
-                            () async => trial.skipAhead(),
+                            () => _skipAhead(trial),
                           ),
                           button(
                             RallyTrialStrip.quietKey,

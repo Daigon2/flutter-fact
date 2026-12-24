@@ -22,6 +22,7 @@ import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
+import 'package:fact_app/features/rally/domain/entities/round_reveal.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
@@ -117,12 +118,14 @@ RallyPuzzleText _textOf(
 }
 
 /// Ein fertiger Plan aus [puzzles], solange es keinen Planer gibt (R14): in der
-/// Stadt mit den meisten Rätseln von Ort zu Ort, immer zum nächsten. `null`
-/// ohne genug Orte.
+/// Stadt mit den meisten Rätseln von Ort zu Ort, immer zum nächsten. An der
+/// zweiten Station steht die Schätzfrage [estimate], damit man das Finale
+/// erlebt. `null` ohne genug Orte.
 RallyPlan? trialPlanOf(
   Iterable<RallyPuzzle> puzzles, {
   required String languageCode,
   required String title,
+  required String estimate,
 }) {
   final Map<CityId, List<RallyPuzzle>> cities = <CityId, List<RallyPuzzle>>{};
   final Set<int> facts = <int>{};
@@ -162,10 +165,15 @@ RallyPlan? trialPlanOf(
       name: route.first.texts[languageCode]!.place,
     ),
     stations: <PlanStation>[
-      for (final RallyPuzzle puzzle in route)
+      for (final (int i, RallyPuzzle puzzle) in route.indexed)
         PlanStation(
           place: FactPlace(puzzle.factId),
-          question: FactQuestion(puzzle.puzzleId),
+          question: i + 1 == _estimateStation
+              ? OwnQuestion(
+                  question: estimate,
+                  solution: const EstimateSolution(PlanNumber.whole(8430)),
+                )
+              : FactQuestion(puzzle.puzzleId),
         ),
     ],
     // Mit Zeitlimit, sonst ließe sich das Verlängern nicht ausprobieren.
@@ -174,6 +182,7 @@ RallyPlan? trialPlanOf(
 }
 
 const int _trialStations = 5;
+const int _estimateStation = 2;
 
 /// Der gespielte Server und wer außer der Person am Handy mitspielt.
 final class RallyTrial {
@@ -186,6 +195,13 @@ final class RallyTrial {
 
   /// Wer dazukommen kann, der Reihe nach.
   static const List<String> names = <String>['Mia', 'Ben', 'Lea'];
+
+  /// Was sie bei der Schätzfrage tippen.
+  static const Map<String, String> guesses = <String, String>{
+    'Mia': '6500',
+    'Ben': '9100',
+    'Lea': '12000',
+  };
 
   /// Siehe Konstruktor.
   final Duration pace;
@@ -205,12 +221,14 @@ final class RallyTrial {
     String? account, {
     required String languageCode,
     required String title,
+    required String estimate,
   }) {
     final InMemoryRallyPhone phone = _phoneOf(account, languageCode);
     final RallyPlan? example = trialPlanOf(
       _puzzles,
       languageCode: languageCode,
       title: title,
+      estimate: estimate,
     );
     if (account != null && example != null && _hasPlan.add(phone.person)) {
       // Der Aufruf kommt vor dem ersten `list` an, sie laufen der Reihe nach.
@@ -282,15 +300,17 @@ final class RallyTrial {
 
   /// Lässt eine gespielte Person eine Verabredung für heute leiten. Sie hat
   /// schon gelost, spielt selbst für das erste Team und startet, sobald das
-  /// andere ein Handy hat.
+  /// andere ein Handy hat. Am Ende löst sie auf.
   Future<RoundCode?> beInvitedToMeeting({
     required String languageCode,
     required String title,
+    required String estimate,
   }) async {
     final RallyPlan? example = trialPlanOf(
       _puzzles,
       languageCode: languageCode,
       title: title,
+      estimate: estimate,
     );
     final _TrialMate? mate = example == null ? null : _nextMate();
     if (mate == null) {
@@ -488,7 +508,10 @@ final class _TrialMate {
         const PointsAdjustment(50, 'Beste Verkleidung'),
       );
     }
-    final int? last = other.open.lastOrNull;
+    // Die Schätzfrage bleibt, sonst wäre das Finale nur halb so schön.
+    final int? last = other.open
+        .where((int no) => no != _estimateStation)
+        .lastOrNull;
     return done >= 4 &&
             last != null &&
             !lead.wouldEnd(last) &&
@@ -513,6 +536,12 @@ final class _TrialMate {
         return action;
       }
     }
+    if (round.planned?.reveal case final RoundReveal reveal) {
+      if (!round.me.isLead) {
+        return null;
+      }
+      return reveal.isComplete ? const EndRound() : RevealNext(reveal.step);
+    }
     final RoundStation? station = round.stations
         .where((RoundStation each) => !each.state.isSettled)
         .firstOrNull;
@@ -521,7 +550,9 @@ final class _TrialMate {
     }
     final bool hasHuman = round.present.any(
       (RoundMember each) =>
-          each.team == round.myTeam && !RallyTrial.names.contains(each.name),
+          each.team == round.myTeam &&
+          each.id != round.me.id &&
+          !RallyTrial.names.contains(each.name),
     );
     final bool isThird = station.no % 3 == 0;
     if (station.state == StationState.ahead) {
@@ -538,7 +569,9 @@ final class _TrialMate {
       station.no,
       attempt: station.state == StationState.secondTry ? 2 : 1,
       languageCode: 'de',
-      answer: trialAnswerOf(station.question!),
+      answer: station.question!.isEstimate
+          ? RallyTrial.guesses[name]!
+          : trialAnswerOf(station.question!),
     );
   }
 }
