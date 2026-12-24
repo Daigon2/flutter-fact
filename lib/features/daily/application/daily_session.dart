@@ -13,6 +13,7 @@ import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 /// Wo das Vollbild steht.
 enum DailyPhase {
@@ -377,6 +378,17 @@ class DailySession extends Notifier<DailySessionState> {
             number: number,
           );
     state = state._copy(busy: true, pending: pending, clearActionFailure: true);
+    // Wer das Blatt vor der Antwort schließt, hat trotzdem geantwortet
+    // (E-631).
+    final KeepAliveLink link = ref.keepAlive();
+    try {
+      await _send(walk, pending);
+    } finally {
+      link.close();
+    }
+  }
+
+  Future<void> _send(DailyWalk walk, DailyPendingAction pending) async {
     final DailyRepository repository = ref.read(dailyRepositoryProvider);
     final DailyOutcome outcome;
     try {
@@ -445,15 +457,18 @@ class DailySession extends Notifier<DailySessionState> {
       reveals: <String, DailyReveal>{...state.reveals, record.storyId: ?reveal},
       busy: false,
       clearPending: true,
-      stampFor: action == DailyAction.read ? null : record.storyId,
+      stampFor: pending.action == DailyAction.read ? null : record.storyId,
     );
     _remember();
     // P121, E-506: ab hier steht die Geschichte da, der Tag zählt für die
     // Lese-Serie im Profil. Eine Rechnung des Geräts, der Server kennt keine.
-    reportDetached(
-      ref.read(readDaysProvider.notifier).markRead(),
-      origin: 'daily.read_day',
-    );
+    // Ist inzwischen ein anderes Konto da, wäre es dessen Serie.
+    if (ref.read(dailyAccountProvider) == key.account) {
+      reportDetached(
+        ref.read(readDaysProvider.notifier).markRead(),
+        origin: 'daily.read_day',
+      );
+    }
     // Die Zeile im Reisebuch soll den neuen Stand zeigen.
     ref.invalidate(dailyFeedProvider(key));
     // Und „Schon gelesen“ am Buchdeckel darunter (P63). Für einen Gast reicht

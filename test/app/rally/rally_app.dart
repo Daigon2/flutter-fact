@@ -2,6 +2,8 @@
 /// und dem gespielten Server der Rallye.
 library;
 
+import 'dart:async';
+
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -255,9 +257,13 @@ class RallyCollection implements CollectionRepository {
   /// Was gesammelt wurde.
   final List<int> factIds = <int>[];
 
+  /// Hält die Antwort auf, solange gesetzt.
+  Completer<void>? hold;
+
   @override
   Future<CollectOutcome> collect(CollectAttempt attempt) async {
     factIds.add(attempt.factId);
+    await hold?.future;
     return CollectOutcome(
       factId: attempt.factId,
       confirmedAtUtc: attempt.measuredAtUtc,

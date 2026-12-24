@@ -68,6 +68,7 @@ import 'package:fact_app/features/progression/application/leaderboard_providers.
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
@@ -543,6 +544,11 @@ void main() {
 
       expect(container.read(mapWalkTrailStyleProvider), MapWalkTrailStyle.gold);
       expect(container.read(mapCollectSparkleProvider), isTrue);
+      // P121, E-639: und dasselbe als Vorschau vor dem Kauf.
+      expect(
+        container.read(kioskEffectPreviewProvider)('trail_gold'),
+        isNotNull,
+      );
       expect(
         container.read(libraryCoverProvider),
         const LibraryCover(from: '#1F2A44', to: '#0E1424'),

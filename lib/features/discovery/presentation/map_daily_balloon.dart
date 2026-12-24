@@ -9,7 +9,8 @@
 /// Die Regel steht in `showsDailyBalloon` (`domain/map_daily.dart`). Dazu
 /// kommt der Moment (E131 der PWA): der Ballon kommt nur, wenn die App nach
 /// einer Pause zurück ist (drei Stunden oder ein neuer Tag), und geht, sobald
-/// man 150 m losläuft. Die Geschichten bleiben im Reisebuch erreichbar.
+/// man 150 m losläuft. Die Geschichten bleiben im Reisebuch erreichbar. Eine
+/// Jagd verdrängt ihn nur, wenn sie aus diesem Moment ist (E-632).
 ///
 /// ## Wo er steht
 ///
@@ -106,6 +107,9 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
 
   bool _inMoment = false;
 
+  /// Wann die App zuletzt nach einer Pause zurückkam.
+  DateTime? _momentAt;
+
   /// Ob seit dem Start der App noch niemand losgelaufen ist.
   ///
   /// Die PWA kennt nur [_inMoment]. Wer die App binnen drei Stunden neu
@@ -151,11 +155,12 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.resumed:
-        final bool before = _inMoment;
+        final DateTime? before = _momentAt;
         _checkReturn();
-        if (_inMoment != before && mounted) {
+        if (_momentAt != before && mounted) {
           setState(() {});
-        } else if (_inMoment) {
+        }
+        if (_inMoment) {
           // Wieder nach vorne geholt: einmal aufploppen
           // (`daily-story.jsx:281`).
           _wasShown = false;
@@ -190,6 +195,7 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
     final DateTime? last = _activity.read();
     if (mapDailyIsReturn(lastActive: last, now: now)) {
       _inMoment = true;
+      _momentAt = now;
       _momentFrom = null;
     }
     _markActive();
@@ -395,9 +401,15 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
       _screen != null &&
       showsDailyBalloon(
         invite,
-        huntActive: ref.read(huntRunningProvider),
+        huntActive: _isPlaying(
+          inRound: ref.read(groupRoundRunningProvider),
+          huntSince: ref.read(huntStartedAtProvider),
+        ),
         inMoment: _isMomentFor(invite),
       );
+
+  bool _isPlaying({required bool inRound, required DateTime? huntSince}) =>
+      inRound || mapDailyHuntHides(startedAt: huntSince, momentAt: _momentAt);
 
   /// Der Moment der PWA, oder der Start der App mit einer Geschichte, die noch
   /// niemand gelesen oder für heute ausgeblendet hat.
@@ -408,7 +420,10 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
   @override
   Widget build(BuildContext context) {
     final MapDailyInvite? invite = ref.watch(mapDailyInviteProvider);
-    final bool hunt = ref.watch(huntRunningProvider);
+    final bool playing = _isPlaying(
+      inRound: ref.watch(groupRoundRunningProvider),
+      huntSince: ref.watch(huntStartedAtProvider),
+    );
     MediaQuery.disableAnimationsOf(context);
     _scheduleMotion();
     final MapScreenPoint? at = _screen;
@@ -416,7 +431,7 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
         at == null ||
         !showsDailyBalloon(
           invite,
-          huntActive: hunt,
+          huntActive: playing,
           inMoment: _isMomentFor(invite),
         )) {
       return const SizedBox.shrink();

@@ -112,6 +112,18 @@ class LeaderboardSection extends ConsumerWidget {
             ],
           ),
         ),
+        // Wofür es Punkte gibt, stand nirgends (P121, E-636).
+        _note(
+          <String>[
+            strings.text(
+              'ranking.pointsNote',
+              params: const <String, String>{'n': '$scorePerStory'},
+            ),
+            if (filter.period == RankingPeriod.week)
+              strings.text('ranking.weekNote'),
+          ].join(' '),
+          colors,
+        ),
         if (top.hasError) ...<Widget>[
           _note(strings.text('ranking.failed'), colors),
           Align(

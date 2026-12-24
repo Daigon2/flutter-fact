@@ -503,6 +503,10 @@ void main() {
 
   group('Tipps', () {
     /// Beschriftung und Satz in beiden Sprachen (J78).
+    const Map<AppLanguage, String> reward = <AppLanguage, String>{
+      AppLanguage.de: 'Ohne Tipp bringt dir das Rätsel 10 Coins.',
+      AppLanguage.en: 'Without a hint, the puzzle earns you 10 coins.',
+    };
     const Map<AppLanguage, ({String first, String more, String cost})> wording =
         <AppLanguage, ({String first, String more, String cost})>{
           AppLanguage.de: (
@@ -556,6 +560,7 @@ void main() {
         // Bevor jemand gefragt hat.
         expect(find.text(entry.value.first), findsOneWidget);
         expect(find.text(entry.value.cost), findsOneWidget);
+        expect(find.text(reward[entry.key]!), findsOneWidget);
 
         // Einer offen, einer zu.
         await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
@@ -563,6 +568,7 @@ void main() {
         await tester.pump();
         expect(find.text(entry.value.more), findsOneWidget);
         expect(find.text(entry.value.cost), findsOneWidget);
+        expect(find.text(reward[entry.key]!), findsNothing);
 
         // Alle offen: kein Knopf, also auch kein Satz.
         await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
@@ -869,6 +875,27 @@ void main() {
       expect(find.byType(Text), findsNothing);
     });
 
+    testWidgets('ein gesperrtes Rätsel sagt, ab wann es wieder geht (E-638)', (
+      tester,
+    ) async {
+      repository
+        ..puzzles['de'] = const <Puzzle>[_text]
+        ..onSubmit = (_) async => wrong(
+          left: 0,
+          lockedUntil: now.add(const Duration(hours: 2)).toUtc(),
+        );
+      await pumpSection(tester);
+      const String locked = 'Ab 14:00 Uhr darfst du es wieder versuchen.';
+      expect(find.text(locked), findsNothing);
+
+      final PuzzleSessionNotifier notifier = container.read(
+        puzzleSessionProvider((account: 'anna', puzzleId: 'p1')).notifier,
+      )..setDraft('17');
+      await notifier.submit(_text);
+      await tester.pump();
+      expect(find.text(locked), findsOneWidget);
+    });
+
     testWidgets('gelöst gilt nur für das Konto, das gelöst hat', (
       tester,
     ) async {
@@ -887,6 +914,49 @@ void main() {
       container.invalidate(progressionAccountProvider);
       await tester.pump();
       expect(find.text(strings.text('puzzle.solved')), findsNothing);
+    });
+  });
+
+  group('der letzte Versuch nach einem Neustart (E-637)', () {
+    const String oneLeft = 'Du hast noch einen Versuch.';
+
+    Future<void> pumpAfterStart(
+      WidgetTester tester, {
+      required int left,
+    }) async {
+      await pumpView(tester);
+      container.read(puzzleProgressProvider('anna').notifier).complete(
+        <PuzzleProgress>[
+          PuzzleProgress(puzzleId: 'p1', isSolved: false, attemptsLeft: left),
+        ],
+      );
+      await tester.pump();
+    }
+
+    testWidgets('steht da, solange nichts ausgewertet ist', (tester) async {
+      repository.onSubmit = (_) async => right();
+      await pumpAfterStart(tester, left: 1);
+      expect(find.text(oneLeft), findsOneWidget);
+
+      await answer(tester, '16');
+      expect(find.text(oneLeft), findsNothing);
+    });
+
+    testWidgets('steht nicht da, solange alle Versuche frei sind', (
+      tester,
+    ) async {
+      await pumpAfterStart(tester, left: 2);
+      expect(find.text(oneLeft), findsNothing);
+    });
+
+    testWidgets('nach einer falschen Antwort nur der Satz dazu', (
+      tester,
+    ) async {
+      repository.onSubmit = (_) async => wrong(left: 1);
+      await pumpAfterStart(tester, left: 2);
+      await answer(tester, '17');
+      expect(find.text(strings.text('puzzle.tryAgain')), findsOneWidget);
+      expect(find.text(oneLeft), findsNothing);
     });
   });
 

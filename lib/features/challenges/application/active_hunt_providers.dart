@@ -480,3 +480,10 @@ final Provider<bool> huntRunningProvider = Provider<bool>(
       ref.watch(groupRoundRunningProvider) ||
       ref.watch(huntRunProvider.select((HuntRun? run) => run != null)),
 );
+
+/// Seit wann die eigene Jagd offen ist, oder `null` ohne Jagd. Daran sieht die
+/// Karte, ob sie von vor einer Pause ist (E-632).
+final Provider<DateTime?> huntStartedAtProvider = Provider<DateTime?>(
+  (Ref ref) =>
+      ref.watch(huntRunProvider.select((HuntRun? run) => run?.startedAt)),
+);

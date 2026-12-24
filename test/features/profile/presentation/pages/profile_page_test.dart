@@ -359,7 +359,7 @@ void main() {
     await pumpApp(tester);
     await openProfile(tester);
     expect(
-      find.text('Kleidung für deinen Avatar, Rahmen, Sticker und Extras'),
+      find.text('Kleidung für deinen Avatar, Rahmen und Extras'),
       findsOneWidget,
     );
     await tapText(tester, 'Kiosk');
