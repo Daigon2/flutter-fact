@@ -23,6 +23,7 @@ import 'package:fact_app/features/comments/data/key_value_comment_stores.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
+import 'package:fact_app/features/editorial/data/key_value_photo_work_store.dart';
 import 'package:fact_app/features/editorial/data/key_value_story_work_store.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
@@ -131,6 +132,8 @@ List<String> deviceOnlyKeys(String userId) => <String>[
   KeyValueRoundQueueStore.storageKeyFor(userId),
   // P141: halbe Übersetzungen und angefangene Sätze der Redaktion.
   KeyValueStoryWorkStore.storageKeyFor(userId),
+  // P127, F11: Urteile und halbe Beschreibungen zu Fotos.
+  KeyValuePhotoWorkStore.storageKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].

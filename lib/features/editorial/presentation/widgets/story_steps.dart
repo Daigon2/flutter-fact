@@ -136,6 +136,7 @@ class StoryReader extends ConsumerWidget {
     required this.story,
     required this.parts,
     required this.left,
+    this.photo,
     super.key,
   });
 
@@ -147,6 +148,9 @@ class StoryReader extends ConsumerWidget {
 
   /// Wie viele mit dieser noch zu lesen sind.
   final int left;
+
+  /// Was es zum Foto zu sagen gibt.
+  final Widget? photo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -240,6 +244,7 @@ class StoryReader extends ConsumerWidget {
             style: editorialText(colors, 17).copyWith(color: ink),
           ),
         ],
+        ?photo,
         EditorialLabel(strings.text('editorial.source')),
         StoryWords(
           story.source.isEmpty
@@ -551,6 +556,7 @@ class LastLookStep extends ConsumerStatefulWidget {
     required this.onChange,
     required this.onCategory,
     required this.onFix,
+    this.photo,
     super.key,
   });
 
@@ -571,6 +577,9 @@ class LastLookStep extends ConsumerStatefulWidget {
 
   /// Den Text der gezeigten Sprache ausbessern.
   final void Function({required bool isTranslation}) onFix;
+
+  /// Was es zum Foto zu sagen gibt.
+  final Widget? photo;
 
   @override
   ConsumerState<LastLookStep> createState() => _LastLookStepState();
@@ -654,6 +663,7 @@ class _LastLookStepState extends ConsumerState<LastLookStep> {
             ),
           ),
         ),
+        ?widget.photo,
         const SizedBox(height: 16),
         EditorialRow(
           title: category == null

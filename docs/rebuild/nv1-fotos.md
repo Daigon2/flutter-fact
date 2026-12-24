@@ -487,8 +487,42 @@ Sie stehen nur unter `lib/services/photos/` (Regel 31).
 - **Ablage und Entfernen gehen auch bei ausgeschaltetem Schalter**, sonst blieben Fotos liegen, wenn er wieder aus geht.
 - **SHA-256 selbst geschrieben**, weil `crypto` nicht freigegeben ist. Geprüft an den Beispielen aus FIPS 180-4.
 
-**Offen, bis man es einschalten kann:** F9 (Server), F11 (Redaktion) und F13 (Texte), dazu die Prüfung am echten Handy
+**Offen, bis man es einschalten kann:** F9 (Server) und F13 (Texte), dazu die Prüfung am echten Handy
 (Liste in `nv1-fotos-faelle.md`).
+
+### Stand von F11 (24.12.2026)
+
+Gebaut und getestet in der Redaktionsseite (P141), hinter demselben Schalter `creator-photo`. Der Adapter folgt dem Entwurf
+auf `vorschlag/p127-fotos` und ist gegen Nachbauten getestet, noch nie gegen einen echten Server.
+
+**Der Weg.** Beim Lesen steht das Foto als Zeile unter der Geschichte. Nach „Nehmen“ kommt „Passt das Foto?“ mit dem Bild
+groß und vierfachem Zoom, danach „Was ist darauf zu sehen?“ auf Deutsch und Englisch, dann die übrigen Fragen und der letzte
+Blick. „Foto später“ lässt die Geschichte allein auf die Karte. Fotos, deren Geschichte schon entschieden ist, und
+gemeldete Fotos stehen hinter „2 Fotos warten“ auf der Übersicht.
+
+**Die Reihenfolge.** Beides teilt sich ein „Rückgängig“. Danach geht zuerst die Geschichte hinaus und erst nach ihrem Ja das
+Foto, als eigene Entscheidung mit eigener Kennung. So kann eine Geschichte kurz ohne Foto dastehen, aber nie umgekehrt.
+
+| Fall | Was geschieht |
+|---|---|
+| Geschichte nicht mehr offen (`40001`) oder Netz weg | Vom Foto geht nichts hinaus, das Urteil bleibt am Gerät |
+| Netz reißt zwischen Geschichte und Foto ab | „Zuletzt entschieden“ zeigt das Foto als nicht angekommen: noch einmal schicken oder wieder öffnen |
+| Jemand war beim Foto schneller (`40001`) | Der Satz nennt den neuen Stand aus der Antwort. Kein zweiter Versuch |
+| Person hat das Foto entfernt | Die Seite fragt die Liste neu und sagt es. Die Geschichte geht ohne Foto weiter |
+| Bild lädt nicht oder ist kaputt | „Nehmen“ und „Wieder zeigen“ bleiben gesperrt. Ablehnen, Entfernen und „Foto später“ gehen |
+| Geschichte geht zurück | Ein Nein zum Foto geht mit, sonst wartet es auf die neue Fassung (J284) |
+| Die Fotoliste lädt nicht | Hinweis an der Geschichte, sie hält nichts auf. Das Foto wartet später auf der Übersicht |
+| Der Server kennt keine Fotos (`PGRST202`, `42883`, 404) | Ein Satz auf der Übersicht, sonst alles wie ohne Schalter |
+| Schalter aus | Keine Anfrage, kein Adapter |
+| Kontowechsel, auch zwischen Geschichte und Foto | Was noch nicht hinaus ist, verfällt |
+
+**Privates bleibt privat.** Das Bild liegt nur im Arbeitsspeicher und nur, solange es jemand ansieht. Es kommt mit dem Token
+im Kopf der Anfrage, eine Adresse mit Zugangsteil gibt es nicht. Fehler nennen weder Pfad noch Token. Am Gerät
+liegen nur Urteil und Beschreibungen, sie gehen beim Abmelden weg.
+
+**Offen:** E5 (Gast tippt „Melden“) gehört zur Fakt-Seite, und die zeigt noch gar kein Nutzerfoto (E-810). Die Liste nennt
+keine Geschichte (E-811, D99). Kennt das Gerät sie nicht, steht dort nur „Foto zu einer Geschichte“, und ob der Ort stimmt,
+lässt sich nicht prüfen. Ein schon freigegebenes Foto an einer neuen Fassung steht nicht in der Liste (E-812, D100).
 
 ### Stand von F4 und F5 (23.12.2026)
 

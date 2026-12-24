@@ -24,6 +24,7 @@ import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
+import 'package:fact_app/features/editorial/data/key_value_photo_work_store.dart';
 import 'package:fact_app/features/editorial/data/key_value_story_work_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
@@ -175,6 +176,8 @@ void main() {
       KeyValueRoundQueueStore.storageKeyFor('user-2'): '[]',
       KeyValueStoryWorkStore.storageKeyFor('user-1'): '[]',
       KeyValueStoryWorkStore.storageKeyFor('user-2'): '[]',
+      KeyValuePhotoWorkStore.storageKeyFor('user-1'): '[]',
+      KeyValuePhotoWorkStore.storageKeyFor('user-2'): '[]',
       KeyValueKioskNudgeStore.storageKeyFor('user-1'): '1',
       KeyValueKioskNudgeStore.storageKeyFor('user-2'): '1',
       // P129: angefangene Kommentare.
@@ -356,6 +359,9 @@ void main() {
     // P141: halbe Übersetzungen der Redaktion.
     expect(stored(KeyValueStoryWorkStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueStoryWorkStore.storageKeyFor('user-2')), '[]');
+    // P127, F11: Urteile und Beschreibungen zu Fotos.
+    expect(stored(KeyValuePhotoWorkStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValuePhotoWorkStore.storageKeyFor('user-2')), '[]');
     expect(container.exists(roundActionsProvider), isFalse);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isNull);
     // Das Gerät und das andere Konto bleiben unberührt. Die Gast-Liste hat der
