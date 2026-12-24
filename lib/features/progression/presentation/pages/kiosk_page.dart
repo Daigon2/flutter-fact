@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -178,7 +179,7 @@ class _KioskPageState extends ConsumerState<KioskPage> {
                     ),
                   if (_equipFailed)
                     _Status(
-                      text: strings.text('kiosk.equipFailed'),
+                      text: ref.watch(failedTextProvider('kiosk.equipFailed')),
                       colors: colors,
                     ),
                   ...switch (catalog) {
@@ -186,7 +187,7 @@ class _KioskPageState extends ConsumerState<KioskPage> {
                       _catalog(context, strings, colors, c, equipment, account),
                     AsyncError<KioskCatalog>() => <Widget>[
                       _Notice(
-                        text: strings.text('kiosk.loadFailed'),
+                        text: ref.watch(failedTextProvider('kiosk.loadFailed')),
                         colors: colors,
                         action: _PillButton(
                           label: strings.text('kiosk.retry'),

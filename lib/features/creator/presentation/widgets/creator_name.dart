@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
@@ -92,9 +93,11 @@ class CreatorName extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   ExcludeSemantics(
-                    child: Text(
-                      strings.text('creator.name.question'),
-                      style: creatorQuestion(colors),
+                    child: KeepWordsWhole(
+                      child: Text(
+                        strings.text('creator.name.question'),
+                        style: creatorQuestion(colors),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -117,9 +120,11 @@ class CreatorName extends ConsumerWidget {
                   const SizedBox(height: 6),
                   _source(strings, colors),
                   const SizedBox(height: 8),
-                  Text(
-                    strings.text('creator.name.sourceShown'),
-                    style: creatorText(colors, 13),
+                  KeepWordsWhole(
+                    child: Text(
+                      strings.text('creator.name.sourceShown'),
+                      style: creatorText(colors, 13),
+                    ),
                   ),
                   const SizedBox(height: 26),
                   _Language(
@@ -132,19 +137,23 @@ class CreatorName extends ConsumerWidget {
                   const SizedBox(height: 34),
                   Semantics(
                     header: true,
-                    child: Text(
-                      strings.text('creator.name.balloon'),
-                      textAlign: TextAlign.center,
-                      style: creatorQuestion(
-                        colors,
-                      ).copyWith(fontSize: 17, color: colors.ink),
+                    child: KeepWordsWhole(
+                      child: Text(
+                        strings.text('creator.name.balloon'),
+                        textAlign: TextAlign.center,
+                        style: creatorQuestion(
+                          colors,
+                        ).copyWith(fontSize: 17, color: colors.ink),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    strings.text('creator.name.balloonOpen'),
-                    textAlign: TextAlign.center,
-                    style: creatorText(colors),
+                  KeepWordsWhole(
+                    child: Text(
+                      strings.text('creator.name.balloonOpen'),
+                      textAlign: TextAlign.center,
+                      style: creatorText(colors),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _Bunch(
@@ -176,9 +185,11 @@ class CreatorName extends ConsumerWidget {
                         // kein Platz (E-666).
                         : MediaQuery.withClampedTextScaling(
                             maxScaleFactor: creatorHeadingMaxScale,
-                            child: Text(
-                              strings.text('creator.name.missing'),
-                              style: creatorText(colors),
+                            child: KeepWordsWhole(
+                              child: Text(
+                                strings.text('creator.name.missing'),
+                                style: creatorText(colors),
+                              ),
                             ),
                           ),
                   ),
@@ -309,9 +320,11 @@ class _Language extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          strings.text('creator.name.language'),
-          style: creatorQuestion(colors),
+        KeepWordsWhole(
+          child: Text(
+            strings.text('creator.name.language'),
+            style: creatorQuestion(colors),
+          ),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -342,13 +355,15 @@ class _Language extends ConsumerWidget {
                         child: Center(
                           widthFactor: 1,
                           heightFactor: 1,
-                          child: Text(
-                            strings.text('lang.${language.code}'),
-                            style: FactTypography.heading.copyWith(
-                              fontSize: 14,
-                              color: language.code == selected
-                                  ? colors.bg
-                                  : colors.ink,
+                          child: KeepWordsWhole(
+                            child: Text(
+                              strings.text('lang.${language.code}'),
+                              style: FactTypography.heading.copyWith(
+                                fontSize: 14,
+                                color: language.code == selected
+                                    ? colors.bg
+                                    : colors.ink,
+                              ),
                             ),
                           ),
                         ),
@@ -391,10 +406,12 @@ class _Foot extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (hint case final String text) ...<Widget>[
-              Text(
-                text,
-                textAlign: TextAlign.center,
-                style: creatorText(colors),
+              KeepWordsWhole(
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: creatorText(colors),
+                ),
               ),
               const SizedBox(height: 10),
             ],
@@ -565,13 +582,15 @@ class _NameTag extends StatelessWidget {
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: FactTypography.heading.copyWith(
-          fontSize: 11,
-          height: 1.15,
-          color: isSelected ? colors.bg : colors.ink,
+      child: KeepWordsWhole(
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: FactTypography.heading.copyWith(
+            fontSize: 11,
+            height: 1.15,
+            color: isSelected ? colors.bg : colors.ink,
+          ),
         ),
       ),
     ),
@@ -622,9 +641,11 @@ class _Capsule extends StatelessWidget {
                           shape: BoxShape.circle,
                           color: Color(category.colorArgb),
                         ),
-                        child: Text(
-                          category.emoji,
-                          style: const TextStyle(fontSize: 18, height: 1),
+                        child: KeepWordsWhole(
+                          child: Text(
+                            category.emoji,
+                            style: const TextStyle(fontSize: 18, height: 1),
+                          ),
                         ),
                       ),
                     ),
@@ -635,11 +656,13 @@ class _Capsule extends StatelessWidget {
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        style: FactTypography.heading.copyWith(
-                          fontSize: 14,
-                          color: isSelected ? colors.bg : colors.ink,
+                      child: KeepWordsWhole(
+                        child: Text(
+                          label,
+                          style: FactTypography.heading.copyWith(
+                            fontSize: 14,
+                            color: isSelected ? colors.bg : colors.ink,
+                          ),
                         ),
                       ),
                     ),

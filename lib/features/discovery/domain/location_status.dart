@@ -16,6 +16,9 @@ enum LocationAccess {
   /// Freigegeben, „während der Nutzung“ oder immer.
   granted,
 
+  /// Freigegeben, aber nur der ungefähre Standort.
+  approximate,
+
   /// Noch nicht entschieden: eine Systemabfrage würde etwas zeigen.
   askable,
 
@@ -69,6 +72,10 @@ enum LocationPhase {
   /// Freigegeben: der Ortungsstrom darf laufen.
   active,
 
+  /// Nur der ungefähre Standort ist erlaubt. Der Ortungsstrom ruht: was käme,
+  /// wäre auf Kilometer ungenau (P121, E-676).
+  approximate,
+
   /// Abgelehnt, `gpsError === 'denied'`.
   denied,
 
@@ -86,6 +93,7 @@ LocationPhase locationStartOf(
   LocationPrimeChoice choice,
 ) => switch (access) {
   LocationAccess.granted => LocationPhase.active,
+  LocationAccess.approximate => LocationPhase.approximate,
   LocationAccess.denied => LocationPhase.denied,
   LocationAccess.serviceOff => LocationPhase.serviceOff,
   LocationAccess.askable => switch (choice) {
@@ -97,29 +105,42 @@ LocationPhase locationStartOf(
 
 /// Nach der Systemabfrage.
 ///
-/// **Fragbar heißt hier abgelehnt.** Android meldet nach einem einzelnen Nein
-/// wieder `denied`, also „fragbar“; die Quelle bekommt in dem Fall
-/// `err.code === 1` und zeigt „Standort aus“ (`sm:4129`).
+/// **Fragbar heißt hier: einmal Nein.** Android würde noch einmal fragen, also
+/// führt der Weg zurück zur Frage und nicht in die Einstellungen (P121, E-678).
+/// Erst das zweite Nein ist [LocationAccess.denied].
 LocationPhase locationAfterRequest(LocationAccess access) => switch (access) {
   LocationAccess.granted => LocationPhase.active,
+  LocationAccess.approximate => LocationPhase.approximate,
   LocationAccess.serviceOff => LocationPhase.serviceOff,
-  LocationAccess.askable || LocationAccess.denied => LocationPhase.denied,
+  LocationAccess.askable => LocationPhase.later,
+  LocationAccess.denied => LocationPhase.denied,
 };
 
-/// Die Berechtigung, neu gelesen beim Zurückkommen in die App.
+/// Die Berechtigung, neu gelesen beim Zurückkommen in die App und wenn die
+/// Ortung des Geräts geschaltet wurde.
 ///
 /// Neu gegenüber der Quelle, die nichts nachliest. Wer in den Einstellungen
 /// erlaubt und zurückkommt, soll nicht bis zum nächsten Start „Standort aus“
-/// lesen. **Eine Systemabfrage löst das nicht aus**: fragbar lässt den
-/// bisherigen Zustand stehen.
+/// lesen.
+///
+/// Fragbar lässt den bisherigen Zustand meist stehen, denn Android nennt auch
+/// ein endgültiges Nein so. Zwei Zustände wären dann aber falsch: war die Ortung
+/// aus, ist sie jetzt an, und es geht weiter wie beim Start (E-677). Und wer
+/// suchte, sucht ohne Freigabe vergeblich.
 LocationPhase locationAfterRecheck(
   LocationPhase current,
   LocationAccess access,
+  LocationPrimeChoice choice,
 ) => switch (access) {
   LocationAccess.granted => LocationPhase.active,
+  LocationAccess.approximate => LocationPhase.approximate,
   LocationAccess.denied => LocationPhase.denied,
   LocationAccess.serviceOff => LocationPhase.serviceOff,
-  LocationAccess.askable => current,
+  LocationAccess.askable => switch (current) {
+    LocationPhase.serviceOff => locationStartOf(access, choice),
+    LocationPhase.active || LocationPhase.approximate => LocationPhase.later,
+    _ => current,
+  },
 };
 
 /// Was die Pille oben zeigt.
@@ -136,13 +157,19 @@ enum GpsPill {
   /// `map.gps.denied`, antippbar: öffnet die App-Einstellungen.
   denied,
 
-  /// Ortung am Gerät aus. Text von [denied], antippbar: öffnet die
-  /// Ortungseinstellungen.
+  /// `map.gps.approximate`, antippbar: fragt nach dem genauen Standort.
+  approximate,
+
+  /// `map.gps.serviceOff`, antippbar: öffnet die Ortungseinstellungen.
   serviceOff,
 }
 
-/// Die Pille, `sm:5826`: nur ohne Position, ohne Jagd und nicht neben der
-/// Erklärkarte.
+/// Die Pille, `sm:5826`, nicht neben der Erklärkarte.
+///
+/// Gesucht wird nur ohne Position und nicht während einer Jagd. Fällt der
+/// Standort weg, sagt die Pille es in jedem Fall: die alte Position steht dann
+/// noch da, und ohne Hinweis sieht es aus, als liefe alles (E-677). Nur
+/// neben einem Rundgang schweigt sie, dessen Karte sagt es selbst.
 ///
 /// Eine Stufe „schwaches GPS“ hat die Quelle nicht: zu ungenaue Ortungen
 /// verwirft [acceptsFixAccuracy], und bis eine durchkommt, heißt es „wird
@@ -151,18 +178,22 @@ GpsPill gpsPillOf({
   required LocationPhase phase,
   required bool hasFix,
   required bool huntActive,
+  required bool hasTour,
 }) {
-  if (hasFix || huntActive) {
+  if (hasTour) {
     return GpsPill.none;
   }
   return switch (phase) {
     LocationPhase.primeCard => GpsPill.none,
-    LocationPhase.later => GpsPill.offTap,
+    // Der Tipp zeigt die Erklärkarte, und die wartet das Ende der Jagd ab.
+    LocationPhase.later => huntActive ? GpsPill.none : GpsPill.offTap,
     LocationPhase.denied => GpsPill.denied,
+    LocationPhase.approximate => GpsPill.approximate,
     LocationPhase.serviceOff => GpsPill.serviceOff,
     LocationPhase.checking ||
     LocationPhase.requesting ||
-    LocationPhase.active => GpsPill.searching,
+    LocationPhase.active =>
+      hasFix || huntActive ? GpsPill.none : GpsPill.searching,
   };
 }
 

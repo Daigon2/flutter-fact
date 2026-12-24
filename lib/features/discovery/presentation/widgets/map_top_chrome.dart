@@ -50,6 +50,7 @@ import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -172,6 +173,24 @@ class MapTopChrome extends ConsumerStatefulWidget {
   /// rechten Spalte im Höhenband des Umschalters, und acht Pixel Luft. Wird
   /// der Umschalter breiter, verkleinert er sich als Ganzes, siehe [build].
   static const double modeToggleSideBand = sideInset + compassSize + 8;
+
+  /// Der rechte Abstand einer Karte, die [bottomOffset] über dem unteren Rand
+  /// beginnt. Sonst [inset], auf einem geteilten Bildschirm so viel, dass der
+  /// Kompass-Knopf nicht auf ihr liegt (P121, E-682). Kein Handy ist für sich
+  /// so niedrig.
+  static double cardRightInset(
+    BuildContext context, {
+    required double bottomOffset,
+    required double inset,
+  }) {
+    final double highestTop =
+        MediaQuery.sizeOf(context).height -
+        bottomOffset -
+        mapCardSmallestHeight;
+    final double buttonBottom =
+        MediaQuery.paddingOf(context).top + compassTop + compassSize;
+    return highestTop < buttonBottom ? modeToggleSideBand : inset;
+  }
 
   /// Name der Stadt unter der Kartenmitte, `screen-map.jsx:3114`.
   final String cityName;

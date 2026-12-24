@@ -136,7 +136,10 @@ void main() {
       await tester.pump();
 
       expect(spinner, findsNothing);
-      expect(text('fact.loadFailed', language), findsOneWidget);
+      expect(
+        find.textContaining(AppStrings.of(language).text('fact.loadFailed')),
+        findsOneWidget,
+      );
       expect(text('fact.notFound', language), findsNothing);
       expect(repository.requests, 1);
 

@@ -1,3 +1,7 @@
+// `fake_async` kommt mit `flutter_test`; ein eigener Eintrag in der pubspec
+// wäre ein neues Paket nur für einen Test.
+// ignore_for_file: depend_on_referenced_packages
+
 import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
@@ -17,6 +21,7 @@ import 'package:fact_app/map/presentation/map_camera_driver.dart';
 import 'package:fact_app/map/presentation/map_camera_host.dart';
 import 'package:fact_app/map/presentation/map_overlay_driver.dart';
 import 'package:fact_app/map/presentation/map_projection_driver.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -1451,6 +1456,69 @@ void main() {
 
         expect(host.followsUser, isTrue);
         expect(host.debugUserIsGesturing, isFalse);
+      });
+    });
+
+    group('eine andere Größe, während die Karte steht (E-682)', () {
+      const MapViewport upright = MapViewport(
+        widthInScreenPixels: 800,
+        heightInScreenPixels: 1280,
+      );
+      const MapViewport turned = MapViewport(
+        widthInScreenPixels: 1280,
+        heightInScreenPixels: 800,
+      );
+
+      test('meldet die Kamera noch einmal, damit Figur und Ballons ihren '
+          'Platz neu erfragen', () {
+        fakeAsync((FakeAsync time) {
+          bind();
+          host.handleViewportChange(upright, devicePixelRatio: 2);
+          int moves = 0;
+          host.cameraChanges.listen((_) => moves++);
+          time.elapse(const Duration(seconds: 1));
+          expect(moves, 0);
+
+          host.handleViewportChange(turned, devicePixelRatio: 2);
+          time.elapse(const Duration(seconds: 1));
+          expect(moves, 1);
+
+          host.handleViewportChange(turned, devicePixelRatio: 2);
+          time.elapse(const Duration(seconds: 1));
+          expect(moves, 1);
+        });
+      });
+
+      test('zieht jemand am Teiler, erst wenn es steht', () {
+        fakeAsync((FakeAsync time) {
+          bind();
+          host.handleViewportChange(upright, devicePixelRatio: 2);
+          int moves = 0;
+          host.cameraChanges.listen((_) => moves++);
+          for (double height = 1200; height > 600; height -= 50) {
+            host.handleViewportChange(
+              MapViewport(
+                widthInScreenPixels: 800,
+                heightInScreenPixels: height,
+              ),
+              devicePixelRatio: 2,
+            );
+            time.elapse(const Duration(milliseconds: 16));
+          }
+          time.elapse(const Duration(seconds: 1));
+          expect(moves, 1);
+        });
+      });
+
+      test('ist die Karte inzwischen weg, meldet niemand etwas', () {
+        fakeAsync((FakeAsync time) {
+          bind();
+          host
+            ..handleViewportChange(upright, devicePixelRatio: 2)
+            ..handleViewportChange(turned, devicePixelRatio: 2)
+            ..unbindSurface();
+          expect(time.pendingTimers, isEmpty);
+        });
       });
     });
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/new_password_notifier.dart';
@@ -55,6 +56,23 @@ void main() {
 
       expect(await save('123456', '123456'), isTrue);
       expect(auth.updatedPasswords, <String>['123456']);
+    });
+
+    test('mehr als 72 Bytes gehen nicht an den Server (P121, E-691)', () async {
+      final String umlauts = 'ä' * 37;
+      expect(await save(umlauts, umlauts), isFalse);
+      expect(container.read(newPasswordProvider).error, isA<PasswordTooLong>());
+      expect(auth.updatedPasswords, isEmpty);
+
+      expect(await save('a' * 72, 'a' * 72), isTrue);
+    });
+
+    test('drei Emojis sind drei Zeichen, wie der Server zählt', () async {
+      expect(await save('🔑🔑🔑', '🔑🔑🔑'), isFalse);
+      expect(
+        container.read(newPasswordProvider).error,
+        isA<NewPasswordTooShort>(),
+      );
     });
 
     test('verschiedene Eingaben gehen nicht an den Server', () async {

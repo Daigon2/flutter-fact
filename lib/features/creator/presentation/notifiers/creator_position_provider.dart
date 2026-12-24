@@ -92,7 +92,9 @@ class CreatorPosition extends AsyncNotifier<CreatorFix> {
     if (access == DeviceLocationAccess.askable) {
       access = await permission.requestAccess();
     }
-    if (access != DeviceLocationAccess.granted) {
+    // Ungefähr zählt wie bisher: gemessen wird, und die Seite sagt, was kam.
+    if (access != DeviceLocationAccess.granted &&
+        access != DeviceLocationAccess.approximate) {
       throw StateError('location_${access.name}');
     }
     if (!ref.mounted) {

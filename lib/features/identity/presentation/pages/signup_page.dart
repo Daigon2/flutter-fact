@@ -9,6 +9,7 @@ import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_email_draft.dart';
@@ -30,6 +31,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_switch_line
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
 import 'package:fact_app/features/identity/presentation/widgets/confirmation_mail_resend.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
+import 'package:fact_app/features/identity/presentation/widgets/password_too_long_note.dart';
 import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
@@ -144,19 +146,29 @@ class SignupPage extends ConsumerStatefulWidget {
   ConsumerState<SignupPage> createState() => _SignupPageState();
 }
 
-class _SignupPageState extends ConsumerState<SignupPage> {
+class _SignupPageState extends ConsumerState<SignupPage> with RestorationMixin {
   /// Marke für die Stelle der Datenschutzerklärung in `signup.consent`. Ein
   /// Zeichen aus dem privaten Bereich, das in keinem Text vorkommt.
   static const String _privacyMark = '\u{E000}';
 
-  final TextEditingController _username = TextEditingController();
+  /// Was Räumen aus dem Speicher übersteht (P121, E-697): Name, Adresse, Stadt
+  /// und ob die Mail schon unterwegs ist. Das Passwort nie, und die Häkchen auch
+  /// nicht: eine vorausgefüllte Zustimmung stimmt nichts zu.
+  final RestorableString _savedUsername = RestorableString('');
+  final RestorableString _savedEmail = RestorableString('');
+  final RestorableStringN _savedCity = RestorableStringN(null);
+  final RestorableStringN _savedConfirmation = RestorableStringN(null);
+
+  late final TextEditingController _username = TextEditingController()
+    ..addListener(() => _savedUsername.value = _username.text);
 
   /// Beginnt mit dem, was schon einmal getippt wurde ([AuthEmailDraft]).
   late final TextEditingController _email =
       TextEditingController(text: ref.read(authEmailDraftProvider))
-        ..addListener(
-          () => ref.read(authEmailDraftProvider.notifier).typed(_email.text),
-        );
+        ..addListener(() {
+          _savedEmail.value = _email.text;
+          ref.read(authEmailDraftProvider.notifier).typed(_email.text);
+        });
   final TextEditingController _password = TextEditingController();
   final TextEditingController _citySearch = TextEditingController();
 
@@ -184,7 +196,47 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   bool _passwordVisible = false;
 
   @override
+  String? get restorationId => 'signup';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(_savedUsername, 'username');
+    registerForRestoration(_savedEmail, 'email');
+    registerForRestoration(_savedCity, 'city');
+    registerForRestoration(_savedConfirmation, 'confirmation');
+    final String username = _savedUsername.value;
+    final String email = _savedEmail.value;
+    final String? confirmation = _savedConfirmation.value;
+    if (_savedCity.value case final String city) {
+      _homeCityId = CityId(city);
+    }
+    // Danach, denn beides schreibt in Provider.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (email.isEmpty) {
+        _savedEmail.value = _email.text;
+      } else {
+        _email.text = email;
+      }
+      if (username.isNotEmpty) {
+        _username.text = username;
+        _onUsernameChanged(username);
+      }
+      if (confirmation != null) {
+        _submitted = confirmation;
+        ref.read(signupProvider.notifier).confirmationStillPending();
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    _savedUsername.dispose();
+    _savedEmail.dispose();
+    _savedCity.dispose();
+    _savedConfirmation.dispose();
     _username.dispose();
     _email.dispose();
     _password.dispose();
@@ -249,6 +301,11 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       return;
     }
     if (!signedIn) {
+      _savedConfirmation.value =
+          ref.read(signupProvider).value ==
+              SignupStatus.emailConfirmationPending
+          ? _submitted
+          : null;
       // `false` heißt: Eingabefehler, Serverfehler oder der Bestätigungsfall.
       // Alle drei bleiben auf dem Formular, den Text liefert der Zustand.
       revealAuthMessage(_message);
@@ -323,6 +380,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   void _onCityTapped(City city) {
     final bool remove = city.id == _homeCityId;
     setState(() => _homeCityId = remove ? null : city.id);
+    _savedCity.value = _homeCityId?.value;
     if (remove || _username.text.isNotEmpty) {
       return;
     }
@@ -457,6 +515,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             builder: (context, value, _) {
               if (value.text.isEmpty) {
                 return const SizedBox.shrink();
+              }
+              if (isPasswordTooLong(value.text)) {
+                return const PasswordTooLongNote();
               }
               final int score = passwordStrengthScore(value.text);
               return PasswordStrengthMeter(

@@ -1,3 +1,4 @@
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
@@ -126,7 +127,8 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
   /// Passworts.** Die Quelle hat keine, und die Länge kommt als Serverfehler
   /// zurück ([AuthPasswordRejected] und `auth.error.weakPassword`). Eine
   /// strengere Prüfung im Client würde Konten aussperren, die der Server
-  /// annimmt.
+  /// annimmt. Nur die Höchstlänge steht auch hier (E-691): der Server lehnt sie
+  /// immer ab, und seine Antwort nennt keinen eigenen Code.
   ///
   /// ## Der Bestätigungsfall ist kein Fehler
   ///
@@ -183,6 +185,10 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
     // Leerzeichen in einem Passwort sind erlaubt und bedeutungstragend.
     if (address.isEmpty || password.trim().isEmpty) {
       _fail(const SignupInputIncomplete());
+      return false;
+    }
+    if (isPasswordTooLong(password)) {
+      _fail(const PasswordTooLong());
       return false;
     }
     if (!termsAccepted) {
@@ -252,10 +258,18 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
         case SignupInputIncomplete() ||
             SignupTermsNotAccepted() ||
             SignupAgeNotConfirmed() ||
+            PasswordTooLong() ||
             SignupUsernameUnusable()) {
       state = const AsyncData<SignupStatus>(SignupStatus.untouched);
     }
   }
+
+  /// Die App war aus dem Speicher geräumt, etwa während jemand die Mail
+  /// suchte. Das Konto gibt es schon, der Hinweis gehört wieder hin (P121,
+  /// E-697).
+  void confirmationStillPending() => state = const AsyncData<SignupStatus>(
+    SignupStatus.emailConfirmationPending,
+  );
 
   /// Legt einen Eingabefehler in den Fehlerkanal.
   ///
