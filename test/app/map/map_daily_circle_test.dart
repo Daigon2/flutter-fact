@@ -530,17 +530,30 @@ void main() {
             textScale: scale,
             dailyInvite: (_) => unread,
           );
+          if (scale > 1) {
+            // Neben die breite Pille passt der Kartennachweis nicht. Steht er
+            // lang über ihr, wartet die Blase, bis er wieder ein „i“ ist.
+            expect(bubble(), findsNothing);
+            await tester.pump(MapAttribution.readingTime);
+            await tester.pump();
+            await tester.pump(mapDailyBubbleDelay);
+            await tester.pump(const Duration(milliseconds: 300));
+          }
           expect(bubble(), findsOne);
           expect(wordsBrokenApart(), isEmpty);
           expect(tester.getRect(bubble()).left, greaterThanOrEqualTo(12));
           // Ein Finger geht durch sie hindurch, auf der Karte darf sie liegen.
           final Rect said = tester.getRect(bubble());
-          for (final Type part in <Type>[
-            MapCompassButton,
-            FactNextPill,
-            MapAttribution,
+          for (final Finder part in <Finder>[
+            find.byType(MapCompassButton),
+            find.byType(FactNextPill),
+            // Was von ihm zu sehen ist, seine Tippfläche ist größer.
+            find.descendant(
+              of: find.byType(MapAttribution),
+              matching: find.byType(DecoratedBox),
+            ),
           ]) {
-            expect(tester.getRect(find.byType(part)).overlaps(said), isFalse);
+            expect(tester.getRect(part).overlaps(said), isFalse);
           }
           expect(said.overlaps(tester.getRect(circle)), isFalse);
           expect(tester.takeException(), isNull);

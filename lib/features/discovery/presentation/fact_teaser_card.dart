@@ -39,8 +39,6 @@
 ///   [FactTeaserEntrance.expand]).
 library;
 
-import 'dart:math' as math;
-
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/rolling_area.dart';
@@ -145,11 +143,6 @@ class FactTeaserCard extends StatelessWidget {
 
   /// `left: 10, right: 10` des Halters, `screen-map.jsx:5990`.
   static const double horizontalInset = 10;
-
-  /// `bottom: calc(max(24px, env(safe-area-inset-bottom, 0px)) + 70px)`,
-  /// `:5990`. Dieselbe Rechnung wie die Jagd-Pille in `map_page.dart`.
-  static double bottomOffsetFor(double safeAreaBottom) =>
-      math.max(24, safeAreaBottom) + 70;
 
   /// `borderRadius: 16`, `:2012`.
   static const double cornerRadius = 16;

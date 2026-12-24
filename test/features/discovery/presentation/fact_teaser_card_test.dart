@@ -56,7 +56,7 @@ void main() {
             Positioned(
               left: FactTeaserCard.horizontalInset,
               right: FactTeaserCard.horizontalInset,
-              bottom: FactTeaserCard.bottomOffsetFor(0),
+              bottom: 20,
               child: FactTeaserCard(
                 style: factCategoryStylesByKey['hist']!,
                 categoryName: categoryName,
