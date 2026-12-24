@@ -10,13 +10,16 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
+import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/domain/signed_in_account_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/ended_session_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/sign_out_notifier.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
+import 'package:fact_app/features/identity/presentation/pages/new_password_page.dart';
 import 'package:fact_app/features/identity/presentation/pages/splash_page.dart';
 import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
 import 'package:flutter/material.dart';
@@ -133,6 +136,49 @@ void main() {
       language: AppLanguage.en,
     );
     expect(find.text(english), findsOneWidget);
+  });
+
+  group('der Link für ein neues Passwort, während jemand angemeldet ist '
+      '(P121, E-693)', () {
+    for (final (AuthFailure failure, String message)
+        in const <(AuthFailure, String)>[
+          (
+            AuthResetLinkInvalid(),
+            'Der Link für ein neues Passwort gilt nicht mehr. Du bist weiter '
+                'angemeldet. Einen neuen bekommst du bei der Anmeldung über '
+                '„Vergessen?“.',
+          ),
+          (
+            AuthResetLinkOtherDevice(),
+            'Öffne den Link für ein neues Passwort auf dem Handy, auf dem du '
+                'ihn angefordert hast. Hier bist du weiter angemeldet.',
+          ),
+        ]) {
+      testWidgets('${failure.runtimeType}: die Seite bleibt, ein Hinweis sagt '
+          'es', (WidgetTester tester) async {
+        await start(tester);
+        container.read(appRouterProvider).go(const KioskRoute().location);
+        await tester.pumpAndSettle();
+
+        auth.emitPasswordResetLinkFailure(failure);
+        await tester.pumpAndSettle();
+        expect(find.byType(LoginPage), findsNothing);
+        expect(find.byType(KioskPage), findsOneWidget);
+        expect(find.text(message), findsOneWidget);
+
+        await tester.tap(find.text('Schließen'));
+        await tester.pumpAndSettle();
+        expect(find.text(message), findsNothing);
+        expect(container.read(passwordResetLinkFailureProvider), isNull);
+      });
+    }
+
+    testWidgets('ein gültiger Link öffnet „Neues Passwort“', (tester) async {
+      await start(tester);
+      auth.emitPasswordRecovery();
+      await tester.pumpAndSettle();
+      expect(find.byType(NewPasswordPage), findsOneWidget);
+    });
   });
 
   testWidgets('ein Gast und wer selbst abmeldet sehen ihn nicht', (

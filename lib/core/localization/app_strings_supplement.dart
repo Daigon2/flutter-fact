@@ -49,6 +49,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Dieser Link ist abgelaufen oder wurde schon benutzt. Gib deine E-Mail ein und tippe auf „Vergessen?“, dann bekommst du einen neuen.',
     'auth.resetLink.otherDevice':
         'Öffne den Link auf dem Handy, auf dem du ihn angefordert hast. Oder gib hier deine E-Mail ein und tippe auf „Vergessen?“.',
+    // Derselbe Link, während man angemeldet ist (P121, E-693).
+    'auth.resetLink.invalidSignedIn':
+        'Der Link für ein neues Passwort gilt nicht mehr. Du bist weiter '
+        'angemeldet. Einen neuen bekommst du bei der Anmeldung über '
+        '„Vergessen?“.',
+    'auth.resetLink.otherDeviceSignedIn':
+        'Öffne den Link für ein neues Passwort auf dem Handy, auf dem du ihn '
+        'angefordert hast. Hier bist du weiter angemeldet.',
     // Nach dem Speichern des neuen Passworts (P121, E-564).
     // Mehr nimmt der Server nicht (P121, E-691).
     'auth.pw.tooLong':
@@ -1646,6 +1654,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This link has expired or was already used. Enter your email and tap “Forgot?” to get a new one.',
     'auth.resetLink.otherDevice':
         'Open the link on the phone where you requested it, or enter your email here and tap “Forgot?”.',
+    'auth.resetLink.invalidSignedIn':
+        'That password link no longer works. You’re still signed in. To get a '
+        'new one, tap “Forgot?” when you sign in.',
+    'auth.resetLink.otherDeviceSignedIn':
+        'Open the password link on the phone where you requested it. You’re '
+        'still signed in here.',
     'auth.pw.tooLong':
         'That password is too long. The limit is 72 characters, and accented '
         'letters and emoji count as more than one.',

@@ -604,6 +604,9 @@ void main() {
         'profil.deleteByMailOpenFailed',
         'profil.deleteMailSubject',
         'profil.deleteMailBody',
+        // Ein alter Passwort-Link bei bestehender Anmeldung (P121, E-693).
+        'auth.resetLink.invalidSignedIn',
+        'auth.resetLink.otherDeviceSignedIn',
         // Ein Passwort, das der Server nicht nimmt (P121, E-691).
         'auth.pw.tooLong',
         // Die Sitzung endete von außen (P121, E-690).

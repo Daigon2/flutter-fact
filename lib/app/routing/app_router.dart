@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/routing/route_guards.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
+import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/ended_session_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
+import 'package:fact_app/features/moderation/presentation/moderation_dialog.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -68,16 +72,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // P40: der dritte Zustand der Weiche, der Passwort-Reset.
   ref.listen(passwordRecoveryProvider, (_, _) => router.refresh());
   // P74: ein Link aus der Rücksetz-Mail, der sich nicht einlösen ließ, öffnet
-  // die Anmeldung; dort steht die Meldung und „Vergessen?“ für einen neuen.
+  // die Anmeldung, außer man ist angemeldet (P121, E-693); dort steht die Meldung und „Vergessen?“ für einen neuen.
   // Ein Ereignis und kein Zustand der Weiche: die Meldung ist mit der ersten
   // Handlung verbraucht, eine Weiche hielte den Nutzer auf `/login` fest.
   //
   // Dieser Listener hält den Provider außerdem ab dem Start am Leben, und nur
   // solange er lebt, werden Links eingelöst.
   ref.listen(passwordResetLinkFailureProvider, (_, AuthFailure? next) {
-    if (next != null) {
-      router.go(const LoginRoute().location);
+    if (next == null) {
+      return;
     }
+    if (ref.read(authSessionProvider).isSignedIn) {
+      unawaited(_tellLinkFailure(ref, router, next));
+      return;
+    }
+    router.go(const LoginRoute().location);
   });
   // P121, E-690: endet die Sitzung, während die App läuft, legt sich die
   // Anmeldung über die offene Seite. Danach steht man wieder dort.
@@ -88,6 +97,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// Wer angemeldet ist, bleibt auf seiner Seite und liest dort, was mit dem
+/// Link ist (P121, E-693).
+Future<void> _tellLinkFailure(
+  Ref ref,
+  GoRouter router,
+  AuthFailure failure,
+) async {
+  // Beim Kaltstart aus der Mail gibt es den Navigator noch nicht.
+  await WidgetsBinding.instance.endOfFrame;
+  if (!ref.mounted) {
+    return;
+  }
+  ref.read(passwordResetLinkFailureProvider.notifier).dismiss();
+  final BuildContext? context =
+      router.routerDelegate.navigatorKey.currentContext;
+  if (context == null || !context.mounted) {
+    return;
+  }
+  final AppStrings strings = ref.read(appStringsProvider);
+  await tellModeration(
+    context,
+    strings,
+    strings.text(switch (failure) {
+      AuthResetLinkInvalid() => 'auth.resetLink.invalidSignedIn',
+      AuthResetLinkOtherDevice() => 'auth.resetLink.otherDeviceSignedIn',
+      _ => authFailureTextKey(failure),
+    }),
+  );
+}
 
 /// Wartet ein Bild ab, aus demselben Grund wie `returnToOrigin`: das
 /// `refresh()` zur neuen Sitzung nähme eine Seite aus demselben Bild zurück.
