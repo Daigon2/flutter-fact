@@ -32,8 +32,8 @@ class LocationStatusLayer extends ConsumerWidget {
       userLocationProvider.select((UserLocationState s) => s.fix != null),
     );
     // Blatt und Karte des Rundgangs sagen selbst, was mit dem Standort ist.
-    final bool huntActive =
-        ref.watch(huntRunningProvider) || ref.watch(mapHasTourProvider);
+    final bool hasTour = ref.watch(mapHasTourProvider);
+    final bool isHunting = ref.watch(huntRunningProvider);
     final AppStrings strings = ref.watch(appStringsProvider);
     final LocationStatusPalette palette = LocationStatusPalette.of(
       dark: Theme.of(context).brightness == Brightness.dark,
@@ -45,22 +45,23 @@ class LocationStatusLayer extends ConsumerWidget {
     final GpsPill pill = gpsPillOf(
       phase: phase,
       hasFix: hasFix,
-      huntActive: huntActive,
+      huntActive: isHunting,
+      hasTour: hasTour,
     );
-    void openSettings() => reportDetached(
-      access.openSettings(),
-      origin: 'discovery.location_status.settings',
+    void turnOn() => reportDetached(
+      access.turnOn(),
+      origin: 'discovery.location_status.turn_on',
     );
 
     // Mit der Erklärkarte unten wartet der Hinweis, bei großer Schrift füllt
     // jede von beiden den Schirm. Der Rundgang wartet mit einer eigenen Karte.
     final bool storiesMissing =
         ref.watch(storiesMissingProvider) &&
-        !ref.watch(mapHasTourProvider) &&
+        !hasTour &&
         !showsLocationPrimeCard(
           phase: phase,
           held: ref.watch(locationPrimeHeldProvider),
-          huntActive: huntActive,
+          huntActive: isHunting,
         );
 
     final Widget? pillView = switch (pill) {
@@ -79,11 +80,17 @@ class LocationStatusLayer extends ConsumerWidget {
       // Die Quelle zeigt „Standort aus“ als Anzeige ohne Tipp; der Browser
       // kann keine Einstellungen öffnen. Hier führt der Tipp dorthin, wohin
       // der Text schickt.
-      GpsPill.denied || GpsPill.serviceOff => GpsStatusPill(
-        text: strings.text('map.gps.denied'),
+      GpsPill.denied ||
+      GpsPill.approximate ||
+      GpsPill.serviceOff => GpsStatusPill(
+        text: strings.text(switch (pill) {
+          GpsPill.approximate => 'map.gps.approximate',
+          GpsPill.serviceOff => 'map.gps.serviceOff',
+          _ => 'map.gps.denied',
+        }),
         palette: palette,
         alert: true,
-        onTap: openSettings,
+        onTap: turnOn,
       ),
     };
 

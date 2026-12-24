@@ -83,9 +83,11 @@ import 'package:fact_app/features/facts/domain/repositories/then_and_now_reposit
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
 import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
+import 'package:fact_app/features/identity/data/key_value_signed_in_account_store.dart';
 import 'package:fact_app/features/identity/data/password_reset_link.dart';
 import 'package:fact_app/features/identity/data/repositories/supabase_auth_repository.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/ended_session_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/data/supabase_moderation_repository.dart';
@@ -693,6 +695,16 @@ List<Override> productionOverrides({
         confirmed: confirmed,
         keepUnconfirmed: keepUnconfirmed,
       ),
+    ),
+    // P121, E-690: was nur auf diesem Handy liegt, übersteht ein Ende der
+    // Sitzung von außen.
+    serverCopiesWipeProvider.overrideWithValue(
+      (String userId, {required Set<int> confirmed}) =>
+          wipeServerCopies(preferences, userId, confirmed: confirmed),
+    ),
+    // Ohne ihn hielte die App jedes Ende der Sitzung für gewollt.
+    signedInAccountStoreProvider.overrideWithValue(
+      KeyValueSignedInAccountStore(preferences),
     ),
     // P14: ohne diesen Override wäre ein Löschen vergessen, wenn die App
     // zwischen Server und Aufräumen endet.

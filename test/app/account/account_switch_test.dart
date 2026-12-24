@@ -40,6 +40,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_query.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/sign_out_notifier.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
@@ -88,13 +89,15 @@ void main() {
   const String a = 'user-a';
   const String b = 'user-b';
 
-  /// Die zwei Wege weg von A.
-  final Map<String, AuthSession> leavings = <String, AuthSession>{
-    'A, Abmelden, Gast': const AuthSession.signedOut(),
+  /// Die drei Wege weg von A, `null` ist der Knopf im Profil. Nur bei ihm geht
+  /// auch vom Handy, was es nur dort gibt (E-690).
+  final Map<String, AuthSession?> leavings = <String, AuthSession?>{
+    'A, Abmelden, Gast': null,
+    'A, Ende von außen, Gast': const AuthSession.signedOut(),
     'A direkt auf B': const AuthSession.signedIn(userId: b),
   };
 
-  for (final MapEntry<String, AuthSession> leaving in leavings.entries) {
+  for (final MapEntry<String, AuthSession?> leaving in leavings.entries) {
     group(leaving.key, () {
       late _World world;
 
@@ -105,7 +108,11 @@ void main() {
 
       /// Verlässt A und wartet, bis Sitzung, Abgleich und Löschen durch sind.
       Future<void> leave() async {
-        world.auth.emit(leaving.value);
+        if (leaving.value case final AuthSession next) {
+          world.auth.emit(next);
+        } else {
+          await world.container.read(signOutProvider.notifier).signOut();
+        }
         await pumpEventQueue();
       }
 
@@ -321,7 +328,7 @@ void main() {
         expect(world.container.read(creatorDraftProvider).title, isEmpty);
         expect(
           world.device.readString(KeyValueCreatorDraftStore.storageKeyFor(a)),
-          isNull,
+          leaving.value == null ? isNull : isNotNull,
         );
       });
 
@@ -413,7 +420,7 @@ void main() {
         expect(app().read(commentComposerProvider(key())).text, isEmpty);
         expect(
           world.device.readString(KeyValueCommentDraftStore.storageKeyFor(a)),
-          isNull,
+          leaving.value == null ? isNull : isNotNull,
         );
       });
 

@@ -47,6 +47,8 @@ class GeolocatorLocationService
     @visibleForTesting this._requestPermission = Geolocator.requestPermission,
     @visibleForTesting
     this._isServiceEnabled = Geolocator.isLocationServiceEnabled,
+    @visibleForTesting this._readAccuracy = Geolocator.getLocationAccuracy,
+    @visibleForTesting this._serviceStatus = Geolocator.getServiceStatusStream,
     @visibleForTesting this._openAppSettings = Geolocator.openAppSettings,
     @visibleForTesting
     this._openLocationSettings = Geolocator.openLocationSettings,
@@ -55,6 +57,8 @@ class GeolocatorLocationService
   final Future<LocationPermission> Function() _checkPermission;
   final Future<LocationPermission> Function() _requestPermission;
   final Future<bool> Function() _isServiceEnabled;
+  final Future<LocationAccuracyStatus> Function() _readAccuracy;
+  final Stream<ServiceStatus> Function() _serviceStatus;
   final Future<bool> Function() _openAppSettings;
   final Future<bool> Function() _openLocationSettings;
 
@@ -136,6 +140,9 @@ class GeolocatorLocationService
   @override
   DeviceLocationAccess? get knownAccess => null;
 
+  @override
+  Stream<void> serviceChanges() => _serviceStatus();
+
   /// Liest den Zugriff, ohne zu fragen.
   ///
   /// Erst die Ortung des Geräts, dann die Freigabe: mit ausgeschalteter
@@ -146,21 +153,43 @@ class GeolocatorLocationService
     if (!await _isServiceEnabled()) {
       return DeviceLocationAccess.serviceOff;
     }
-    return deviceLocationAccessOf(await _checkPermission());
+    return _accessWith(await _checkPermission());
+  }
+
+  /// Die Freigabe samt der Frage, ob sie den genauen Standort meint (E-676).
+  ///
+  /// Gefragt wird das nur mit Freigabe, ohne sie antwortet Android mit einem
+  /// Fehler. `unknown` gilt als genau: dort gibt es die Unterscheidung nicht.
+  Future<DeviceLocationAccess> _accessWith(
+    LocationPermission permission,
+  ) async {
+    final DeviceLocationAccess access = deviceLocationAccessOf(permission);
+    if (access != DeviceLocationAccess.granted) {
+      return access;
+    }
+    return await _readAccuracy() == LocationAccuracyStatus.reduced
+        ? DeviceLocationAccess.approximate
+        : access;
   }
 
   /// Fragt das System, **nur** wenn die Frage noch offen ist.
   ///
   /// `deniedForever` gehört ausdrücklich nicht dazu: danach öffnet iOS
   /// keinen Dialog mehr, und `geolocator` gibt die Ablehnung sofort zurück.
-  /// Wer schon zugestimmt hat, wird nicht noch einmal gefragt.
+  /// Wer schon zugestimmt hat, wird nicht noch einmal gefragt, außer es war nur
+  /// der ungefähre Standort: dann zeigt Android ab Fassung 12 die Frage nach dem
+  /// genauen. iOS zeigt sie nicht und antwortet sofort, dort bleiben die
+  /// Einstellungen. Die befristete Freigabe von iOS
+  /// (`requestTemporaryFullAccuracy`) ist bewusst nicht dabei: sie gilt nur bis
+  /// zum Schließen der App, die Einstellungen gelten für immer.
   @override
   Future<DeviceLocationAccess> requestAccess() async {
     final DeviceLocationAccess current = await checkAccess();
-    if (current != DeviceLocationAccess.askable) {
+    if (current != DeviceLocationAccess.askable &&
+        current != DeviceLocationAccess.approximate) {
       return current;
     }
-    return deviceLocationAccessOf(await _requestPermission());
+    return _accessWith(await _requestPermission());
   }
 
   @override

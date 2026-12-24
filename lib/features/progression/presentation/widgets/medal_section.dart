@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -119,7 +120,7 @@ class MedalSection extends ConsumerWidget {
             ),
           ),
         if (state.hasError) ...<Widget>[
-          _note(strings.text('medal.loadFailed'), colors),
+          _note(ref.watch(failedTextProvider('medal.loadFailed')), colors),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton(

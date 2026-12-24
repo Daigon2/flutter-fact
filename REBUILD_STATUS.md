@@ -6012,6 +6012,28 @@ eine Fundstelle.
 | E-664 | **„Erstellt“ zählte auch Abgelehntes**, mit einer Kamera als Zeichen. | 3 | behoben (P121), J211 |
 | E-665 | **Nach einem Kontowechsel zeigte die Karte sekundenlang die Haken des vorigen Kontos.** Sie wartete auf neu geladene Fakten. | 2 | behoben (P121) |
 | E-666 | **Der leere Titel im Creator lief bei großer Schrift und offener Tastatur über.** | 3 | behoben (P121) |
+| E-676 | **Wer nur den ungefähren Standort erlaubt, konnte nie sammeln und erfuhr nicht, warum.** Der Genauigkeitsfilter verwarf jede Messung. | 1 | behoben (P121) |
+| E-677 | **Den Standort am Handy aus- oder einzuschalten bemerkte die App nicht.** | 2 | behoben (P121) |
+| E-678 | **Nach der ersten Absage schickte die App in die Einstellungen,** obwohl das System noch einmal fragen darf. | 2 | behoben (P121) |
+| E-679 | **Die Geschichte des Tages wechselte erst nach einem Neustart.** Der Tag endet um 4 Uhr in der Zeitzone des Servers. | 2 | behoben (P121) |
+| E-680 | **Was am zweiten Gerät dazukam, fehlte bis zum Neustart.** Nach fünf Minuten im Hintergrund lädt die App einmal neu. | 2 | behoben (P121) |
+| E-681 | **Bei jedem Fehler fragte die App nach dem Netz, auch wenn der Server schuld war,** und ein nicht geladenes Regal zeigte „0 Bände“. | 2 | behoben (P121) |
+| E-682 | **Auf Tablets und im geteilten Bildschirm verrutschten Figur und Standortknopf.** Winzige Schrift und gedehnte Seiten auf Tablets bleiben offen (J218). | 3 | teils behoben (P121) |
+| E-690 | **Beendete der Server die Sitzung, löschte die App den Entwurf und die angefangene Jagd und sagte nichts.** Jetzt bleibt liegen, was es nur auf dem Handy gibt, und die Anmeldung öffnet sich mit einem Hinweis. | 1 | behoben (P121) |
+| E-691 | **Ein Passwort über 72 Byte lehnte der Server ohne verständliche Meldung ab.** | 2 | behoben (P121) |
+| E-692 | **Die Anmeldung wanderte in die Sicherung von Android.** Sicherung und Übertragung sind aus; auf dem iPhone bleibt es offen, bis ein sicherer Speicher da ist. | 2 | teils behoben (P121) |
+| E-693 | **Ein alter Link für ein neues Passwort warf Angemeldete zur Anmeldung.** | 2 | behoben (P121), der ganze Weg aus der Mail wartet auf D5 |
+| E-694 | **Die Tastatur verdeckte das Ende von vier Eingabeblättern.** | 2 | behoben (P121) |
+| E-695 | **Namen wie „redaktion“ und „fact_app“ waren frei.** Migration `20261223116000`. | 2 | behoben (P121) |
+| E-696 | **Beim Erzählen zerfielen Wörter bei großer Schrift, und „Meine Geschichten“ lief über.** | 2 | behoben (P121) |
+| E-697 | **Räumte Android die App aus dem Speicher, stand man danach auf der Karte.** Einfache Seiten kommen wieder, die Liste steht in `restored_pages.dart`. | 2 | behoben (P121) |
+| E-720 | **Eine Antwort 429 oder 403 bei der Erneuerung der Sitzung meldet die Person ab.** Das SDK hält beide für endgültig. | 2 | offen, Vorschlag: eigener HTTP-Client |
+| E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
+| E-713 | **Mit einem alten Anmeldeschlüssel ließe sich nach dem Löschen noch eine Datei hochladen,** wenn die Regel des Speichers nicht `is_registered()` prüft. | 2 | Regel vorgeschlagen (D79) |
+| E-714 | **Im Entwurf der Rallye galt ein geschlossenes Konto als Gast.** | 2 | behoben im Entwurf (PR #121) |
+
+E-705 bis E-711 und E-715 bis E-719 betreffen nur den Entwurf zum Löschen des Kontos und stehen
+in `docs/rebuild/p79-vorschlag-konto-loeschen.md` (PR #130).
 
 ## Wie Tests hier blind werden
 

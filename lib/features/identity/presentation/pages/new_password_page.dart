@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/new_password_notifier.dart';
@@ -13,6 +14,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart'
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_hero.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_page_frame.dart';
+import 'package:fact_app/features/identity/presentation/widgets/password_too_long_note.dart';
 import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/material.dart';
@@ -183,6 +185,12 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
                 ),
               ),
             ),
+          ),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _password,
+            builder: (context, value, _) => isPasswordTooLong(value.text)
+                ? const PasswordTooLongNote()
+                : const SizedBox.shrink(),
           ),
           AuthField(
             label: strings.text('auth.newPw.repeat'),

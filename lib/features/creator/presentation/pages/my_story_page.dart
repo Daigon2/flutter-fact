@@ -5,6 +5,7 @@ import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/story_name_providers.dart';
@@ -243,20 +244,26 @@ class MyStoryPage extends ConsumerWidget {
           children: <Widget>[
             StoryStateLine(story.state, isTakenDown: story.takenDown != null),
             const SizedBox(height: 4),
-            Text(
-              strings.text('creator.state.$state'),
-              style: creatorText(colors),
+            KeepWordsWhole(
+              child: Text(
+                strings.text('creator.state.$state'),
+                style: creatorText(colors),
+              ),
             ),
             if (note != null) ...<Widget>[
               const SizedBox(height: 14),
-              Text(
-                strings.text('creator.story.note'),
-                style: creatorQuestion(colors),
+              KeepWordsWhole(
+                child: Text(
+                  strings.text('creator.story.note'),
+                  style: creatorQuestion(colors),
+                ),
               ),
               const SizedBox(height: 4),
-              Text(
-                note,
-                style: creatorText(colors, 16).copyWith(color: colors.ink),
+              CreatorNote(
+                child: Text(
+                  note,
+                  style: creatorText(colors, 16).copyWith(color: colors.ink),
+                ),
               ),
             ],
           ],

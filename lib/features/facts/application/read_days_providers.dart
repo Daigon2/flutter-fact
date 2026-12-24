@@ -5,6 +5,8 @@
 /// P121 zählt auch die Geschichte des Tages (E-506).
 library;
 
+import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/reading_streak.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,8 +36,33 @@ final readingStreakProvider = Provider.autoDispose<int>(
 
 /// Besitzer der gelesenen Tage.
 class ReadDaysNotifier extends Notifier<Set<ReadDay>> {
+  /// Liest die Tage des Kontos. Wer sich anmeldet, nimmt seine Tage als Gast
+  /// mit; danach ist die Liste des Gastes leer.
   @override
-  Set<ReadDay> build() => ref.watch(readDaysStoreProvider).read();
+  Set<ReadDay> build() {
+    final String? account = ref.watch(collectedFactsAccountProvider);
+    final ReadDaysStore store = ref.watch(readDaysStoreProvider);
+    final Set<ReadDay> own = store.read(account);
+    if (account == null) {
+      return own;
+    }
+    final Set<ReadDay> guest = store.read(null);
+    if (guest.isEmpty) {
+      return own;
+    }
+    final Set<ReadDay> merged = Set<ReadDay>.unmodifiable(<ReadDay>{
+      ...own,
+      ...guest,
+    });
+    reportDetached(
+      Future.wait(<Future<void>>[
+        store.write(account, merged),
+        store.write(null, const <ReadDay>{}),
+      ]),
+      origin: 'facts.read_days.handover',
+    );
+    return merged;
+  }
 
   /// Merkt heute als gelesen. Ein zweites Mal am selben Tag ändert nichts.
   Future<void> markRead() async {
@@ -44,6 +71,8 @@ class ReadDaysNotifier extends Notifier<Set<ReadDay>> {
       return;
     }
     state = Set<ReadDay>.unmodifiable(<ReadDay>{...state, today});
-    await ref.read(readDaysStoreProvider).write(state);
+    await ref
+        .read(readDaysStoreProvider)
+        .write(ref.read(collectedFactsAccountProvider), state);
   }
 }
