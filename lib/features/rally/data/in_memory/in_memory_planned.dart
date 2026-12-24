@@ -6,14 +6,23 @@ final class _Planned {
     required this.settings,
     required this.audience,
     required this.place,
+    required this.speed,
+    required this.opensOnSite,
   });
 
   final RallyAudience audience;
   final String place;
+  final SpeedBonus speed;
+  final bool opensOnSite;
   final List<_Guest> guests = <_Guest>[];
 
   RoundSettings settings;
   bool leadPlays = false;
+
+  // Unterwegs. Neuigkeiten zählen ab 1, die Nummer ist also der Platz.
+  final List<RoundNews> news = <RoundNews>[];
+  final Set<int> closed = <int>{};
+  int extensions = 0;
 
   bool get isTeamPhones => settings.naming == RoundNaming.teams;
 
@@ -155,6 +164,8 @@ extension on InMemoryRallyServer {
         settings: settings,
         audience: plan.content.audience,
         place: plan.content.start.name,
+        speed: plan.content.settings.speed,
+        opensOnSite: plan.content.settings.opensOnSite,
       )..guests.addAll(guests.map(_Guest.new)),
     );
     final _Member member = _Member(
@@ -162,7 +173,7 @@ extension on InMemoryRallyServer {
       person: person,
       name: name,
       joinedAt: now,
-    )..isLead = true;
+    )..makeHost();
     round.members.add(member);
     _rounds.add(round);
     person._opened.add(now);
@@ -175,7 +186,7 @@ extension on InMemoryRallyServer {
         (_Round r) =>
             r.planned != null &&
             r.state == RoundState.open &&
-            r.memberOf(person)!.isLead,
+            r.memberOf(person)!.isHost,
       )
       .length;
 
@@ -202,10 +213,39 @@ extension on InMemoryRallyServer {
             _puzzles.values.lastWhere(
               (RallyPuzzle p) => p.puzzleId == puzzleId,
             ),
+          PlanStation(
+            place: FactPlace(:final int factId),
+            question: OwnQuestion(
+              :final String question,
+              solution: EstimateSolution(:final PlanNumber value),
+            ),
+          ) =>
+            _ownEstimate(factId, question, value),
           // Eigene Orte und Fragen lernt die Attrappe mit dem Editor (R15).
           _ => throw const RoundRequestRejected('own station'),
         },
     ];
+  }
+
+  /// Eigene Texte haben eine Sprache, der Ort heißt in jeder anders.
+  RallyPuzzle _ownEstimate(int factId, String question, PlanNumber value) {
+    final RallyPuzzle there = _puzzles.values.lastWhere(
+      (RallyPuzzle p) => p.factId == factId,
+    );
+    return RallyPuzzle.ownEstimate(
+      estimate: value,
+      factId: factId,
+      cityId: there.cityId,
+      point: there.point,
+      texts: <String, RallyPuzzleText>{
+        for (final String language in languages)
+          language: RallyPuzzleText(
+            place: _stationFact(factId, language)!.place,
+            question: question,
+            explanation: '',
+          ),
+      },
+    );
   }
 
   RoundSettings _checkedSettings(RoundSettings settings, [_Round? round]) {
@@ -288,6 +328,18 @@ extension on InMemoryRallyServer {
     _Member member,
     PlannedAction action,
   ) {
+    if (action is LeadAction) {
+      return _lead(round, planned, member, action);
+    }
+    if (action is ReadNews) {
+      if (round.state != RoundState.revealing) {
+        _requireState(round, RoundState.running);
+      }
+      return _readNews(round, member, action.no);
+    }
+    if (action is RevealNext) {
+      return _revealNext(round, member, action.from);
+    }
     // Alles andere stellt nur die Leitung ein, und nur vor dem Start.
     if (action is! EnterRound && action is! ChooseTeam) {
       _requireState(round, RoundState.open);
@@ -338,8 +390,10 @@ extension on InMemoryRallyServer {
         }
         return _change(round, planned.leadPlays != plays, () {
           planned.leadPlays = plays;
-          member.seat = null;
+          round.host?.seat = null;
         });
+      case ReadNews() || RevealNext() || LeadAction():
+        throw StateError('Schon oben erledigt');
     }
   }
 
@@ -394,7 +448,7 @@ extension on InMemoryRallyServer {
       }
       if (next.naming != planned.settings.naming) {
         planned.leadPlays = false;
-        round.lead!.seat = null;
+        round.host!.seat = null;
       }
       planned.settings = next;
       round
@@ -434,7 +488,7 @@ extension on InMemoryRallyServer {
       // Wer schon da ist, findet vielleicht erst jetzt seinen Eintrag.
       for (final _Member member in round.present) {
         if (member.name case final String name
-            when !member.isLead && planned.guestOf(member) == null) {
+            when !member.isHost && planned.guestOf(member) == null) {
           if (_entryFor(planned, name) case final entry?) {
             _takeEntry(entry, member);
           }
@@ -500,7 +554,7 @@ extension on InMemoryRallyServer {
   /// Wer mit eigenem Handy beim Start ein Team bekommt.
   List<_Member> _players(_Round round, _Planned planned) => <_Member>[
     for (final _Member member in round.present)
-      if (_isThere(round, member) && (!member.isLead || planned.leadPlays))
+      if (_isThere(round, member) && (!member.isHost || planned.leadPlays))
         member,
   ];
 
@@ -560,9 +614,9 @@ extension on InMemoryRallyServer {
     member
       ..marked = null
       ..enteredAt = now;
-    if (round.state == RoundState.open ||
+    if (round.state != RoundState.running ||
         planned.isTeamPhones ||
-        member.isLead ||
+        member.isHost ||
         member.team != null) {
       return _change(round, isNews, () {});
     }
@@ -584,7 +638,7 @@ extension on InMemoryRallyServer {
     _Member member,
     ChooseTeam action,
   ) {
-    _requireActive(round);
+    _requireInPlay(round);
     final int? team = action.team;
     final bool isRunning = round.state == RoundState.running;
     if (isRunning && (!planned.isTeamPhones || team == null)) {
@@ -639,7 +693,7 @@ extension on InMemoryRallyServer {
   /// ohnehin nur eins je Team (J292).
   void _givePhone(_Round round, _Member member, int? team) {
     if (round.state == RoundState.running) {
-      member.team = round.team(team);
+      member.join(round.team(team));
     } else {
       member.seat = team;
     }
@@ -653,7 +707,6 @@ extension on InMemoryRallyServer {
     MemberId id,
     int? team,
   ) {
-    _requireActive(round);
     final _Member target = _presentMember(round, id);
     if (round.placeOf(target) == team) {
       return const Superseded();
@@ -680,7 +733,12 @@ extension on InMemoryRallyServer {
 
   // Zeigen ------------------------------------------------------------------
 
-  PlannedRound _plannedOf(_Round round, _Planned planned, _Member me) {
+  PlannedRound _plannedOf(
+    _Round round,
+    _Planned planned,
+    _Member me,
+    String languageCode,
+  ) {
     final int? place = round.placeOf(me);
     final bool seesTeam =
         planned.isTeamPhones && place != null && !planned.hidesNames;
@@ -690,14 +748,24 @@ extension on InMemoryRallyServer {
       cityOffset: _cityOffset,
       leadPlays: planned.leadPlays,
       hidesNames: planned.hidesNames,
+      news: _newsFor(round, me, languageCode),
+      lead: _sightOf(round, me, languageCode),
       canChooseTeam: switch (round.state) {
         RoundState.open =>
           planned.isTeamPhones
               ? planned.guests.isEmpty || planned.isDrawn
               : planned.settings.assignment == TeamAssignment.choose,
         RoundState.running => planned.isTeamPhones && me.team == null,
-        RoundState.finished || RoundState.cancelled => false,
+        RoundState.revealing ||
+        RoundState.finished ||
+        RoundState.cancelled => false,
       },
+      reveal: round.state == RoundState.revealing
+          ? _revealOf(round, languageCode)
+          : null,
+      summary: round.state == RoundState.finished
+          ? _summaryOf(round, languageCode)
+          : const <StationSummary>[],
       guests: List<RoundGuest>.unmodifiable(<RoundGuest>[
         for (final _Guest guest in planned.guests)
           if (me.isLead || seesTeam && guest.seat == place)

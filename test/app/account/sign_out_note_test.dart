@@ -12,10 +12,15 @@ import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/domain/reading_streak.dart';
+import 'package:fact_app/features/rally/application/plan_drafts.dart';
+import 'package:fact_app/features/rally/domain/entities/plan_draft.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
+import 'package:fact_app/features/rally/domain/plan_occasion.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/rally/support/plans.dart';
 import '../../support/fake_notifiers.dart';
 import '../../support/munich_density.dart';
 
@@ -30,6 +35,7 @@ void main() {
     List<String> cities = const <String>[],
     String title = '',
     bool inRound = false,
+    bool planning = false,
   }) async {
     final ProviderContainer container = ProviderContainer(
       overrides: [
@@ -46,11 +52,24 @@ void main() {
         huntRunProvider.overrideWith(() => SeededHuntRunNotifier(hunt)),
         creatorAccountProvider.overrideWithValue('anna'),
         roundIsActiveProvider.overrideWithValue(inRound),
+        rallyIsOnProvider.overrideWithValue(true),
       ],
     );
     addTearDown(container.dispose);
     for (final String city in cities) {
       await container.read(tripWishlistProvider.notifier).toggle(city);
+    }
+    if (planning) {
+      container
+          .read(planDraftsProvider.notifier)
+          .open(
+            PlanDraft(
+              key: 'k',
+              plan: planOf(
+                const <PlanStation>[],
+              ).copyWith(occasion: PlanOccasion.justSo),
+            ),
+          );
     }
     if (title.isNotEmpty) {
       await container
@@ -76,6 +95,14 @@ void main() {
 
   test('liegt nichts am Handy, sagt sie nichts dazu', () async {
     expect((await phone()).read(signOutNoteProvider), isNull);
+  });
+
+  test('eine Rallye, die noch niemand gespeichert hat (P126, R14)', () async {
+    final ProviderContainer container = await phone(planning: true);
+    expect(
+      container.read(signOutNoteProvider),
+      endsWith('\n• die Rallye, die du gerade planst'),
+    );
   });
 
   test('sie nennt alles, was es gibt', () async {

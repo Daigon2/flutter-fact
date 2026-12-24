@@ -23,6 +23,7 @@ import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/pages/join_round_page.dart';
 import 'package:fact_app/features/rally/presentation/pages/meet_page.dart';
@@ -121,8 +122,12 @@ class RallyPlanScreen extends ConsumerWidget {
   const RallyPlanScreen({
     required this.onClose,
     required this.onCreated,
+    this.plan,
     super.key,
   });
+
+  /// Der Plan, wenn er schon feststeht.
+  final PlanId? plan;
 
   /// Zurück.
   final VoidCallback onClose;
@@ -133,6 +138,7 @@ class RallyPlanScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => RallyTrialStrip(
     child: PlanRoundPage(
+      plan: plan,
       nameSuggestion: _ownName(ref),
       onClose: onClose,
       onCreated: onCreated,

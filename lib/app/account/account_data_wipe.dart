@@ -38,7 +38,9 @@ import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.d
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/data/key_value_level_up_seen_store.dart';
 import 'package:fact_app/features/progression/data/key_value_medal_seen_store.dart';
+import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_plan_draft_store.dart';
 import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
@@ -130,6 +132,8 @@ List<String> deviceOnlyKeys(String userId) => <String>[
   KeyValueTourChoiceStore.storageKeyFor(userId),
   // P126: was in der Rallye noch nicht gesendet ist.
   KeyValueRoundQueueStore.storageKeyFor(userId),
+  // P126: angefangene und noch nicht gesendete Rallye-Pläne.
+  KeyValuePlanDraftStore.storageKeyFor(userId),
   // P141: halbe Übersetzungen und angefangene Sätze der Redaktion.
   KeyValueStoryWorkStore.storageKeyFor(userId),
   // P127, F11: Urteile und halbe Beschreibungen zu Fotos.
@@ -284,7 +288,7 @@ Future<void> _wipe(Ref ref, String userId) async {
   }
   await ref.read(huntRunProvider.notifier).forgetAccount(userId);
   await _forgetTour(ref, userId);
-  await _forgetRoundQueue(ref, userId);
+  await _forgetRallyWork(ref, userId);
   await ref.read(accountDataWipeProvider)(
     userId,
     confirmed: ref.read(confirmedCollectionProvider)[userId] ?? const <int>{},
@@ -310,10 +314,13 @@ Future<void> _forgetTour(Ref ref, String userId) async {
   }
 }
 
-/// Dasselbe für die wartenden Aktionen der Rallye.
-Future<void> _forgetRoundQueue(Ref ref, String userId) async {
+/// Dasselbe für die wartenden Aktionen der Rallye und ihre Entwürfe.
+Future<void> _forgetRallyWork(Ref ref, String userId) async {
   if (ref.exists(roundActionsProvider)) {
     await ref.read(roundActionsProvider.notifier).forgetAccount(userId);
+  }
+  if (ref.exists(planDraftsProvider)) {
+    await ref.read(planDraftsProvider.notifier).forgetAccount(userId);
   }
 }
 
@@ -323,7 +330,7 @@ Future<void> _forgetRoundQueue(Ref ref, String userId) async {
 Future<void> purgeAccountData(Ref ref, String userId) async {
   await ref.read(huntRunProvider.notifier).forgetAccount(userId);
   await _forgetTour(ref, userId);
-  await _forgetRoundQueue(ref, userId);
+  await _forgetRallyWork(ref, userId);
   await ref.read(accountDataWipeProvider)(
     userId,
     confirmed: const <int>{},

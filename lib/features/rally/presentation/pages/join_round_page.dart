@@ -21,7 +21,6 @@ import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/round_failure_text.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
-import 'package:fact_app/features/rally/presentation/widgets/round_age_notice.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/route_ticket.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -342,13 +341,13 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
             onChanged: _form.rename,
             onDone: () {},
           ),
-        if (ref.watch(roundAccountProvider) == null) ...<Widget>[
+        // Darunter kommt die Frage nach dem Alter, sobald J141 entschieden ist.
+        // Kein leerer Platzhalter: Er zählt als Zeile und verdoppelt die Lücke.
+        if (ref.watch(roundAccountProvider) == null)
           RoundNotice(
             symbol: AppSymbols.backpack,
             text: strings.text('round.join.guest'),
           ),
-          const RoundAgeNotice(),
-        ],
         if (widget.hasHuntWaiting && !isMeeting)
           RoundNotice(
             symbol: AppSymbols.target,

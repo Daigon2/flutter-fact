@@ -23,11 +23,17 @@ import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Ein Satz unter einer Frage.
 class QuestionNote extends StatelessWidget {
   /// Erzeugt ihn.
-  const QuestionNote(this.text, {this.isProblem = false, super.key});
+  const QuestionNote(
+    this.text, {
+    this.isProblem = false,
+    this.isLive = false,
+    super.key,
+  });
 
   /// Der Satz.
   final String text;
@@ -35,12 +41,15 @@ class QuestionNote extends StatelessWidget {
   /// Stimmt etwas nicht? Dann rot, und der Vorleser sagt es sofort.
   final bool isProblem;
 
+  /// Liest der Vorleser ihn auch sonst vor, sobald er sich ändert?
+  final bool isLive;
+
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
       container: true,
-      liveRegion: isProblem,
+      liveRegion: isProblem || isLive,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: WholeWordText(
@@ -473,6 +482,8 @@ class MeetTextField extends StatelessWidget {
     this.hasProblem = false,
     this.maxLines = 1,
     this.onSubmitted,
+    this.isSentence = false,
+    this.formatters,
     super.key,
   });
 
@@ -498,6 +509,12 @@ class MeetTextField extends StatelessWidget {
   /// „Fertig“ auf der Tastatur.
   final VoidCallback? onSubmitted;
 
+  /// Ein Satz statt eines Namens: Dann hilft die Tastatur beim Schreiben.
+  final bool isSentence;
+
+  /// Was das Feld annimmt.
+  final List<TextInputFormatter>? formatters;
+
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
@@ -515,12 +532,15 @@ class MeetTextField extends StatelessWidget {
         onSubmitted: (_) => onSubmitted?.call(),
         // Sonst klappt die Tastatur nach jedem Namen zu.
         onEditingComplete: onSubmitted == null ? null : () {},
-        textCapitalization: TextCapitalization.words,
+        textCapitalization: isSentence
+            ? TextCapitalization.sentences
+            : TextCapitalization.words,
+        inputFormatters: formatters,
         minLines: 1,
         maxLines: maxLines,
         keyboardType: TextInputType.text,
         textInputAction: TextInputAction.done,
-        autocorrect: false,
+        autocorrect: isSentence,
         style: FactTypography.heading.copyWith(fontSize: 17, color: colors.ink),
         decoration: InputDecoration(
           hintText: hint,

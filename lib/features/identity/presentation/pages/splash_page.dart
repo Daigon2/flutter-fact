@@ -4,6 +4,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -362,6 +363,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
                   SizedBox(height: layout.languagesBottom),
                   PrimaryButton(
                     label: strings.text('splash.createAccountCta'),
+                    trailing: TextSymbols.arrow,
                     onPressed: _openSignup,
                     // `.splash-cta { padding }`, `fontSize: 18,
                     // letterSpacing: 0.02` überschreiben die Maße von `.btn`.

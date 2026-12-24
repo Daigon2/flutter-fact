@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/accessibility.dart';
+import '../../../support/symbols.dart';
 import '../fake_daily_repository.dart';
 
 /// Reiseliste, „Mehr über …“, „Mehr aus einer Stadt“ und der Hinweis zum
@@ -120,12 +121,12 @@ void main() {
     await pump(tester);
     await answer(tester);
     await show(tester, find.byKey(DailyStoryCityActions.wishKey));
-    expect(find.text('♡ Stadt für meine Reise merken'), findsOneWidget);
+    expect(findSymbolText('Stadt für meine Reise merken'), findsOneWidget);
 
     await tester.tap(find.byKey(DailyStoryCityActions.wishKey));
     await tester.pump();
     expect(wishes.read(null), <String>['stadt-h']);
-    expect(find.text('♥ Stadt gemerkt'), findsOneWidget);
+    expect(findSymbolText('Stadt gemerkt'), findsOneWidget);
     expect(find.text('Rom ist auf deiner Reiseliste'), findsOneWidget);
     await show(tester, find.byKey(DailyWishList.entryKey('stadt-h')));
     await tester.scrollUntilVisible(
@@ -150,7 +151,7 @@ void main() {
     await pump(tester);
     await answer(tester);
     await show(tester, find.byKey(DailyStoryCityActions.moreKey));
-    expect(find.text('Mehr über Rom →'), findsOneWidget);
+    expect(findTextWithSymbolAfter('Mehr über Rom'), findsOneWidget);
     await tester.tap(find.byKey(DailyStoryCityActions.moreKey));
     expect(opened, <String>['stadt-h']);
 
@@ -217,7 +218,7 @@ void main() {
     await wishes.write(null, <String>['wien', 'unbekannt']);
     await pump(tester);
     await show(tester, find.byKey(DailyWishList.entryKey('wien')));
-    expect(find.text('♥ Wien'), findsOneWidget);
+    expect(findSymbolText('Wien'), findsOneWidget);
     expect(find.byKey(DailyWishList.entryKey('unbekannt')), findsNothing);
     await tester.tap(find.byKey(DailyWishList.entryKey('wien')));
     expect(opened, <String>['wien']);

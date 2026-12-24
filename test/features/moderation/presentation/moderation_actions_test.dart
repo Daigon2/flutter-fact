@@ -8,6 +8,8 @@ import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/moderation/presentation/moderation_actions.dart';
+import 'package:fact_app/services/links/link_opener.dart';
+import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,11 +26,13 @@ void main() {
   late int signIns;
   late List<BlockScope> reloads;
   late GoRouter router;
+  late List<Uri> opened;
   setUp(() {
     repository = FakeModerationRepository();
     blocked = 0;
     signIns = 0;
     reloads = <BlockScope>[];
+    opened = <Uri>[];
   });
 
   Future<void> pump(
@@ -75,6 +79,7 @@ void main() {
           moderationRepositoryProvider.overrideWithValue(repository),
           moderationSignedInProvider.overrideWithValue(signedIn),
           moderationReloadProvider.overrideWithValue(reloads.add),
+          linkOpenerProvider.overrideWithValue(_Opener(opened)),
         ],
         child: MaterialApp.router(
           theme: FactTheme.light(),
@@ -336,7 +341,8 @@ void main() {
     expect(blocked, 0);
   });
 
-  testWidgets('ohne Konto sagt die App das, ohne zu fragen', (tester) async {
+  testWidgets('ohne Konto sagt die App das, ohne zu fragen; beim Melden steht '
+      'auch die Support-Adresse da (E-818)', (tester) async {
     await pump(tester, target: const StoryTarget(5), signedIn: false);
     const String hint =
         'Melden und Blockieren gehen nur mit Konto. Melde dich an und versuch es noch einmal.';
@@ -345,12 +351,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(ModerationActions.confirmBlockKey), findsNothing);
     expect(find.text(hint), findsOneWidget);
+    // Fürs Blockieren gibt es ohne Konto auch per Mail keinen Weg.
+    expect(find.byKey(ModerationActions.mailKey), findsNothing);
     await closeDialog(tester);
 
     await tester.tap(find.byKey(ModerationActions.reportButtonKey));
     await tester.pumpAndSettle();
     expect(find.byKey(ModerationActions.sendButtonKey), findsNothing);
-    expect(find.text(hint), findsOneWidget);
+    expect(
+      find.text(
+        'Zum Melden brauchst du ein Konto. Ohne Konto schreib uns eine Mail:\n'
+        'support@fact-guide.com',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(ModerationActions.mailKey));
+    await tester.pumpAndSettle();
+    // Damit die Redaktion die Geschichte findet.
+    expect(opened.single.path, 'support@fact-guide.com');
+    expect(opened.single.queryParameters['subject'], 'Geschichte melden (5)');
     expect(repository.blocks, isEmpty);
     expect(repository.reports, isEmpty);
 
@@ -362,4 +381,16 @@ void main() {
     expect(signIns, 1);
     expect(find.text(hint), findsNothing);
   });
+}
+
+final class _Opener implements LinkOpener {
+  const _Opener(this.opened);
+
+  final List<Uri> opened;
+
+  @override
+  Future<bool> open(Uri uri) async {
+    opened.add(uri);
+    return true;
+  }
 }

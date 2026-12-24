@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -233,12 +234,13 @@ class _HuntPuzzlePageState extends ConsumerState<HuntPuzzlePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (isCollected)
-          Text(
+          SymbolText(
             <String>[
-              '✓ ${strings.text('puzzle.factCollected')}',
+              strings.text('puzzle.factCollected'),
               if (stop.coinsEarned > 0)
                 strings.plural('hunt.station.total', stop.coinsEarned),
             ].join('\n'),
+            symbol: TextSymbols.check,
             textAlign: TextAlign.center,
             style: body.copyWith(fontWeight: FontWeight.w700),
           )
@@ -280,6 +282,7 @@ class _HuntPuzzlePageState extends ConsumerState<HuntPuzzlePage> {
           label: strings.text(
             run.isFinished ? 'puzzle.seeResults' : 'puzzle.toNextStation',
           ),
+          trailing: TextSymbols.arrow,
           onPressed: run.isFinished ? widget.onShowResult : widget.onClose,
         ),
         if (stop.opensStory(isCollected: isCollected)) ...<Widget>[

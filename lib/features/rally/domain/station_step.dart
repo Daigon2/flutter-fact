@@ -64,6 +64,8 @@ StationStep stepOf(
 }
 
 /// Hatte die Frage einen zweiten Versuch? Auswahl und Kompass nicht, sonst wäre
-/// Raten sicher.
+/// Raten sicher, und eine Schätzung ist nie falsch.
 bool allowsSecondTry(RoundQuestion question) =>
-    question.choices.isEmpty && question.type != 'kompass';
+    !question.isEstimate &&
+    question.choices.isEmpty &&
+    question.type != 'kompass';

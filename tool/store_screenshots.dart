@@ -26,6 +26,10 @@
 ///
 /// Dazu gehören:
 ///
+/// * `--map=<Ordner>` nimmt die Bildschirme im Testlauf auf, ohne Emulator, für
+///   Handy und beide Tablets (E-822). Im Ordner liegen `roh-handy.png` und
+///   `roh-tablet.png`, zwei Aufnahmen der Karte. Ohne den Schalter kommen nur
+///   die Handys neu, vom Emulator.
 /// * `--photo=<Ordner>` mit `stadt.png` und `turm.png` für die dunkle Reihe. Das
 ///   Foto liegt nicht im Repo. Ohne den Schalter entsteht nur die helle Reihe.
 /// * `--skip-capture` nimmt die Aufnahmen, die schon in `--out` liegen, und
@@ -38,6 +42,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+
+import 'store_bilder/zeichen.dart';
 
 /// Wohin die Bilder gehören.
 const String storeImageDirectory = 'docs/store/screenshots';
@@ -101,6 +107,27 @@ enum StoreTarget {
     density: 420,
     top: 36,
     bottom: 20,
+  ),
+
+  /// Der Bildschirm im gezeichneten kleinen Tablet, 7 Zoll, 600 x 960 Punkte
+  /// (E-822).
+  tablet7(
+    folder: 'quelle-tablet-7',
+    width: 1200,
+    height: 1920,
+    density: 320,
+    top: 24,
+    bottom: 24,
+  ),
+
+  /// Der Bildschirm im gezeichneten großen Tablet, 10 Zoll, 800 x 1280 Punkte.
+  tablet10(
+    folder: 'quelle-tablet-10',
+    width: 1600,
+    height: 2560,
+    density: 320,
+    top: 24,
+    bottom: 24,
   );
 
   const StoreTarget({
@@ -211,6 +238,31 @@ List<StoreImage> storeRowCaptures() => <StoreImage>[
         width: StoreTarget.mockup.width,
         height: StoreTarget.mockup.height,
       ),
+];
+
+/// Die Szenen, die in den Reihen im Tablet zu sehen sind (E-822).
+const List<String> storeTabletScenes = <String>[
+  '01-karte',
+  '06-tagesgeschichte',
+  '02-geschichte',
+  '03-reisebuch',
+];
+
+/// Die Aufnahmen für die Tablets der Reihen.
+List<StoreImage> storeTabletCaptures() => <StoreImage>[
+  for (final StoreTarget target in <StoreTarget>[
+    StoreTarget.tablet7,
+    StoreTarget.tablet10,
+  ])
+    for (final String language in storeLanguages)
+      for (final String scene in storeTabletScenes)
+        StoreImage(
+          target: target,
+          language: language,
+          scene: scene,
+          width: target.width,
+          height: target.height,
+        ),
 ];
 
 /// Ob [path] in [root] liegt oder [root] selbst ist.
@@ -414,6 +466,7 @@ const String _package = 'com.factguide.app';
 const String _entrypoint = 'test/store_screenshots/store_main.dart';
 const String _rowEntrypoint = 'tool/store_mockup_main.dart';
 const String _rowComposer = 'tool/store_bilder/bauen.py';
+const String _mapCleaner = 'tool/store_bilder/karten.py';
 const String _apk = 'build/app/outputs/flutter-apk/app-debug.apk';
 const String _readyLine = 'STORE_SCENE_READY';
 
@@ -438,8 +491,15 @@ Future<void> main(List<String> arguments) async {
     exitCode = 64;
     return;
   }
+  final String map = option('map', '');
   final String only = option('only', '');
-  final List<StoreImage> images = (rows ? storeRowCaptures() : storeImages())
+  final List<StoreImage> captures = rows
+      ? <StoreImage>[
+          ...storeRowCaptures(),
+          if (map.isNotEmpty) ...storeTabletCaptures(),
+        ]
+      : storeImages();
+  final List<StoreImage> images = captures
       .where((StoreImage image) => image.path.contains(only))
       .toList();
   if (images.isEmpty) {
@@ -447,7 +507,9 @@ Future<void> main(List<String> arguments) async {
     exitCode = 64;
     return;
   }
-  if (!rows || !arguments.contains('--skip-capture')) {
+  if (rows && map.isNotEmpty) {
+    await _captureInTest(out: out, map: map, only: only);
+  } else if (!rows || !arguments.contains('--skip-capture')) {
     await _captureAll(
       images,
       device: device,
@@ -457,6 +519,7 @@ Future<void> main(List<String> arguments) async {
     );
   }
   if (rows) {
+    writeStoreSymbols(out);
     await _composeRows(out, option('photo', ''));
   }
 }
@@ -502,20 +565,60 @@ Future<void> _captureAll(
   }
 }
 
+/// Nimmt die Bildschirme im Testlauf auf, siehe `tool/store_capture.dart`.
+Future<void> _captureInTest({
+  required String out,
+  required String map,
+  required String only,
+}) async {
+  await _start('python', <String>[_mapCleaner, map]);
+  await _start(_flutter(), <String>[
+    'test',
+    'tool/store_capture.dart',
+    '--dart-define=STORE_OUT=$out',
+    '--dart-define=STORE_MAP=$map',
+    '--dart-define=STORE_ONLY=$only',
+  ]);
+}
+
+/// Startet [program] und wirft, wenn es scheitert.
+Future<void> _start(
+  String program,
+  List<String> arguments, {
+  Map<String, String>? environment,
+}) async {
+  final Process process = await Process.start(
+    program,
+    arguments,
+    environment: environment,
+    mode: ProcessStartMode.inheritStdio,
+    runInShell: program.endsWith('.bat'),
+  );
+  final int code = await process.exitCode;
+  if (code != 0) {
+    throw ProcessException(program, arguments, '', code);
+  }
+}
+
+/// Das `flutter`, zu dem das laufende `dart` gehört.
+String _flutter() {
+  // `dart` liegt im Flutter-SDK unter `bin/cache/dart-sdk/bin`.
+  final String flutter = File(
+    Platform.resolvedExecutable,
+  ).parent.parent.parent.parent.uri.resolve('flutter').toFilePath();
+  return Platform.isWindows ? '$flutter.bat' : flutter;
+}
+
 /// Setzt die Reihen aus den Aufnahmen in [out] zusammen.
 ///
 /// Das Zeichnen übernimmt Microsoft Edge ohne Fenster, das Schneiden Python mit
 /// Pillow. Beides braucht nur, wer die Bilder neu baut.
 Future<void> _composeRows(String out, String photo) async {
-  final Process process = await Process.start('python', <String>[
+  await _start('python', <String>[
     _rowComposer,
     '--out=$out',
     if (photo.isNotEmpty) '--photo=$photo',
-  ], mode: ProcessStartMode.inheritStdio);
-  final int code = await process.exitCode;
-  if (code != 0) {
-    throw ProcessException('python', const <String>[_rowComposer], '', code);
-  }
+  ]);
 }
 
 /// Der Ordner des Android-SDK, unter Windows als Kurzpfad ohne Leerzeichen.
@@ -545,12 +648,8 @@ String _androidSdk() {
 }
 
 Future<void> _build(String sdk, String entrypoint) async {
-  // `dart` liegt im Flutter-SDK unter `bin/cache/dart-sdk/bin`.
-  final String flutter = File(
-    Platform.resolvedExecutable,
-  ).parent.parent.parent.parent.uri.resolve('flutter').toFilePath();
-  final Process process = await Process.start(
-    Platform.isWindows ? '$flutter.bat' : flutter,
+  await _start(
+    _flutter(),
     <String>[
       'build',
       'apk',
@@ -559,13 +658,7 @@ Future<void> _build(String sdk, String entrypoint) async {
       '--target=$entrypoint',
     ],
     environment: <String, String>{'ANDROID_HOME': sdk},
-    mode: ProcessStartMode.inheritStdio,
-    runInShell: Platform.isWindows,
   );
-  final int code = await process.exitCode;
-  if (code != 0) {
-    throw ProcessException(flutter, const <String>['build'], 'Build', code);
-  }
 }
 
 final class _Emulator {

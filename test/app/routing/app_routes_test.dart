@@ -56,13 +56,10 @@ void main() {
   String branchPath(StatefulShellBranch branch) =>
       (branch.routes.single as GoRoute).path;
 
-  test(
-    'der Routenbaum besteht aus einer Shell und achtzehn Seiten daneben',
-    () {
-      expect($appRoutes, hasLength(19));
-      expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
-    },
-  );
+  test('der Routenbaum besteht aus einer Shell und zwanzig Seiten daneben', () {
+    expect($appRoutes, hasLength(21));
+    expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
+  });
 
   test('Splash, Anmeldung und Rätsel liegen außerhalb der Shell', () {
     // Innerhalb der Shell hätten sie die Tab-Leiste über sich, und ein
@@ -83,6 +80,8 @@ void main() {
       // P126: die Rallye mit Freunden, hinter ihrem Schalter.
       '/rally/new',
       '/rally/join',
+      '/rally/plans',
+      '/rally/plans/:id',
       '/rally/plan',
       '/rally/meet/:id',
       '/rally/round',
