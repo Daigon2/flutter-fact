@@ -333,7 +333,7 @@ void main() {
       );
 
       expect(find.text('Our cities'), findsOneWidget);
-      expect(find.textContaining("can't load the cities"), findsOneWidget);
+      expect(find.textContaining('can’t load the cities'), findsOneWidget);
       expect(calls, 1);
 
       await tester.tap(find.byKey(CityOverviewSheet.retryKey));

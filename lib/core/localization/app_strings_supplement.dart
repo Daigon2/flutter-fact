@@ -308,6 +308,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.head.photoOf': 'Foto aus {city}',
     // Nur für Bildschirmleser.
     'fact.head.pictureLabel': 'Bild: {what}',
+    // Das freigegebene Nutzerfoto (P127, F14).
+    'fact.head.photoBy': 'Foto von {name}',
+    'fact.head.communityPhoto': 'Foto aus der Community',
 
     // ── Rätsel-Sheet, `puzzle-sheet.jsx` ───────────────────────────────
     //
@@ -774,6 +777,100 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.coins.other':
         '{n} Coins, wenn jemand aus der Redaktion deine Geschichte freigibt. '
         'Für selbst freigegebene gibt es keine.',
+    // P127: ein eigenes Foto zur Geschichte.
+    'creator.photo.title': 'Foto dazu?',
+    'creator.photo.optional':
+        'Wenn du eins vom Ort hast. Ohne geht es genauso.',
+    'creator.photo.yours': 'Dein Foto',
+    'creator.photo.editors':
+        'Die Redaktion schaut es sich mit deiner Geschichte zusammen an. Wo du '
+        'es aufgenommen hast, schickt FACT nicht mit dem Foto mit.',
+    'creator.photo.earlier':
+        'Das Foto von deinem letzten Entwurf ist hier nicht dabei. Wähl es '
+        'noch einmal aus, sonst geht die Geschichte ohne Foto hinaus.',
+    'creator.photo.camera': 'Kamera',
+    'creator.photo.library': 'Aus deinen Fotos',
+    'creator.photo.other': 'Anderes Foto',
+    'creator.photo.remove': 'Foto entfernen',
+    'creator.photo.settings': 'Einstellungen',
+    'creator.photo.cropTitle': 'Was soll man sehen?',
+    'creator.photo.frame': 'Ausschnitt deines Fotos',
+    'creator.photo.turn': 'Drehen',
+    'creator.photo.left': 'Ausschnitt nach links',
+    'creator.photo.right': 'Ausschnitt nach rechts',
+    'creator.photo.up': 'Ausschnitt nach oben',
+    'creator.photo.down': 'Ausschnitt nach unten',
+    'creator.photo.zoomed': 'Vergrößerung {n} Prozent',
+    'creator.photo.turned': 'Foto um ein Viertel nach rechts gedreht',
+    'creator.photo.moved.left': 'Ausschnitt nach links geschoben',
+    'creator.photo.moved.right': 'Ausschnitt nach rechts geschoben',
+    'creator.photo.moved.up': 'Ausschnitt nach oben geschoben',
+    'creator.photo.moved.down': 'Ausschnitt nach unten geschoben',
+    'creator.photo.mine':
+        'Ich habe das Foto selbst gemacht und ihr dürft es in FACT zeigen.',
+    'creator.photo.mineMissing':
+        'Dafür brauchen wir den Haken. Ohne Foto geht es auch.',
+    'creator.photo.people':
+        'Sind Menschen oder Kennzeichen zu erkennen? Nimm lieber ein anderes.',
+    'creator.photo.keep': 'Dieses Foto nehmen',
+    'creator.photo.busy': 'Foto wird fertig …',
+    'creator.photo.without': 'Ohne Foto weiter',
+    'creator.photo.keepOld': 'Altes Foto behalten',
+    'creator.photo.trouble.title': 'Das Foto kam nicht dazu',
+    'creator.photo.trouble.camera': 'Die Kamera geht gerade nicht',
+    'creator.photo.trouble.denied':
+        'FACT darf die Kamera auf diesem Handy nicht benutzen. Ein Foto, das '
+        'du schon hast, kannst du trotzdem nehmen.',
+    'creator.photo.trouble.deniedForever':
+        'Die Kamera ist für FACT ausgeschaltet. In den Einstellungen kannst du '
+        'sie einschalten, oder du nimmst ein Foto, das du schon hast.',
+    'creator.photo.trouble.noCamera':
+        'Hier ist keine Kamera zu finden. Nimm ein Foto, das du schon hast.',
+    'creator.photo.trouble.unreadable':
+        'Die Datei lässt sich nicht als Bild öffnen. Nimm bitte ein anderes '
+        'Foto.',
+    'creator.photo.trouble.tooSmall':
+        'Das Bild ist zu klein und würde unscharf. Die kurze Seite braucht '
+        'mindestens 600 Bildpunkte.',
+    'creator.photo.trouble.tooLarge':
+        'Das Bild ist zu groß für die App. Nimm bitte ein kleineres.',
+    'creator.photo.trouble.notSaved':
+        'Auf dem Handy war kein Platz für das Foto. Dein Text ist '
+        'gespeichert. Räum etwas auf, oder mach ohne Foto weiter.',
+    'creator.photo.send.title': 'Es liegt am Foto',
+    'creator.photo.send.refused':
+        'Dieses Foto konnten wir nicht annehmen. Deine Geschichte ist noch '
+        'hier und nicht abgeschickt.',
+    'creator.photo.send.limit':
+        'Heute hast du schon viele Fotos geschickt, morgen geht es wieder. '
+        'Deine Geschichte ist noch hier und nicht abgeschickt.',
+    'creator.photo.send.missing':
+        'Das Foto liegt nicht mehr auf diesem Handy. Deine Geschichte ist noch '
+        'hier und nicht abgeschickt.',
+    'creator.photo.send.off':
+        'Fotos nehmen wir gerade nicht an. Deine Geschichte ist noch hier und '
+        'nicht abgeschickt.',
+    'creator.photo.send.offline':
+        'Das Senden hat nicht geklappt. Geschichte und Foto bleiben auf diesem '
+        'Handy, bis du sie abschickst.',
+    'creator.photo.sendWithout': 'Ohne Foto abschicken',
+    'creator.photo.sendLater': 'Später abschicken',
+    'creator.photo.sendTomorrow': 'Morgen abschicken',
+    'creator.photo.state.reserved': 'Dein Foto ist nicht angekommen.',
+    'creator.photo.state.uploaded': 'Dein Foto wird geprüft.',
+    'creator.photo.state.approved': 'Dein Foto ist freigegeben.',
+    'creator.photo.state.published': 'Dein Foto ist zu sehen.',
+    'creator.photo.state.hidden':
+        'Dein Foto ist ausgeblendet, bis die Redaktion es sich angesehen hat.',
+    'creator.photo.state.rejected': 'Dein Foto haben wir nicht genommen.',
+    'creator.photo.state.removed': 'Die Redaktion hat dein Foto entfernt.',
+    'creator.photo.state.replaced': 'Wir zeigen hier ein anderes Bild.',
+    'creator.photo.reason.person': 'Darauf ist jemand zu erkennen.',
+    'creator.photo.reason.plate': 'Darauf ist ein Kennzeichen zu lesen.',
+    'creator.photo.reason.wrongPlace': 'Es zeigt einen anderen Ort.',
+    'creator.photo.reason.notOwn': 'Es ist wohl nicht von dir.',
+    'creator.photo.reason.blurry': 'Es ist unscharf.',
+    'creator.photo.reason.unsuitable': 'Es passt nicht zur Geschichte.',
     'fact.toldBy': 'Erzählt von {name}',
     // P66: die Zustände, die der Server kennt und die PWA nicht zeigt.
     'wallet.myStoryDraft': 'Nicht abgeschickt',
@@ -907,6 +1004,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.impersonation': 'Gibt sich als jemand anderes aus',
     'moderation.reason.incorrect': 'Das stimmt nicht',
     'moderation.reason.other': 'Etwas anderes',
+    // Ein Foto melden (P127, F14).
+    'moderation.reportPhoto': 'Foto melden',
+    'moderation.reportPhotoIntro':
+        'Was stimmt mit dem Foto nicht? Wir sehen uns jede Meldung an.',
+    'moderation.reason.depicts_me': 'Ich bin darauf zu sehen',
+    'moderation.reason.my_photo': 'Das ist mein Foto',
+    'moderation.reason.wrongPlace': 'Zeigt nicht diesen Ort',
+    'moderation.photoHidden':
+        'Danke für deine Meldung. Das Foto ist jetzt ausgeblendet, und wir sehen es uns an.',
+    'moderation.photoGone': 'Das Foto ist nicht mehr zu sehen.',
+    'moderation.photoGuest':
+        'Zum Melden brauchst du ein Konto. Ohne Konto schreib uns eine Mail:\n{address}',
+    'moderation.photoMail': 'Mail schreiben',
+    'moderation.photoMailSubject': 'Foto melden ({id})',
     'moderation.detailsLabel': 'Was sollen wir noch wissen? (freiwillig)',
     'moderation.send': 'Melden',
     'moderation.reported': 'Danke für deine Meldung. Wir sehen sie uns an.',
@@ -1442,6 +1553,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.round.none': 'Du bist gerade in keiner Runde.',
     'rally.sync.offline':
         'Keine Verbindung. Spielt ruhig weiter, eure Antworten gehen später hinaus.',
+    'rally.sync.off':
+        'Runden mit Freunden gehen gerade nicht. Schau später noch mal vorbei.',
     'rally.sync.refreshing': 'wird aktualisiert',
     'rally.sync.update':
         'Bitte aktualisiere FACT, damit du weiterspielen kannst.',
@@ -1529,6 +1642,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.end.timeUp': 'Die Zeit war um.',
     'rally.end.byLead': 'Die Runde wurde vorzeitig beendet.',
     'rally.end.stats.answered': 'Beantwortet',
+    'rally.speed.notFinished':
+        'Den Zielbonus gibt es erst, wenn alle Stationen erledigt sind.',
+    'rally.speed.skipped':
+        'Für den Zielbonus dürft ihr höchstens eine Station auslassen.',
+    'rally.speed.tooManyReported':
+        'Kein Zielbonus, weil ihr mehr als die Hälfte der Stationen mit „Wir sind da“ geöffnet habt.',
+    'rally.speed.tooFast':
+        'So schnell ist zu Fuß niemand, darum gab es keinen Zielbonus.',
     'rally.cancelled.title': 'Diese Runde findet nicht statt',
     'rally.cancelled.byLead': 'Sie wurde abgesagt.',
     'rally.cancelled.expired': 'Sie wurde nicht rechtzeitig gestartet.',
@@ -1539,6 +1660,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Bonus für eure Runde wird gerade gutgeschrieben.',
     'rally.reward.waiting':
         'Der Bonus für eure Runde kommt auf dein Konto, sobald du Netz hast.',
+    'rally.reward.later':
+        'Den Bonus für eure Runde bekommst du, wenn du FACT später wieder öffnest.',
     'rally.reward.none': 'Diesmal keine Coins',
     'rally.reward.left': 'Du bist vor dem Ende gegangen.',
     'rally.reward.alone':
@@ -1870,6 +1993,103 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Server nimmt sie so nicht an. Öffne sie und sieh noch einmal darüber.',
     'editorial.sendAgain': 'Noch einmal schicken',
     'editorial.reopen': 'Wieder öffnen',
+    'editorial.photo.row': 'Foto dazu',
+    'editorial.photo.row.open': 'Noch nicht entschieden',
+    'editorial.photo.row.texts': 'Die Beschreibung fehlt noch',
+    'editorial.photo.row.take': 'Kommt mit auf die Karte',
+    'editorial.photo.row.refuse': 'Kommt nicht dazu: {reason}',
+    'editorial.photo.row.later': 'Wird später geprüft',
+    'editorial.photo.unknown':
+        'Ob ein Foto dabei ist, lässt sich gerade nicht laden. Gibt es eins, wartet es später auf der Übersicht.',
+    'editorial.photo.title': 'Passt das Foto?',
+    'editorial.photo.intro':
+        'Zoom hinein: Ist jemand zu erkennen oder ein Kennzeichen zu lesen?',
+    'editorial.photo.refuse': 'Nicht nehmen',
+    'editorial.photo.later': 'Foto später',
+    'editorial.photo.label': 'Foto zur Geschichte',
+    'editorial.photo.loading': 'Das Foto lädt',
+    'editorial.photo.failed':
+        'Das Foto lädt gerade nicht. Ungesehen lässt es sich nicht nehmen.',
+    'editorial.photo.missing':
+        'Das Foto lässt sich nicht öffnen. Vielleicht wurde es gerade entfernt.',
+    'editorial.photo.gone.title': 'Das Foto ist nicht mehr da',
+    'editorial.photo.gone.body':
+        'Es wurde entfernt, oder jemand anderes war schneller.',
+    'editorial.photo.unknownStory':
+        'Zu welcher Geschichte es gehört, sagt der Server noch nicht. Bist du beim Ort unsicher, lass es liegen.',
+    'editorial.photo.texts.title': 'Was ist darauf zu sehen?',
+    'editorial.photo.texts.intro':
+        'Für alle, die das Foto nicht sehen können. Ein Satz reicht.',
+    'editorial.photo.texts.same': 'Das ist derselbe Satz wie auf Deutsch.',
+    'editorial.photo.text.de': 'Auf Deutsch',
+    'editorial.photo.text.en': 'Auf Englisch',
+    'editorial.photo.show': 'Foto zeigen',
+    'editorial.photo.why': 'Warum nicht?',
+    'editorial.photo.why.intro':
+        'Die Person liest den Grund bei ihrer Geschichte.',
+    'editorial.photo.whyRemove': 'Warum muss es weg?',
+    'editorial.photo.whyRemove.intro':
+        'Ein entferntes Foto kommt nicht zurück. Die Person liest den Grund.',
+    'editorial.photo.reason.person': 'Jemand ist zu erkennen',
+    'editorial.photo.reason.plate': 'Kennzeichen lesbar',
+    'editorial.photo.reason.wrongPlace': 'Nicht dieser Ort',
+    'editorial.photo.reason.notOwn': 'Nicht selbst gemacht',
+    'editorial.photo.reason.blurry': 'Unscharf',
+    'editorial.photo.reason.unsuitable': 'Passt nicht zur Geschichte',
+    'editorial.photo.back.waits':
+        'Das Foto bleibt dabei. Du prüfst es mit der neuen Fassung.',
+    'editorial.photo.back.refused': 'Das Foto lehnst du mit ab: {reason}.',
+    'editorial.photos.waiting.one': '{n} Foto wartet',
+    'editorial.photos.waiting.other': '{n} Fotos warten',
+    'editorial.photos.reported': 'Gemeldet: {n}',
+    'editorial.photos.off':
+        'Fotos prüfen geht noch nicht, dem Server fehlt es noch.',
+    'editorial.photos.title': 'Fotos',
+    'editorial.photos.intro':
+        'Die Geschichte dazu ist schon entschieden, oder jemand hat das Foto gemeldet.',
+    'editorial.photos.empty': 'Gerade wartet kein Foto.',
+    'editorial.photos.hidden': 'Gemeldet und ausgeblendet',
+    'editorial.photos.stillShown': 'Gemeldet, noch zu sehen',
+    'editorial.photo.of': 'Foto zu „{title}“',
+    'editorial.photo.ofUnknown': 'Foto zu einer Geschichte',
+    'editorial.photo.report.hidden': 'Dieses Foto ist gerade ausgeblendet',
+    'editorial.photo.report.published': 'Dieses Foto wurde gemeldet',
+    'editorial.photo.report.label': 'Was gemeldet wurde',
+    'editorial.photo.report.before':
+        'Nach einer Meldung durfte es schon einmal bleiben.',
+    'editorial.photo.report.depictsMe': 'Ich bin auf dem Bild',
+    'editorial.photo.report.myPhoto': 'Das ist mein Foto',
+    'editorial.photo.restore': 'Wieder zeigen',
+    'editorial.photo.keep': 'Stehen lassen',
+    'editorial.photo.remove': 'Entfernen',
+    'editorial.photo.held.with':
+        '„{title}“ kommt gleich mit Foto auf die Karte.',
+    'editorial.photo.held.without':
+        '„{title}“ kommt gleich ohne das Foto auf die Karte.',
+    'editorial.photo.held.approve': 'Das Foto ist gleich zu sehen.',
+    'editorial.photo.held.reject': 'Das Foto wird gleich abgelehnt.',
+    'editorial.photo.held.restore': 'Die Meldung zum Foto ist gleich erledigt.',
+    'editorial.photo.held.remove': 'Das Foto wird gleich entfernt.',
+    'editorial.photo.held.failed':
+        'Deine Entscheidung zum Foto ist nicht angekommen. Sie liegt noch hier.',
+    'editorial.photo.held.gone':
+        'Beim Foto war jemand schneller, oder es wurde entfernt.',
+    'editorial.photo.state.approve.held': 'Ist gleich zu sehen',
+    'editorial.photo.state.approve.done': 'Freigegeben',
+    'editorial.photo.state.reject.held': 'Wird gleich abgelehnt',
+    'editorial.photo.state.reject.done': 'Abgelehnt',
+    'editorial.photo.state.restore.held': 'Meldung ist gleich erledigt',
+    'editorial.photo.state.restore.done': 'Meldung erledigt, das Foto bleibt',
+    'editorial.photo.state.remove.held': 'Wird gleich entfernt',
+    'editorial.photo.state.remove.done': 'Entfernt',
+    'editorial.photo.failure.gone':
+        'Darüber war schon entschieden. Von dir ist nichts angekommen.',
+    'editorial.photo.failure.refused':
+        'Der Server nimmt es so nicht an. Öffne das Foto und sieh noch einmal darüber.',
+    'editorial.photo.now.published': 'Das Foto ist freigegeben.',
+    'editorial.photo.now.hidden': 'Das Foto ist ausgeblendet.',
+    'editorial.photo.now.rejected': 'Das Foto ist abgelehnt.',
+    'editorial.photo.now.removed': 'Das Foto wurde entfernt.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -2036,6 +2256,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.head.viewOver': 'View over {city}',
     'fact.head.photoOf': 'Photo of {city}',
     'fact.head.pictureLabel': 'Picture: {what}',
+    'fact.head.photoBy': 'Photo by {name}',
+    'fact.head.communityPhoto': 'Photo from the community',
     'puzzle.section.title': 'Puzzles for this place',
     'puzzle.signInHint':
         'With an account you can solve puzzles and earn coins.',
@@ -2367,6 +2589,99 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.coins.other':
         '{n} coins when one of our editors approves your story. You don’t get '
         'any for approving your own.',
+    'creator.photo.title': 'Add a photo?',
+    'creator.photo.optional':
+        'If you have one of the place. It works just as well without.',
+    'creator.photo.yours': 'Your photo',
+    'creator.photo.editors':
+        'Our editors look at it together with your story. FACT doesn’t send '
+        'where you took it along with the photo.',
+    'creator.photo.earlier':
+        'The photo from your last draft isn’t included here. Pick it again, '
+        'or the story goes out without one.',
+    'creator.photo.camera': 'Camera',
+    'creator.photo.library': 'From your photos',
+    'creator.photo.other': 'Different photo',
+    'creator.photo.remove': 'Remove photo',
+    'creator.photo.settings': 'Settings',
+    'creator.photo.cropTitle': 'What should people see?',
+    'creator.photo.frame': 'The part of your photo that will show',
+    'creator.photo.turn': 'Rotate',
+    'creator.photo.left': 'Move frame left',
+    'creator.photo.right': 'Move frame right',
+    'creator.photo.up': 'Move frame up',
+    'creator.photo.down': 'Move frame down',
+    'creator.photo.zoomed': 'Zoom {n} percent',
+    'creator.photo.turned': 'Photo rotated a quarter turn to the right',
+    'creator.photo.moved.left': 'Frame moved left',
+    'creator.photo.moved.right': 'Frame moved right',
+    'creator.photo.moved.up': 'Frame moved up',
+    'creator.photo.moved.down': 'Frame moved down',
+    'creator.photo.mine':
+        'I took this photo myself, and you can show it in FACT.',
+    'creator.photo.mineMissing':
+        'We need the tick for that. You can also go on without a photo.',
+    'creator.photo.people':
+        'Can you recognize people or read a license plate? Better pick '
+        'a different one.',
+    'creator.photo.keep': 'Use this photo',
+    'creator.photo.busy': 'Getting your photo ready…',
+    'creator.photo.without': 'Go on without a photo',
+    'creator.photo.keepOld': 'Keep the old photo',
+    'creator.photo.trouble.title': 'The photo wasn’t added',
+    'creator.photo.trouble.camera': 'The camera isn’t available',
+    'creator.photo.trouble.denied':
+        'FACT isn’t allowed to use the camera on this phone. You can still use '
+        'a photo you already have.',
+    'creator.photo.trouble.deniedForever':
+        'The camera is turned off for FACT. You can turn it on in Settings, or '
+        'use a photo you already have.',
+    'creator.photo.trouble.noCamera':
+        'We can’t find a camera here. Use a photo you already have.',
+    'creator.photo.trouble.unreadable':
+        'This file won’t open as a picture. Please pick a different photo.',
+    'creator.photo.trouble.tooSmall':
+        'This picture is too small and would look blurry. The short side needs '
+        'at least 600 pixels.',
+    'creator.photo.trouble.tooLarge':
+        'This picture is too big for the app. Please pick a smaller one.',
+    'creator.photo.trouble.notSaved':
+        'There was no room on the phone for the photo. Your text is saved. '
+        'Free up some space, or go on without a photo.',
+    'creator.photo.send.title': 'It’s the photo',
+    'creator.photo.send.refused':
+        'We couldn’t accept this photo. Your story is still here and hasn’t '
+        'been sent.',
+    'creator.photo.send.limit':
+        'You’ve already sent a lot of photos today. You can send more '
+        'tomorrow. Your story is still here and hasn’t been sent.',
+    'creator.photo.send.missing':
+        'The photo is no longer on this phone. Your story is still here and '
+        'hasn’t been sent.',
+    'creator.photo.send.off':
+        'We’re not taking photos right now. Your story is still here and '
+        'hasn’t been sent.',
+    'creator.photo.send.offline':
+        'Sending didn’t work. Your story and photo stay on this phone until '
+        'you send them.',
+    'creator.photo.sendWithout': 'Send without photo',
+    'creator.photo.sendLater': 'Send later',
+    'creator.photo.sendTomorrow': 'Send tomorrow',
+    'creator.photo.state.reserved': 'Your photo didn’t arrive.',
+    'creator.photo.state.uploaded': 'We’re checking your photo.',
+    'creator.photo.state.approved': 'Your photo is approved.',
+    'creator.photo.state.published': 'Your photo is live.',
+    'creator.photo.state.hidden':
+        'Your photo is hidden until our editors have looked at it.',
+    'creator.photo.state.rejected': 'We didn’t use your photo.',
+    'creator.photo.state.removed': 'Our editors removed your photo.',
+    'creator.photo.state.replaced': 'We’re showing a different picture here.',
+    'creator.photo.reason.person': 'Someone can be recognized in it.',
+    'creator.photo.reason.plate': 'A license plate can be read in it.',
+    'creator.photo.reason.wrongPlace': 'It shows a different place.',
+    'creator.photo.reason.notOwn': 'It doesn’t seem to be yours.',
+    'creator.photo.reason.blurry': 'It’s blurry.',
+    'creator.photo.reason.unsuitable': 'It doesn’t fit the story.',
     'fact.toldBy': 'Told by {name}',
     'wallet.myStoryDraft': 'Not sent',
     'wallet.myStoryRejected': 'Back to you',
@@ -2478,6 +2793,19 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.impersonation': 'Pretends to be someone else',
     'moderation.reason.incorrect': 'This isn’t true',
     'moderation.reason.other': 'Something else',
+    'moderation.reportPhoto': 'Report photo',
+    'moderation.reportPhotoIntro':
+        'What’s wrong with the photo? We look at every report.',
+    'moderation.reason.depicts_me': 'I’m in this photo',
+    'moderation.reason.my_photo': 'This is my photo',
+    'moderation.reason.wrongPlace': 'Doesn’t show this place',
+    'moderation.photoHidden':
+        'Thanks for reporting. The photo is hidden now, and we’ll take a look.',
+    'moderation.photoGone': 'The photo is no longer available.',
+    'moderation.photoGuest':
+        'You need an account to report this. Without one, send us an email:\n{address}',
+    'moderation.photoMail': 'Write an email',
+    'moderation.photoMailSubject': 'Report photo ({id})',
     'moderation.detailsLabel': 'Anything else we should know? (optional)',
     'moderation.send': 'Report',
     'moderation.reported': "Thanks for reporting. We'll take a look.",
@@ -2983,6 +3311,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.round.none': 'You’re not in a round right now.',
     'rally.sync.offline':
         'No connection. Keep playing, your answers will be sent later.',
+    'rally.sync.off':
+        'Rounds with friends aren’t available right now. Check back later.',
     'rally.sync.refreshing': 'updating',
     'rally.sync.update': 'Please update FACT to keep playing.',
     'rally.time.left': '{n} min left',
@@ -3067,6 +3397,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.end.timeUp': 'Time ran out.',
     'rally.end.byLead': 'The round was ended early.',
     'rally.end.stats.answered': 'Answered',
+    'rally.speed.notFinished':
+        'You only get the finish bonus once every stop is done.',
+    'rally.speed.skipped':
+        'You can skip one stop at most if you want the finish bonus.',
+    'rally.speed.tooManyReported':
+        'No finish bonus, because you opened more than half of the stops with “We’re here”.',
+    'rally.speed.tooFast':
+        'Nobody walks that fast, so there was no finish bonus.',
     'rally.cancelled.title': 'This round isn’t happening',
     'rally.cancelled.byLead': 'It was cancelled.',
     'rally.cancelled.expired': 'Nobody started it in time.',
@@ -3076,6 +3414,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.reward.claiming': 'The bonus for your round is being added.',
     'rally.reward.waiting':
         'The bonus for your round will be added once you’re online.',
+    'rally.reward.later':
+        'You’ll get the bonus for your round when you open FACT again later.',
     'rally.reward.none': 'No coins this time',
     'rally.reward.left': 'You left before the end.',
     'rally.reward.alone':
@@ -3399,6 +3739,104 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "The server won't accept it like this. Open it and take another look.",
     'editorial.sendAgain': 'Send again',
     'editorial.reopen': 'Open again',
+    'editorial.photo.row': 'Photo',
+    'editorial.photo.row.open': 'Not decided yet',
+    'editorial.photo.row.texts': 'Still needs a description',
+    'editorial.photo.row.take': 'Goes on the map too',
+    'editorial.photo.row.refuse': 'Left out: {reason}',
+    'editorial.photo.row.later': 'Will be checked later',
+    'editorial.photo.unknown':
+        'We can’t tell right now whether there’s a photo. If there is one, it’ll be on the overview later.',
+    'editorial.photo.title': 'Does the photo work?',
+    'editorial.photo.intro':
+        'Zoom in. Can you recognize anyone or read a license plate?',
+    'editorial.photo.refuse': 'Leave it out',
+    'editorial.photo.later': 'Photo later',
+    'editorial.photo.label': 'Photo for the story',
+    'editorial.photo.loading': 'Loading the photo',
+    'editorial.photo.failed':
+        'The photo won’t load right now. You can’t take it without seeing it.',
+    'editorial.photo.missing':
+        'The photo can’t be opened. It may have just been removed.',
+    'editorial.photo.gone.title': 'The photo is gone',
+    'editorial.photo.gone.body':
+        'It was removed, or someone else got to it first.',
+    'editorial.photo.unknownStory':
+        'The server doesn’t say which story it belongs to yet. If you’re not sure about the place, leave it for now.',
+    'editorial.photo.texts.title': 'What does it show?',
+    'editorial.photo.texts.intro':
+        'This is for people who can’t see the photo. One sentence is enough.',
+    'editorial.photo.texts.same': 'That’s the same sentence as the German one.',
+    'editorial.photo.text.de': 'In German',
+    'editorial.photo.text.en': 'In English',
+    'editorial.photo.show': 'Show the photo',
+    'editorial.photo.why': 'Why not?',
+    'editorial.photo.why.intro':
+        'The person will see the reason with their story.',
+    'editorial.photo.whyRemove': 'Why does it have to go?',
+    'editorial.photo.whyRemove.intro':
+        'Once a photo is removed, it’s gone for good. The person will see the reason.',
+    'editorial.photo.reason.person': 'Someone can be recognized',
+    'editorial.photo.reason.plate': 'Readable license plate',
+    'editorial.photo.reason.wrongPlace': 'Not this place',
+    'editorial.photo.reason.notOwn': 'Not their own photo',
+    'editorial.photo.reason.blurry': 'Blurry',
+    'editorial.photo.reason.unsuitable': 'Doesn’t fit the story',
+    'editorial.photo.back.waits':
+        'The photo stays with it. You’ll check it with the new version.',
+    'editorial.photo.back.refused':
+        'You’re also turning down the photo: {reason}.',
+    'editorial.photos.waiting.one': '{n} photo is waiting',
+    'editorial.photos.waiting.other': '{n} photos are waiting',
+    'editorial.photos.reported': 'Reported: {n}',
+    'editorial.photos.off':
+        'You can’t check photos yet. The server doesn’t support it.',
+    'editorial.photos.title': 'Photos',
+    'editorial.photos.intro':
+        'The story has already been decided, or someone reported the photo.',
+    'editorial.photos.empty': 'No photos are waiting.',
+    'editorial.photos.hidden': 'Reported and hidden',
+    'editorial.photos.stillShown': 'Reported, still showing',
+    'editorial.photo.of': 'Photo for “{title}”',
+    'editorial.photo.ofUnknown': 'Photo for a story',
+    'editorial.photo.report.hidden': 'This photo is hidden right now',
+    'editorial.photo.report.published': 'This photo was reported',
+    'editorial.photo.report.label': 'What people reported',
+    'editorial.photo.report.before': 'It was reported before and stayed up.',
+    'editorial.photo.report.depictsMe': 'I’m in this picture',
+    'editorial.photo.report.myPhoto': 'This is my photo',
+    'editorial.photo.restore': 'Show it again',
+    'editorial.photo.keep': 'Keep it up',
+    'editorial.photo.remove': 'Remove',
+    'editorial.photo.held.with':
+        '“{title}” is about to go on the map with its photo.',
+    'editorial.photo.held.without':
+        '“{title}” is about to go on the map without the photo.',
+    'editorial.photo.held.approve': 'The photo is about to show.',
+    'editorial.photo.held.reject': 'The photo is about to be turned down.',
+    'editorial.photo.held.restore':
+        'The report on the photo is about to be closed.',
+    'editorial.photo.held.remove': 'The photo is about to be removed.',
+    'editorial.photo.held.failed':
+        'Your decision on the photo didn’t go through. It’s still here.',
+    'editorial.photo.held.gone':
+        'Someone else got to the photo first, or it was removed.',
+    'editorial.photo.state.approve.held': 'About to show',
+    'editorial.photo.state.approve.done': 'Approved',
+    'editorial.photo.state.reject.held': 'About to be turned down',
+    'editorial.photo.state.reject.done': 'Turned down',
+    'editorial.photo.state.restore.held': 'Report about to be closed',
+    'editorial.photo.state.restore.done': 'Report closed, the photo stays',
+    'editorial.photo.state.remove.held': 'About to be removed',
+    'editorial.photo.state.remove.done': 'Removed',
+    'editorial.photo.failure.gone':
+        'This was already decided. Nothing from you was saved.',
+    'editorial.photo.failure.refused':
+        'The server won’t accept it like this. Open the photo and take another look.',
+    'editorial.photo.now.published': 'The photo is approved.',
+    'editorial.photo.now.hidden': 'The photo is hidden.',
+    'editorial.photo.now.rejected': 'The photo was turned down.',
+    'editorial.photo.now.removed': 'The photo was removed.',
   },
 };
 

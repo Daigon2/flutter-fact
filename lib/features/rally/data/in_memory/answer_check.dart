@@ -79,7 +79,7 @@ const Map<String, String> _directions = <String, String>{
   'northwest': 'NW',
 };
 
-final RegExp _punctuation = RegExp('[.,;:!?]');
+final RegExp _punctuation = RegExp('[.,;:!?\'’‘ʼ´`"„“”«»‚‹›]');
 final RegExp _space = RegExp(r'\s+');
 final RegExp _noLetter = RegExp(r'[^\p{L}]', unicode: true);
 final RegExp _shortNumber = RegExp(r'^[0-9]{1,2}$');

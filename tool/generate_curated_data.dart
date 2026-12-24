@@ -518,20 +518,16 @@ Set<String> _cityNames(Map<String, Object?> cities) => <String>{
 
 // ── tool/highlights.js ───────────────────────────────────────────────────────
 
-/// So viele Orte je Stadt stehen höchstens zur Wahl.
-const int _maxHighlightsPerCity = 20;
-
-/// In so vielen Sprachen gibt es mindestens einen Wikipedia-Artikel.
-const int _minHighlightLanguages = 8;
-
 final RegExp _wikidataId = RegExp(r'^Q[1-9]\d*$');
 
 /// Baut `highlights.g.dart` aus `window.TOUR_HIGHLIGHTS` (P133, Abschnitt 5).
 ///
-/// `confirmed` ist Janeks Antwort: `true`, `false` oder `null`, solange er
-/// nicht geantwortet hat. Alle drei kommen in die erzeugte Datei, die App
-/// nimmt nur `true`. Ein fehlendes Feld bricht ab, sonst sähe ein Tippfehler
-/// aus wie eine offene Frage.
+/// Wie viele Orte eine Stadt hat, prüft hier niemand: Es gibt keine Höchstzahl
+/// und keine Mindestzahl, die Regel steht am Kopf von `tool/highlights.js`.
+///
+/// `confirmed` ist `true` oder `false`. Beide kommen in die erzeugte Datei, die
+/// App nimmt nur `true`. Ein unentschiedener Ort (`null`) bricht ab, sonst
+/// bliebe er unbemerkt liegen.
 String _renderTourHighlights(String source, _Report report) {
   final value = _JsLiteral.read(source, 'window.TOUR_HIGHLIGHTS');
   final cities = _JsLiteral.read(source, 'window.WalletCities');
@@ -542,19 +538,13 @@ String _renderTourHighlights(String source, _Report report) {
 
   final rows = StringBuffer();
   final ids = <String>{};
-  final answers = <bool?, int>{};
+  final answers = <bool, int>{};
   for (final MapEntry(key: city, value: list) in value.entries) {
     if (!known.contains(city)) {
       _fail('highlights.js: unbekannte Stadt "$city".');
     }
     if (list is! List<Object?>) {
       _fail('highlights.js: "$city" trägt keine Liste.');
-    }
-    if (list.length > _maxHighlightsPerCity) {
-      _fail(
-        'highlights.js: "$city" hat ${list.length} Orte, erlaubt sind '
-        '$_maxHighlightsPerCity.',
-      );
     }
     rows.writeln('  ${_dartString(city)}: <TourHighlightRecord>[');
     for (final raw in list) {
@@ -572,11 +562,8 @@ String _renderTourHighlights(String source, _Report report) {
         if (!ids.add(id)) {
           _fail('highlights.js: Kennung "$id" kommt doppelt vor.');
         }
-        if (languages < _minHighlightLanguages) {
-          _fail(
-            'highlights.js: "$name" hat nur $languages Sprachen, nötig sind '
-            '$_minHighlightLanguages.',
-          );
+        if (isConfirmed == null) {
+          _fail('highlights.js: "$name" ist noch nicht entschieden.');
         }
         answers[isConfirmed] = (answers[isConfirmed] ?? 0) + 1;
         rows.writeln(
@@ -592,24 +579,24 @@ String _renderTourHighlights(String source, _Report report) {
   }
   report.note(
     'highlights.js: ${value.length} Städte, ${ids.length} Orte, davon '
-    '${answers[true] ?? 0} bestätigt, ${answers[false] ?? 0} abgelehnt, '
-    '${answers[null] ?? 0} offen.',
+    '${answers[true] ?? 0} bestätigt, ${answers[false] ?? 0} abgelehnt.',
   );
 
   return '''
 ${_fileHeaderComment('highlights.js', directory: 'tool')}
-/// Ein Ort, den man in der Stadt gesehen haben muss, oder ein Vorschlag dafür.
+/// Ein Ort, den man in der Stadt gesehen haben muss, oder ein abgelehnter
+/// Vorschlag dafür.
 ///
-/// `languages` ist die Zahl der Wikipedia-Sprachen, aus der der Vorschlag
-/// entstand. `isConfirmed` ist die Antwort der Redaktion, `null` solange sie
-/// fehlt. Die App nimmt nur `true`, siehe `tour_highlights.dart`.
+/// `languages` ist die Zahl der Wikipedia-Sprachen, zur Einordnung und ohne
+/// Wirkung. `isConfirmed` ist die Antwort der Redaktion. Die App nimmt nur
+/// `true`, siehe `tour_highlights.dart`.
 typedef TourHighlightRecord = ({
   String name,
   String wikidataId,
   double latitude,
   double longitude,
   int languages,
-  bool? isConfirmed,
+  bool isConfirmed,
 });
 
 /// Die Orte je Stadt, Schlüssel ist der deutsche Anzeigename.

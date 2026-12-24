@@ -67,6 +67,9 @@ Korrekturen, der angefangene Satz. Fremde Texte bleiben im Arbeitsspeicher. Beim
 | Große Schrift, kleines Handy | Knöpfe rollen mit, statt den Text zu verdecken |
 | Vorlesehilfe | Hinweis mit Rückgängig wird angesagt und bleibt 30 statt 10 Sekunden (J276) |
 
+Seit F11 gehört auch das Foto zu einer Geschichte hierher, hinter `creator-photo`. Reihenfolge und Fehlerfälle stehen in
+`nv1-fotos.md` unter „Stand von F11“.
+
 ## Tests
 
 - `domain`: Auffälliges finden, Blatt für die Übersetzung teilen, offene Fragen, was in der Freigabe steht.

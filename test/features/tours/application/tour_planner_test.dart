@@ -5,6 +5,7 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planner.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -415,6 +416,32 @@ void main() {
       expect(ids(plan), contains(5));
       expect(plan.stops.length, greaterThan(3));
       expect(plan.matchingStops, 1);
+    });
+
+    test('zwei Highlights stehen beide drin, sechzig füllen den Rundgang '
+        'allein', () {
+      // Neun mal neun Geschichten im Abstand von 200 m, eine davon am Start.
+      final List<Fact> grid = <Fact>[
+        for (int i = 0; i < 81; i++)
+          factAt(i + 1, north: 200.0 * (i ~/ 9 - 4), east: 200.0 * (i % 9 - 4)),
+      ];
+      final TourPlan few = planned(
+        90,
+        highlights: <FactId>{const FactId(32), const FactId(50)},
+        from: grid,
+      );
+      expect(ids(few), containsAll(<int>[32, 50]));
+      expect(few.matchingStops, 2);
+      expect(few.stops.length, greaterThan(tourMinStops));
+
+      final TourPlan many = planned(
+        240,
+        highlights: <FactId>{for (int id = 11; id <= 70; id++) FactId(id)},
+        from: grid,
+      );
+      expect(many.matchingStops, many.stops.length);
+      expect(many.stops.length, lessThanOrEqualTo(tourMaxStops));
+      expect(many.totalMinutes, lessThanOrEqualTo(240));
     });
 
     test('P21: Highlights und Natur passen beide und zählen beide', () {

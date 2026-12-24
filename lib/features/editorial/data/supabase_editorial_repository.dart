@@ -1,5 +1,6 @@
 import 'package:fact_app/features/creator/domain/story_draft.dart'
     show creatorCategoryIds, storyCategoryOf;
+import 'package:fact_app/features/editorial/data/editorial_calls.dart';
 import 'package:fact_app/features/editorial/domain/editorial_failure.dart';
 import 'package:fact_app/features/editorial/domain/editorial_repository.dart';
 import 'package:fact_app/features/editorial/domain/open_story.dart';
@@ -11,12 +12,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// zurückgeben über `transition_submission`, freigeben über
 /// `approve_new_fact_submission`. Der Server prüft die Rolle bei jedem Aufruf.
 class SupabaseEditorialRepository implements EditorialRepository {
-  /// Erzeugt den Adapter. Ohne Antwort nach [_timeout] gilt der Server als nicht
+  /// Erzeugt den Adapter. Ohne Antwort nach [timeout] gilt der Server als nicht
   /// erreichbar.
   SupabaseEditorialRepository(
-    this._client, {
-    this._timeout = const Duration(seconds: 15),
-  });
+    SupabaseClient client, {
+    Duration timeout = const Duration(seconds: 15),
+  }) : _calls = EditorialCalls(client, timeout);
 
   /// So viele holt die App je Seite, die Obergrenze des Servers.
   static const int pageSize = 50;
@@ -29,8 +30,7 @@ class SupabaseEditorialRepository implements EditorialRepository {
 
   static const String _listFunction = 'list_open_submissions';
 
-  final SupabaseClient _client;
-  final Duration _timeout;
+  final EditorialCalls _calls;
 
   @override
   Future<EditorialWaiting?> waiting(String account) async {
@@ -89,7 +89,7 @@ class SupabaseEditorialRepository implements EditorialRepository {
     required int version,
     required String note,
     required String operation,
-  }) => _call(account, 'transition_submission', <String, Object?>{
+  }) => _calls.rpc(account, 'transition_submission', <String, Object?>{
     'p_id': storyId,
     'p_action': 'reject',
     'p_note': note.trim(),
@@ -113,7 +113,7 @@ class SupabaseEditorialRepository implements EditorialRepository {
       if (approval.fixes.isNotEmpty)
         'texts': approval.fixes.map(_textOf).toList(),
     };
-    return _call(account, 'approve_new_fact_submission', <String, Object?>{
+    return _calls.rpc(account, 'approve_new_fact_submission', <String, Object?>{
       'p_id': approval.storyId,
       'p_expected_version': approval.version,
       'p_quality_score': approval.quality,
@@ -141,8 +141,8 @@ class SupabaseEditorialRepository implements EditorialRepository {
     Map<String, Object?>? cursor,
     int limit,
   ) async {
-    final Object? answer =
-        await _call(account, _listFunction, <String, Object?>{
+    final Object? answer = await _calls
+        .rpc(account, _listFunction, <String, Object?>{
           'p_after_submitted_at': cursor?['submitted_at'],
           'p_after_id': cursor?['id'],
           'p_limit': limit,
@@ -257,51 +257,4 @@ class SupabaseEditorialRepository implements EditorialRepository {
 
   static DateTime? _timeOf(Object? raw) =>
       raw is String ? DateTime.tryParse(raw)?.toUtc() : null;
-
-  Future<Object?> _call(
-    String account,
-    String function,
-    Map<String, Object?> params,
-  ) async {
-    _ensureAccount(account);
-    final Object? answer;
-    try {
-      answer = await _client
-          .rpc<Object?>(function, params: params)
-          .timeout(_timeout);
-    } on PostgrestException catch (error) {
-      throw EditorialFailure(_kindOf(error), code: error.code);
-    } on Exception catch (error) {
-      throw EditorialFailure(
-        EditorialFailureKind.offline,
-        code: '${error.runtimeType}',
-      );
-    }
-    _ensureAccount(account);
-    return answer;
-  }
-
-  static EditorialFailureKind _kindOf(PostgrestException error) =>
-      switch (error.code) {
-        // Derselbe Code für „keine Rolle“ und „gibt es nicht mehr“.
-        '42501' when error.message.contains('submission not accessible') =>
-          EditorialFailureKind.gone,
-        '42501' => EditorialFailureKind.notAllowed,
-        '40001' => EditorialFailureKind.gone,
-        '22023' when error.message.contains('too far away') =>
-          EditorialFailureKind.tooFar,
-        '22023' || '0A000' => EditorialFailureKind.refused,
-        '23514' => EditorialFailureKind.incomplete,
-        'PGRST202' || '42883' => EditorialFailureKind.notAvailableYet,
-        _ => EditorialFailureKind.unexpected,
-      };
-
-  void _ensureAccount(String account) {
-    if (_client.auth.currentUser?.id != account) {
-      throw const EditorialFailure(
-        EditorialFailureKind.notAllowed,
-        code: 'account_changed',
-      );
-    }
-  }
 }

@@ -126,7 +126,7 @@ void main() {
             );
 
             expect(
-              find.text(supplementTextsFor(language)['collect.notice.clock']!),
+              find.text(AppStrings.of(language).text('collect.notice.clock')),
               findsOneWidget,
             );
             await expectMeetsGuidelines(tester);

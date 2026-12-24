@@ -9,6 +9,9 @@ void main() {
     expect(normalizeAnswer('Ja.'), normalizeAnswer('yes'));
     expect(normalizeAnswer('ein\u00a0Tor'), '1 tor');
     expect(normalizeAnswer('?!'), isEmpty);
+    // iPhones tippen ’ statt ' (E-805).
+    expect(normalizeAnswer('St George’s'), normalizeAnswer("St George's"));
+    expect(normalizeAnswer('„Zum Löwen“'), 'zum löwen');
   });
 
   test('Zahlen: Tausenderpunkt und Komma je nach Sprache', () {

@@ -120,6 +120,86 @@ void main() {
     });
   });
 
+  // Entwurf aus `20261223150000_story_photos.sql` (P127, F14).
+  group('Ein Foto melden', () {
+    const PhotoTarget photo = PhotoTarget(
+      '55555555-5555-4555-8555-555555555555',
+    );
+
+    http.Response answered(http.Request r, Map<String, Object?> data) =>
+        reply(r, <String, Object?>{'data': data});
+
+    test('geht an die eigene Funktion, mit Kennung und Grund', () async {
+      final ReportOutcome outcome = await repository(
+        (r) => answered(r, <String, Object?>{
+          'report_id': 'r1',
+          'duplicate': false,
+          'hidden': true,
+        }),
+      ).report(photo, ReportReason.depictsMe, details: ' links im Bild ');
+
+      expect(outcome, ReportOutcome.hidden);
+      expect(calls.single.url.path, endsWith('/rpc/report_submission_photo'));
+      final Map<String, Object?> body = bodyOf(calls.single);
+      expect(body.keys, <String>{
+        'p_media_id',
+        'p_reason',
+        'p_details',
+        'p_operation',
+      });
+      expect(body['p_media_id'], photo.photoId);
+      expect(body['p_reason'], 'depicts_me');
+      expect(body['p_details'], 'links im Bild');
+    });
+
+    test('ausgeblendet zählt mehr als schon gemeldet', () async {
+      for (final (bool duplicate, bool hidden, ReportOutcome expected)
+          in <(bool, bool, ReportOutcome)>[
+            (false, false, ReportOutcome.reported),
+            (true, false, ReportOutcome.alreadyReported),
+            (true, true, ReportOutcome.hidden),
+          ]) {
+        expect(
+          await repository(
+            (r) => answered(r, <String, Object?>{
+              'duplicate': duplicate,
+              'hidden': hidden,
+            }),
+          ).report(photo, ReportReason.myPhoto),
+          expected,
+        );
+      }
+    });
+
+    test(
+      '22023 heißt nur dann „weg“, wenn das Foto nicht mehr zu sehen ist',
+      () async {
+        for (final (String message, ModerationFailureKind kind)
+            in <(String, ModerationFailureKind)>[
+              ('published photo required', ModerationFailureKind.targetGone),
+              (
+                'own photo cannot be reported',
+                ModerationFailureKind.unavailable,
+              ),
+              ('report reason not in list', ModerationFailureKind.unavailable),
+            ]) {
+          await expectLater(
+            repository(
+              (r) => reply(r, <String, Object?>{
+                'code': '22023',
+                'message': message,
+              }, status: 400),
+            ).report(photo, ReportReason.other),
+            throwsA(
+              isA<ModerationFailure>().having((f) => f.kind, 'kind', kind),
+            ),
+            reason: message,
+          );
+        }
+      },
+    );
+  });
+
   group('Codes des Servers', () {
     for (final (String code, int status, ModerationFailureKind kind)
         in <(String, int, ModerationFailureKind)>[

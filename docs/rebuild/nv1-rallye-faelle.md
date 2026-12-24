@@ -337,7 +337,7 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 | Die letzte Station ist erledigt, die Runde damit zu Ende | Erst bleibt das Ergebnis der Station stehen, „Weiter“ führt zum Endergebnis | sonst sieht die schnellere Person nie, ob ihre Antwort stimmte |
 | Handy springt an derselben Station rein und raus | Angekommen wird einmal je Station von selbst gemeldet | sonst liefe nach einer Ablehnung dieselbe Meldung im Kreis |
 | Auf der Karte „Später“ zum Standort gesagt | In der Runde darf man trotzdem noch zustimmen | „Später“ galt der Karte. Ein „Nein“ an das System bleibt ein Nein |
-| Kein Zielbonus trotz fertiger Route | Der Endstand zeigt nur die Punkte | Der Stand nennt keinen Grund, und die App rechnet nicht (E-476) |
+| Kein Zielbonus trotz fertiger Route | Ein Satz unter der eigenen Zeile im Endstand, `rally.speed.…` | Den Grund nennt der Server, die App rechnet nicht (E-476) |
 | „Fertig“, solange die Coins noch warten | Erst Coins, dann schließen. Ohne Netz geht die Seite zu, und das Ergebnis kommt beim nächsten Start wieder | ein geschlossenes Ergebnis zeigt niemand mehr, die Coins wären vergessen |
 | Allein gespielt und nichts beantwortet | „Danke fürs Mitspielen!“ statt „Geschafft!“ | es wäre geschwindelt |
 | Abgesagt oder nie gestartet, App neu geöffnet | Karte, nie die ganze Seite | es gibt nichts anzusehen |
@@ -369,6 +369,7 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 | `OperationConflict` | `22023 operation_id payload conflict` | Programmfehler, wird gemeldet |
 | `RallyUpdateRequired` | `0A000 client too old` oder unbekannte Form | „Bitte aktualisiere FACT“ |
 | `RallyOffline`, `RallyUnavailable` | kein Netz, 5xx | Hinweis, Reihe wartet |
+| `RallySwitchedOff` | `55000 rally disabled` | Hinweis mit Knopf, Reihe wartet, von selbst fragt die App erst beim nächsten Öffnen (E-497) |
 
 ### 1.10 Was an einer anderen Entscheidung hängt
 
@@ -573,7 +574,7 @@ Deutsch und Englisch:
 | `rally.play.r.right`, `showSolution` | E-440 | „Mehr dazu steht im Fakt.“ |
 | `rally.play.end.signup…`: „Sichere dir deine Coins und Fakten“ | nachträglich gibt es nichts | „Mit einem Konto sammelst du beim nächsten Mal Fakten und Coins.“ |
 | `rally.play.end.coins…`, `coinsNote`, `signupCoins…` | „Münzen“ heißen in der App Coins, und die Zahl war aus Punkten gerechnet (E-475) | eigene Texte `rally.reward.…`, je Grund ein Satz |
-| `rally.play.end.noBonusFast`, `noBonusHonest` | der Grund steht nicht im Stand (E-476) | entfällt, bis der Server ihn nennt |
+| `rally.play.end.noBonusFast`, `noBonusHonest` | zwei Gründe von vieren, und beide klingen nach Vorwurf (E-476) | eigene Texte `rally.speed.…`, je Grund ein Satz |
 | `rally.play.way.noGpsBody`: „Bitte nur, wenn es stimmt“ | klingt nach Verdacht, dabei ist der Ausweg für gesperrte Orte da | eigener Text beim „Wir kommen nicht hin“ |
 
 ### 1.14 Selbst gegrillt, zweite und dritte Runde

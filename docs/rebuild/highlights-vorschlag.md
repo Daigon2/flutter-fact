@@ -1,287 +1,232 @@
-# Highlights: Welche Orte sollen es sein?
+# Highlights: welche Orte es sind
 
-Für Janek zum Ankreuzen, P133. Abgefragt am 24.12.2026.
+Für Janek, P133. Stand 24.12.2026, nach deiner Antwort.
 
-**Was du tust:** Sag je Stadt „wie empfohlen“ oder nenn die Nummern, bei denen du es anders willst. Eine Stadt nach der
-anderen reicht. Solange du nichts sagst, liefert die App keine Highlights aus, und das Feld „Highlights“ fehlt.
+**Die Regel:** Ein Ort ist ein Highlight, wenn jemand, der die Stadt liebt, einem Gast sagen würde: „Das musst du gesehen
+haben.“ Eine feste Zahl je Stadt gibt es nicht, weder nach oben noch nach unten. Ein Dorf darf drei haben oder keins, Paris
+viele. Aufgefüllt wird nie. Für neue Städte steht die Regel am Kopf von `tool/highlights.js`.
 
-**Was ein Ja bewirkt:** Jede Geschichte, die höchstens 60 m neben dem Ort liegt, gilt als Highlight. Auch die über das Haus
-nebenan. Deshalb steht bei großen Flächen ein Hinweis: Im Englischen Garten zählt nur, was nah an der Mitte liegt.
+**Deine Empfehlungsliste gilt** wie vorgeschlagen. Dazu kommen Orte, die vorher fehlten: in kleinen Städten, weil sie auf
+Wikipedia kaum übersetzt sind, in großen, weil die Liste bei 20 abgeschnitten war. **Die hast du noch nicht gesehen.** Sie
+sind schon eingetragen und stehen je Stadt unter „Ergänzt nach deiner Regel“. Passt dir einer nicht, sag einfach den Namen.
 
-| Stadt | Vorschläge | davon empfohlen |
-|---|---|---|
-| München | 20 | 17 |
-| Rom | 20 | 17 |
-| Regensburg | 6 | 4 |
-| Passau | 2 | 1 |
-| Weimar | 13 | 12 |
-| Piran | 3 | 2 |
-| Göttingen | 3 | 3 |
-| Bologna | 20 | 17 |
-| Salzburg | 20 | 12 |
-| Heidelberg | 11 | 6 |
-| Nürnberg | 19 | 12 |
-| Wien | 20 | 18 |
+| Stadt | Highlights | aus der Liste | ergänzt | abgelehnt |
+|---|---|---|---|---|
+| München | **26** | 17 | 9 | 3 |
+| Rom | **34** | 17 | 17 | 3 |
+| Regensburg | **10** | 4 | 6 | 2 |
+| Passau | **5** | 1 | 4 | 1 |
+| Weimar | **16** | 12 | 4 | 1 |
+| Piran | **4** | 2 | 2 | 1 |
+| Göttingen | **6** | 3 | 3 | 0 |
+| Bologna | **20** | 17 | 3 | 3 |
+| Salzburg | **18** | 12 | 6 | 8 |
+| Heidelberg | **9** | 6 | 3 | 5 |
+| Nürnberg | **18** | 12 | 6 | 7 |
+| Wien | **27** | 18 | 9 | 2 |
+| zusammen | **193** | 121 | 72 | 36 |
 
-**In Passau und Piran bleibt das Feld wahrscheinlich weg.** Es erscheint ab drei freien Geschichten an bestätigten Orten, und
-dort gibt es dafür kaum Orte mit genug Sprachen. Göttingen liegt mit drei Orten an der Grenze.
+## Was die App damit macht
 
-**Woher die Liste kommt:** Alles mit Koordinate in Wikidata bis 10 km um die Stadtmitte, sortiert nach der Zahl der
-Wikipedia-Sprachen, mindestens acht, höchstens 20 je Stadt. Von Hand gestrichen ist, was kein Ort zum Ansehen ist: Gemeinden,
-Stadtteile, Flüsse, Berge, Ereignisse, Hochschulen, Behörden, Bahnhöfe, Flughäfen und was nicht mehr steht. Was dabei
-auffällt, steht unter jeder Stadt. Viele Sprachen heißt „weltweit bekannt“, nicht „schön“, darum die vielen Stadien. Die
-Empfehlung ist mein Urteil und nicht gemessen.
+- Eine Geschichte ist ein Highlight, wenn sie höchstens 60 m neben so einem Ort liegt. Bei großen Flächen wie dem
+  Englischen Garten oder dem Park an der Ilm trifft das nur einen Punkt darin.
+- **Kein Highlight:** Das Feld „Highlights“ fehlt, der Rundgang geht wie immer.
+- **Eins oder zwei:** Das Feld ist da. Der Planer nimmt sie auf, wenn sie in Reichweite des Starts liegen, und füllt mit
+  anderen Geschichten auf. Bisher fehlte das Feld unter drei (E-833).
+- **Ab drei in der Nähe:** Beim allerersten Rundgang ist „Highlights“ schon vorgewählt.
+- **Sechzig:** Der Planer nimmt, was in die Zeit passt, höchstens 20 Stopps.
 
-Deine Antworten trägt Claude in `tool/highlights.js` ein und erzeugt die Liste neu
-(`dart run tool/generate_curated_data.dart --only highlights.js`).
+**Zwei Häuser sind gerade zu** (E-834): die Neue Pinakothek in München, voraussichtlich bis 2029, und Goethes Wohnhaus in
+Weimar seit November 2026, ebenfalls bis etwa 2029. Beide bleiben Highlights, die Geschichten davor lassen sich ja hören.
+Einen Hinweis „geschlossen“ kennt die App nicht.
 
 ## München
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Allianz-Arena](https://www.wikidata.org/wiki/Q127429) | 78 | 9,8 | nein: Stadion am Stadtrand | |
-| 2 | [Olympiastadion](https://www.wikidata.org/wiki/Q131610) | 55 | 4,5 | ja | |
-| 3 | [Deutsches Museum](https://www.wikidata.org/wiki/Q131617) | 53 | 1,0 | ja | |
-| 4 | [Schloss Nymphenburg](https://www.wikidata.org/wiki/Q131631) | 51 | 5,8 | ja | |
-| 5 | [Alte Pinakothek](https://www.wikidata.org/wiki/Q154568) | 46 | 1,3 | ja | |
-| 6 | [Frauenkirche](https://www.wikidata.org/wiki/Q167193) | 44 | 0,2 | ja | |
-| 7 | [Englischer Garten](https://www.wikidata.org/wiki/Q260223) | 42 | 2,1 | ja (große Fläche, der Kreis trifft nur die Mitte) | |
-| 8 | [Glyptothek](https://www.wikidata.org/wiki/Q162077) | 39 | 1,2 | ja | |
-| 9 | [Marienplatz](https://www.wikidata.org/wiki/Q252648) | 39 | 0,0 | ja | |
-| 10 | [Neue Pinakothek](https://www.wikidata.org/wiki/Q170152) | 36 | 1,4 | ja | |
-| 11 | [Neues Rathaus](https://www.wikidata.org/wiki/Q152979) | 31 | 0,1 | ja | |
-| 12 | [Residenz](https://www.wikidata.org/wiki/Q686548) | 29 | 0,5 | ja | |
-| 13 | [BMW-Museum](https://www.wikidata.org/wiki/Q703212) | 27 | 4,5 | ja | |
-| 14 | [BMW Welt](https://www.wikidata.org/wiki/Q699614) | 26 | 4,6 | ja | |
-| 15 | [Theatinerkirche](https://www.wikidata.org/wiki/Q259799) | 25 | 0,5 | ja | |
-| 16 | [BMW-Vierzylinder](https://www.wikidata.org/wiki/Q526963) | 25 | 4,5 | nein: Bürohaus, BMW Welt steht daneben | |
-| 17 | [Theresienwiese](https://www.wikidata.org/wiki/Q700887) | 25 | 1,9 | nein: leere Fläche, die Bavaria steht daneben | |
-| 18 | [Bavaria](https://www.wikidata.org/wiki/Q707669) | 23 | 2,3 | ja | |
-| 19 | [Asamkirche](https://www.wikidata.org/wiki/Q152973) | 22 | 0,5 | ja | |
-| 20 | [Pinakothek der Moderne](https://www.wikidata.org/wiki/Q250195) | 22 | 1,1 | ja | |
+**Aus der Liste:** Olympiastadion, Deutsches Museum, Schloss Nymphenburg, Alte Pinakothek, Frauenkirche, Englischer Garten, Glyptothek, Marienplatz, Neue Pinakothek, Neues Rathaus, Residenz, BMW-Museum, BMW Welt, Theatinerkirche, Bavaria, Asamkirche, Pinakothek der Moderne.
 
-Knapp dahinter, zum Tauschen: Grünwalder Stadion (22), St. Michael (22), Feldherrnhalle (21), Bayerisches Nationalmuseum (21), Haus der Kunst (21), St. Peter (21), Siegestor (20), Odeonsplatz (20), Hofbräuhaus (19), Viktualienmarkt (19).
+**Ergänzt nach deiner Regel:**
 
-Nicht in der Liste: Bayerische Staatsbibliothek (Lesesäle), Braunes Haus (steht nicht mehr), Universitäten und Akademien.
+- [St. Peter](https://www.wikidata.org/wiki/Q707645): der Alte Peter, bester Blick über die Altstadt
+- [Viktualienmarkt](https://www.wikidata.org/wiki/Q686629): der Markt, den jeder Münchner nennt
+- [Hofbräuhaus](https://www.wikidata.org/wiki/Q152971): das bekannteste Wirtshaus der Stadt
+- [St. Michael](https://www.wikidata.org/wiki/Q265745): größte Renaissancekirche nördlich der Alpen
+- [Feldherrnhalle](https://www.wikidata.org/wiki/Q251712): beherrscht den Odeonsplatz
+- [Hofgarten](https://www.wikidata.org/wiki/Q707673): der Garten der Residenz mit dem Dianatempel
+- [Lenbachhaus](https://www.wikidata.org/wiki/Q262234): die Bilder des Blauen Reiters
+- [Eisbachwelle](https://www.wikidata.org/wiki/Q137260339): Surfer mitten in der Stadt, seit Mai 2026 wieder erlaubt
+- [Chinesischer Turm](https://www.wikidata.org/wiki/Q3995164): der Biergarten im Englischen Garten
+
+**Abgelehnt:** Allianz-Arena (Stadion am Stadtrand), BMW-Vierzylinder (Bürohaus, BMW Welt steht daneben), Theresienwiese (leere Fläche, die Bavaria steht daneben).
 
 ## Rom
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Kolosseum](https://www.wikidata.org/wiki/Q10285) | 142 | 0,8 | ja | |
-| 2 | [Petersdom](https://www.wikidata.org/wiki/Q12512) | 131 | 2,6 | ja | |
-| 3 | [Sixtinische Kapelle](https://www.wikidata.org/wiki/Q2943) | 86 | 2,6 | ja | |
-| 4 | [Pantheon](https://www.wikidata.org/wiki/Q99309) | 79 | 0,8 | ja | |
-| 5 | [Olympiastadion](https://www.wikidata.org/wiki/Q159884) | 73 | 5,1 | nein: Stadion weit draußen | |
-| 6 | [Forum Romanum](https://www.wikidata.org/wiki/Q180212) | 68 | 0,2 | ja | |
-| 7 | [Kapitol](https://www.wikidata.org/wiki/Q34925) | 67 | 0,0 | ja | |
-| 8 | [Trevi-Brunnen](https://www.wikidata.org/wiki/Q185382) | 66 | 0,9 | ja | |
-| 9 | [Vatikanische Museen](https://www.wikidata.org/wiki/Q182955) | 64 | 2,8 | ja | |
-| 10 | [Petersplatz](https://www.wikidata.org/wiki/Q83425) | 63 | 2,3 | ja | |
-| 11 | [Lateranbasilika](https://www.wikidata.org/wiki/Q84090) | 61 | 2,1 | ja | |
-| 12 | [Palatin](https://www.wikidata.org/wiki/Q200642) | 61 | 0,6 | ja (große Fläche, der Kreis trifft nur die Mitte) | |
-| 13 | [Apostolischer Palast](https://www.wikidata.org/wiki/Q145093) | 59 | 2,5 | nein: nicht zu besichtigen, der Petersplatz liegt davor | |
-| 14 | [Via Appia](https://www.wikidata.org/wiki/Q189417) | 59 | 7,1 | nein: lange Straße, der Kreis trifft nur einen Punkt | |
-| 15 | [Engelsburg](https://www.wikidata.org/wiki/Q486382) | 56 | 1,8 | ja | |
-| 16 | [Sankt Paul vor den Mauern](https://www.wikidata.org/wiki/Q231699) | 55 | 3,9 | ja | |
-| 17 | [Santa Maria Maggiore](https://www.wikidata.org/wiki/Q186282) | 54 | 1,4 | ja | |
-| 18 | [Trajanssäule](https://www.wikidata.org/wiki/Q192784) | 54 | 0,3 | ja | |
-| 19 | [Circus Maximus](https://www.wikidata.org/wiki/Q207808) | 51 | 0,8 | ja (große Fläche, der Kreis trifft nur die Mitte) | |
-| 20 | [Quirinalspalast](https://www.wikidata.org/wiki/Q223079) | 51 | 0,9 | ja | |
+**Aus der Liste:** Kolosseum, Petersdom, Sixtinische Kapelle, Pantheon, Forum Romanum, Kapitol, Trevi-Brunnen, Vatikanische Museen, Petersplatz, Lateranbasilika, Palatin, Engelsburg, Sankt Paul vor den Mauern, Santa Maria Maggiore, Trajanssäule, Circus Maximus, Quirinalspalast.
 
-Knapp dahinter, zum Tauschen: Konstantinsbogen (48), Aurelianische Mauer (46), Kapitolinische Museen (45), Piazza Navona (45), Galleria Borghese (45), Trajansforum (44), Monumento a Vittorio Emanuele II (42), Titusbogen (42), Spanische Treppe (39).
+**Ergänzt nach deiner Regel:**
 
-Nicht in der Liste: Vatikanstadt (als Ganzes), Vatikanische Bibliothek (nicht zu besichtigen), die Hügel Aventin, Esquilin und Quirinal, Kunstwerke in Innenräumen.
+- [Konstantinsbogen](https://www.wikidata.org/wiki/Q5786): der Triumphbogen neben dem Kolosseum
+- [Galleria Borghese](https://www.wikidata.org/wiki/Q841506): Berninis Skulpturen und Caravaggio
+- [Piazza Navona](https://www.wikidata.org/wiki/Q463400): mit dem Vierströmebrunnen
+- [Kapitolinische Museen](https://www.wikidata.org/wiki/Q333906): die Wölfin und der Blick aufs Forum
+- [Spanische Treppe](https://www.wikidata.org/wiki/Q848072): fehlt in keinem Reiseführer
+- [Monumento a Vittorio Emanuele II](https://www.wikidata.org/wiki/Q506234): die weiße „Schreibmaschine“ mit Aussicht
+- [Titusbogen](https://www.wikidata.org/wiki/Q723887): mit dem Relief des Leuchters aus Jerusalem
+- [Caracalla-Thermen](https://www.wikidata.org/wiki/Q502098): die haushohen Ruinen eines antiken Bads
+- [San Pietro in Vincoli](https://www.wikidata.org/wiki/Q542070): Michelangelos Moses
+- [Ara Pacis](https://www.wikidata.org/wiki/Q623612): der Friedensaltar des Augustus
+- [Piazza del Popolo](https://www.wikidata.org/wiki/Q824997): das alte Tor zur Stadt, mit Obelisk
+- [Engelsbrücke](https://www.wikidata.org/wiki/Q870476): Berninis Engel über dem Tiber
+- [Campo de’ Fiori](https://www.wikidata.org/wiki/Q28303): Markt am Morgen, Giordano Bruno in der Mitte
+- [Santa Maria della Vittoria](https://www.wikidata.org/wiki/Q863593): Berninis Verzückung der heiligen Theresa
+- [San Luigi dei Francesi](https://www.wikidata.org/wiki/Q638283): drei große Bilder von Caravaggio
+- [Santa Maria in Trastevere](https://www.wikidata.org/wiki/Q1137391): goldene Mosaike am Platz des Viertels
+- [Bocca della Verità](https://www.wikidata.org/wiki/Q729490): der Mund der Wahrheit
+
+**Abgelehnt:** Olympiastadion (Stadion weit draußen), Apostolischer Palast (nicht zu besichtigen, der Petersplatz liegt davor), Via Appia (lange Straße, der Kreis trifft nur einen Punkt).
 
 ## Regensburg
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Dom St. Peter](https://www.wikidata.org/wiki/Q280268) | 29 | 1,1 | ja | |
-| 2 | [Steinerne Brücke](https://www.wikidata.org/wiki/Q695095) | 17 | 1,2 | ja | |
-| 3 | [St. Emmeram](https://www.wikidata.org/wiki/Q260633) | 14 | 0,7 | ja | |
-| 4 | [Jahnstadion](https://www.wikidata.org/wiki/Q641459) | 11 | 3,3 | nein: Fußballstadion am Stadtrand | |
-| 5 | [Niedermünster](https://www.wikidata.org/wiki/Q457320) | 8 | 1,3 | ja | |
-| 6 | [Obermünster](https://www.wikidata.org/wiki/Q458092) | 8 | 0,9 | nein: im Krieg zerstört, nur Reste | |
+**Aus der Liste:** Dom St. Peter, Steinerne Brücke, St. Emmeram, Niedermünster.
 
-Nicht in der Liste: das alte Jahnstadion (durch das neue ersetzt), Stadtamhof (Stadtteil), Universität.
+**Ergänzt nach deiner Regel:**
+
+- [Schottenkirche St. Jakob](https://www.wikidata.org/wiki/Q315413): das rätselhafte Portal
+- [Altes Rathaus](https://www.wikidata.org/wiki/Q439447): hier tagte der Immerwährende Reichstag
+- [Historische Wurstkuchl](https://www.wikidata.org/wiki/Q1620922): die alte Bratwurstküche an der Steinernen Brücke
+- [Schloss Thurn und Taxis](https://www.wikidata.org/wiki/Q872592): das Schloss in den alten Klostergebäuden
+- [Alte Kapelle](https://www.wikidata.org/wiki/Q28805444): außen schlicht, innen ganz in Gold
+- [Porta Praetoria](https://www.wikidata.org/wiki/Q14523653): ein Tor des Römerlagers, noch in der Hauswand
+
+**Abgelehnt:** Jahnstadion (Fußballstadion am Stadtrand), Obermünster (im Krieg zerstört, nur Reste).
 
 ## Passau
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Dom St. Stephan](https://www.wikidata.org/wiki/Q267182) | 22 | 0,3 | ja | |
-| 2 | [Dreiflüssestadion](https://www.wikidata.org/wiki/Q259573) | 9 | 3,0 | nein: Sportplatz außerhalb der Altstadt | |
+**Aus der Liste:** Dom St. Stephan.
 
-Nicht in der Liste: Inn und Ilz, Universität, Bahnhof.
+**Ergänzt nach deiner Regel:**
+
+- [Veste Oberhaus](https://www.wikidata.org/wiki/Q317084): die Burg mit dem Blick auf alle drei Flüsse
+- [Dreiflüsseeck](https://www.wikidata.org/wiki/Q111490227): hier fließen Donau, Inn und Ilz zusammen
+- [Altes Rathaus](https://www.wikidata.org/wiki/Q2055922): mit den Hochwassermarken am Turm
+- [Wallfahrtskirche Mariahilf](https://www.wikidata.org/wiki/Q1574738): die überdachte Treppe und die Altstadt gegenüber
+
+**Abgelehnt:** Dreiflüssestadion (Sportplatz außerhalb der Altstadt).
 
 ## Weimar
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [KZ Buchenwald](https://www.wikidata.org/wiki/Q152802) | 58 | 7,2 | nein: Gedenkort, passt nicht unter einen Stern | |
-| 2 | [Herzogin Anna Amalia Bibliothek](https://www.wikidata.org/wiki/Q50711) | 19 | 0,3 | ja | |
-| 3 | [Deutsches Nationaltheater](https://www.wikidata.org/wiki/Q600939) | 14 | 0,4 | ja | |
-| 4 | [Haus Am Horn](https://www.wikidata.org/wiki/Q525226) | 12 | 1,1 | ja | |
-| 5 | [Stadtschloss](https://www.wikidata.org/wiki/Q878253) | 12 | 0,2 | ja | |
-| 6 | [Schloss Belvedere](https://www.wikidata.org/wiki/Q314123) | 11 | 3,9 | ja | |
-| 7 | [Goethes Wohnhaus](https://www.wikidata.org/wiki/Q882721) | 10 | 0,4 | ja | |
-| 8 | [Herderkirche](https://www.wikidata.org/wiki/Q1609658) | 10 | 0,0 | ja | |
-| 9 | [Russisch-Orthodoxe Kapelle](https://www.wikidata.org/wiki/Q453884) | 8 | 1,0 | ja | |
-| 10 | [Bauhaus-Museum](https://www.wikidata.org/wiki/Q811381) | 8 | 0,6 | ja | |
-| 11 | [Nietzsche-Archiv](https://www.wikidata.org/wiki/Q870256) | 8 | 1,3 | ja | |
-| 12 | [Goethe-Schiller-Denkmal](https://www.wikidata.org/wiki/Q1526907) | 8 | 0,3 | ja | |
-| 13 | [Neues Museum](https://www.wikidata.org/wiki/Q1980351) | 8 | 0,6 | ja | |
+**Aus der Liste:** Herzogin Anna Amalia Bibliothek, Deutsches Nationaltheater, Haus Am Horn, Stadtschloss, Schloss Belvedere, Goethes Wohnhaus, Herderkirche, Russisch-Orthodoxe Kapelle, Bauhaus-Museum, Nietzsche-Archiv, Goethe-Schiller-Denkmal, Neues Museum.
 
-Nicht in der Liste: Klassisches Weimar und Bauhaus-Stätten (viele Orte zugleich), Hochschulen, Bahnhof.
+**Ergänzt nach deiner Regel:**
+
+- [Schillers Wohnhaus](https://www.wikidata.org/wiki/Q1325723): hier schrieb er den Wilhelm Tell
+- [Goethes Gartenhaus](https://www.wikidata.org/wiki/Q1534213): das Bild, das jeder von Weimar kennt
+- [Park an der Ilm](https://www.wikidata.org/wiki/Q2052596): Goethes Park, gehört zum Welterbe
+- [Fürstengruft](https://www.wikidata.org/wiki/Q315764): die Särge von Goethe und Schiller
+
+**Abgelehnt:** KZ Buchenwald (Gedenkort, passt nicht unter einen Stern).
 
 ## Piran
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Salinen von Sečovlje](https://www.wikidata.org/wiki/Q1366155) | 15 | 5,7 | nein: weit vor der Stadt | |
-| 2 | [Tartini-Platz](https://www.wikidata.org/wiki/Q3234894) | 15 | 0,2 | ja | |
-| 3 | [Kirche St. Georg](https://www.wikidata.org/wiki/Q2913498) | 8 | 0,3 | ja | |
+**Aus der Liste:** Tartini-Platz, Kirche St. Georg.
 
-Nicht in der Liste: die Orte ringsum, Bucht von Piran, Flughafen, das Schiff „Rex“.
+**Ergänzt nach deiner Regel:**
+
+- [Stadtmauer](https://www.wikidata.org/wiki/Q7963237): der Blick von oben auf die ganze Halbinsel
+- [Punta mit Leuchtturm](https://www.wikidata.org/wiki/Q60362452): die Spitze, an der die Stadt ins Meer läuft
+
+**Abgelehnt:** Salinen von Sečovlje (weit vor der Stadt).
 
 ## Göttingen
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Sternwarte](https://www.wikidata.org/wiki/Q177848) | 9 | 0,8 | ja | |
-| 2 | [Alter Botanischer Garten](https://www.wikidata.org/wiki/Q570148) | 8 | 0,5 | ja | |
-| 3 | [Gänseliesel](https://www.wikidata.org/wiki/Q18624915) | 8 | 0,1 | ja | |
+**Aus der Liste:** Sternwarte, Alter Botanischer Garten, Gänseliesel.
 
-Nicht in der Liste: Universität, Bibliothek, Institute.
+**Ergänzt nach deiner Regel:**
+
+- [Altes Rathaus](https://www.wikidata.org/wiki/Q439380): die ausgemalte Halle hinter dem Gänseliesel
+- [St. Jacobi](https://www.wikidata.org/wiki/Q1805915): die gemusterten Säulen und der Flügelaltar
+- [Junkernschänke](https://www.wikidata.org/wiki/Q1713644): das schönste Fachwerkhaus der Stadt
 
 ## Bologna
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Stadio Renato Dall’Ara](https://www.wikidata.org/wiki/Q757182) | 37 | 2,6 | nein: Fußballstadion | |
-| 2 | [San Petronio](https://www.wikidata.org/wiki/Q810103) | 22 | 0,1 | ja | |
-| 3 | [Neptunbrunnen](https://www.wikidata.org/wiki/Q994471) | 19 | 0,0 | ja | |
-| 4 | [Piazza Maggiore](https://www.wikidata.org/wiki/Q634917) | 18 | 0,0 | ja | |
-| 5 | [Observatorium San Vittore](https://www.wikidata.org/wiki/Q1265856) | 18 | 2,8 | nein: Sternwarte weit draußen | |
-| 6 | [Madonna di San Luca](https://www.wikidata.org/wiki/Q2004104) | 18 | 3,9 | ja | |
-| 7 | [Palazzo Re Enzo](https://www.wikidata.org/wiki/Q604770) | 17 | 0,1 | ja | |
-| 8 | [Türme Garisenda und Asinelli](https://www.wikidata.org/wiki/Q1784259) | 17 | 0,3 | ja | |
-| 9 | [Teatro Comunale](https://www.wikidata.org/wiki/Q2306368) | 17 | 0,7 | ja | |
-| 10 | [Kathedrale San Pietro](https://www.wikidata.org/wiki/Q178699) | 16 | 0,2 | ja | |
-| 11 | [San Domenico](https://www.wikidata.org/wiki/Q862602) | 16 | 0,5 | ja | |
-| 12 | [Pinacoteca Nazionale](https://www.wikidata.org/wiki/Q1103550) | 16 | 1,0 | ja | |
-| 13 | [Palazzo d’Accursio](https://www.wikidata.org/wiki/Q2267154) | 14 | 0,0 | ja | |
-| 14 | [Palazzo del Podestà](https://www.wikidata.org/wiki/Q2006730) | 13 | 0,0 | ja | |
-| 15 | [Santo Stefano](https://www.wikidata.org/wiki/Q810107) | 12 | 0,5 | ja | |
-| 16 | [Palazzo dei Banchi](https://www.wikidata.org/wiki/Q1478440) | 12 | 0,1 | ja | |
-| 17 | [Museo Civico Archeologico](https://www.wikidata.org/wiki/Q2358398) | 12 | 0,1 | ja | |
-| 18 | [Piazza Santo Stefano](https://www.wikidata.org/wiki/Q2091949) | 11 | 0,5 | ja | |
-| 19 | [San Giacomo Maggiore](https://www.wikidata.org/wiki/Q2446870) | 11 | 0,5 | ja | |
-| 20 | [Unipol Arena](https://www.wikidata.org/wiki/Q2895248) | 11 | 7,6 | nein: Halle weit draußen | |
+**Aus der Liste:** San Petronio, Neptunbrunnen, Piazza Maggiore, Madonna di San Luca, Palazzo Re Enzo, Türme Garisenda und Asinelli, Teatro Comunale, Kathedrale San Pietro, San Domenico, Pinacoteca Nazionale, Palazzo d’Accursio, Palazzo del Podestà, Santo Stefano, Palazzo dei Banchi, Museo Civico Archeologico, Piazza Santo Stefano, San Giacomo Maggiore.
 
-Knapp dahinter, zum Tauschen: Palazzo dei Notai (10), Palazzo dell’Archiginnasio (9).
+**Ergänzt nach deiner Regel:**
 
-Nicht in der Liste: die Arkaden (ziehen sich durch die ganze Stadt), der einzelne Asinelli-Turm (steckt in „Türme“), Universität, Bahnhof, Flughafen.
+- [Palazzo dell’Archiginnasio](https://www.wikidata.org/wiki/Q1476981): das hölzerne Anatomische Theater
+- [Santa Maria della Vita](https://www.wikidata.org/wiki/Q3950086): die Beweinung Christi von Niccolò dell’Arca
+- [Finestrella di Via Piella](https://www.wikidata.org/wiki/Q125522958): das Fenster auf den versteckten Kanal
+
+**Abgelehnt:** Stadio Renato Dall’Ara (Fußballstadion), Observatorium San Vittore (Sternwarte weit draußen), Unipol Arena (Halle weit draußen).
 
 ## Salzburg
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Red Bull Arena](https://www.wikidata.org/wiki/Q206135) | 40 | 3,9 | nein: Fußballstadion außerhalb | |
-| 2 | [Festung Hohensalzburg](https://www.wikidata.org/wiki/Q679292) | 39 | 0,6 | ja | |
-| 3 | [Dom](https://www.wikidata.org/wiki/Q258908) | 35 | 0,3 | ja | |
-| 4 | [Schloss Mirabell](https://www.wikidata.org/wiki/Q688546) | 30 | 0,7 | ja | |
-| 5 | [Schloss Hellbrunn](https://www.wikidata.org/wiki/Q115593) | 19 | 4,4 | ja | |
-| 6 | [Salzburg Museum](https://www.wikidata.org/wiki/Q2215920) | 18 | 0,3 | ja | |
-| 7 | [Stift Sankt Peter](https://www.wikidata.org/wiki/Q675735) | 17 | 0,3 | ja | |
-| 8 | [Salzburgring](https://www.wikidata.org/wiki/Q700121) | 16 | 9,4 | nein: Rennstrecke | |
-| 9 | [Mozarts Geburtshaus](https://www.wikidata.org/wiki/Q3327039) | 14 | 0,1 | ja | |
-| 10 | [Getreidegasse](https://www.wikidata.org/wiki/Q688477) | 13 | 0,2 | ja | |
-| 11 | [Schloss Kleßheim](https://www.wikidata.org/wiki/Q872639) | 13 | 4,5 | nein: weit draußen | |
-| 12 | [Dreifaltigkeitskirche](https://www.wikidata.org/wiki/Q875584) | 12 | 0,3 | ja | |
-| 13 | [Franziskanerkirche](https://www.wikidata.org/wiki/Q1450274) | 12 | 0,2 | ja | |
-| 14 | [Schloss Anif](https://www.wikidata.org/wiki/Q874856) | 11 | 6,4 | nein: weit draußen | |
-| 15 | [St. Peter Stiftskeller](https://www.wikidata.org/wiki/Q877651) | 11 | 0,3 | nein: Restaurant, das Stift ist schon dabei | |
-| 16 | [Reißzug](https://www.wikidata.org/wiki/Q1303616) | 11 | 0,6 | nein: Lastenaufzug der Festung | |
-| 17 | [Stift Nonnberg](https://www.wikidata.org/wiki/Q693876) | 10 | 0,7 | ja | |
-| 18 | [Kollegienkirche](https://www.wikidata.org/wiki/Q1779328) | 10 | 0,2 | ja | |
-| 19 | [Festungsbahn](https://www.wikidata.org/wiki/Q145986) | 9 | 0,5 | nein: die Festung ist schon dabei | |
-| 20 | [Zoo Salzburg](https://www.wikidata.org/wiki/Q220080) | 9 | 5,0 | nein: weit draußen | |
+**Aus der Liste:** Festung Hohensalzburg, Dom, Schloss Mirabell, Schloss Hellbrunn, Salzburg Museum, Stift Sankt Peter, Mozarts Geburtshaus, Getreidegasse, Dreifaltigkeitskirche, Franziskanerkirche, Stift Nonnberg, Kollegienkirche.
 
-Knapp dahinter, zum Tauschen: Haus für Mozart (9), Großes Festspielhaus (9), Residenzplatz (9), Schloss Leopoldskron (9), Salzburger Residenz (8), Museum der Moderne Salzburg (8).
+**Ergänzt nach deiner Regel:**
 
-Nicht in der Liste: die Altstadt (als Ganzes), Mönchsberg, Kapuzinerberg und Gaisberg, Lehener Stadion (abgerissen), Universitäten, Bahnhof.
+- [Mirabellgarten](https://www.wikidata.org/wiki/Q250852): der berühmteste Blick auf die Festung
+- [Residenzplatz](https://www.wikidata.org/wiki/Q875360): der große Platz mit dem Barockbrunnen
+- [Residenz](https://www.wikidata.org/wiki/Q875404): die Prunkräume der Fürsterzbischöfe
+- [Petersfriedhof](https://www.wikidata.org/wiki/Q873904): mit den Katakomben im Fels
+- [Großes Festspielhaus](https://www.wikidata.org/wiki/Q669768): das Herz der Festspiele
+- [Mozarts Wohnhaus](https://www.wikidata.org/wiki/Q28821547): das zweite Mozart-Haus, am Makartplatz
+
+**Abgelehnt:** Red Bull Arena (Fußballstadion außerhalb), Salzburgring (Rennstrecke), Schloss Kleßheim (weit draußen), Schloss Anif (weit draußen), St. Peter Stiftskeller (Restaurant, das Stift ist schon dabei), Reißzug (Lastenaufzug der Festung), Festungsbahn (die Festung ist schon dabei), Zoo Salzburg (weit draußen).
 
 ## Heidelberg
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Heidelberger Schloss](https://www.wikidata.org/wiki/Q327265) | 39 | 1,5 | ja | |
-| 2 | [Landessternwarte](https://www.wikidata.org/wiki/Q27115) | 32 | 2,2 | nein: auf dem Königstuhl, weit weg von der Altstadt | |
-| 3 | [Schloss Schwetzingen](https://www.wikidata.org/wiki/Q702551) | 20 | 9,4 | nein: andere Stadt | |
-| 4 | [Heiliggeistkirche](https://www.wikidata.org/wiki/Q574702) | 15 | 1,1 | ja | |
-| 5 | [Alte Brücke](https://www.wikidata.org/wiki/Q435416) | 10 | 1,2 | ja | |
-| 6 | [Hardtwaldstadion](https://www.wikidata.org/wiki/Q832650) | 10 | 9,2 | nein: Fußballstadion in Sandhausen | |
-| 7 | [Philosophenweg](https://www.wikidata.org/wiki/Q897016) | 9 | 0,7 | ja (große Fläche, der Kreis trifft nur die Mitte) | |
-| 8 | [Dokumentationszentrum Deutscher Sinti und Roma](https://www.wikidata.org/wiki/Q1235173) | 9 | 1,2 | nein: Gedenkort, passt nicht unter einen Stern | |
-| 9 | [Abtei Neuburg](https://www.wikidata.org/wiki/Q334066) | 8 | 3,5 | ja | |
-| 10 | [Kurpfälzisches Museum](https://www.wikidata.org/wiki/Q874724) | 8 | 0,6 | ja | |
-| 11 | [Moschee im Schwetzinger Schlossgarten](https://www.wikidata.org/wiki/Q1948947) | 8 | 9,9 | nein: andere Stadt | |
+**Aus der Liste:** Heidelberger Schloss, Heiliggeistkirche, Alte Brücke, Philosophenweg, Abtei Neuburg, Kurpfälzisches Museum.
 
-Nicht in der Liste: Großes Fass (steht im Schloss), Königstuhl und Heiligenberg, Universität und Institute, Bahnhof.
+**Ergänzt nach deiner Regel:**
+
+- [Haus zum Ritter](https://www.wikidata.org/wiki/Q1590949): überstand als Bürgerhaus den Stadtbrand von 1693
+- [Studentenkarzer](https://www.wikidata.org/wiki/Q1387313): die bemalten Zellen der Studenten
+- [Brückenaffe](https://www.wikidata.org/wiki/Q24205470): wer seinen Spiegel berührt, wird reich, sagt man
+
+**Abgelehnt:** Landessternwarte (auf dem Königstuhl, weit weg von der Altstadt), Schloss Schwetzingen (andere Stadt), Hardtwaldstadion (Fußballstadion in Sandhausen), Dokumentationszentrum Deutscher Sinti und Roma (Gedenkort, passt nicht unter einen Stern), Moschee im Schwetzinger Schlossgarten (andere Stadt).
 
 ## Nürnberg
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Max-Morlock-Stadion](https://www.wikidata.org/wiki/Q152599) | 42 | 4,6 | nein: Fußballstadion | |
-| 2 | [Nürnberger Burg](https://www.wikidata.org/wiki/Q707396) | 32 | 0,5 | ja | |
-| 3 | [Germanisches Nationalmuseum](https://www.wikidata.org/wiki/Q478695) | 25 | 0,6 | ja | |
-| 4 | [Reichsparteitagsgelände](https://www.wikidata.org/wiki/Q819439) | 23 | 4,2 | nein: NS-Geschichte, passt nicht unter einen Stern | |
-| 5 | [Sportpark Ronhof](https://www.wikidata.org/wiki/Q684301) | 22 | 6,7 | nein: Fußballstadion in Fürth | |
-| 6 | [St. Sebald](https://www.wikidata.org/wiki/Q368576) | 19 | 0,2 | ja | |
-| 7 | [Frauenkirche](https://www.wikidata.org/wiki/Q695069) | 18 | 0,1 | ja | |
-| 8 | [Norisring](https://www.wikidata.org/wiki/Q702903) | 18 | 4,2 | nein: Rennstrecke | |
-| 9 | [St. Lorenz](https://www.wikidata.org/wiki/Q707357) | 18 | 0,3 | ja | |
-| 10 | [Albrecht-Dürer-Haus](https://www.wikidata.org/wiki/Q523148) | 16 | 0,5 | ja | |
-| 11 | [Tiergarten](https://www.wikidata.org/wiki/Q686220) | 13 | 4,9 | nein: weit draußen | |
-| 12 | [Justizpalast](https://www.wikidata.org/wiki/Q128652) | 11 | 2,2 | nein: NS-Geschichte, passt nicht unter einen Stern | |
-| 13 | [Verkehrsmuseum](https://www.wikidata.org/wiki/Q458915) | 11 | 1,0 | ja | |
-| 14 | [Staatstheater](https://www.wikidata.org/wiki/Q883512) | 11 | 0,9 | ja | |
-| 15 | [Altes Rathaus](https://www.wikidata.org/wiki/Q461314) | 9 | 0,1 | ja | |
-| 16 | [Schöner Brunnen](https://www.wikidata.org/wiki/Q519595) | 9 | 0,1 | ja | |
-| 17 | [PSD Bank Nürnberg Arena](https://www.wikidata.org/wiki/Q460855) | 8 | 4,4 | nein: Veranstaltungshalle | |
-| 18 | [Fleischbrücke](https://www.wikidata.org/wiki/Q833679) | 8 | 0,1 | ja | |
-| 19 | [Heilig-Geist-Spital](https://www.wikidata.org/wiki/Q1225005) | 8 | 0,2 | ja | |
+**Aus der Liste:** Nürnberger Burg, Germanisches Nationalmuseum, St. Sebald, Frauenkirche, St. Lorenz, Albrecht-Dürer-Haus, Verkehrsmuseum, Staatstheater, Altes Rathaus, Schöner Brunnen, Fleischbrücke, Heilig-Geist-Spital.
 
-Nicht in der Liste: Stadtmauer und Ludwig-Donau-Main-Kanal (zu lang für einen Punkt), Deutsches Stadion (nie gebaut), Christkindlesmarkt, Bahnhöfe, Flughafen.
+**Ergänzt nach deiner Regel:**
+
+- [Weißgerbergasse](https://www.wikidata.org/wiki/Q1772161): die schönste Reihe alter Fachwerkhäuser
+- [Henkersteg](https://www.wikidata.org/wiki/Q1605293): der überdachte Steg am Haus des Henkers
+- [Tiergärtnertor](https://www.wikidata.org/wiki/Q2432227): der Platz unter der Burg, abends voller Leute
+- [Felsengänge](https://www.wikidata.org/wiki/Q1404238): die Bierkeller tief unter der Altstadt
+- [Johannisfriedhof](https://www.wikidata.org/wiki/Q1698918): Dürers Grab zwischen den Rosen
+- [Spielzeugmuseum](https://www.wikidata.org/wiki/Q2310413): Nürnberg war die Stadt des Spielzeugs
+
+**Abgelehnt:** Max-Morlock-Stadion (Fußballstadion), Reichsparteitagsgelände (NS-Geschichte, passt nicht unter einen Stern), Sportpark Ronhof (Fußballstadion in Fürth), Norisring (Rennstrecke), Tiergarten (weit draußen), Justizpalast (NS-Geschichte, passt nicht unter einen Stern), PSD Bank Nürnberg Arena (Veranstaltungshalle).
 
 ## Wien
 
-| Nr. | Ort | Sprachen | km zur Mitte | Empfehlung | Dein Ja oder Nein |
-|---|---|---|---|---|---|
-| 1 | [Schloss Schönbrunn](https://www.wikidata.org/wiki/Q131330) | 65 | 5,2 | ja | |
-| 2 | [Schloss Belvedere](https://www.wikidata.org/wiki/Q211818) | 61 | 1,8 | ja | |
-| 3 | [Stephansdom](https://www.wikidata.org/wiki/Q5943) | 59 | 0,1 | ja | |
-| 4 | [Hofburg](https://www.wikidata.org/wiki/Q46242) | 54 | 0,6 | ja | |
-| 5 | [Staatsoper](https://www.wikidata.org/wiki/Q209937) | 53 | 0,6 | ja | |
-| 6 | [Kunsthistorisches Museum](https://www.wikidata.org/wiki/Q95569) | 51 | 0,9 | ja | |
-| 7 | [Ernst-Happel-Stadion](https://www.wikidata.org/wiki/Q185741) | 51 | 3,6 | nein: Fußballstadion | |
-| 8 | [Albertina](https://www.wikidata.org/wiki/Q371908) | 46 | 0,5 | ja | |
-| 9 | [Österreichische Nationalbibliothek](https://www.wikidata.org/wiki/Q304037) | 44 | 0,6 | ja | |
-| 10 | [Burgtheater](https://www.wikidata.org/wiki/Q308720) | 42 | 0,9 | ja | |
-| 11 | [Naturhistorisches Museum](https://www.wikidata.org/wiki/Q688704) | 41 | 1,0 | ja | |
-| 12 | [Karlskirche](https://www.wikidata.org/wiki/Q408847) | 38 | 1,1 | ja | |
-| 13 | [Stadthalle](https://www.wikidata.org/wiki/Q698140) | 37 | 3,0 | nein: Veranstaltungshalle | |
-| 14 | [Rathaus](https://www.wikidata.org/wiki/Q686468) | 36 | 1,2 | ja | |
-| 15 | [Tiergarten Schönbrunn](https://www.wikidata.org/wiki/Q752283) | 36 | 5,9 | ja | |
-| 16 | [Hundertwasserhaus](https://www.wikidata.org/wiki/Q493126) | 35 | 1,6 | ja | |
-| 17 | [Zentralfriedhof](https://www.wikidata.org/wiki/Q240744) | 34 | 8,0 | ja (große Fläche, der Kreis trifft nur die Mitte) | |
-| 18 | [Prater](https://www.wikidata.org/wiki/Q264752) | 34 | 1,9 | ja (große Fläche, der Kreis trifft nur die Mitte) | |
-| 19 | [Musikverein](https://www.wikidata.org/wiki/Q686720) | 33 | 0,9 | ja | |
-| 20 | [Votivkirche](https://www.wikidata.org/wiki/Q254476) | 32 | 1,3 | ja | |
+**Aus der Liste:** Schloss Schönbrunn, Schloss Belvedere, Stephansdom, Hofburg, Staatsoper, Kunsthistorisches Museum, Albertina, Österreichische Nationalbibliothek, Burgtheater, Naturhistorisches Museum, Karlskirche, Rathaus, Tiergarten Schönbrunn, Hundertwasserhaus, Zentralfriedhof, Prater, Musikverein, Votivkirche.
 
-Knapp dahinter, zum Tauschen: Theater an der Wien (32), Kapuzinergruft (32), Galerie Belvedere (30), Heeresgeschichtliches Museum (28), Secession (27), Donauturm (27), Riesenrad (21).
+**Ergänzt nach deiner Regel:**
 
-Nicht in der Liste: Ringstraße und Donauinsel (zu lang für einen Punkt), Vindobona (das römische Lager), Hochschulen und Akademien, Bezirke, Bahnhöfe.
+- [Riesenrad](https://www.wikidata.org/wiki/Q697578): das Wahrzeichen im Prater
+- [Secession](https://www.wikidata.org/wiki/Q265129): die goldene Kuppel und Klimts Beethovenfries
+- [Kapuzinergruft](https://www.wikidata.org/wiki/Q662652): die Särge der Habsburger
+- [Spanische Hofreitschule](https://www.wikidata.org/wiki/Q269273): die Lipizzaner in der Hofburg
+- [MuseumsQuartier](https://www.wikidata.org/wiki/Q699943): der Hof, in dem Wien den Sommer verbringt
+- [Naschmarkt](https://www.wikidata.org/wiki/Q417645): der bekannteste Markt der Stadt
+- [Graben](https://www.wikidata.org/wiki/Q699937): mit der Pestsäule
+- [Parlament](https://www.wikidata.org/wiki/Q702121): der griechische Tempel an der Ringstraße
+- [Gloriette](https://www.wikidata.org/wiki/Q873139): der Blick über Schönbrunn und Wien
+
+**Abgelehnt:** Ernst-Happel-Stadion (Fußballstadion), Stadthalle (Veranstaltungshalle).
+
+## Woher die Angaben kommen
+
+Koordinaten und Kennungen stammen aus Wikidata. Bei den ergänzten Orten ist der Abstand zur Stadtmitte geprüft (der weiteste
+ist die Gloriette mit 5,8 km) und die Koordinate mit Wikipedia verglichen.
+
+- Mehr als 60 m Unterschied gibt es bei Caracalla-Thermen, Spanischer Hofreitschule, Graben, Johannisfriedhof, Veste Oberhaus
+  und Park an der Ilm, also bei Anlagen, die selbst so groß sind. Bei der Stadtmauer von Piran sind es 726 m, weil Wikipedia
+  die Spitze der Halbinsel nennt. Hier gilt Wikidata, dort steht die Mauer.
+- Ohne Gegenprobe blieben sechs: Eisbachwelle, Dreiflüsseeck, Punta mit Leuchtturm, Finestrella di Via Piella, Mozarts
+  Wohnhaus und der Brückenaffe.
+
+Dass ein Ort dazugehört, ist ein Urteil und nicht gemessen.

@@ -25,5 +25,26 @@ import UIKit
         }
       }
     }
+    // P127: der Ordner mit eigenen Fotos gehört nicht in die iCloud-Sicherung
+    // (lib/services/photos/device_photo_files.dart).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FactPhotoBackup") {
+      let channel = FlutterMethodChannel(
+        name: "fact/photo_backup", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        guard call.method == "exclude", let path = call.arguments as? String else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        var folder = URL(fileURLWithPath: path, isDirectory: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+          try folder.setResourceValues(values)
+          result(nil)
+        } catch {
+          result(FlutterError(code: "exclude_failed", message: nil, details: nil))
+        }
+      }
+    }
   }
 }

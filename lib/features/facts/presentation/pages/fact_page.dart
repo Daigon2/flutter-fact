@@ -18,6 +18,7 @@ import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
+import 'package:fact_app/features/facts/application/user_photo_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
 import 'package:fact_app/features/facts/domain/failures/save_fact_failure.dart';
@@ -108,6 +109,7 @@ class FactPage extends ConsumerStatefulWidget {
     this.conversation,
     this.tourNote,
     this.cityPicture,
+    this.photoReport,
     super.key,
   });
 
@@ -377,6 +379,10 @@ class FactPage extends ConsumerStatefulWidget {
   /// `null`, wenn die Stadt keines hat. Von außen, weil die Stadtbilder `city`
   /// gehören.
   final FactCityPicture? Function(Fact fact)? cityPicture;
+
+  /// Der Knopf auf dem Nutzerfoto, der dieses Foto meldet (P127, F14), oder
+  /// `null`. Von außen, weil das Melden `moderation` gehört.
+  final Widget? Function(Fact fact, String photoId)? photoReport;
 
   @override
   ConsumerState<FactPage> createState() => _FactPageState();
@@ -1072,7 +1078,8 @@ class _FactPageState extends ConsumerState<FactPage> {
 
   // ── Kopf ───────────────────────────────────────────────────────────────
 
-  /// Das eigene Bild, sonst das der Stadt, sonst ein Farbband (J172).
+  /// Das eigene Bild, sonst das der Stadt, sonst ein Farbband (J172). Über den
+  /// beiden letzten liegt ein freigegebenes Nutzerfoto, wenn es eines gibt.
   ({Widget head, bool isFlat}) _head(
     BuildContext context,
     Fact fact,
@@ -1090,6 +1097,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     }
     final String place = (content.place ?? '').trim();
     final List<Widget> buttons = _headButtons(context, fact, content, strings);
+    final FactHeadPhoto? photo = _headPhoto(fact, strings);
     final FactCityPicture? city = widget.cityPicture?.call(fact);
     if (city != null && !_brokenPictures.contains(city.image)) {
       return (
@@ -1106,6 +1114,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           onBroken: () => _pictureBroke(city.image),
           onOpenLink: ref.watch(linkOpenerProvider).open,
           buttons: buttons,
+          photo: photo,
         ),
         isFlat: false,
       );
@@ -1116,8 +1125,44 @@ class _FactPageState extends ConsumerState<FactPage> {
         look: look,
         place: place,
         buttons: buttons,
+        photo: photo,
       ),
       isFlat: true,
+    );
+  }
+
+  /// Das Nutzerfoto (P127, F14), `null` wenn es hier keines geben kann. Dann
+  /// geht auch keine Anfrage hinaus.
+  FactHeadPhoto? _headPhoto(Fact fact, AppStrings strings) {
+    if (!fact.isUserCreated ||
+        fact.isArchived ||
+        !ref.watch(userPhotosAreOnProvider)) {
+      return null;
+    }
+    final ShownUserPhoto? shown = ref.watch(shownUserPhotoProvider(fact.id));
+    // Bis das Foto da ist, hält der Name an der Geschichte den Platz. Zu sehen
+    // ist nur einer, den der Server zum Foto nennt.
+    final String? name = shown == null
+        ? fact.authorName
+        : shown.photo.authorName;
+    final String line = name == null
+        ? strings.text('fact.head.communityPhoto')
+        : strings.text(
+            'fact.head.photoBy',
+            params: <String, String>{'name': name},
+          );
+    if (shown == null) {
+      return FactHeadPhoto(line: line);
+    }
+    final String? seen = shown.photo.altTextIn(
+      strings.language.code,
+      fallback: AppLanguage.de.code,
+    );
+    return FactHeadPhoto(
+      image: shown.image,
+      line: line,
+      label: seen == null ? line : '$line. $seen',
+      report: widget.photoReport?.call(fact, shown.photo.id),
     );
   }
 

@@ -34,6 +34,10 @@ enum RoundSync {
   /// Keine Verbindung, der Stand kann alt sein. Es wird nachgefragt.
   offline,
 
+  /// Der Betreiber hat die Rallye ausgeschaltet, der Stand kann alt sein. Neu
+  /// gefragt wird erst beim nächsten Öffnen der App oder auf einen Tipp.
+  switchedOff,
+
   /// Diese App versteht den Server nicht mehr.
   updateRequired,
 }
@@ -174,6 +178,8 @@ class CurrentRoundNotifier extends Notifier<CurrentRound> {
         // Der gezeigte Stand ist überholt, sonst wäre die Aktion gegangen.
         _stop();
         reportDetached(_ask(), origin: 'rally.current_round.outdated');
+      case RallySwitchedOff():
+        _lostContact(failure);
       default:
     }
   }
@@ -263,14 +269,17 @@ class CurrentRoundNotifier extends Notifier<CurrentRound> {
 
   void _lostContact(RallyFailure failure) {
     _stop();
-    if (failure is RallyUpdateRequired) {
-      state = state._synced(RoundSync.updateRequired);
-      return;
+    switch (failure) {
+      case RallyUpdateRequired():
+        state = state._synced(RoundSync.updateRequired);
+      case RallySwitchedOff():
+        state = state._synced(RoundSync.switchedOff);
+      default:
+        state = state._synced(RoundSync.offline);
+        _retry = Timer(
+          RoundRules.retryOffline,
+          () => reportDetached(_ask(), origin: 'rally.current_round.retry'),
+        );
     }
-    state = state._synced(RoundSync.offline);
-    _retry = Timer(
-      RoundRules.retryOffline,
-      () => reportDetached(_ask(), origin: 'rally.current_round.retry'),
-    );
   }
 }
