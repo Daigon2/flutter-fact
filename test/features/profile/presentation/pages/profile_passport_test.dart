@@ -3,6 +3,7 @@ import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
@@ -111,6 +112,7 @@ void main() {
         key: UniqueKey(),
         retry: (int count, Object error) => null,
         overrides: [
+          loadRecoveryProbeProvider.overrideWithValue(() async => !offline),
           lastStandingStoreProvider.overrideWithValue(
             KeyValueLastStandingStore(device),
           ),

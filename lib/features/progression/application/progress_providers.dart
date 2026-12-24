@@ -92,6 +92,8 @@ class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
     }
     _standing = Object();
     _bookedMeanwhile = null;
+    // Vielleicht wurde inzwischen am zweiten Gerät gesammelt (E-680).
+    refreshAfterAbsence(ref);
     final ProgressSnapshot progress = await loadWithRecovery(
       ref,
       () => ref.watch(progressRepositoryProvider).read(account),

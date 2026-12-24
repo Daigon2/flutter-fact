@@ -106,6 +106,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_re
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/tour_stop_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -116,6 +117,7 @@ import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
@@ -1180,7 +1182,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     if (widget.nudge case final Widget nudge when _teaser == null && !near) {
       return Positioned(
         left: FactTeaserCard.horizontalInset,
-        right: FactTeaserCard.horizontalInset,
+        right: _cardRightInset(safeBottom),
         bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
         child: nudge,
       );
@@ -1260,11 +1262,17 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
     return Positioned(
       left: FactTeaserCard.horizontalInset,
-      right: FactTeaserCard.horizontalInset,
+      right: _cardRightInset(safeBottom),
       bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
       child: child,
     );
   }
+
+  double _cardRightInset(double safeBottom) => MapTopChrome.cardRightInset(
+    context,
+    bottomOffset: FactTeaserCard.bottomOffsetFor(safeBottom),
+    inset: FactTeaserCard.horizontalInset,
+  );
 
   /// Der Fakt, auf den unten Karte oder Pille zeigen, gesetzt von
   /// [_bottomCard] bei jedem Aufbau (P65).
@@ -1343,7 +1351,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
     return Positioned(
       left: FactTeaserCard.horizontalInset,
-      right: FactTeaserCard.horizontalInset,
+      right: _cardRightInset(safeBottom),
       bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
       child: MapDailyCard(
         invite: invite,
@@ -1358,6 +1366,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   bool _isSearchingNext(LocationPhase phase) => _fix != null
       ? _latestOverlay == null
       : switch (phase) {
+          LocationPhase.approximate ||
           LocationPhase.denied ||
           LocationPhase.serviceOff ||
           LocationPhase.later => false,
@@ -1497,7 +1506,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     return FactTeaserCard(
       key: _teaserCardKey,
       maxHeight: math.max(
-        120,
+        mapCardSmallestHeight,
         MediaQuery.sizeOf(context).height -
             wayTargetInViewTop -
             wayStripMinHeight -

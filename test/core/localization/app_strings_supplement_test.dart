@@ -289,6 +289,8 @@ void main() {
         'profil.deleteUnknownBody',
         // Seit J173 kurz auf der Karte, der lange Text hinter einem Link.
         'map.locPrime.short',
+        'map.gps.approximate',
+        'map.gps.serviceOff',
         'map.locPrime.detailsLink',
         'map.locPrime.details',
         'tour.journal.body',
@@ -358,6 +360,8 @@ void main() {
         // Laden ohne Netz (E-141). Die PWA nennt den Fakt dann „nicht
         // gefunden“ und zeigt im Reisebuch ein leeres Regal.
         'fact.loadFailed',
+        'failed.offline',
+        'failed.ourSide',
         'library.loadFailed',
         // Geschichte des Tages (P22). Die PWA las alles aus dem Bündel und
         // kannte weder Ladefehler noch Leere. Wortlaut wartet auf J41.
@@ -607,6 +611,13 @@ void main() {
         'profil.deleteByMailOpenFailed',
         'profil.deleteMailSubject',
         'profil.deleteMailBody',
+        // Ein alter Passwort-Link bei bestehender Anmeldung (P121, E-693).
+        'auth.resetLink.invalidSignedIn',
+        'auth.resetLink.otherDeviceSignedIn',
+        // Ein Passwort, das der Server nicht nimmt (P121, E-691).
+        'auth.pw.tooLong',
+        // Die Sitzung endete von außen (P121, E-690).
+        'login.sessionEnded',
         // Was beim Abmelden verloren geht (P121, E-634).
         'profil.signOutLoses',
         'profil.signOutLoses.streak.one',

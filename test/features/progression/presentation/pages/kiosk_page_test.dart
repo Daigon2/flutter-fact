@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
@@ -77,6 +78,7 @@ void main() {
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),
+          loadRecoveryProbeProvider.overrideWithValue(() async => false),
           progressionAccountProvider.overrideWithValue(account),
           progressRepositoryProvider.overrideWithValue(
             _Progress(coins, repository ?? kiosk, offline: progressOffline),

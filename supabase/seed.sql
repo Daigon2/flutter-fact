@@ -7,7 +7,7 @@ begin;
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, is_anonymous)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-00000000f4c7', 'authenticated', 'authenticated', 'redaktion@fact.local', '{}'::jsonb, '{}'::jsonb, now(), now(), false)
 on conflict (id) do nothing;
-update app.profiles set username = 'redaktion' where id = '00000000-0000-4000-8000-00000000f4c7' and username is null;
+update app.profiles set username = 'herausgeber' where id = '00000000-0000-4000-8000-00000000f4c7' and username is null;
 insert into private.user_roles (user_id, role) values ('00000000-0000-4000-8000-00000000f4c7', 'editor') on conflict do nothing;
 
 -- Kategorien

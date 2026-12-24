@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
@@ -126,7 +127,7 @@ class LeaderboardSection extends ConsumerWidget {
           colors,
         ),
         if (top.hasError) ...<Widget>[
-          _note(strings.text('ranking.failed'), colors),
+          _note(ref.watch(failedTextProvider('ranking.failed')), colors),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton(

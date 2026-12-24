@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
@@ -86,10 +87,13 @@ void main() {
 
       expect(session().isSubmitting, isTrue);
       expect(session().result, isNull);
+      // Es kann Coins geben, also liest solange niemand den Stand (E-680).
+      expect(container.read(loadRecoveryProvider).isHolding, isTrue);
 
       pending.complete(right());
       await running;
       expect(session().isSubmitting, isFalse);
+      expect(container.read(loadRecoveryProvider).isHolding, isFalse);
     });
 
     test('ein zweiter Tipp währenddessen schickt nichts', () async {

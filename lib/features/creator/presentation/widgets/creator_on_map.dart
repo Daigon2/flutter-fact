@@ -15,6 +15,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
@@ -262,14 +263,17 @@ class _CreatorMapPromptState extends ConsumerState<CreatorMapPrompt> {
                             child: Align(
                               widthFactor: 1,
                               heightFactor: 1,
-                              child: Text(
-                                strings.text('creator.hint.title'),
-                                textScaler: MediaQuery.textScalerOf(
-                                  context,
-                                ).clamp(maxScaleFactor: creatorHeadingMaxScale),
-                                style: FactTypography.emphasis.copyWith(
-                                  fontSize: 16,
-                                  color: colors.ink,
+                              child: KeepWordsWhole(
+                                child: Text(
+                                  strings.text('creator.hint.title'),
+                                  textScaler: MediaQuery.textScalerOf(context)
+                                      .clamp(
+                                        maxScaleFactor: creatorHeadingMaxScale,
+                                      ),
+                                  style: FactTypography.emphasis.copyWith(
+                                    fontSize: 16,
+                                    color: colors.ink,
+                                  ),
                                 ),
                               ),
                             ),

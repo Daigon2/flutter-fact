@@ -63,8 +63,18 @@ void main() {
       LocationPermission current, {
       bool serviceOn = true,
       LocationPermission answer = LocationPermission.whileInUse,
+      List<LocationAccuracyStatus> accuracy = const <LocationAccuracyStatus>[
+        LocationAccuracyStatus.precise,
+      ],
+      Stream<ServiceStatus> status = const Stream<ServiceStatus>.empty(),
     }) {
+      final List<LocationAccuracyStatus> answers = accuracy.toList();
       return GeolocatorLocationService(
+        readAccuracy: () async {
+          calls.add('accuracy');
+          return answers.length > 1 ? answers.removeAt(0) : answers.first;
+        },
+        serviceStatus: () => status,
         checkPermission: () async {
           calls.add('check');
           return current;
@@ -143,8 +153,75 @@ void main() {
         calls = <String>[];
         await serviceWith(permission).requestAccess();
 
-        expect(calls, <String>['service', 'check'], reason: permission.name);
+        expect(calls, isNot(contains('request')), reason: permission.name);
       }
+    });
+
+    test('nur ungefähr erlaubt ist ein eigener Zustand (E-676)', () async {
+      final service = serviceWith(
+        LocationPermission.whileInUse,
+        accuracy: <LocationAccuracyStatus>[LocationAccuracyStatus.reduced],
+      );
+
+      expect(await service.checkAccess(), DeviceLocationAccess.approximate);
+      expect(calls, isNot(contains('request')));
+    });
+
+    test('ob genau oder ungefähr, wird nur mit Freigabe gefragt', () async {
+      // Ohne Freigabe antwortet Android darauf mit einem Fehler
+      // (`LocationAccuracyManager.java`).
+      await serviceWith(LocationPermission.denied).checkAccess();
+      await serviceWith(
+        LocationPermission.whileInUse,
+        serviceOn: false,
+      ).checkAccess();
+
+      expect(calls, isNot(contains('accuracy')));
+    });
+
+    test('weiß das System es nicht, gilt der Standort als genau', () async {
+      final service = serviceWith(
+        LocationPermission.whileInUse,
+        accuracy: <LocationAccuracyStatus>[LocationAccuracyStatus.unknown],
+      );
+
+      expect(await service.checkAccess(), DeviceLocationAccess.granted);
+    });
+
+    test('mit „Ungefähr“ fragt das System noch einmal nach „Genau“', () async {
+      // `requestPermissions` mit beiden Rechten, das ist unter Android 12 die
+      // Frage „Zum genauen Standort wechseln?“.
+      final service = serviceWith(
+        LocationPermission.whileInUse,
+        accuracy: <LocationAccuracyStatus>[
+          LocationAccuracyStatus.reduced,
+          LocationAccuracyStatus.precise,
+        ],
+      );
+
+      expect(await service.requestAccess(), DeviceLocationAccess.granted);
+      expect(calls, contains('request'));
+    });
+
+    test('„Ungefähr“ in der ersten Frage kommt als solches heraus', () async {
+      final access = await serviceWith(
+        LocationPermission.denied,
+        accuracy: <LocationAccuracyStatus>[LocationAccuracyStatus.reduced],
+      ).requestAccess();
+
+      expect(access, DeviceLocationAccess.approximate);
+    });
+
+    test('an und aus der Ortung kommen als Meldung an (E-677)', () async {
+      final service = serviceWith(
+        LocationPermission.whileInUse,
+        status: Stream<ServiceStatus>.fromIterable(<ServiceStatus>[
+          ServiceStatus.disabled,
+          ServiceStatus.enabled,
+        ]),
+      );
+
+      expect(await service.serviceChanges().length, 2);
     });
 
     test('die Freigaben des Pakets landen richtig', () {
@@ -174,8 +251,13 @@ void main() {
       final service = serviceWith(LocationPermission.deniedForever);
       await service.openSettings(DeviceLocationAccess.serviceOff);
       await service.openSettings(DeviceLocationAccess.denied);
+      await service.openSettings(DeviceLocationAccess.approximate);
 
-      expect(calls, <String>['location-settings', 'app-settings']);
+      expect(calls, <String>[
+        'location-settings',
+        'app-settings',
+        'app-settings',
+      ]);
     });
   });
 
