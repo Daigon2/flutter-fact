@@ -8,6 +8,9 @@ begin;
 -- einer Person bleibt auf ihrem Gerät: hier gibt es keine Tabelle dafür, also auch
 -- nichts, was beim Löschen eines Kontos zu tun wäre.
 --
+-- Ein Symbolfeld gibt es bewusst nicht: Die App zeichnet ihre Zeichen selbst, statt
+-- Emojis zu zeigen (P140), Startpunkte und Routen bekommen ihres dort.
+--
 -- Nach dem Einspielen sind beide Tabellen leer, und die App nimmt weiter ihre
 -- mitgelieferten Startpunkte.
 --
@@ -23,8 +26,6 @@ create table app.tour_starts (
  -- Sie bleibt, wie sie angelegt wurde.
  slug text not null unique check(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(slug)<=60),
  location extensions.geography(point,4326) not null,
- -- Das Zeichen in der Liste, wie bei den mitgelieferten. Fehlt es, nimmt die App ihres.
- emoji text check(char_length(emoji) between 1 and 8 and emoji !~ '[[:alnum:][:space:]]'),
  sort_order smallint not null default 0,
  status text not null default 'draft' check(status in ('draft','published','archived')),
  version bigint not null default 1 check(version>0),
@@ -87,7 +88,7 @@ create policy runtime_tour_route_stops on app.tour_route_stops to fact_runtime u
 -- Gebaut wie public.cities: die Regeln oben gelten, und die Bedingungen stehen trotzdem
 -- ausdrücklich da, damit auch eine Rolle ohne RLS keinen Entwurf sieht.
 create view public.tour_starts with(security_invoker=true) as
-select s.id,s.slug,c.slug as city_slug,extensions.st_y(s.location::extensions.geometry) as lat,extensions.st_x(s.location::extensions.geometry) as lng,s.emoji,s.sort_order,
+select s.id,s.slug,c.slug as city_slug,extensions.st_y(s.location::extensions.geometry) as lat,extensions.st_x(s.location::extensions.geometry) as lng,s.sort_order,
  (select jsonb_object_agg(t.language_code,jsonb_build_object('name',t.name)) from app.tour_start_texts t where t.tour_start_id=s.id) as _i18n
 from app.tour_starts s join app.cities c on c.id=s.city_id
 where s.status='published' and c.status='live';
@@ -116,12 +117,12 @@ create function private.tour_languages(p_texts jsonb) returns text[] language sq
  select coalesce(array_agg(t->>'language_code' order by t->>'language_code'),'{}') from jsonb_array_elements(p_texts) t
 $$;
 -- Was beide Entwürfe gemeinsam haben. Sprachen einzeln und nur die der App.
-create function private.check_tour_payload(p_payload jsonb,p_required text[],p_optional text[],p_text_fields text[]) returns void language plpgsql immutable security invoker set search_path='' as $$
+create function private.check_tour_payload(p_payload jsonb,p_required text[],p_text_fields text[]) returns void language plpgsql immutable security invoker set search_path='' as $$
 declare t jsonb; v_langs text[];
 begin
- perform private.editor_object(p_payload,array['payload_version','city_id','slug','sort_order','texts']||p_required||p_optional,array['payload_version','city_id','slug','texts']||p_required);
+ perform private.editor_object(p_payload,array['payload_version','city_id','slug','sort_order','texts']||p_required,array['payload_version','city_id','slug','texts']||p_required);
  if octet_length(p_payload::text)>16384 or p_payload->'payload_version'<>'1'::jsonb then raise exception using errcode='22023',message='bounded tour payload v1 required'; end if;
- perform private.editor_text_fields(p_payload,array['city_id','slug','tour_start_id','emoji'],256);
+ perform private.editor_text_fields(p_payload,array['city_id','slug','tour_start_id'],256);
  if coalesce(p_payload->>'slug','') !~ '^[a-z0-9]+(-[a-z0-9]+)*$' or length(p_payload->>'slug')>60 then raise exception using errcode='22023',message='slug of a-z, 0-9 and hyphens required, at most 60 characters'; end if;
  if jsonb_typeof(p_payload->'texts')<>'array' then raise exception using errcode='22023',message='texts must be an array'; end if;
  for t in select value from jsonb_array_elements(p_payload->'texts') loop
@@ -141,18 +142,18 @@ begin
  if not private.has_role(array['editor','admin']) then raise exception using errcode='42501',message='editor role required'; end if;
  args:=jsonb_build_object('id',p_id,'expected_version',p_expected_version,'payload',p_payload);
  cached:=private.command_begin(p_operation,'save_editor_tour_start',args); if cached is not null then return cached; end if;
- perform private.check_tour_payload(p_payload,array['latitude','longitude'],array['emoji'],array['name']);
+ perform private.check_tour_payload(p_payload,array['latitude','longitude'],array['name']);
  if jsonb_typeof(p_payload->'latitude')<>'number' or jsonb_typeof(p_payload->'longitude')<>'number' or not (p_payload->>'latitude')::numeric between -90 and 90 or not (p_payload->>'longitude')::numeric between -180 and 180 then
   raise exception using errcode='22023',message='invalid coordinates'; end if;
  lat:=(p_payload->>'latitude')::double precision; lng:=(p_payload->>'longitude')::double precision;
  if p_id is null then
   if p_expected_version is distinct from 0::bigint then raise exception using errcode='40001',message='new tour start requires expected_version 0'; end if;
-  insert into app.tour_starts(city_id,slug,location,emoji,sort_order) values((p_payload->>'city_id')::uuid,p_payload->>'slug',extensions.st_setsrid(extensions.st_makepoint(lng,lat),4326)::extensions.geography,
-   p_payload->>'emoji',coalesce(private.editor_integer(p_payload->'sort_order',-32768,32767,true),0)) returning * into s;
+  insert into app.tour_starts(city_id,slug,location,sort_order) values((p_payload->>'city_id')::uuid,p_payload->>'slug',extensions.st_setsrid(extensions.st_makepoint(lng,lat),4326)::extensions.geography,
+   coalesce(private.editor_integer(p_payload->'sort_order',-32768,32767,true),0)) returning * into s;
  else
   if exists(select 1 from app.tour_starts where id=p_id and slug<>p_payload->>'slug') then raise exception using errcode='22023',message='slug cannot change'; end if;
   update app.tour_starts set city_id=(p_payload->>'city_id')::uuid,location=extensions.st_setsrid(extensions.st_makepoint(lng,lat),4326)::extensions.geography,
-   emoji=p_payload->>'emoji',sort_order=coalesce(private.editor_integer(p_payload->'sort_order',-32768,32767,true),0),status='draft',version=version+1,updated_at=clock_timestamp()
+   sort_order=coalesce(private.editor_integer(p_payload->'sort_order',-32768,32767,true),0),status='draft',version=version+1,updated_at=clock_timestamp()
   where id=p_id and version=p_expected_version returning * into s;
   if not found then raise exception using errcode='40001',message='tour start state/version conflict'; end if;
  end if;
@@ -172,7 +173,7 @@ begin
  if not private.has_role(array['editor','admin']) then raise exception using errcode='42501',message='editor role required'; end if;
  args:=jsonb_build_object('id',p_id,'expected_version',p_expected_version,'payload',p_payload);
  cached:=private.command_begin(p_operation,'save_editor_tour_route',args); if cached is not null then return cached; end if;
- perform private.check_tour_payload(p_payload,array['tour_start_id','fact_ids'],'{}',array['name','description']);
+ perform private.check_tour_payload(p_payload,array['tour_start_id','fact_ids'],array['name','description']);
  -- Ein Entwurf darf noch zu kurz sein. Doppelte und falsche Nummern nie.
  if jsonb_typeof(p_payload->'fact_ids')<>'array' or jsonb_array_length(p_payload->'fact_ids')>20 or exists(select 1 from jsonb_array_elements(p_payload->'fact_ids') f where f::text !~ '^[1-9][0-9]{0,17}$') then
   raise exception using errcode='22023',message='at most 20 fact ids required'; end if;
@@ -272,7 +273,7 @@ begin
  if not private.has_role(array['editor','admin']) then raise exception using errcode='42501',message='editor role required'; end if;
  return jsonb_build_object(
   'starts',coalesce((select jsonb_agg(jsonb_build_object('tour_start_id',s.id,'slug',s.slug,'latitude',extensions.st_y(s.location::extensions.geometry),'longitude',extensions.st_x(s.location::extensions.geometry),
-    'emoji',s.emoji,'sort_order',s.sort_order,'state',s.status,'version',s.version,'texts',(select coalesce(jsonb_agg(jsonb_build_object('language_code',t.language_code,'name',t.name) order by t.language_code),'[]'::jsonb)
+    'sort_order',s.sort_order,'state',s.status,'version',s.version,'texts',(select coalesce(jsonb_agg(jsonb_build_object('language_code',t.language_code,'name',t.name) order by t.language_code),'[]'::jsonb)
      from app.tour_start_texts t where t.tour_start_id=s.id)) order by s.sort_order,s.slug) from app.tour_starts s where s.city_id=p_city_id),'[]'::jsonb),
   'routes',coalesce((select jsonb_agg(jsonb_build_object('route_id',r.id,'slug',r.slug,'tour_start_id',r.tour_start_id,'sort_order',r.sort_order,'state',r.status,'version',r.version,
     'texts',(select coalesce(jsonb_agg(jsonb_build_object('language_code',t.language_code,'name',t.name,'description',t.description) order by t.language_code),'[]'::jsonb) from app.tour_route_texts t where t.route_id=r.id),
@@ -283,7 +284,7 @@ begin
 end $$;
 
 -- 4. Rechte ----------------------------------------------------------------------------------
-revoke execute on function private.tour_languages(jsonb),private.check_tour_payload(jsonb,text[],text[],text[]),private.save_editor_tour_start(uuid,bigint,jsonb,uuid),
+revoke execute on function private.tour_languages(jsonb),private.check_tour_payload(jsonb,text[],text[]),private.save_editor_tour_start(uuid,bigint,jsonb,uuid),
  private.save_editor_tour_route(uuid,bigint,jsonb,uuid),private.publish_tour_start(uuid,bigint,text,uuid),private.publish_tour_route(uuid,bigint,text,uuid),
  private.archive_tour_start(uuid,bigint,text,uuid),private.archive_tour_route(uuid,bigint,text,uuid),private.get_editor_tour_content(uuid) from public,anon,authenticated,service_role;
 grant execute on function private.save_editor_tour_start(uuid,bigint,jsonb,uuid),private.save_editor_tour_route(uuid,bigint,jsonb,uuid),private.publish_tour_start(uuid,bigint,text,uuid),
@@ -292,7 +293,7 @@ set local role postgres;
 revoke create on schema private from fact_runtime;
 
 create function public.save_editor_tour_start(p_id uuid,p_expected_version bigint,p_payload jsonb,p_operation uuid) returns jsonb language sql security invoker set search_path='' as $$ select private.save_editor_tour_start(p_id,p_expected_version,p_payload,p_operation) $$;
-comment on function public.save_editor_tour_start(uuid,bigint,jsonb,uuid) is 'Redaktion (P125): legt einen Startpunkt an (p_id null, Version 0) oder ändert ihn; danach ist er Entwurf und bis zur Freigabe nicht in der App, auch keine Route, die dort beginnt. slug bleibt. payload: payload_version 1, city_id, slug, latitude, longitude, texts [language_code, name], wahlweise emoji und sort_order. data: tour_start_id, state.';
+comment on function public.save_editor_tour_start(uuid,bigint,jsonb,uuid) is 'Redaktion (P125): legt einen Startpunkt an (p_id null, Version 0) oder ändert ihn; danach ist er Entwurf und bis zur Freigabe nicht in der App, auch keine Route, die dort beginnt. slug bleibt. payload: payload_version 1, city_id, slug, latitude, longitude, texts [language_code, name], wahlweise sort_order. data: tour_start_id, state.';
 create function public.save_editor_tour_route(p_id uuid,p_expected_version bigint,p_payload jsonb,p_operation uuid) returns jsonb language sql security invoker set search_path='' as $$ select private.save_editor_tour_route(p_id,p_expected_version,p_payload,p_operation) $$;
 comment on function public.save_editor_tour_route(uuid,bigint,jsonb,uuid) is 'Redaktion (P125): legt eine Themenroute an oder ändert sie; danach ist sie Entwurf. slug bleibt. payload: payload_version 1, city_id, slug, tour_start_id, fact_ids in Gehreihenfolge (höchstens 20), texts [language_code, name, description], wahlweise sort_order. data: route_id, state.';
 create function public.publish_tour_start(p_id uuid,p_expected_version bigint,p_reason text,p_operation uuid) returns jsonb language sql security invoker set search_path='' as $$ select private.publish_tour_start(p_id,p_expected_version,p_reason,p_operation) $$;

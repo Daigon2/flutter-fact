@@ -342,7 +342,7 @@ es bei Kontolöschung und Blockieren auf dem Server nichts Neues zu tun.
 
 | Tabelle | Spalten | Regeln |
 |---|---|---|
-| `app.tour_starts` | `id uuid`, `city_id`, `slug`, `location geography(point,4326)`, `emoji`, `sort_order`, `status`, `version` | `slug` eindeutig über alle Städte und unveränderlich, Status `draft/published/archived` |
+| `app.tour_starts` | `id uuid`, `city_id`, `slug`, `location geography(point,4326)`, `sort_order`, `status`, `version` | `slug` eindeutig über alle Städte und unveränderlich, Status `draft/published/archived` |
 | `app.tour_start_texts` | `tour_start_id`, `language_code`, `name` | Schlüssel auf beide, Name 1 bis 60 Zeichen |
 | `app.tour_routes` | `id uuid`, `city_id`, `slug`, `tour_start_id`, `sort_order`, `status`, `version` | wie oben |
 | `app.tour_route_texts` | `route_id`, `language_code`, `name`, `description` | 1 bis 60 und 1 bis 300 Zeichen |
@@ -524,7 +524,8 @@ stehen (E-525). Ohne Schalter `walking-tour` fragt niemand.
 **Anders als geplant**
 
 - **Die Kennung gilt über alle Städte und bleibt.** Ein gespeicherter Rundgang merkt sich nur sie.
-- **Ein Zeichen je Startpunkt**, wie in der mitgelieferten Liste. Der Plan hatte es vergessen.
+- **Kein Symbolfeld.** Der erste Entwurf hatte ein Emoji je Startpunkt. Seit Janek eigene Zeichen will (J187, P140), gibt die App
+  Startpunkten und Routen ihr Zeichen selbst.
 - **Veröffentlichtes lässt sich ändern** und ist danach wieder Entwurf. Eine Route hat niemand gesammelt, sie muss nicht unveränderlich sein.
 - **Ein Startpunkt mit veröffentlichter Route lässt sich nicht archivieren.** Sonst verschwände die Route mit, und keiner merkte es.
 - **`get_editor_tour_content`** zeigt der Redaktion auch, welche Route die App nicht mehr bekommt.

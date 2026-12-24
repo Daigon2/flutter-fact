@@ -113,7 +113,6 @@ const City _munich = City(
 
 TourStartSpot _spot(String id) => TourStartSpot(
   id: id,
-  emoji: '📍',
   names: <String, String>{'de': 'Ort $id', 'en': 'Place $id'},
   latitude: centerLatitude,
   longitude: centerLongitude,

@@ -62,7 +62,6 @@ final Map<String, List<TourStartSpot>> _spotsBySlug =
           entry.value.map(
             (TourStartRecord record) => TourStartSpot(
               id: record.id,
-              emoji: record.emoji,
               names: <String, String>{
                 'de': withCurlyApostrophes(record.nameDe),
                 'en': withCurlyApostrophes(record.nameEn),

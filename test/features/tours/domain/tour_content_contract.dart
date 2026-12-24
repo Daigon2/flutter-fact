@@ -28,9 +28,10 @@ void tourContentContract({
     for (final TourStartSpot spot in spots) {
       expect(spot.id, matches(r'^[a-z0-9]+(-[a-z0-9]+)*$'));
       expect(spot.names.keys, containsAll(<String>['de', 'en']));
-      expect(spot.nameIn('de'), isNotEmpty);
-      expect(spot.nameIn('en'), isNotEmpty);
-      expect(spot.emoji, isNotEmpty);
+      for (final String language in <String>['de', 'en']) {
+        expect(spot.nameIn(language), isNotEmpty);
+        expect(spot.nameIn(language), isNot(contains("'")), reason: 'E-738');
+      }
       expect(spot.start.kind, TourStartKind.spot);
       expect(spot.start.spotId, spot.id);
       expect(spot.start.latitude.abs(), lessThanOrEqualTo(90));

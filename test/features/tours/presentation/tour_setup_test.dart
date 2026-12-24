@@ -344,7 +344,6 @@ void main() {
   group('Startpunkte vom Server (D40)', () {
     const TourStartSpot served = TourStartSpot(
       id: 'muc-neu',
-      emoji: '📍',
       names: <String, String>{'de': 'Neuer Ort', 'en': 'New place'},
       latitude: centerLatitude,
       longitude: centerLongitude,

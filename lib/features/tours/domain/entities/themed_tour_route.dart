@@ -1,7 +1,7 @@
 /// Eine Stoppliste der Redaktion mit Namen, etwa „Bier und Brauer“.
 final class ThemedTourRoute {
   /// Erzeugt eine Route. [names] und [descriptions] haben dieselben Sprachen,
-  /// mindestens Deutsch oder Englisch.
+  /// mindestens Deutsch oder Englisch, und schon den Apostroph ’ (E-738).
   const ThemedTourRoute({
     required this.id,
     required this.startId,

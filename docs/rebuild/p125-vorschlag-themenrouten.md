@@ -40,9 +40,8 @@ small migration later. A themed route is the wrong place for it, because the pla
 
 - **The slug is unique over all cities, not per city, and never changes.** A tour saved on a phone remembers only the slug of
   its start, and the built-in ones already look like `muc-marienplatz`.
-- **An emoji per start point**, optional. The built-in list has one each, the plan forgot it.
-  The owner is deciding right now whether drawn symbols replace the emojis in the app (P140, J187). If so, I take the column out before
-  you merge.
+- **No symbol field, on purpose.** The first version had an optional emoji per start point. The owner has since decided that the app draws
+  its own symbols and shows no emojis (P140, J187), so the column is gone. The app will give start points and routes their symbol.
 - **Published content can be edited.** Saving makes it a draft again until somebody publishes it. Published facts are immutable because people
   collected them. Nobody collects a route. While a start is a draft, its routes are hidden too.
 - **A start with a published route cannot be archived** (`23514`). Otherwise the route would vanish without anybody noticing.
@@ -69,7 +68,8 @@ shows them. The database stays below 1 MB with 100 cities.
 
 ## What was attacked
 
-163 database tests. All 70 deliberate defects in the migration were caught.
+161 database tests. All 70 deliberate defects in the migration were caught. That was measured before the emoji column was taken out and not
+repeated since.
 
 | Two connections at the same moment | Result |
 |---|---|

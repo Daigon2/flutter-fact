@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fact_app/features/tours/application/tour_start_spots.dart';
 import 'package:fact_app/features/tours/data/supabase_tour_content_repository.dart';
 import 'package:fact_app/features/tours/domain/entities/themed_tour_route.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
@@ -106,13 +107,12 @@ void main() {
     },
   );
 
-  test('ein Startpunkt kommt mit Ort, Zeichen und Namen an', () async {
+  test('ein Startpunkt kommt mit Ort und Namen an', () async {
     final List<TourStartSpot> spots = await serving(
       starts: <Object?>[_start(lat: 48, lng: 11)],
     ).startSpots('muenchen');
     final TourStartSpot spot = spots.single;
     expect(spot.id, 'muc-marienplatz');
-    expect(spot.emoji, '🏰');
     expect(spot.nameIn('de'), 'Marienplatz');
     expect(spot.nameIn('en'), 'Mary Square');
     // PostgREST schickt ganze Zahlen ohne Nachkommastelle.
@@ -120,12 +120,25 @@ void main() {
     expect(spot.start.longitude, 11);
   });
 
-  test('ohne Zeichen nimmt die App ihres', () async {
-    final List<TourStartSpot> spots = await serving(
-      starts: <Object?>[_start(emoji: null)],
-    ).startSpots('muenchen');
-    expect(spots.single.emoji, '📍');
-    expect(sink.events, isEmpty);
+  test('E-738: ein gerader Apostroph der Redaktion wird zu ’', () async {
+    const Map<String, Object?> texts = <String, Object?>{
+      'en': <String, Object?>{
+        'name': "St Peter's Square",
+        'description': "Rome's heart.",
+      },
+    };
+    final SupabaseTourContentRepository content = serving(
+      starts: <Object?>[_start(i18n: texts)],
+      routes: <Object?>[_route(i18n: texts)],
+    );
+    final TourStartSpot spot = (await content.startSpots('muenchen')).single;
+    expect(spot.nameIn('en'), 'St Peter’s Square');
+    expect(spot.isNamedLike("peter's", 'en'), isTrue);
+    final ThemedTourRoute route = (await content.themedRoutes(
+      'muenchen',
+    )).single;
+    expect(route.nameIn('en'), 'St Peter’s Square');
+    expect(route.descriptionIn('en'), 'Rome’s heart.');
   });
 
   test('eine Route kommt mit ihren Stopps in Gehreihenfolge an', () async {
@@ -225,18 +238,11 @@ Map<String, Object?> _start({
   Object? slug = 'muc-marienplatz',
   Object? lat = 48.1373,
   Object? lng = 11.5755,
-  Object? emoji = '🏰',
   Object? i18n = const <String, Object?>{
     'de': <String, Object?>{'name': 'Marienplatz'},
     'en': <String, Object?>{'name': 'Mary Square'},
   },
-}) => <String, Object?>{
-  'slug': slug,
-  'lat': lat,
-  'lng': lng,
-  'emoji': emoji,
-  '_i18n': i18n,
-};
+}) => <String, Object?>{'slug': slug, 'lat': lat, 'lng': lng, '_i18n': i18n};
 
 Map<String, Object?> _route({
   Object? slug = 'muc-bier',

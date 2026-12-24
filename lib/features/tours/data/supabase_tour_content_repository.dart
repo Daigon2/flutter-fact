@@ -1,4 +1,5 @@
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
+import 'package:fact_app/core/localization/apostrophe.dart';
 import 'package:fact_app/features/tours/domain/entities/themed_tour_route.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
@@ -22,15 +23,12 @@ class SupabaseTourContentRepository implements TourContentRepository {
   /// Gemeldet, wenn Zeilen unbrauchbar waren.
   static const String defectEvent = 'tours.content_defects';
 
-  /// Das Zeichen für Startpunkte ohne eigenes.
-  static const String _pin = '📍';
-
   final SupabaseClient _client;
   final DiagnosticSink _diagnostics;
 
   @override
   Future<List<TourStartSpot>> startSpots(String citySlug) =>
-      _read('tour_starts', 'slug,lat,lng,emoji,_i18n', citySlug, _spot);
+      _read('tour_starts', 'slug,lat,lng,_i18n', citySlug, _spot);
 
   @override
   Future<List<ThemedTourRoute>> themedRoutes(String citySlug) =>
@@ -89,7 +87,6 @@ class SupabaseTourContentRepository implements TourContentRepository {
     }
     return TourStartSpot(
       id: id,
-      emoji: _text(row['emoji']) ?? _pin,
       names: names,
       latitude: latitude.toDouble(),
       longitude: longitude.toDouble(),
@@ -129,13 +126,15 @@ class SupabaseTourContentRepository implements TourContentRepository {
   static bool _isReadable(Map<String, String> texts) =>
       texts.containsKey('de') || texts.containsKey('en');
 
-  /// `{"de": {"name": "Marienplatz"}}` wird zu `{"de": "Marienplatz"}`.
+  /// `{"de": {"name": "Marienplatz"}}` wird zu `{"de": "Marienplatz"}`, ein
+  /// gerader Apostroph dabei zu ’ (E-738).
   static Map<String, String> _texts(Object? raw, String field) =>
       <String, String>{
         if (raw is Map<String, Object?>)
           for (final MapEntry<String, Object?> entry in raw.entries)
             if (entry.value case final Map<String, Object?> texts)
-              if (_text(texts[field]) case final String text) entry.key: text,
+              if (_text(texts[field]) case final String text)
+                entry.key: withCurlyApostrophes(text),
       };
 
   static String? _text(Object? value) =>

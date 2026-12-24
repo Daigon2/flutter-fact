@@ -35,7 +35,6 @@ void tourContract(World Function() world) {
           'slug': startSlug,
           'latitude': 51.5339,
           'longitude': 9.9356,
-          'emoji': '🪿',
           'texts': _texts(<String>['name']),
         },
       },
@@ -73,7 +72,6 @@ void tourContract(World Function() world) {
     final TourStartSpot spot = (await world().guest.tourContent.startSpots(
       World.citySlug,
     )).singleWhere((TourStartSpot spot) => spot.id == startSlug);
-    expect(spot.emoji, '🪿');
     expect(spot.nameIn('de'), 'name de');
     expect(spot.start.latitude, closeTo(51.5339, 0.0000001));
     expect(spot.start.longitude, closeTo(9.9356, 0.0000001));

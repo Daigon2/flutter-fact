@@ -5,7 +5,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(163);
+select plan(161);
 
 -- Helfer ------------------------------------------------------------------------------------------
 create function pg_temp.id(p_tag text) returns uuid language sql immutable as $$ select md5('p125 ' || p_tag)::uuid $$;
@@ -32,7 +32,7 @@ create function pg_temp.short(v jsonb, p_keep text default null) returns text la
     coalesce(v #>> '{data,tour_start_id}', v #>> '{data,route_id}'), true), 0) else v #>> '{}' end
 $$;
 create function pg_temp.start_payload(p_slug text, p_extra jsonb default '{}', p_city text default 'stadt') returns jsonb language sql as $$
-  select jsonb_build_object('payload_version', 1, 'city_id', pg_temp.kept(p_city), 'slug', p_slug, 'latitude', 48.1373, 'longitude', 11.5755, 'emoji', '🏰', 'texts',
+  select jsonb_build_object('payload_version', 1, 'city_id', pg_temp.kept(p_city), 'slug', p_slug, 'latitude', 48.1373, 'longitude', 11.5755, 'texts',
     jsonb_build_array(jsonb_build_object('language_code', 'de', 'name', 'Platz ' || p_slug), jsonb_build_object('language_code', 'en', 'name', 'Square ' || p_slug))) || p_extra
 $$;
 create function pg_temp.route_payload(p_slug text, p_facts text[], p_extra jsonb default '{}', p_start text default 's1', p_city text default 'stadt') returns jsonb language sql as $$
@@ -92,7 +92,7 @@ select is_empty($$ select v from unnest(array['tour_starts', 'tour_routes']) v, 
 select is((select count(*)::int from pg_class where oid in ('public.tour_starts'::regclass, 'public.tour_routes'::regclass) and 'security_invoker=true' = any(reloptions)), 2, 'R6: beide Views gelten mit den Rechten des Lesers');
 select results_eq($$ select table_name::text collate "default" || ':' || string_agg(column_name::text collate "default" || ' ' || data_type::text collate "default", ', ' order by ordinal_position) from information_schema.columns where table_schema = 'public' and table_name in ('tour_starts', 'tour_routes') group by table_name order by 1 $$,
   $$ values ('tour_routes:id uuid, slug text, city_slug text, start_slug text, sort_order smallint, fact_ids ARRAY, _i18n jsonb'),
-            ('tour_starts:id uuid, slug text, city_slug text, lat double precision, lng double precision, emoji text, sort_order smallint, _i18n jsonb') $$, 'die Spalten, die die App liest');
+            ('tour_starts:id uuid, slug text, city_slug text, lat double precision, lng double precision, sort_order smallint, _i18n jsonb') $$, 'die Spalten, die die App liest');
 select is_empty($$ select proname from new_functions where has_function_privilege('anon', oid, 'execute') or has_function_privilege('service_role', oid, 'execute') $$, 'Gäste und service_role führen keine davon aus');
 select is((select string_agg(proname, ' ' order by proname) from new_functions where nspname = 'public' and has_function_privilege('authenticated', oid, 'execute')),
   'archive_tour_route archive_tour_start get_editor_tour_content publish_tour_route publish_tour_start save_editor_tour_route save_editor_tour_start', 'sieben Funktionen für die Redaktion');
@@ -122,17 +122,16 @@ select is(pg_temp.move('publish_tour_start', pg_temp.kept('s1'), 1, null), '2202
 select is(pg_temp.starts(), 'tt-platz', 'R6: ein Gast liest ihn');
 select is(pg_temp.starts('vera'), 'tt-platz', 'R6: mit Konto auch');
 select is((select to_jsonb(s) - 'id' from public.tour_starts s where slug = 'tt-platz'),
-  '{"slug": "tt-platz", "city_slug": "tt-stadt", "lat": 48.1373, "lng": 11.5755, "emoji": "🏰", "sort_order": 0, "_i18n": {"de": {"name": "Platz tt-platz"}, "en": {"name": "Square tt-platz"}}}'::jsonb, 'die Zeile, wie die App sie liest');
+  '{"slug": "tt-platz", "city_slug": "tt-stadt", "lat": 48.1373, "lng": 11.5755, "sort_order": 0, "_i18n": {"de": {"name": "Platz tt-platz"}, "en": {"name": "Square tt-platz"}}}'::jsonb, 'die Zeile, wie die App sie liest');
 update app.cities set status = 'draft' where slug = 'tt-stadt';
 select is(pg_temp.starts() || pg_temp.starts('vera'), '', 'R3: eine Stadt, die nicht live ist, hat keine');
 select is((select count(*)::int from public.tour_starts where slug like 'tt-%'), 0, 'R3: auch mit vollen Rechten nicht');
 select is(pg_temp.call(null, '(select count(*) from app.tour_starts)'), '0'::jsonb, 'R3: und nicht in der Tabelle');
 update app.cities set status = 'live' where slug = 'tt-stadt';
 
-select is(pg_temp.save_start('s2', null, 0, pg_temp.start_payload('tt-zwei', '{"sort_order": -1, "emoji": null}')), 'draft 1', 'ohne Zeichen, weiter vorn');
+select is(pg_temp.save_start('s2', null, 0, pg_temp.start_payload('tt-zwei', '{"sort_order": -1}')), 'draft 1', 'ein zweiter, weiter vorn');
 select is(pg_temp.move('publish_tour_start', pg_temp.kept('s2'), 1), 'published 2', 'veröffentlicht');
 select is(pg_temp.starts(), 'tt-zwei,tt-platz', 'die Reihenfolge der Redaktion');
-select is((select emoji from public.tour_starts where slug = 'tt-zwei'), null, 'das Zeichen darf fehlen');
 select is(pg_temp.save_start('x', pg_temp.kept('s2'), 1, pg_temp.start_payload('tt-zwei')), '40001 tour start state/version conflict', 'eine alte Version überschreibt nichts');
 select is(pg_temp.save_start('x', null, 1, pg_temp.start_payload('tt-neu')), '40001 new tour start requires expected_version 0', 'neu nur mit Version 0');
 select is(pg_temp.save_start('x', pg_temp.kept('s2'), 2, pg_temp.start_payload('tt-anders')), '22023 slug cannot change', 'die Kennung bleibt, gespeicherte Rundgänge merken sie sich');
@@ -154,7 +153,6 @@ select is(pg_temp.save_start('x', null, 0, pg_temp.start_payload('tt-x', extra))
   ('Kennung fehlt', '{"slug": null}', '22023 slug of a-z, 0-9 and hyphens required, at most 60 characters'),
   ('Breite', '{"latitude": 90.1}', '22023 invalid coordinates'), ('Länge', '{"longitude": -180.1}', '22023 invalid coordinates'),
   ('Breite fehlt', '{"latitude": null}', '22023 invalid coordinates'), ('Breite als Text', '{"latitude": "48"}', '22023 invalid coordinates'), ('Länge als Text', '{"longitude": "11"}', '22023 invalid coordinates'),
-  ('Zeichen ist ein Wort', '{"emoji": "Turm"}', '22023 invalid typed tour value'), ('Zeichen leer', '{"emoji": ""}', '22023 invalid typed tour value'),
   ('Stadt fehlt', '{"city_id": null}', '22023 invalid typed tour value'), ('Stadt ist keine Kennung', '{"city_id": "muc"}', '22023 invalid typed tour value'),
   ('Stadt unbekannt', jsonb_build_object('city_id', gen_random_uuid()), '22023 city does not exist or start has routes in its city'),
   ('andere Fassung', '{"payload_version": 2}', '22023 bounded tour payload v1 required'),
@@ -167,8 +165,9 @@ select is(pg_temp.save_start('x', null, 0, pg_temp.start_payload('tt-x', extra))
   ('Name fehlt', '{"texts": [{"language_code": "de", "name": null}]}', '22023 name must be 1 to 60 characters'),
   ('Name zu lang', jsonb_build_object('texts', jsonb_build_array(jsonb_build_object('language_code', 'de', 'name', repeat('ä', 61)))), '22023 name must be 1 to 60 characters'),
   ('Name über zwei Zeilen', '{"texts": [{"language_code": "de", "name": "A\nB"}]}', '22023 texts on one line required')) x(what, extra, wanted);
-select matches(pg_temp.save_start('x', null, 0, pg_temp.start_payload('tt-x', '{"status": "published"}')), '^22023 ', 'ein unbekanntes Feld wird nicht still übergangen');
-select is(pg_temp.save_start('s3', null, 0, pg_temp.start_payload('tt-lang', jsonb_build_object('slug', 'tt-' || repeat('a', 57), 'latitude', -90, 'longitude', 180, 'emoji', '✝️', 'texts', jsonb_build_array(jsonb_build_object('language_code', 'de', 'name', repeat('ä', 60)))))), 'draft 1', 'alles genau an der Grenze geht');
+select matches(pg_temp.save_start('x', null, 0, pg_temp.start_payload('tt-x', extra)), '^22023 ', 'ein unbekanntes Feld wird nicht still übergangen: ' || what) from (values
+  ('Zustand', '{"status": "published"}'::jsonb), ('Zeichen, das wählt die App (P140)', '{"emoji": "🏰"}')) x(what, extra);
+select is(pg_temp.save_start('s3', null, 0, pg_temp.start_payload('tt-lang', jsonb_build_object('slug', 'tt-' || repeat('a', 57), 'latitude', -90, 'longitude', 180, 'texts', jsonb_build_array(jsonb_build_object('language_code', 'de', 'name', repeat('ä', 60)))))), 'draft 1', 'alles genau an der Grenze geht');
 
 -- Routen --------------------------------------------------------------------------------------------------------
 select is(pg_temp.save_route('r1', null, 0, pg_temp.route_payload('tt-bier', array['f3', 'f1', 'f2', 'f4'])), 'draft 1', 'eine Route mit vier Stopps');
@@ -269,7 +268,7 @@ select is(pg_temp.audits('archive', 's1') + pg_temp.audits('archive', 'r2'), 2, 
 select is(pg_temp.save_route('r2', pg_temp.kept('r2'), 8, pg_temp.route_payload('tt-zwei-stopps', array['f1', 'f2', 'f3'])), 'draft 9', 'Archiviertes lässt sich wieder aufnehmen');
 select is(jsonb_array_length(pg_temp.call('red', format('public.get_editor_tour_content(%L)', pg_temp.kept('stadt'))) -> 'starts'), 3, 'die Redaktion sieht alle drei Startpunkte');
 select is(pg_temp.call('red', format('public.get_editor_tour_content(%L)', pg_temp.kept('fern'))), '{"starts": [], "routes": []}'::jsonb, 'und in der anderen Stadt nichts');
-select is(pg_temp.call('red', format('public.get_editor_tour_content(%L)', pg_temp.kept('stadt'))) #> '{starts,0}', jsonb_build_object('tour_start_id', pg_temp.kept('s3'), 'slug', 'tt-' || repeat('a', 57), 'latitude', -90, 'longitude', 180, 'emoji', '✝️',
+select is(pg_temp.call('red', format('public.get_editor_tour_content(%L)', pg_temp.kept('stadt'))) #> '{starts,0}', jsonb_build_object('tour_start_id', pg_temp.kept('s3'), 'slug', 'tt-' || repeat('a', 57), 'latitude', -90, 'longitude', 180,
   'sort_order', 0, 'state', 'draft', 'version', 1, 'texts', jsonb_build_array(jsonb_build_object('language_code', 'de', 'name', repeat('ä', 60)))), 'mit allem, was zum Ändern nötig ist');
 
 select * from finish();
