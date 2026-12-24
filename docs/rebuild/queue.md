@@ -517,8 +517,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Alle sechs Tester
   sind durch (Gesamtnoten 3, 3, 4, 3, 2 und 3, für die Redaktion eine 6, siehe P141, und für die
   Reife zum Einreichen eine 5). Kein Tester sah einen Absturz, der Spaß bekam überall eine 2. Die 4 kommt von großer Schrift und Vorlesehilfe. Die
-  Funde aller sechs sind behoben. Als Nächstes der Nachtest mit 33
-  Abläufen auf einem neuen Bau. Die Anleitung für das echte Handy: `docs/operations/handytest.md`. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
+  Funde aller sechs sind behoben. Der Nachtest auf einem neuen Bau
+  hat 32 von 33 Abläufen geprüft, der Abgleich mit den Store-Texten fehlt noch. Seine Reste
+  E-721 bis E-724 sind behoben und werden am Emulator noch einmal angesehen; offen bleiben die
+  Website (J80, J81), das Löschen in der App (P79) und Tablets (J218). Die Anleitung für das echte Handy: `docs/operations/handytest.md`. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
@@ -534,6 +536,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   - Pakete in dieser Reihenfolge: S1 Planer mit Highlights und S2 Blatt (nebeneinander),
     S3 Rundgang, S4 Schnitzeljagd, S5 schnelle Rallye, S6 Selbst planen (als R14), S7 QR-Code
     (nach R12), S8 Highlight-Feld (nach Dairen).
+  - **S1 und S2 sind gebaut** (24.12.2026). Der Planer kann Highlights, zeigt aber keine, bis
+    Janek die Orte bestätigt (J261, Liste `highlights-vorschlag.md`). Bestätigen erst, wenn S3 das
+    Feld zeigt. Das Blatt `StepSheet` hat noch keinen Aufrufer, S3 schließt es an.
   - Offen: J240 bis J246 und J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
 - [ ] **P134 Geschichte des Tages als Kreis** (E12), in derselben Skizze freigegeben. Plan:
   `p134-tageskreis.md`. Ein Paket, unabhängig von P133. Berührt `map_page.dart` wie S3, deshalb

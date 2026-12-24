@@ -974,6 +974,17 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J229 Die Seite zum Löschen verspricht, dass „jeder Verweis“ verschwindet.** Eine Kontonummer ohne
   Person bleibt an veröffentlichten Geschichten. **Empfehlung:** den Satz ändern, sobald Dairen D74
   und D78 beantwortet hat.
+- **J247 Schnitzeljagd: lieber eine Station weniger, dafür öfter eine andere Route (E-725)?** Es
+  betrifft nur Leute, die neu starten, ohne zu spielen. **Empfehlung, so gebaut:** nein, die volle
+  Jagd geht vor.
+- **J261 Welche Orte sind Highlights (P133)?** Je Stadt „wie empfohlen“ oder die Nummern nennen,
+  Liste in `docs/rebuild/highlights-vorschlag.md`. **Empfehlung:** wie empfohlen. Solange die
+  Antwort fehlt, zeigt die App keine Highlights.
+- **J262 Dürfen kleine Städte auch weniger bekannte Orte bekommen (E-786)?** Passau, Piran und
+  Göttingen. **Empfehlung:** ja, bis zu fünf je Stadt, von Hand gewählt.
+- **J263 Soll die Überschrift einer Frage bei größter Schrift auf sehr kleinen Handys kleiner
+  werden (P133)?** Sie füllt dort das Blatt, die Antworten sieht man erst nach dem Rollen.
+  **Empfehlung:** nein, wer so große Schrift einstellt, braucht sie.
 - **J260 Was zeigt „Station dazunehmen“ bei „Selbst planen“ (P133)?** Geschichten haben in der App
   keinen Ortsnamen, nur Titel und Anreißer, und der Titel verrät manchmal die Lösung.
   **Empfehlung:** Anreißer, Kategorie und Entfernung, den Titel nur bei „Ich leite nur“.

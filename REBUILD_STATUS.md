@@ -5901,7 +5901,7 @@ eine Fundstelle.
 | E-476 | **Das Ergebnis sagt nicht, warum es keinen Abschlussbonus gab.** | 3 | Server liefert `speed_refused` (PR 121), die App zeigt es noch nicht |
 | E-478 | **Der rote Knopf brach bei sehr großer Schrift mitten im Wort.** | 2 | behoben (P126) |
 | E-479 | **Bei größter Schrift auf 320 px bricht „Mein Profil“ im Wort**, und die Leiste einer Runde liegt über einem Teil der Kartenrechte. | 3 | offen |
-| E-480 | **`PrimaryButton` blendet sich gesperrt nicht selbst ab**, das ist Sache des Aufrufers. Nachgezählt: Alle taten es bis auf die Zustimmung der Ortsfragen. | 3 | behoben |
+| E-480 | **`PrimaryButton` blendet sich gesperrt nicht selbst ab**, das war Sache des Aufrufers. Seit P133 ist er gesperrt von selbst grau und flach, 15 eigene Abblendungen sind weg. | 3 | behoben |
 | E-481, E-482 | **Zwei Regeln im Plan des Rundgangs waren falsch:** Ein vom Server abgelehnter Stopp kann nicht wieder aufgehen, und eine geplante Rückfrage konnte nie erscheinen. | 2 | Plan berichtigt |
 | E-483 | **Stopps, die es nicht mehr gibt, fielen still aus dem Vorschlag.** | 2 | behoben (P125) |
 | E-484 | **Die Fristen eines Rundgangs (24 Stunden, 7 Tage) galten nur beim Start der App**, nicht bei der Rückkehr aus dem Hintergrund. | 2 | behoben (P125) |
@@ -6031,6 +6031,15 @@ eine Fundstelle.
 | E-721 | **Die Karte zum Einsammeln versprach Gästen weiter 50 Coins** (Rest von E-502, Fund des Nachtests). | 2 | behoben (P121) |
 | E-740 | **Im Plan der Rallye hätte ein wiederholtes Speichern den Stand eines zweiten Geräts überschrieben.** Kommt die Antwort nicht an, meldet die Wiederholung jetzt einen Konflikt. | 1 | behoben (P126), gilt auch für die Datenbank (R19) |
 | E-741 | **Der Prototyp rechnet das Zeitlimit einer Rallye falsch:** in der Reihenfolge des Plans samt Rückweg. Es zählt das langsamste Team bis zur letzten Station. | 2 | im Neubau behoben (P126) |
+| E-722 | **Der Hinweis auf der leeren Karte verschwieg, dass das Netz fehlt.** Das Reisebuch nannte den Grund, die Karte nicht. | 3 | behoben (P121) |
+| E-723 | **Die Geschichte über der Schnitzeljagd war komplett gelb unterstrichen.** Über der Jagd liegt kein `Scaffold` unter der Seite, und ohne `Material` warnt Flutter mit gelben Strichen. `sheetTransitionPage` bringt es jetzt mit. | 2 | behoben (P121) |
+| E-724 | **Bei sehr langsamem Netz brachte ein Fund nie Coins.** Kam der Aufruf nach mehr als 30 s an, galt die Ortung als zu alt. Jetzt gibt es einmal eine frische Ortung und einen zweiten Versuch, aber nur nach echter Verzögerung, nicht bei falsch gestellter Uhr. | 2 | behoben (P121) |
+| E-725 | **Acht bekannte Geschichten, siebenmal dieselbe Jagd über 30 Minuten.** Kein Fehler: An 12 von 60 Startpunkten der Altstadt passen vier neue Stationen nur auf ein bis sechs Arten in die Zeit. Wer die Jagd spielt, bekommt danach eine andere (E-557). Breiter würfeln half kaum (23 auf 20 von 100 bei 60 Minuten) und ist nicht drin. | 3 | so gewollt (J247) |
+| E-726 | **Räumt Android die App mitten im Rätsel ab, ist die halbe Antwort weg.** Das Rätsel selbst ist wieder offen, Tipps und Versuche stimmen. | 3 | offen, nach v1 |
+| E-727 | **Nach dem Drehen auf Tabletgröße war die Figur einmal ein schwarzes Rechteck**, bis zum Neustart. Am Emulator nachgestellt, kein echtes Tablet. | 3 | offen (J218) |
+| E-785 | **Reichte die Zeit nicht, nannte der Rundgang eine zu lange.** Er probierte nur 60, 90, 120, 180 und 240 Minuten; im Beispiel P7 genügen 40. | 3 | behoben (P133 S1) |
+| E-786 | **Kleine Städte haben kaum Highlights.** Ab acht Wikipedia-Sprachen bleiben in Passau 1, in Piran 2 und in Göttingen 3 empfohlene Orte. | 3 | offen (J262) |
+| E-790 | **Wurde der rote Knopf unter dem Finger gesperrt, blieb er eingedrückt** und warf eine Ausnahme. | 3 | behoben (P133 S2) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
 | E-713 | **Mit einem alten Anmeldeschlüssel ließe sich nach dem Löschen noch eine Datei hochladen,** wenn die Regel des Speichers nicht `is_registered()` prüft. | 2 | Regel vorgeschlagen (D79) |
 | E-714 | **Im Entwurf der Rallye galt ein geschlossenes Konto als Gast.** | 2 | behoben im Entwurf (PR #121) |
