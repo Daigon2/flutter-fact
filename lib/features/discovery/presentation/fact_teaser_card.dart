@@ -288,7 +288,7 @@ class FactTeaserCard extends StatelessWidget {
             // Auf einem kleinen Telefon nähme die Handlung bei dreifacher
             // Schrift die ganze Karte ein, samt Text und Pfeil (E-760).
             child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 2,
+              maxScaleFactor: 2.3,
               child: _pill(),
             ),
           ),

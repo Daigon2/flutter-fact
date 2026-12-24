@@ -79,6 +79,8 @@ void main() {
         const AnchorId('tab-profil'),
         // Ohne Kamera kein echter Ballon, also das Ersatzrechteck (P33).
         const AnchorId('balloon-placeholder'),
+        // Die Ortung sucht noch, ihre Anzeige steht also da (P134).
+        const AnchorId('location-status'),
         const AnchorId('coins'),
         // Der Modus-Umschalter ist in v1 aus (J6, P32), seine Knöpfe melden
         // sich nur an, wenn `MapMode.switcherVisible` ihn einschaltet.
