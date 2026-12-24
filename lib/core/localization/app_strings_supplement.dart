@@ -195,11 +195,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'FACT zeigt dir Geschichten in deiner Nähe und prüft beim Sammeln, ob du vor Ort bist. Dafür braucht die App deinen Standort.',
     'map.locPrime.detailsLink': 'Was mit deinem Standort passiert',
     // Alle Fälle, in denen der Standort den Server erreicht, dieselben wie in
-    // Abschnitt 4 der Datenschutzerklärung: Sammeln, Fußweg (P41), eigene
-    // Geschichte (P83, E-238). Wer den Standort an einer weiteren Stelle
+    // Abschnitt 4 der Datenschutzerklärung: Sammeln, Fußweg (P41), Rundgang
+    // (P142), eigene Geschichte (P83, E-238). Wer den Standort an einer weiteren Stelle
     // verschickt, muss diesen Text vorher ändern. Vorläufig, J84.
     'map.locPrime.details':
-        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht.\n\nBeim Sammeln prüfen wir damit, ob du vor Ort bist.\n\nSolange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet.\n\nEine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht.\n\nBeim Sammeln prüfen wir damit, ob du vor Ort bist.\n\nSolange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet. Planst du einen Rundgang, geht auch dessen Startpunkt dorthin.\n\nEine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
     // Tutorial, Schritt 4 nur über das Reisebuch (P47, J10).
     'tour.journal.body':
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
@@ -860,7 +860,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'collect.notice.network':
         'Für diesen Fund gab es keine Coins, weil keine Verbindung zum Server zustande kam.',
     'collect.notice.unconfirmed':
-        'Dein Fund ist gespeichert, aber der Server hat ihn nicht bestätigt.',
+        'Dein Fund ist gespeichert, aber der Server hat ihn nicht bestätigt. Vielleicht fehlen dir dafür die Coins.',
     'collect.notice.alreadyCollected':
         'Diesen Fakt hast du schon einmal gesammelt. Coins gibt es dafür nur beim ersten Mal.',
     // P72: die Datenschutzerklärung geht nicht auf, etwa weil kein Browser
@@ -1208,7 +1208,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Kartennachweis, immer sichtbar auf der Karte (P83). Die PWA schaltet
     // ihn auf der Hauptkarte ab (`attributionControl: false`,
     // `screen-map.jsx:2934`, E-247).
-    'map.attribution.osm': '© OpenStreetMap-Mitwirkende',
+    'map.attribution.show': 'Kartenquellen anzeigen',
     'map.attribution.hint': 'Öffnet die Urheberrechtsseite von OpenStreetMap',
     'map.attribution.openFailed':
         'Die Seite ließ sich nicht öffnen. Du findest sie unter {address}.',
@@ -1561,26 +1561,63 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Mit einem Konto sammelst du beim nächsten Mal Fakten und Coins.',
     // Der Rundgang (P125). Eigene Texte, wo die Quelle auf Deutsch „Tour“ sagt
     // (J136) oder den Fall nicht kennt.
-    'walk.title': 'Lust auf einen Rundgang?',
-    'walk.sub':
-        'Wir suchen Geschichten aus, die du noch nicht kennst. Am Ende bist du wieder am Start.',
+    'walk.wish.title': 'Worauf hast du Lust?',
+    'walk.wish.highlights': 'Highlights',
+    'walk.wish.all': 'Alles',
+    'walk.noTours': 'Hier gibt es noch keine Rundgänge.',
+    'walk.allKnown': 'Hier kennst du schon alles.',
+    'walk.almostAllKnown': 'Hier kennst du schon fast alles.',
+    'walk.elsewhere': 'Woanders',
+    'walk.retry': 'Nochmal',
+    'walk.start.here': 'Hier, wo ich bin',
+    'walk.start.highlights': 'Mitten in den Highlights',
+    'walk.start.onFoot.one': '{n} Minute zu Fuß',
+    'walk.start.onFoot.other': '{n} Minuten zu Fuß',
+    'walk.start.away': '{distance} von dir',
+    'walk.start.elsewhereSub': 'Suchen oder auf der Karte zeigen',
+    'walk.start.onMap': 'Auf der Karte wählen',
+    'walk.start.searchTitle': 'Wo willst du starten?',
+    'walk.start.pinTitle': 'Zeig auf deinen Start',
+    'walk.around.many': 'Viele Geschichten ringsum',
+    'walk.around.some': 'Einige Geschichten ringsum',
+    'walk.around.few': 'Wenige Geschichten ringsum',
+    'walk.around.none': 'Keine Geschichten ringsum',
+    'walk.time.title': 'Wie viel Zeit hast du?',
+    'walk.time.unit': 'Minuten',
+    'walk.time.spoken': '{minutes}, {stops}, {distance}',
+    'walk.tooShort.now': 'In {n} Minuten geht hier kein Rundgang.',
+    'walk.filled': '{matching} und {others} am Weg.',
+    'walk.filled.highlights.one': '{n} Highlight',
+    'walk.filled.highlights.other': '{n} Highlights',
+    'walk.filled.matching.one': '{n} passende Geschichte',
+    'walk.filled.matching.other': '{n} passende Geschichten',
+    'walk.filled.others.one': '{n} andere Geschichte',
+    'walk.filled.others.other': '{n} andere Geschichten',
+    'walk.filled.none':
+        'Davon liegt hier nichts am Weg, dafür {n} andere Geschichten.',
+    'walk.overview.topics': 'Themen',
+    'walk.overview.start': 'Start',
+    'walk.overview.time': 'Zeit',
+    'walk.overview.stops': 'Stopps',
+    'walk.stops.highlight': 'Highlight',
+    'walk.stops.least': 'Drei Stopps bleiben mindestens.',
+    'walk.map.city': 'Karte mit den Geschichten der Stadt',
+    'walk.map.start': 'Karte rund um deinen Start',
+    'walk.map.route': 'Karte mit deiner Route',
     'walk.minutes': '{n} Minuten',
-    'walk.plan': 'Rundgang planen',
-    'walk.showRoute': 'Route ansehen',
     'walk.replan': 'Neu planen',
     'walk.replanAsk':
         'Neu planen? Deine Änderungen an den Stopps gehen dabei verloren.',
     'walk.keepStops': 'Stopps behalten',
     'walk.loading': 'Geschichten werden geladen …',
     'walk.loadFailed': 'Die Geschichten lassen sich gerade nicht laden.',
-    'walk.tooFew': 'Hier liegen zu wenige Geschichten für einen Rundgang.',
-    'walk.tooFewElsewhere': 'Hier klappt es:',
+    'walk.tooFew':
+        'Hier gibt es noch zu wenige Geschichten. Wähl einen anderen Start.',
     'walk.tooShort':
         'In {n} Minuten geht hier kein Rundgang. Ab {from} Minuten schon.',
-    'walk.short': 'Mehr als {n} Minuten geben die Geschichten hier nicht her.',
+    'walk.short': 'Mehr als {n} Minuten gibt deine Auswahl hier nicht her.',
     'walk.matches': '{n} von {total} Stopps passen zu {topics}.',
-    'walk.start.choose': 'Wähle, wo es losgehen soll.',
-    'walk.start.title': 'Wo soll es losgehen?',
+    'walk.start.title': 'Wo geht’s los?',
     'walk.start.imprecise': 'Dein Standort ist gerade zu ungenau.',
     'walk.start.share': 'Standort freigeben',
     'walk.start.off': 'Der Standort ist aus.',
@@ -1590,10 +1627,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.note.proposal':
         'Die Route ist ein Vorschlag. Achte unterwegs auf Verkehr und Wege.',
     'walk.note.meters': 'Die Meter sind aus der Luftlinie geschätzt.',
+    'walk.note.onFoot': 'Strecke und Zeit gelten für den echten Fußweg.',
+    'walk.note.longer':
+        'Zu Fuß dauert das etwa {n} Minuten länger, als du wolltest. Nimm '
+        'Stopps heraus, wenn es kürzer sein soll.',
     'walk.note.open':
         'Lass die App beim Gehen offen, sonst springen die Geschichten nicht auf.',
-    'walk.nothingFits': 'Hier passt kein Stopp mehr dazu.',
-    'walk.addStop': '+ 1 Stopp',
     'walk.stopsGone':
         'Nicht mehr alle Geschichten sind da. Route und Zeit sind neu berechnet.',
     'walk.allCollected':
@@ -1650,6 +1689,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Eine Schnitzeljagd und ein Rundgang gehen nicht gleichzeitig.',
     // P133: der Kopf von `StepSheet`, für die Vorlesehilfe.
     'steps.progress': 'Frage {n} von {total}',
+    // P134: der goldene Kreis auf der Karte.
+    'daily.circle.intro':
+        'Jeden Morgen steht hier eine neue Geschichte. Tipp drauf!',
+    'daily.circle.label': 'Geschichte des Tages, {day}. {month}',
+    'daily.circle.months':
+        'Januar Februar März April Mai Juni Juli August September Oktober November Dezember',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -1749,7 +1794,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'FACT shows you stories nearby and checks that you’re there when you collect one. For that, the app needs your location.',
     'map.locPrime.detailsLink': 'What happens with your location',
     'map.locPrime.details':
-        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it.\n\nWhen you collect a story, we use it to check that you are really there.\n\nWhile you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route.\n\nA story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
+        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it.\n\nWhen you collect a story, we use it to check that you are really there.\n\nWhile you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route. When you plan a tour, its starting point goes there too.\n\nA story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
     'tour.journal.body':
         'Your travel book keeps every story you\'ve collected.',
     'challenge.hotspot.noCityHere':
@@ -2222,7 +2267,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'collect.notice.network':
         "No coins for this find, as the app couldn't reach the server.",
     'collect.notice.unconfirmed':
-        "Your find is saved, but the server didn't confirm it.",
+        "Your find is saved, but the server didn't confirm it. You may not get coins for it.",
     'collect.notice.alreadyCollected':
         "You've collected this story before. You only get coins the first time.",
     'legal.privacyOpenFailed':
@@ -2538,7 +2583,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'imprint.mapData': 'Map data',
     'imprint.mapDataBody':
         'Map data © OpenStreetMap contributors, available under the Open Database License. Map tiles by OpenFreeMap, map schema © OpenMapTiles.',
-    'map.attribution.osm': '© OpenStreetMap contributors',
+    'map.attribution.show': 'Show map sources',
     'map.attribution.hint': 'Opens the OpenStreetMap copyright page',
     'map.attribution.openFailed':
         "Couldn't open the page. You can find it at {address}.",
@@ -2875,26 +2920,62 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.reward.guestBody':
         'With an account you’ll collect stories and coins next time.',
     // Der Rundgang (P125).
-    'walk.title': 'Fancy a tour?',
-    'walk.sub':
-        'We pick stories you don\'t know yet. You finish where you started.',
+    'walk.wish.title': 'What are you in the mood for?',
+    'walk.wish.highlights': 'Highlights',
+    'walk.wish.all': 'Everything',
+    'walk.noTours': 'There are no tours here yet.',
+    'walk.allKnown': 'You already know every story here.',
+    'walk.almostAllKnown': 'You already know almost every story here.',
+    'walk.elsewhere': 'Somewhere else',
+    'walk.retry': 'Try again',
+    'walk.start.here': 'Right where I am',
+    'walk.start.highlights': 'Right among the highlights',
+    'walk.start.onFoot.one': '{n} minute on foot',
+    'walk.start.onFoot.other': '{n} minutes on foot',
+    'walk.start.away': '{distance} from you',
+    'walk.start.elsewhereSub': 'Search or point on the map',
+    'walk.start.onMap': 'Choose on the map',
+    'walk.start.searchTitle': 'Where would you like to start?',
+    'walk.start.pinTitle': 'Point to your start',
+    'walk.around.many': 'Many stories around here',
+    'walk.around.some': 'Some stories around here',
+    'walk.around.few': 'Few stories around here',
+    'walk.around.none': 'No stories around here',
+    'walk.time.title': 'How much time do you have?',
+    'walk.time.unit': 'minutes',
+    'walk.time.spoken': '{minutes}, {stops}, {distance}',
+    'walk.tooShort.now': '{n} minutes is too short for a tour here.',
+    'walk.filled': '{matching} and {others} along the way.',
+    'walk.filled.highlights.one': '{n} highlight',
+    'walk.filled.highlights.other': '{n} highlights',
+    'walk.filled.matching.one': '{n} matching story',
+    'walk.filled.matching.other': '{n} matching stories',
+    'walk.filled.others.one': '{n} other story',
+    'walk.filled.others.other': '{n} other stories',
+    'walk.filled.none':
+        'None of that is on the way here, but {n} other stories are.',
+    'walk.overview.topics': 'Topics',
+    'walk.overview.start': 'Start',
+    'walk.overview.time': 'Time',
+    'walk.overview.stops': 'Stops',
+    'walk.stops.highlight': 'Highlight',
+    'walk.stops.least': 'At least three stops stay in.',
+    'walk.map.city': 'Map with the stories of the city',
+    'walk.map.start': 'Map around your start',
+    'walk.map.route': 'Map with your route',
     'walk.minutes': '{n} minutes',
-    'walk.plan': 'Plan my tour',
-    'walk.showRoute': 'See the route',
     'walk.replan': 'Plan again',
     'walk.replanAsk':
         'Plan again? You will lose the changes you made to your stops.',
     'walk.keepStops': 'Keep my stops',
     'walk.loading': 'Loading stories…',
     'walk.loadFailed': 'The stories won\'t load right now.',
-    'walk.tooFew': 'There aren\'t enough stories here for a tour.',
-    'walk.tooFewElsewhere': 'These places work:',
+    'walk.tooFew': 'There are too few stories here yet. Choose another start.',
     'walk.tooShort':
         '{n} minutes is too short for a tour here. {from} minutes is enough.',
-    'walk.short': 'The stories here only fill {n} minutes.',
+    'walk.short': 'Your choice is good for {n} minutes here at most.',
     'walk.matches': '{n} of {total} stops match {topics}.',
-    'walk.start.choose': 'Choose where you want to start.',
-    'walk.start.title': 'Where do you want to start?',
+    'walk.start.title': 'Where do you start?',
     'walk.start.imprecise': 'Your location isn\'t precise enough right now.',
     'walk.start.share': 'Share my location',
     'walk.start.off': 'Location is turned off.',
@@ -2904,10 +2985,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.note.proposal':
         'This route is a suggestion. Watch out for traffic and paths.',
     'walk.note.meters': 'Distances are estimated from straight lines.',
+    'walk.note.onFoot': 'Distance and time are for the real walking route.',
+    'walk.note.longer':
+        'On foot this takes about {n} minutes longer than you wanted. Remove '
+        'stops if you want it shorter.',
     'walk.note.open':
         'Keep the app open while you walk, or the stories won\'t pop up.',
-    'walk.nothingFits': 'No more stops fit in here.',
-    'walk.addStop': '+ 1 stop',
     'walk.stopsGone': 'Some stories are gone. We updated your route and time.',
     'walk.allCollected':
         'You already had all of those stops. Here\'s a new route.',
@@ -2962,6 +3045,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.homeAnnounce': 'You\'re back at the start',
     'walk.huntAsk': 'You can\'t do a hunt and a tour at the same time.',
     'steps.progress': 'Question {n} of {total}',
+    'daily.circle.intro': "There's a new story here every morning. Tap it!",
+    'daily.circle.label': 'Story of the day, {month} {day}',
+    'daily.circle.months':
+        'January February March April May June July August September October November December',
   },
 };
 

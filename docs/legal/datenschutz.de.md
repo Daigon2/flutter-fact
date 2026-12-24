@@ -89,7 +89,7 @@ Hintergrund.
 Auf deinem Gerät nutzt die App den Standort für die Karte, die Entfernung zu
 Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
 
-**An uns geht ein Standort in genau drei Fällen:**
+**An uns geht ein Standort in genau vier Fällen:**
 
 1. **Beim Sammeln mit Konto.** Die App schickt Breite, Länge, die Genauigkeit
    der Messung, den Zeitpunkt der Messung und die Nummer des Fakts. Der Server
@@ -108,7 +108,8 @@ Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
    (Abschnitt 6). Wählst du eine andere Stelle, erfahren wir nicht, wo du selbst
    bist. Was bei der Suche nach einer Adresse passiert, steht in Abschnitt 9.8.
 3. **Wenn du auf „Weg zeigen“ tippst.** Die App schickt deinen Standort, auf
-   ungefähr zehn Meter gerundet, und den Ort des Fakts an unseren Server. Der fragt
+   ungefähr zehn Meter gerundet, und den Ort des Fakts an unseren Server. Auf dem
+   Rückweg eines Rundgangs ist das Ziel dein Startpunkt, ebenso gerundet. Der Server fragt
    damit beim Dienst openrouteservice nach dem Fußweg (Abschnitt 9.9). Solange du
    dir den Weg zeigen lässt und die Karte zu sehen ist, schickt die App deinen
    aktuellen Standort erneut: wenn du vom Weg abkommst, oder wenn noch kein Weg
@@ -117,8 +118,16 @@ Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
    Angaben zu deinem Konto schickt sie dabei nicht mit, auch wenn du angemeldet
    bist. Wir speichern weder deinen Standort noch den Weg. Bei Zielen, die mehr als
    zehn Kilometer entfernt sind, fragt die App nicht.
+4. **Wenn du einen Rundgang planst.** Steht der Vorschlag, schickt die App den
+   Startpunkt, auf ungefähr zehn Meter gerundet, und die Orte der Stopps an unseren
+   Server. Der Startpunkt ist dein Standort, wenn du keinen anderen wählst. Der Server
+   fragt damit bei openrouteservice nach dem Fußweg über alle Stopps (Abschnitt 9.9).
+   Änderst du den Rundgang, fragt die App neu, höchstens zehnmal, bis du das Planen
+   schließt. Angaben zu deinem Konto schickt sie nicht mit, und wir speichern weder den
+   Startpunkt noch den Weg. [PRÜFEN: Dieser Fall und der Satz zum Rückweg in Fall 3
+   gelten erst, wenn der Schalter `walking-tour` an ist]
 
-Dieselben drei Fälle nennt die App vor der Standortabfrage, auf der Erklärkarte hinter
+Dieselben vier Fälle nennt die App vor der Standortabfrage, auf der Erklärkarte hinter
 dem Link „Was mit deinem Standort passiert“.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Den Zugriff auf den Standort am
@@ -307,9 +316,10 @@ gefunden haben]
 
 ### 9.9 openrouteservice (Fußwege)
 
-Den Fußweg zu einem Fakt berechnet openrouteservice, ein Dienst der HeiGIT gGmbH in
+Den Fußweg zu einem Fakt und über einen Rundgang berechnet openrouteservice, ein Dienst der HeiGIT gGmbH in
 Heidelberg. In den Fällen aus Abschnitt 4 fragt unser Server dort nach. Der Dienst
-erhält deinen auf ungefähr zehn Meter gerundeten Standort und den Ort des Fakts.
+erhält deinen auf ungefähr zehn Meter gerundeten Standort und den Ort des Fakts, bei
+einem Rundgang den ebenso gerundeten Startpunkt und die Orte der Stopps.
 Deine IP-Adresse und Angaben zu deinem Konto erhält er nicht, denn die Anfrage kommt
 von unserem Server.
 

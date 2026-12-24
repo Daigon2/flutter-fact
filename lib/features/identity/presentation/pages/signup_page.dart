@@ -432,10 +432,9 @@ class _SignupPageState extends ConsumerState<SignupPage> with RestorationMixin {
       action: strings.text('auth.signIn'),
       onPressed: _openLogin,
     );
-    // Nach dem Anlegen ist „Anmelden“ der nächste Schritt. Bei großer Schrift
-    // läge es fünf Bildschirme weiter unten (P121, E-622).
+    // Nach dem Anlegen ist „Anmelden“ der nächste Schritt. Unter dem Formular
+    // müsste man erst dorthin rollen (P121, E-622, E-730).
     final bool loginFirst =
-        MediaQuery.textScalerOf(context).scale(10) > 14 &&
         submission.value == SignupStatus.emailConfirmationPending;
     final List<City> cities = ref.watch(citiesProvider).value ?? const <City>[];
     return Padding(

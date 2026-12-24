@@ -25,6 +25,7 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../tour_answers.dart';
 import '../tour_fixtures.dart';
 import '../tour_run_fixtures.dart';
 
@@ -57,6 +58,15 @@ void main() {
       ),
   ].map((Fact f) => f.copyWith(city: const FactCity('München'))).toList();
 
+  TourFix fixHere() => TourFix(
+    position: const MapPosition(
+      latitude: centerLatitude,
+      longitude: centerLongitude,
+    ),
+    accuracyInMeters: 12,
+    measuredAt: now,
+  );
+
   /// Startet die App neu, das Gerät bleibt dasselbe.
   ProviderContainer start({
     required List<double> highlights,
@@ -69,18 +79,8 @@ void main() {
       retry: (_, _) => null,
       overrides: [
         tourClockProvider.overrideWithValue(() => now),
-        tourFixProvider.overrideWithValue(
-          fix != null
-              ? fix()
-              : TourFix(
-                  position: const MapPosition(
-                    latitude: centerLatitude,
-                    longitude: centerLongitude,
-                  ),
-                  accuracyInMeters: 12,
-                  measuredAt: now,
-                ),
-        ),
+        _fix.overrideWith(() => _Fix(fix != null ? fix() : fixHere())),
+        tourFixProvider.overrideWith((ref) => ref.watch(_fix)),
         tourAccountProvider.overrideWith((ref) => ref.watch(_account)),
         _account.overrideWith(() => _Account(account)),
         activeTourStoreForAccountProvider.overrideWith(
@@ -100,7 +100,8 @@ void main() {
         collectedFactsStoreProvider.overrideWithValue(
           InMemoryCollectedFactsStore(collected),
         ),
-        positionCityProvider.overrideWithValue(munich),
+        _city.overrideWith(() => _City(munich)),
+        positionCityProvider.overrideWith((ref) => ref.watch(_city)),
         currentCityProvider.overrideWithValue(null),
       ],
     );
@@ -195,7 +196,7 @@ void main() {
     first.read(tourPlanningProvider.notifier)
       ..toggleHighlights()
       ..toggleTopic(FactTopic.nature)
-      ..plan();
+      ..answerAll();
     expect(plan(first).topics, <FactTopic>{FactTopic.nature});
     first.read(activeTourProvider.notifier).finish();
     await pumpEventQueue();
@@ -214,7 +215,7 @@ void main() {
       container.read(tourPlanningProvider.notifier)
         ..toggleHighlights()
         ..toggleTopic(FactTopic.nature)
-        ..plan()
+        ..answerAll()
         ..setOff();
       container.read(activeTourProvider.notifier).finish();
       container.read(tourPlanningProvider.notifier).open();
@@ -243,7 +244,7 @@ void main() {
     final ProviderContainer first = await opened(highlights: near);
     first.read(tourPlanningProvider.notifier)
       ..toggleHighlights()
-      ..plan();
+      ..answerAll();
     first.read(activeTourProvider.notifier).finish();
     await pumpEventQueue();
     expect(wish(await opened(highlights: near)).wantsHighlights, isFalse);
@@ -262,7 +263,7 @@ void main() {
     final ProviderContainer first = await opened(
       highlights: <double>[300, 600, 900],
     );
-    first.read(tourPlanningProvider.notifier).plan();
+    first.read(tourPlanningProvider.notifier).answerAll();
     expect(plan(first).matchingStops, isNotNull);
     first.read(activeTourProvider.notifier).finish();
     await pumpEventQueue();
@@ -318,11 +319,11 @@ void main() {
     );
     container.read(tourPlanningProvider.notifier)
       ..open()
-      ..toggleTopic(FactTopic.myth);
+      ..toggleTopic(FactTopic.nature);
     loading.complete(storiesAt(near));
     await pumpEventQueue();
     expect(wish(container).wantsHighlights, isFalse);
-    expect(wish(container).topics, <FactTopic>{FactTopic.myth});
+    expect(wish(container).topics, <FactTopic>{FactTopic.nature});
   });
 
   test(
@@ -330,26 +331,83 @@ void main() {
     () async {
       const List<double> near = <double>[300, 600, 900];
       final ProviderContainer first = await opened(highlights: near);
-      first.read(tourPlanningProvider.notifier).plan();
+      first.read(tourPlanningProvider.notifier).answerAll();
       final TourPlan before = plan(first);
       expect(before.highlights, hasLength(3));
       expect(<int>[
         for (final Fact stop in before.stops) stop.id.value,
       ], containsAll(<int>[1, 2, 3]));
-      expect(first.read(tourProposalStandProvider), TourProposalStand.current);
-      // Abgewählt ist es ein anderer Wunsch.
-      first.read(tourPlanningProvider.notifier).toggleHighlights();
-      expect(first.read(tourProposalStandProvider), TourProposalStand.outdated);
       await pumpEventQueue();
 
       final ProviderContainer second = await opened(highlights: near);
-      expect(wish(second).step, TourStep.route);
+      expect(wish(second).step, TourStep.overview);
       expect(wish(second).wantsHighlights, isTrue);
       expect(plan(second).highlights, before.highlights);
       expect(plan(second).matchingStops, before.matchingStops);
-      expect(second.read(tourProposalStandProvider), TourProposalStand.current);
     },
   );
+
+  group('gewählt wird erst mit offenem Blatt und bekannter Stadt', () {
+    for (final bool isOpenFirst in <bool>[false, true]) {
+      test('die Stadt kommt nach den Geschichten, das Blatt ist '
+          '${isOpenFirst ? 'schon offen' : 'noch zu'}', () async {
+        await KeyValueTourChoiceStore(device).write(
+          const TourChoice(hasHighlights: false, topics: <String>{'nature'}),
+        );
+        final ProviderContainer container = start(
+          highlights: <double>[300, 600, 900],
+        );
+        container.read(_city.notifier).set(null);
+        final TourPlanningNotifier planning = container.read(
+          tourPlanningProvider.notifier,
+        );
+        if (isOpenFirst) {
+          planning.open();
+        }
+        await pumpEventQueue();
+        container.read(_city.notifier).set(munich);
+        await pumpEventQueue();
+        if (!isOpenFirst) {
+          planning.open();
+        }
+        expect(wish(container).topics, <FactTopic>{FactTopic.nature});
+        expect(wish(container).wantsHighlights, isFalse);
+      });
+    }
+
+    test('die Ortung kommt nach den Geschichten und gilt trotzdem', () async {
+      final ProviderContainer container = start(
+        highlights: <double>[2000, 2500, 3000],
+        fix: () => null,
+      );
+      await pumpEventQueue();
+      container.read(_fix.notifier).set(fixHere());
+      container.read(tourPlanningProvider.notifier).open();
+      expect(wish(container).wantsHighlights, isFalse);
+    });
+
+    for (final bool isClosed in <bool>[true, false]) {
+      test('F8: die Karte liegt neben der Stadt, das Blatt ist '
+          '${isClosed ? 'zu' : 'offen'}: die Antworten bleiben', () async {
+        final ProviderContainer container = await opened(
+          highlights: <double>[300, 600, 900],
+        );
+        final TourPlanningNotifier planning = container.read(
+          tourPlanningProvider.notifier,
+        )..toggleTopic(FactTopic.nature);
+        if (isClosed) {
+          planning.close();
+        }
+        container.read(_city.notifier).set(null);
+        await pumpEventQueue();
+        planning.open();
+        container.read(_city.notifier).set(munich);
+        await pumpEventQueue();
+        expect(wish(container).topics, <FactTopic>{FactTopic.nature});
+        expect(wish(container).wantsHighlights, isTrue);
+      });
+    }
+  });
 
   test('jedes Konto hat seine letzte Wahl', () async {
     const List<double> near = <double>[300, 600, 900];
@@ -360,7 +418,7 @@ void main() {
     container.read(tourPlanningProvider.notifier)
       ..toggleHighlights()
       ..toggleTopic(FactTopic.nature)
-      ..plan();
+      ..answerAll();
     await pumpEventQueue();
 
     container.read(_account.notifier).set('b');
@@ -373,6 +431,30 @@ void main() {
 
 final NotifierProvider<_Account, String?> _account =
     NotifierProvider<_Account, String?>(() => _Account(null));
+
+final NotifierProvider<_City, City?> _city = NotifierProvider<_City, City?>(
+  () => _City(null),
+);
+
+class _City extends Notifier<City?> {
+  _City(this._first);
+  final City? _first;
+  @override
+  City? build() => _first;
+  void set(City? city) => state = city;
+}
+
+final NotifierProvider<_Fix, TourFix?> _fix = NotifierProvider<_Fix, TourFix?>(
+  () => _Fix(null),
+);
+
+class _Fix extends Notifier<TourFix?> {
+  _Fix(this._first);
+  final TourFix? _first;
+  @override
+  TourFix? build() => _first;
+  void set(TourFix? fix) => state = fix;
+}
 
 class _Account extends Notifier<String?> {
   _Account(this._first);

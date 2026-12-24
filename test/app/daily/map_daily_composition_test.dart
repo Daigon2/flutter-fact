@@ -58,7 +58,7 @@ void main() {
   Future<MapDailyInvite?> inviteFor({
     required DailyRepository repository,
     List<DailyRecord> guest = const <DailyRecord>[],
-    DailyMapSettings settings = const DailyMapSettings(appStarts: 2),
+    DailyMapSettings settings = const DailyMapSettings(),
     bool tutorialShown = true,
     bool tutorialPending = false,
     void Function(ProviderContainer container)? afterLoad,
@@ -124,10 +124,9 @@ void main() {
     expect(invite.answered, isFalse);
     expect(invite.eligible, isTrue);
     expect(invite.hiddenToday, isFalse);
-    expect(invite.allRead, isFalse);
   });
 
-  test('der Feed scheitert: keine Einladung, also kein Ballon', () async {
+  test('der Feed scheitert: keine Einladung, also kein Kreis', () async {
     final FakeDailyRepository repository = FakeDailyRepository(
       feedOf(today: question('a')),
     )..feedFailure = const DailyUnavailable();
@@ -135,7 +134,7 @@ void main() {
   });
 
   test(
-    'scheitert das Neuladen, verschwindet auch ein schon gezeigter Ballon',
+    'scheitert das Neuladen, verschwindet auch ein schon gezeigter Kreis',
     () async {
       final FakeDailyRepository repository = FakeDailyRepository(
         feedOf(today: question('a')),
@@ -155,31 +154,19 @@ void main() {
     expect(await inviteFor(repository: FakeDailyRepository(feedOf())), isNull);
   });
 
-  test(
-    'als Gast heute beantwortet: Titel statt Teaser, noch nicht alles',
-    () async {
-      final MapDailyInvite? invite = await inviteFor(
-        repository: FakeDailyRepository(
-          feedOf(
-            today: question('a'),
-            next: <DailyQuestion>[question('b')],
-            reveal: const DailyReveal(title: 'Titel a', body: 'B', source: 'Q'),
-          ),
-        ),
-        guest: <DailyRecord>[answered('a')],
-      );
-      expect(invite!.answered, isTrue);
-      expect(invite.headline, 'Titel a');
-      expect(invite.allRead, isFalse);
-    },
-  );
-
-  test('alles gelesen, wenn auch der Feed leer ist', () async {
+  test('als Gast heute beantwortet: Titel statt Teaser', () async {
     final MapDailyInvite? invite = await inviteFor(
-      repository: FakeDailyRepository(feedOf(today: question('a'))),
+      repository: FakeDailyRepository(
+        feedOf(
+          today: question('a'),
+          next: <DailyQuestion>[question('b')],
+          reveal: const DailyReveal(title: 'Titel a', body: 'B', source: 'Q'),
+        ),
+      ),
       guest: <DailyRecord>[answered('a')],
     );
-    expect(invite!.allRead, isTrue);
+    expect(invite!.answered, isTrue);
+    expect(invite.headline, 'Titel a');
   });
 
   test('Rätselstadt: die Stadt bleibt verdeckt, bis beantwortet', () async {
@@ -193,23 +180,21 @@ void main() {
     expect(invite.cityName, isNull);
   });
 
-  test('Schalter aus, erster Start oder Tutorial offen', () async {
+  test('Schalter aus, erster Start und Tutorial offen', () async {
     final FakeDailyRepository repository = FakeDailyRepository(
       feedOf(today: question('a')),
     );
     expect(
       (await inviteFor(
         repository: repository,
-        settings: const DailyMapSettings(balloonOn: false, appStarts: 9),
+        settings: const DailyMapSettings(isOn: false),
       ))!.eligible,
       isFalse,
     );
     expect(
-      (await inviteFor(
-        repository: repository,
-        settings: const DailyMapSettings(appStarts: 1),
-      ))!.eligible,
-      isFalse,
+      (await inviteFor(repository: repository, tutorialShown: false))!.eligible,
+      isTrue,
+      reason: 'gleich beim ersten Start (P134)',
     );
     expect(
       (await inviteFor(
@@ -227,10 +212,7 @@ void main() {
     expect(
       (await inviteFor(
         repository: repository,
-        settings: DailyMapSettings(
-          appStarts: 2,
-          hiddenOn: FakeDailyRepository.day,
-        ),
+        settings: DailyMapSettings(hiddenOn: FakeDailyRepository.day),
       ))!.hiddenToday,
       isTrue,
     );
@@ -238,7 +220,6 @@ void main() {
       (await inviteFor(
         repository: repository,
         settings: DailyMapSettings(
-          appStarts: 2,
           hiddenOn: FakeDailyRepository.day.subtract(const Duration(days: 1)),
         ),
       ))!.hiddenToday,

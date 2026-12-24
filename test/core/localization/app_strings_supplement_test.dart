@@ -695,8 +695,8 @@ void main() {
         'imprint.disputeBody',
         'imprint.mapData',
         'imprint.mapDataBody',
-        'map.attribution.osm',
         'map.attribution.hint',
+        'map.attribution.show',
         'map.attribution.openFailed',
         // F1: Bildnachweis für alle Bilder.
         'thenAndNow.hint',
@@ -890,22 +890,58 @@ void main() {
         // `nv1-kommentare-faelle.md` Abschnitt 3, vorläufig.
         // P125: der Rundgang. Der Prototyp zeigt andere Zahlen und hat für die meisten
         // Lagen keinen Satz.
-        'walk.title',
-        'walk.sub',
+        'walk.wish.title',
+        'walk.wish.highlights',
+        'walk.wish.all',
+        'walk.noTours',
+        'walk.allKnown',
+        'walk.almostAllKnown',
+        'walk.elsewhere',
+        'walk.retry',
+        'walk.start.here',
+        'walk.start.highlights',
+        'walk.start.onFoot.one',
+        'walk.start.onFoot.other',
+        'walk.start.away',
+        'walk.start.elsewhereSub',
+        'walk.start.onMap',
+        'walk.start.searchTitle',
+        'walk.start.pinTitle',
+        'walk.around.many',
+        'walk.around.some',
+        'walk.around.few',
+        'walk.around.none',
+        'walk.time.title',
+        'walk.time.unit',
+        'walk.time.spoken',
+        'walk.tooShort.now',
+        'walk.filled',
+        'walk.filled.highlights.one',
+        'walk.filled.highlights.other',
+        'walk.filled.matching.one',
+        'walk.filled.matching.other',
+        'walk.filled.others.one',
+        'walk.filled.others.other',
+        'walk.filled.none',
+        'walk.overview.topics',
+        'walk.overview.start',
+        'walk.overview.time',
+        'walk.overview.stops',
+        'walk.stops.highlight',
+        'walk.stops.least',
+        'walk.map.city',
+        'walk.map.start',
+        'walk.map.route',
         'walk.minutes',
-        'walk.plan',
-        'walk.showRoute',
         'walk.replan',
         'walk.replanAsk',
         'walk.keepStops',
         'walk.loading',
         'walk.loadFailed',
         'walk.tooFew',
-        'walk.tooFewElsewhere',
         'walk.tooShort',
         'walk.short',
         'walk.matches',
-        'walk.start.choose',
         'walk.start.title',
         'walk.start.imprecise',
         'walk.start.share',
@@ -915,9 +951,9 @@ void main() {
         'walk.start.moveMap',
         'walk.note.proposal',
         'walk.note.meters',
+        'walk.note.onFoot',
+        'walk.note.longer',
         'walk.note.open',
-        'walk.nothingFits',
-        'walk.addStop',
         'walk.stopsGone',
         'walk.allCollected',
         'walk.collected.one',
@@ -1085,6 +1121,9 @@ void main() {
         'moderation.blocks.playerScopeWithComments',
         'moderation.blocks.liftPlayerBodyWithComments',
         'comments.name.hint',
+        'daily.circle.intro',
+        'daily.circle.label',
+        'daily.circle.months',
       });
     });
 
@@ -1109,6 +1148,10 @@ void main() {
             'Markenname, Mittelpunkt und Titel, sprachfrei wie '
             '"FACT · " in daily.shareText (P94)',
         'profil.version': 'Version heißt auf Englisch Version (P83)',
+        'walk.wish.highlights': 'Highlights sagt man in beiden (P133)',
+        'walk.stops.highlight': 'Highlight sagt man in beiden (P133)',
+        'walk.overview.start': 'Start heißt auf Englisch Start (P133)',
+        'walk.time.spoken': 'nur Platzhalter und Kommas (P133)',
       };
 
       final Map<String, String> deutsch = supplementTextsFor(AppLanguage.de);
@@ -1549,7 +1592,8 @@ void main() {
           'ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. '
           'Solange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er '
           'über unseren Server an den Dienst openrouteservice, der den Fußweg '
-          'berechnet. Eine Geschichte, die du selbst einreichst, speichern wir '
+          'berechnet. Planst du einen Rundgang, geht auch dessen Startpunkt '
+          'dorthin. Eine Geschichte, die du selbst einreichst, speichern wir '
           'mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle '
           'auf der Karte wählst.',
         );
@@ -1560,7 +1604,8 @@ void main() {
           'needs it. When you collect a story, we use it to check that you are '
           'really there. While you have FACT show you the way to a story, it '
           'goes through our server to openrouteservice, a service that works '
-          'out the walking route. A story you submit yourself is saved with '
+          'out the walking route. When you plan a tour, its starting point '
+          'goes there too. A story you submit yourself is saved with '
           'its place. That is your location unless you pick a different spot '
           'on the map.',
         );

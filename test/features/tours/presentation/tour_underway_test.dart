@@ -203,6 +203,8 @@ void main() {
       ..firstFix = null;
     await walk(tester);
     expect(find.text('Der Standort ist aus.'), findsOneWidget);
+    // Ohne Entfernung steht das Thema allein da.
+    expect(find.textContaining(RegExp(r'· *$')), findsNothing);
     await tapText(tester, 'Einstellungen öffnen');
     expect(phone.events, <String>['ask']);
   });
@@ -213,8 +215,9 @@ void main() {
     await collect(tester, <int>[1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(find.text('Zum Startpunkt'), findsOneWidget);
     expect(find.textContaining('Richtung Süden'), findsOneWidget);
-    // Der Rückweg fragt niemanden nach einem Weg (N8).
-    expect(find.byKey(TourUnderway.wayKey), findsNothing);
+    // Einen Weg gibt es auch zurück, aber erst auf Wunsch (P142).
+    expect(find.byKey(TourUnderway.wayKey), findsOneWidget);
+    expect(find.text('Hier beenden'), findsOneWidget);
     phone.now = phone.now.add(const Duration(minutes: 3));
     await phone.locate(tester, phone.fixAt(49, accuracy: 5));
     expect(find.text('Geschafft!'), findsOneWidget);
@@ -468,6 +471,33 @@ void main() {
     await tapText(tester, 'Einsammeln');
     expect(asked, <FactId>[const FactId(101)]);
   });
+
+  for (final AppLanguage language in AppLanguage.values) {
+    testWidgets('U4: der Rückweg passt bei 320 dp und Schrift 3,0, '
+        '${language.code}', (tester) async {
+      final List<MapPosition> asked = <MapPosition>[];
+      phone.link = () => TourMapLink(
+        isHomeWayShown: true,
+        wayLength: '1,2 km zu Fuß',
+        onHomeWay: asked.add,
+      );
+      await walk(
+        tester,
+        language: language,
+        size: const Size(320, 640),
+        textScale: 3,
+      );
+      await phone.locate(tester, phone.fixAt(900, accuracy: 5));
+      await collect(tester, <int>[1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      await tester.ensureVisible(find.byKey(TourUnderway.wayKey));
+      await tester.pump();
+      await tester.tap(find.byKey(TourUnderway.wayKey));
+      expect(asked.single, center.position);
+      expect(find.text('1,2 km zu Fuß'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expectNoBrokenWords(tester);
+    });
+  }
 
   for (final bool isDark in <bool>[false, true]) {
     testWidgets('lesbar und treffbar, ${isDark ? 'dunkel' : 'hell'}', (

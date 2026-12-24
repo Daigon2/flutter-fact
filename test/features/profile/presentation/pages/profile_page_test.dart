@@ -374,7 +374,7 @@ void main() {
     await pumpApp(tester);
     await openProfile(tester);
     expect(find.text('Geschichte des Tages auf der Karte'), findsOneWidget);
-    expect(find.text('Goldener Ballon neben deiner Figur'), findsOneWidget);
+    expect(find.text('Goldener Kreis auf der Karte'), findsOneWidget);
     expect(find.byType(DailyMapSwitch), findsOneWidget);
   });
 

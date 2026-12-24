@@ -69,8 +69,7 @@ extension TourStartOnMap on TourStart {
 
 /// Ein Rundweg über [stops], vom Start und zurück.
 ///
-/// Trägt alles, was eine Änderung braucht: Zeit, Themen und die entfernten
-/// Stopps. „+ 1 Stopp“ holt nichts Entferntes zurück.
+/// Trägt den Wunsch, aus dem er entstand, und die entfernten Stopps.
 final class TourPlan {
   /// Erzeugt einen Plan. Normalerweise baut ihn der Planer; der gespeicherte
   /// Vorschlag wird hiermit wiederhergestellt.
@@ -105,6 +104,14 @@ final class TourPlan {
   /// Was jemand aus dieser Route entfernt hat.
   final Set<FactId> removed;
 
+  /// Der Rundweg als Folge gerader Stücke: Start, alle Stopps, Start.
+  late final List<MapPosition> ring =
+      List<MapPosition>.unmodifiable(<MapPosition>[
+        start.position,
+        for (final Fact stop in stops) tourStopPosition(stop),
+        start.position,
+      ]);
+
   /// Alle Teilstücke in Metern Luftlinie, auch hin und zurück.
   late final List<double> legsInMeters = _legs();
 
@@ -137,11 +144,6 @@ final class TourPlan {
     if (stops.isEmpty) {
       return const <double>[];
     }
-    final List<MapPosition> ring = <MapPosition>[
-      start.position,
-      for (final Fact stop in stops) tourStopPosition(stop),
-      start.position,
-    ];
     return <double>[
       for (int i = 1; i < ring.length; i++)
         ring[i - 1].distanceInMetersTo(ring[i]),

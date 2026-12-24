@@ -83,7 +83,7 @@ location while it is open, never in the background.
 On your device, the app uses your location for the map, the distance to facts,
 the scavenger hunt and the compass. None of this sends it to us.
 
-**A location is sent to us in exactly three cases:**
+**A location is sent to us in exactly four cases:**
 
 1. **When you collect with an account.** The app sends latitude, longitude,
    the accuracy of the reading, the time of the reading and the number of the
@@ -102,7 +102,8 @@ the scavenger hunt and the compass. None of this sends it to us.
    you are yourself. Section 9.8 explains what happens when you search for an
    address.
 3. **When you tap “Show the way”.** The app sends your location, rounded to about
-   ten metres, and the place of the fact to our server. The server uses them to ask
+   ten metres, and the place of the fact to our server. On the way back from a tour,
+   the destination is your starting point, rounded in the same way. The server uses them to ask
    the service openrouteservice for the walking route (section 9.9). As long as you
    have the way shown and the map is visible, the app sends your current location
    again: when you stray from the route, or when no route has arrived yet and you
@@ -110,8 +111,16 @@ the scavenger hunt and the compass. None of this sends it to us.
    hide the way or pick another destination. The app does not include any details of
    your account, even if you are signed in. We store neither your location nor the
    route. The app does not ask for places more than ten kilometres away.
+4. **When you plan a tour.** Once the suggestion is there, the app sends the starting
+   point, rounded to about ten metres, and the places of the stops to our server. The
+   starting point is your location unless you choose a different one. The server uses
+   them to ask openrouteservice for the walking route through all stops (section 9.9).
+   If you change the tour, the app asks again, ten times at most until you close the
+   planning. It does not include any details of your account, and we store neither the
+   starting point nor the route. [PRÜFEN: this case and the sentence about the way back
+   in case 3 only apply once the switch `walking-tour` is on]
 
-The app names the same three cases before it asks for your location, behind the link
+The app names the same four cases before it asks for your location, behind the link
 "What happens with your location" on the card that explains it.
 
 The legal basis is Art. 6(1)(b) GDPR. You grant access to location on the
@@ -293,10 +302,11 @@ nothing published by komoot about this for the service]
 
 ### 9.9 openrouteservice (walking routes)
 
-The walking route to a fact is worked out by openrouteservice, a service of HeiGIT
+The walking route to a fact and through a tour is worked out by openrouteservice, a service of HeiGIT
 gGmbH in Heidelberg, Germany. Our server asks it in the cases named in section 4. The
 service receives your location, rounded to about ten metres, and the place of the
-fact. It does not receive your IP address or any details of your account, because
+fact, or for a tour the starting point, rounded in the same way, and the places of the
+stops. It does not receive your IP address or any details of your account, because
 the request comes from our server.
 
 The legal basis is Art. 6(1)(b) GDPR: the route you ask for cannot be worked out

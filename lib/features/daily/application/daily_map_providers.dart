@@ -22,7 +22,7 @@ class DailyMapSettingsNotifier extends Notifier<DailyMapSettings> {
 
   /// Der Schalter im Profil.
   Future<void> setBalloonOn({required bool on}) =>
-      _save(state.copyWith(balloonOn: on));
+      _save(state.copyWith(isOn: on));
 
   /// „Für heute ausblenden“: die Karte unten bleibt bis zum nächsten
   /// Server-Tag weg.

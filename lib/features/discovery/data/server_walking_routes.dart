@@ -71,7 +71,16 @@ class _ServerCall implements WalkingRouteCall {
         'walking-route',
         question: <String, Object?>{
           'from': _json(question.from),
-          'to': _json(question.to),
+          if (question.via.isEmpty)
+            'to': _json(question.to)
+          else
+            'stops': <Object>[
+              for (final WalkingPoint stop in <WalkingPoint>[
+                ...question.via,
+                question.to,
+              ])
+                _json(stop),
+            ],
         },
         timeout: walkingRouteTimeout,
       ) {
