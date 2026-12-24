@@ -514,7 +514,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   J129, D38, D39.
 - [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Tester 1 bis 3 von 6
   sind durch (Gesamtnoten 3, 3 und 4). Die 4 kommt von großer Schrift und Vorlesehilfe. Die
-  Funde von Tester 1 sind behoben (PR 123), die von Tester 2 und 3 in Arbeit. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
+  Funde von Tester 1 und 2 sind behoben, die von Tester 3 in Arbeit, Tester 4 läuft. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,

@@ -5945,6 +5945,22 @@ eine Fundstelle.
 | E-547 | **Bei großer Schrift lag das Ziel von „Weg zeigen“ hinter der Karte unten.** Sie wird jetzt gemessen statt geschätzt. | 2 | behoben (P121) |
 | E-548 | **Die Fußgängerzone hatte keine Straßenränder, ausgerechnet in der Altstadt.** Unsere Regel für den Kartenstil blendet alle Wege aus, und die Kartendaten führen Fußgängerstraßen als Weg. Die PWA hat denselben Fehler. | 2 | behoben (P132). Rest: kurze goldene Stücke, wo zwei Platzflächen aneinanderstoßen |
 | E-549 | **Das Blatt des Rundgangs steht ohne Bewegung da,** während Fakt, Rätsel und Geschichte des Tages von unten kommen. | 3 | offen (P133) |
+| E-553 | **Wer die App im Funkloch öffnete, stand auch danach mit vollem Netz vor einer leeren Karte**, bis zum nächsten Start. Riverpod gab nach etwa zwei Minuten für immer auf. Jetzt lädt alles Gescheiterte gemeinsam nach, sobald der Server wieder antwortet (`load_recovery.dart`), und die Karte sagt es solange. | 1 | behoben (P121) |
+| E-554 | **Ohne Netz war das gekaufte T-Shirt weg.** Das Outfit stand nur im Speicher, jetzt je Konto auf dem Gerät. | 2 | behoben (P121) |
+| E-555 | **Wer nach der Registrierung zuerst das Passwort zurücksetzte, hatte seinen Benutzernamen verloren.** Er hing am Anmeldeknopf, jetzt an jeder neuen Sitzung. Der Name aus einem Google- oder Apple-Konto wird nie von selbst öffentlich. | 2 | behoben (P121) |
+| E-556 | **Ohne Netz Gesammeltes ging erst beim nächsten Start der App hoch.** Coins gibt es dafür weiter nicht, das ist die Regel des Servers. | 2 | behoben (P121) |
+| E-557 | **Die Schnitzeljagd führte zu schon gesammelten Geschichten**, obwohl neue in der Nähe lagen. | 2 | behoben (P121) |
+| E-558 | **Stimmen zum Vorlesen hießen „en-gb-x-gba-local“.** Jetzt „Stimme 2 · britisch“. | 3 | behoben (P121) |
+| E-559 | **Bei „Was ist erfunden?“ war die richtige Antwort rot.** | 2 | behoben (P121) |
+| E-560 | **Zahlen folgten nicht der Sprache**, und unter zehn Metern stand „0 m entfernt“. | 3 | behoben (P121) |
+| E-561 | **Im englischen Impressum stand „Deutschland“.** | 3 | behoben (P121) |
+| E-562 | **Die Suche nach der Heimatstadt sagte nur „Keine Stadt gefunden“**, als kenne die App London nicht. Jetzt nennt sie die Städte, die es gibt. | 3 | behoben (P121) |
+| E-563 | **Der Rückknopf im Kiosk hatte die falsche Beschriftung.** | 3 | behoben (P121) |
+| E-564 | **Nach dem neuen Passwort sagte nichts, dass es gilt.** | 3 | behoben (P121) |
+| E-565 | **Zwischen Registrierung und Anmeldung musste man die E-Mail zweimal tippen.** | 3 | behoben (P121) |
+| E-566 | **Mit VoiceOver oder TalkBack konnte man nach dem Elementbaum kein Konto anlegen:** Die Haken für Einwilligung und Alter ließen sich nicht auslösen. Insgesamt waren rund 56 Knöpfe mit Nachbartext verschmolzen oder ohne Aktion. Ein Wächtertest hält das fest, am Gerät ist es nicht geprüft. | 1 | behoben (P121) |
+| E-567 | **Die englischen Texte klangen übersetzt und nannten dieselbe Sache verschieden** (fact und story, riddle und puzzle). 236 Texte überarbeitet, Korrekturen am Prototyp stehen in `app_strings_corrections.dart`. Die Datenbank führt noch eigene englische Kategorienamen. | 2 | behoben (P121) |
+| E-568 | **Die Coin-Blase versprach Coins für Dinge, für die es keine gibt.** | 2 | behoben (P121) |
 | E-573 | **Ohne Bild war die halbe Geschichte ein leerer dunkler Verlauf**, die Knöpfe hingen darin 54 px zu tief. Jetzt das Bild der Stadt, 32 % hoch, je Geschichte ein anderer Ausschnitt. | 2 | behoben (P121) |
 | E-574 | **Weiße Knöpfe vor hellem Himmel hatten 1,9:1 Kontrast.** | 2 | behoben (P121) |
 | E-575 | **„Akte #29“, der Ort doppelt und eine Bildunterschrift ohne Bild** standen über jeder Geschichte. | 3 | behoben (P121) |
