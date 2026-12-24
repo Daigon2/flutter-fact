@@ -123,7 +123,9 @@ import 'package:fact_app/features/settings/data/key_value_language_preference_st
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_first_choice.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/features/tours/data/key_value_tour_choice_store.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/services/audio/audioplayers_tone_service.dart';
@@ -737,6 +739,11 @@ List<Override> productionOverrides({
         sink: ref.watch(diagnosticSinkProvider),
         account: account,
       ),
+    ),
+    // P133: die letzte Wahl von Highlights und Themen, je Konto.
+    tourChoiceStoreForAccountProvider.overrideWith(
+      (ref, String? account) =>
+          KeyValueTourChoiceStore(preferences, account: account),
     ),
     tourAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,

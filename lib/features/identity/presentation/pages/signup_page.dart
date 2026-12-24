@@ -139,9 +139,6 @@ class SignupPage extends ConsumerStatefulWidget {
   /// `fontSize: 30` des Hero-Titels. **Nicht** die 32 der Anmeldung.
   static const double heroTitleFontSize = 30;
 
-  /// Deckkraft des Primärknopfes während der Registrierung.
-  static const double submittingOpacity = 0.6;
-
   @override
   ConsumerState<SignupPage> createState() => _SignupPageState();
 }
@@ -562,18 +559,15 @@ class _SignupPageState extends ConsumerState<SignupPage> with RestorationMixin {
               ],
             ),
           ),
-          Opacity(
-            opacity: submitting ? SignupPage.submittingOpacity : 1,
-            child: PrimaryButton(
-              label: strings.text(
-                submitting ? 'onboarding.loading' : 'splash.createAccountCta',
-              ),
-              onPressed: submitting ? null : _submit,
-              // `padding: '15px', fontSize: 17` überschreiben die Maße von
-              // `.btn`.
-              padding: const EdgeInsets.all(15),
-              fontSize: 17,
+          PrimaryButton(
+            label: strings.text(
+              submitting ? 'onboarding.loading' : 'splash.createAccountCta',
             ),
+            onPressed: submitting ? null : _submit,
+            // `padding: '15px', fontSize: 17` überschreiben die Maße von
+            // `.btn`.
+            padding: const EdgeInsets.all(15),
+            fontSize: 17,
           ),
           AuthOAuthSection(strings: strings),
           const SizedBox(height: SignupPage.switchTopSpacing),

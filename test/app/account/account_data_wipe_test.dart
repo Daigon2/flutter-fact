@@ -54,6 +54,7 @@ import 'package:fact_app/features/settings/data/key_value_language_preference_st
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/features/tours/data/key_value_tour_choice_store.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -162,6 +163,8 @@ void main() {
       KeyValueLastCityCountStore.storageKeyFor('user-2'): '5',
       KeyValueLastReadStore.storageKeyFor('user-1'): '1,40',
       KeyValueLastReadStore.storageKeyFor('user-2'): '2,80',
+      KeyValueTourChoiceStore.storageKeyFor('user-1'): '{}',
+      KeyValueTourChoiceStore.storageKeyFor('user-2'): '{}',
       KeyValueRoundQueueStore.storageKeyFor('user-1'): '[]',
       KeyValueRoundQueueStore.storageKeyFor('user-2'): '[]',
       KeyValueKioskNudgeStore.storageKeyFor('user-1'): '1',
@@ -334,6 +337,9 @@ void main() {
     expect(stored(KeyValueActiveTourStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueActiveTourStore.storageKeyFor('user-2')), '{}');
     expect(container.exists(activeTourProvider), isFalse);
+    // P133, F9: die letzte Wahl geht mit, die des anderen Kontos bleibt.
+    expect(stored(KeyValueTourChoiceStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValueTourChoiceStore.storageKeyFor('user-2')), '{}');
     // P126: was in der Rallye noch wartet, geht mit dem Konto.
     expect(stored(KeyValueRoundQueueStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueRoundQueueStore.storageKeyFor('user-2')), '[]');

@@ -12,6 +12,7 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+import 'package:fact_app/features/tours/application/generated/highlights.g.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 
 const double centerLatitude = 48.1374;
@@ -47,6 +48,24 @@ Fact factAt(
   qualityScore: quality,
   isApproved: true,
 );
+
+/// Ein erfundener bestätigter Highlight-Ort, [north] und [east] Meter neben der
+/// Mitte.
+TourHighlightRecord highlightAt({
+  double north = 0,
+  double east = 0,
+  bool? isConfirmed = true,
+}) {
+  final FactCoordinates at = factAt(1, north: north, east: east).coordinates!;
+  return (
+    name: 'Ort',
+    wikidataId: 'Q1',
+    latitude: at.latitude,
+    longitude: at.longitude,
+    languages: 8,
+    isConfirmed: isConfirmed,
+  );
+}
 
 /// [count] Fakten bis [spread] Meter um die Mitte, Nummern ab 1.
 ///

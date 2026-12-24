@@ -123,8 +123,12 @@ void main() {
   ) async {
     await pumpLayer(tester);
     expect(notice, findsOneWidget);
+    // E-722: er sagt auch, dass es am Netz liegt.
+    final AppStrings de = AppStrings.of(AppLanguage.de);
     expect(
-      find.text(AppStrings.of(AppLanguage.de).text('map.stories.failed')),
+      find.text(
+        '${de.text('map.stories.failed')} ${de.text('failed.offline')}',
+      ),
       findsOneWidget,
     );
     expect(find.byType(GpsStatusPill), findsNothing);

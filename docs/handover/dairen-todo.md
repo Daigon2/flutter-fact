@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 24.12.2026 (P121, P125 to P130). Each item says what to do, why,
+sources on 21.12.2026. Last updated 24.12.2026 (P121, P125 to P130, P133). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
@@ -61,6 +61,12 @@ It is live since 24.12.2026 (database was empty, dump taken before). The drafts 
 - **D78:** may the bare account number stay at published stories? Recommendation: yes.
 - **D79:** three rules for the other drafts (own erase function, check for closed accounts, `is_registered()` in
   upload policies). Recommendation: yes. The six drafts already fit.
+
+**Two for the planned rally, not urgent.** The migration for it comes after #121 is decided; full text in section 9 of
+`docs/rebuild/nv1-rallye.md`.
+
+- **D80:** may unfinished plans be stored? Recommendation: yes, check the minimums only when a round is opened.
+- **D81:** how does the app read one plan? Recommendation: `rally_list_plans` with an optional id.
 
 - **D58:** a flag for grave stories? The final test found confetti under a story about the
   pogrom of 9 November 1938. The app now shows a calm line under every story, so nothing is
@@ -132,6 +138,9 @@ once they are on, so they need more thought.
   Janek has decided on the sentence in the privacy text (J161).
 - **D66:** where should "this is a highlight of the city" live? The new design of the tour setup (P133) needs it, and it is in no proposal yet.
   Recommendation: a flag at the fact with its own editor command, in a small migration once the design is final.
+  The design is final since 24.12.2026 (`p133-einrichten.md`, section 5). Until the field exists, the app ships a short list.
+- **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
+  Recommendation: yes, add 120 in the draft before the merge.
 
 That makes six drafts, and no more are planned. **Suggested order:** #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).

@@ -145,7 +145,7 @@ void main() {
     bool sparkle = false,
     FakeWalkingRoutes? walkingRoutes,
     DateTime Function() wayClock = DateTime.now,
-    String? account,
+    String? account = 'konto',
     bool Function()? online,
   }) {
     final ProviderContainer container = ProviderContainer(
@@ -738,6 +738,20 @@ void main() {
       await tester.pump();
       expect(find.text(hint), findsNothing);
       expect(find.text('50 🪙'), findsOneWidget);
+    });
+
+    testWidgets('ein Gast bekommt auch mit Netz keine versprochen (E-721)', (
+      tester,
+    ) async {
+      await stand(tester, online: true, account: null);
+      expect(find.text(hint), findsNothing);
+      expect(find.textContaining('🪙'), findsNothing);
+
+      await tap(tester, tapOn('7', 20));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(collected, <String>['7']);
+      expect(find.byType(FactCollectBurst), findsNothing);
+      await tester.pump(factCollectRevealDelay);
     });
 
     testWidgets('mit Netz bleibt alles beim Alten', (tester) async {
