@@ -504,13 +504,13 @@ void main() {
         'CREATE ACCOUNT',
         'FREE ACCOUNT',
         'Get started.',
-        'With an account your facts are on every device. Anything you collected as a guest comes along.',
+        'With an account, your stories are on every device. Anything you collected as a guest moves over with you.',
         'e.g. cityfox_m',
-        'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
-        'Min. 6 characters',
+        'Shown on the leaderboard, 3 to 24 characters. It can’t be changed later.',
+        'At least 6 characters',
         'HOME CITY · OPTIONAL',
-        'Search city…',
-        'Already a member?',
+        'Search for a city…',
+        'Already have an account?',
         'Sign in',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);

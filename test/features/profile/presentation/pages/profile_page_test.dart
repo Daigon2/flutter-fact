@@ -1314,7 +1314,7 @@ void main() {
               of: find.byType(FloatingTabBar),
               matching: find.text(
                 path == const CollectionRoute().location
-                    ? (language == AppLanguage.de ? 'Reisebuch' : 'Travel Book')
+                    ? (language == AppLanguage.de ? 'Reisebuch' : 'Travel book')
                     : (language == AppLanguage.de ? 'Spielen' : 'Play'),
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings_corrections.dart';
 import 'package:fact_app/core/localization/app_strings_supplement.dart';
 import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
 import 'package:fact_app/core/localization/number_text.dart';
@@ -32,6 +33,7 @@ import 'package:flutter/foundation.dart';
 class AppStrings {
   const AppStrings._({
     required this.language,
+    required this._corrections,
     required this._texts,
     required this._supplement,
     required this._fallbackTexts,
@@ -45,6 +47,9 @@ class AppStrings {
     final fallback = AppLanguage.fallback;
     return AppStrings._(
       language: language,
+      corrections:
+          correctedTextsByLanguage[language] ??
+          const <String, ({String was, String now})>{},
       texts: _textsFor(language),
       supplement: supplementTextsFor(language),
       fallbackTexts: _textsFor(fallback),
@@ -62,6 +67,7 @@ class AppStrings {
   /// Die Sprache, deren Texte diese Instanz liefert.
   final AppLanguage language;
 
+  final Map<String, ({String was, String now})> _corrections;
   final Map<String, String> _texts;
   final Map<String, String> _supplement;
   final Map<String, String> _fallbackTexts;
@@ -112,7 +118,8 @@ class AppStrings {
   /// Die Suchreihenfolge entspricht `window.t` aus `translations.jsx`:
   /// gewählte Sprache, dann Fallback-Sprache, dann der Schlüssel selbst. Dazu
   /// kommt je Sprache die handgepflegte Ergänzung, siehe [debugResolve] für
-  /// die vollständige Reihenfolge und ihre Begründung.
+  /// die vollständige Reihenfolge und ihre Begründung. Vor allem steht
+  /// [correctedTextsByLanguage]: Texte des Prototyps, die hier anders lauten.
   ///
   /// Ein unbekannter Schlüssel darf in Produktion keinen Absturz auslösen, im
   /// Test aber nicht durchrutschen. Deshalb `assert` plus Rückgabe des
@@ -127,13 +134,15 @@ class AppStrings {
     String key, {
     Map<String, String> params = const <String, String>{},
   }) {
-    final raw = debugResolve(
-      key,
-      texts: _texts,
-      supplement: _supplement,
-      fallbackTexts: _fallbackTexts,
-      fallbackSupplement: _fallbackSupplement,
-    );
+    final raw =
+        _corrections[key]?.now ??
+        debugResolve(
+          key,
+          texts: _texts,
+          supplement: _supplement,
+          fallbackTexts: _fallbackTexts,
+          fallbackSupplement: _fallbackSupplement,
+        );
     if (raw == null) {
       assert(
         false,

@@ -281,7 +281,7 @@ void main() {
     await pump(tester, language: AppLanguage.en);
     expect(
       tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
-      'Whatever you buy here, your avatar wears on the map with every step.',
+      'Your avatar wears whatever you buy here, everywhere you go on the map.',
     );
     await tester.tap(find.byKey(KioskPage.tabKey('map')));
     await tester.pumpAndSettle();
@@ -539,12 +539,12 @@ void main() {
   testWidgets('englisch und dunkel', (tester) async {
     await pump(tester, language: AppLanguage.en, theme: FactTheme.dark());
     expect(find.text('Shop'), findsOneWidget);
-    await tester.tap(find.text('Shirt'));
+    await tester.tap(find.text('T-shirt'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Navy T-shirt'), findsOneWidget);
     expect(
       find.text(
-        'Whatever you buy here, your avatar wears on the map with every step.',
+        'Your avatar wears whatever you buy here, everywhere you go on the map.',
       ),
       findsOneWidget,
     );

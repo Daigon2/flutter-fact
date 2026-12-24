@@ -2483,8 +2483,11 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('You can read the rest on site.'), findsOneWidget);
-      expect(find.text('Still 111 m away.'), findsOneWidget);
+      expect(
+        find.text('You can read the rest once you’re there.'),
+        findsOneWidget,
+      );
+      expect(find.text('111 m to go.'), findsOneWidget);
     });
   });
 
@@ -2511,7 +2514,7 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('✓ Collect fact · +37 coins · +7 XP'), findsOneWidget);
+      expect(find.text('✓ Collect story · +37 coins · +7 XP'), findsOneWidget);
     });
 
     testWidgets('ein Tipp sammelt genau einmal', (tester) async {
@@ -3057,7 +3060,7 @@ void main() {
         language: AppLanguage.en,
         size: const Size(320, 700),
       );
-      expect(find.text('✓ Collect fact'), findsOneWidget);
+      expect(find.text('✓ Collect story'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

@@ -1121,17 +1121,18 @@ void main() {
   });
 
   group('P47, der Wortlaut von Janek', () {
+    // Englisch nur die Wörter aus der Wortliste ersetzt (P121, E-567).
     // `map.locPrime.bodyTrue` stand hier bis P83 mit Janeks Satz aus J13. Der
     // war falsch (E-238) und ist ersetzt, die Wache dafür steht in der
     // Gruppe „P83“ unten.
     const Map<String, (String, String)> decided = <String, (String, String)>{
       'tour.journal.body': (
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
-        "Your Travel Book keeps every story you've collected.",
+        "Your travel book keeps every story you've collected.",
       ),
       'challenge.hero.descSolo': (
         'Entschlüssele Hinweise, löse Rätsel direkt vor Ort und sammle dabei Fakten.',
-        'Crack the clues, solve riddles on the spot and collect facts as you go.',
+        'Crack the clues, solve puzzles on the spot and collect stories as you go.',
       ),
       'tour.hunt.title': ('Schnitzeljagd', 'Scavenger hunt'),
       'challenge.hotspot.noCityHere': (

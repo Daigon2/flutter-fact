@@ -627,10 +627,10 @@ void main() {
     ) async {
       await pump(tester, language: AppLanguage.en);
 
-      expect(find.text('How hard, how long?'), findsOneWidget);
+      expect(find.text('Set up your hunt'), findsOneWidget);
       expect(
         find.text(
-          'Crack the clues, solve riddles on the spot and collect facts as '
+          'Crack the clues, solve puzzles on the spot and collect stories as '
           'you go.',
         ),
         findsOneWidget,

@@ -511,9 +511,9 @@ void main() {
             cost: 'Jeder Tipp senkt deine Belohnung um 3 Coins.',
           ),
           AppLanguage.en: (
-            first: '💡 Show a tip',
-            more: '💡 Show another tip',
-            cost: 'Each tip lowers your reward by 3 coins.',
+            first: '💡 Show a hint',
+            more: '💡 Show another hint',
+            cost: 'Each hint lowers your reward by 3 coins.',
           ),
         };
 

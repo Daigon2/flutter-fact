@@ -608,7 +608,7 @@ void main() {
     expect(find.text('VOL. 1 · BAVARIA · CAPITAL'), findsOneWidget);
     expect(find.text('MY JOURNEY'), findsOneWidget);
     expect(find.textContaining('Open the book'), findsOneWidget);
-    expect(find.text('‹ My Travel Book'), findsOneWidget);
+    expect(find.text('‹ My travel book'), findsOneWidget);
   });
 
   testWidgets('die Vorlesehilfe nennt beide Wege beim Namen', (tester) async {

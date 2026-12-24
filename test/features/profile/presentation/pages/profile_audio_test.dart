@@ -316,7 +316,7 @@ void main() {
         voices: const <SpeechVoice>[anna, daniel, kate],
         language: AppLanguage.en,
       );
-      final Finder header = find.text('Audio Guide');
+      final Finder header = find.text('Audio guide');
       await tester.ensureVisible(header);
       await tester.tap(header);
       await tester.pumpAndSettle();
@@ -339,7 +339,7 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, language: AppLanguage.en);
-      final Finder header = find.text('Audio Guide');
+      final Finder header = find.text('Audio guide');
       await tester.ensureVisible(header);
       await tester.tap(header);
       await tester.pumpAndSettle();
@@ -383,7 +383,7 @@ void main() {
           screen: const Size(320, 2400),
         );
         final Finder header = find.text(
-          language == AppLanguage.en ? 'Audio Guide' : 'Audio-Guide',
+          language == AppLanguage.en ? 'Audio guide' : 'Audio-Guide',
         );
         await tester.ensureVisible(header);
         await tester.tap(header);
