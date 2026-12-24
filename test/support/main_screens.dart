@@ -403,8 +403,22 @@ Future<void> _open(
       await go(const KioskRoute().location);
     case MainScreen.kioskBuy:
       await go(const KioskRoute().location);
-      await tap(find.text(strings.text('kiosk.slot.head')));
-      await tap(find.byKey(KioskPage.rowButtonKey('head', 'head_beanie')));
+      for (final Finder target in <Finder>[
+        find.text(strings.text('kiosk.slot.head')),
+        find.byKey(KioskPage.rowButtonKey('head', 'head_beanie')),
+      ]) {
+        await tester.scrollUntilVisible(
+          target,
+          120,
+          scrollable: find
+              .descendant(
+                of: find.byType(KioskPage),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tap(target);
+      }
     case MainScreen.profile:
       await go(const ProfileRoute().location);
     case MainScreen.medals:

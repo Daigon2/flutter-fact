@@ -8,6 +8,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -117,25 +118,38 @@ class _KioskPageState extends ConsumerState<KioskPage> {
     final KioskPurchaseState purchase = account == null
         ? KioskPurchaseState.idle
         : ref.watch(kioskPurchaseProvider(account));
+    // Bei großer Schrift nähme der Kopf fest oben fast den halben Schirm.
+    // Dann rollt er mit (E-618).
+    final bool headerScrolls = _isLarge(context);
+    final Widget header = _Header(
+      strings: strings,
+      colors: colors,
+      coins: account == null
+          ? null
+          : ref.watch(knownProgressProvider)?.coinBalance,
+      onClose: widget.onClose,
+    );
     return Material(
       color: colors.bg,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            _Header(
-              strings: strings,
-              colors: colors,
-              coins: account == null
-                  ? null
-                  : ref.watch(knownProgressProvider)?.coinBalance,
-              onClose: widget.onClose,
-            ),
+            if (!headerScrolls) header,
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  headerScrolls ? 0 : 12,
+                  16,
+                  32,
+                ),
                 children: <Widget>[
-                  Text(
+                  if (headerScrolls) ...<Widget>[
+                    header,
+                    const SizedBox(height: 12),
+                  ],
+                  WholeWordText(
                     strings.text('kiosk.intro'),
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 14,
@@ -247,7 +261,7 @@ class _KioskPageState extends ConsumerState<KioskPage> {
         ),
       ),
       const SizedBox(height: 10),
-      Text(
+      WholeWordText(
         // P44d: jede Abteilung wirkt sichtbar, also steht überall die
         // Erklärung der PWA (J60 erledigt).
         strings.text(category.subKey),
@@ -372,7 +386,7 @@ class _KioskPageState extends ConsumerState<KioskPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  Text(
+                                  WholeWordText(
                                     strings.text('kiosk.slot.$slot'),
                                     style: FactTypography.emphasis.copyWith(
                                       fontSize: 16,
@@ -391,17 +405,31 @@ class _KioskPageState extends ConsumerState<KioskPage> {
                                             'kiosk.slotItems',
                                             items.length,
                                           ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    // Bei großer Schrift ganz, mit Umbruch.
+                                    maxLines: _isLarge(context) ? null : 1,
+                                    overflow: _isLarge(context)
+                                        ? null
+                                        : TextOverflow.ellipsis,
                                     style: FactTypography.bodyText.copyWith(
                                       fontSize: 13,
                                       color: colors.ink3Text,
                                     ),
                                   ),
+                                  if (hasStandard && _isLarge(context))
+                                    Text(
+                                      strings.plural(
+                                        'kiosk.slotItems',
+                                        items.length,
+                                      ),
+                                      style: FactTypography.mono.copyWith(
+                                        fontSize: 12,
+                                        color: colors.ink3Text,
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
-                            if (hasStandard)
+                            if (hasStandard && !_isLarge(context))
                               Text(
                                 strings.plural('kiosk.slotItems', items.length),
                                 style: FactTypography.mono.copyWith(
@@ -500,12 +528,18 @@ Widget? _tryOnFigure(WidgetRef ref, KioskItem item, KioskFigureBuilder? build) {
 String _nameOf(AppStrings strings, String key, String label) =>
     kioskItemName(strings, key, label: label);
 
+/// Ob nebeneinander nicht mehr genug Platz ist.
+bool _isLarge(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 14;
+
 String _levelName(AppStrings strings, int level) {
   final LevelTier tier = levelTierFor(level.clamp(1, levelTiers.length));
   return strings.language == AppLanguage.de ? tier.nameDe : tier.nameEn;
 }
 
 /// Kopfzeile mit Zurück, Titel und Kontostand, `screen-profil.jsx:1585-1600`.
+///
+/// Bei großer Schrift bricht sie um, statt den Titel zu zerlegen.
 class _Header extends StatelessWidget {
   const _Header({
     required this.strings,
@@ -521,6 +555,58 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget back = _PillButton(
+      // „Zurück“ und nicht „Profil“ (P121, E-563): in den Kiosk führen auch
+      // die Coin-Blase der Karte, „Dein Weg“ und das Reisebuch.
+      label: '‹ ${strings.text('common.back')}',
+      onTap: onClose,
+    );
+    final Widget title = Semantics(
+      container: true,
+      header: true,
+      child: WholeWordText(
+        strings.text('kiosk.title'),
+        style: FactTypography.emphasis.copyWith(
+          fontSize: 20,
+          color: colors.ink,
+        ),
+      ),
+    );
+    final Widget? balance = switch (coins) {
+      null => null,
+      final int n => Semantics(
+        container: true,
+        label: strings.plural('kiosk.coinAria', n),
+        excludeSemantics: true,
+        liveRegion: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: colors.coinSoft,
+            borderRadius: const BorderRadius.all(Radius.circular(999)),
+            border: Border.all(color: colors.coin),
+          ),
+          child: Text(
+            '🪙 ${strings.number(n)}',
+            style: FactTypography.emphasis.copyWith(
+              fontSize: 14,
+              color: colors.goldText,
+            ),
+          ),
+        ),
+      ),
+    };
+    if (_isLarge(context)) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[back, title, ?balance],
+        ),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.bg,
@@ -531,48 +617,9 @@ class _Header extends StatelessWidget {
         child: Row(
           spacing: 10,
           children: <Widget>[
-            _PillButton(
-              // „Zurück“ und nicht „Profil“ (P121, E-563): in den Kiosk führen auch
-              // die Coin-Blase der Karte, „Dein Weg“ und das Reisebuch.
-              label: '‹ ${strings.text('common.back')}',
-              onTap: onClose,
-            ),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  strings.text('kiosk.title'),
-                  style: FactTypography.emphasis.copyWith(
-                    fontSize: 20,
-                    color: colors.ink,
-                  ),
-                ),
-              ),
-            ),
-            if (coins case final int n)
-              Semantics(
-                label: strings.plural('kiosk.coinAria', n),
-                excludeSemantics: true,
-                liveRegion: true,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.coinSoft,
-                    borderRadius: const BorderRadius.all(Radius.circular(999)),
-                    border: Border.all(color: colors.coin),
-                  ),
-                  child: Text(
-                    '🪙 ${strings.number(n)}',
-                    style: FactTypography.emphasis.copyWith(
-                      fontSize: 14,
-                      color: colors.goldText,
-                    ),
-                  ),
-                ),
-              ),
+            back,
+            Expanded(child: title),
+            ?balance,
           ],
         ),
       ),
@@ -602,7 +649,7 @@ class _Notice extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 10,
           children: <Widget>[
-            Text(
+            WholeWordText(
               text,
               style: FactTypography.bodyText.copyWith(
                 fontSize: 14,
@@ -630,8 +677,9 @@ class _Status extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
+        container: true,
         liveRegion: true,
-        child: Text(
+        child: WholeWordText(
           text,
           style: FactTypography.heading.copyWith(
             fontSize: 15,
@@ -650,10 +698,14 @@ class _PillButton extends StatelessWidget {
     required this.onTap,
     this.filled = false,
     this.selected,
+    this.semanticLabel,
     super.key,
   });
 
   final String label;
+
+  /// Was ein Vorleser sagt, wenn [label] allein nicht reicht.
+  final String? semanticLabel;
   final VoidCallback? onTap;
   final bool filled;
   final bool? selected;
@@ -668,7 +720,7 @@ class _PillButton extends StatelessWidget {
       selected: selected,
       enabled: onTap != null,
       excludeSemantics: true,
-      label: label,
+      label: semanticLabel ?? label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -683,7 +735,7 @@ class _PillButton extends StatelessWidget {
                 borderRadius: const BorderRadius.all(Radius.circular(999)),
                 border: filled ? null : Border.all(color: colors.border2),
               ),
-              child: Text(
+              child: WholeWordText(
                 label,
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 13,
@@ -774,6 +826,88 @@ class _ItemRow extends StatelessWidget {
       filled = true;
     }
     final bool goal = look?.tier == KioskTier.goal;
+    final bool isLarge = _isLarge(context);
+    final Widget swatch = Opacity(
+      opacity: lockLevel != null ? 0.55 : 1,
+      child: _Swatch(slot: slot, look: look, colors: colors),
+    );
+    // Als ein Halt, getrennt vom Knopf und von den anderen Zeilen.
+    final Widget texts = Semantics(
+      container: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          KeepWordsWhole(
+            child: Text.rich(
+              TextSpan(
+                children: <InlineSpan>[
+                  if (goal)
+                    TextSpan(
+                      text: '★ ',
+                      style: TextStyle(color: colors.goldText),
+                    ),
+                  TextSpan(
+                    text: slot == 'title' && item != null ? '„$name“' : name,
+                  ),
+                  if (look != null)
+                    TextSpan(
+                      text: '  ${strings.text('kiosk.tier.${look.tier.name}')}',
+                      style: FactTypography.bodyText.copyWith(
+                        fontSize: 11,
+                        color: goal ? colors.goldText : colors.ink3Text,
+                      ),
+                    ),
+                ],
+              ),
+              style: FactTypography.emphasis.copyWith(
+                fontSize: 15,
+                height: 1.3,
+                color: colors.ink,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          WholeWordText(
+            sub,
+            style: FactTypography.bodyText.copyWith(
+              fontSize: 13,
+              height: 1.4,
+              color: colors.ink3Text,
+            ),
+          ),
+        ],
+      ),
+    );
+    final Widget button = worn
+        ? Semantics(
+            key: KioskPage.rowButtonKey(slot, item?.key),
+            container: true,
+            label: '$buttonLabel, $name',
+            selected: true,
+            excludeSemantics: true,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: colors.ink,
+                borderRadius: const BorderRadius.all(Radius.circular(10)),
+              ),
+              child: WholeWordText(
+                buttonLabel,
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 13,
+                  color: colors.bg,
+                ),
+              ),
+            ),
+          )
+        : _PillButton(
+            key: KioskPage.rowButtonKey(slot, item?.key),
+            label: buttonLabel,
+            // „Kaufen“ allein sagt nicht, was.
+            semanticLabel: '$buttonLabel, $name',
+            filled: filled,
+            onTap: onAction,
+          );
     // Ein großes Ziel trägt einen goldenen Rand links, `inset 0 0 0 2px`
     // in der Quelle (`:702`). Deren Goldverlauf als Grund ließe die leise
     // Schrift unter 4,5 : 1 fallen, gemessen im hellen und dunklen Theme.
@@ -784,92 +918,20 @@ class _ItemRow extends StatelessWidget {
             )
           : null,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(
-        spacing: 12,
-        children: <Widget>[
-          Opacity(
-            opacity: lockLevel != null ? 0.55 : 1,
-            child: _Swatch(slot: slot, look: look, colors: colors),
-          ),
-          Expanded(
-            child: Column(
+      child: isLarge
+          ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: <Widget>[swatch, texts, button],
+            )
+          : Row(
+              spacing: 12,
               children: <Widget>[
-                Text.rich(
-                  TextSpan(
-                    children: <InlineSpan>[
-                      if (goal)
-                        TextSpan(
-                          text: '★ ',
-                          style: TextStyle(color: colors.goldText),
-                        ),
-                      TextSpan(
-                        text: slot == 'title' && item != null
-                            ? '„$name“'
-                            : name,
-                      ),
-                      if (look != null)
-                        TextSpan(
-                          text:
-                              '  ${strings.text('kiosk.tier.${look.tier.name}')}',
-                          style: FactTypography.bodyText.copyWith(
-                            fontSize: 11,
-                            color: goal ? colors.goldText : colors.ink3Text,
-                          ),
-                        ),
-                    ],
-                  ),
-                  style: FactTypography.emphasis.copyWith(
-                    fontSize: 15,
-                    height: 1.3,
-                    color: colors.ink,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  sub,
-                  style: FactTypography.bodyText.copyWith(
-                    fontSize: 13,
-                    height: 1.4,
-                    color: colors.ink3Text,
-                  ),
-                ),
+                swatch,
+                Expanded(child: texts),
+                button,
               ],
             ),
-          ),
-          if (worn)
-            Semantics(
-              key: KioskPage.rowButtonKey(slot, item?.key),
-              label: buttonLabel,
-              selected: true,
-              excludeSemantics: true,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.ink,
-                  borderRadius: const BorderRadius.all(Radius.circular(10)),
-                ),
-                child: Text(
-                  buttonLabel,
-                  style: FactTypography.emphasis.copyWith(
-                    fontSize: 13,
-                    color: colors.bg,
-                  ),
-                ),
-              ),
-            )
-          else
-            _PillButton(
-              key: KioskPage.rowButtonKey(slot, item?.key),
-              label: buttonLabel,
-              filled: filled,
-              onTap: onAction,
-            ),
-        ],
-      ),
     );
   }
 }
@@ -1181,6 +1243,39 @@ class _BuySheet extends ConsumerWidget {
             );
     }
     final bool closeOnly = action == null;
+    final Widget close = OutlinedButton(
+      onPressed: () => context.pop(),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        foregroundColor: colors.ink,
+        backgroundColor: colors.surface3,
+        side: BorderSide(color: colors.border2),
+        textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
+      ),
+      child: Text(strings.text(closeOnly ? 'common.close' : 'common.cancel')),
+    );
+    final Widget? go = switch (action) {
+      null => null,
+      final String label => FilledButton(
+        key: KioskPage.sheetActionKey,
+        onPressed: onAction,
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          backgroundColor: colors.redFill,
+          foregroundColor: const Color(0xFFFFFFFF),
+          textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
+        ),
+        child: purchase.busy
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Color(0xFFFFFFFF),
+                ),
+              )
+            : Text(label),
+      ),
+    };
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
@@ -1242,48 +1337,20 @@ class _BuySheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Row(
-            spacing: 10,
-            children: <Widget>[
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => context.pop(),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                    foregroundColor: colors.ink,
-                    backgroundColor: colors.surface3,
-                    side: BorderSide(color: colors.border2),
-                    textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
-                  ),
-                  child: Text(
-                    strings.text(closeOnly ? 'common.close' : 'common.cancel'),
-                  ),
-                ),
-              ),
-              if (action case final String label)
-                Expanded(
-                  child: FilledButton(
-                    key: KioskPage.sheetActionKey,
-                    onPressed: onAction,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      backgroundColor: colors.redFill,
-                      foregroundColor: const Color(0xFFFFFFFF),
-                      textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
-                    ),
-                    child: purchase.busy
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Color(0xFFFFFFFF),
-                            ),
-                          )
-                        : Text(label),
-                  ),
-                ),
-            ],
-          ),
+          if (_isLarge(context))
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: <Widget>[?go, close],
+            )
+          else
+            Row(
+              spacing: 10,
+              children: <Widget>[
+                Expanded(child: close),
+                if (go != null) Expanded(child: go),
+              ],
+            ),
         ],
       ),
     );

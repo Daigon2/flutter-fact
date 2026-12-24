@@ -49,18 +49,20 @@ class WholeWordText extends StatelessWidget {
   final TextAlign? textAlign;
 
   @override
-  Widget build(BuildContext context) => _KeepWordsWhole(
+  Widget build(BuildContext context) => KeepWordsWhole(
     child: Text(text, style: style, textAlign: textAlign),
   );
 }
 
-/// Setzt den Text so breit wie sein längstes Wort und zeichnet ihn kleiner,
-/// wenn der Platz schmaler ist.
+/// Wie [WholeWordText], für einen Text aus mehreren Teilen oder den eines
+/// Knopfs: setzt [child] so breit wie sein längstes Wort und zeichnet es
+/// kleiner, wenn der Platz schmaler ist.
 ///
 /// Kein `LayoutBuilder`: Der kann seine Größe nicht vorab nennen und bräche in
 /// jedem `IntrinsicHeight` ab, etwa auf dem Startbildschirm (E-478).
-class _KeepWordsWhole extends SingleChildRenderObjectWidget {
-  const _KeepWordsWhole({required Widget super.child});
+class KeepWordsWhole extends SingleChildRenderObjectWidget {
+  /// Erzeugt den Rahmen.
+  const KeepWordsWhole({required Widget super.child, super.key});
 
   @override
   RenderObject createRenderObject(BuildContext context) =>

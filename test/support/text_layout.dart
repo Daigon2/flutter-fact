@@ -58,20 +58,34 @@ List<String> textsSmallerThan(double minimum) {
 List<String> textsOverlapping() {
   final List<(String, Rect)> drawn = <(String, Rect)>[
     for (final RenderParagraph paragraph in paragraphsWithText())
-      (
-        paragraph.text.toPlainText(),
-        MatrixUtils.transformRect(
-          paragraph.getTransformTo(null),
-          Offset.zero & paragraph.size,
-        ).deflate(0.5),
-      ),
+      (paragraph.text.toPlainText(), _visibleRect(paragraph).deflate(0.5)),
   ];
   return <String>[
     for (int i = 0; i < drawn.length; i++)
       for (int j = i + 1; j < drawn.length; j++)
-        if (drawn[i].$2.overlaps(drawn[j].$2))
+        if (!drawn[i].$2.isEmpty &&
+            !drawn[j].$2.isEmpty &&
+            drawn[i].$2.overlaps(drawn[j].$2))
           '„${drawn[i].$1}“ auf „${drawn[j].$1}“',
   ];
+}
+
+/// Der Teil von [object] auf dem Bildschirm, den keine Liste abschneidet.
+Rect _visibleRect(RenderObject object) {
+  Rect rect = object.paintBounds;
+  RenderObject child = object;
+  while (child.parent != null) {
+    final RenderObject parent = child.parent!;
+    final Rect? clip = parent.describeApproximatePaintClip(child);
+    final Matrix4 toParent = Matrix4.identity();
+    parent.applyPaintTransform(child, toParent);
+    rect = MatrixUtils.transformRect(toParent, rect);
+    if (clip != null) {
+      rect = rect.overlaps(clip) ? rect.intersect(clip) : Rect.zero;
+    }
+    child = parent;
+  }
+  return rect;
 }
 
 final RegExp _letters = RegExp(r'[\p{L}\p{N}]', unicode: true);
