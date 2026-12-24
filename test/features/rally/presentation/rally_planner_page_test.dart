@@ -303,7 +303,17 @@ void main() {
       await screen.edit(PlannerStep.stations);
       final List<int> before = screen.stations;
 
+      // Unter dem Finger verrutscht nichts, sonst träfe der zweite schnelle
+      // Tipp eine andere Station (P146).
+      await tester.ensureVisible(
+        find.byKey(StationsList.moveKey(2, isEarlier: true)),
+      );
+      await tester.pumpAndSettle();
+      final double top = tester
+          .getTopLeft(find.byKey(StationsList.rowKey(1)))
+          .dy;
       await screen.tap(StationsList.moveKey(2, isEarlier: true));
+      expect(tester.getTopLeft(find.byKey(StationsList.rowKey(1))).dy, top);
       final List<int> after = <int>[before[1], before[0], ...before.skip(2)];
       expect(screen.stations, after);
       expect(

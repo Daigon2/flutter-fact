@@ -207,16 +207,19 @@ class WhenQuestionState extends State<WhenQuestion> {
       return true;
     }
     setState(() {});
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_note.currentContext case final BuildContext note) {
-        reportDetached(
-          Scrollable.ensureVisible(note, alignment: 1),
-          origin: 'rally.meet.show_past',
-        );
-      }
-    });
+    _showNote();
     return false;
   }
+
+  /// Der Satz steht unter allem und wäre sonst hinter dem Knopf.
+  void _showNote() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (_note.currentContext case final BuildContext note) {
+      reportDetached(
+        Scrollable.ensureVisible(note, alignment: 1),
+        origin: 'rally.meet.show_past',
+      );
+    }
+  });
 
   bool get _isPast => appointment?.isPast(widget.cityTime()) ?? false;
 
@@ -273,6 +276,7 @@ class WhenQuestionState extends State<WhenQuestion> {
     );
     if (picked.isPast(widget.cityTime())) {
       setState(() => _isTypedPast = true);
+      _showNote();
     } else {
       _change(picked);
     }
@@ -291,9 +295,9 @@ class WhenQuestionState extends State<WhenQuestion> {
       context,
     ).timeOfDayFormat(alwaysUse24HourFormat: isWanted);
     return MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        alwaysUse24HourFormat: hourFormat(of: shown) != HourFormat.h,
-      ),
+      data: MediaQuery.of(
+        context,
+      ).copyWith(alwaysUse24HourFormat: hourFormat(of: shown) != HourFormat.h),
       child: _calm(context, child),
     );
   }
@@ -385,7 +389,8 @@ class WhenQuestionState extends State<WhenQuestion> {
               ),
             ]),
           ),
-          if (problem != null || times.isEmpty && away == 0) ...<Widget>[
+          if (problem != null ||
+              times.isEmpty && away == 0 && time == null) ...<Widget>[
             const SizedBox(height: 10),
             QuestionNote(
               key: _note,
@@ -415,6 +420,7 @@ class GuestsQuestion extends StatefulWidget {
     required this.body,
     required this.strings,
     required this.onChange,
+    this.onTyped,
     super.key,
   });
 
@@ -435,6 +441,9 @@ class GuestsQuestion extends StatefulWidget {
 
   /// Meldet jede Änderung.
   final ValueChanged<List<String>> onChange;
+
+  /// Ob im Feld noch etwas steht.
+  final ValueChanged<bool>? onTyped;
 
   @override
   State<GuestsQuestion> createState() => GuestsQuestionState();
@@ -475,6 +484,7 @@ class GuestsQuestionState extends State<GuestsQuestion> {
       _name.text = refused.join(', ');
       _problem = problem;
     });
+    widget.onTyped?.call(refused.isNotEmpty);
     return refused.isEmpty;
   }
 
@@ -510,7 +520,8 @@ class GuestsQuestionState extends State<GuestsQuestion> {
             hint: strings.text('rally.meet.guests.placeholder'),
             maxLines: 4,
             hasProblem: _problem != null,
-            onChanged: (_) {
+            onChanged: (String typed) {
+              widget.onTyped?.call(typed.trim().isNotEmpty);
               if (_problem != null) {
                 setState(() => _problem = null);
               }

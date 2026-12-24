@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show FlutterView;
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/theme/colors.dart';

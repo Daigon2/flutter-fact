@@ -664,6 +664,19 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('„Weiter ohne Liste“ steht nur da, solange nichts getippt ist '
+        '(P146)', (tester) async {
+      await askWhen(tester);
+      await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      expect(find.text('Weiter ohne Liste'), findsOneWidget);
+      await tester.enterText(find.byKey(GuestsQuestion.fieldKey), 'Mia');
+      await tester.pump();
+      expect(find.text('Weiter ohne Liste'), findsNothing);
+      await tester.enterText(find.byKey(GuestsQuestion.fieldKey), ' ');
+      await tester.pump();
+      expect(find.text('Weiter ohne Liste'), findsOneWidget);
+    });
+
     testWidgets('E-869: heute stehen nur Uhrzeiten da, die noch kommen', (
       tester,
     ) async {
@@ -695,14 +708,28 @@ void main() {
       expect(hoursOffered(tester), isEmpty);
       expect(find.textContaining('für heute schon vorbei'), findsOneWidget);
 
+      tester.view.physicalSize =
+          const Size(400, 480) * tester.view.devicePixelRatio;
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpAndSettle();
       await enterTime(tester, '10');
-      expect(find.textContaining('am Treffpunkt schon vorbei'), findsOneWidget);
+      final Finder past = find.textContaining('am Treffpunkt schon vorbei');
+      expect(past, findsOneWidget);
       expect(find.text('10:00'), findsNothing);
+      // Der Satz ist ganz zu lesen und steckt nicht hinter „Weiter“ (P146).
+      expect(
+        tester.getBottomLeft(past).dy,
+        lessThanOrEqualTo(
+          tester.getTopLeft(find.byKey(PlanRoundPage.nextKey)).dy,
+        ),
+      );
 
       // Vorgeschlagen ist die nächste volle Stunde.
       await enterTime(tester, '20');
       expect(find.textContaining('am Treffpunkt schon vorbei'), findsNothing);
       expect(find.text('20:00'), findsOneWidget);
+      // Wer eine genommen hat, braucht den Rat nicht mehr (P146).
+      expect(find.textContaining('für heute schon vorbei'), findsNothing);
     });
 
     testWidgets('E-869: Wer die Seite lange offen lässt, kommt mit einer '
