@@ -67,6 +67,7 @@ bevor jemand in `library` baut, siehe ADR-006.
 | `library` | Reiseführer-Regal, Cover, Kapitel, Reader | In der PWA heißt das „Wallet", enthält aber keine Währung. Coins gehören zu `progression`. Der Reader zeigt Fakten, besitzt sie nicht. |
 | `comments` | Kommentare und Herzen an Fakten, Prüfstand, Prüfseite, Entwürfe und Gast-Herzen am Gerät | Eigene Regeln und eigener Zustand (Vertrauen, Grenzen, Prüfung), die weder zu `facts` noch zu `moderation` gehören. Kennt kein anderes Feature, verdrahtet in `lib/app/comments/` (P129, hinter dem Schalter `comments`). |
 | `creator` | Fakt einreichen, Kategorie-Vorschlag, Foto-Upload, Wikipedia-Suche | `facts` besitzt veröffentlichten Inhalt, die Erzeugungs-Pipeline gilt laut Domain-Map als externes System. Nutzer-Einreichung ist ein eigener Arbeitsablauf mit eigenem Zustand. |
+| `editorial` | Eingereichte Geschichten lesen, zurückgeben, freigeben; die zehn Sekunden Rückgängig, die halbe Arbeit am Gerät | Liest dieselben Einreichungen wie `creator`, aber mit den Rechten der Redaktion und eigenen Abläufen. Kommentare prüft weiter `comments`. Verdrahtet in `lib/app/editorial/` (P141). |
 
 ## Was bewusst kein Feature ist
 
