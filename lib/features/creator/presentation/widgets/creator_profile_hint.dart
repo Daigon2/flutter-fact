@@ -24,6 +24,7 @@ class CreatorProfileHint extends ConsumerWidget {
     final FactColors colors = context.factColors;
     final bool isLarge = hasCreatorLargeText(context);
     return Semantics(
+      container: true,
       button: true,
       child: Material(
         color: colors.surface2,

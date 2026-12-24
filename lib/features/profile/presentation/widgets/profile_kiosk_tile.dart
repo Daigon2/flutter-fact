@@ -58,6 +58,7 @@ class ProfileKioskTile extends StatelessWidget {
     final String title = strings.text('kiosk.title');
     final String sub = strings.text('profil.kioskTileSub');
     return Semantics(
+      container: true,
       button: true,
       child: DecoratedBox(
         decoration: BoxDecoration(

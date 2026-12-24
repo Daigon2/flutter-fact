@@ -40,6 +40,7 @@ class PageBackHeader extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             Semantics(
+              container: true,
               button: true,
               excludeSemantics: true,
               label: backLabel,

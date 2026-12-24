@@ -366,6 +366,32 @@ void main() {
       expect(tester.widget<AuthCheckbox>(privacyBox()).checked, isTrue);
     });
 
+    testWidgets('der Vorleser kann beide Kästchen ankreuzen (P121, E-566)', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpSignup(tester);
+      for (final Key key in <Key>[
+        SignupPage.privacyConsentKey,
+        SignupPage.ageConfirmationKey,
+      ]) {
+        AuthCheckbox box() => tester.widget<AuthCheckbox>(find.byKey(key));
+        expect(box().checked, isFalse);
+        await tester.ensureVisible(find.byKey(key));
+        await tester.pump();
+        final SemanticsNode node = tester.getSemantics(find.byKey(key));
+        expect(
+          node.getSemanticsData().hasAction(SemanticsAction.tap),
+          isTrue,
+          reason: box().label,
+        );
+        node.owner!.performAction(node.id, SemanticsAction.tap);
+        await tester.pump();
+        expect(box().checked, isTrue);
+      }
+      semantics.dispose();
+    });
+
     testWidgets('ein Screenreader erreicht den Link als eigene Aktion', (
       tester,
     ) async {

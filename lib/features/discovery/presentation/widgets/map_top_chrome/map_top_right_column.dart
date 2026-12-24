@@ -111,6 +111,7 @@ class MapTopRightColumn extends StatelessWidget {
       return child;
     }
     Widget result = Semantics(
+      container: true,
       button: true,
       label: label,
       excludeSemantics: label != null,

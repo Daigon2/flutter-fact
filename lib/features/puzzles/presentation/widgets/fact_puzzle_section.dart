@@ -139,6 +139,7 @@ class FactPuzzleSection extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
+        container: true,
         button: true,
         child: GestureDetector(
           key: rowKey(puzzle.id),

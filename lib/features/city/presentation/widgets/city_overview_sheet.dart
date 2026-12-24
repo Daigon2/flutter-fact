@@ -284,6 +284,7 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     label: label,
     excludeSemantics: true,
@@ -314,6 +315,7 @@ class _IntroButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     label: label,
     excludeSemantics: true,

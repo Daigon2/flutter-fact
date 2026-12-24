@@ -353,6 +353,7 @@ class _KioskPageState extends ConsumerState<KioskPage> {
             children: <Widget>[
               if (collapsible)
                 Semantics(
+                  container: true,
                   button: true,
                   expanded: open,
                   child: InkWell(
@@ -661,6 +662,8 @@ class _PillButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
+      container: true,
+      onTap: onTap,
       button: true,
       selected: selected,
       enabled: onTap != null,

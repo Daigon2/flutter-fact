@@ -11,6 +11,7 @@ import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -177,6 +178,16 @@ void main() {
     expect(find.text('‹ Profil'), findsNothing);
     await tester.tap(find.text('‹ Zurück'));
     expect(events, <String>['close']);
+  });
+
+  testWidgets('ein Knopf im Hinweiskasten ist ein eigener Knopf für '
+      'Vorleser (P121, E-566)', (tester) async {
+    await pump(tester, account: null);
+    final SemanticsNode node = tester.getSemantics(find.text('Anmelden'));
+    expect(node.label, 'Anmelden');
+    tester.semantics.tap(find.semantics.byLabel('Anmelden'));
+    await tester.pump();
+    expect(events, <String>['sign-in']);
   });
 
   testWidgets('P44c: Einband und Rahmen probiert die Figur nicht an', (

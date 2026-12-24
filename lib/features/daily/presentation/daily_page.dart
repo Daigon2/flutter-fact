@@ -962,6 +962,7 @@ class _CardViewState extends ConsumerState<_CardView>
 
     // `stepBtn`, 44 × 44 mit „−“ und „+“.
     Widget stepButton(int direction, String label) => Semantics(
+      container: true,
       button: true,
       label: label,
       excludeSemantics: true,

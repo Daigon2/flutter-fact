@@ -145,6 +145,7 @@ class GpsStatusPill extends StatelessWidget {
       return Semantics(liveRegion: true, child: IgnorePointer(child: box));
     }
     return Semantics(
+      container: true,
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -306,6 +307,7 @@ class _CardButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final BoxShadow? glow = shadow;
     return Semantics(
+      container: true,
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

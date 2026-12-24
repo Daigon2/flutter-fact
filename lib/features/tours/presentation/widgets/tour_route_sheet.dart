@@ -359,6 +359,7 @@ class _StopRowState extends ConsumerState<_StopRow> {
       children: <Widget>[
         Expanded(
           child: Semantics(
+            container: true,
             button: true,
             selected: isChosen,
             excludeSemantics: true,

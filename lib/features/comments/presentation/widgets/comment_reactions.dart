@@ -168,6 +168,7 @@ class _Reaction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     toggled: isToggled,
     label: semanticLabel,

@@ -1259,6 +1259,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           FactPage.backButtonSize +
           FactPage.navigationGap,
       child: Semantics(
+        container: true,
         button: true,
         label: strings.text(isSaved ? 'fact.unsaveAria' : 'fact.saveAria'),
         child: GestureDetector(
@@ -1307,6 +1308,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       top: FactPage.navigationRowTop - FactPage.tapInset,
       right: FactPage.navigationRowInset - FactPage.tapInset,
       child: Semantics(
+        container: true,
         button: true,
         label: strings.text('fact.shareAria'),
         child: Builder(
@@ -1417,6 +1419,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       top: FactPage.navigationRowTop - FactPage.tapInset,
       left: FactPage.navigationRowInset - FactPage.tapInset,
       child: Semantics(
+        container: true,
         button: true,
         label: strings.text('fact.back'),
         child: GestureDetector(
@@ -1695,28 +1698,29 @@ class _FactPageState extends ConsumerState<FactPage> {
           : 'audio.listenAria',
     );
     final Color foreground = showPause ? const Color(0xFFFFFFFF) : palette.ink;
+    void onTap() {
+      final FactSpeechNotifier notifier = ref.read(factSpeechProvider.notifier);
+      if (showPause) {
+        reportDetached(notifier.pause(), origin: 'facts.speech.pause');
+        return;
+      }
+      if (showResume) {
+        reportDetached(notifier.resume(), origin: 'facts.speech.resume');
+        return;
+      }
+      _speak(fact);
+    }
+
     return Semantics(
       button: true,
       container: true,
+      onTap: onTap,
       label: semanticLabel,
       excludeSemantics: true,
       child: GestureDetector(
         key: FactPage.listenKey,
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          final FactSpeechNotifier notifier = ref.read(
-            factSpeechProvider.notifier,
-          );
-          if (showPause) {
-            reportDetached(notifier.pause(), origin: 'facts.speech.pause');
-            return;
-          }
-          if (showResume) {
-            reportDetached(notifier.resume(), origin: 'facts.speech.resume');
-            return;
-          }
-          _speak(fact);
-        },
+        onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: FactPage.minTapHeight),
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1995,6 +1999,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   ) {
     final bool expanded = _showMore;
     return Semantics(
+      container: true,
       button: true,
       expanded: expanded,
       child: GestureDetector(
