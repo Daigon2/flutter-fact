@@ -380,10 +380,11 @@ class _Found extends StatelessWidget {
                 style: roundText(colors, size: 15),
               ),
             RoundFacts(<String>[
-              strings.text(
-                'round.join.minutes',
-                params: <String, String>{'n': '${preview.limit.inMinutes}'},
-              ),
+              if (preview.limit case final Duration limit)
+                strings.text(
+                  'round.join.minutes',
+                  params: <String, String>{'n': '${limit.inMinutes}'},
+                ),
               strings.text(
                 'round.join.stations',
                 params: <String, String>{'n': '${preview.stationCount}'},

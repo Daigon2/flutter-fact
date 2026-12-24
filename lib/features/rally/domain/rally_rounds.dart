@@ -26,10 +26,24 @@ abstract interface class RallyRounds {
   /// Legt eine Runde an und tritt ihr als Gastgeber bei.
   Future<RoundSnapshot> open(RoundRequest request, String operationId);
 
+  /// Macht aus einem eigenen Plan eine Verabredung und leitet sie.
+  ///
+  /// Fremde und gelöschte Pläne sind [PlanNotFound], ein geänderter
+  /// [PlanConflict], ein unfertiger [PlanHasErrors].
+  Future<RoundSnapshot> openPlanned(
+    PlannedRoundRequest request,
+    String operationId,
+  );
+
+  /// Alle Verabredungen dieser Person, die nächste zuerst: geplante Runden, die
+  /// noch offen sind oder ohne sie laufen. Zählt nicht als Lebenszeichen.
+  Future<List<RoundSnapshot>> appointments();
+
   /// Tritt bei oder kommt wieder. Wer schon dabei ist, bekommt den Stand.
   ///
   /// Der Name im Stand kann anders lauten als [name]: Die zweite Lea heißt
-  /// „Lea 2“.
+  /// „Lea 2“. Bei einem Handy je Team zählt er nicht und wird nicht
+  /// gespeichert.
   ///
   /// Wer in einer anderen Runde ist, bekommt [AlreadyInRound]. Mit
   /// [leaveOther] verlässt er sie im selben Schritt, mit allem, was
@@ -43,6 +57,7 @@ abstract interface class RallyRounds {
 
   /// Die eigene Runde: die laufende, sonst die offene, sonst das jüngste
   /// Ergebnis, das diese Person noch nicht geschlossen hat, sonst `null`.
+  /// Verabredungen stehen in [appointments].
   ///
   /// Auf dem Gerät liegt keine Kennung einer Runde. Nach einem Neustart und auf
   /// dem zweiten Handy ist dies der Weg zurück (E-442).
@@ -72,6 +87,16 @@ class _UnavailableRallyRounds implements RallyRounds {
 
   @override
   Future<RoundSnapshot> open(RoundRequest request, String operationId) async =>
+      throw const RallySwitchedOff();
+
+  @override
+  Future<RoundSnapshot> openPlanned(
+    PlannedRoundRequest request,
+    String operationId,
+  ) async => throw const RallySwitchedOff();
+
+  @override
+  Future<List<RoundSnapshot>> appointments() async =>
       throw const RallySwitchedOff();
 
   @override

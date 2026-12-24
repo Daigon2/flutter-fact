@@ -940,6 +940,48 @@ bekommt die Meldungen gleich mit, sie nennen ihre Station. Der Plan bleibt beim 
   gewarnt wird bis 82. Bei sechs Stationen in einer Linie und zwei Teams schweigt er bei 90 Minuten, obwohl Team 2 dafür 98 braucht.
   *Lösung:* das langsamste Team bis zu seiner letzten Station (T177, J235).
 
+### 6.10 Die geplante Runde (R16)
+
+Aus einem gespeicherten Plan wird eine Verabredung: Termin, Handys, Gästeliste, Teams, Anwesenheit und der Start. Nach dem Start
+läuft das Spiel aus Stufe 1 mit bis zu acht Teams. Leiten unterwegs ist R17, das Finale R18.
+
+**Was gegenüber `nv1-rallye-faelle.md` 2.3 und 2.4 neu ist.** J241 macht ein Handy je Team zur Vorgabe, auch bei Erwachsenen. Der
+alte Text schloss dabei Gästeliste und Los aus. Die Spielleitung braucht aber beides:
+
+- `RoundNaming.teams`: Die Gäste stehen nur als Namen auf der Liste der Spielleitung. Sie streicht, wer fehlt, und lost die Namen auf
+  die Teams. Die Handys treten ohne Namen bei und wählen danach ihr Team. Kein Mitglied der Runde hat einen Namen.
+- `RoundNaming.people`: Jede Person tritt mit eigenem Handy und Namen bei. Die Liste hilft nur beim Zuordnen.
+- Umstellen geht, solange außer der Spielleitung niemand beigetreten ist. Danach passten Plätze und Namen nicht mehr zusammen.
+
+**Randfälle**, festgelegt vor dem Bauen:
+
+| Lage | Was passiert |
+|---|---|
+| Gast kommt nicht | Bei einem Handy je Team streicht ihn die Spielleitung unter „Wer fehlt?“, er kommt nicht in den Lostopf. Mit eigenem Handy gilt er von selbst als nicht da, wenn er die Runde 12 h nicht geöffnet hat |
+| Gast kommt zu spät, Runde läuft | Mit eigenem Handy öffnet er die Runde und ist im vorgesehenen Team, sonst im kleinsten. Bei einem Handy je Team läuft er einfach mit, die App muss davon nichts wissen |
+| Gast kommt zu spät, noch nicht gestartet | Die Spielleitung holt den Namen mit einem Tipp zurück. Nach dem Losen landet er im kleinsten Team, ohne dass neu gelost wird |
+| Gast sagt ab | Name von der Liste nehmen. Wer schon beigetreten ist, kann selbst gehen. Sein Eintrag wird frei |
+| Gast hat kein Handy | Genau dafür ist ein Handy je Team die Vorgabe. Bei eigenen Handys zeigt „Wer fehlt?“ den Namen ohne Haken; die Spielleitung stellt vor dem Beitritt anderer um |
+| Gast steht doppelt auf der Liste | „Jana“ und „jana“ sind derselbe Eintrag, das Feld sagt es beim Hinzufügen. Zwei echte Janas brauchen einen Zusatz, „Jana M.“ |
+| Handy vor dem Start gewechselt | Das alte gibt sein Team frei („Falsches Team? Neu wählen“), oder die Spielleitung trennt es |
+| Handy mitten im Spiel leer | Ein anderes Handy tritt mit dem Code bei und wählt das Team. War das alte in den letzten 3 Minuten noch da, kommt `TeamTaken`, sonst fragt die App nach und übergibt. Stationen und Punkte bleiben. Die Spielleitung kann jederzeit trennen (J292) |
+| Altes Handy kommt zurück | Es sieht „Ein anderes Handy spielt jetzt für euer Team“ und darf nichts mehr abgeben. Was noch in seiner Reihe wartet, lehnt der Server ab |
+| Spielleitung verliert das Netz | Liste und Teams bleiben lesbar, Ändern und Starten braucht Netz, das steht auf der Seite. Eine laufende Runde braucht die Spielleitung nicht |
+| Handy der Spielleitung leer vor dem Start | Mit demselben Konto auf einem anderen Handy geht es weiter, alles liegt auf dem Server. Sonst startet niemand: Drei Minuten Stille wie im Schnellstart reichen hier nicht, sonst startete ein Gast am Abend vorher (J294). Eine Vertretung bringt R17 |
+| Termin verstreicht | Die Karte sagt „Der Termin ist vorbei“ und bietet einen neuen an. Starten geht weiter. 30 Tage danach gilt die Runde als abgesagt, ohne Termin 90 Tage nach dem Anlegen |
+| Ein Team hat kein Handy oder keine Leute | `TeamEmpty` nennt die Nummern. „Ohne Füchse starten“ lässt sie weg, ihre Namen kommen in die kleinsten übrigen Teams. Unter zwei Teams geht es nicht |
+| Zu wenige für zwei Teams | Ein Satz mit dem Weg zu „Mit Freunden losspielen“, dem Schnellstart |
+| Jemand ohne Konto | Spielt mit wie in Stufe 1, Coins gibt es keine. Anlegen und leiten geht nur mit Konto |
+| Kinder ohne eigenes Handy | Ein Handy je Team. Bei Kindern und Schulklassen sieht nur die Spielleitung die Namen, auch das eigene Teamhandy nicht (J293) |
+| Spielleitung geht oder löscht ihr Konto | Die am längsten beigetretene Person mit Konto übernimmt, wie in 2.8. Die Gästeliste erbt sie nicht, die ist weg |
+| Runde vorbei oder abgesagt | Die Gästeliste ist im selben Schritt gelöscht |
+| Jemand spielt gerade eine andere Runde | Eine Verabredung stört nicht. Startet sie, gilt die Person als nicht da, und „Mitspielen“ sagt ihr, dass sie erst die andere verlassen muss |
+| Zwei Teams tippen auf dasselbe Team | Das erste bekommt es, das zweite `TeamTaken` und die übrigen Teams |
+| Alle Teams mit Handy sind fertig, eins hat gerade keins | Die Runde bleibt offen, bis die Spielleitung sie beendet oder die Zeit um ist. Sonst wäre sie vorbei, während jemand das Ersatzhandy holt |
+
+**Daten sparsam.** Von Gästen gibt es einen Vornamen oder Spitznamen bis 20 Zeichen, sonst nichts: keine Nummer, kein Kontakt aus dem
+Telefonbuch. Die Liste sieht die Spielleitung, dazu jedes Teamhandy die Namen seines eigenen Teams.
+
 ## 7. Arbeitspakete
 
 Jedes Paket beginnt mit dem Test an der genannten Naht. **[ohne]** geht jetzt mit `InMemoryRallyServer`, **[Dairen]**
