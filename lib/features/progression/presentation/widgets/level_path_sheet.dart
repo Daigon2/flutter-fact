@@ -467,7 +467,10 @@ class LevelPathRow extends StatelessWidget {
                       runSpacing: 6,
                       children: <Widget>[
                         if (coins case final int n when n > 0)
-                          _TitleChip(label: '+$n', colors: colors),
+                          _TitleChip(
+                            label: '+${strings.number(n)}',
+                            colors: colors,
+                          ),
                         _TitleChip(
                           label: strings.text(
                             'level.titleReward',

@@ -1411,7 +1411,7 @@ class _BuySheet extends ConsumerWidget {
   ) => switch (failure) {
     KioskPriceChanged(:final int? price) => strings.text(
       'kiosk.priceChanged',
-      params: <String, String>{'n': '${price ?? item.price}'},
+      params: <String, String>{'n': strings.number(price ?? item.price)},
     ),
     KioskNotEnoughCoins(:final int? balance) => _missingText(
       strings,
