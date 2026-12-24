@@ -333,11 +333,11 @@ es bei Kontolöschung und Blockieren auf dem Server nichts Neues zu tun.
 **Vorhanden:** `app.cities`, `city_texts`, `facts`, `categories`, `genres`, `private.app_languages()`,
 `private.command_receipts`, `private.audit_log`, das Muster der Redaktionsverträge (P93).
 
-**Vorschlag, nur für Inhalte (D40):**
+**Vorschlag, nur für Inhalte (D40).** Seit dem 24.12.2026 gebaut, was dabei anders wurde, steht in 7c:
 
 | Tabelle | Spalten | Regeln |
 |---|---|---|
-| `app.tour_starts` | `id uuid`, `city_id`, `slug`, `location geography(point,4326)`, `sort_order`, `status`, `version` | `unique(city_id, slug)`, Status `draft/published/archived` |
+| `app.tour_starts` | `id uuid`, `city_id`, `slug`, `location geography(point,4326)`, `emoji`, `sort_order`, `status`, `version` | `slug` eindeutig über alle Städte und unveränderlich, Status `draft/published/archived` |
 | `app.tour_start_texts` | `tour_start_id`, `language_code`, `name` | Schlüssel auf beide, Name 1 bis 60 Zeichen |
 | `app.tour_routes` | `id uuid`, `city_id`, `slug`, `tour_start_id`, `sort_order`, `status`, `version` | wie oben |
 | `app.tour_route_texts` | `route_id`, `language_code`, `name`, `description` | 1 bis 60 und 1 bis 300 Zeichen |
@@ -357,10 +357,10 @@ es bei Kontolöschung und Blockieren auf dem Server nichts Neues zu tun.
   required in every app language`, `23514 route needs 3 to 20 published facts of its city`.
 
 **Fußweg über alle Stopps (D41):** `walking-route` nimmt heute `from` und `to`. Ein Feld
-`stops` (1 bis 21 Punkte, aufeinanderfolgende höchstens 10 km auseinander, sonst `400`) holte
+`stops` (1 bis 21 Punkte, sonst `400`, aufeinanderfolgende höchstens 10 km auseinander, sonst `422 too_far`) holt
 den ganzen Rundweg in **einer** Anfrage statt in bis zu zwölf. Bei 2000 freien Anfragen am Tag ist
-das der Unterschied zwischen rund 170 und 2000 Rundgängen, ohne Neuberechnungen. Zu prüfen
-bleibt, ob der Dienst so viele Zwischenpunkte annimmt.
+das der Unterschied zwischen rund 170 und 2000 Rundgängen, ohne Neuberechnungen. Laut
+Forum nimmt der Dienst 50 Punkte an, an der Quelle belegt ist das nicht.
 Dann ginge aber der ganze Plan hinaus, und die Datenschutzerklärung bekäme einen Satz mehr.
 
 ## 6. Aufbau in der App
@@ -384,8 +384,8 @@ TourPlan editTour(TourPlan plan, TourEdit edit, Iterable<Fact> facts);
 **Speicher** (`domain/active_tour_store.dart`), Port mit zwei Adaptern: Schlüsselspeicher und
 Arbeitsspeicher, nach `key_value_active_hunt_store.dart`. Inhalt und Regeln in 4b.
 
-**Kein Port für Startpunkte.** Solange es nur die mitgelieferte Liste gibt, wäre er eine leere
-Naht. Er kommt mit D40, wenn der zweite Adapter da ist.
+**Startpunkte und Themenrouten** (`domain/tour_content_repository.dart`), Port mit zwei Adaptern: mitgelieferte
+Liste und Supabase. Siehe 7c.
 
 | Stelle | Wiederverwendet |
 |---|---|
@@ -504,6 +504,34 @@ echter Ortung ist noch nichts davon gelaufen. Es fehlen RG9 und die Handliste.
 | E-482 | N5 verlangte eine Frage, die nie gestellt werden kann | behoben im Plan |
 | E-483 | RG4 ließ verschwundene Stopps still aus dem Vorschlag fallen. Die Vorschau sagt es jetzt | behoben |
 | E-484 | RG4 prüfte Fristen nur beim Start, und eine Ortung hätte die Frage „weitergehen?“ nach 24 Stunden von selbst beantwortet | behoben |
+
+## 7c. Stand nach RG10 und RG11 (24.12.2026)
+
+Beides ist ein Vorschlag, nicht angenommen und nirgends eingespielt: `supabase/migrations/20261223170000_tour_content.sql`, Text für
+Dairen in `p125-vorschlag-themenrouten.md`. Die Fälle R1 und R3 bis R6 prüft `99_themenrouten.test.sql`, R2
+`tour_content_test.dart`, W1 bis W4 `walking-route-test.ts`.
+
+**Was die App jetzt kann.** Startpunkte kommen vom Server, sobald er für die Stadt welche hat, und ersetzen dann die mitgelieferten ganz.
+Lädt er noch, fällt er aus oder hat er keine, bleibt die mitgelieferte Liste. Themenrouten gibt es in der Anwendungsschicht, gezeigt werden sie
+noch nirgends. Ohne Schalter `walking-tour` fragt niemand.
+
+**Anders als geplant**
+
+- **Die Kennung gilt über alle Städte und bleibt.** Ein gespeicherter Rundgang merkt sich nur sie.
+- **Ein Zeichen je Startpunkt**, wie in der mitgelieferten Liste. Der Plan hatte es vergessen.
+- **Veröffentlichtes lässt sich ändern** und ist danach wieder Entwurf. Eine Route hat niemand gesammelt, sie muss nicht unveränderlich sein.
+- **Ein Startpunkt mit veröffentlichter Route lässt sich nicht archivieren.** Sonst verschwände die Route mit, und keiner merkte es.
+- **`get_editor_tour_content`** zeigt der Redaktion auch, welche Route die App nicht mehr bekommt.
+- **W2 ergibt `too_far` (422) statt 400.** Denselben Grund beantwortet die Function heute schon so.
+- **Der Rückweg zum Start geht mit vier Stellen hinaus**, wie der Start. Mit fünf verriete das Ende, was der Anfang verschweigt (E-603).
+
+**Für P133**, wenn Themenrouten auf den Bildschirm kommen:
+
+- `themedRouteChoicesProvider` liefert je Route die offenen Stopps und wie viele schon gesammelt sind. Bei `isKnown` steht dort „Diese Route
+  kennst du schon“, der Text fehlt noch auf Deutsch und Englisch.
+- `TourPlanningNotifier.takeRoute` macht daraus einen Vorschlag. Hat jemand gerade einen geänderten Vorschlag offen, muss das Blatt vorher fragen (K12).
+- Nach einem Neustart heißt ein Startpunkt, den nur der Server kennt, wieder „Punkt auf der Karte“ (E-604). `tourStartName` in
+  `tour_texts.dart` kennt nur die mitgelieferten und sollte `tourStartSpotsProvider` fragen.
 
 ## 8. Harte Fragen an den Entwurf
 **Produkt: Anfangs gibt es wenige Fakten. Fällt das nicht auseinander?** Es wird enger. Mit den
