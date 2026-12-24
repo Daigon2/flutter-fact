@@ -189,7 +189,7 @@ Flutter (`Flutter.framework`) und MapLibre Native bringen eigene Manifeste mit
 (gelesen am 22.12.2026 auf GitHub, jeweils Hauptzweig, nicht die gebaute
 Fassung: Flutter C617.1, 0A2A.1, 35F9.1; MapLibre C617.1, 35F9.1, CA92.1).
 Plugins mit eigenem Manifest: `app_links`, `flutter_rotation_sensor`,
-`geolocator_apple`, `native_device_orientation`, `package_info_plus`,
+`geolocator_apple`, `image_picker_ios` (seit P127, ohne Einträge), `native_device_orientation`, `package_info_plus`,
 `share_plus`, `shared_preferences_foundation`, `url_launcher_ios`,
 `webview_flutter_wkwebview`; für `sentry_flutter` liegt es in `sentry-cocoa`.
 Ohne Manifest: `audioplayers_darwin`,
@@ -208,6 +208,16 @@ Nicht erklärt, weil kein Code ohne eigenes Manifest sie nutzt: Systemstartzeit
 nativen Quellen aller iOS-Plugins aus `.flutter-plugins-dependencies` nach
 `UserDefaults`, `systemUptime`, `mach_absolute_time`, Datei-Attributen,
 `statfs`, `volumeAvailableCapacity` und `activeInputModes`.
+
+**Eigene Fotos (P127, Schalter `creator-photo`, Standard aus).** Solange der
+Schalter aus ist, verlässt kein Foto das Handy und die Angaben oben stimmen.
+Bevor er in einem Store-Bau an geht, braucht das Manifest
+`NSPrivacyCollectedDataTypePhotosorVideos` (an das Konto gebunden, kein
+Tracking, App-Funktion), und beide Store-Formulare brauchen „Fotos“ (F13). Auf
+Android bringen `image_picker` und `path_provider` keine `uses-permission` mit,
+nur einen eigenen `FileProvider`. Auf iOS stehen `NSCameraUsageDescription` und
+`NSPhotoLibraryUsageDescription` schon jetzt in `Info.plist`, weil der Code im
+Bau steckt. Nach der Mediathek fragt die App nie.
 
 Beim ersten iOS-Build (Dairen, macOS) prüfen: Xcode, Product, Archive, dann
 „Generate Privacy Report“. Der Bericht fasst alle Manifeste zusammen und zeigt,

@@ -281,6 +281,30 @@ enum SubmissionFailureKind {
 
   /// Netz weg oder Antwort unlesbar.
   unavailable,
+
+  /// Der Platz für das Foto ist verfallen (P127). Der nächste Versuch beginnt
+  /// nur das Foto neu, siehe `_Sending`.
+  photoExpired,
+
+  /// Dieses Foto nimmt der Server nicht (P127).
+  photoRefused,
+
+  /// Heute gehen keine weiteren Fotos hinaus (`54000`, P127).
+  photoLimit,
+
+  /// Die Datei liegt nicht mehr am Handy (P127).
+  photoMissing,
+
+  /// Fotos sind gerade aus: der Schalter in der App, oder der Server kennt sie
+  /// noch nicht (P127).
+  photoOff;
+
+  /// Ob es am Foto liegt. Dann entscheidet der Mensch, wie es ohne dieses Bild
+  /// weitergeht; still ohne Foto geht nichts hinaus (E-406).
+  bool get isAboutPhoto => switch (this) {
+    photoRefused || photoLimit || photoMissing || photoOff => true,
+    _ => false,
+  };
 }
 
 /// Ein Aufruf ging nicht.

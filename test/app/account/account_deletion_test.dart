@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion.dart';
@@ -17,16 +18,19 @@ import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/settings/data/key_value_text_size_store.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/creator/fake_photos.dart';
 import '../../features/identity/fake_auth_repository.dart';
 
 /// Konto löschen (P14), gegen denselben Gerätespeicher wie im Betrieb.
 void main() {
   late InMemoryKeyValueStore device;
   late FakeAuthRepository auth;
+  final FakePhotoFiles photos = FakePhotoFiles();
   late ProviderContainer container;
 
   final String own = KeyValueCollectedFactsStore.storageKeyFor('user-1');
@@ -93,6 +97,7 @@ void main() {
         accountDeletionMarkerProvider.overrideWithValue(
           KeyValueAccountDeletionMarker(device),
         ),
+        photoFilesProvider.overrideWithValue(photos),
       ],
     );
     addTearDown(container.dispose);
@@ -152,8 +157,11 @@ void main() {
   group('Erfolg', () {
     test('meldet ab und lässt vom Konto nichts am Gerät', () async {
       start();
+      // C4 (P127): auch das Foto am Entwurf.
+      await photos.keep('user-1', Uint8List(1));
       await delete();
 
+      expect(photos.files, isEmpty);
       expect(status(), AccountDeletionStatus.deleted);
       expect(auth.deleteAccountCount, 1);
       expect(auth.signOutCount, 1);

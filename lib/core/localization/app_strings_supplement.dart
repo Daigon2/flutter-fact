@@ -774,6 +774,100 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.coins.other':
         '{n} Coins, wenn jemand aus der Redaktion deine Geschichte freigibt. '
         'Für selbst freigegebene gibt es keine.',
+    // P127: ein eigenes Foto zur Geschichte.
+    'creator.photo.title': 'Foto dazu?',
+    'creator.photo.optional':
+        'Wenn du eins vom Ort hast. Ohne geht es genauso.',
+    'creator.photo.yours': 'Dein Foto',
+    'creator.photo.editors':
+        'Die Redaktion schaut es sich mit deiner Geschichte zusammen an. Wo du '
+        'es aufgenommen hast, schickt FACT nicht mit dem Foto mit.',
+    'creator.photo.earlier':
+        'Das Foto von deinem letzten Entwurf ist hier nicht dabei. Wähl es '
+        'noch einmal aus, sonst geht die Geschichte ohne Foto hinaus.',
+    'creator.photo.camera': 'Kamera',
+    'creator.photo.library': 'Aus deinen Fotos',
+    'creator.photo.other': 'Anderes Foto',
+    'creator.photo.remove': 'Foto entfernen',
+    'creator.photo.settings': 'Einstellungen',
+    'creator.photo.cropTitle': 'Was soll man sehen?',
+    'creator.photo.frame': 'Ausschnitt deines Fotos',
+    'creator.photo.turn': 'Drehen',
+    'creator.photo.left': 'Ausschnitt nach links',
+    'creator.photo.right': 'Ausschnitt nach rechts',
+    'creator.photo.up': 'Ausschnitt nach oben',
+    'creator.photo.down': 'Ausschnitt nach unten',
+    'creator.photo.zoomed': 'Vergrößerung {n} Prozent',
+    'creator.photo.turned': 'Foto um ein Viertel nach rechts gedreht',
+    'creator.photo.moved.left': 'Ausschnitt nach links geschoben',
+    'creator.photo.moved.right': 'Ausschnitt nach rechts geschoben',
+    'creator.photo.moved.up': 'Ausschnitt nach oben geschoben',
+    'creator.photo.moved.down': 'Ausschnitt nach unten geschoben',
+    'creator.photo.mine':
+        'Ich habe das Foto selbst gemacht und ihr dürft es in FACT zeigen.',
+    'creator.photo.mineMissing':
+        'Dafür brauchen wir den Haken. Ohne Foto geht es auch.',
+    'creator.photo.people':
+        'Sind Menschen oder Kennzeichen zu erkennen? Nimm lieber ein anderes.',
+    'creator.photo.keep': 'Dieses Foto nehmen',
+    'creator.photo.busy': 'Foto wird fertig …',
+    'creator.photo.without': 'Ohne Foto weiter',
+    'creator.photo.keepOld': 'Altes Foto behalten',
+    'creator.photo.trouble.title': 'Das Foto kam nicht dazu',
+    'creator.photo.trouble.camera': 'Die Kamera geht gerade nicht',
+    'creator.photo.trouble.denied':
+        'FACT darf die Kamera auf diesem Handy nicht benutzen. Ein Foto, das '
+        'du schon hast, kannst du trotzdem nehmen.',
+    'creator.photo.trouble.deniedForever':
+        'Die Kamera ist für FACT ausgeschaltet. In den Einstellungen kannst du '
+        'sie einschalten, oder du nimmst ein Foto, das du schon hast.',
+    'creator.photo.trouble.noCamera':
+        'Hier ist keine Kamera zu finden. Nimm ein Foto, das du schon hast.',
+    'creator.photo.trouble.unreadable':
+        'Die Datei lässt sich nicht als Bild öffnen. Nimm bitte ein anderes '
+        'Foto.',
+    'creator.photo.trouble.tooSmall':
+        'Das Bild ist zu klein und würde unscharf. Die kurze Seite braucht '
+        'mindestens 600 Bildpunkte.',
+    'creator.photo.trouble.tooLarge':
+        'Das Bild ist zu groß für die App. Nimm bitte ein kleineres.',
+    'creator.photo.trouble.notSaved':
+        'Auf dem Handy war kein Platz für das Foto. Dein Text ist '
+        'gespeichert. Räum etwas auf, oder mach ohne Foto weiter.',
+    'creator.photo.send.title': 'Es liegt am Foto',
+    'creator.photo.send.refused':
+        'Dieses Foto konnten wir nicht annehmen. Deine Geschichte ist noch '
+        'hier und nicht abgeschickt.',
+    'creator.photo.send.limit':
+        'Heute hast du schon viele Fotos geschickt, morgen geht es wieder. '
+        'Deine Geschichte ist noch hier und nicht abgeschickt.',
+    'creator.photo.send.missing':
+        'Das Foto liegt nicht mehr auf diesem Handy. Deine Geschichte ist noch '
+        'hier und nicht abgeschickt.',
+    'creator.photo.send.off':
+        'Fotos nehmen wir gerade nicht an. Deine Geschichte ist noch hier und '
+        'nicht abgeschickt.',
+    'creator.photo.send.offline':
+        'Das Senden hat nicht geklappt. Geschichte und Foto bleiben auf diesem '
+        'Handy, bis du sie abschickst.',
+    'creator.photo.sendWithout': 'Ohne Foto abschicken',
+    'creator.photo.sendLater': 'Später abschicken',
+    'creator.photo.sendTomorrow': 'Morgen abschicken',
+    'creator.photo.state.reserved': 'Dein Foto ist nicht angekommen.',
+    'creator.photo.state.uploaded': 'Dein Foto wird geprüft.',
+    'creator.photo.state.approved': 'Dein Foto ist freigegeben.',
+    'creator.photo.state.published': 'Dein Foto ist zu sehen.',
+    'creator.photo.state.hidden':
+        'Dein Foto ist ausgeblendet, bis die Redaktion es sich angesehen hat.',
+    'creator.photo.state.rejected': 'Dein Foto haben wir nicht genommen.',
+    'creator.photo.state.removed': 'Die Redaktion hat dein Foto entfernt.',
+    'creator.photo.state.replaced': 'Wir zeigen hier ein anderes Bild.',
+    'creator.photo.reason.person': 'Darauf ist jemand zu erkennen.',
+    'creator.photo.reason.plate': 'Darauf ist ein Kennzeichen zu lesen.',
+    'creator.photo.reason.wrongPlace': 'Es zeigt einen anderen Ort.',
+    'creator.photo.reason.notOwn': 'Es ist wohl nicht von dir.',
+    'creator.photo.reason.blurry': 'Es ist unscharf.',
+    'creator.photo.reason.unsuitable': 'Es passt nicht zur Geschichte.',
     'fact.toldBy': 'Erzählt von {name}',
     // P66: die Zustände, die der Server kennt und die PWA nicht zeigt.
     'wallet.myStoryDraft': 'Nicht abgeschickt',
@@ -2187,6 +2281,99 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.coins.other':
         '{n} coins when one of our editors approves your story. You don’t get '
         'any for approving your own.',
+    'creator.photo.title': 'Add a photo?',
+    'creator.photo.optional':
+        'If you have one of the place. It works just as well without.',
+    'creator.photo.yours': 'Your photo',
+    'creator.photo.editors':
+        'Our editors look at it together with your story. FACT doesn’t send '
+        'where you took it along with the photo.',
+    'creator.photo.earlier':
+        'The photo from your last draft isn’t included here. Pick it again, '
+        'or the story goes out without one.',
+    'creator.photo.camera': 'Camera',
+    'creator.photo.library': 'From your photos',
+    'creator.photo.other': 'Different photo',
+    'creator.photo.remove': 'Remove photo',
+    'creator.photo.settings': 'Settings',
+    'creator.photo.cropTitle': 'What should people see?',
+    'creator.photo.frame': 'The part of your photo that will show',
+    'creator.photo.turn': 'Rotate',
+    'creator.photo.left': 'Move frame left',
+    'creator.photo.right': 'Move frame right',
+    'creator.photo.up': 'Move frame up',
+    'creator.photo.down': 'Move frame down',
+    'creator.photo.zoomed': 'Zoom {n} percent',
+    'creator.photo.turned': 'Photo rotated a quarter turn to the right',
+    'creator.photo.moved.left': 'Frame moved left',
+    'creator.photo.moved.right': 'Frame moved right',
+    'creator.photo.moved.up': 'Frame moved up',
+    'creator.photo.moved.down': 'Frame moved down',
+    'creator.photo.mine':
+        'I took this photo myself, and you can show it in FACT.',
+    'creator.photo.mineMissing':
+        'We need the tick for that. You can also go on without a photo.',
+    'creator.photo.people':
+        'Can you recognize people or read a license plate? Better pick '
+        'a different one.',
+    'creator.photo.keep': 'Use this photo',
+    'creator.photo.busy': 'Getting your photo ready…',
+    'creator.photo.without': 'Go on without a photo',
+    'creator.photo.keepOld': 'Keep the old photo',
+    'creator.photo.trouble.title': 'The photo wasn’t added',
+    'creator.photo.trouble.camera': 'The camera isn’t available',
+    'creator.photo.trouble.denied':
+        'FACT isn’t allowed to use the camera on this phone. You can still use '
+        'a photo you already have.',
+    'creator.photo.trouble.deniedForever':
+        'The camera is turned off for FACT. You can turn it on in Settings, or '
+        'use a photo you already have.',
+    'creator.photo.trouble.noCamera':
+        'We can’t find a camera here. Use a photo you already have.',
+    'creator.photo.trouble.unreadable':
+        'This file won’t open as a picture. Please pick a different photo.',
+    'creator.photo.trouble.tooSmall':
+        'This picture is too small and would look blurry. The short side needs '
+        'at least 600 pixels.',
+    'creator.photo.trouble.tooLarge':
+        'This picture is too big for the app. Please pick a smaller one.',
+    'creator.photo.trouble.notSaved':
+        'There was no room on the phone for the photo. Your text is saved. '
+        'Free up some space, or go on without a photo.',
+    'creator.photo.send.title': 'It’s the photo',
+    'creator.photo.send.refused':
+        'We couldn’t accept this photo. Your story is still here and hasn’t '
+        'been sent.',
+    'creator.photo.send.limit':
+        'You’ve already sent a lot of photos today. You can send more '
+        'tomorrow. Your story is still here and hasn’t been sent.',
+    'creator.photo.send.missing':
+        'The photo is no longer on this phone. Your story is still here and '
+        'hasn’t been sent.',
+    'creator.photo.send.off':
+        'We’re not taking photos right now. Your story is still here and '
+        'hasn’t been sent.',
+    'creator.photo.send.offline':
+        'Sending didn’t work. Your story and photo stay on this phone until '
+        'you send them.',
+    'creator.photo.sendWithout': 'Send without photo',
+    'creator.photo.sendLater': 'Send later',
+    'creator.photo.sendTomorrow': 'Send tomorrow',
+    'creator.photo.state.reserved': 'Your photo didn’t arrive.',
+    'creator.photo.state.uploaded': 'We’re checking your photo.',
+    'creator.photo.state.approved': 'Your photo is approved.',
+    'creator.photo.state.published': 'Your photo is live.',
+    'creator.photo.state.hidden':
+        'Your photo is hidden until our editors have looked at it.',
+    'creator.photo.state.rejected': 'We didn’t use your photo.',
+    'creator.photo.state.removed': 'Our editors removed your photo.',
+    'creator.photo.state.replaced': 'We’re showing a different picture here.',
+    'creator.photo.reason.person': 'Someone can be recognized in it.',
+    'creator.photo.reason.plate': 'A license plate can be read in it.',
+    'creator.photo.reason.wrongPlace': 'It shows a different place.',
+    'creator.photo.reason.notOwn': 'It doesn’t seem to be yours.',
+    'creator.photo.reason.blurry': 'It’s blurry.',
+    'creator.photo.reason.unsuitable': 'It doesn’t fit the story.',
     'fact.toldBy': 'Told by {name}',
     'wallet.myStoryDraft': 'Not sent',
     'wallet.myStoryRejected': 'Back to you',

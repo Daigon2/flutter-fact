@@ -459,6 +459,37 @@ Fakt-Seite behebt.
 Lösung eines offenen Rätsels (`credit_reveals_answer`), zeigt die Ansicht ihn heute trotzdem sofort. Das Nachweis-Blatt
 kann beide Stufen, es fehlt das Feld vom Server.
 
+### Stand von F6, F7 und F8 (24.12.2026)
+
+Gebaut und getestet hinter `creator-photo` in `NEW_FEATURES`. Der Server (`vorschlag/p127-fotos`) ist noch nicht live.
+Bis dahin sagt die App beim Abschicken, dass Fotos noch nicht gehen, behält Geschichte und Foto und bietet das
+Abschicken ohne Foto an.
+
+| Paket | Fassung | Herausgeber, Lizenz | Bemerkung |
+|---|---|---|---|
+| `image_picker` | 1.2.4 | flutter.dev, BSD-3 und Apache-2.0 | neueste Fassung |
+| `image` | 4.13.1 | taosengine.com, MIT | 4.14.0 war beim Einbau zwei Tage alt, ohne etwas, das wir brauchen |
+| `path_provider` | 2.1.6 | flutter.dev, BSD-3 | 2.1.7 verlangt Dart 3.13 |
+
+Sie stehen nur unter `lib/services/photos/` (Regel 31).
+
+**Anders als geplant:**
+
+- **Zuschnitt 4:3, ausweichend 3:4 oder 1:1.** Aus einem schmalen Hochformat kommt bei 4:3 keine kurze Seite von
+  600 Pixeln heraus.
+- **Beim Schreiben eine Zeile mit zwei Knöpfen**, die ganze Karte steht in der Vorschau. Ist es zu eng (kleines Handy,
+  große Schrift, offene Tastatur), steht das Foto nur dort.
+- **Tageslimit (54000):** kein Knopf „Anderes Foto“, denn ein anderes hülfe an diesem Tag nicht.
+- **Nach einem Abbruch durch Android** springt die App nicht von selbst in den Creator. Das Bild wartet und liegt beim
+  nächsten Öffnen im Zuschnitt.
+- **28 statt 30 Tage** gilt ein hochgeladenes Foto als vorhanden. Der Server räumt Fotos an nie abgeschickten Entwürfen
+  nach 30 Tagen weg, die App lädt dann vorher neu hoch.
+- **Ablage und Entfernen gehen auch bei ausgeschaltetem Schalter**, sonst blieben Fotos liegen, wenn er wieder aus geht.
+- **SHA-256 selbst geschrieben**, weil `crypto` nicht freigegeben ist. Geprüft an den Beispielen aus FIPS 180-4.
+
+**Offen, bis man es einschalten kann:** F9 (Server), F11 (Redaktion) und F13 (Texte), dazu die Prüfung am echten Handy
+(Liste in `nv1-fotos-faelle.md`).
+
 ### Stand von F4 und F5 (23.12.2026)
 
 Gebaut und getestet hinter `picture-puzzles` in `NEW_FEATURES`, gegen einen Server im Speicher
