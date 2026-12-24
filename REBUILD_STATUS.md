@@ -6157,6 +6157,7 @@ eine Fundstelle.
 | E-931 | **Ein Foto, das schon hochgeladen, aber noch nicht eingereicht ist, löscht der Server erst mit dem nächsten Abschicken,** wenn man es vom Entwurf nimmt, sonst nach 30 Tagen. Sehen kann es bis dahin niemand sonst. | 3 | offen |
 | E-932 | **Der Entwurf #125 lässt beim Entfernen den Ablehnungsgrund stehen.** Ein zurückgezogenes Foto sähe aus wie von der Redaktion entfernt, die App bietet dort deshalb keinen Knopf an. | 4 | offen (D120) |
 | E-933 | **Die Datei eines entfernten Fotos löscht der Entwurf #125 erst bei der nächsten Fotoprüfung,** ohne den stündlichen Lauf (D61) vielleicht nie. Lesen kann sie niemand mehr. | 3 | offen (D120), vor dem Einschalten |
+| E-970 | **Die Function `ask-place` startete nicht.** `x as number <= 0` liest Node, die Laufzeit der Edge Functions aber nicht, deshalb waren alle Tests grün. `runtime-syntax-test.ts` passt jetzt auf. | 2 | behoben (P130), Bündeln mit der echten Laufzeit geprüft |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |

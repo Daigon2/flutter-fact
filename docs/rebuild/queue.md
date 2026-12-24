@@ -395,9 +395,10 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   `validate_puzzle` weist bekannte Lösungsmarker ab. Migration mit pgTAP.
 - [x] **P77 Messalter statt Geräteuhr beim Sammeln** (D13, P49). Erledigt am 22.12.2026: Android liefert keine monotone Fixzeit, also bleibt `p_measured_at`; unplausibles Alter heißt einmal neu messen, nie senden (`p77-messalter.md`, E-234 bis E-237).
 - [x] **P78 entfällt** (J75, 21.12.2026): keine Ausnahme „nur Deutsch“, jeder Fakt in jeder Sprache der App.
-- [?] **P79 Neuer Löschweg über die Admin-API** (D10). Sperrt beide Stores. Liegt seit 24.12.2026
-  fertig gebaut als Entwurf bei Dairen: PR #130, Fragen D74 bis D79. Nie selbst mergen. Danach
-  die Function ausrollen, ein Testkonto löschen, `inAppAccountDeletionLive` einschalten.
+- [ ] **P79 Neuer Löschweg über die Admin-API** (D10). Sperrt beide Stores. **Janek, 24.12.2026: nicht auf
+  Dairen warten, mit durchdachtem Konzept selbst bauen.** Der Entwurf (PR #130) ist unabhängig geprüft, die
+  Funde werden eingebaut: frische Anmeldung vor dem Löschen, Anmeldeprotokoll leeren, Wahl für veröffentlichte
+  Geschichten (J346). Danach einspielen, Function ausrollen, ein Testkonto löschen.
 
 ## Go-live in den Stores (Janek, 21.12.2026)
 
