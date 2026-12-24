@@ -96,6 +96,7 @@ void main() {
             (ActionNotice notice) => switch (notice) {
               MateWasFaster(:final int station) ||
               TeamHadMovedOn(:final int station) ||
+              StationWasShut(:final int station) ||
               AnswerNotReadable(
                 :final int station,
               ) => station == answer.station,

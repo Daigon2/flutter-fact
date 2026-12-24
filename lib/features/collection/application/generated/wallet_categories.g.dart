@@ -14,7 +14,6 @@
 typedef WalletCategoryRecord = ({
   String key,
   String short,
-  String glyph,
   String color,
   String dark,
   String category,
@@ -28,7 +27,6 @@ const List<WalletCategoryRecord> walletCategoryRecords = <WalletCategoryRecord>[
   (
     key: 'hist',
     short: 'Hist.',
-    glyph: '§',
     color: '#E8380D',
     dark: '#A82508',
     category: 'Historisch',
@@ -36,7 +34,6 @@ const List<WalletCategoryRecord> walletCategoryRecords = <WalletCategoryRecord>[
   (
     key: 'arch',
     short: 'Arch.',
-    glyph: '⌂',
     color: '#3B82F6',
     dark: '#1E5DC4',
     category: 'Architektur',
@@ -44,7 +41,6 @@ const List<WalletCategoryRecord> walletCategoryRecords = <WalletCategoryRecord>[
   (
     key: 'myth',
     short: 'Mythos',
-    glyph: '☾',
     color: '#A855F7',
     dark: '#7C3AC0',
     category: 'Mythos',
@@ -52,7 +48,6 @@ const List<WalletCategoryRecord> walletCategoryRecords = <WalletCategoryRecord>[
   (
     key: 'fun',
     short: 'Fun',
-    glyph: '✸',
     color: '#F5C518',
     dark: '#C49A0A',
     category: 'Fun-Fact',
@@ -60,7 +55,6 @@ const List<WalletCategoryRecord> walletCategoryRecords = <WalletCategoryRecord>[
   (
     key: 'geo',
     short: 'Geo.',
-    glyph: '△',
     color: '#00C2A8',
     dark: '#008A78',
     category: 'Geographie',
@@ -68,7 +62,6 @@ const List<WalletCategoryRecord> walletCategoryRecords = <WalletCategoryRecord>[
   (
     key: 'heute',
     short: 'Heute',
-    glyph: '◉',
     color: '#EC4899',
     dark: '#BE185D',
     category: 'Stadt heute',

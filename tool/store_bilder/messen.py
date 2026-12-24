@@ -1,4 +1,4 @@
-# Misst in den fertigen Bildern, ob ein Handy gestaucht ist (P100).
+# Misst in den fertigen Bildern, ob ein Handy oder Tablet gestaucht ist (P100, E-822).
 #
 #   python tool/store_bilder/messen.py <Ordner>
 #
@@ -10,8 +10,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-HANDYS = {'02-karte': '01-karte', '03-geschichte': '02-geschichte', '04-raetsel': '04-raetsel', '05-reisebuch': '03-reisebuch'}
-RAND = 22  # wie in szene.js, bei 1080 Breite
+HANDYS = {'02-karte': '01-karte', '03-geschichte': '02-geschichte', '04-raetsel': '04-raetsel', '04-tagesgeschichte': '06-tagesgeschichte', '05-reisebuch': '03-reisebuch'}
+RAND, RAND_TABLET = 22, 34  # wie in szene.js, bei 1080 Breite
 
 
 def lesen(pfad):
@@ -35,15 +35,16 @@ def main():
     for bild in sorted(out.glob('*/*/*/*.png')):
         if bild.stem not in HANDYS or bild.parts[-4] not in ('hell', 'dunkel'):
             continue
-        aufnahme = lesen(out / 'quelle' / bild.parent.name / f'{HANDYS[bild.stem]}.png')
+        tablet = bild.parts[-3].startswith('tablet')
+        aufnahme = lesen(out / (f'quelle-{bild.parts[-3]}' if tablet else 'quelle') / bild.parent.name / f'{HANDYS[bild.stem]}.png')
         fertig = lesen(bild)
         sx, sy, n = messen(aufnahme, fertig)
-        rand = RAND * fertig.shape[1] / 1080
+        rand = (RAND_TABLET if tablet else RAND) * fertig.shape[1] / 1080
         h, b = aufnahme.shape
         breite, hoehe = b * sx + 2 * rand, h * sy + 2 * rand
         gut = abs(sy / sx - 1) < .005 and n >= 30
         schlecht += not gut
-        print(f'{bild.relative_to(out).as_posix():44} Bildschirm 1:{h * sy / (b * sx):.3f}  Handy {breite:.0f}x{hoehe:.0f} = 1:{hoehe / breite:.3f}  {n} Punkte{"" if gut else "  PRÜFEN"}')
+        print(f'{bild.relative_to(out).as_posix():44} Bildschirm 1:{h * sy / (b * sx):.3f}  Gerät {breite:.0f}x{hoehe:.0f} = 1:{hoehe / breite:.3f}  {n} Punkte{"" if gut else "  PRÜFEN"}')
     raise SystemExit(1 if schlecht else 0)
 
 

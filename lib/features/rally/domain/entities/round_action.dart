@@ -2,6 +2,7 @@
 library;
 
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 
 /// Woher das Team weiß, dass es da ist.
@@ -20,6 +21,10 @@ sealed class RoundAction {
 
   /// Der Inhalt, als Record vergleichbar.
   Object get _content;
+
+  /// Zählt sie jedes Mal neu, wenn sie ankommt? Nach einer verlorenen Antwort
+  /// braucht sie dann unbedingt dieselbe Vorgangskennung (T132).
+  bool get addsUp => false;
 
   @override
   bool operator ==(Object other) =>
@@ -341,7 +346,172 @@ final class SetLeadPlays extends PlannedAction {
   Object get _content => (plays,);
 }
 
-/// Beenden, nur nach dem Start. Führt zum Ergebnis.
+/// Alles bis [no] gelesen. Danach steht es an diesem Handy nicht mehr da, und
+/// die Leitung sieht, dass eine Nachricht das Team erreicht hat.
+final class ReadNews extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const ReadNews(this.no);
+
+  /// Die Nummer der jüngsten gelesenen Neuigkeit.
+  final int no;
+
+  @override
+  Object get _content => (no,);
+}
+
+/// Der nächste Schritt der Auflösung. Zurück geht es nicht.
+///
+/// Sie nennt den Schritt, den die Person vor sich hat: Drücken zwei zugleich
+/// oder ging eine Antwort verloren, geht es trotzdem nur einen weiter. Ist die
+/// Leitung lange still, darf es jede Person, siehe `RoundSnapshot.mayReveal`.
+final class RevealNext extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const RevealNext(this.from);
+
+  /// `RoundReveal.step`, wie er gerade dasteht.
+  final int from;
+
+  @override
+  Object get _content => (from,);
+}
+
+/// Etwas, das nur eine Leitung darf (R17). Ohne Netz geht es nicht, es wartet
+/// auch nie in einer Reihe: Niemand soll glauben, eine Nachricht sei da.
+sealed class LeadAction extends PlannedAction {
+  const LeadAction();
+}
+
+/// Eine Nachricht an alle Teams. Antworten kann niemand (J243).
+final class SendMessage extends LeadAction {
+  /// Ein fertiger Satz.
+  const SendMessage.phrase(LeadPhrase this.phrase) : text = null;
+
+  /// Eigene Worte.
+  const SendMessage.text(String this.text) : phrase = null;
+
+  /// Der fertige Satz.
+  final LeadPhrase? phrase;
+
+  /// Die eigenen Worte.
+  final String? text;
+
+  @override
+  bool get addsUp => true;
+
+  @override
+  Object get _content => (phrase, text);
+}
+
+/// Mehr Zeit für alle, jedes Mal `PlanRules.extension`.
+///
+/// Sie nennt, die wievielte Verlängerung sie meint: Drücken zwei Leitungen
+/// zugleich, gibt es trotzdem nur eine.
+final class ExtendTime extends LeadAction {
+  /// Erzeugt die Aktion.
+  const ExtendTime(this.number);
+
+  /// Die wievielte, ab 1.
+  final int number;
+
+  @override
+  Object get _content => (number,);
+}
+
+/// Eine Station für alle schließen. Auch erreichte Punkte fallen weg, und
+/// zurück geht es nicht.
+final class CloseStation extends LeadAction {
+  /// Erzeugt die Aktion.
+  const CloseStation(this.station);
+
+  /// Ihre Nummer.
+  final int station;
+
+  @override
+  Object get _content => (station,);
+}
+
+/// Einem Team Punkte geben oder abziehen. Zweimal gesendet zählt zweimal, außer
+/// mit derselben Vorgangskennung.
+final class AdjustPoints extends LeadAction {
+  /// Erzeugt die Aktion.
+  const AdjustPoints(this.team, this.adjustment);
+
+  /// Welchem.
+  final int team;
+
+  /// Wie viele und warum.
+  final PointsAdjustment adjustment;
+
+  @override
+  bool get addsUp => true;
+
+  @override
+  Object get _content => (team, adjustment);
+}
+
+/// Ein Team aus der Wertung nehmen oder zurückholen. Spielen darf es weiter,
+/// und an seinen Coins ändert sich nichts.
+final class SetExcluded extends LeadAction {
+  /// Erzeugt die Aktion.
+  const SetExcluded(this.team, {required this.isExcluded});
+
+  /// Welches.
+  final int team;
+
+  /// Außer Wertung?
+  final bool isExcluded;
+
+  @override
+  Object get _content => (team, isExcluded);
+}
+
+/// Das Spiel für alle beenden und auflösen. Was danach noch ankommt, ist zu
+/// spät.
+final class StartReveal extends LeadAction {
+  /// Erzeugt die Aktion.
+  const StartReveal();
+
+  @override
+  Object get _content => ();
+}
+
+/// Jemanden mit in die Leitung nehmen, auch schon vor dem Start (J244).
+final class AppointLead extends LeadAction {
+  /// Erzeugt die Aktion.
+  const AppointLead(this.member);
+
+  /// Wen. Braucht ein Konto.
+  final MemberId member;
+
+  @override
+  Object get _content => (member,);
+}
+
+/// Jemanden aus der Leitung nehmen, auch sich selbst. Wer die Runde angelegt
+/// hat, bleibt.
+final class DismissLead extends LeadAction {
+  /// Erzeugt die Aktion.
+  const DismissLead(this.member);
+
+  /// Wen.
+  final MemberId member;
+
+  @override
+  Object get _content => (member,);
+}
+
+/// Eine beendete Runde sofort und für alle löschen, statt nach 30 Tagen.
+/// Offene Coins bucht der Server vorher.
+final class EraseRound extends LeadAction {
+  /// Erzeugt die Aktion.
+  const EraseRound();
+
+  @override
+  Object get _content => ();
+}
+
+/// Beenden, nur nach dem Start. Führt zum Ergebnis. Eine geplante Runde beendet
+/// man erst in ihrer Auflösung, siehe [StartReveal].
 final class EndRound extends RoundAction {
   /// Erzeugt die Aktion.
   const EndRound();

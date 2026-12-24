@@ -4,6 +4,8 @@ library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -48,6 +50,13 @@ class DailyTodayRow extends ConsumerWidget {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
     final bool done = walk.todayDone;
+    final String kicker = strings.text('daily.kicker').toUpperCase();
+    final TextStyle kickerStyle = FactTypography.mono.copyWith(
+      fontWeight: FontWeight.w600,
+      fontSize: 11,
+      letterSpacing: 0.9,
+      color: colors.goldText,
+    );
     final bool hideCity = today.question.format == DailyFormat.city && !done;
     final String? title = done ? today.reveal?.title : null;
     // Ohne bekannte Stadt der braune Verlauf.
@@ -103,16 +112,18 @@ class DailyTodayRow extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      WholeWordText(
-                        '${strings.text('daily.kicker')}${done ? ' ✓' : ''}'
-                            .toUpperCase(),
-                        style: FactTypography.mono.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 11,
-                          letterSpacing: 0.9,
-                          color: colors.goldText,
-                        ),
-                      ),
+                      if (done)
+                        Semantics(
+                          label: '$kicker, ${strings.text('daily.stamp.read')}',
+                          excludeSemantics: true,
+                          child: SymbolText.after(
+                            kicker,
+                            symbol: TextSymbols.check,
+                            style: kickerStyle,
+                          ),
+                        )
+                      else
+                        WholeWordText(kicker, style: kickerStyle),
                       const SizedBox(height: 2),
                       ClampedText(
                         title ?? today.question.teaser,

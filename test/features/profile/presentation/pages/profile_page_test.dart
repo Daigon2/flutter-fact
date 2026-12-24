@@ -51,6 +51,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../services/links/fake_link_opener.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../../identity/fake_auth_repository.dart';
 import '../../../moderation/fake_moderation_repository.dart';
 import '../../../progression/fake_leaderboard_repository.dart';
@@ -1150,7 +1151,10 @@ void main() {
       await openProfile(tester);
 
       expect(find.text('Abmelden'), findsNothing);
-      expect(find.text('Anmelden / Konto erstellen →'), findsOneWidget);
+      expect(
+        findTextWithSymbolAfter('Anmelden / Konto erstellen'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -1160,12 +1164,12 @@ void main() {
     ) async {
       await pumpApp(tester);
       await openProfile(tester);
-      await tapText(tester, 'Anmelden / Konto erstellen →');
+      await tapText(tester, 'Anmelden / Konto erstellen $symbolPlace');
       expect(find.byType(LoginPage), findsOneWidget);
 
       await tester.enterText(find.byType(TextField).at(0), 'jan@example.de');
       await tester.enterText(find.byType(TextField).at(1), 'geheim');
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(find.byType(LoginPage), findsNothing);
       expect(find.byType(ProfilePage), findsOneWidget);
@@ -1179,7 +1183,7 @@ void main() {
     }) async {
       await pumpApp(tester);
       await openProfile(tester);
-      await tapText(tester, 'Anmelden / Konto erstellen →');
+      await tapText(tester, 'Anmelden / Konto erstellen $symbolPlace');
       await tapText(tester, 'Konto erstellen');
 
       await tester.enterText(find.byType(TextField).at(0), 'jan_01');
@@ -1196,7 +1200,7 @@ void main() {
         await tester.tap(find.byKey(box));
         await tester.pumpAndSettle();
       }
-      await tapText(tester, 'Jetzt registrieren →');
+      await tapText(tester, 'Jetzt registrieren $symbolPlace');
     }
 
     testWidgets('nach der Registrierung aus dem Profil', (
@@ -1226,7 +1230,7 @@ void main() {
     ) async {
       await pumpApp(tester);
       await openProfile(tester);
-      await tapText(tester, 'Anmelden / Konto erstellen →');
+      await tapText(tester, 'Anmelden / Konto erstellen $symbolPlace');
       await tapText(tester, 'Konto erstellen');
       expect(
         tester.widget<SignupPage>(find.byType(SignupPage)).returnToOrigin,

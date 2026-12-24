@@ -110,6 +110,24 @@ void main() {
       );
     });
 
+    test('die Tablets haben 7 und 10 Zoll und zeigen die Tagesgeschichte', () {
+      final List<StoreImage> captures = storeTabletCaptures();
+      expect(captures, hasLength(16));
+      expect(storeSceneNames, containsAll(storeTabletScenes));
+      expect(storeTabletScenes, contains('06-tagesgeschichte'));
+      for (final StoreTarget target in <StoreTarget>[
+        StoreTarget.tablet7,
+        StoreTarget.tablet10,
+      ]) {
+        expect(target.width * 16, target.height * 10);
+        // Ab 600 Punkten an der kurzen Seite gilt das Layout für Tablets.
+        expect(
+          target.width / (target.density / 160),
+          greaterThanOrEqualTo(600),
+        );
+      }
+    });
+
     test('sie gehören nicht zu den Bildern, die ein Store bekommt', () {
       expect(
         storeImages().map((StoreImage image) => image.target).toSet(),

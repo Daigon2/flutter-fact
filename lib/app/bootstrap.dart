@@ -112,7 +112,9 @@ import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
+import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_plan_draft_store.dart';
 import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
@@ -750,6 +752,14 @@ List<Override> productionOverrides({
     // Umsetzung je Konto, sie ordnet ihre Schreibaufträge selbst.
     roundQueueStoreProvider.overrideWith(
       (ref, String? account) => KeyValueRoundQueueStore(
+        preferences,
+        sink: ref.watch(diagnosticSinkProvider),
+        account: account,
+      ),
+    ),
+    // P126: Entwürfe und ungesendete Änderungen an Rallye-Plänen, je Konto.
+    planDraftStoreProvider.overrideWith(
+      (ref, String? account) => KeyValuePlanDraftStore(
         preferences,
         sink: ref.watch(diagnosticSinkProvider),
         account: account,

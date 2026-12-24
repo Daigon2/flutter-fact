@@ -82,8 +82,7 @@ das alte Verhalten und sind angepasst.
 
 Auf dem Buchdeckel stand unter „seit“ nur ein Strich, denn ein Datum gibt es noch nicht. Die Kachel
 fehlt jetzt. Die beiden übrigen Zahlen sind größer und stehen weiter auseinander, damit die Reihe
-nicht nach einer Lücke aussieht. Die Texte `wallet.statSince` und `wallet.statSincePlaceholder`
-bleiben für später im Bestand.
+nicht nach einer Lücke aussieht. Der Text `wallet.statSince` kommt aus der PWA und bleibt im Bestand.
 
 ## J118: warum der Name fehlt
 

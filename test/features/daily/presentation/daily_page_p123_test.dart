@@ -1,3 +1,4 @@
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
@@ -14,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
+import '../../../support/symbols.dart';
 import '../../../support/unbroken_words.dart';
 import '../fake_daily_repository.dart';
 
@@ -308,7 +310,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(DailyPage.nextKey),
-          matching: find.text('→'),
+          matching: findSymbol(TextSymbols.arrow),
         ),
         shown,
       );

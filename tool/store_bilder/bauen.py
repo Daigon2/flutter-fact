@@ -1,7 +1,8 @@
 # Baut die Store-Bilder der hellen und dunklen Reihe (P100, docs/rebuild/p100-store-bilder.md).
 #
 # Wird von `dart run tool/store_screenshots.dart --rows --out=<Ordner>` gestartet.
-# Allein, wenn die Aufnahmen schon in <Ordner>/quelle/{de,en}/ liegen:
+# Allein, wenn die Aufnahmen schon in <Ordner>/quelle/{de,en}/ liegen. Vorher legt
+# `dart run tool/store_bilder/zeichen.dart <Ordner>` die Zeichen der App dazu.
 #   python tool/store_bilder/bauen.py --out=<Ordner> [--photo=<Ordner>]
 #       [--only=hell/google-play/de] [--fein=1] [--teile-neu]
 #
@@ -22,9 +23,21 @@ sys.stdout.reconfigure(encoding='utf-8')
 HIER = Path(__file__).resolve().parent
 REPO = HIER.parent.parent
 NAMEN = ['01-auftakt', '02-karte', '03-geschichte', '04-raetsel', '05-reisebuch']
-STORES = {'google-play': (1080, 1920), 'app-store': (1320, 2868)}
+HANDYS = {'google-play': (1080, 1920), 'app-store': (1320, 2868)}
+TABLETS = {'tablet-7': (1080, 1920), 'tablet-10': (1440, 2560)}  # Google Play, 7 und 10 Zoll
+STORES = HANDYS | TABLETS
 TITEL = {'hell': 'Hell: die Kartenwelt der App', 'dunkel': 'Dunkel: München zur blauen Stunde'}
 GL = ('--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist')
+
+
+def namen(store):
+    """Auf dem Tablet steht statt des Rätsels die Geschichte des Tages."""
+    return [n.replace('raetsel', 'tagesgeschichte') for n in NAMEN] if store in TABLETS else NAMEN
+
+
+def aufnahmen(out, store):
+    """Der Ordner mit den Bildschirmen, die in den Geräten zu sehen sind."""
+    return out / (f'quelle-{store}' if store in TABLETS else 'quelle')
 
 
 def edge_pfad():
@@ -65,8 +78,8 @@ def teile_bauen(out, neu):
     """Figur, Stadt und Türme, alles aus dem Code der App gerendert."""
     teile = out / 'teile'
     teile.mkdir(parents=True, exist_ok=True)
-    if not (teile / 'NotoColorEmoji.ttf').exists():
-        raise SystemExit(f'Es fehlt {teile / "NotoColorEmoji.ttf"} (Noto Color Emoji, SIL OFL 1.1).')
+    if not (teile / 'zeichen.js').exists():
+        raise SystemExit(f'Es fehlt {teile / "zeichen.js"}: dart run tool/store_bilder/zeichen.dart "{out}"')
     if neu or not (teile / 'figur.png').exists():
         foto((HIER / 'figur.html').as_uri() + '#walk,0.35,700', teile / 'roh.png', 1100, 1500, 1, True, GL).save(teile / 'figur.png')
     for name, hoehe in (('stadt', 2100), ('turm', 2200)):
@@ -93,7 +106,7 @@ def reihe_bauen(out, photo, reihe, store, sprache, fein):
     ganz = ganz.resize((5 * breite, hoehe), Image.LANCZOS) if fein > 1 else ganz
     ziel = out / reihe / store / sprache
     ziel.mkdir(parents=True, exist_ok=True)
-    for i, name in enumerate(NAMEN):
+    for i, name in enumerate(namen(store)):
         datei = ziel / f'{name}.png'
         ganz.crop((i * breite, 0, (i + 1) * breite, hoehe)).save(datei, optimize=True)
         with Image.open(datei) as e:
@@ -103,22 +116,22 @@ def reihe_bauen(out, photo, reihe, store, sprache, fein):
         print(datei.relative_to(out).as_posix(), datei.stat().st_size // 1024, 'KB', flush=True)
 
 
-def uebersicht(out, reihe, sprache):
-    """Beide Stores und die Vorschau mit 200 Pixeln Breite auf einem Blatt."""
+def uebersicht(out, reihe, sprache, stores, zusatz=''):
+    """Zwei Größen und die Vorschau mit 200 Pixeln Breite auf einem Blatt."""
     schrift = ImageFont.truetype(str(REPO / 'assets/fonts/Nunito-Black.ttf'), 46)
     b, luecke, rand = 540, 26, 80
     blatt = Image.new('RGB', (2 * rand + 5 * b + 4 * luecke, 3400), '#FFFFFF')
     d = ImageDraw.Draw(blatt)
     y = 50
     klein = []
-    for store, (w, h) in STORES.items():
+    for store, (w, h) in stores.items():
         ordner = out / reihe / store / sprache
-        if not all((ordner / f'{n}.png').exists() for n in NAMEN):
+        if not all((ordner / f'{n}.png').exists() for n in namen(store)):
             return
         d.text((rand, y), f'{TITEL[reihe]} · {sprache} · {store} {w}×{h}', font=schrift, fill='#1E1712')
         y += 80
         hoehe = round(b * h / w)
-        for i, name in enumerate(NAMEN):
+        for i, name in enumerate(namen(store)):
             with Image.open(ordner / f'{name}.png') as im:
                 blatt.paste(im.resize((b, hoehe), Image.LANCZOS), (rand + i * (b + luecke), y))
                 klein.append(im.resize((200, round(200 * h / w)), Image.LANCZOS))
@@ -128,7 +141,7 @@ def uebersicht(out, reihe, sprache):
     for i, im in enumerate(klein):
         blatt.paste(im, (rand + i * 214 + (60 if i > 4 else 0), y))
     y += max(im.height for im in klein) + 50
-    ziel = out / f'uebersicht-{reihe}-{sprache}.png'
+    ziel = out / f'uebersicht-{reihe}-{sprache}{zusatz}.png'
     blatt.crop((0, 0, blatt.width, y)).save(ziel, optimize=True)
     print(ziel, flush=True)
 
@@ -152,9 +165,10 @@ def main():
     for reihe in reihen:
         for sprache in ('de', 'en'):
             for store in STORES:
-                if a.only in f'{reihe}/{store}/{sprache}':
+                if a.only in f'{reihe}/{store}/{sprache}' and (aufnahmen(out, store) / sprache).exists():
                     reihe_bauen(out, photo, reihe, store, sprache, a.fein)
-            uebersicht(out, reihe, sprache)
+            uebersicht(out, reihe, sprache, HANDYS)
+            uebersicht(out, reihe, sprache, TABLETS, '-tablet')
 
 
 if __name__ == '__main__':

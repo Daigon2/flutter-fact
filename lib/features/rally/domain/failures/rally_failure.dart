@@ -205,6 +205,38 @@ final class TeamTaken extends RallyFailure {
   final bool isSilent;
 }
 
+/// `54000 lead limit`. Mehr Leitungen gibt es nicht.
+final class LeadLimit extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const LeadLimit();
+}
+
+/// `42501 lead needs account`. Wer leiten soll, spielt ohne Konto.
+final class LeadNeedsAccount extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const LeadNeedsAccount();
+}
+
+/// `55000 result is final`. Punkte ändern sich nach dem Ende nicht mehr.
+final class ResultIsFinal extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const ResultIsFinal();
+}
+
+/// `54000 entry limit`. So viele Nachrichten oder Korrekturen nimmt eine Runde
+/// nicht an.
+final class EntryLimit extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const EntryLimit();
+}
+
+/// `22023 text not allowed`. Die Nachricht oder der Grund enthält ein Wort,
+/// das hier nicht geht.
+final class TextNotAllowed extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const TextNotAllowed();
+}
+
 /// `22023 operation_id payload conflict`. Ein Programmfehler der App.
 final class OperationConflict extends RallyFailure {
   /// Erzeugt den Fehler.

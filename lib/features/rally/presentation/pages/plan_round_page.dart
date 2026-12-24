@@ -17,12 +17,14 @@ import 'package:fact_app/core/widgets/step_sheet_room.dart';
 import 'package:fact_app/features/rally/application/round_planning.dart';
 import 'package:fact_app/features/rally/application/round_sending.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
+import 'package:fact_app/features/rally/presentation/plan_texts.dart';
 import 'package:fact_app/features/rally/presentation/round_failure_text.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
@@ -40,6 +42,7 @@ class PlanRoundPage extends ConsumerStatefulWidget {
   const PlanRoundPage({
     required this.onClose,
     required this.onCreated,
+    this.plan,
     this.nameSuggestion,
     this.today,
     super.key,
@@ -63,6 +66,9 @@ class PlanRoundPage extends ConsumerStatefulWidget {
   /// Die Runde ist angelegt.
   final ValueChanged<RoundId> onCreated;
 
+  /// Kommt jemand vom Planer, steht der Plan schon fest. Sonst fragt die Seite.
+  final PlanId? plan;
+
   /// Der eigene Name aus dem Konto.
   final String? nameSuggestion;
 
@@ -83,6 +89,9 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
       GlobalKey<GuestsQuestionState>();
 
   _Ask? _asked;
+
+  /// Was noch zu fragen ist, sobald der Plan feststeht.
+  List<_Ask>? _asks;
   double _sheet = 0;
 
   RoundPlanningNotifier get _form => ref.read(roundPlanningProvider.notifier);
@@ -96,17 +105,37 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
 
   void _go(_Ask ask) => setState(() => _asked = ask);
 
-  void _choosePlan(SavedPlan plan) {
+  DateTime get _today => RoundAppointment(widget.today ?? DateTime.now()).day;
+
+  /// [isOnly] heißt: Nach dem Plan hat niemand gefragt.
+  void _choosePlan(SavedPlan plan, {required bool isOnly}) {
     _form.choosePlan(plan);
     _title.text = plan.plan.title;
-    _go(_Ask.phones);
+    final PlanSettings settings = plan.plan.settings;
+    final bool isPast = (settings.appointment?.daysFrom(_today) ?? 0) < 0;
+    _asks = <_Ask>[
+      if (!isOnly) _Ask.plan,
+      // Der Planer hat das schon gefragt. Nur ein vergangener Termin braucht
+      // einen neuen.
+      if (settings.people == null) ...<_Ask>[
+        _Ask.phones,
+        _Ask.when,
+        _Ask.guests,
+        _Ask.teams,
+      ] else ...<_Ask>[if (isPast) _Ask.when, _Ask.guests],
+      _Ask.names,
+    ];
+    _go(_asks![isOnly ? 0 : 1]);
   }
+
+  /// Die Frage nach [ask], oder mit [by] -1 die davor.
+  void _step(_Ask ask, [int by = 1]) => _go(_asks![_asks!.indexOf(ask) + by]);
 
   void _afterGuests() {
     // Was noch im Feld steht, war auch gemeint.
     if (_guests.currentState?.addTyped() ?? true) {
       FocusScope.of(context).unfocus();
-      _go(_Ask.teams);
+      _step(_Ask.guests);
     }
   }
 
@@ -125,6 +154,9 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
     // Zurück zu der Frage, an der es liegt.
     final RallyFailure? failure = ref.read(roundPlanningProvider).failure;
     if (failure is AppointmentPast) {
+      if (!_asks!.contains(_Ask.when)) {
+        _asks!.insert(_asks!.indexOf(_Ask.guests), _Ask.when);
+      }
       _go(_Ask.when);
     }
   }
@@ -134,7 +166,14 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
     final AppStrings strings = ref.watch(appStringsProvider);
     final AsyncValue<List<SavedPlan>> plans = ref.watch(playablePlansProvider);
     final RoundPlanning form = ref.watch(roundPlanningProvider);
-    final List<SavedPlan>? all = plans.value;
+    // Wer vom Planer kommt, hat gerade gespeichert. Der alte Stand der Liste
+    // hätte die falsche Fassung.
+    final PlanId? wanted = widget.plan;
+    final List<SavedPlan>? all = wanted == null || form.plan != null
+        ? plans.value
+        : plans.isLoading
+        ? null
+        : plans.value?.where((SavedPlan each) => each.id == wanted).toList();
     if (all == null || all.isEmpty) {
       return RoundPageFrame(
         title: strings.text('rally.meet.card.title'),
@@ -149,7 +188,7 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
               text: roundFailureText(context, failure, strings),
               child: RoundQuietButton(
                 label: strings.text('round.retry'),
-                onPressed: () => ref.invalidate(playablePlansProvider),
+                onPressed: () => ref.invalidate(allPlansProvider),
               ),
             )
           else
@@ -168,14 +207,19 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
     if (form.plan == null && !asksPlan) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && ref.read(roundPlanningProvider).plan == null) {
-          _choosePlan(all.single);
+          _choosePlan(all.single, isOnly: true);
         }
       });
     }
-    final _Ask ask = _asked ?? (asksPlan ? _Ask.plan : _Ask.phones);
-    final int first = asksPlan ? 0 : 1;
+    final _Ask ask =
+        _asked ??
+        (asksPlan
+            ? _Ask.plan
+            : all.first.plan.settings.people == null
+            ? _Ask.phones
+            : _Ask.guests);
+    final List<_Ask> asks = _asks ?? _Ask.values;
     final bool isSending = form.phase == SendingPhase.sending;
-    final DateTime today = RoundAppointment(widget.today ?? DateTime.now()).day;
     return Scaffold(
       backgroundColor: context.factColors.bg,
       body: Stack(
@@ -190,8 +234,8 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
           Positioned.fill(
             child: StepSheet(
               page: ask.index,
-              step: ask.index - first + 1,
-              stepCount: _Ask.values.length - first,
+              step: asks.indexOf(ask) + 1,
+              stepCount: asks.length,
               kind: StepSheetKind.list,
               onHeight: (double height) => setState(() => _sheet = height),
               title: strings.text(switch (ask) {
@@ -203,18 +247,16 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
                 _Ask.names => 'rally.meet.name.title',
               }),
               onClose: widget.onClose,
-              onBack: ask.index == first
-                  ? null
-                  : () => _go(_Ask.values[ask.index - 1]),
+              onBack: ask == asks.first ? null : () => _step(ask, -1),
               action: switch (ask) {
                 _Ask.plan || _Ask.phones => null,
-                _Ask.when => _next(strings, () => _go(_Ask.guests)),
+                _Ask.when => _next(strings, () => _step(ask)),
                 _Ask.guests => _next(
                   strings,
                   _afterGuests,
                   key: form.guests.isEmpty ? 'rally.meet.guests.skip' : null,
                 ),
-                _Ask.teams => _next(strings, () => _go(_Ask.names)),
+                _Ask.teams => _next(strings, () => _step(ask)),
                 _Ask.names => PrimaryButton(
                   key: PlanRoundPage.nextKey,
                   label: strings.text(switch (form.phase) {
@@ -244,19 +286,20 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
                     plans: all,
                     chosen: form.plan?.id,
                     strings: strings,
-                    onChoose: _choosePlan,
+                    onChoose: (SavedPlan plan) =>
+                        _choosePlan(plan, isOnly: false),
                   ),
                   _Ask.phones => PhonesQuestion(
                     naming: form.naming,
                     strings: strings,
                     onChoose: (RoundNaming naming) {
                       _form.chooseNaming(naming);
-                      _go(_Ask.when);
+                      _step(ask);
                     },
                   ),
                   _Ask.when => WhenQuestion(
                     appointment: form.appointment,
-                    today: today,
+                    today: _today,
                     strings: strings,
                     onChange: _form.chooseAppointment,
                   ),
@@ -364,28 +407,13 @@ class _PlanChoice extends StatelessWidget {
         StepChoice(
           key: PlanRoundPage.planKey(plan.id),
           title: plan.plan.title,
-          detail: planDetail(strings, plan),
+          detail: planDetail(plan.plan, strings),
           leading: const InkSymbol(AppSymbols.route),
           isChosen: plan.id == chosen,
           onTap: () => onChoose(plan),
         ),
     ],
   );
-}
-
-/// „8 Stationen, Treffpunkt Marienplatz“.
-String planDetail(AppStrings strings, SavedPlan plan) {
-  final String stations = strings.text(
-    'round.join.stations',
-    params: <String, String>{'n': '${plan.plan.stations.length}'},
-  );
-  final String place = plan.plan.start.name;
-  return place.isEmpty
-      ? stations
-      : strings.text(
-          'rally.meet.plan.place',
-          params: <String, String>{'stations': stations, 'place': place},
-        );
 }
 
 /// Was schon feststeht, über dem Blatt.
@@ -422,7 +450,11 @@ class _SoFar extends StatelessWidget {
                     plan.plan.title,
                     style: roundHeading(colors, 22),
                   ),
-                  _line(colors, AppSymbols.route, planDetail(strings, plan)),
+                  _line(
+                    colors,
+                    AppSymbols.route,
+                    planDetail(plan.plan, strings),
+                  ),
                   if (ask.index > _Ask.phones.index)
                     _line(
                       colors,

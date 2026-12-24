@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
@@ -330,7 +331,7 @@ void main() {
       tester
           .widget<RotationTransition>(
             find.ancestor(
-              of: find.text('▾'),
+              of: findSymbol(TextSymbols.chevronDown),
               matching: find.byType(RotationTransition),
             ),
           )
