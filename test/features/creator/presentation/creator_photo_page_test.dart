@@ -470,6 +470,7 @@ void main() {
         ];
         phone.photos.states = const <String, SubmissionPhoto>{
           'alt': (
+            id: 'p9',
             state: SubmissionPhotoState.uploaded,
             reason: null,
             isReplaced: false,
@@ -515,7 +516,7 @@ void main() {
         ) async {
           await photosOn(tester);
           phone.photos.states = <String, SubmissionPhoto>{
-            's9': (state: state, reason: null, isReplaced: false),
+            's9': (id: 'p9', state: state, reason: null, isReplaced: false),
           };
           await phone.pump(tester, child: stories(), language: language);
           await tester.pumpAndSettle();
@@ -536,6 +537,7 @@ void main() {
       await photosOn(tester);
       phone.photos.states = const <String, SubmissionPhoto>{
         's9': (
+          id: 'p9',
           state: SubmissionPhotoState.unknown,
           reason: null,
           isReplaced: false,
@@ -551,6 +553,7 @@ void main() {
         await photosOn(tester);
         phone.photos.states = <String, SubmissionPhoto>{
           's9': (
+            id: 'p9',
             state: SubmissionPhotoState.rejected,
             reason: reason,
             isReplaced: false,

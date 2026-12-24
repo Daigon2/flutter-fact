@@ -386,8 +386,8 @@ class FactPage extends ConsumerStatefulWidget {
   /// gehören.
   final FactCityPicture? Function(Fact fact)? cityPicture;
 
-  /// Der Knopf auf dem Nutzerfoto, der dieses Foto meldet (P127, F14), oder
-  /// `null`. Von außen, weil das Melden `moderation` gehört.
+  /// Der Knopf auf dem Nutzerfoto: melden, am eigenen entfernen (P127), oder
+  /// `null`. Von außen, weil beides anderen Features gehört.
   final Widget? Function(Fact fact, String photoId)? photoReport;
 
   @override

@@ -16,6 +16,7 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.d
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_photo_remove.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_state.dart';
 import 'package:flutter/material.dart';
@@ -72,6 +73,9 @@ class MyStoryPage extends ConsumerWidget {
 
   /// „Löschen“.
   static const Key removeKey = Key('my-story-remove');
+
+  /// „Foto entfernen“.
+  static const Key removePhotoKey = Key('my-story-remove-photo');
 
   /// Noch einmal laden.
   static const Key retryKey = Key('my-story-retry');
@@ -233,6 +237,9 @@ class MyStoryPage extends ConsumerWidget {
   }) {
     final FactColors colors = context.factColors;
     final String? note = story.reviewNote ?? story.takenDown?.reason;
+    final SubmissionPhoto? sent = story.state == SubmissionState.draft
+        ? null
+        : photo;
     final String state = isRevised
         ? 'revised'
         : story.takenDown != null
@@ -253,8 +260,7 @@ class MyStoryPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             StoryStateLine(story.state, isTakenDown: story.takenDown != null),
-            if (photo != null && story.state != SubmissionState.draft)
-              StoryPhotoLine(photo),
+            if (sent != null) StoryPhotoLine(sent),
             const SizedBox(height: 4),
             KeepWordsWhole(
               child: Text(
@@ -278,6 +284,8 @@ class MyStoryPage extends ConsumerWidget {
                 ),
               ),
             ],
+            if (sent != null && sent.state.canWithdraw)
+              RemoveStoryPhotoButton(sent, key: removePhotoKey),
           ],
         ),
       ),
