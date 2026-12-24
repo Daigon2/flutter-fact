@@ -898,6 +898,18 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **Zu E-567:** In zwei von Janeks eigenen englischen Sätzen (P47) sind nur Wörter getauscht:
   „Your travel book keeps every story you've collected.“ und „Crack the clues, solve puzzles on
   the spot and collect stories as you go.“
+- **J200 Lese-Serie nach dem Abmelden behalten?** Heute wird sie gelöscht, und der Dialog sagt es.
+  **Empfehlung:** auf dem Handy unter dem Konto aufheben, dann ist sie nach dem Anmelden wieder
+  da. Auf einem neuen Handy beginnt sie trotzdem bei null.
+- **J201 Pausen in der Jagd als Spielzeit zählen?** **Empfehlung:** Pausen über drei Stunden nicht.
+- **J202 Zählt eine Geschichte um 2 Uhr nachts für „Nachteule“?** Heute zählt sie als
+  „Frühaufsteher“. **Empfehlung:** Nachteule von 22 bis 4 Uhr, Frühaufsteher von 4 bis 8 Uhr.
+- **J203 Coins und Level** (`docs/rebuild/p121-vorschlag-coins-und-level.md`): Zwei Dinge im Kiosk
+  kann heute niemand bekommen, und ab Woche zwei gibt es kaum etwas zu verdienen. A: drei
+  Level senken. B: Rätsel besser bezahlen. C: Coins für die Geschichte des Tages.
+  **Empfehlung:** A sofort, C nach dem Start.
+- **J204 Zum Start etwa fünf Geschichten zurückhalten** und jede Woche neue bringen?
+  **Empfehlung:** ja.
 - **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
   gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
   **Empfehlung:** C, kein neues Paket nötig.

@@ -107,6 +107,11 @@ once they are on, so they need more thought.
 That makes six drafts, and no more are planned. **Suggested order:** #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).
 
+**Before each merge, check the time stamp of the migration.** `supabase db push` refuses a file
+that sorts before the last one applied. In the order above that happens after #124: give every
+following migration a time stamp later than the last one on `main`. Claude can do that in the
+draft, a comment there is enough.
+
 For the first iOS build: `Info.plist` has a new `NSPhotoLibraryAddUsageDescription` (add only),
 because the story of the day can be shared as a picture and iOS needs the text for "Save Image".
 It does not change the App Store privacy form: no

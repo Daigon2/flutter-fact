@@ -5974,6 +5974,15 @@ eine Fundstelle.
 | E-604 | **Ein Startpunkt, den nur der Server kennt, heißt nach einem Neustart „Punkt auf der Karte“.** `tourStartName` kennt nur die mitgelieferten. Tritt erst auf, wenn es Startpunkte auf dem Server gibt. | 3 | offen, P133 |
 | E-605 | **Archiviert die Redaktion alle Startpunkte einer Stadt, kommt die mitgelieferte Liste zurück.** Die App kann „leer“ nicht von „noch nicht gepflegt“ unterscheiden. | 3 | so gewollt, steht im Text für Dairen |
 | E-630 | **Ließ sich eine gespeicherte Jagd nicht fortsetzen, brach das Aufräumen in Testversionen ab**, und Beobachter hielten sie weiter für laufend. `ref.invalidate` lehnt einen Provider ab, der vom eigenen abhängt; jetzt über den Container. Im fertigen Build läuft diese Prüfung nicht. | 3 | behoben (P121) |
+| E-631 | **Tippte man in der Jagd weiter, bevor der Server das Sammeln bestätigt hatte, zeigte die App 50 Coins und 10 XP zu wenig**, bis zur nächsten Belohnung. Das Ergebnis hing an der Seite, die es abgeschickt hatte. Jetzt gehört es zum Konto, und ein älteres Lesen überschreibt keine neuere Buchung. Dasselbe Muster steckte in Rätsel, Rallye und Geschichte des Tages. | 2 | behoben (P121) |
+| E-632 | **Eine Jagd von gestern versteckte die Geschichte des Tages.** Nach drei Stunden Pause oder am neuen Tag nicht mehr. | 2 | behoben (P121) |
+| E-633 | **„Zufällige Route“ gab am selben Ort immer dieselbe Jagd.** Jetzt wird gezogen, aber nur, was gleich viele Stationen und neue Geschichten hat und in die Zeit passt. | 2 | behoben (P121) |
+| E-634 | **Abmelden löschte Lese-Serie, offene Jagd, Reiseliste und den Entwurf im Creator, ohne es zu sagen.** Der Dialog nennt jetzt, was davon da ist. | 2 | behoben (P121), J200 |
+| E-635 | **„1 Geschichten vor 8 Uhr“**, und nirgends stand, welche Uhr für die Medaillen zählt. | 3 | behoben (P121) |
+| E-636 | **Punkte der Rangliste und der volle Lohn eines Rätsels waren nirgends erklärt.** | 3 | behoben (P121) |
+| E-637 | **Nach einem Neustart sagte das Rätsel nicht, dass nur noch ein Versuch bleibt.** Der Server schickte die Zahl, die App ließ sie fallen. | 3 | behoben (P121) |
+| E-638 | **Ein gesperrtes Rätsel sah in der Geschichte aus wie ein offenes.** | 3 | behoben (P121) |
+| E-639 | **Die Kaufvorschau zeigte für Fußspur und Funkeln nur ein Emoji.** Jetzt die Zeichnung der Karte. | 3 | behoben (P121) |
 | E-650 | **Die Lizenzseite war fliederfarben**, die Grundfarbe von Material. Sie ist die einzige Seite, die FACT nicht selbst baut. | 3 | behoben (P121) |
 | E-651 | **Der erste Eintrag der Lizenzseite hat keinen Namen.** Die Lizenzdatei von `maplibre_gl` enthält Flutters Trennlinie und zerfällt deshalb in zwei Einträge. Der Text ist vollständig. | 4 | bleibt, liegt am Paket |
 
