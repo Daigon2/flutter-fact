@@ -1325,15 +1325,17 @@ void main() {
       expect(find.byType(SignupPage), findsNothing);
     });
 
-    testWidgets('bei großer Schrift steht „Anmelden“ gleich unter dem Hinweis '
-        '(P121, E-622)', (tester) async {
+    testWidgets('nach dem Anlegen steht „Anmelden“ gleich unter dem Hinweis, '
+        'bei jeder Schrift (P121, E-622, E-730)', (tester) async {
       auth.signUpCreatesSession = false;
       await pumpSignup(tester);
-      await fillForm(tester);
-      await submit(tester);
       double link() => tester.getTopLeft(find.byType(AuthSwitchLine)).dy;
       double name() => tester.getTopLeft(find.byType(UsernameField)).dy;
       expect(link(), greaterThan(name()));
+      await fillForm(tester);
+      await submit(tester);
+      expect(find.byType(AuthSwitchLine), findsOneWidget);
+      expect(link(), lessThan(name()));
 
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
