@@ -1210,6 +1210,16 @@ Regeln gelten für ihn genauso.
   gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
 - **J299 Im Kiosk zeigt jede Ware sich selbst in ihrer Farbe. Passt das?** **Empfehlung, so gebaut:** ja.
 
+### J305 bis J308 Rallye unterwegs leiten (P126, R17)
+- **J305 Darf die Leitung, die selbst nicht mitspielt, mit ihrem Handy für ein Team einspringen?**
+  **Empfehlung, so gebaut:** ja. Seit J245 sieht sie keine Antworten mehr und hat keinen Vorteil.
+- **J306 Was wird aus nicht abgeholten Coins, wenn die Leitung die Rallye löscht?** **Empfehlung, so
+  gebaut:** sie werden vorher gutgeschrieben. Sonst nimmt eine Person den anderen etwas weg.
+- **J307 Wer erfährt unterwegs von geänderten Punkten?** **Empfehlung, so gebaut:** das betroffene Team
+  sofort mit Grund, alle anderen in der Auswertung.
+- **J308 Was darf, wer mitleitet?** **Empfehlung, so gebaut:** alles, auch die Gästeliste sehen. Nur die
+  erste Leitung lässt sich nicht absetzen. Höchstens drei leiten zusammen.
+
 ### J292 bis J294 Die verabredete Rallye (P126, R16)
 - **J292 Wer bekommt die Coins, wenn ein Ersatzhandy einspringt?** **Empfehlung, so gebaut:** das Konto
   auf dem Handy, das am Ende spielt, eins je Team.

@@ -176,6 +176,14 @@ once they are on, so they need more thought.
   - **D105:** one bonus per team, paid to the account whose phone holds the team when the round ends. Recommendation: yes.
   - **D106:** delete the guest list in the closing transaction instead of after 30 days, also when a round is cancelled.
     Recommendation: yes. The app already tells people that the list is gone after the rally.
+- **D107 to D109 (rally, leading a round underway, not in draft #121 yet, nothing is live):** full text in
+  `docs/rebuild/nv1-rallye.md`, 5.8.
+  - **D107:** one append-only table `app.rally_news` for messages, extensions, closed stations and corrections, with
+    `news_read` on members and teams. Recommendation: yes.
+  - **D108:** corrections and closed stations change the score only through the server's own calculation, and `extend`
+    carries its number so two leads cannot extend twice at once. Recommendation: yes.
+  - **D109:** up to three leads (account required, creator protected), and immediate deletion that pays open coins first,
+    with a receipt that outlives the round. Recommendation: yes.
 
 That makes seven drafts. **Suggested order:** #130 (account deletion, needed for version 1), #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).

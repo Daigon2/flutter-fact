@@ -6108,6 +6108,14 @@ eine Fundstelle.
 | E-849 | **Kurze Meldungen unten gehen auf Tablets über die volle Breite.** Nur Optik. | 4 | offen |
 | E-853 | **Die Emojis der Startorte und die Texte `tour.start.here` und `tour.start.other` zeigt seit P133 kein Bildschirm mehr.** Das Feld ist aus Generator und Datei entfernt. Die zwei Schlüssel können weg, sobald die Texte aufgeräumt werden. | 4 | Feld behoben, Schlüssel offen |
 | E-854 | **Beim Beitritt als Gast ist die Lücke zwischen zwei Hinweisen etwa doppelt so groß wie sonst.** Schon vor P140 so, Ursache nicht untersucht. | 4 | offen |
+| E-857 | **Der Plan gab der Leitung unterwegs Antworten und Punkte, gegen J245.** Ihr Stand enthält beides nicht mehr. | 2 | behoben (P126, R17) |
+| E-858 | **Ist das letzte Team fertig, endet die Rallye sofort.** Eine Korrektur der Leitung kommt dann zu spät. R18 bringt die Auflösung dazwischen. | 2 | offen bis R18 |
+| E-859 | **Nach einer verlorenen Antwort hätte die App eine Korrektur doppelt gebucht.** `RoundAction.addsUp` behält jetzt die Kennung. | 1 | behoben (P126, R17) |
+| E-860 | **Gehen, Absetzen und Mitspielerliste kannten nur eine Leitung** und hätten Vertretungen ihr Team genommen. Jetzt `isHost` und `isLead`. | 2 | behoben (P126, R17) |
+| E-861 | **Ohne eigenes Netz hätte die Leitung nach 20 Minuten alle Teams für still gehalten.** Gemessen wird mit der Serverzeit des letzten Stands. | 2 | behoben (P126, R17) |
+| E-862 | **Eine geschlossene Station zählte in Karte, Fortschritt und Ergebnis noch mit.** | 2 | behoben (P126, R17) |
+| E-863 | **Wer nur leitete, sah im Ergebnis „0 Punkte“ und eine leere Stationskarte.** | 3 | behoben (P126, R17) |
+| E-864 | **Rückfragen der Rallye brachen bei Schrift 3,0 mitten im Wort um.** | 3 | behoben (P126, R17) |
 | E-865 | **Die acht Bilder ohne Text und die Feature-Grafik in `docs/store/screenshots/google-play/` zeigen noch Emojis und das alte Kirchenblau.** Sie fallen weg, sobald die neue Reihe eingereicht wird (J310). | 3 | offen |
 | E-866 | **Die Karte in den Store-Bildern ist eine bereinigte ältere Aufnahme,** auf dem Handy steht die Figur höher als heute. Vor dem Einreichen neu aufnehmen und `tool/store_bilder/karten.py` nachziehen. Auf dem Tablet-Bild „Jeden Morgen“ verdecken die Türme außerdem zwei Knöpfe. | 3 | offen |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |

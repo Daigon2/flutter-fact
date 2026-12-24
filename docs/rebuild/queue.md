@@ -600,8 +600,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Entwurf bei Dairen (PR 121, nie selbst mergen; D42 bis D45, D51, D55 bis D57). Vor dem
   Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Stufe 2: R13 fertig (Pläne und
   ihre Prüfungen, ohne Bildschirme). **Skizze freigegeben (Janek, 24.12.2026)**,
-  Regeln in J240 bis J246. R16 (Einladen, Teams, Start) fertig, im Probebetrieb spielbar. R17 (unterwegs leiten) in
-  Arbeit, dann R18 (Finale), R14 und R15 (Planer).
+  Regeln in J240 bis J246. R16 (Einladen, Teams, Start) fertig, im Probebetrieb spielbar. R17 (unterwegs leiten)
+  fertig, R18 (Finale) in Arbeit, dann R14 und R15 (Planer).
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
   `nv1-fotos-faelle.md`. F4 bis F8, F11 (Foto in der Redaktion) und F14 (Foto in der Geschichte, melden) fertig, hinter dem
   Schalter. Vor dem Einschalten: eigenes Foto entfernen (E-816), F13 (Texte). Server als Entwurf bei Dairen (PR 124 und
