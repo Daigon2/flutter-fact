@@ -41,7 +41,7 @@ class PlanRoundPage extends ConsumerStatefulWidget {
     required this.onClose,
     required this.onCreated,
     this.nameSuggestion,
-    this.today,
+    this.clock,
     super.key,
   });
 
@@ -66,9 +66,9 @@ class PlanRoundPage extends ConsumerStatefulWidget {
   /// Der eigene Name aus dem Konto.
   final String? nameSuggestion;
 
-  /// Der heutige Tag. Ohne Angabe der des Handys: In welcher Stadt gespielt
-  /// wird, weiß erst der Server, und der lehnt einen vergangenen Tag ab.
-  final DateTime? today;
+  /// Die Uhr, ohne Angabe die des Handys. Geht sie falsch, lehnt der Server
+  /// einen vergangenen Termin ab.
+  final DateTime Function()? clock;
 
   @override
   ConsumerState<PlanRoundPage> createState() => _PlanRoundPageState();
@@ -81,6 +81,7 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
   );
   final GlobalKey<GuestsQuestionState> _guests =
       GlobalKey<GuestsQuestionState>();
+  final GlobalKey<WhenQuestionState> _when = GlobalKey<WhenQuestionState>();
 
   _Ask? _asked;
   double _sheet = 0;
@@ -102,6 +103,19 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
     _go(_Ask.phones);
   }
 
+  /// Was die Uhr am Treffpunkt zeigt.
+  DateTime _cityTime() {
+    final DateTime now = (widget.clock ?? DateTime.now)();
+    final Duration? offset = ref.read(roundPlanningProvider).plan?.cityOffset;
+    return offset == null ? now : now.toUtc().add(offset);
+  }
+
+  void _afterWhen() {
+    if (_when.currentState?.confirm() ?? true) {
+      _go(_Ask.guests);
+    }
+  }
+
   void _afterGuests() {
     // Was noch im Feld steht, war auch gemeint.
     if (_guests.currentState?.addTyped() ?? true) {
@@ -111,6 +125,12 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
   }
 
   Future<void> _create() async {
+    // Inzwischen kann die Uhrzeit verstrichen sein (E-869).
+    if (ref.read(roundPlanningProvider).appointment?.isPast(_cityTime()) ??
+        false) {
+      _go(_Ask.when);
+      return;
+    }
     _form
       ..retitle(_title.text)
       ..rename(_name.text);
@@ -175,7 +195,6 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
     final _Ask ask = _asked ?? (asksPlan ? _Ask.plan : _Ask.phones);
     final int first = asksPlan ? 0 : 1;
     final bool isSending = form.phase == SendingPhase.sending;
-    final DateTime today = RoundAppointment(widget.today ?? DateTime.now()).day;
     return Scaffold(
       backgroundColor: context.factColors.bg,
       body: Stack(
@@ -208,7 +227,7 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
                   : () => _go(_Ask.values[ask.index - 1]),
               action: switch (ask) {
                 _Ask.plan || _Ask.phones => null,
-                _Ask.when => _next(strings, () => _go(_Ask.guests)),
+                _Ask.when => _next(strings, _afterWhen),
                 _Ask.guests => _next(
                   strings,
                   _afterGuests,
@@ -232,7 +251,7 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
               },
               children: <Widget>[
                 if (form.failure case final RallyFailure failure
-                    when ask == _Ask.names || failure is AppointmentPast)
+                    when ask == _Ask.names && failure is! AppointmentPast)
                   QuestionNote(
                     failure is NameNotAllowed
                         ? strings.text('rally.meet.name.bad')
@@ -255,8 +274,10 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
                     },
                   ),
                   _Ask.when => WhenQuestion(
+                    key: _when,
                     appointment: form.appointment,
-                    today: today,
+                    cityTime: _cityTime,
+                    isRefused: form.failure is AppointmentPast,
                     strings: strings,
                     onChange: _form.chooseAppointment,
                   ),

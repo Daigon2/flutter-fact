@@ -95,8 +95,6 @@ extension on InMemoryRallyServer {
     ).difference(now);
   }
 
-  DateTime get _cityToday => RoundAppointment(_cityTime(now)).day;
-
   /// Bekäme [member] beim Start ein Team? Wer woanders spielt, nicht (T116).
   bool _isThere(_Round round, _Member member) {
     if (round.planned == null || round.state != RoundState.open) {
@@ -269,7 +267,7 @@ extension on InMemoryRallyServer {
     final RoundAppointment? on = settings.appointment;
     if (on != null &&
         on != round?.planned!.settings.appointment &&
-        on.daysFrom(_cityToday) < 0) {
+        on.isPast(_cityTime(now))) {
       throw const AppointmentPast();
     }
     return settings.copyWith(title: RoundName.clean(settings.title));

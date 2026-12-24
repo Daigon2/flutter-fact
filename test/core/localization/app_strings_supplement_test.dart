@@ -847,6 +847,7 @@ void main() {
         'rally.meet.when.clock',
         'rally.meet.when.otherTime',
         'rally.meet.when.noTime',
+        'rally.meet.when.late',
         'rally.meet.guests.title',
         'rally.meet.guests.bodyTeams',
         'rally.meet.guests.bodyLead',

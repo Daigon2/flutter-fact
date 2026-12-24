@@ -112,6 +112,8 @@ class _MeetHostState extends ConsumerState<MeetHost> {
   bool _isMarking = false;
 
   RoundSnapshot get _round => widget.round;
+
+  DateTime get _now => widget.open.clock?.now ?? _round.serverNow;
   PlannedRound get _planned => widget.round.planned!;
   AppStrings get _strings => ref.read(appStringsProvider);
   bool get _isBusy =>
@@ -276,7 +278,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
   @override
   Widget build(BuildContext context) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final DateTime now = widget.open.clock?.now ?? _round.serverNow;
+    final DateTime now = _now;
     if (_round.state == RoundState.running) {
       return LeadRunView(
         round: _round,
@@ -342,7 +344,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
                 key: ValueKey<MeetEdit>(edit),
                 edit: edit,
                 round: _round,
-                today: _planned.todayAt(now),
+                cityTime: () => _planned.cityTimeAt(_now),
                 failure: widget.open.failure,
                 isBusy: _isBusy,
                 mover: _mover,

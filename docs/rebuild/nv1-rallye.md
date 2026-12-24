@@ -628,8 +628,10 @@ Nothing here is live.
 **Settings.** `rally_open_planned(p_plan, p_expected_version, p_settings, p_guests, p_name, p_operation)`. `p_settings` holds `title`,
 `team_count`, `starts_on`, `starts_at` (wall clock of the city, both nullable), `limit_min`, `naming` (`teams` is the default, `people`),
 `assign` (`draw`, `choose`, `fixed`) and `list_only`. The title goes through the same word check as names. `naming = teams` excludes
-`choose` and `list_only`: `22023 invalid settings`. A new date before today in the city is `22023 appointment in the past`; a date that
-has passed since may stay.
+`choose` and `list_only`: `22023 invalid settings`. A new date before today in the city is `22023 appointment in the past`, and so is a
+new time today that the city's clock has already reached (E-869). A date without a time counts until midnight, and one that has passed
+since may stay. `rally_list_plans` also returns `city_offset`, how far the city's clock is ahead of UTC right now, so the phone only
+offers times that are still to come.
 
 **Two extra columns on `app.rally_rounds`:** `audience`, copied from the plan, because it decides who may see names, and `lead_plays`.
 

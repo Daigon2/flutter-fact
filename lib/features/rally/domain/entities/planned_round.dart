@@ -59,6 +59,17 @@ final class RoundAppointment implements Comparable<RoundAppointment> {
   int daysFrom(DateTime today) =>
       day.difference(RoundAppointment(today).day).inDays;
 
+  /// Ist er vorbei, wenn die Uhr der Stadt [cityTime] zeigt? Eine Uhrzeit,
+  /// sobald sie schlägt, ein Tag ohne Uhrzeit erst am nächsten.
+  bool isPast(DateTime cityTime) {
+    final int days = daysFrom(cityTime);
+    final int? minute = minuteOfDay;
+    return days < 0 ||
+        days == 0 &&
+            minute != null &&
+            minute <= cityTime.hour * 60 + cityTime.minute;
+  }
+
   /// Der frühere zuerst. Ohne Uhrzeit steht er hinter denen am selben Tag.
   @override
   int compareTo(RoundAppointment other) {
@@ -249,8 +260,11 @@ final class PlannedRound {
   /// Ein Handy je Team?
   bool get isTeamPhones => settings.naming == RoundNaming.teams;
 
-  /// Der Kalendertag in der Stadt, wenn es auf dem Server [now] ist.
-  DateTime todayAt(DateTime now) => RoundAppointment(now.add(cityOffset)).day;
+  /// Was die Uhr der Stadt zeigt, wenn es auf dem Server [now] ist.
+  DateTime cityTimeAt(DateTime now) => now.toUtc().add(cityOffset);
+
+  /// Der Kalendertag dazu.
+  DateTime todayAt(DateTime now) => RoundAppointment(cityTimeAt(now)).day;
 
   /// Wer von der Liste in [team] ist.
   List<RoundGuest> guestsOf(int? team) => <RoundGuest>[

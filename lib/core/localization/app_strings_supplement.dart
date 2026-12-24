@@ -1580,6 +1580,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.when.clock': 'Um wie viel Uhr?',
     'rally.meet.when.otherTime': 'Andere Uhrzeit',
     'rally.meet.when.noTime': 'Uhrzeit ist noch offen',
+    'rally.meet.when.late':
+        'Unsere Vorschläge sind für heute schon vorbei. Nimm eine andere Uhrzeit oder einen anderen Tag.',
     'rally.meet.guests.title': 'Wer kommt?',
     'rally.meet.guests.bodyTeams':
         'Vornamen reichen. Damit lost FACT die Teams aus. Jedes Teamhandy sieht nur die Namen seines Teams, und nach der Rallye ist die Liste weg.',
@@ -1616,7 +1618,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.fail.limit':
         'Du hast schon {n} offene Verabredungen. Sag erst eine davon ab.',
     'rally.meet.fail.past':
-        'Dieser Tag ist am Treffpunkt schon vorbei. Wähl einen anderen.',
+        'Dieser Termin ist am Treffpunkt schon vorbei. Wähl einen späteren.',
     'rally.meet.fail.notListed':
         'Dieser Name steht nicht auf der Liste oder ist schon vergeben. Frag die Spielleitung.',
     'rally.meet.fail.taken': 'Dieses Team hat schon ein Handy.',
@@ -3830,6 +3832,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.when.clock': 'What time?',
     'rally.meet.when.otherTime': 'Another time',
     'rally.meet.when.noTime': 'Time still open',
+    'rally.meet.when.late':
+        'Our suggestions for today have already passed. Pick another time or another day.',
     'rally.meet.guests.title': 'Who’s coming?',
     'rally.meet.guests.bodyTeams':
         'First names are enough. FACT uses them to draw the teams. Each team’s phone only sees its own team’s names, and the list is gone after the rally.',
@@ -3865,7 +3869,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.fail.limit':
         'You already have {n} open rallies. Cancel one of them first.',
     'rally.meet.fail.past':
-        'That day is already over at the meeting point. Pick another one.',
+        'That time has already passed at the meeting point. Pick a later one.',
     'rally.meet.fail.notListed':
         'That name isn’t on the list or is already taken. Ask the host.',
     'rally.meet.fail.taken': 'This team already has a phone.',
