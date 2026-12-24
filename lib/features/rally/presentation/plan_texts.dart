@@ -73,7 +73,7 @@ String stationKindText(PlanStation station, AppStrings strings) => strings.text(
   },
 );
 
-/// „8, alle von FACT“, „8, 2 davon mit etwas von dir“.
+/// „8, alle von FACT“, „8, davon 2 von dir“.
 String stationsRowText(RallyPlan plan, AppStrings strings) {
   final int all = plan.stations.length;
   final int own = plan.stations.where((PlanStation s) => s.isOwn).length;

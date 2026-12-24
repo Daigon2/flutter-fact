@@ -116,7 +116,8 @@ class StationWriting extends StatelessWidget {
         strings: strings,
       ),
       PlannerStep.solution when own?.kind != null => SolutionStep(
-        question: own!,
+        key: ValueKey<AnswerKind>(own!.kind!),
+        question: own,
         // Dass noch etwas fehlt, sieht man den leeren Feldern an.
         problem: _open(check, no)
             .where(

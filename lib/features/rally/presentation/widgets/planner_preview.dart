@@ -12,6 +12,7 @@ import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/widgets/guess_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
 import 'package:fact_app/features/rally/presentation/widgets/planner_stations.dart';
+import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/question_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/station_words.dart';
 import 'package:flutter/material.dart';
@@ -156,7 +157,11 @@ class StationPreview extends StatelessWidget {
                     canSend: true,
                     input: question.isEstimate || question.isNumber
                         ? GuessField(field: field, strings: strings)
-                        : answerInput(field),
+                        : question.isOwn
+                        ? answerInput(field)
+                        // Wie man ein Rätsel von FACT löst, kennt der Planer
+                        // nicht. Das verrät manchmal schon etwas.
+                        : PlayText(strings.text('rally.preview.fact')),
                     onSend: nothing,
                     onHint: nothing,
                     onSkip: nothing,

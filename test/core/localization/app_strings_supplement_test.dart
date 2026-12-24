@@ -1054,6 +1054,7 @@ void main() {
         'rally.preview.title',
         'rally.preview.body',
         'rally.preview.after',
+        'rally.preview.fact',
         'rally.score.visited',
         'rally.own.note',
         'rally.own.writtenInGerman',

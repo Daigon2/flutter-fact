@@ -98,7 +98,7 @@ class _PlannerFieldState extends State<PlannerField> {
     final int left = widget.most - _text.text.runes.length;
     final String? note =
         widget.problem ??
-        (left > _tight || left >= widget.most
+        (widget.isNumber || left > _tight || left >= widget.most
             ? null
             : widget.strings.plural('rally.own.left', left));
     return Column(

@@ -190,6 +190,23 @@ void main() {
     );
   });
 
+  testWidgets('Die Art wechselt, während die Lösung offen ist', (
+    WidgetTester tester,
+  ) async {
+    final PlannerOnScreen screen = await openAt(tester, 2);
+    await screen.tap(StationView.ownKey);
+    await write(OwnQuestionStep.fieldKey, 'Wie viele Stufen sind es?');
+    await screen.next();
+    await screen.tap(AnswerKindStep.keyOf(AnswerKind.text));
+    await write(SolutionStep.fieldKey(0), 'viele');
+    screen.notifier.chooseKind(AnswerKind.number);
+    await tester.pumpAndSettle();
+    await write(SolutionStep.fieldKey(0), '14');
+    await write(SolutionStep.fieldKey(1), '1');
+    expect(screen.canGoOn, isTrue);
+    expect(find.textContaining('Noch '), findsNothing, reason: 'kein Zähler');
+  });
+
   testWidgets('Sehr langer Text wird beim Einfügen gekürzt, nicht verworfen', (
     WidgetTester tester,
   ) async {
@@ -265,6 +282,15 @@ void main() {
     expect(find.textContaining('47'), findsNothing);
   });
 
+  testWidgets('Bei FACT sagt die Vorschau nicht, wie geantwortet wird', (
+    WidgetTester tester,
+  ) async {
+    final PlannerOnScreen screen = await openAt(tester, 2);
+    await screen.tap(StationView.previewKey);
+    expect(find.textContaining('Hier antworten die Teams'), findsOneWidget);
+    expect(find.textContaining('Was hält die Figur'), findsOneWidget);
+  });
+
   testWidgets('Ein eigener Ort auf der Karte', (WidgetTester tester) async {
     final PlannerOnScreen screen = await openAt(tester, 2);
     screen.notifier.back();
@@ -306,7 +332,7 @@ void main() {
       ..back()
       ..back();
     await tester.pumpAndSettle();
-    expect(find.textContaining('eine mit etwas von dir'), findsOneWidget);
+    expect(find.textContaining('eine von dir'), findsOneWidget);
     expect(
       find.byKey(
         PlannerOverview.issueKey(const PlanIssue(PlanIssueKind.noEstimate)),
