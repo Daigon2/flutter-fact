@@ -43,6 +43,15 @@ window.TOUR_STARTS = {
 };
 ''';
 
+  // Die eigene Quelle dieses Repositorys, `tool/highlights.js` (P133).
+  const validHighlights = '''
+window.TOUR_HIGHLIGHTS = {
+  München: [
+    { name: 'Frauenkirche', wikidata: 'Q1', lat: 48.1386, lng: 11.5735, languages: 40, confirmed: null },
+  ],
+};
+''';
+
   const validTrophyBlock = '''
 window.WalletTrophies = [
   { key: 'chronist', cat: 'hist', threshold: 10, glyph: '§',
@@ -122,6 +131,18 @@ window.CITY_INTROS = {
   void writeTourStarts(String content) =>
       writeSource('tour-starts.jsx', content);
 
+  // Liegt im Projekt und nicht in der PWA. Die alte Datei wird umbenannt
+  // statt überschrieben, aus demselben Grund wie oben.
+  void writeHighlights(String content) {
+    final file = File('${project.path}/tool/highlights.js');
+    file.parent.createSync(recursive: true);
+    if (file.existsSync()) {
+      final int aside = file.parent.listSync().length;
+      file.renameSync('${file.path}.$aside');
+    }
+    File(file.path).writeAsStringSync(content);
+  }
+
   void writeHotspots(String content) =>
       writeSource('hunt-hotspots.js', content);
 
@@ -149,6 +170,7 @@ window.CITY_INTROS = {
     writeWalletColors(validTrophyBlock);
     writeIntros(validIntros);
     writeTourStarts(validTourStarts);
+    writeHighlights(validHighlights);
   });
 
   tearDown(() {
@@ -290,6 +312,95 @@ window.HUNT_HOTSPOTS = {
 
     test('S5: eine Stadt, die es nicht gibt, bricht ab', () {
       expectRejected(city(spot('x-a'), name: 'Muenchen'), 'Muenchen');
+    });
+  });
+
+  group('Highlights des Rundgangs (P133)', () {
+    const String highlights =
+        'lib/features/tours/application/generated/highlights.g.dart';
+
+    String place(
+      int id, {
+      String? wikidata,
+      int languages = 8,
+      String confirmed = 'null',
+    }) =>
+        "{ name: 'Ort $id', wikidata: '${wikidata ?? 'Q$id'}', lat: 48.13, "
+        'lng: 11.57, languages: $languages, confirmed: $confirmed },';
+
+    String city(Iterable<String> places, {String name = 'München'}) =>
+        'window.TOUR_HIGHLIGHTS = {\n  $name: [\n${places.join('\n')}\n  ],\n};\n';
+
+    void expectRejected(String source, String reason) {
+      writeHighlights(source);
+      final result = run(<String>['--only', 'highlights.js']);
+      expect(result.exitCode, isNot(0));
+      expect(result.stderr, contains(reason));
+      expect(File('${project.path}/$highlights').existsSync(), isFalse);
+    }
+
+    test('jede Zeile kommt mit Ort, Kennung, Sprachen und Antwort an', () {
+      writeHighlights(
+        city(<String>[
+          place(1, languages: 77, confirmed: 'true'),
+          place(2, confirmed: 'false'),
+          place(3),
+        ]),
+      );
+      final result = run(<String>[]);
+      expect(result.exitCode, 0, reason: result.stderr);
+      expect(result.stdout, contains('1 bestätigt, 1 abgelehnt, 1 offen'));
+      final String written = File(
+        '${project.path}/$highlights',
+      ).readAsStringSync();
+      expect(
+        written,
+        allOf(<Matcher>[
+          contains("'München': <TourHighlightRecord>["),
+          contains("name: 'Ort 1'"),
+          contains("wikidataId: 'Q1'"),
+          contains('languages: 77'),
+          contains('isConfirmed: true'),
+          contains('isConfirmed: false'),
+          contains('isConfirmed: null'),
+          contains('aus\n// tool/highlights.js'),
+        ]),
+      );
+    });
+
+    test('--check meldet Janeks Antwort, bis neu erzeugt ist', () {
+      expect(run(<String>[]).exitCode, 0);
+      expect(run(<String>['--check']).exitCode, 0);
+      writeHighlights(validHighlights.replaceFirst('null', 'true'));
+      final check = run(<String>['--check']);
+      expect(check.exitCode, isNot(0));
+      expect(check.stderr, contains(highlights));
+    });
+
+    test('unter acht Sprachen bricht ab, acht sind genug', () {
+      expectRejected(city(<String>[place(1, languages: 7)]), '7 Sprachen');
+      writeHighlights(city(<String>[place(1)]));
+      expect(run(<String>['--only', 'highlights.js']).exitCode, 0);
+    });
+
+    test('mehr als zwanzig je Stadt brechen ab, zwanzig nicht', () {
+      expectRejected(
+        city(<String>[for (int i = 1; i <= 21; i++) place(i)]),
+        '21 Orte',
+      );
+      writeHighlights(city(<String>[for (int i = 1; i <= 20; i++) place(i)]));
+      expect(run(<String>['--only', 'highlights.js']).exitCode, 0);
+    });
+
+    test('eine Kennung zweimal, eine krumme Kennung, eine fehlende Antwort und '
+        'eine unbekannte Stadt brechen ab', () {
+      expectRejected(city(<String>[place(1), place(1)]), 'Q1');
+      expectRejected(city(<String>[place(1, wikidata: 'P31')]), 'P31');
+      expectRejected(
+        city(<String>[place(1).replaceFirst(', confirmed: null', '')]),
+        'unvollständiger Eintrag',
+      );
+      expectRejected(city(<String>[place(1)], name: 'Muenchen'), 'Muenchen');
     });
   });
 

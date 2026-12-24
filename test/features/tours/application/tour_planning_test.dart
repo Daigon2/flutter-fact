@@ -114,7 +114,8 @@ void main() {
       ..setMinutes(30)
       ..plan();
     final TooFewStories tooFew = container.read(tourPlanningProvider).tooFew!;
-    expect(tooFew.enoughFromMinutes, isNotNull);
+    // Bis zum dritten und zurück: 1980 m Luftlinie und drei Stopps, 56 Minuten.
+    expect(tooFew.enoughFromMinutes, 60);
     expect(container.read(activeTourProvider), isNull);
 
     planning(container)
@@ -187,22 +188,21 @@ void main() {
   });
 
   test('K11: passt nichts mehr dazu, sagt es ein Satz', () async {
-    facts = <Fact>[for (int n = 1; n <= 3; n++) factAt(n, north: 150.0 * n)];
+    facts = <Fact>[for (int n = 1; n <= 4; n++) factAt(n, north: 150.0 * n)];
     final ProviderContainer container = await open();
     planning(container)
       ..plan()
       ..addStop();
-    expect(plan(container).stops, hasLength(3));
+    expect(plan(container).stops, hasLength(4));
     expect(
       container.read(tourPlanningProvider).notice,
       TourPlanningNotice.nothingFits,
     );
-    // Der letzte Stopp bleibt.
+    // Drei Stopps bleiben.
     planning(container)
       ..remove(const FactId(1))
-      ..remove(const FactId(2))
-      ..remove(const FactId(3));
-    expect(plan(container).stops, <Fact>[facts.last]);
+      ..remove(const FactId(2));
+    expect(plan(container).stops.toSet(), facts.skip(1).toSet());
     expect(container.read(tourPlanningProvider).notice, isNull);
   });
 

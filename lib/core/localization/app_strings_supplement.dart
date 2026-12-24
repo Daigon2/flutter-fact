@@ -1643,6 +1643,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.homeAnnounce': 'Du bist wieder am Start',
     'walk.huntAsk':
         'Eine Schnitzeljagd und ein Rundgang gehen nicht gleichzeitig.',
+    // P133: der Kopf von `StepSheet`, für die Vorlesehilfe.
+    'steps.progress': 'Frage {n} von {total}',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -1780,7 +1782,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.balloon.collected': 'already collected',
     'map.balloon.open': 'not collected yet',
     'map.stories.failed':
-        "We can't load the stories right now. They'll appear as soon as the connection is back.",
+        "We can't load the stories right now. They'll appear on their own once it works again.",
     // Siehe den deutschen Eintrag `map.teaser.gpsTooInaccurate`.
     'map.teaser.gpsTooInaccurate':
         'GPS isn’t precise enough yet. Wait a moment or step out into the open.',
@@ -2951,6 +2953,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.reachedAnnounce': 'Stop {n} of {total} done',
     'walk.homeAnnounce': 'You\'re back at the start',
     'walk.huntAsk': 'You can\'t do a hunt and a tour at the same time.',
+    'steps.progress': 'Question {n} of {total}',
   },
 };
 

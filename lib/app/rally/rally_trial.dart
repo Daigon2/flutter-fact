@@ -74,6 +74,7 @@ Iterable<RallyPuzzle> trialPuzzlesOf(
           ),
       ];
       yield RallyPuzzle(
+        puzzleId: puzzle.id ?? version,
         versionId: version,
         factId: fact.id.value,
         cityId: city,

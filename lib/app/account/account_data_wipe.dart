@@ -40,6 +40,7 @@ import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/features/tours/data/key_value_tour_choice_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Die Schlüssel, die zum Konto [userId] gehören: [serverCopyKeys] und
@@ -122,6 +123,8 @@ List<String> deviceOnlyKeys(String userId) => <String>[
   KeyValuePlaceQuestionStore.answersKeyFor(userId),
   // P125, E-434: Vorschlag oder Rundgang, darin steht ein Startpunkt.
   KeyValueActiveTourStore.storageKeyFor(userId),
+  // P133: die letzte Wahl von Highlights und Themen. Die des Gastes bleibt.
+  KeyValueTourChoiceStore.storageKeyFor(userId),
   // P126: was in der Rallye noch nicht gesendet ist.
   KeyValueRoundQueueStore.storageKeyFor(userId),
 ];

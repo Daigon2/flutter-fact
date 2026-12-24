@@ -505,25 +505,6 @@ void main() {
       expect(_startEnabled(tester), isTrue);
     });
 
-    testWidgets('ist im gesperrten Zustand halb durchsichtig', (
-      WidgetTester tester,
-    ) async {
-      await pump(tester);
-
-      // `opacity: (!diff || !duration) ? 0.4 : 1`, `:1982`.
-      expect(_startOpacity(tester), 0.4);
-
-      await tapAt(
-        tester,
-        find.byKey(ChallengeSetupView.difficultyKey(PuzzleDifficulty.leicht)),
-      );
-      await tapAt(
-        tester,
-        find.byKey(ChallengeSetupView.durationKey(HuntDuration.sixty)),
-      );
-      expect(_startOpacity(tester), 1);
-    });
-
     testWidgets('führt in den Startpunkt-Picker', (WidgetTester tester) async {
       // `setView('hotspot')`, `:4325`. Seit Schritt 35 tut der Knopf etwas;
       // der Teil von E-47, der ihn betraf, ist damit erledigt.
@@ -1818,17 +1799,6 @@ bool _startEnabled(WidgetTester tester) {
     find.byKey(ChallengeSetupView.startKey),
   );
   return button.onPressed != null;
-}
-
-double _startOpacity(WidgetTester tester) {
-  return tester
-      .widget<Opacity>(
-        find.ancestor(
-          of: find.byKey(ChallengeSetupView.startKey),
-          matching: find.byType(Opacity),
-        ),
-      )
-      .opacity;
 }
 
 /// Kein gezeichneter Absatz ragt waagerecht aus dem Bildschirm.

@@ -9,7 +9,7 @@ enum RoundNameProblem {
   /// Nichts eingegeben.
   empty,
 
-  /// Länger als [RoundRules.maxNameLength].
+  /// Zu lang.
   tooLong,
 
   /// Kein Buchstabe und keine Ziffer.
@@ -44,8 +44,12 @@ abstract final class RoundName {
   /// Kürzt vorn und hinten und fasst Leerzeichen zusammen.
   static String clean(String input) => input.replaceAll(_spaces, ' ').trim();
 
-  /// Was an [input] nicht geht, oder `null`.
-  static RoundNameProblem? problemOf(String input) {
+  /// Was an [input] nicht geht, oder `null`. Titel und Teamnamen folgen denselben
+  /// Regeln mit eigener [maxLength].
+  static RoundNameProblem? problemOf(
+    String input, {
+    int maxLength = RoundRules.maxNameLength,
+  }) {
     if (input.replaceAll(_emojiJoiner, '').contains(_hidden)) {
       return RoundNameProblem.hiddenCharacter;
     }
@@ -53,7 +57,7 @@ abstract final class RoundName {
     if (name.isEmpty) {
       return RoundNameProblem.empty;
     }
-    if (name.runes.length > RoundRules.maxNameLength) {
+    if (name.runes.length > maxLength) {
       return RoundNameProblem.tooLong;
     }
     if (!name.contains(_letterOrDigit)) {

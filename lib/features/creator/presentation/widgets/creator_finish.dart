@@ -142,17 +142,14 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
             ),
             const SizedBox(height: 10),
           ],
-          Opacity(
-            opacity: problem == null && !isSending ? 1 : 0.45,
-            child: PrimaryButton(
-              key: CreatorPreview.sendKey,
-              label: strings.text(
-                isSending ? 'creator.submitting' : 'creator.look.send',
-              ),
-              onPressed: problem == null && !isSending
-                  ? () => widget.onSend(isNamed)
-                  : null,
+          PrimaryButton(
+            key: CreatorPreview.sendKey,
+            label: strings.text(
+              isSending ? 'creator.submitting' : 'creator.look.send',
             ),
+            onPressed: problem == null && !isSending
+                ? () => widget.onSend(isNamed)
+                : null,
           ),
         ],
       ),

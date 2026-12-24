@@ -1,5 +1,7 @@
 # Rundgang (Schritte 41 bis 44): was der Prototyp kann und wie wir ihn bauen
 
+> Das Einrichten (Abschnitte 4 und 4c, RG5) ersetzt `p133-einrichten.md`, siehe dort Abschnitt 9.
+
 Stand 23.12.2026, am selben Tag nachgeschärft (4a bis 4c, Fälle und Tests in `nv1-rundgang-faelle.md`). RG1 bis RG4 sind gebaut, was dabei anders wurde, steht in 7a. Quelle ist der Prototyp unter `02_Frontend/app/` (Stand `e24d67d`). `sm` steht für
 `screen-map.jsx`, `tp` für `tour-planner.js`. Janeks Entscheidungen vom 19.10.2026 heißen
 R5, R6 und R10 (`06_Planung/Grill_Runde5` und `Grill_Runde10`). Die beiden älteren
@@ -183,7 +185,7 @@ Diese Regeln gehen vor, wo der Prototyp etwas anderes tut. Fertige Routen entfal
   792), bleibt er dort. Umhängen würde den Weg verlängern.
 - **Zu wenig Zeit ist nicht zu wenige Geschichten (E-432).** Bei 30 Minuten blieben 189 von 264
   Startpunkten unter drei Stopps, 182 davon hatten mit mehr Zeit genug. Der Planer probiert darum
-  60, 90, 120, 180 und 240 Minuten, soweit länger als gewünscht:
+  Längeres in Zehnerschritten bis 240 Minuten (seit P133, vorher nur 60, 90, 120, 180 und 240):
   `TooFewStories(found, enoughFromMinutes)`. Nur bei `null` steht der Satz über zu wenige Geschichten.
 - **`TourPlan` trägt alles, was `editTour` braucht:** Start, Minuten, Themen, Stopps in Reihenfolge und
   die entfernten Nummern. „+ 1“ holt nichts Entferntes zurück. Erst „Neu planen“ vergisst sie.
