@@ -27,12 +27,16 @@ class StepFlow extends StatefulWidget {
     required this.onClose,
     this.mapTop = 0,
     this.first = FlowPage.wish,
+    this.above,
+    this.onHeight,
     super.key,
   });
 
   final VoidCallback onClose;
   final double mapTop;
   final FlowPage first;
+  final Widget? above;
+  final ValueChanged<double>? onHeight;
 
   @override
   State<StepFlow> createState() => StepFlowState();
@@ -58,6 +62,8 @@ class StepFlowState extends State<StepFlow> {
     stepCount: 3,
     kind: page.kind,
     mapTop: widget.mapTop,
+    above: widget.above,
+    onHeight: widget.onHeight,
     title: switch (page) {
       FlowPage.wish => 'Worauf hast du Lust?',
       FlowPage.start => 'Wo geht’s los?',

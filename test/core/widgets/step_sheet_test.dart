@@ -33,6 +33,8 @@ void main() {
     bool inScaffold = false,
     AppLanguage language = AppLanguage.de,
     ThemeData? theme,
+    Widget? above,
+    ValueChanged<double>? onHeight,
   }) async {
     tester.view
       ..physicalSize = size
@@ -47,7 +49,13 @@ void main() {
     final Widget flow = Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        StepFlow(first: first, mapTop: mapTop, onClose: () => closed++),
+        StepFlow(
+          first: first,
+          mapTop: mapTop,
+          above: above,
+          onHeight: onHeight,
+          onClose: () => closed++,
+        ),
       ],
     );
     await tester.pumpWidget(
@@ -404,6 +412,15 @@ void main() {
   });
 
   group('Schrift 3,0 auf 320 dp (F3)', () {
+    testWidgets('unter der Frage ist noch eine Antwort zu sehen', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, size: const Size(320, 568), textScale: 3);
+      await tester.pumpAndSettle();
+      final double end = tester.getTopLeft(find.byType(PrimaryButton)).dy;
+      expect(tester.getTopLeft(find.text('Geschichte')).dy, lessThan(end - 40));
+    });
+
     for (final Size size in <Size>[
       const Size(320, 568),
       // Geteilter Bildschirm.
@@ -460,6 +477,40 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Unten'));
     expect(isPressed, isTrue);
+  });
+
+  group('Was die Karte dahinter wissen muss', () {
+    testWidgets('jedes Blatt meldet einmal die Höhe, die es bekommt', (
+      WidgetTester tester,
+    ) async {
+      final List<double> heights = <double>[];
+      await pump(tester, onHeight: heights.add);
+      await tester.pumpAndSettle();
+      expect(heights.single, closeTo(sheet(tester).height, 0.5));
+
+      flow(tester).go(FlowPage.time);
+      await tester.pump();
+      // Schon jetzt, nicht erst nach der Fahrt dorthin.
+      expect(heights, hasLength(2));
+      await tester.pumpAndSettle();
+      expect(heights, hasLength(2));
+      expect(heights.last, closeTo(sheet(tester).height, 0.5));
+    });
+
+    testWidgets('was auf der Oberkante sitzt, fährt mit', (
+      WidgetTester tester,
+    ) async {
+      const Key above = Key('oben');
+      await pump(tester, above: const SizedBox(key: above, height: 20));
+      flow(tester).go(FlowPage.time);
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+        expect(
+          tester.getRect(find.byKey(above)).bottom,
+          closeTo(sheet(tester).top, 0.01),
+        );
+      }
+    });
   });
 
   group('Tastatur', () {
