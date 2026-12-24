@@ -419,6 +419,10 @@ verify_jwt = false
 [functions.ask-place]
 verify_jwt = false
 
+# Deletes the account of the person who calls. The database checks the token.
+[functions.delete-account]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327
