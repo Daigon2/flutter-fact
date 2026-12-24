@@ -244,22 +244,23 @@ void deletionContract(World Function() world) {
   });
 
   test('der Anmeldedienst behält weder Nummer noch Adresse', () async {
-    for (final String table in <String>[
-      'audit_log_entries',
-      'flow_state',
-      'sessions',
-      'identities',
-      'one_time_tokens',
-    ]) {
-      expect(
-        await count(
-          "auth.$table t where t::text like '%${vera.id}%' "
-          "or t::text ilike '%$email%'",
-        ),
-        '0',
-        reason: table,
-      );
-    }
+    // Eine Abfrage statt fünf: Jede startet die Supabase-CLI neu, und das
+    // dauert unter Last länger als die Frist des Tests.
+    final String where =
+        "where t::text like '%${vera.id}%' or t::text ilike '%$email%'";
+    final List<Map<String, Object?>> left = await world().stack.sql(
+      <String>[
+        for (final String table in <String>[
+          'audit_log_entries',
+          'flow_state',
+          'sessions',
+          'identities',
+          'one_time_tokens',
+        ])
+          "select '$table' as place from auth.$table t $where",
+      ].join(' union all '),
+    );
+    expect(left, isEmpty);
   });
 
   test('noch einmal gesagt, bleibt es gelöscht', () async {
