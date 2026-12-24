@@ -18,7 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Inhalt nach dem Entwurf `docs/legal/impressum.de.md`. Was dort noch
 /// `[PRÜFEN]` ist (Telefon, Umsatzsteuer, Geschäftsbezeichnung), fehlt hier
-/// bewusst. Die Anschrift steht in [imprintPostalAddress].
+/// bewusst. Die Anschrift steht in [imprintStreetAndCity].
 ///
 /// Alles lässt sich markieren und kopieren ([SelectionArea]), ohne dass jede
 /// Zeile eine eigene Tippfläche wird.
@@ -33,8 +33,8 @@ class ImprintPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    final String operatorAndAddress =
-        '$imprintOperatorName\n$imprintPostalAddress';
+    final String address =
+        '$imprintStreetAndCity\n${strings.text('imprint.country')}';
     return Material(
       color: colors.bg,
       child: SafeArea(
@@ -53,7 +53,7 @@ class ImprintPage extends ConsumerWidget {
                   children: <Widget>[
                     _Section(
                       heading: strings.text('imprint.operator'),
-                      body: operatorAndAddress,
+                      body: '$imprintOperatorName\n$address',
                     ),
                     _Section(
                       heading: strings.text('imprint.contact'),
@@ -66,7 +66,7 @@ class ImprintPage extends ConsumerWidget {
                     ),
                     _Section(
                       heading: strings.text('imprint.responsible'),
-                      body: '$imprintOperatorName, $imprintPostalAddress',
+                      body: '$imprintOperatorName, $address',
                     ),
                     _Section(
                       heading: strings.text('imprint.dispute'),

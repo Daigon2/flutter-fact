@@ -1113,6 +1113,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.licenses': 'Open-Source-Lizenzen',
     'profil.version': 'Version {version}',
     'imprint.operator': 'Angaben gemäß § 5 DDG',
+    'imprint.country': 'Deutschland',
     'imprint.contact': 'Kontakt',
     'imprint.email': 'E-Mail: {address}',
     'imprint.responsible':
@@ -2375,6 +2376,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.version': 'Version {version}',
     'imprint.operator':
         'Information under Section 5 DDG (German Digital Services Act)',
+    'imprint.country': 'Germany',
     'imprint.contact': 'Contact',
     'imprint.email': 'Email: {address}',
     'imprint.responsible': 'Responsible for content under Section 18(2) MStV',
