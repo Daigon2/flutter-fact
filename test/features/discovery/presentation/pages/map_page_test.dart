@@ -1099,7 +1099,11 @@ void main() {
       final int figure = children.indexWhere(
         (Widget w) =>
             w is SingleChildRenderObjectWidget &&
-            w.child?.key == const ValueKey<String>('figur'),
+            switch (w.child) {
+              Stack(:final List<Widget> children) =>
+                children.single.key == const ValueKey<String>('figur'),
+              _ => false,
+            },
       );
       final int balloons = children.indexWhere(
         (Widget w) => w is FactBalloonOverlay,

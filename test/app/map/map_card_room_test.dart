@@ -1,4 +1,6 @@
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
+import 'package:fact_app/features/progression/presentation/widgets/kiosk_nudge_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/own_round_card.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/app_fonts.dart';
 import '../../support/controls.dart';
 import '../../support/main_screens.dart';
+import '../../support/text_layout.dart';
 
 /// Pillen und Karten unten auf der Karte (E-613, P121): bei großer Schrift
 /// wuchs die Jagd-Pille oben aus dem Bildschirm, und ihre Knöpfe mit ihr.
@@ -21,6 +24,7 @@ void main() {
     MainScreen.mapHuntDone,
     MainScreen.mapTour,
     MainScreen.mapRound,
+    MainScreen.mapNudge,
   ];
 
   /// Darunter beginnt der freie Streifen der Karte: Stadt und Coins stehen
@@ -42,14 +46,15 @@ void main() {
           );
           expect(
             bottomCardRects(tester).single.top,
-            greaterThan(cityPillBottom + 40),
+            greaterThan(cityPillBottom + 80),
           );
 
           final Finder card = find.byWidgetPredicate(
             (Widget widget) =>
                 widget is HuntPill ||
                 widget is TourWalkCard ||
-                widget is OwnRoundPill,
+                widget is OwnRoundPill ||
+                widget is KioskNudgeCard,
           );
           final Set<String> seen = <String>{};
           final Set<String> reached = <String>{};
@@ -74,7 +79,7 @@ void main() {
       final ProviderContainer app = await showMainScreen(
         tester,
         MainScreen.mapHunt,
-        size: const Size(320, 568),
+        size: const Size(390, 844),
         textScale: 3,
         textSize: TextSize.large,
       );
@@ -85,4 +90,51 @@ void main() {
       await leaveMainScreen(tester, app);
     },
   );
+
+  for (final double scale in const <double>[1, 2, 3]) {
+    testWidgets('die Blase am Tagesballon bleibt bei $scale unter Stadt und '
+        'Coins, und kein Wort bricht', (WidgetTester tester) async {
+      final ProviderContainer app = await showMainScreen(
+        tester,
+        MainScreen.mapDaily,
+        size: const Size(320, 700),
+        textScale: scale,
+        textSize: scale == 1 ? TextSize.normal : TextSize.large,
+      );
+      final Finder said = find.textContaining('Jeden Morgen');
+      expect(wordsBrokenApart(), isEmpty);
+      expect(tester.getRect(said).top, greaterThan(cityPillBottom - 10));
+      expect(tester.getRect(said).left, greaterThan(0));
+      // Bei normaler Schrift berühren sie sich wie bisher.
+      if (scale > 1) {
+        expect(
+          tester
+              .getRect(said)
+              .overlaps(tester.getRect(find.byType(MapCompassButton))),
+          isFalse,
+        );
+      }
+      await leaveMainScreen(tester, app);
+    });
+
+    testWidgets('„Standort wird gesucht“ liegt bei $scale nicht auf dem '
+        'Kompass und nicht auf der Karte unten', (WidgetTester tester) async {
+      final ProviderContainer app = await showMainScreen(
+        tester,
+        MainScreen.mapLocationSearching,
+        size: const Size(320, 700),
+        textScale: scale,
+        textSize: scale == 1 ? TextSize.normal : TextSize.large,
+      );
+      final Rect pill = tester
+          .getRect(find.textContaining('Standort wird'))
+          .inflate(9);
+      expect(
+        pill.overlaps(tester.getRect(find.byType(MapCompassButton))),
+        isFalse,
+      );
+      expect(pill.bottom, lessThan(bottomCardRects(tester).single.top));
+      await leaveMainScreen(tester, app);
+    });
+  }
 }

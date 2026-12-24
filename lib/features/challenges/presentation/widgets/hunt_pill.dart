@@ -26,6 +26,7 @@ import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/card_with_action.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
@@ -187,34 +188,30 @@ class _HuntPillState extends ConsumerState<HuntPill> {
               2 * _buttonSidePadding;
           final bool oneRow =
               flag + words + buttonWidth + 2 * gap <= constraints.maxWidth;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Row(
-                    spacing: gap,
-                    children: <Widget>[
-                      if (flag + words + gap <= constraints.maxWidth)
-                        const ExcludeSemantics(
-                          child: Text('🏁', style: TextStyle(fontSize: 26)),
-                        ),
-                      Expanded(child: texts),
-                      if (oneRow)
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth:
-                                constraints.maxWidth - flag - words - 2 * gap,
-                          ),
-                          child: button,
-                        ),
-                    ],
+          return CardWithAction(
+            content: Row(
+              spacing: gap,
+              children: <Widget>[
+                if (flag + words + gap <= constraints.maxWidth)
+                  const ExcludeSemantics(
+                    child: Text('🏁', style: TextStyle(fontSize: 26)),
                   ),
-                ),
-              ),
-              if (!oneRow) ...<Widget>[const SizedBox(height: 10), button],
-            ],
+                Expanded(child: texts),
+                if (oneRow)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth - flag - words - 2 * gap,
+                    ),
+                    child: button,
+                  ),
+              ],
+            ),
+            action: oneRow
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: button,
+                  ),
           );
         },
       ),
@@ -254,27 +251,15 @@ class _HuntPillState extends ConsumerState<HuntPill> {
           );
     // Zugeklappt bleibt „Rätsel öffnen“ stehen und nur die Zeile darüber
     // rollt. Aufgeklappt rollt alles, die Hinweise stehen unter dem Knopf.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Flexible(
-          child: SingleChildScrollView(
-            child: _expanded
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      row,
-                      ?openPuzzle,
-                      _details(strings, run),
-                    ],
-                  )
-                : row,
-          ),
+    if (_expanded) {
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[row, ?openPuzzle, _details(strings, run)],
         ),
-        if (!_expanded) ?openPuzzle,
-      ],
-    );
+      );
+    }
+    return CardWithAction(content: row, action: openPuzzle);
   }
 
   /// Der Titel der Station steht hier nicht: er verriete das Ziel.

@@ -15,6 +15,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/location_acce
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -73,6 +74,7 @@ class LocationStatusLayer extends ConsumerWidget {
     };
 
     final EdgeInsets safe = MediaQuery.paddingOf(context);
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -80,10 +82,19 @@ class LocationStatusLayer extends ConsumerWidget {
           Positioned(
             // Wie das Chrome der Karte unter der Statusleiste, sonst läge die
             // Pille auf dem Kompass (E-113).
-            top: safe.top + GpsStatusPill.top,
+            //
+            // Bei großer Schrift ist sie höher und breiter. Dann steht sie links
+            // neben dem Kompass in dem Streifen, den die Karten unten frei
+            // lassen (E-615).
+            top: isLarge
+                ? mapCardHeaderHeight + 12
+                : safe.top + GpsStatusPill.top,
+            height: isLarge ? mapCardFreeStrip - 16 : null,
             left: 14,
-            right: 14,
-            child: Center(child: pillView),
+            right: isLarge ? 74 : 14,
+            child: isLarge
+                ? Align(alignment: Alignment.topCenter, child: pillView)
+                : Center(child: pillView),
           ),
       ],
     );

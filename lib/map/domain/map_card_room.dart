@@ -10,7 +10,7 @@ import 'dart:math' as math;
 const double mapCardHeaderHeight = 150;
 
 /// So viel von der Karte bleibt darunter frei: man sieht, wo man ist.
-const double mapCardFreeStrip = 60;
+const double mapCardFreeStrip = 100;
 
 /// Darunter wäre nicht einmal ein Knopf mit seiner Zeile zu lesen.
 const double mapCardSmallestHeight = 160;

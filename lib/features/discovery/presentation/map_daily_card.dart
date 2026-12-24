@@ -6,12 +6,16 @@
 /// an derselben Stelle wie die Fakten-Karte.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/picture_over_gradient.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,6 +64,13 @@ class MapDailyCard extends ConsumerWidget {
             params: <String, String>{'city': city},
           );
 
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
+    final TextStyle headline = FactTypography.heading.copyWith(
+      fontSize: 16,
+      fontWeight: FontWeight.w800,
+      height: 1.2,
+      color: ink,
+    );
     final Widget card = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.all(Radius.circular(20)),
@@ -88,84 +99,95 @@ class MapDailyCard extends ConsumerWidget {
                 borderRadius: const BorderRadius.horizontal(
                   left: Radius.circular(20),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Row(
-                    children: <Widget>[
-                      ExcludeSemantics(
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(14),
-                          ),
-                          child: SizedBox.square(
-                            dimension: 58,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: <Widget>[
-                                PictureOverGradient(
-                                  start: Color(invite.gradientStart),
-                                  end: Color(invite.gradientEnd),
-                                  asset: invite.pictureAsset,
-                                ),
-                                if (invite.hidesCity)
-                                  Center(
-                                    child: Text(
-                                      '?',
-                                      textScaler: TextScaler.noScaling,
-                                      style: FactTypography.displayTitle
-                                          .copyWith(
-                                            fontSize: 28,
-                                            color: const Color(0xFFF5C518),
-                                          ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: mapCardMaxHeight(
+                      screenHeight: MediaQuery.sizeOf(context).height,
+                      bottomOffset:
+                          math.max(24, MediaQuery.paddingOf(context).bottom) +
+                          70,
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
+                      children: <Widget>[
+                        // Bei großer Schrift braucht der Text die ganze Breite.
+                        if (!isLarge) ...<Widget>[
+                          ExcludeSemantics(
+                            child: ClipRRect(
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(14),
+                              ),
+                              child: SizedBox.square(
+                                dimension: 58,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: <Widget>[
+                                    PictureOverGradient(
+                                      start: Color(invite.gradientStart),
+                                      end: Color(invite.gradientEnd),
+                                      asset: invite.pictureAsset,
                                     ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              kicker.toUpperCase(),
-                              style: FactTypography.mono.copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.9,
-                                // `#E8380D` misst hier nur 4,0 : 1.
-                                color: context.factColors.redText,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              invite.headline,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: FactTypography.heading.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                height: 1.2,
-                                color: ink,
-                              ),
-                            ),
-                            if (invite.answered) ...<Widget>[
-                              const SizedBox(height: 3),
-                              Text(
-                                strings.text('daily.card.done'),
-                                style: FactTypography.bodyText.copyWith(
-                                  fontSize: 12.5,
-                                  color: ink3,
+                                    if (invite.hidesCity)
+                                      Center(
+                                        child: Text(
+                                          '?',
+                                          textScaler: TextScaler.noScaling,
+                                          style: FactTypography.displayTitle
+                                              .copyWith(
+                                                fontSize: 28,
+                                                color: const Color(0xFFF5C518),
+                                              ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                        ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              WholeWordText(
+                                kicker.toUpperCase(),
+                                style: FactTypography.mono.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.9,
+                                  // `#E8380D` misst hier nur 4,0 : 1.
+                                  color: context.factColors.redText,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              if (isLarge)
+                                WholeWordText(invite.headline, style: headline)
+                              else
+                                Text(
+                                  invite.headline,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: headline,
+                                ),
+                              if (invite.answered) ...<Widget>[
+                                const SizedBox(height: 3),
+                                Text(
+                                  strings.text('daily.card.done'),
+                                  style: FactTypography.bodyText.copyWith(
+                                    fontSize: 12.5,
+                                    color: ink3,
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

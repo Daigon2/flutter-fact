@@ -8,6 +8,7 @@ library;
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -111,6 +112,11 @@ class GpsStatusPill extends StatelessWidget {
   /// Antippen, oder `null`.
   final VoidCallback? onTap;
 
+  static final TextStyle _style = FactTypography.bodyText.copyWith(
+    fontSize: 14,
+    height: 1.4,
+  );
+
   @override
   Widget build(BuildContext context) {
     final Widget box = Container(
@@ -133,13 +139,22 @@ class GpsStatusPill extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: FactTypography.bodyText.copyWith(
-          fontSize: 14,
-          height: 1.4,
-          color: palette.text,
+      // Ist die Höhe begrenzt, wächst die Schrift nur so weit wie der Platz.
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints room) => Text(
+          text,
+          textAlign: TextAlign.center,
+          textScaler: TextScaler.noScaling,
+          style: _style.copyWith(
+            fontSize: fittingFontSize(
+              context,
+              text,
+              _style,
+              maxWidth: room.maxWidth,
+              maxHeight: room.maxHeight,
+            ),
+            color: palette.text,
+          ),
         ),
       ),
     );
