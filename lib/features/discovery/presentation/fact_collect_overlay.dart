@@ -1358,6 +1358,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   bool _isSearchingNext(LocationPhase phase) => _fix != null
       ? _latestOverlay == null
       : switch (phase) {
+          LocationPhase.approximate ||
           LocationPhase.denied ||
           LocationPhase.serviceOff ||
           LocationPhase.later => false,

@@ -166,6 +166,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // der mit „Er bleibt auf deinem Gerät.“ endet. Das stimmt nicht (E-85):
     // `collect_fact` bekommt Breite und Länge.
     //
+    // P121, E-676 und E-677: jede Ursache mit ihrem eigenen Satz.
+    'map.gps.approximate':
+        'Zum Sammeln braucht FACT deinen genauen Standort. Tippe hier, um ihn zu erlauben.',
+    'map.gps.serviceOff':
+        'Der Standort an deinem Handy ist ausgeschaltet. Tippe hier, um ihn einzuschalten.',
     // J173: auf der Karte und in der Systemabfrage von iOS steht der kurze
     // Text, der lange hinter dem Link. Die drei Dateien in `ios/Runner/` tragen
     // `map.locPrime.short` wörtlich, `release_config_test.dart` prüft es.
@@ -1710,6 +1715,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'tour.hunt.title': 'Scavenger hunt',
     'tour.hunt.body':
         'Tap “{tabHunt}” at the bottom to start a scavenger hunt through the city.',
+    'map.gps.approximate':
+        'To collect stories, FACT needs your precise location. Tap here to allow it.',
+    'map.gps.serviceOff':
+        'Location is switched off on your phone. Tap here to turn it on.',
     'map.locPrime.short':
         'FACT shows you stories nearby and checks that you’re there when you collect one. For that, the app needs your location.',
     'map.locPrime.detailsLink': 'What happens with your location',
