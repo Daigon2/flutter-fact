@@ -83,6 +83,10 @@ die Frage vor die Kontoanlage.
 | Release-Signatur, AAB, Play App Signing | Google | seit P82 aus `key.properties`, AAB ohne Datei gesperrt (`release-builds.md`) | Upload-Schlüssel anlegen, CI-Secrets | P82, Dairen |
 | Target API 36 | Google | erfüllt (Flutter 3.44.1) | nichts | |
 | 16-KB-Speicherseiten (Updates ohne ab 01.02.2027 gesperrt) | Google | alle 64-Bit-Bibliotheken bestehen, auch MapLibre (E-253) | `libapp.so` und ZIP-Ausrichtung am fertigen AAB | P82 |
+| Erklärung zum genauen Standort (Pflicht ab 27.01.2027, um 60 Tage verlängerbar) | Google | Text liegt bereit in [eintrag-google-play.md](eintrag-google-play.md), Abschnitt 5 | in der Play Console eintragen, am besten mit dem ersten hochgeladenen Stand | P86, Janek |
+| Grenzen für Arbeitsspeicher ab 15.02.2027 (Handy mit 4 GB: höchstens 2 GB sichtbar, 1 GB im Hintergrund, Bilder höchstens 200 MB, solange die App unsichtbar ist) | Google | nie gemessen | einmal auf einem Handy mit 4 GB messen, Karte und 3D-Figur an und in der Tasche | P148 |
+| Java- und Kotlin-Code über 10 MB muss ab 15.02.2027 verkleinert sein; Dart-Code zählt nicht | Google | die Verkleinerung (R8) ist über den Flutter-Standard an, steht aber nicht ausdrücklich in `build.gradle.kts`; Größe unbekannt | ausdrücklich eintragen, beim ersten Hochladen im App-Bundle-Explorer nachsehen | P148 |
+| Nach dem Wechsel auf ein neues Android-Gerät angemeldet bleiben (ab April 2027) | Google | nicht erfüllt | klären, ob Supabase die Schlüssel von „Restore Credentials“ annimmt; erstes größeres Update nach dem Start | nach dem Start, Dairen |
 | Xcode 26, iOS-26-SDK, Mindest-iOS 13 | Apple | Deployment-Target 15.0 seit P88 (E-263); iOS nie gebaut | macOS, erster Build | P82, Dairen |
 | Datenschutz-Manifest `PrivacyInfo.xcprivacy` | Apple | seit P82 angelegt, Plugins geprüft (E-254) | Privacy Report beim ersten Archiv-Build | P82 |
 | Verschlüsselungsangabe `ITSAppUsesNonExemptEncryption` | Apple | seit P82 `false` | nichts | P82 |
@@ -190,7 +194,9 @@ Google: support.google.com/googleplay/android-developer, Artikel 6112435
 (Konto), 13628312 (Organisation), 17594752 (DSA), 14151465 (Testpflicht),
 11926878 (Target API), 9842756 (App Signing), 10787469 (Datensicherheit),
 13327111 (Konto löschen), 9876937 (UGC), 9867159 (Zielgruppe), 15748846
-(Prüferzugang), 9799150 (Standort), 9859751 (Prüfzeit);
+(Prüferzugang), 9799150 (Standort), 9859751 (Prüfzeit),
+17033915 (genauer Standort), 18852573 und 18948494 (Speicher und Code),
+17492799 (Anmeldung auf neuem Gerät), alle vier gelesen am 25.12.2026;
 developer.android.com/guide/practices/page-sizes.
 
 Apple: developer.apple.com/programs/enroll; developer.apple.com/help/account

@@ -521,6 +521,25 @@ Functions. The first, large round runs before that on an emulator with a local S
    within 30 km a story still counts as the city itself (Dachau as Munich).
    Needs one new right: `fact_runtime` may insert places through `create_place`.
    Until then such stories stay "in review".
+5. **Stay signed in on a new Android device.** Google Play requires this from April 2027
+   for apps with sign-in (help article 17492799, "Restore Credentials"). Open question for
+   you: does Supabase Auth accept these keys, or do we need our own server function? Copying
+   the session token does not work well, our refresh tokens rotate. Not needed for launch,
+   it is the first larger update after it.
+
+## Coming up for your sign-off: FACT notifies you as you walk past a story (P147)
+
+Janek calls this the core feature and wants it in the first store release (25.12.2026). Nothing
+is built yet. The concept follows after the clickable sketch. What will need your judgement:
+
+- a new package for local notifications (`flutter_local_notifications`) and a small native
+  module each for iOS and Android;
+- location while the phone is locked: iOS background mode `location` with "while in use"
+  permission; Android first with the app open and a black screen, until Google has answered;
+- a second server path next to `collect_fact`: whoever was within 50 m may still collect until
+  midnight, with coins. The device keeps the measurement and sends it when the user taps;
+- one shared location stream for map and walk;
+- turn-by-turn directions for the guided tour (`walking-route` asks for none today).
 
 ## What Claude builds next (so nothing is done twice)
 

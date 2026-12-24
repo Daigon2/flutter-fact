@@ -86,11 +86,52 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Rolle `editor` und nutzt dieselben Serverbefehle. Vorher nötig: Janeks Ja zu den Kosten und neue
   Sätze im Datenschutz (Abschnitt 15) und in den Nutzungsbedingungen (8.1, 8.3), denn dort liest heute
   „unsere Redaktion“ jede Geschichte.
+- E15 (Janek, 25.12.2026): **FACT meldet sich beim Vorbeilaufen, und zwar schon zum Start** (P147).
+  Der Start wartet darauf, bis es getestet und geprüft ist. Auf dem Sperrbildschirm stehen Ort und ein
+  neugierig machender Satz, nicht die Auflösung. Wer wirklich dort war, darf die Geschichte bis
+  Mitternacht lesen **und** mit Coins einsammeln (Server, Abnahme Dairen). iPhone: Handy gesperrt.
+  Android darf vorerst anders sein (App offen, Bildschirm schwarz), dazu eine Anfrage an Google, die
+  Janek abschickt. Großzügig melden: „Nervig ist es eher, wenn er sich fast gar nicht meldet.“
+  Hebt J138 („in der Hosentasche springt nichts auf“) für den Spaziergang auf.
 - Runde 2, nach Empfehlung: Gäste dürfen entdecken und lokal sammeln, Münzen
   gibt es erst mit Konto (Schema-Semantik). Benutzername einmalig, wie im
   Schema. Foto-Rätsel nicht in v1. Konto löschen ist Pflicht für v1.
 
 ## Pakete
+
+### Zuerst: die Kernfunktion (Janek, 25.12.2026)
+
+- [~] **P147 FACT meldet sich beim Vorbeilaufen.** Handy in der Hosentasche, es vibriert, und
+  man sieht, an welcher Geschichte man gerade vorbeigekommen ist. Janek nennt das die
+  Kernfunktion von FACT. Gemeint sind Meldungen, die das Gerät selbst auslöst, kein Versand vom
+  Server; der Standort bleibt auf dem Gerät. **Ablauf:** 1. Recherche (iPhone, Android, Akku, andere Apps,
+  Menschen, Bausteine, Recht und Stores), 2. zwei bis drei Vorschläge, gemessen an
+  Zuverlässigkeit, Akku, Störung, Verständlichkeit, Berechtigung, Store-Prüfung und Aufwand,
+  3. Gegenlesen durch erfahrene Entwickler und Testnutzer (Agenten), 4. Fragerunden mit Janek,
+  5. Entscheidung mit Janek, Abnahme durch Dairen. **Vorher wird nichts gebaut:** neue
+  Berechtigung, neue Pakete und Datenschutztexte brauchen Zustimmung. Janeks erste Idee
+  (einige Stunden aktiv, Reagieren verlängert) ist eine Möglichkeit von mehreren, kein Maßstab.
+  **Stand 25.12.2026:** Schritte 1 bis 3 fertig, erste Fragerunde beantwortet (E15), klickbare Skizze
+  „Losspazieren“ in Arbeit.
+- [ ] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
+  Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
+  Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in
+  der Tasche. Auf dem Emulator vorab, gültig ist ein echtes Handy mit 4 GB. *Fertig, wenn* die Werte
+  im Dokument stehen und unter den Grenzen liegen.
+
+- [?] **P149 Was Nutzer ähnlicher Apps wirklich sagen** (Janek, 25.12.2026). Ausgewertet sind
+  Rezensionen von Field Trip, zeigmal., Lauschtour, Autio, GuideAlong, VoiceMap, Questo und
+  anderen (rund 1.440 deutschsprachige, rund 1.700 internationale einzeln gelesen, der Rest nach
+  Stichworten). **Häufigster Löschgrund bei Field Trip: am eigenen Ort liegt nichts.** Vorschläge, über die
+  Janek entscheidet:
+  - *höher:* gutes Vorlesen, auch bei gesperrtem Handy (heute endet es beim Sperren, J15); eine
+    Stadt erst öffnen, wenn genug darin liegt; Einheimische ansprechen; Geschichten der Stadt vorab
+    aufs Gerät laden (gehört zu P147); das Reisebuch verliert nie etwas.
+  - *niedriger:* Kommentare und Herzen (P129) vermisst kaum jemand; die Rallye (P126) erst einschalten,
+    wenn sie technisch rund läuft, denn Rallye-Apps bekommen ihre schlechten Noten vor allem dafür.
+  - *fehlt:* Themen wählen, zu denen FACT sich meldet; „Stimmt hier etwas nicht?“ an jeder Geschichte,
+    für Korrekturen neben dem Melden von Missbrauch.
+  - *so lassen:* Gastmodus, kurze Geschichten, eigenes Tempo, sichtbare Quellen, Orte einreichen.
 
 ### Fundament
 
