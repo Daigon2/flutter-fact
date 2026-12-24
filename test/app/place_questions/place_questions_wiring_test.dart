@@ -1,4 +1,5 @@
 import 'package:fact_app/app/account/account_data_wipe.dart';
+import 'package:fact_app/app/account/account_sign_out.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -246,7 +247,19 @@ void main() {
       KeyValuePlaceQuestionStore.answersKeyFor(anna),
     ];
     expect(keys.map(device.readString), everyElement(isNotNull));
+    // Endet die Sitzung von außen, liegen sie weiter unter dem Schlüssel des
+    // Kontos, und zu sehen ist nichts davon (P121, E-690).
     auth.emit(const AuthSession.signedOut());
+    await tester.pumpAndSettle();
+    expect(keys.map(device.readString), everyElement(isNotNull));
+    expect(find.text(server.answerText), findsNothing);
+    expect(find.text('Und wann'), findsNothing);
+
+    auth.emit(AuthSession.signedIn(userId: anna));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      container.read(accountSignOutProvider.notifier).signOut,
+    );
     await tester.pumpAndSettle();
     expect(keys.map(device.readString), everyElement(isNull));
     expect(find.text(server.answerText), findsNothing);
