@@ -1073,6 +1073,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // Aufbau hängt nicht an seinem eigenen Ergebnis.
     ref.listen(factCardTargetProvider, (_, _) {});
     _publishCardTarget();
+    final bool isPlanningTour = ref.watch(mapIsPlanningTourProvider);
     return Stack(
       // **`expand` und nicht der Standard**, aus demselben Grund wie in
       // `fact_balloon_overlay.dart`: ein Stapel mit lauter gesetzten Kindern
@@ -1080,7 +1081,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       fit: StackFit.expand,
       children: <Widget>[
         ?widget.ownStories,
-        if (!ref.watch(mapShowsTourRouteProvider))
+        if (!isPlanningTour)
           FactBalloonOverlay(
             key: _balloonLayerKey,
             onBalloonTap: _onBalloonTap,
@@ -1096,7 +1097,13 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             layer: _balloonLayerKey,
             // Ein eigener Stapel: die Figur setzt ihre Lage mit `Positioned`,
             // und das versteht nur ein Stapel direkt darüber (E-610).
-            child: Stack(fit: StackFit.expand, children: <Widget>[marker]),
+            child: Visibility(
+              // Beim Einrichten steht hier ein schwarzer Punkt (P133). Die
+              // Figur bleibt geladen, sonst käme sie danach erst spät wieder.
+              visible: !isPlanningTour,
+              maintainState: true,
+              child: Stack(fit: StackFit.expand, children: <Widget>[marker]),
+            ),
           ),
         // P54: der Tagesballon neben der Figur, über ihr und unter Münzflug
         // und Karte unten.

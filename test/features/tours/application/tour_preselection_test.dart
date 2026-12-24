@@ -25,6 +25,7 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../tour_answers.dart';
 import '../tour_fixtures.dart';
 import '../tour_run_fixtures.dart';
 
@@ -195,7 +196,7 @@ void main() {
     first.read(tourPlanningProvider.notifier)
       ..toggleHighlights()
       ..toggleTopic(FactTopic.nature)
-      ..plan();
+      ..answerAll();
     expect(plan(first).topics, <FactTopic>{FactTopic.nature});
     first.read(activeTourProvider.notifier).finish();
     await pumpEventQueue();
@@ -214,7 +215,7 @@ void main() {
       container.read(tourPlanningProvider.notifier)
         ..toggleHighlights()
         ..toggleTopic(FactTopic.nature)
-        ..plan()
+        ..answerAll()
         ..setOff();
       container.read(activeTourProvider.notifier).finish();
       container.read(tourPlanningProvider.notifier).open();
@@ -243,7 +244,7 @@ void main() {
     final ProviderContainer first = await opened(highlights: near);
     first.read(tourPlanningProvider.notifier)
       ..toggleHighlights()
-      ..plan();
+      ..answerAll();
     first.read(activeTourProvider.notifier).finish();
     await pumpEventQueue();
     expect(wish(await opened(highlights: near)).wantsHighlights, isFalse);
@@ -262,7 +263,7 @@ void main() {
     final ProviderContainer first = await opened(
       highlights: <double>[300, 600, 900],
     );
-    first.read(tourPlanningProvider.notifier).plan();
+    first.read(tourPlanningProvider.notifier).answerAll();
     expect(plan(first).matchingStops, isNotNull);
     first.read(activeTourProvider.notifier).finish();
     await pumpEventQueue();
@@ -318,11 +319,11 @@ void main() {
     );
     container.read(tourPlanningProvider.notifier)
       ..open()
-      ..toggleTopic(FactTopic.myth);
+      ..toggleTopic(FactTopic.nature);
     loading.complete(storiesAt(near));
     await pumpEventQueue();
     expect(wish(container).wantsHighlights, isFalse);
-    expect(wish(container).topics, <FactTopic>{FactTopic.myth});
+    expect(wish(container).topics, <FactTopic>{FactTopic.nature});
   });
 
   test(
@@ -330,24 +331,19 @@ void main() {
     () async {
       const List<double> near = <double>[300, 600, 900];
       final ProviderContainer first = await opened(highlights: near);
-      first.read(tourPlanningProvider.notifier).plan();
+      first.read(tourPlanningProvider.notifier).answerAll();
       final TourPlan before = plan(first);
       expect(before.highlights, hasLength(3));
       expect(<int>[
         for (final Fact stop in before.stops) stop.id.value,
       ], containsAll(<int>[1, 2, 3]));
-      expect(first.read(tourProposalStandProvider), TourProposalStand.current);
-      // Abgewählt ist es ein anderer Wunsch.
-      first.read(tourPlanningProvider.notifier).toggleHighlights();
-      expect(first.read(tourProposalStandProvider), TourProposalStand.outdated);
       await pumpEventQueue();
 
       final ProviderContainer second = await opened(highlights: near);
-      expect(wish(second).step, TourStep.route);
+      expect(wish(second).step, TourStep.overview);
       expect(wish(second).wantsHighlights, isTrue);
       expect(plan(second).highlights, before.highlights);
       expect(plan(second).matchingStops, before.matchingStops);
-      expect(second.read(tourProposalStandProvider), TourProposalStand.current);
     },
   );
 
@@ -360,7 +356,7 @@ void main() {
     container.read(tourPlanningProvider.notifier)
       ..toggleHighlights()
       ..toggleTopic(FactTopic.nature)
-      ..plan();
+      ..answerAll();
     await pumpEventQueue();
 
     container.read(_account.notifier).set('b');

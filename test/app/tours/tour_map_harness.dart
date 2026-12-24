@@ -8,7 +8,9 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
@@ -19,16 +21,19 @@ import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -53,6 +58,18 @@ class TourMapHarness {
   final WatchedStore device = WatchedStore();
   DateTime now = DateTime.utc(2026, 12, 23, 12);
   List<Fact> facts = referenceFacts(300, 2500, seed: 7);
+  List<City> cities = <City>[
+    City(
+      id: const CityId('stadt-1'),
+      slug: 'muenchen',
+      name: 'München',
+      countryCode: 'DE',
+      center: const CityPoint(
+        latitude: centerLatitude,
+        longitude: centerLongitude,
+      ),
+    ),
+  ];
   bool isOn = true;
   bool isHunting = false;
 
@@ -92,6 +109,12 @@ class TourMapHarness {
       container.read(tourPlanningProvider.notifier);
 
   ActiveTourNotifier get tour => container.read(activeTourProvider.notifier);
+
+  /// So lange fährt das Blatt herein oder hinaus.
+  Future<void> settleSheet(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
 
   void select(MapMode mode) =>
       container.read(mapModeProvider.notifier).select(mode);
@@ -189,8 +212,21 @@ class TourMapHarness {
           if (server case final CollectFactService server)
             collectFactServiceProvider.overrideWithValue(server),
           mapDailyInviteProvider.overrideWith((ref) => daily),
-          allFactsProvider.overrideWith((ref) async => facts),
-          citiesProvider.overrideWith((ref) async => const <City>[]),
+          allFactsProvider.overrideWith(
+            (ref) async => <Fact>[
+              for (final Fact fact in facts)
+                fact.copyWith(city: const FactCity('München')),
+            ],
+          ),
+          citiesProvider.overrideWith((ref) async => cities),
+          cityPositionProvider.overrideWith((ref) {
+            final DevicePosition? fix = ref.watch(
+              userLocationProvider.select((UserLocationState it) => it.fix),
+            );
+            return fix == null
+                ? null
+                : CityPoint(latitude: fix.latitude, longitude: fix.longitude);
+          }),
           mapOrientationStoreProvider.overrideWithValue(
             InMemoryMapOrientationStore(MapOrientation.north),
           ),
@@ -206,7 +242,7 @@ class TourMapHarness {
                   onOpenFact: opened.add,
                   onOpenDaily: onOpenDaily,
                   nudge: nudge,
-                  tourOverlay: ToursOnMainMap(onPickOnMap: () async => null),
+                  tourOverlay: const ToursOnMainMap(),
                 ),
                 ...extras,
               ],

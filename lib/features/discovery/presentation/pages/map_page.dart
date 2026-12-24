@@ -687,9 +687,9 @@ class _MapPageState extends ConsumerState<MapPage> {
       _deliverOverlay();
     });
 
-    // RG6: die Vorschau eines Rundgangs hat die Karte für sich.
+    // P133: das Einrichten eines Rundgangs hat die Karte für sich.
     ref.listenManual<bool>(
-      mapShowsTourRouteProvider,
+      mapIsPlanningTourProvider,
       (_, _) => _deliverOverlay(),
     );
   }
@@ -864,7 +864,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (overlay == null || !_balloonImagesRegistered) {
       return;
     }
-    if (ref.read(mapShowsTourRouteProvider)) {
+    if (ref.read(mapIsPlanningTourProvider)) {
       ref.read(mapHostProvider).removeOverlay(overlay.id);
       return;
     }
@@ -1366,6 +1366,7 @@ class _MapPageState extends ConsumerState<MapPage> {
   @override
   Widget build(BuildContext context) {
     final mode = ref.watch(mapModeProvider);
+    final bool isPlanningTour = ref.watch(mapIsPlanningTourProvider);
     ref.listen(userLocationProvider, _onLocationChange);
     // **Zuhören und nicht beobachten.** Wer in Reichweite ist, ändert an
     // diesem Bildschirm nichts Sichtbares; es entscheidet allein darüber,
@@ -1396,7 +1397,8 @@ class _MapPageState extends ConsumerState<MapPage> {
         const MapAtmosphere(),
         // P65: die Stadtkugeln unter Zoom 11, wo keine Ballons stehen. Unter
         // den Ballons und der Karte unten, wie die Marker der Quelle.
-        const MapCityOrbs(),
+        // Beim Einrichten eines Rundgangs lägen sie auf dessen Punkten.
+        if (!isPlanningTour) const MapCityOrbs(),
         // P44d: die gekaufte Spur. Zeichnet nichts in Flutter, sie liegt als
         // Linie in der Karte und damit hinter der Figur.
         const MapWalkTrailLine(),
@@ -1471,7 +1473,11 @@ class _MapPageState extends ConsumerState<MapPage> {
               constraints: const BoxConstraints(
                 maxHeight: MapAttribution.maxHeight,
               ),
-              child: const MapAttribution(),
+              // Dann liegt das Blatt darüber und trägt einen eigenen.
+              child: ExcludeSemantics(
+                excluding: isPlanningTour,
+                child: const MapAttribution(),
+              ),
             ),
           ),
         ),

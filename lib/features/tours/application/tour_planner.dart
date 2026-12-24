@@ -38,9 +38,6 @@ const double tourMaxLegInMeters = 650;
 /// Näher liegen zwei Stopps nie beieinander.
 const double tourMinGapInMeters = 35;
 
-/// Mindestabstand für „+ 1 Stopp“.
-const double tourAddGapInMeters = 70;
-
 /// Endet der Ring so nah am Start, wird er umgedreht.
 const double tourStopAtStartInMeters = 50;
 
@@ -122,26 +119,6 @@ final class TooFewStories extends TourProposal {
       'TooFewStories(found: $found, enoughFromMinutes: $enoughFromMinutes)';
 }
 
-/// Eine Änderung an einem gezeigten Vorschlag.
-sealed class TourEdit {
-  const TourEdit();
-}
-
-/// Diesen Stopp streichen.
-final class RemoveTourStop extends TourEdit {
-  /// Streicht [id].
-  const RemoveTourStop(this.id);
-
-  /// Die Nummer des Stopps.
-  final FactId id;
-}
-
-/// „+ 1 Stopp“. Darf die gewünschte Zeit überschreiten.
-final class AddTourStop extends TourEdit {
-  /// Erzeugt die Änderung.
-  const AddTourStop();
-}
-
 /// Welche Fakten Stopp werden dürfen: freigegeben, nicht archiviert, mit Ort,
 /// noch nicht gesammelt. [collected] enthält auch, was noch auf den Server
 /// wartet. Eigene veröffentlichte Geschichten dürfen, eigene in Prüfung sind
@@ -201,60 +178,21 @@ int? _enoughFrom(List<_Candidate> all, TourWish wish) {
   return null;
 }
 
-/// Ändert einen gezeigten Plan, ohne ihn neu zu planen.
+/// [plan] ohne den Stopp [id], nicht neu geplant.
 ///
 /// Gibt **denselben** Plan zurück, wenn nichts zu ändern ist: [tourMinStops]
-/// bleiben, bei 20 Stopps oder ohne passenden Fakt kommt keiner dazu.
-TourPlan editTour(TourPlan plan, TourEdit edit, Iterable<Fact> facts) {
-  switch (edit) {
-    case RemoveTourStop(:final FactId id):
-      if (plan.stops.length <= tourMinStops) {
-        return plan;
-      }
-      final List<Fact> left = <Fact>[
-        for (final Fact stop in plan.stops)
-          if (stop.id != id) stop,
-      ];
-      if (left.length == plan.stops.length) {
-        return plan;
-      }
-      final _Ring ring = _Ring.of(_candidates(plan.start, left), left);
-      return _edited(plan, ring, removed: <FactId>{...plan.removed, id});
-    case AddTourStop():
-      if (plan.stops.length >= tourMaxStops) {
-        return plan;
-      }
-      final _Ring ring = _Ring.of(
-        _candidates(plan.start, <Fact>[
-          ...plan.stops,
-          for (final Fact fact in facts)
-            if (!plan.removed.contains(fact.id) && !plan.stops.contains(fact))
-              fact,
-        ]),
-        plan.stops,
-      );
-      for (final (double legs, _) in _relaxations) {
-        if (ring.addBest(
-          matches: (Fact fact) => tourWishMatches(
-            fact,
-            topics: plan.topics,
-            highlights: plan.highlights,
-          ),
-          minutes: double.infinity,
-          gap: tourAddGapInMeters,
-          legs: legs,
-        )) {
-          return _edited(plan, ring);
-        }
-      }
-      return plan;
+/// bleiben.
+TourPlan withoutTourStop(TourPlan plan, FactId id) {
+  final List<Fact> left = <Fact>[
+    for (final Fact stop in plan.stops)
+      if (stop.id != id) stop,
+  ];
+  if (plan.stops.length <= tourMinStops || left.length == plan.stops.length) {
+    return plan;
   }
-}
-
-TourPlan _edited(TourPlan plan, _Ring ring, {Set<FactId>? removed}) {
-  // Nach einer Handänderung gilt die weiteste Grenze: ein entfernter Stopp
-  // darf ein langes Teilstück hinterlassen.
-  ring
+  // Ein entfernter Stopp darf ein langes Teilstück hinterlassen, deshalb gilt
+  // die weiteste Grenze.
+  final _Ring ring = _Ring.of(_candidates(plan.start, left), left)
     ..smooth(_relaxations.last.$1)
     ..turnIfEndingAtStart();
   return TourPlan(
@@ -263,7 +201,7 @@ TourPlan _edited(TourPlan plan, _Ring ring, {Set<FactId>? removed}) {
     topics: plan.topics,
     highlights: plan.highlights,
     stops: ring.stops,
-    removed: removed ?? plan.removed,
+    removed: <FactId>{...plan.removed, id},
   );
 }
 
