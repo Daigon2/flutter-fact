@@ -44,7 +44,7 @@ class KioskPage extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Zurück zum Profil.
+  /// Zurück, woher der Nutzer kam.
   final VoidCallback onClose;
 
   /// Ein Gast will sich anmelden.
@@ -531,7 +531,9 @@ class _Header extends StatelessWidget {
           spacing: 10,
           children: <Widget>[
             _PillButton(
-              label: '‹ ${strings.text('tab.profil')}',
+              // „Zurück“ und nicht „Profil“ (P121, E-563): in den Kiosk führen auch
+              // die Coin-Blase der Karte, „Dein Weg“ und das Reisebuch.
+              label: '‹ ${strings.text('common.back')}',
               onTap: onClose,
             ),
             Expanded(

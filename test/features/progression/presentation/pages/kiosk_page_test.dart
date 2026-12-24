@@ -171,6 +171,14 @@ void main() {
     expect(find.textContaining('1500'), findsNothing);
   });
 
+  testWidgets('der Rückknopf heißt „Zurück“, denn hierher führen viele Wege '
+      '(P121, E-563)', (tester) async {
+    await pump(tester);
+    expect(find.text('‹ Profil'), findsNothing);
+    await tester.tap(find.text('‹ Zurück'));
+    expect(events, <String>['close']);
+  });
+
   testWidgets('P44c: Einband und Rahmen probiert die Figur nicht an', (
     tester,
   ) async {
