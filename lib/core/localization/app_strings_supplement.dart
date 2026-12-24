@@ -1625,6 +1625,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.end.timeUp': 'Die Zeit war um.',
     'rally.end.byLead': 'Die Runde wurde vorzeitig beendet.',
     'rally.end.stats.answered': 'Beantwortet',
+    'rally.speed.notFinished':
+        'Den Zielbonus gibt es erst, wenn alle Stationen erledigt sind.',
+    'rally.speed.skipped':
+        'Für den Zielbonus dürft ihr höchstens eine Station auslassen.',
+    'rally.speed.tooManyReported':
+        'Kein Zielbonus, weil ihr mehr als die Hälfte der Stationen mit „Wir sind da“ geöffnet habt.',
+    'rally.speed.tooFast':
+        'So schnell ist zu Fuß niemand, darum gab es keinen Zielbonus.',
     'rally.cancelled.title': 'Diese Runde findet nicht statt',
     'rally.cancelled.byLead': 'Sie wurde abgesagt.',
     'rally.cancelled.expired': 'Sie wurde nicht rechtzeitig gestartet.',
@@ -3260,6 +3268,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.end.timeUp': 'Time ran out.',
     'rally.end.byLead': 'The round was ended early.',
     'rally.end.stats.answered': 'Answered',
+    'rally.speed.notFinished':
+        'You only get the finish bonus once every stop is done.',
+    'rally.speed.skipped':
+        'You can skip one stop at most if you want the finish bonus.',
+    'rally.speed.tooManyReported':
+        'No finish bonus, because you opened more than half of the stops with “We’re here”.',
+    'rally.speed.tooFast':
+        'Nobody walks that fast, so there was no finish bonus.',
     'rally.cancelled.title': 'This round isn’t happening',
     'rally.cancelled.byLead': 'It was cancelled.',
     'rally.cancelled.expired': 'Nobody started it in time.',

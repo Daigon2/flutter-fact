@@ -397,7 +397,12 @@ final class TeamAnswer {
 /// Eine Zeile der Rangliste.
 final class RoundRank {
   /// Erzeugt eine Zeile.
-  const RoundRank({required this.team, required this.points, this.rank});
+  const RoundRank({
+    required this.team,
+    required this.points,
+    this.rank,
+    this.speedRefused,
+  });
 
   /// Das Team.
   final int team;
@@ -408,6 +413,26 @@ final class RoundRank {
   /// Der Platz, zwei Teams können sich einen teilen. Leer, wenn es nur ein
   /// Team gibt.
   final int? rank;
+
+  /// Warum es keinen Tempo-Bonus gab. Leer mit Bonus, wenn es nur ein Team
+  /// gibt und wenn der Server einen Grund nennt, den diese App nicht kennt.
+  final SpeedRefusal? speedRefused;
+}
+
+/// Warum ein Team keinen Tempo-Bonus bekam. Der Server prüft in dieser
+/// Reihenfolge und nennt den ersten Grund.
+enum SpeedRefusal {
+  /// Nicht alle Stationen erledigt.
+  notFinished,
+
+  /// Mehr als eine ausgelassen.
+  skipped,
+
+  /// Mehr als die Hälfte der Ankünfte war nur gemeldet.
+  tooManyReported,
+
+  /// Schneller, als man zu Fuß geht.
+  tooFast,
 }
 
 /// Die Punkte einer Zeile in Teilen. Schätzungen und Korrekturen gibt es erst
