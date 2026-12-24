@@ -196,3 +196,11 @@ final class RallyUnavailable extends RallyFailure {
   /// Erzeugt den Fehler.
   const RallyUnavailable();
 }
+
+/// `55000 rally disabled`. Der Betreiber hat die Rallye ausgeschaltet. Von
+/// selbst wieder zu fragen bringt nichts, erst ein Tipp oder das nächste Öffnen
+/// der App (E-497). Sonst wie [RallyUnavailable].
+final class RallySwitchedOff extends RallyUnavailable {
+  /// Erzeugt den Fehler.
+  const RallySwitchedOff();
+}

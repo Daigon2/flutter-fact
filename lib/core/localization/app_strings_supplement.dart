@@ -1536,6 +1536,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.round.none': 'Du bist gerade in keiner Runde.',
     'rally.sync.offline':
         'Keine Verbindung. Spielt ruhig weiter, eure Antworten gehen später hinaus.',
+    'rally.sync.off':
+        'Runden mit Freunden gehen gerade nicht. Schau später noch mal vorbei.',
     'rally.sync.refreshing': 'wird aktualisiert',
     'rally.sync.update':
         'Bitte aktualisiere FACT, damit du weiterspielen kannst.',
@@ -1633,6 +1635,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Bonus für eure Runde wird gerade gutgeschrieben.',
     'rally.reward.waiting':
         'Der Bonus für eure Runde kommt auf dein Konto, sobald du Netz hast.',
+    'rally.reward.later':
+        'Den Bonus für eure Runde bekommst du, wenn du FACT später wieder öffnest.',
     'rally.reward.none': 'Diesmal keine Coins',
     'rally.reward.left': 'Du bist vor dem Ende gegangen.',
     'rally.reward.alone':
@@ -3170,6 +3174,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.round.none': 'You’re not in a round right now.',
     'rally.sync.offline':
         'No connection. Keep playing, your answers will be sent later.',
+    'rally.sync.off':
+        'Rounds with friends aren’t available right now. Check back later.',
     'rally.sync.refreshing': 'updating',
     'rally.sync.update': 'Please update FACT to keep playing.',
     'rally.time.left': '{n} min left',
@@ -3263,6 +3269,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.reward.claiming': 'The bonus for your round is being added.',
     'rally.reward.waiting':
         'The bonus for your round will be added once you’re online.',
+    'rally.reward.later':
+        'You’ll get the bonus for your round when you open FACT again later.',
     'rally.reward.none': 'No coins this time',
     'rally.reward.left': 'You left before the end.',
     'rally.reward.alone':

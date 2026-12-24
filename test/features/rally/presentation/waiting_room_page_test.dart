@@ -321,6 +321,24 @@ void main() {
       expect(find.text('Dabei (2)'), findsOneWidget);
     });
 
+    testWidgets('E-497: ausgeschaltet steht es einmal da, der Knopf fragt '
+        'neu', (WidgetTester tester) async {
+      final InMemoryRallyWorld world = InMemoryRallyWorld();
+      final RallyPlayer host = (await RallyGame(world).openWith(1)).single;
+      await show(tester, host);
+      world.server.isSwitchedOff = true;
+      await tester.pumpAndSettle();
+      await tapRound(tester, find.byKey(WaitingRoomPage.startKey));
+      final Finder sentence = find.textContaining('gehen gerade nicht');
+      expect(sentence, findsOneWidget);
+
+      world.server.isSwitchedOff = false;
+      await tapRound(tester, find.byKey(WaitingRoomPage.retryKey));
+      expect(sentence, findsNothing);
+      await tapRound(tester, find.byKey(WaitingRoomPage.startKey));
+      expect((await host.look()).state, RoundState.running);
+    });
+
     testWidgets('verlorene Antwort: der zweite Druck schadet nicht', (
       WidgetTester tester,
     ) async {

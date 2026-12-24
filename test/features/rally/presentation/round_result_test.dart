@@ -109,6 +109,32 @@ void main() {
       await page.close();
     });
 
+    testWidgets('E-497: ausgeschaltet kommen sie erst beim nächsten Öffnen', (
+      tester,
+    ) async {
+      final InMemoryRallyWorld world = InMemoryRallyWorld();
+      game = RallyGame(world);
+      final List<RallyPlayer> all = await game.running(2);
+      await all.first.playAll();
+      final PagePhone page = await PagePhone.open(
+        tester,
+        all.first,
+        beforeOpen: () => world.server.isSwitchedOff = true,
+      );
+      world.server.isSwitchedOff = false;
+      await tester.pump(const Duration(hours: 1));
+      await tester.pumpAndSettle();
+      expect((await all.first.look()).reward, isA<RewardWaiting>());
+      expect(find.text(de.text('rally.reward.later')), findsOneWidget);
+
+      page.phone
+        ..background()
+        ..foreground();
+      await tester.pumpAndSettle();
+      expect(find.text(de.text('rally.reward.paid')), findsOneWidget);
+      await page.close();
+    });
+
     testWidgets('die Antwort geht verloren: gezahlt ist trotzdem einmal', (
       tester,
     ) async {

@@ -107,6 +107,7 @@ String answerText(AppStrings strings, RoundQuestion? question, String value) {
 /// Was die Seite zu [failure] sagt, wenn eine Handlung nicht durchging.
 String failureText(AppStrings strings, RallyFailure failure) =>
     strings.text(switch (failure) {
+      RallySwitchedOff() => 'rally.sync.off',
       RallyOffline() || RallyUnavailable() => 'rally.failure.offline',
       RallyUpdateRequired() => 'rally.sync.update',
       _ => 'rally.play.err.generic',
