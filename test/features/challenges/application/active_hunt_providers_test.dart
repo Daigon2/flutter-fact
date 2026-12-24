@@ -7,6 +7,7 @@ import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.da
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/challenges/domain/entities/active_hunt.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
@@ -133,6 +134,26 @@ void main() {
   group('HuntRunNotifier', () {
     test('build() liefert null, keine laufende Jagd beim Start', () {
       expect(plainContainer().read(huntRunProvider), isNull);
+    });
+
+    test('eine Jagd, die sich nicht fortsetzen lässt, verschwindet auch für '
+        'Beobachter', () async {
+      // Ihre Fakten gibt es nicht mehr (E-630).
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          activeHuntStoreProvider.overrideWithValue(
+            InMemoryActiveHuntStore(hunt: huntAt(3)),
+          ),
+          allFactsProvider.overrideWith((_) async => const <Fact>[]),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(activeHuntProvider, (_, _) {});
+      expect(container.read(activeHuntProvider), huntAt(3));
+
+      await pumpEventQueue();
+
+      expect(container.read(activeHuntProvider), isNull);
     });
 
     test('start setzt den Zustand und schreibt die gestartete Jagd', () async {
