@@ -115,12 +115,13 @@ den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 Die Skizze der geplanten Rallye, die Symbole D und die Highlights sind freigegeben. Tablets bleiben im Store, dafür
 kommt P143. Zwei neue Leitplanken stehen in `queue.md` (E13, E14). **Überraschend:** Zwei Teile im Kiosk
 konnte niemand kaufen, und kein Test sah es, weil keiner Preisliste und Levelkurve zusammen rechnet.
+Und eine Funktion, die `fact_runtime` gehört, ersetzt nur `fact_runtime`: Rolle setzen wie in `20261223117000`.
 
-### 24.12.2026, eigene Fotos zu eigenen Geschichten (P127, F6 bis F8 und F11)
+### 24.12.2026, eigene Fotos zu eigenen Geschichten (P127, F6 bis F8, F11, F14)
 
-Aufnehmen, zuschneiden, abschicken, in der Redaktion prüfen, hinter dem Schalter `creator-photo`. Das JPEG wird aus den
+Aufnehmen, zuschneiden, abschicken, in der Redaktion prüfen, in der Geschichte zeigen und melden, hinter dem Schalter `creator-photo`. Das JPEG wird aus den
 Bildpunkten neu geschrieben, damit kein Aufnahmeort mitgeht. Es fehlen F9 (Server, PR 125), F13
-(Texte), F14 (in der Geschichte zeigen und melden, in Arbeit) und ein echtes Handy. **Überraschend:** `image_picker` lässt die
+(Texte), ein Knopf zum Entfernen (E-816) und ein echtes Handy. **Überraschend:** `image_picker` lässt die
 Originale samt Aufnahmeort liegen und fragt auf iOS ab Werk nach allen Fotos. Beides ist abgestellt.
 
 ### 24.12.2026, eine Seite für die Redaktion, und Karten knapp über der Leiste (P141, E-754)

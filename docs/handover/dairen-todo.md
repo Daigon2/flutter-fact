@@ -163,6 +163,10 @@ once they are on, so they need more thought.
 - **D100 (draft #125):** `carry_submission_photo` also moves `published` photos to the revised submission, but the list does not
   return them, so an editor approves the new version without seeing its photo. Proposal: return `published` photos while their
   submission is `submitted`. The app needs a small change first, please tell us before shipping.
+- **D102 (draft #125):** `report_submission_photo` raises 22023 for four cases (photo gone, own photo, unknown reason, text
+  too long). The app tells them apart by the message. Proposal: a stable `detail` value for "photo gone".
+- **D103 (draft #125):** please confirm that `remove_submission_photo` works for the author after publication, and that
+  `get_story_photo` and the file stop being served at once. The app needs it for a "Remove photo" button.
 - **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
   Recommendation: yes, add 120 in the draft before the merge.
 

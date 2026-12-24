@@ -6068,7 +6068,7 @@ eine Fundstelle.
 | E-776 | **Der private Ordner der App landet auf iOS in der iCloud-Sicherung.** Ein kleiner Swift-Kanal nimmt den Fotoordner aus. | 2 | gebaut, auf iOS ungetestet |
 | E-777 | **Der Bilddecoder zeigt halb geladene JPEGs mit grauem Rest, statt zu scheitern.** Die Aufbereitung lehnt sie ab. | 3 | behoben (P127) |
 | E-785 | **Reichte die Zeit nicht, nannte der Rundgang eine zu lange.** Er probierte nur 60, 90, 120, 180 und 240 Minuten; im Beispiel P7 genügen 40. | 3 | behoben (P133 S1) |
-| E-786 | **Kleine Städte haben kaum Highlights.** Ab acht Wikipedia-Sprachen bleiben in Passau 1, in Piran 2 und in Göttingen 3 empfohlene Orte. | 3 | offen (J262) |
+| E-786 | **Kleine Städte haben kaum Highlights.** Ab acht Wikipedia-Sprachen bleiben in Passau 1, in Piran 2 und in Göttingen 3 empfohlene Orte. | 3 | erledigt: keine feste Zahl mehr (E13), Orte ohne viele Sprachen von Hand ergänzt |
 | E-790 | **Wurde der rote Knopf unter dem Finger gesperrt, blieb er eingedrückt** und warf eine Ausnahme. | 3 | behoben (P133 S2) |
 | E-795 | **240 Minuten fanden nichts, wo 90 genügten.** Der Mindestabstand wuchs mit der Zeit. Er sinkt jetzt stufenweise bis 35 m, notfalls gilt der Rundgang der nächstkürzeren Zeit (J265). | 2 | behoben (P133 S3) |
 | E-796 | **Die Fahne am Start hatte eine Lücke.** | 3 | behoben (P133 S3) |
@@ -6081,9 +6081,14 @@ eine Fundstelle.
 | E-803 | **Den Zeitregler nur zu berühren holte gestrichene Stopps zurück.** | 2 | behoben (P133 S3) |
 | E-804 | **Blatthöhe, „Schon gesammelt“ und eine offene Rückfrage gingen verloren.** | 3 | behoben (P133 S3) |
 | E-805 | **Tippte ein iPhone ’ und in der Lösung stand ', galt eine richtige Antwort als falsch.** Apostrophe und Anführungszeichen zählen jetzt so wenig wie Punkt und Komma (`20261223117000`). | 2 | behoben |
-| E-810 | **Keine Seite zeigt Nutzerfotos, also lassen sie sich auch nicht melden.** | 2 | in Arbeit (P127, F14) |
+| E-810 | **Keine Seite zeigt Nutzerfotos, also lassen sie sich auch nicht melden.** | 2 | behoben (P127, F14): Foto im Kopf der Geschichte, Fähnchen zum Melden, Gäste bekommen die Adresse |
 | E-811 | **`list_submission_photos` nennt weder Titel noch Fakt.** Bei gemeldeten Fotos kann die Redaktion nicht sehen, ob der Ort stimmt. | 3 | offen, D99 |
 | E-812 | **Ein schon freigegebenes Foto an einer neuen Fassung steht nicht in der Liste.** Die Redaktion gibt die Fassung frei, ohne es zu sehen. | 3 | offen, D100 |
+| E-816 | **Das eigene Foto lässt sich nach dem Erscheinen nirgends entfernen.** `remove_submission_photo` gibt es im Entwurf, einen Knopf nicht. | 2 | offen, vor dem Einschalten bauen (D103) |
+| E-817 | **`report_submission_photo` meldet vier Fälle mit demselben Code 22023.** Die App unterscheidet sie am englischen Satz. | 3 | umgangen, D102 |
+| E-818 | **Wer als Gast eine Geschichte meldet, bekommt nur „Anmelden“,** beim Foto auch die Support-Adresse. | 4 | offen |
+| E-833 | **Das Feld „Highlights“ erschien erst ab drei Orten in einer Stadt,** obwohl der Planer ohnehin auffüllt. | 3 | behoben (P133) |
+| E-834 | **Die App weiß nicht, dass ein Haus geschlossen ist.** Neue Pinakothek voraussichtlich bis 2029, Goethes Wohnhaus seit November 2026. Von außen lohnen sich beide. | 4 | offen |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |

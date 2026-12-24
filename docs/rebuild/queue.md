@@ -547,7 +547,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
     S3 Rundgang, S4 Schnitzeljagd, S5 schnelle Rallye, S6 Selbst planen (als R14), S7 QR-Code
     (nach R12), S8 Highlight-Feld (nach Dairen).
   - **S1 und S2 sind gebaut** (24.12.2026). Janek hat die Highlights am
-    24.12.2026 bestätigt (J261, E13), die Liste wird gerade eingetragen.
+    24.12.2026 bestätigt (J261, E13), 193 Orte in zwölf
+    Städten. 72 davon sind nach seiner Regel ergänzt und in `highlights-vorschlag.md` markiert.
   - **S3 ist gebaut** (24.12.2026, hinter `walking-tour`) und am Emulator angesehen. **Vor S4 geht
     Janek den Rundgang am Handy durch.**
   - Offen: J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
@@ -600,7 +601,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   ihre Prüfungen, ohne Bildschirme). **Skizze freigegeben (Janek, 24.12.2026)**,
   Regeln in J240 bis J246. R16 (Einladen, Teams, Start) in Arbeit, dann R14, R15 und R17, R18.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
-  `nv1-fotos-faelle.md`. F4 bis F8 und F11 (Foto in der Redaktion) fertig, hinter dem Schalter; F14 (Foto in der Geschichte zeigen und melden, E-810) in Arbeit. Server als Entwurf bei Dairen (PR 124 und
+  `nv1-fotos-faelle.md`. F4 bis F8, F11 (Foto in der Redaktion) und F14 (Foto in der Geschichte, melden) fertig, hinter dem
+  Schalter. Vor dem Einschalten: eigenes Foto entfernen (E-816), F13 (Texte). Server als Entwurf bei Dairen (PR 124 und
   125, nie selbst mergen; D46, D47, D59 bis D62).
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
 - [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle

@@ -1166,6 +1166,13 @@ Regeln gelten für ihn genauso.
 - **J286 Die Redaktion schreibt die Bildbeschreibung selbst, Deutsch und Englisch?** **Empfehlung, so
   gebaut:** ja, ein Satz je Sprache.
 
+### J287 bis J289 Das Foto in der Geschichte (P127, F14)
+- **J287 Fähnchen zum Melden auf dem Foto oder unten bei „Geschichte melden“?** **Empfehlung, so
+  gebaut:** auf dem Foto, dann ist klar, was gemeint ist.
+- **J288 Foto antippen und ganz ansehen?** Hochkant sieht man sonst nur einen Ausschnitt.
+  **Empfehlung, so gebaut:** vorerst nein.
+- **J289 Nutzerfoto auch im Reisebuch?** **Empfehlung, so gebaut:** vorerst nein.
+
 ### J268 Was sagt der Rundgang, wenn der echte Weg deutlich länger dauert als gewünscht?
 **Lage (P142):** Ab 15 Prozent und zehn Minuten mehr steht da: „Zu Fuß dauert das etwa … Minuten
 länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“
@@ -1191,7 +1198,8 @@ echten Dienst.
   verlängern. Punkte der anderen erst im Finale. Die Coins bekommt, wer mit seinem Konto spielt, und die
   App sagt es vorher.
 - **J261 (Janek):** Highlights wie empfohlen. **J262:** Keine feste Zahl je Stadt, weder höchstens noch
-  mindestens: Ein kleiner Ort hat vielleicht drei oder keins, Paris viele. Siehe E13 in `queue.md`.
+  mindestens: Ein kleiner Ort hat vielleicht drei oder keins, Paris viele. Siehe E13 in `queue.md`. 72 Orte
+  sind nach dieser Regel ergänzt, Janek hat sie noch nicht einzeln gesehen.
 - **J149 (Janek):** Ja, die drei Pakete für Fotos dürfen hinein.
 - **J187 (Janek):** Alles selbst gezeichnet, damit es überall gleich aussieht, hell und leicht. Die neue
   Fassung D ist freigegeben, nur „Dunkel & Kriminell“ bekommt einen Fingerabdruck.
