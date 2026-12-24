@@ -3,17 +3,14 @@ import 'package:fact_app/features/daily/domain/daily_map_settings.dart';
 
 /// [DailyMapSettingsStore] im Gerätespeicher, unter den Schlüsseln der PWA.
 ///
-/// Ein kaputter Eintrag liest sich wie keiner: Ballon an, kein Start, nichts
+/// Ein kaputter Eintrag liest sich wie keiner: Schalter an, nichts
 /// ausgeblendet. Mehr steht nicht auf dem Spiel.
 final class KeyValueDailyMapSettingsStore implements DailyMapSettingsStore {
   /// Erzeugt den Speicher über [_store].
   const KeyValueDailyMapSettingsStore(this._store);
 
   /// Der Schalter im Profil.
-  static const String balloonKey = 'fact_daily_balloon';
-
-  /// Die Zahl der App-Starts, als Text.
-  static const String sessionsKey = 'fact_daily_sessions';
+  static const String switchKey = 'fact_daily_balloon';
 
   /// Der ausgeblendete Server-Tag, als `JJJJ-MM-TT`.
   static const String hiddenKey = 'fact_daily_hidden';
@@ -22,27 +19,19 @@ final class KeyValueDailyMapSettingsStore implements DailyMapSettingsStore {
 
   @override
   DailyMapSettings read() => DailyMapSettings(
-    balloonOn: _store.readBool(balloonKey) ?? true,
-    appStarts: int.tryParse(_store.readString(sessionsKey) ?? '') ?? 0,
+    isOn: _store.readBool(switchKey) ?? true,
     hiddenOn: _day(_store.readString(hiddenKey)),
   );
 
   @override
   Future<void> write(DailyMapSettings settings) async {
-    await _store.writeBool(balloonKey, settings.balloonOn);
-    await _store.writeString(sessionsKey, '${settings.appStarts}');
+    await _store.writeBool(switchKey, settings.isOn);
     final DateTime? hidden = settings.hiddenOn;
     if (hidden == null) {
       await _store.remove(hiddenKey);
     } else {
       await _store.writeString(hiddenKey, _format(hidden));
     }
-  }
-
-  @override
-  Future<void> countAppStart() {
-    final int starts = read().appStarts;
-    return _store.writeString(sessionsKey, '${starts + 1}');
   }
 
   static DateTime? _day(String? raw) {

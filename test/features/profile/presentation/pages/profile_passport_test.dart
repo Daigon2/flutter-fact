@@ -854,7 +854,7 @@ void main() {
       expect(chip('👧', 'Weiblich'), findsOneWidget);
 
       final Rect text = tester.getRect(
-        find.text('Goldener Ballon neben deiner Figur'),
+        find.text('Goldener Kreis auf der Karte'),
       );
       final Rect toggle = tester.getRect(find.byType(DailyMapSwitch));
       expect(toggle.left, greaterThanOrEqualTo(text.right));

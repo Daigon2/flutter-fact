@@ -6,6 +6,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
+import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:fact_app/map/presentation/map_camera_host.dart';
@@ -178,28 +179,19 @@ void main() {
     expect(map.onStyleLoadedCallback, isNotNull);
   });
 
-  testWidgets('E-248: der Knopf mit dem Nachweis liegt über der Tab-Leiste und '
-      'ganz im Bild', (tester) async {
-    Future<MapLibreMap> pumpWith(double bar) async {
-      tester.view
-        ..devicePixelRatio = 1
-        ..padding = FakeViewPadding(bottom: bar);
-      addTearDown(tester.view.reset);
+  testWidgets(
+    'E-248: das „i“ der Kartenbibliothek liegt außerhalb des Bildes',
+    (WidgetTester tester) async {
       await pumpSurface(tester);
       await tester.pumpAndSettle();
-      return tester.widget<MapLibreMap>(find.byType(MapLibreMap));
-    }
-
-    MapLibreMap map = await pumpWith(90);
-    expect(
-      map.attributionButtonPosition,
-      AttributionButtonPosition.bottomRight,
-    );
-    expect(map.attributionButtonMargins, const Point<double>(12, 94));
-    // Wächst die Leiste mit der Schrift, geht er mit.
-    map = await pumpWith(120);
-    expect(map.attributionButtonMargins, const Point<double>(12, 124));
-  });
+      expect(
+        tester
+            .widget<MapLibreMap>(find.byType(MapLibreMap))
+            .attributionButtonMargins,
+        mapCreditButtonAway,
+      );
+    },
+  );
 
   testWidgets('wechselt den Stil mit dem Theme, ohne die Karte neu zu bauen', (
     tester,

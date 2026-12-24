@@ -156,6 +156,9 @@ deutlich) und Fassung B (fast nur Straßen und Namen). Gewählt ist A. Bei B feh
 Parks und Wasser, an denen man sich orientiert. Der Stil entsteht aus dem
 gebackenen Hauptstil (`calmMapStyle`), es gibt keine zweite Datei.
 
+**Seit dem 24.12.2026 (E-752)** hat sie wieder die Farben der Hauptkarte. Janek sah in Fassung A
+eine fremde Karte. Geblieben sind schmale Straßen und Namen.
+
 ## 6. Was unterwegs auffiel
 
 - **Die Seite, die sich von selbst schloss (P99).** Ein Wisch, der ganz am Bildrand

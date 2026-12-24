@@ -89,7 +89,19 @@ abstract final class DiscoveryAnchors {
   /// Der Kompass-Knopf, `screen-map.jsx:3154`.
   static const AnchorId compass = AnchorId('compass');
 
-  /// Alle Kennungen des Kartenbildschirms.
+  /// Was unten auf der Karte steht: Pille, Karte oder Hinweis. An dieser und
+  /// den nächsten beiden Kennungen misst der Kreis der Tagesgeschichte seinen
+  /// Platz (P134). Das Tutorial fragt sie nicht ab, sie fehlen also in
+  /// [values], und sie sind nur da, solange etwas zu sehen ist.
+  static const AnchorId bottomCard = AnchorId('bottom-card');
+
+  /// Die Standort-Anzeige oben, siehe [bottomCard].
+  static const AnchorId locationStatus = AnchorId('location-status');
+
+  /// Die Frage nach dem Standort unten, siehe [bottomCard].
+  static const AnchorId locationQuestion = AnchorId('location-question');
+
+  /// Alle Kennungen, die auch das Tutorial kennt.
   ///
   /// Die Reihenfolge folgt der des Tutorials (`screen-tour.jsx:140-169`);
   /// [modeFactFinder] steht dort nicht und ist deshalb vor seinem Nachbarn

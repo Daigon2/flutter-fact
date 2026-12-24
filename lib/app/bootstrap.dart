@@ -64,7 +64,6 @@ import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
-import 'package:fact_app/features/discovery/data/key_value_map_daily_activity_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_daily_speech_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/discovery/data/server_walking_routes.dart';
@@ -257,10 +256,6 @@ Future<void> bootstrap({
   // Schreibvorgang von `KeyValueStore` wirft (`key_value_store.dart`).
   await markTourDevice(preferences, now: DateTime.now());
 
-  // P54: einmal je Start zählen, wie `fact_daily_sessions` der PWA beim
-  // Laden der Seite. Den Ballon sieht man erst ab dem zweiten Start.
-  await KeyValueDailyMapSettingsStore(preferences).countAppStart();
-
   runApp(
     ProviderScope(
       overrides: productionOverrides(
@@ -388,9 +383,7 @@ List<Override> productionOverrides({
     // Fehler und ohne Meldung. Das ist derselbe stille Ausfall wie bei der
     // Anmeldung, deshalb prüft `test/app/bootstrap_test.dart` auch diesen
     // Eintrag.
-    locationServiceProvider.overrideWith(
-      (ref) => const GeolocatorLocationService(),
-    ),
+    locationServiceProvider.overrideWith((ref) => GeolocatorLocationService()),
     // E-425: der Kompass. Fehlte seit Schritt 14; ohne diesen Override dreht
     // sich die Karte nie mit, und nach fünf Sekunden gilt er als tot.
     orientationServiceProvider.overrideWith(
@@ -402,7 +395,7 @@ List<Override> productionOverrides({
     // diesen Override gälte der Standard „freigegeben“, und die Karte
     // zeigte nie die Erklärkarte und nie „Standort aus“.
     locationPermissionServiceProvider.overrideWith(
-      (ref) => const GeolocatorLocationService(),
+      (ref) => GeolocatorLocationService(),
     ),
     // P11: die Städteliste. Ohne diesen Override gälte eine leere Liste, und
     // die App stünde überall „Unterwegs“, ohne Fehler.
@@ -804,15 +797,12 @@ List<Override> productionOverrides({
     dailyAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
     ),
-    // P54: Ballon und Karte auf der Karte. Schalter, Starts und der
-    // ausgeblendete Tag liegen am Gerät, wie in der PWA. Die Einladung setzt
+    // P54: Kreis und Karte auf der Karte. Schalter und ausgeblendeter Tag
+    // liegen am Gerät, wie in der PWA. Die Einladung setzt
     // `lib/app/daily/` aus dem Feed zusammen; ohne diesen Override bliebe
     // die Karte still.
     dailyMapSettingsStoreProvider.overrideWithValue(
       KeyValueDailyMapSettingsStore(preferences),
-    ),
-    mapDailyActivityStoreProvider.overrideWithValue(
-      KeyValueMapDailyActivityStore(preferences),
     ),
     mapDailySpeechStoreProvider.overrideWithValue(
       KeyValueMapDailySpeechStore(preferences),

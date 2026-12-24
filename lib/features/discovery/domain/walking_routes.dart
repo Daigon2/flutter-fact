@@ -1,4 +1,5 @@
-/// Der Fußweg zu einem Fakt (P41): ein Vertrag ohne Anbieter.
+/// Der Fußweg zu einem Ziel (P41) oder über einen ganzen Rundgang (P142): ein
+/// Vertrag ohne Anbieter.
 ///
 /// Was hinausgeht, ist hier festgelegt und nicht beim Anbieter, wie bei der
 /// Adresssuche (`creator/domain/place_search.dart`).
@@ -11,32 +12,43 @@ const double walkingRouteMaxMeters = 10000;
 /// Eine Stelle. Der Domäne fehlt `MapPosition` (Gate 6).
 typedef WalkingPoint = ({double latitude, double longitude});
 
+/// [point] auf vier Nachkommastellen, gut zehn Meter: genug für die richtige
+/// Straße, und genauer misst das Telefon selten. So geht hinaus, was ein
+/// Zuhause sein kann.
+WalkingPoint coarseWalkingPoint(WalkingPoint point) {
+  double fourDigits(double degrees) =>
+      (degrees * 10000).roundToDouble() / 10000;
+  return (
+    latitude: fourDigits(point.latitude),
+    longitude: fourDigits(point.longitude),
+  );
+}
+
 /// Von wo nach wo, und alles, was der Server davon erfährt.
 final class WalkingQuestion {
-  /// Rundet [from] auf vier Nachkommastellen, gut zehn Meter: genug für die
-  /// richtige Straße, und genauer misst das Telefon selten. Das Ziel ist ein
-  /// Fakt und öffentlich.
+  /// Rundet [from]. Das Ziel ist ein Fakt und öffentlich, oder der Aufrufer hat
+  /// es schon gerundet.
   WalkingQuestion({required WalkingPoint from, required this.to})
-    : from = (
-        latitude: _fourDigits(from.latitude),
-        longitude: _fourDigits(from.longitude),
-      );
+    : from = coarseWalkingPoint(from),
+      via = const <WalkingPoint>[];
+
+  /// Ein ganzer Rundgang: von [start] über alle [stops] und zurück. Der Start
+  /// ist beide Male gerundet, die Stopps sind Fakten und öffentlich.
+  WalkingQuestion.tour({
+    required WalkingPoint start,
+    required List<WalkingPoint> stops,
+  }) : from = coarseWalkingPoint(start),
+       via = List<WalkingPoint>.unmodifiable(stops),
+       to = coarseWalkingPoint(start);
 
   /// Der Start, gerundet.
   final WalkingPoint from;
 
+  /// Was dazwischen liegt, in Gehreihenfolge. Leer beim Weg zu einem Ziel.
+  final List<WalkingPoint> via;
+
   /// Das Ziel.
   final WalkingPoint to;
-
-  static double _fourDigits(double degrees) =>
-      (degrees * 10000).roundToDouble() / 10000;
-
-  @override
-  bool operator ==(Object other) =>
-      other is WalkingQuestion && other.from == from && other.to == to;
-
-  @override
-  int get hashCode => Object.hash(from, to);
 
   /// Ohne Koordinaten (`security.md` §6).
   @override

@@ -10,7 +10,7 @@ import 'package:fact_app/features/daily/application/daily_map_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Schaltet Ballon und Karte auf der Karte ab. Die Zeile im Reisebuch bleibt,
+/// Schaltet Kreis und Karte auf der Karte ab. Die Zeile im Reisebuch bleibt,
 /// wie in der PWA.
 class DailyMapSwitch extends ConsumerWidget {
   /// Erzeugt den Schalter.
@@ -20,7 +20,7 @@ class DailyMapSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final bool on = ref.watch(
-      dailyMapSettingsProvider.select((settings) => settings.balloonOn),
+      dailyMapSettingsProvider.select((settings) => settings.isOn),
     );
     return MergeSemantics(
       child: Semantics(

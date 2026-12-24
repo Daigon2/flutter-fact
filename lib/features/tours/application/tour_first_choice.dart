@@ -2,12 +2,12 @@
 /// Abschnitt 5).
 library;
 
-import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_candidates.dart';
+import 'package:fact_app/features/tours/application/tour_city.dart';
 import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
@@ -48,24 +48,10 @@ TourFirstChoice tourFirstChoice(Ref ref) {
   return (
     wantsHighlights: last.hasHighlights && offersHighlights,
     topics: <FactTopic>{
-      for (final FactTopic topic in FactTopic.values)
-        if (last.topics.contains(topic.name) && _hasStories(ref, topic)) topic,
+      for (final FactTopic topic in ref.read(tourTopicsProvider))
+        if (last.topics.contains(topic.name)) topic,
     },
   );
-}
-
-/// Ob [topic] in der Stadt noch eine Geschichte hat. Ist die Stadt unbekannt,
-/// zählen alle.
-bool _hasStories(Ref ref, FactTopic topic) {
-  final City? city = ref.read(tourCityProvider);
-  return ref
-      .read(tourCandidatesProvider)
-      .any(
-        (Fact fact) =>
-            (city == null ||
-                (fact.city?.isIn(city.id, slug: city.slug) ?? false)) &&
-            tourTopicsMatch(fact, <FactTopic>{topic}),
-      );
 }
 
 /// Ohne brauchbare Ortung zählt die ganze Stadt, und die hat genug.

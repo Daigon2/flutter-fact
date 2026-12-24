@@ -47,6 +47,9 @@ class FactNextPill extends StatelessWidget {
   /// `size={34}` des Ballonkopfs, `:5975`.
   static const double headSize = 34;
 
+  /// So hoch ist sie bei gewohnter Schrift: Kopf, Innenabstand und Rand.
+  static const double usualHeight = headSize + 2 * 6 + 2 * 1.5;
+
   /// Dauer von `nfbPillIn`, `0.26s` (`:5972`).
   static const Duration popIn = Duration(milliseconds: 260);
 

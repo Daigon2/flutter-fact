@@ -9,7 +9,6 @@ import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/application/viewing_guide.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/tours/application/tour_guide.dart';
-import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_start_spots.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 
@@ -46,7 +45,16 @@ String tourStopCategory(Fact fact, AppStrings strings) {
     languageCode: strings.language.code,
     fallbackLanguageCode: AppLanguage.fallback.code,
   );
-  return label ?? strings.text(FactCategory.ofId(fact.categoryId).nameKey);
+  if (label != null) {
+    return label;
+  }
+  final FactCategory category = FactCategory.ofId(fact.categoryId);
+  return strings.text(
+    // Wer „Menschen“ gewählt hat, soll das Wort bei den Stopps wiederfinden.
+    category == FactCategory.pers
+        ? FactTopic.people.labelKey
+        : category.nameKey,
+  );
 }
 
 /// Der Anreißer in der eigenen Sprache, sonst `null` (K2). Der Titel gehört
@@ -72,17 +80,4 @@ String tourWayText(TourWay way, AppStrings strings) {
       },
     ),
   };
-}
-
-/// Die Zusammenfassung eines Vorschlags: Stopps, Kilometer, Minuten.
-String tourSummary(TourPlan plan, AppStrings strings) {
-  final String km = (plan.walkInMeters / 1000).toStringAsFixed(1);
-  return strings.plural(
-    'tour.plan.summary',
-    plan.stops.length,
-    params: <String, String>{
-      'km': strings.language == AppLanguage.de ? km.replaceFirst('.', ',') : km,
-      'min': '${plan.totalMinutes.round()}',
-    },
-  );
 }

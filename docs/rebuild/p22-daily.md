@@ -69,21 +69,12 @@ Stand 18.12.2026, J41 Möglichkeit 1. Quelle: `daily-story.jsx:86-93`,
 `:257-413`, `screen-map.jsx:4994-4997`, `:5926-5942`, `index.html:105-136`,
 `screen-profil.jsx:2007-2029`.
 
-- **Goldener Ballon** neben der Figur (`MapDailyBalloon`), etwa 25 m
-  nordöstlich verankert, springt erst nach 250 m mit; ohne Ortung in der
-  Kartenmitte. Schild „Heute“, nach dem Beantworten „Mehr“; ist auch der
-  Feed leer, klein mit Haken und still. Schwebt, pulst und ploppt auf; bei
-  reduzierter Bewegung steht er still. Tippfläche 56 × 74.
-- **Wann er steht** (`showsDailyBalloon`): Geschichte für heute geladen,
-  Schalter an, ab dem zweiten App-Start oder mit einem gesammelten Fakt (ohne
-  gesehenes Tutorial erst ab dem dritten), kein Tutorial offen, keine Jagd.
-  Dazu der Moment der PWA: nur nach einer Pause (über drei Stunden oder ein
-  neuer Tag ab 4 Uhr), und weg, sobald man 150 m losläuft. **Abweichung
-  (E-546):** ungelesen steht er auch nach einem Neustart ohne Pause da. Sonst
-  gäbe es mit einem nächsten Fakt keinen Weg zur Geschichte auf der Karte.
+- **Goldener Kreis** rechts unten (`MapDailyCircle`), seit P134 statt des
+  Ballons neben der Figur. Maße, Platz und die Tabelle, wann er da ist:
+  `p134-tageskreis.md`.
 - **Karte unten** (`MapDailyCard`) statt der Fakten-Karte, nach
   `showsDailyCard`: nur ohne nächsten Fakt (E-511), kein Ballon angetippt,
-  nicht für heute ausgeblendet, dieselbe Freigabe wie der Ballon. Fehlen
+  nicht für heute ausgeblendet, derselbe Schalter wie beim Kreis. Fehlen
   Standort oder Fakten, wartet sie 4 s (`mapDailySearchPatience`) und kommt
   dann. Eine spätere Ortung zieht sie nicht weg (`keepsDailyCard`, E-546): sie
   weicht erst, wenn jemand sie öffnet, einen Ballon antippt, an einem Fakt
@@ -96,29 +87,27 @@ Stand 18.12.2026, J41 Möglichkeit 1. Quelle: `daily-story.jsx:86-93`,
 - **Verdrahtung:** `discovery` kennt `daily` nicht. Es fragt mit
   `mapDailyInviteProvider`, `lib/app/daily/map_daily_composition.dart`
   antwortet aus demselben `dailyFeedProvider` wie das Reisebuch (kein zweiter
-  Netzweg). Feed lädt, scheitert oder hat kein Heute: kein Ballon, keine Karte.
-  Ballon und Karte beobachten selbst; `MapPage` baut dafür nie neu.
-- **Gerät:** `fact_daily_sessions` (zählt `bootstrap()` je Start),
-  `fact_daily_hidden` (Server-Tag), `fact_daily_last_active`.
+  Netzweg). Feed lädt, scheitert oder hat kein Heute: kein Kreis, keine Karte.
+  Kreis und Karte beobachten selbst; `MapPage` baut dafür nie neu.
+- **Gerät:** `fact_daily_hidden` (Server-Tag). `fact_daily_sessions` und
+  `fact_daily_last_active` schreibt seit P134 niemand mehr.
 
 | PWA | Hier | Grund |
 |---|---|---|
 | „Für heute ausblenden“ nach der Uhr des Geräts | bis zum nächsten Daily-Tag des Servers | derselbe Tag, an dem die Geschichte wechselt |
 | Stadtbild in der Kachel der Karte (`dailyCityVisual`) | Verlauf wie die Zeile im Reisebuch | es gibt noch keine Stadtbilder in der App |
-| Ballon dreht sich und glänzt (`dailySpin`, `dailyShine`) | schwebt, pulst, ploppt | Aufwand; J44 |
-| Ballon alle 3 s nachgefasst, Zeitstempel bei jedem Nachfassen | ereignisgesteuert, Zeitstempel beim Weggehen | kein Takt im Hintergrund |
 
 **Nicht gebaut:** Testschalter `?daily=1`, Gruppen- und Teammodus (gibt es in
-v1 nicht), Drehen und Glänzen des Ballons (J44, Möglichkeit 1).
+v1 nicht).
 
-### P56 Sprechblasen am Ballon
+### P56 Sprechblasen am Kreis
 
 Stand 18.12.2026, J44 Möglichkeit 1. Quelle: `daily-story.jsx:19-20`,
 `:289-301`, `:350-360`, `index.html:124-128`, Texte `daily.balloon.intro`,
 `daily.balloon.today` und `daily.mystery` (alle schon in der PWA, kein neuer
 Text).
 
-- **Was er sagt** (`mapDailyBubbleFor`): 1,2 s nachdem der Ballon steht, beim
+- **Was er sagt** (`mapDailyBubbleFor`): 1,2 s nachdem der Kreis steht, beim
   allerersten Mal „Jeden Morgen schwebt hier eine neue Geschichte. Tipp
   drauf!“ für 6,5 s, danach einmal am Tag „Heute: {Stadt}“ für 3,5 s. Nach
   dem Beantworten schweigt er. Fragt die Geschichte nach der Stadt, steht
@@ -126,7 +115,7 @@ Text).
 - **Gemerkt** je Gerät wie in der PWA: `fact_daily_intro_seen` und
   `fact_daily_bubble_day` (`KeyValueMapDailySpeechStore` in `discovery`). Die
   Erklärung zählt zugleich als Blase des Tages.
-- **Die Blase gehört zum Ballon:** steht er nicht, gibt es keine; geht er,
+- **Die Blase gehört zum Kreis:** steht er nicht, gibt es keine; geht er,
   geht sie mit. Bei reduzierter Bewegung erscheint sie ohne Einblenden.
 - **Verdrahtung:** `MapDailyInvite.day` trägt den Server-Tag des Feeds, sonst
   nichts Neues über die Grenze zu `daily`.
@@ -134,8 +123,8 @@ Text).
 | PWA | Hier | Grund |
 |---|---|---|
 | Blase mit `aria-hidden` | eigener Knoten, beim Erscheinen vorgelesen | E-153 |
-| verschwindet nach 3,5 oder 6,5 s | mit Screenreader bleibt sie, solange der Ballon steht | WCAG 2.2.1 |
-| „gesehen“ gemerkt, sobald die Blase geplant ist | erst, wenn sie erscheint | wer in den 1,2 s losging, sah die Erklärung nie |
+| verschwindet nach 3,5 oder 6,5 s | mit Screenreader bleibt sie, solange der Kreis steht | WCAG 2.2.1 |
+| „gesehen“ gemerkt, sobald die Blase geplant ist | erst, wenn sie erscheint | sonst sähe man die Erklärung vielleicht nie |
 | Tag nach der Uhr des Geräts ab 4 Uhr | Server-Tag der Geschichte, ohne ihn der Tag am Gerät | zwischen Mitternacht und 4 Uhr kam sonst die neue Geschichte ohne Blase |
 | Stadt ohne Namen: „Heute: “ mit der Kennung der Stadt (`dailyCityName`, `:111-115`) | keine Blase | eine Kennung ist kein Name |
 
