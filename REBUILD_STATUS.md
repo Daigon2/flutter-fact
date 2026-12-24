@@ -6018,7 +6018,7 @@ eine Fundstelle.
 | E-679 | **Die Geschichte des Tages wechselte erst nach einem Neustart.** Der Tag endet um 4 Uhr in der Zeitzone des Servers. | 2 | behoben (P121) |
 | E-680 | **Was am zweiten Gerät dazukam, fehlte bis zum Neustart.** Nach fünf Minuten im Hintergrund lädt die App einmal neu. | 2 | behoben (P121) |
 | E-681 | **Bei jedem Fehler fragte die App nach dem Netz, auch wenn der Server schuld war,** und ein nicht geladenes Regal zeigte „0 Bände“. | 2 | behoben (P121) |
-| E-682 | **Auf Tablets und im geteilten Bildschirm verrutschten Figur und Standortknopf.** Winzige Schrift und gedehnte Seiten auf Tablets bleiben offen (J218). | 3 | teils behoben (P121) |
+| E-682 | **Auf Tablets und im geteilten Bildschirm verrutschten Figur und Standortknopf.** Winzige Schrift und gedehnte Seiten auf Tablets bleiben offen (J218). | 3 | behoben (P121, P143), am echten Tablet zu prüfen |
 | E-690 | **Beendete der Server die Sitzung, löschte die App den Entwurf und die angefangene Jagd und sagte nichts.** Jetzt bleibt liegen, was es nur auf dem Handy gibt, und die Anmeldung öffnet sich mit einem Hinweis. | 1 | behoben (P121) |
 | E-691 | **Ein Passwort über 72 Byte lehnte der Server ohne verständliche Meldung ab.** | 2 | behoben (P121) |
 | E-692 | **Die Anmeldung wanderte in die Sicherung von Android.** Sicherung und Übertragung sind aus; auf dem iPhone bleibt es offen, bis ein sicherer Speicher da ist. | 2 | teils behoben (P121) |
@@ -6036,8 +6036,8 @@ eine Fundstelle.
 | E-724 | **Bei sehr langsamem Netz brachte ein Fund nie Coins.** Kam der Aufruf nach mehr als 30 s an, galt die Ortung als zu alt. Jetzt gibt es einmal eine frische Ortung und einen zweiten Versuch, aber nur nach echter Verzögerung, nicht bei falsch gestellter Uhr. | 2 | behoben (P121) |
 | E-725 | **Acht bekannte Geschichten, siebenmal dieselbe Jagd über 30 Minuten.** Kein Fehler: An 12 von 60 Startpunkten der Altstadt passen vier neue Stationen nur auf ein bis sechs Arten in die Zeit. Wer die Jagd spielt, bekommt danach eine andere (E-557). Breiter würfeln half kaum (23 auf 20 von 100 bei 60 Minuten) und ist nicht drin. | 3 | so gewollt (J247) |
 | E-726 | **Räumt Android die App mitten im Rätsel ab, ist die halbe Antwort weg.** Das Rätsel selbst ist wieder offen, Tipps und Versuche stimmen. Die Antwort steht jetzt wieder da, außer bei einer Stelle im Bild. | 3 | behoben (P121) |
-| E-727 | **Nach dem Drehen auf Tabletgröße war die Figur einmal ein schwarzes Rechteck**, bis zum Neustart. Am Emulator nachgestellt, kein echtes Tablet. | 3 | offen (J218) |
-| E-728 | **Auf dem Tablet im Querformat verdeckt die rote Karte die Figur.** Rest von E-682. | 3 | offen (J218) |
+| E-727 | **Nach dem Drehen auf Tabletgröße war die Figur einmal ein schwarzes Rechteck**, bis zum Neustart. Am Emulator nachgestellt, kein echtes Tablet. | 3 | offen, Ursache im Code nicht zu sehen, Anleitung in `p143-tablets.md` |
+| E-728 | **Auf dem Tablet im Querformat verdeckt die rote Karte die Figur.** Rest von E-682. | 3 | behoben (P143) |
 | E-730 | **„Anmelden“ stand nach dem Registrieren auch bei normaler Schrift unter dem ganzen Formular.** E-622 half nur bei großer Schrift. | 3 | behoben (P121) |
 | E-731 | **Im Kopf einer freigegebenen Nutzergeschichte fehlt der Ortsname**, obwohl er mitgeschickt wurde. Der Server übernimmt ihn nur, wenn die Redaktion ihn als `place` mitgibt. | 3 | offen, P141 belegt das Feld vor |
 | E-732 | **Der Store-Text versprach vier Dinge, die nicht stimmen.** Knopf und Anfang sind korrigiert. Lenin, Alte Pinakothek und „Unser Team liest jede Einreichung“ stehen als Prüfstellen im Dokument. | 2 | teils behoben (P121), Rest P141 und J127 |
@@ -6097,6 +6097,11 @@ eine Fundstelle.
 | E-834 | **Die App weiß nicht, dass ein Haus geschlossen ist.** Neue Pinakothek voraussichtlich bis 2029, Goethes Wohnhaus seit November 2026. Von außen lohnen sich beide. | 4 | offen |
 | E-841 | **Den Schriften der App fehlen `✓` und `▾`, `№` gibt es nur in Nunito SemiBold.** Der Buchrücken setzt „№ 1“ in JetBrains Mono, im Testbild steht dort ein Kästchen. Auf dem Gerät müsste eine Systemschrift einspringen, ungeprüft. | 4 | offen |
 | E-842 | **`trophy_catalog.dart` trägt noch Emojis, kein Bildschirm benutzt es.** Löschen oder beim Einbau umstellen. | 4 | offen |
+| E-845 | **Android-Tablets waren auf Hochkant gesperrt,** über eine Ausnahme, die mit targetSdk 37 endet. | 3 | behoben (P143) |
+| E-846 | **Dialoge und zwei Blätter hatten keine Höchstbreite** und zogen sich über das ganze Tablet. | 3 | behoben (P143) |
+| E-847 | **Beim Drehen rechnete der Kartennachweis mit neuer Breite und alter Lage der Pille.** Der Abstand wurde negativ, im Debug-Build brach der Aufbau ab. | 3 | behoben (P143) |
+| E-848 | **Das Namensschild in der Geschichten-Vorschau warf bei reduzierter Bewegung einen Fehler, sobald sich die Breite änderte.** | 3 | behoben (P143) |
+| E-849 | **Kurze Meldungen unten gehen auf Tablets über die volle Breite.** Nur Optik. | 4 | offen |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |

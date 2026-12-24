@@ -569,10 +569,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß.
   Gebaut wird in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.
-- [ ] **P143 Tablets** (J218, E-682, E-727, E-728). Janek, 24.12.2026: nicht ausschließen, sondern
-  anpassen. Lesbare Schrift, Seiten in vernünftiger Breite, Karte und Figur auch im Querformat
-  richtig. Nach P140 Teil 1. *Fertig, wenn* alle Hauptseiten auf 7, 10 und 13 Zoll hoch und quer
-  angesehen sind; ein echtes Tablet vor dem Start.
+- [x] **P143 Tablets** (J218, E-682, E-727, E-728), `p143-tablets.md`. Janek, 24.12.2026: nicht
+  ausschließen, sondern anpassen. Größere Schrift, Seiten als Spalte, Karte unten quer neben der Figur,
+  Drehen ohne Verlust. Offen: ein echtes Tablet vor dem Start (Liste dort), iPad-Fassung (J300),
+  Tablet-Bilder für Google Play (J302).
 - [x] **P144 Ein Name je Sache, Level im Kiosk** (J129, J184, J203). „Geografie & Natur“, „Kurioses“,
   leicht, mittel, schwer. Goldene Spur und Goldschnitt ab Level 5, „Lebende Legende“ ab 6
   (`20261223118000_kiosk_levels.sql`).
