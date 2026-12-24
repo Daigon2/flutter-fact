@@ -1,6 +1,7 @@
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
+import 'package:fact_app/features/daily/domain/daily_time_zone.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
@@ -122,6 +123,9 @@ typedef DailyKey = ({String? account, String languageCode});
 /// Der Schlüssel trägt das Konto: nach einem Kontowechsel steht nichts vom
 /// vorigen da (E-100). Ein Fehler blendet die Zeile aus, bis sie nachgeladen
 /// ist.
+///
+/// Beginnt ein neuer Tag, lädt der Feed neu (E-679). Das Vollbild hört nicht
+/// darauf: wer gerade liest, behält seine Geschichte.
 final dailyFeedProvider = FutureProvider.autoDispose
     .family<DailyFeed, DailyKey>((ref, DailyKey key) async {
       if (key.account != null) {
@@ -133,8 +137,36 @@ final dailyFeedProvider = FutureProvider.autoDispose
       };
       ref.watch(dailyRepositoryProvider);
       // P64: für ein Konto zuerst die Zone des Geräts, damit der Tag stimmt.
-      return loadWithRecovery(
+      final DailyFeed feed = await loadWithRecovery(
         ref,
         () => loadDailyFeed(ref, key, exclude: exclude),
       );
+      await _refreshNextDay(ref, feed);
+      return feed;
     }, retry: leaveToLoadRecovery);
+
+/// So viel später als der Tageswechsel wird gefragt, weil die Uhr des Handys
+/// etwas vorgehen kann.
+const Duration dailyDayMargin = Duration(minutes: 1);
+
+/// Ist es nach der Uhr des Handys schon morgen, für den Server aber noch nicht,
+/// geht die Uhr falsch. Dann fragt die App höchstens so oft.
+const Duration dailyDayRecheck = Duration(minutes: 15);
+
+Future<void> _refreshNextDay(Ref ref, DailyFeed feed) async {
+  final String? zone = feed.timezone;
+  final String? deviceZone = zone == null || zone == dailyDefaultZone
+      ? null
+      : await ref.read(dailyDeviceZoneProvider)();
+  final DateTime? end = dailyDayEnd(
+    serverDay: feed.serverDay,
+    serverZone: zone,
+    deviceZone: deviceZone,
+  );
+  if (end == null || !ref.mounted) {
+    return;
+  }
+  final DateTime due = end.add(dailyDayMargin);
+  final DateTime earliest = ref.read(dailyClockProvider)().add(dailyDayRecheck);
+  refreshAt(ref, due.isBefore(earliest) ? earliest : due);
+}

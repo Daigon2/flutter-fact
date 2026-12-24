@@ -20,6 +20,7 @@
 library;
 
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/login_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/new_password_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
@@ -80,6 +81,9 @@ const String authPasswordRejectedKey = 'auth.error.weakPassword';
 /// Trägt den Platzhalter `{n}`.
 const String newPasswordTooShortKey = 'auth.newPw.tooShort';
 
+/// Schlüssel für ein Passwort, das der Server als zu lang ablehnt (P121).
+const String passwordTooLongKey = 'auth.pw.tooLong';
+
 /// Schlüssel für zwei verschiedene neue Passwörter, PWA
 /// `screen-auth.jsx:924`.
 const String newPasswordMismatchKey = 'auth.newPw.mismatch';
@@ -119,6 +123,7 @@ String authFailureTextKey(Object error) {
     },
     NewPasswordTooShort() => newPasswordTooShortKey,
     NewPasswordMismatch() => newPasswordMismatchKey,
+    PasswordTooLong() => passwordTooLongKey,
     PasswordResetEmailMissing() => passwordResetEmailMissingKey,
     // Antworten des Backends.
     AuthResetLinkInvalid() => resetLinkInvalidKey,

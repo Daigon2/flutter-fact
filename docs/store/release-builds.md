@@ -110,6 +110,18 @@ $env:ANDROID_HOME = (New-Object -ComObject Scripting.FileSystemObject).GetFolder
 Gemessen am 22.12.2026: ohne die Zeile Exit 1, mit ihr Exit 0 und ein AAB von
 78,6 MB (Wegwerf-Schlüssel, ohne DSN und ohne `env.json`).
 
+### Keine Sicherung des Handys (P121, E-692)
+
+`allowBackup="false"` und `res/xml/data_extraction_rules.xml` halten alles, was die App speichert,
+aus der Sicherung bei Google und aus der Übertragung auf ein neues Handy heraus. Grund: Die
+Sitzung liegt mit allen anderen Werten in `FlutterSharedPreferences.xml`, und Android kann nur ganze
+Dateien ausnehmen. Auf einem neuen Handy meldet man sich also neu an. Funde, Punkte und eingereichte
+Geschichten kommen vom Server, ein Entwurf oder eine offene Jagd nicht.
+
+Auf dem iPhone liegt dieselbe Datei in `Library/Preferences` und geht in die iCloud- und
+Computer-Sicherung ein, das lässt sich für sie nicht abschalten. Heraus kommt die Sitzung dort nur
+über den Schlüsselbund, und der braucht ein neues Paket.
+
 ### 16-KB-Speicherseiten
 
 Google verlangt für Updates ab dem 01.02.2027 native Bibliotheken, deren

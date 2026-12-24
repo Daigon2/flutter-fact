@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -133,7 +134,7 @@ class ShowcaseCard extends ConsumerWidget {
             Semantics(
               liveRegion: true,
               child: WholeWordText(
-                strings.text('showcase.saveFailed'),
+                ref.watch(failedTextProvider('showcase.saveFailed')),
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 13,
                   color: colors.redText,
@@ -271,7 +272,7 @@ Future<void> _showPicker(
                 ),
               if (state?.failed ?? false)
                 WholeWordText(
-                  strings.text('showcase.saveFailed'),
+                  ref.watch(failedTextProvider('showcase.saveFailed')),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 13,
                     color: colors.redText,

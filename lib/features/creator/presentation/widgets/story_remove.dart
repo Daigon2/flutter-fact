@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,12 +24,16 @@ Future<bool> removeStory(
         context: context,
         builder: (BuildContext context) => AlertDialog(
           scrollable: true,
-          title: Text(strings.text('creator.story.removeTitle')),
-          content: Text(strings.text('creator.story.removeBody')),
+          title: KeepWordsWhole(
+            child: Text(strings.text('creator.story.removeTitle')),
+          ),
+          content: KeepWordsWhole(
+            child: Text(strings.text('creator.story.removeBody')),
+          ),
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(false),
-              child: Text(strings.text('common.cancel')),
+              child: KeepWordsWhole(child: Text(strings.text('common.cancel'))),
             ),
             TextButton(
               key: removeStoryConfirmKey,
@@ -36,7 +41,9 @@ Future<bool> removeStory(
               style: TextButton.styleFrom(
                 foregroundColor: context.factColors.redText,
               ),
-              child: Text(strings.text('creator.story.remove')),
+              child: KeepWordsWhole(
+                child: Text(strings.text('creator.story.remove')),
+              ),
             ),
           ],
         ),

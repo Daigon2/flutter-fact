@@ -1,5 +1,6 @@
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -204,13 +205,13 @@ class CityOverviewSheet extends ConsumerWidget {
                 )
             else
               _Notice(
-                text: strings.text(
-                  overview.hasError
-                      ? 'map.cities.failed'
-                      : overview.hasValue
-                      ? 'map.cities.empty'
-                      : 'rally.ui.loading',
-                ),
+                text: overview.hasError
+                    ? ref.watch(failedTextProvider('map.cities.failed'))
+                    : strings.text(
+                        overview.hasValue
+                            ? 'map.cities.empty'
+                            : 'rally.ui.loading',
+                      ),
                 colors: colors,
                 retryLabel: overview.hasError
                     ? strings.text('rally.ui.retry')

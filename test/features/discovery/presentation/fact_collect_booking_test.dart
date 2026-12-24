@@ -98,6 +98,17 @@ void main() {
     expect(shown.read()?.coinBalance, 7);
   });
 
+  testWidgets('solange sie unterwegs ist, wird nichts aufgefrischt (E-680)', (
+    tester,
+  ) async {
+    await pumpBooking(tester);
+    expect(container.read(loadRecoveryProvider).isHolding, isTrue);
+
+    collection.answer.complete();
+    await tester.pump();
+    expect(container.read(loadRecoveryProvider).isHolding, isFalse);
+  });
+
   testWidgets('die Seite darf vorher schließen (E-631)', (tester) async {
     final shown = await pumpBooking(tester);
 

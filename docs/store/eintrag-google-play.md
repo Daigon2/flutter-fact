@@ -53,13 +53,13 @@ Stories about the places around you. Walk over and collect them.
 
 ### Vollständige Beschreibung (höchstens 4000 Zeichen)
 
-Deutsch, **2332 Zeichen**:
+Deutsch, **2307 Zeichen**:
 
 <!-- feld: gp.de.lang max=4000 -->
 ```text
 Lenin hat in Schwabing gewohnt. Und an der Alten Pinakothek sieht man bis heute, wo im Krieg die Bomben eingeschlagen haben. Man hat die Lücke mit schlichten Ziegeln geschlossen und den alten Schmuck weggelassen. In München liegt so eine Geschichte fast an jeder Ecke, nur steht selten ein Schild daneben.
 
-FACT zeigt sie dir auf der Karte, an dem Ort, an dem sie passiert sind. Lesen kannst du jede Geschichte sofort. Sammeln kannst du sie erst, wenn du wirklich dort stehst: Die App prüft, ob du höchstens 50 Meter entfernt bist.
+FACT zeigt sie dir auf der Karte, an dem Ort, an dem sie passiert sind. Den Anfang liest du von überall. Die ganze Geschichte gibt es erst, wenn du wirklich dort stehst: Die App prüft, ob du höchstens 50 Meter entfernt bist.
 
 WAS DU IN FACT MACHEN KANNST
 
@@ -73,7 +73,7 @@ WAS DU IN FACT MACHEN KANNST
 
 • Reisebuch. Alles Gesammelte steht dort in Kapiteln, zum Nachlesen auf dem Sofa.
 
-• Rangliste. Punkte gibt es fürs Sammeln und für gelöste Rätsel, die Rangliste beginnt für jede Stadt jede Woche neu. Wer nicht darin stehen will, schaltet das im Profil aus.
+• Rangliste. Punkte gibt es fürs Sammeln, die Rangliste beginnt für jede Stadt jede Woche neu. Wer nicht darin stehen will, schaltet das im Profil aus.
 
 • Coins und Kiosk. Coins verdienst du beim Spielen. Im Kiosk bekommst du dafür T-Shirts für deine Spielfigur, Einbände fürs Reisebuch und Titel fürs Profil. Mit echtem Geld kann man in FACT nichts kaufen.
 
@@ -96,13 +96,13 @@ GUT ZU WISSEN
 • Fragen oder Probleme: support@fact-guide.com
 ```
 
-Englisch, **2188 Zeichen**:
+Englisch, **2171 Zeichen**:
 
 <!-- feld: gp.en.lang max=4000 -->
 ```text
 Lenin lived in Schwabing. And on the Alte Pinakothek you can still see where the wartime bombs hit. The gap was closed with plain bricks, and the old ornament was simply left off. Munich has a story like that on almost every corner, but there is rarely a sign next to it.
 
-FACT puts them on the map, at the spot where they happened. You can read every story straight away. To collect one, you have to actually be there: the app checks that you are within 50 metres.
+FACT puts them on the map, at the spot where they happened. You can read the beginning from anywhere. For the whole story, you have to actually be there: the app checks that you are within 50 metres.
 
 WHAT YOU CAN DO IN FACT
 
@@ -116,7 +116,7 @@ WHAT YOU CAN DO IN FACT
 
 • Travel book. Everything you have collected is there in chapters, to read again on the sofa.
 
-• Leaderboard. You score points for collecting and for solving riddles, and each city gets a fresh leaderboard every week. If you would rather not appear on it, switch that off in your profile.
+• Leaderboard. You score points for collecting, and each city gets a fresh leaderboard every week. If you would rather not appear on it, switch that off in your profile.
 
 • Coins and shop. You earn coins by playing. In the shop you swap them for T-shirts for your character, covers for your travel book and titles for your profile. Nothing in FACT can be bought with real money.
 

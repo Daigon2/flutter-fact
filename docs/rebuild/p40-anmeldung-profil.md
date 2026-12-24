@@ -183,9 +183,10 @@ Münzen, Level und Sammlung im Speicher hängen schon am Kontoschlüssel der
 Sitzung und lesen beim Wechsel neu (P09, P09b). Die laufende Jagd im
 Speicher (`huntRunProvider`) wird beim Löschen beendet.
 
-Gelöscht wird bei **jedem** Wechsel weg von einem Konto, also auch, wenn
-der Server die Sitzung beendet (`SIGNED_OUT`, `app:567`). Dann bleibt
-`fact_has_launched` stehen, wie in der PWA.
+Beendet der Server die Sitzung (`SIGNED_OUT`, `app:567`), bleibt
+`fact_has_launched` stehen, wie in der PWA. Seit P121 (E-690) bleibt dann auch
+unter dem Schlüssel des Kontos liegen, was es nur auf diesem Handy gibt, siehe
+`p59-kontowechsel.md`.
 
 Der Dialog stellt seine beiden Knöpfe untereinander statt wie die PWA
 nebeneinander: bei 320 px und „Groß“ ist nebeneinander kein Platz.

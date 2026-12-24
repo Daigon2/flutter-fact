@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/keyboard_scroll_padding.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/place_questions/application/place_question_desk.dart';
 import 'package:fact_app/features/place_questions/application/place_question_providers.dart';
@@ -104,112 +105,113 @@ class _AnswerReportSheetState extends ConsumerState<AnswerReportSheet> {
     final FactColors colors = context.factColors;
     final AnswerReportReason? reason = _reason;
     final bool canSend = reason != null && !_isSending && !_isTooLong;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        22,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Semantics(
-            header: true,
-            child: WholeWordText(
-              strings.text('placeQuestions.report'),
-              style: FactTypography.emphasis.copyWith(
-                fontSize: 20,
-                color: colors.ink,
+    // Außen und nicht als Rand der Rolle: sonst reicht sie unter die Tastatur
+    // und hält für sichtbar, was dort liegt (P121, E-694).
+    return Padding(
+      padding: MediaQuery.viewInsetsOf(context),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: WholeWordText(
+                strings.text('placeQuestions.report'),
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 20,
+                  color: colors.ink,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            strings.text('placeQuestions.reportIntro'),
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 14,
-              color: colors.ink2,
+            const SizedBox(height: 6),
+            Text(
+              strings.text('placeQuestions.reportIntro'),
+              style: FactTypography.bodyText.copyWith(
+                fontSize: 14,
+                color: colors.ink2,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          RadioGroup<AnswerReportReason>(
-            groupValue: _reason,
-            onChanged: (AnswerReportReason? value) =>
-                setState(() => _reason = value),
-            child: Column(
-              children: <Widget>[
-                for (final AnswerReportReason reason
-                    in AnswerReportReason.values)
-                  RadioListTile<AnswerReportReason>(
-                    key: AnswerReportSheet.reasonKey(reason),
-                    value: reason,
-                    contentPadding: EdgeInsets.zero,
-                    title: WholeWordText(
-                      strings.text(
-                        'placeQuestions.reportReason.${reason.wireName}',
-                      ),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 15,
-                        color: colors.ink,
+            const SizedBox(height: 8),
+            RadioGroup<AnswerReportReason>(
+              groupValue: _reason,
+              onChanged: (AnswerReportReason? value) =>
+                  setState(() => _reason = value),
+              child: Column(
+                children: <Widget>[
+                  for (final AnswerReportReason reason
+                      in AnswerReportReason.values)
+                    RadioListTile<AnswerReportReason>(
+                      key: AnswerReportSheet.reasonKey(reason),
+                      value: reason,
+                      contentPadding: EdgeInsets.zero,
+                      title: WholeWordText(
+                        strings.text(
+                          'placeQuestions.reportReason.${reason.wireName}',
+                        ),
+                        style: FactTypography.bodyText.copyWith(
+                          fontSize: 15,
+                          color: colors.ink,
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            key: AnswerReportSheet.detailsKey,
-            controller: _details,
-            onChanged: (_) => setState(() {}),
-            minLines: 2,
-            maxLines: 4,
-            style: FactTypography.bodyText.copyWith(color: colors.ink),
-            decoration: InputDecoration(
-              // Ein `labelText` bleibt einzeilig und wird bei großer Schrift
-              // abgeschnitten.
-              hintText: strings.text('moderation.detailsLabel'),
-              hintMaxLines: 6,
-              hintStyle: FactTypography.bodyText.copyWith(
-                color: colors.ink3Text,
-              ),
-              border: const OutlineInputBorder(),
-              counterText: '$_length/$answerReportDetailsMaxLength',
-              counterStyle: FactTypography.bodyText.copyWith(
-                fontSize: 12.5,
-                color: _isTooLong ? colors.redText : colors.ink2,
+                ],
               ),
             ),
-          ),
-          if (_hasFailed)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: PlaceNotice(
-                strings.text('placeQuestions.reportFailed'),
-                isProblem: true,
+            const SizedBox(height: 8),
+            TextField(
+              key: AnswerReportSheet.detailsKey,
+              controller: _details,
+              onChanged: (_) => setState(() {}),
+              minLines: 2,
+              maxLines: 4,
+              scrollPadding: keyboardScrollPadding(context),
+              style: FactTypography.bodyText.copyWith(color: colors.ink),
+              decoration: InputDecoration(
+                // Ein `labelText` bleibt einzeilig und wird bei großer Schrift
+                // abgeschnitten.
+                hintText: strings.text('moderation.detailsLabel'),
+                hintMaxLines: 6,
+                hintStyle: FactTypography.bodyText.copyWith(
+                  color: colors.ink3Text,
+                ),
+                border: const OutlineInputBorder(),
+                counterText: '$_length/$answerReportDetailsMaxLength',
+                counterStyle: FactTypography.bodyText.copyWith(
+                  fontSize: 12.5,
+                  color: _isTooLong ? colors.redText : colors.ink2,
+                ),
               ),
             ),
-          const SizedBox(height: 12),
-          // `PrimaryButton` sperrt nur, blass macht ihn der Aufrufer.
-          Opacity(
-            opacity: canSend ? 1 : 0.45,
-            child: PlacePrimaryButton(
-              key: AnswerReportSheet.sendKey,
-              label: strings.text('moderation.send'),
-              onPressed: canSend ? () => unawaited(_send(reason)) : null,
+            if (_hasFailed)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: PlaceNotice(
+                  strings.text('placeQuestions.reportFailed'),
+                  isProblem: true,
+                ),
+              ),
+            const SizedBox(height: 12),
+            // `PrimaryButton` sperrt nur, blass macht ihn der Aufrufer.
+            Opacity(
+              opacity: canSend ? 1 : 0.45,
+              child: PlacePrimaryButton(
+                key: AnswerReportSheet.sendKey,
+                label: strings.text('moderation.send'),
+                onPressed: canSend ? () => unawaited(_send(reason)) : null,
+              ),
             ),
-          ),
-          TextButton(
-            onPressed: _isSending ? null : () => context.pop(),
-            style: TextButton.styleFrom(
-              foregroundColor: colors.ink2,
-              minimumSize: const Size.fromHeight(48),
+            TextButton(
+              onPressed: _isSending ? null : () => context.pop(),
+              style: TextButton.styleFrom(
+                foregroundColor: colors.ink2,
+                minimumSize: const Size.fromHeight(48),
+              ),
+              child: Text(strings.text('common.cancel')),
             ),
-            child: Text(strings.text('common.cancel')),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

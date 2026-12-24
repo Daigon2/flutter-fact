@@ -217,6 +217,10 @@ void main() {
         ),
         collectionRepositoryProvider.overrideWithValue(server),
         readDaysStoreProvider.overrideWithValue(KeyValueReadDaysStore(device)),
+        serverCopiesWipeProvider.overrideWithValue(
+          (String userId, {required Set<int> confirmed}) =>
+              wipeServerCopies(device, userId, confirmed: confirmed),
+        ),
         accountDataWipeProvider.overrideWithValue(
           (
             String userId, {
@@ -355,7 +359,7 @@ void main() {
     container.listen<ActiveTour?>(activeTourProvider, (_, _) {});
     expect(container.read(activeTourProvider), isNotNull);
 
-    auth.emit(const AuthSession.signedOut());
+    await container.read(accountSignOutProvider.notifier).signOut();
     await pumpEventQueue();
     expect(container.read(activeTourProvider), isNull);
     expect(stored(key), isNull);
@@ -375,13 +379,13 @@ void main() {
     container.listen<RoundActions>(roundActionsProvider, (_, _) {});
     expect(container.read(roundActionsProvider).waiting, hasLength(1));
 
-    auth.emit(const AuthSession.signedOut());
+    await container.read(accountSignOutProvider.notifier).signOut();
     await pumpEventQueue();
     expect(container.read(roundActionsProvider).waiting, isEmpty);
     expect(stored(key), isNull);
   });
 
-  test('beendet der Server die Sitzung, wird ebenso gelöscht, aber der '
+  test('beendet der Server die Sitzung, geht nur, was er selbst hat, und der '
       'Startbildschirm kommt nicht zurück', () async {
     await device.remove(KeyValueCollectedFactsStore.storageKey);
     await container.read(collectionSyncProvider.future);
@@ -389,7 +393,8 @@ void main() {
     await pumpEventQueue();
 
     expect(stored(accountCollection), isNull);
-    expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), isNull);
+    // E-690: niemand hat zugestimmt. Mehr dazu in `session_end_test.dart`.
+    expect(stored(KeyValueActiveHuntStore.storageKeyFor('user-1')), '{}');
     expect(stored(KeyValueActiveHuntStore.storageKey), guestHunt);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isTrue);
     for (final MapEntry<String, Object> entry in deviceValues.entries) {
@@ -448,7 +453,7 @@ void main() {
     container.listen(activeHuntProvider, (_, _) {});
     expect(container.read(activeHuntProvider), hunt);
 
-    auth.emit(const AuthSession.signedOut());
+    await container.read(accountSignOutProvider.notifier).signOut();
     await pumpEventQueue();
 
     // Der Gast sieht danach seine eigene Jagd, nie die des Kontos.
@@ -488,7 +493,7 @@ void main() {
         );
     expect(container.read(huntRunProvider), isNotNull);
 
-    auth.emit(const AuthSession.signedOut());
+    await container.read(accountSignOutProvider.notifier).signOut();
     await pumpEventQueue();
 
     expect(container.read(huntRunProvider), isNull);
@@ -568,7 +573,7 @@ void main() {
     'P60: die Lese-Serie geht mit dem Konto, auch aus dem Zustand',
     () async {
       await device.writeString(
-        KeyValueReadDaysStore.storageKey,
+        KeyValueReadDaysStore.storageKeyFor('user-1'),
         '2026-12-18,2026-12-19',
       );
       expect(container.read(readDaysProvider), hasLength(2));
@@ -576,7 +581,7 @@ void main() {
       await container.read(accountSignOutProvider.notifier).signOut();
       await pumpEventQueue();
 
-      expect(stored(KeyValueReadDaysStore.storageKey), isNull);
+      expect(stored(KeyValueReadDaysStore.storageKeyFor('user-1')), isNull);
       expect(container.read(readDaysProvider), isEmpty);
     },
   );
