@@ -137,8 +137,8 @@ once they are on, so they need more thought.
 - **D64:** may account deletion (P105) call `private.erase_account_place_questions(user)` before the delete in `auth.users`, and may the
   scheduled run from D48 and D61 also call `private.forget_old_place_questions(now())`? Recommendation: yes to both.
 - **D40:** start points and themed routes as content in five tables, and no server state for the tour of a person? The row "Tours" in
-  `docs/architecture/offline-and-sync.md` should then say "on the phone only". Recommendation: yes, after Janek's
-  answer to J187 (P140): with drawn symbols the column `emoji` goes away before the merge.
+  `docs/architecture/offline-and-sync.md` should then say "on the phone only". Recommendation: yes. The column
+  `emoji` is gone from the draft since 24.12.2026, the app draws its own symbols (P140).
 - **D41:** the new field `stops` in `walking-route`: a whole tour in one request, not up to twelve. The old question works as
   before. Janek decided on 24.12.2026 to use it (J161, P142): the code is in `main` and deployed, the draft #127 no longer needs
   to carry it. Nothing to do.
