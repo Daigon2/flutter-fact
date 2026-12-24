@@ -8,6 +8,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/station_step.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
+import 'package:fact_app/features/rally/presentation/widgets/station_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,6 +53,8 @@ class QuestionCard extends ConsumerWidget {
     required this.onSend,
     required this.onHint,
     required this.onSkip,
+    this.onShowPlace,
+    this.onReport,
     super.key,
   });
 
@@ -85,6 +88,13 @@ class QuestionCard extends ConsumerWidget {
   /// Lässt aus oder verzichtet auf den zweiten Versuch.
   final VoidCallback? onSkip;
 
+  /// Zeigt den Ort in der Karten-App. Nur, wenn man ihn für die Frage nicht
+  /// erreicht haben muss.
+  final VoidCallback? onShowPlace;
+
+  /// Meldet, was die Leitung geschrieben hat.
+  final ValueChanged<RoundStation>? onReport;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
@@ -106,11 +116,25 @@ class QuestionCard extends ConsumerWidget {
         const SizedBox(height: 6),
         PlayTitle(station.place, size: 20),
         const SizedBox(height: 4),
-        Semantics(
-          liveRegion: true,
-          child: PlayText(strings.text('rally.play.q.arrived')),
-        ),
+        if (onShowPlace case final VoidCallback onShowPlace)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PlayLink(
+              strings.text('rally.play.way.maps'),
+              key: RoundPageKeys.maps,
+              onPressed: onShowPlace,
+            ),
+          )
+        else
+          Semantics(
+            liveRegion: true,
+            child: PlayText(strings.text('rally.play.q.arrived')),
+          ),
         const SizedBox(height: 14),
+        if (station.text.isNotEmpty) ...<Widget>[
+          StationWords(station.text),
+          const SizedBox(height: 14),
+        ],
         PlayText(question?.text ?? '', isStrong: true),
         const SizedBox(height: 14),
         if (wrong != null) ...<Widget>[
@@ -170,6 +194,7 @@ class QuestionCard extends ConsumerWidget {
           key: isSecondTry ? RoundPageKeys.giveUp : RoundPageKeys.skip,
           onPressed: onSkip,
         ),
+        OwnTextsFooter(station: station, strings: strings, onReport: onReport),
       ],
     );
   }

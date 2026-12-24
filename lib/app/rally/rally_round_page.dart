@@ -41,6 +41,7 @@ class RallyRoundPage extends ConsumerWidget {
     required this.onCreateAccount,
     required this.onPickTeam,
     this.onReport,
+    this.onReportStation,
     super.key,
   });
 
@@ -61,6 +62,9 @@ class RallyRoundPage extends ConsumerWidget {
 
   /// Meldet eine Person.
   final ValueChanged<RoundMember>? onReport;
+
+  /// Meldet, was die Leitung an einer Station geschrieben hat.
+  final ValueChanged<RoundStation>? onReportStation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,6 +111,7 @@ class RallyRoundPage extends ConsumerWidget {
       onCreateAccount: onCreateAccount,
       onPickTeam: onPickTeam,
       onReport: onReport,
+      onReportStation: onReportStation,
     );
   }
 

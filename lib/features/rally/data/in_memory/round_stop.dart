@@ -176,6 +176,7 @@ final class OwnStopQuestion extends StopQuestion {
   @override
   String? get type => switch (own.solution) {
     EstimateSolution() => 'schaetzung',
+    NumberSolution() => RoundQuestion.numberType,
     _ => null,
   };
 

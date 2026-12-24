@@ -257,7 +257,7 @@ class _Hero extends StatelessWidget {
                   strings.text(
                     'rally.quick.score.max',
                     params: <String, String>{
-                      'n': '${round.stationCount * RoundRules.fullPoints}',
+                      'n': '${_questions(round) * RoundRules.fullPoints}',
                     },
                   ),
                   textAlign: TextAlign.center,
@@ -270,6 +270,14 @@ class _Hero extends StatelessWidget {
     );
   }
 }
+
+/// So viele Stationen bringen Punkte. Wer nur geleitet hat, sieht keine, dann
+/// zählen alle.
+int _questions(RoundSnapshot round) => round.stations.isEmpty
+    ? round.stationCount
+    : round.countingStations
+          .where((RoundStation station) => station.question != null)
+          .length;
 
 class _Stats extends StatelessWidget {
   const _Stats({required this.round, required this.strings});
@@ -284,7 +292,7 @@ class _Stats extends StatelessWidget {
     final int right = count((RoundStation s) => s.state == StationState.right);
     // Bei einer Schätzung gibt es kein Richtig.
     final int askable = count(
-      (RoundStation s) => !(s.question?.isEstimate ?? false),
+      (RoundStation s) => s.question != null && !s.question!.isEstimate,
     );
     final int answered = count((RoundStation s) => s.answers.isNotEmpty);
     // Bei sehr großer Schrift untereinander, sonst bricht jede Zahl um.
@@ -301,7 +309,7 @@ class _Stats extends StatelessWidget {
           (right, askable, strings.text('rally.quick.solo.correct')),
           (
             answered,
-            round.stationCount,
+            count((RoundStation s) => s.question != null),
             strings.text('rally.end.stats.answered'),
           ),
         ])

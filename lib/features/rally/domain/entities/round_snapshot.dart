@@ -472,6 +472,12 @@ final class RoundQuestion {
   /// Der rohe Typ des Rätsels, etwa `kompass`. Er bestimmt das Eingabefeld.
   final String? type;
 
+  /// Der Typ einer eigenen Frage, auf die eine Zahl gehört.
+  static const String numberType = 'zahl';
+
+  /// Will sie eine Zahl, die stimmen muss?
+  bool get isNumber => isOwn && type == numberType;
+
   /// Die vorgegebenen Antworten, sonst leer.
   final List<RoundChoice> choices;
 

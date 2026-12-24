@@ -34,6 +34,7 @@ import 'package:fact_app/features/rally/presentation/widgets/round_result.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_status_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:fact_app/features/rally/presentation/widgets/station_result_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/station_words.dart';
 import 'package:fact_app/features/rally/presentation/widgets/way_card.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +60,7 @@ class RoundPage extends ConsumerStatefulWidget {
     required this.onCreateAccount,
     this.onPickTeam,
     this.onReport,
+    this.onReportStation,
     super.key,
   });
 
@@ -92,6 +94,9 @@ class RoundPage extends ConsumerStatefulWidget {
 
   /// Meldet eine Person. `null`: Es gibt keinen Weg dorthin.
   final ValueChanged<RoundMember>? onReport;
+
+  /// Meldet, was die Leitung an einer Station geschrieben hat.
+  final ValueChanged<RoundStation>? onReportStation;
 
   /// Führt zum Anlegen eines Kontos.
   final VoidCallback onCreateAccount;
@@ -362,12 +367,18 @@ class _RoundPageState extends ConsumerState<RoundPage> {
             strings: strings,
             nextLabel: nextLabelOf(strings, round),
             onNext: () => setState(_walk.next),
+            onReport: _reportOf(round),
           ),
+        ReadingResult(:final RoundStation station)
+            when station.question == null &&
+                station.state != StationState.skipped =>
+          _visit(round, station, () => setState(_walk.next)),
         ReadingResult(:final RoundStation station) => StationResultCard(
           round: round,
           station: station,
-          fact: widget.fact(station),
+          fact: _factOf(station),
           onNext: () => setState(_walk.next),
+          onReport: _reportOf(round),
         ),
         _ when view is LastAnswersView => PlayCard(
           accent: context.factColors.red,
@@ -419,6 +430,11 @@ class _RoundPageState extends ConsumerState<RoundPage> {
             onOpenMaps: () => widget.onOpenMaps(station.point),
             onCannotReach: () => _cannotReach(station.no),
           ),
+        AtStation(:final RoundStation station, step: StationStep.read) =>
+          _visit(round, station, () {
+            setState(() => _walk.walkOnFrom(station.no));
+            _actions.arrive(station.no, ArrivalKind.reported);
+          }),
         AtStation(:final RoundStation station, :final StationStep step)
             when step == StationStep.sent && queue.isHeld =>
           SentCard(
@@ -478,6 +494,28 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       PlayNotice(strings.text(offline)),
   ];
 
+  /// Eine Station ohne Frage, bis die Person weitergeht.
+  Widget _visit(
+    RoundSnapshot round,
+    RoundStation station,
+    VoidCallback onNext,
+  ) => VisitCard(
+    round: round,
+    station: station,
+    nextLabel: nextLabelOf(_strings, round),
+    fact: _factOf(station),
+    onNext: onNext,
+    onReport: _reportOf(round),
+  );
+
+  /// Der Fakt, den es an einem selbst gesetzten Ort nicht gibt.
+  Widget? _factOf(RoundStation station) =>
+      station.factId == null ? null : widget.fact(station);
+
+  /// Wer die Texte geschrieben hat, meldet sie nicht.
+  ValueChanged<RoundStation>? _reportOf(RoundSnapshot round) =>
+      round.me.isHost ? null : widget.onReportStation;
+
   Widget _question(
     RoundSnapshot round,
     RoundStation station,
@@ -497,7 +535,9 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       _hintNeedsNet = false;
     }
     final bool isSending = step == StationStep.sent || _isAsking;
-    final bool isGuess = station.question?.isEstimate ?? false;
+    final RoundQuestion? question = station.question;
+    final bool isNumber =
+        question != null && (question.isEstimate || question.isNumber);
     final AnswerField field = AnswerField(
       station: station,
       draft: _draft,
@@ -515,7 +555,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       // Je Versuch ein frisches Feld.
       input: KeyedSubtree(
         key: ValueKey<(int, int)>(_draftOf ?? at),
-        child: isGuess
+        child: isNumber
             ? GuessField(field: field, strings: strings)
             : widget.answerInput(field),
       ),
@@ -526,15 +566,21 @@ class _RoundPageState extends ConsumerState<RoundPage> {
           : attempt == 2
           ? () => _actions.skip(station.no)
           : () => _skip(station.no),
+      onShowPlace: round.planned?.opensOnSite ?? true
+          ? null
+          : () => widget.onOpenMaps(station.point),
+      onReport: _reportOf(round),
     );
   }
 
-  /// Eine Schätzung, die keine Zahl ist, geht gar nicht erst hinaus: Es gibt
-  /// nur einen Tipp.
-  bool _isSendable(RoundStation station) =>
-      _draft.trim().isNotEmpty &&
-      (!(station.question?.isEstimate ?? false) ||
-          GuessField.isReadable(_draft, _strings));
+  /// Was keine Zahl ist, wo eine hingehört, geht gar nicht erst hinaus.
+  bool _isSendable(RoundStation station) {
+    final RoundQuestion? question = station.question;
+    return _draft.trim().isNotEmpty &&
+        (question == null ||
+            !question.isEstimate && !question.isNumber ||
+            GuessField.isReadable(_draft, _strings));
+  }
 
   Widget _lateNotice(RoundSnapshot round, AtStation late, AppStrings strings) {
     final RoundStation station = late.station;
@@ -555,6 +601,11 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       StationState.guessed => PlayNotice(
         strings.text('rally.late.guessed', params: params),
         action: strings.text('rally.late.show'),
+        onAction: () => setState(() => _walk.show(station.no)),
+      ),
+      StationState.visited || StationState.skipped => PlayNotice(
+        strings.text('rally.late.note', params: params),
+        action: strings.text('rally.late.read'),
         onAction: () => setState(() => _walk.show(station.no)),
       ),
       _ => PlayNotice(

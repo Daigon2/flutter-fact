@@ -217,6 +217,26 @@ final class PlanStation extends _Content {
   /// Was sie erst nach ihrer Antwort lesen.
   final String playerNote;
 
+  /// Hat hier jemand etwas Eigenes hineingesteckt: Frage, Ort oder Text?
+  bool get isOwn =>
+      place is OwnPlace ||
+      question is OwnQuestion ||
+      text.isNotEmpty ||
+      playerNote.isNotEmpty;
+
+  /// Dieselbe, wo nicht anders angegeben.
+  PlanStation copyWith({
+    PlanPlace? place,
+    PlanQuestion? Function()? question,
+    String? text,
+    String? playerNote,
+  }) => PlanStation(
+    place: place ?? this.place,
+    question: question == null ? this.question : question(),
+    text: text ?? this.text,
+    playerNote: playerNote ?? this.playerNote,
+  );
+
   @override
   List<Object?> get _parts => <Object?>[place, question, text, playerNote];
 }
@@ -296,13 +316,65 @@ final class OwnQuestion extends PlanQuestion {
   /// Die Auflösung.
   final String explanation;
 
+  /// Wie geantwortet wird, `null`, solange das niemand gesagt hat.
+  AnswerKind? get kind => solution.kind;
+
+  /// Dieselbe, wo nicht anders angegeben. Eine Schätzfrage hat keinen Hinweis.
+  OwnQuestion copyWith({
+    String? question,
+    OwnSolution? solution,
+    String? hint,
+  }) => OwnQuestion(
+    question: question ?? this.question,
+    solution: solution ?? this.solution,
+    hint: (solution ?? this.solution) is EstimateSolution
+        ? ''
+        : hint ?? this.hint,
+    explanation: explanation,
+  );
+
   @override
   List<Object?> get _parts => <Object?>[question, solution, hint, explanation];
+}
+
+/// Wie Teams auf eine eigene Frage antworten.
+enum AnswerKind {
+  /// Eine von mehreren Antworten.
+  choice,
+
+  /// Ein getipptes Wort.
+  text,
+
+  /// Eine Zahl, die stimmen muss.
+  number,
+
+  /// Eine Zahl, bei der die nächste gewinnt.
+  estimate;
+
+  /// Die leere Lösung dazu.
+  OwnSolution get blank => switch (this) {
+    choice => const ChoiceSolution(<String>['', ''], correct: 0),
+    text => const TextSolution(<String>['']),
+    number => const NumberSolution(null),
+    estimate => const EstimateSolution(null),
+  };
 }
 
 /// Die Lösung einer eigenen Frage.
 sealed class OwnSolution extends _Content {
   const OwnSolution();
+
+  /// Solange niemand gesagt hat, wie man antwortet.
+  static const OwnSolution unset = TextSolution(<String>[]);
+
+  /// Die Art, `null` für [unset].
+  AnswerKind? get kind => switch (this) {
+    TextSolution(accepted: <String>[]) => null,
+    TextSolution() => AnswerKind.text,
+    ChoiceSolution() => AnswerKind.choice,
+    NumberSolution() => AnswerKind.number,
+    EstimateSolution() => AnswerKind.estimate,
+  };
 }
 
 /// Eine getippte Antwort.

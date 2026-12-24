@@ -201,7 +201,7 @@ void main() {
     test('an die Stelle mit dem kleinsten Umweg', () {
       final RallyPlan plan = planAlong(ring(400, 4));
       final StationFact between = _fact(7, metersOff(220, -220));
-      expect(bestPlaceFor(between, plan, _in(town)), 3);
+      expect(bestPlaceFor(between.point, plan, _in(town)), 3);
     });
 
     test('Vorschläge liegen nah am Weg und sind noch nicht dabei', () {

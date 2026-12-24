@@ -226,6 +226,10 @@ class RallyRoundScreen extends ConsumerWidget {
         onCreateAccount: onCreateAccount,
         onPickTeam: onPickTeam,
         onReport: report,
+        onReportStation: (RoundStation station) => reportDetached(
+          reportRoundStation(context, ref, station),
+          origin: 'app.rally.report_station',
+        ),
         waitingRoom: (_) => WaitingRoomPage(
           placeNear: (RoundPoint point) => placeNear(ref, point),
           onClose: onClose,
@@ -248,18 +252,47 @@ Future<void> reportRoundMember(
   WidgetRef ref,
   RoundMember member, {
   Future<bool> Function(RoundAction action)? send,
+}) => _report(
+  context,
+  ref,
+  name: roundNameOf(member, ref.read(appStringsProvider)),
+  actionOf: (String reason) => ReportMember(member.id, reason),
+  send: send,
+);
+
+/// Meldet, was die Leitung an [station] geschrieben hat, auch ohne Konto. Der
+/// Server legt den Wortlaut dazu.
+Future<void> reportRoundStation(
+  BuildContext context,
+  WidgetRef ref,
+  RoundStation station,
+) => _report(
+  context,
+  ref,
+  name: ref
+      .read(appStringsProvider)
+      .text(
+        'rally.own.reportName',
+        params: <String, String>{'place': station.place},
+      ),
+  actionOf: (String reason) => ReportStation(station.no, reason),
+);
+
+Future<void> _report(
+  BuildContext context,
+  WidgetRef ref, {
+  required String name,
+  required RoundAction Function(String reason) actionOf,
+  Future<bool> Function(RoundAction action)? send,
 }) async {
   final strings = ref.read(appStringsProvider);
   final RoundActionsNotifier actions = ref.read(roundActionsProvider.notifier);
-  final ReportReason? reason = await askReportReason(
-    context,
-    name: roundNameOf(member, strings),
-  );
+  final ReportReason? reason = await askReportReason(context, name: name);
   if (reason == null) {
     return;
   }
   String answer = 'round.report.done';
-  final ReportMember report = ReportMember(member.id, reason.wireName);
+  final RoundAction report = actionOf(reason.wireName);
   try {
     if (send == null) {
       await actions.perform(report);

@@ -38,6 +38,9 @@ final class PagePhone {
   /// Die Orte, die an die Karten-App gingen.
   final List<RoundPoint> openedMaps = <RoundPoint>[];
 
+  /// Die Stationen, deren Texte jemand gemeldet hat.
+  final List<int> reportedStations = <int>[];
+
   /// Wie oft die Seite geschlossen wurde.
   int closed = 0;
 
@@ -124,6 +127,8 @@ final class PagePhone {
       fact: (RoundStation station) => Text('fact ${station.factId}'),
       waitingRoom: (_) => const Text('waiting room'),
       onCreateAccount: () => createdAccounts++,
+      onReportStation: (RoundStation station) =>
+          reportedStations.add(station.no),
     ),
   );
 
