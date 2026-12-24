@@ -16,6 +16,8 @@
 /// der Review.
 library;
 
+import 'dart:async';
+
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:fact_app/services/location/location_service.dart';
@@ -42,12 +44,13 @@ class GeolocatorLocationService
   /// ein Test setzt. `@visibleForTesting` steht am **Parameter** und nicht am
   /// Feld, weil es an einem Feld nur das Lesen bewacht: ein Konstruktoraufruf
   /// aus `lib/` liefe sonst anstandslos durch, gemessen.
-  const GeolocatorLocationService({
+  GeolocatorLocationService({
     @visibleForTesting this._checkPermission = Geolocator.checkPermission,
     @visibleForTesting this._requestPermission = Geolocator.requestPermission,
     @visibleForTesting
     this._isServiceEnabled = Geolocator.isLocationServiceEnabled,
     @visibleForTesting this._readAccuracy = Geolocator.getLocationAccuracy,
+    @visibleForTesting this._positionStream = Geolocator.getPositionStream,
     @visibleForTesting this._serviceStatus = Geolocator.getServiceStatusStream,
     @visibleForTesting this._openAppSettings = Geolocator.openAppSettings,
     @visibleForTesting
@@ -58,6 +61,8 @@ class GeolocatorLocationService
   final Future<LocationPermission> Function() _requestPermission;
   final Future<bool> Function() _isServiceEnabled;
   final Future<LocationAccuracyStatus> Function() _readAccuracy;
+  final Stream<Position> Function({LocationSettings? locationSettings})
+  _positionStream;
   final Stream<ServiceStatus> Function() _serviceStatus;
   final Future<bool> Function() _openAppSettings;
   final Future<bool> Function() _openLocationSettings;
@@ -105,8 +110,8 @@ class GeolocatorLocationService
   /// misst neu, siehe `CollectFactService` und `docs/rebuild/p77-messalter.md`.
   ///
   /// Bewusst kein `AndroidSettings` und kein `AppleSettings`: die Quelle setzt
-  /// genau drei Optionen, und keine davon ist plattformabhängig. Eine
-  /// plattformspezifische Einstellung wäre eine Entscheidung ohne Fundstelle.
+  /// genau drei Optionen, und keine davon ist plattformabhängig. Die eine
+  /// Ausnahme ist [plainGpsSettings].
   ///
   /// `@visibleForTesting`, damit ein Test die drei Werte festnageln kann, ohne
   /// ein Gerät zu brauchen. Der Zugriff aus `lib/` bleibt auf diese Datei
@@ -116,6 +121,26 @@ class GeolocatorLocationService
     accuracy: LocationAccuracy.best,
     distanceFilter: 0,
   );
+
+  /// Dieselben Werte, aber am Ortungsdienst von Google vorbei (E-739).
+  @visibleForTesting
+  static final LocationSettings plainGpsSettings = AndroidSettings(
+    accuracy: locationSettings.accuracy,
+    distanceFilter: locationSettings.distanceFilter,
+    forceLocationManager: true,
+  );
+
+  /// Ob jemand die „Standortgenauigkeit“ von Google abgelehnt hat. Gemerkt bis
+  /// zum nächsten Start der App: Sonst käme die Frage bei jeder Rückkehr in die
+  /// App wieder.
+  bool _usesPlainGps = false;
+
+  Future<bool>? _serviceCheck;
+
+  /// Eine Antwort für alle, die gerade fragen: Dann melden sich auch alle
+  /// zugleich ab. Bliebe einer am alten Strom, bekämen ihn alle wieder.
+  Future<bool> _isServiceStillOn() => _serviceCheck ??= _isServiceEnabled()
+      .whenComplete(() => _serviceCheck = null);
 
   /// Öffnet den Ortungsstrom. **Fragt nie nach der Freigabe** (P36).
   ///
@@ -131,10 +156,56 @@ class GeolocatorLocationService
   /// und `ACCESS_COARSE_LOCATION` im Manifest,
   /// `NSLocationWhenInUseUsageDescription` in der `Info.plist`), bewusst kein
   /// Hintergrundzugriff.
+  ///
+  /// ## Android ohne die Standortgenauigkeit von Google (E-739)
+  ///
+  /// Ist sie aus, fragt Google beim Öffnen des Stroms danach. Nach „Nein“
+  /// meldet das Paket [LocationServiceDisabledException] und liefert nichts
+  /// mehr (`FusedLocationClient.java:202-221`), obwohl die Ortung des Geräts
+  /// an ist. Dann geht es mit [plainGpsSettings] weiter.
   @override
-  Stream<DevicePosition> positionUpdates() => Geolocator.getPositionStream(
-    locationSettings: locationSettings,
-  ).map(devicePositionOf);
+  Stream<DevicePosition> positionUpdates() {
+    StreamSubscription<Position>? source;
+    late final StreamController<DevicePosition> updates;
+
+    void open() {
+      final bool usesPlainGps = _usesPlainGps;
+      source =
+          _positionStream(
+            locationSettings: usesPlainGps
+                ? plainGpsSettings
+                : locationSettings,
+          ).listen(
+            (Position position) => updates.add(devicePositionOf(position)),
+            onError: (Object error, StackTrace stackTrace) async {
+              if (usesPlainGps ||
+                  error is! LocationServiceDisabledException ||
+                  defaultTargetPlatform != TargetPlatform.android ||
+                  !await _isServiceStillOn()) {
+                if (!updates.isClosed) {
+                  updates.addError(error, stackTrace);
+                }
+                return;
+              }
+              _usesPlainGps = true;
+              // Erst abmelden: Das Paket teilt einen Strom unter allen.
+              await source?.cancel();
+              if (updates.hasListener) {
+                open();
+              }
+            },
+            onDone: updates.close,
+          );
+    }
+
+    updates = StreamController<DevicePosition>(
+      onListen: open,
+      onPause: () => source?.pause(),
+      onResume: () => source?.resume(),
+      onCancel: () => source?.cancel(),
+    );
+    return updates.stream;
+  }
 
   /// Ohne Plattform unbekannt; der Zugriff wird erst gelesen.
   @override
@@ -150,7 +221,7 @@ class GeolocatorLocationService
   /// Ortungseinstellungen führen, nicht in die der App.
   @override
   Future<DeviceLocationAccess> checkAccess() async {
-    if (!await _isServiceEnabled()) {
+    if (!await _isServiceStillOn()) {
       return DeviceLocationAccess.serviceOff;
     }
     return _accessWith(await _checkPermission());

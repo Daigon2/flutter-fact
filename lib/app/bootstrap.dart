@@ -385,9 +385,7 @@ List<Override> productionOverrides({
     // Fehler und ohne Meldung. Das ist derselbe stille Ausfall wie bei der
     // Anmeldung, deshalb prüft `test/app/bootstrap_test.dart` auch diesen
     // Eintrag.
-    locationServiceProvider.overrideWith(
-      (ref) => const GeolocatorLocationService(),
-    ),
+    locationServiceProvider.overrideWith((ref) => GeolocatorLocationService()),
     // E-425: der Kompass. Fehlte seit Schritt 14; ohne diesen Override dreht
     // sich die Karte nie mit, und nach fünf Sekunden gilt er als tot.
     orientationServiceProvider.overrideWith(
@@ -399,7 +397,7 @@ List<Override> productionOverrides({
     // diesen Override gälte der Standard „freigegeben“, und die Karte
     // zeigte nie die Erklärkarte und nie „Standort aus“.
     locationPermissionServiceProvider.overrideWith(
-      (ref) => const GeolocatorLocationService(),
+      (ref) => GeolocatorLocationService(),
     ),
     // P11: die Städteliste. Ohne diesen Override gälte eine leere Liste, und
     // die App stünde überall „Unterwegs“, ohne Fehler.

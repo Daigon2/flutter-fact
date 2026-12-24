@@ -60,18 +60,20 @@ class TourStartQuestion extends ConsumerWidget {
     final TourStartChoices choices = ref.watch(
       tourStartChoicesProvider(wish.wantsHighlights),
     );
-    Widget spot(TourSpotChoice choice, IconData icon, {String? why}) =>
-        StepChoice(
-          leading: Icon(icon),
-          title: choice.spot.nameIn(strings.language.code),
-          detail: <String>[
-            ?why,
-            if (choice.meters case final double meters)
-              _distance(meters, strings),
-          ].join(', '),
-          isChosen: start?.spotId == choice.spot.id,
-          onTap: () => planning.choose(choice.spot.start),
-        );
+    Widget spot(TourSpotChoice choice, IconData icon, {String? why}) {
+      final List<String> detail = <String>[
+        ?why,
+        if (choice.meters case final double meters) _distance(meters, strings),
+      ];
+      return StepChoice(
+        leading: Icon(icon),
+        title: choice.spot.nameIn(strings.language.code),
+        detail: detail.isEmpty ? null : detail.join(', '),
+        isChosen: start?.spotId == choice.spot.id,
+        onTap: () => planning.choose(choice.spot.start),
+      );
+    }
+
     final bool isElsewhere = switch (start?.kind) {
       TourStartKind.search || TourStartKind.mapPoint => true,
       _ => false,

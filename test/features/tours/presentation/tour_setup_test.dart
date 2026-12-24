@@ -250,6 +250,22 @@ void main() {
       expect(phone.events, <String>['ask']);
     });
 
+    testWidgets('ohne Entfernung steht der Ort allein und mittig (E-751)', (
+      tester,
+    ) async {
+      phone.firstFix = null;
+      await phone.pump(tester);
+      await tapText(tester, 'Weiter');
+      final Finder row = find.ancestor(
+        of: find.text('Marienplatz'),
+        matching: find.byType(StepChoice),
+      );
+      expect(
+        tester.getCenter(find.text('Marienplatz')).dy,
+        moreOrLessEquals(tester.getCenter(row).dy, epsilon: 1),
+      );
+    });
+
     testWidgets('kommt die Ortung erst jetzt, wird die Zeile daraus', (
       tester,
     ) async {

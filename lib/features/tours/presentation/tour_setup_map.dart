@@ -137,9 +137,10 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
     if (_path != null) {
       _host.removeRouteLine(tourRouteLineId);
     }
-    if (_home case final MapPosition home) {
-      _host.submitIntent(tourHomeIntent(home, isCalm: _isCalm));
-    }
+    _host.submitIntent(switch (_home) {
+      final MapPosition home => tourHomeIntent(home, isCalm: _isCalm),
+      null => tourLeaveIntent(),
+    });
     super.dispose();
   }
 
