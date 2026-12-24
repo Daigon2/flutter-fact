@@ -9,6 +9,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/walking_routes.dart';
+import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
@@ -87,6 +88,7 @@ class ToursOnMainMap extends ConsumerWidget {
       isPlanning: isPlanning,
       child: TourOverlay(
         map: _link(ref),
+        cardAnchor: DiscoveryAnchors.tourCard,
         isPlanning: isPlanning,
         mapTop: MapTopChrome.planningMapTop,
         attribution: const MapAttribution(),
