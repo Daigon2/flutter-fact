@@ -7,6 +7,7 @@ import 'package:fact_app/features/editorial/application/editorial_decisions.dart
 import 'package:fact_app/features/editorial/application/editorial_providers.dart';
 import 'package:fact_app/features/editorial/domain/editorial_failure.dart';
 import 'package:fact_app/features/editorial/domain/open_story.dart';
+import 'package:fact_app/features/editorial/domain/review_photo.dart';
 import 'package:fact_app/features/editorial/presentation/widgets/editorial_pieces.dart';
 import 'package:fact_app/features/editorial/presentation/widgets/story_steps.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,15 @@ String storyTitle(AppStrings strings, OpenStory story) =>
       final String title when title.isNotEmpty => title,
       _ => strings.text('editorial.untitled'),
     };
+
+/// Woran man ein Foto erkennt: am Titel seiner Geschichte. Kennt ihn dieses
+/// Gerät nicht, sagt ihn auch der Server nicht (D99).
+String photoTitle(AppStrings strings, OpenStory? story) => story == null
+    ? strings.text('editorial.photo.ofUnknown')
+    : strings.text(
+        'editorial.photo.of',
+        params: <String, String>{'title': storyTitle(strings, story)},
+      );
 
 /// „seit 3 Tagen · Göttingen“.
 String storyMeta(AppStrings strings, OpenStory story, DateTime now) => <String>[
@@ -158,7 +168,7 @@ class DecisionCard extends ConsumerWidget {
   });
 
   /// Welche.
-  final StoryDecision decision;
+  final EditorialDecision decision;
 
   /// Zurücknehmen, solange sie noch hier liegt.
   final VoidCallback onUndo;
@@ -179,7 +189,7 @@ class DecisionCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    final String way = decision.isApproval ? 'approve' : 'back';
+    final EditorialDecision decision = this.decision;
     final bool isHeld = decision.state == DecisionState.held;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -193,7 +203,7 @@ class DecisionCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           WholeWordText(
-            storyTitle(strings, decision.story),
+            decisionTitle(strings, decision),
             style: FactTypography.heading.copyWith(
               fontSize: 16,
               color: colors.ink,
@@ -203,12 +213,8 @@ class DecisionCard extends ConsumerWidget {
           Semantics(
             container: true,
             liveRegion: true,
-            child: Text(
-              strings.text(switch (decision.state) {
-                DecisionState.failed =>
-                  'editorial.failure.${decision.failure?.name}',
-                _ => 'editorial.state.$way.${decision.state.name}',
-              }),
+            child: WholeWordText(
+              decisionStateText(strings, decision),
               style: editorialText(colors).copyWith(
                 color: decision.state == DecisionState.failed
                     ? colors.redText
@@ -216,11 +222,13 @@ class DecisionCard extends ConsumerWidget {
               ),
             ),
           ),
-          if (decision.note.isNotEmpty) ...<Widget>[
+          if (decision case StoryDecision(
+            :final String note,
+          ) when note.isNotEmpty) ...<Widget>[
             const SizedBox(height: 6),
-            StoryWords(decision.note, style: editorialText(colors, 14)),
+            StoryWords(note, style: editorialText(colors, 14)),
           ],
-          if (isHeld || decision.isOpenAgain)
+          if (decision.canUndo || decision.isOpenAgain)
             Wrap(
               spacing: 8,
               children: <Widget>[
@@ -230,13 +238,14 @@ class DecisionCard extends ConsumerWidget {
                     label: strings.text('editorial.sendAgain'),
                     onPressed: onRetry,
                   ),
-                EditorialQuietButton(
-                  key: EditorialKeys.undo,
-                  label: strings.text(
-                    isHeld ? 'editorial.undo' : 'editorial.reopen',
+                if (decision.canUndo)
+                  EditorialQuietButton(
+                    key: EditorialKeys.undo,
+                    label: strings.text(
+                      isHeld ? 'editorial.undo' : 'editorial.reopen',
+                    ),
+                    onPressed: onUndo,
                   ),
-                  onPressed: onUndo,
-                ),
               ],
             )
           else
@@ -247,6 +256,62 @@ class DecisionCard extends ConsumerWidget {
   }
 }
 
-/// Der Titel der Geschichte in [decision].
-String decisionTitle(AppStrings strings, StoryDecision decision) =>
-    storyTitle(strings, decision.story);
+/// Worum es in [decision] geht.
+String decisionTitle(AppStrings strings, EditorialDecision decision) =>
+    switch (decision) {
+      StoryDecision(:final OpenStory story) => storyTitle(strings, story),
+      PhotoDecision(:final OpenStory? story) => photoTitle(strings, story),
+    };
+
+/// Wie es um [decision] steht.
+String decisionStateText(AppStrings strings, EditorialDecision decision) {
+  final bool isPhoto = decision is PhotoDecision;
+  if (decision.state == DecisionState.failed) {
+    final EditorialFailureKind? kind = decision.failure;
+    return <String>[
+      strings.text(
+        isPhoto &&
+                (kind == EditorialFailureKind.gone ||
+                    kind == EditorialFailureKind.refused)
+            ? 'editorial.photo.failure.${kind!.name}'
+            : 'editorial.failure.${kind?.name}',
+      ),
+      if (decision case PhotoDecision(
+        :final ReviewPhotoState now,
+      ) when now != ReviewPhotoState.uploaded)
+        strings.text('editorial.photo.now.${now.name}'),
+    ].join(' ');
+  }
+  final String way = switch (decision) {
+    _ when decision.state == DecisionState.sending => 'state.approve',
+    StoryDecision(isApproval: true) => 'state.approve',
+    StoryDecision() => 'state.back',
+    PhotoDecision(:final PhotoReview review) =>
+      'photo.state.${review.action.name}',
+  };
+  return strings.text('editorial.$way.${decision.state.name}');
+}
+
+/// Der Hinweis zu [decision] über den Knöpfen, solange sie noch hier liegt oder
+/// gescheitert ist.
+String decisionNotice(AppStrings strings, EditorialDecision decision) {
+  final bool isHeld = decision.state == DecisionState.held;
+  final String outcome = decision.failure == EditorialFailureKind.gone
+      ? 'gone'
+      : 'failed';
+  return switch (decision) {
+    StoryDecision(:final OpenStory story) => strings.text(
+      switch ((isHeld, decision.isApproval, decision.photo?.action)) {
+        (false, _, _) => 'editorial.held.$outcome',
+        (true, false, _) => 'editorial.held.back',
+        (true, true, null) => 'editorial.held.approve',
+        (true, true, PhotoAction.approve) => 'editorial.photo.held.with',
+        (true, true, _) => 'editorial.photo.held.without',
+      },
+      params: <String, String>{'title': storyTitle(strings, story)},
+    ),
+    PhotoDecision(:final PhotoReview review) => strings.text(
+      'editorial.photo.held.${isHeld ? review.action.name : outcome}',
+    ),
+  };
+}

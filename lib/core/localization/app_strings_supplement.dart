@@ -1964,6 +1964,103 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Server nimmt sie so nicht an. Öffne sie und sieh noch einmal darüber.',
     'editorial.sendAgain': 'Noch einmal schicken',
     'editorial.reopen': 'Wieder öffnen',
+    'editorial.photo.row': 'Foto dazu',
+    'editorial.photo.row.open': 'Noch nicht entschieden',
+    'editorial.photo.row.texts': 'Die Beschreibung fehlt noch',
+    'editorial.photo.row.take': 'Kommt mit auf die Karte',
+    'editorial.photo.row.refuse': 'Kommt nicht dazu: {reason}',
+    'editorial.photo.row.later': 'Wird später geprüft',
+    'editorial.photo.unknown':
+        'Ob ein Foto dabei ist, lässt sich gerade nicht laden. Gibt es eins, wartet es später auf der Übersicht.',
+    'editorial.photo.title': 'Passt das Foto?',
+    'editorial.photo.intro':
+        'Zoom hinein: Ist jemand zu erkennen oder ein Kennzeichen zu lesen?',
+    'editorial.photo.refuse': 'Nicht nehmen',
+    'editorial.photo.later': 'Foto später',
+    'editorial.photo.label': 'Foto zur Geschichte',
+    'editorial.photo.loading': 'Das Foto lädt',
+    'editorial.photo.failed':
+        'Das Foto lädt gerade nicht. Ungesehen lässt es sich nicht nehmen.',
+    'editorial.photo.missing':
+        'Das Foto lässt sich nicht öffnen. Vielleicht wurde es gerade entfernt.',
+    'editorial.photo.gone.title': 'Das Foto ist nicht mehr da',
+    'editorial.photo.gone.body':
+        'Es wurde entfernt, oder jemand anderes war schneller.',
+    'editorial.photo.unknownStory':
+        'Zu welcher Geschichte es gehört, sagt der Server noch nicht. Bist du beim Ort unsicher, lass es liegen.',
+    'editorial.photo.texts.title': 'Was ist darauf zu sehen?',
+    'editorial.photo.texts.intro':
+        'Für alle, die das Foto nicht sehen können. Ein Satz reicht.',
+    'editorial.photo.texts.same': 'Das ist derselbe Satz wie auf Deutsch.',
+    'editorial.photo.text.de': 'Auf Deutsch',
+    'editorial.photo.text.en': 'Auf Englisch',
+    'editorial.photo.show': 'Foto zeigen',
+    'editorial.photo.why': 'Warum nicht?',
+    'editorial.photo.why.intro':
+        'Die Person liest den Grund bei ihrer Geschichte.',
+    'editorial.photo.whyRemove': 'Warum muss es weg?',
+    'editorial.photo.whyRemove.intro':
+        'Ein entferntes Foto kommt nicht zurück. Die Person liest den Grund.',
+    'editorial.photo.reason.person': 'Jemand ist zu erkennen',
+    'editorial.photo.reason.plate': 'Kennzeichen lesbar',
+    'editorial.photo.reason.wrongPlace': 'Nicht dieser Ort',
+    'editorial.photo.reason.notOwn': 'Nicht selbst gemacht',
+    'editorial.photo.reason.blurry': 'Unscharf',
+    'editorial.photo.reason.unsuitable': 'Passt nicht zur Geschichte',
+    'editorial.photo.back.waits':
+        'Das Foto bleibt dabei. Du prüfst es mit der neuen Fassung.',
+    'editorial.photo.back.refused': 'Das Foto lehnst du mit ab: {reason}.',
+    'editorial.photos.waiting.one': '{n} Foto wartet',
+    'editorial.photos.waiting.other': '{n} Fotos warten',
+    'editorial.photos.reported': 'Gemeldet: {n}',
+    'editorial.photos.off':
+        'Fotos prüfen geht noch nicht, dem Server fehlt es noch.',
+    'editorial.photos.title': 'Fotos',
+    'editorial.photos.intro':
+        'Die Geschichte dazu ist schon entschieden, oder jemand hat das Foto gemeldet.',
+    'editorial.photos.empty': 'Gerade wartet kein Foto.',
+    'editorial.photos.hidden': 'Gemeldet und ausgeblendet',
+    'editorial.photos.stillShown': 'Gemeldet, noch zu sehen',
+    'editorial.photo.of': 'Foto zu „{title}“',
+    'editorial.photo.ofUnknown': 'Foto zu einer Geschichte',
+    'editorial.photo.report.hidden': 'Dieses Foto ist gerade ausgeblendet',
+    'editorial.photo.report.published': 'Dieses Foto wurde gemeldet',
+    'editorial.photo.report.label': 'Was gemeldet wurde',
+    'editorial.photo.report.before':
+        'Nach einer Meldung durfte es schon einmal bleiben.',
+    'editorial.photo.report.depictsMe': 'Ich bin auf dem Bild',
+    'editorial.photo.report.myPhoto': 'Das ist mein Foto',
+    'editorial.photo.restore': 'Wieder zeigen',
+    'editorial.photo.keep': 'Stehen lassen',
+    'editorial.photo.remove': 'Entfernen',
+    'editorial.photo.held.with':
+        '„{title}“ kommt gleich mit Foto auf die Karte.',
+    'editorial.photo.held.without':
+        '„{title}“ kommt gleich ohne das Foto auf die Karte.',
+    'editorial.photo.held.approve': 'Das Foto ist gleich zu sehen.',
+    'editorial.photo.held.reject': 'Das Foto wird gleich abgelehnt.',
+    'editorial.photo.held.restore': 'Die Meldung zum Foto ist gleich erledigt.',
+    'editorial.photo.held.remove': 'Das Foto wird gleich entfernt.',
+    'editorial.photo.held.failed':
+        'Deine Entscheidung zum Foto ist nicht angekommen. Sie liegt noch hier.',
+    'editorial.photo.held.gone':
+        'Beim Foto war jemand schneller, oder es wurde entfernt.',
+    'editorial.photo.state.approve.held': 'Ist gleich zu sehen',
+    'editorial.photo.state.approve.done': 'Freigegeben',
+    'editorial.photo.state.reject.held': 'Wird gleich abgelehnt',
+    'editorial.photo.state.reject.done': 'Abgelehnt',
+    'editorial.photo.state.restore.held': 'Meldung ist gleich erledigt',
+    'editorial.photo.state.restore.done': 'Meldung erledigt, das Foto bleibt',
+    'editorial.photo.state.remove.held': 'Wird gleich entfernt',
+    'editorial.photo.state.remove.done': 'Entfernt',
+    'editorial.photo.failure.gone':
+        'Darüber war schon entschieden. Von dir ist nichts angekommen.',
+    'editorial.photo.failure.refused':
+        'Der Server nimmt es so nicht an. Öffne das Foto und sieh noch einmal darüber.',
+    'editorial.photo.now.published': 'Das Foto ist freigegeben.',
+    'editorial.photo.now.hidden': 'Das Foto ist ausgeblendet.',
+    'editorial.photo.now.rejected': 'Das Foto ist abgelehnt.',
+    'editorial.photo.now.removed': 'Das Foto wurde entfernt.',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -3586,6 +3683,104 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "The server won't accept it like this. Open it and take another look.",
     'editorial.sendAgain': 'Send again',
     'editorial.reopen': 'Open again',
+    'editorial.photo.row': 'Photo',
+    'editorial.photo.row.open': 'Not decided yet',
+    'editorial.photo.row.texts': 'Still needs a description',
+    'editorial.photo.row.take': 'Goes on the map too',
+    'editorial.photo.row.refuse': 'Left out: {reason}',
+    'editorial.photo.row.later': 'Will be checked later',
+    'editorial.photo.unknown':
+        'We can’t tell right now whether there’s a photo. If there is one, it’ll be on the overview later.',
+    'editorial.photo.title': 'Does the photo work?',
+    'editorial.photo.intro':
+        'Zoom in. Can you recognize anyone or read a license plate?',
+    'editorial.photo.refuse': 'Leave it out',
+    'editorial.photo.later': 'Photo later',
+    'editorial.photo.label': 'Photo for the story',
+    'editorial.photo.loading': 'Loading the photo',
+    'editorial.photo.failed':
+        'The photo won’t load right now. You can’t take it without seeing it.',
+    'editorial.photo.missing':
+        'The photo can’t be opened. It may have just been removed.',
+    'editorial.photo.gone.title': 'The photo is gone',
+    'editorial.photo.gone.body':
+        'It was removed, or someone else got to it first.',
+    'editorial.photo.unknownStory':
+        'The server doesn’t say which story it belongs to yet. If you’re not sure about the place, leave it for now.',
+    'editorial.photo.texts.title': 'What does it show?',
+    'editorial.photo.texts.intro':
+        'This is for people who can’t see the photo. One sentence is enough.',
+    'editorial.photo.texts.same': 'That’s the same sentence as the German one.',
+    'editorial.photo.text.de': 'In German',
+    'editorial.photo.text.en': 'In English',
+    'editorial.photo.show': 'Show the photo',
+    'editorial.photo.why': 'Why not?',
+    'editorial.photo.why.intro':
+        'The person will see the reason with their story.',
+    'editorial.photo.whyRemove': 'Why does it have to go?',
+    'editorial.photo.whyRemove.intro':
+        'Once a photo is removed, it’s gone for good. The person will see the reason.',
+    'editorial.photo.reason.person': 'Someone can be recognized',
+    'editorial.photo.reason.plate': 'Readable license plate',
+    'editorial.photo.reason.wrongPlace': 'Not this place',
+    'editorial.photo.reason.notOwn': 'Not their own photo',
+    'editorial.photo.reason.blurry': 'Blurry',
+    'editorial.photo.reason.unsuitable': 'Doesn’t fit the story',
+    'editorial.photo.back.waits':
+        'The photo stays with it. You’ll check it with the new version.',
+    'editorial.photo.back.refused':
+        'You’re also turning down the photo: {reason}.',
+    'editorial.photos.waiting.one': '{n} photo is waiting',
+    'editorial.photos.waiting.other': '{n} photos are waiting',
+    'editorial.photos.reported': 'Reported: {n}',
+    'editorial.photos.off':
+        'You can’t check photos yet. The server doesn’t support it.',
+    'editorial.photos.title': 'Photos',
+    'editorial.photos.intro':
+        'The story has already been decided, or someone reported the photo.',
+    'editorial.photos.empty': 'No photos are waiting.',
+    'editorial.photos.hidden': 'Reported and hidden',
+    'editorial.photos.stillShown': 'Reported, still showing',
+    'editorial.photo.of': 'Photo for “{title}”',
+    'editorial.photo.ofUnknown': 'Photo for a story',
+    'editorial.photo.report.hidden': 'This photo is hidden right now',
+    'editorial.photo.report.published': 'This photo was reported',
+    'editorial.photo.report.label': 'What people reported',
+    'editorial.photo.report.before': 'It was reported before and stayed up.',
+    'editorial.photo.report.depictsMe': 'I’m in this picture',
+    'editorial.photo.report.myPhoto': 'This is my photo',
+    'editorial.photo.restore': 'Show it again',
+    'editorial.photo.keep': 'Keep it up',
+    'editorial.photo.remove': 'Remove',
+    'editorial.photo.held.with':
+        '“{title}” is about to go on the map with its photo.',
+    'editorial.photo.held.without':
+        '“{title}” is about to go on the map without the photo.',
+    'editorial.photo.held.approve': 'The photo is about to show.',
+    'editorial.photo.held.reject': 'The photo is about to be turned down.',
+    'editorial.photo.held.restore':
+        'The report on the photo is about to be closed.',
+    'editorial.photo.held.remove': 'The photo is about to be removed.',
+    'editorial.photo.held.failed':
+        'Your decision on the photo didn’t go through. It’s still here.',
+    'editorial.photo.held.gone':
+        'Someone else got to the photo first, or it was removed.',
+    'editorial.photo.state.approve.held': 'About to show',
+    'editorial.photo.state.approve.done': 'Approved',
+    'editorial.photo.state.reject.held': 'About to be turned down',
+    'editorial.photo.state.reject.done': 'Turned down',
+    'editorial.photo.state.restore.held': 'Report about to be closed',
+    'editorial.photo.state.restore.done': 'Report closed, the photo stays',
+    'editorial.photo.state.remove.held': 'About to be removed',
+    'editorial.photo.state.remove.done': 'Removed',
+    'editorial.photo.failure.gone':
+        'This was already decided. Nothing from you was saved.',
+    'editorial.photo.failure.refused':
+        'The server won’t accept it like this. Open the photo and take another look.',
+    'editorial.photo.now.published': 'The photo is approved.',
+    'editorial.photo.now.hidden': 'The photo is hidden.',
+    'editorial.photo.now.rejected': 'The photo was turned down.',
+    'editorial.photo.now.removed': 'The photo was removed.',
   },
 };
 

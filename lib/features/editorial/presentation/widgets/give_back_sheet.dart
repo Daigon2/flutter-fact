@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/editorial/application/editorial_providers.dart';
 import 'package:fact_app/features/editorial/domain/editorial_repository.dart';
@@ -23,24 +24,29 @@ const List<String> giveBackReasons = <String>[
 ];
 
 /// Fragt, was die Person wissen soll. `null`, wenn es doch nicht zurückgeht.
-Future<String?> showGiveBackSheet(BuildContext context, OpenStory story) =>
-    showModalBottomSheet<String>(
-      context: context,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: context.factColors.surface2,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (BuildContext context) => GiveBackSheet(story: story),
-    );
+/// [photoNote] sagt, was mit ihrem Foto geschieht.
+Future<String?> showGiveBackSheet(
+  BuildContext context,
+  OpenStory story, {
+  String? photoNote,
+}) => showModalBottomSheet<String>(
+  context: context,
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: context.factColors.surface2,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+  ),
+  builder: (BuildContext context) =>
+      GiveBackSheet(story: story, photoNote: photoNote),
+);
 
 /// Das Blatt dazu.
 class GiveBackSheet extends ConsumerStatefulWidget {
   /// Erzeugt es.
-  const GiveBackSheet({required this.story, super.key});
+  const GiveBackSheet({required this.story, this.photoNote, super.key});
 
   /// Das Feld für den Satz.
   static const Key noteKey = Key('editorial-note');
@@ -53,6 +59,9 @@ class GiveBackSheet extends ConsumerStatefulWidget {
 
   /// Worüber.
   final OpenStory story;
+
+  /// Was mit dem Foto geschieht, `null` ohne eines.
+  final String? photoNote;
 
   @override
   ConsumerState<GiveBackSheet> createState() => _GiveBackSheetState();
@@ -157,6 +166,10 @@ class _GiveBackSheetState extends ConsumerState<GiveBackSheet> {
               strings.text('editorial.back.again'),
               style: editorialText(colors, 13.5),
             ),
+            if (widget.photoNote case final String note) ...<Widget>[
+              const SizedBox(height: 6),
+              WholeWordText(note, style: editorialText(colors, 13.5)),
+            ],
             const SizedBox(height: 16),
             PrimaryButton(
               key: GiveBackSheet.sendKey,
