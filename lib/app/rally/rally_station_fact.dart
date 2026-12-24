@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
@@ -100,7 +101,13 @@ class _RallyStationFactState extends ConsumerState<RallyStationFact> {
         if (isGone)
           PlayText(strings.text('rally.fact.archived'))
         else if (isCollected)
-          PlayText('✓ ${strings.text('rally.fact.collected')}')
+          Row(
+            spacing: 6,
+            children: <Widget>[
+              Icon(Icons.check, size: 20, color: context.factColors.ink2),
+              Expanded(child: PlayText(strings.text('rally.fact.collected'))),
+            ],
+          )
         else if (isGuest)
           PlayText(strings.text('rally.fact.guest'))
         else ...<Widget>[

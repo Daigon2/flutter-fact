@@ -9,6 +9,8 @@ import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/color_symbol.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -504,7 +506,7 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
     final double bearing => TourArrow(bearing: bearing),
     null => const SizedBox.square(
       dimension: 40,
-      child: Icon(Icons.place, color: Colors.white, size: 26),
+      child: InkSymbol(AppSymbols.pin, color: Colors.white, size: 28),
     ),
   };
 

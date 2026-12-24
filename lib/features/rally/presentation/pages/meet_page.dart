@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/open_appointment.dart';
@@ -176,7 +178,7 @@ class _MeetPageState extends ConsumerState<MeetPage> {
           open.sync == RoundSync.refreshing) {
         return <Widget>[
           RoundNotice(
-            symbol: Icons.hourglass_empty,
+            symbol: PlaySymbols.hourglass,
             isLive: true,
             text: strings.text('round.sending'),
           ),
@@ -189,7 +191,7 @@ class _MeetPageState extends ConsumerState<MeetPage> {
     }
     return <Widget>[
       RoundNotice(
-        symbol: Icons.event_busy_outlined,
+        symbol: PlaySymbols.calendarOver,
         isLive: true,
         title: isCancelled ? strings.text('round.room.cancelled.title') : null,
         text: strings.text(
@@ -209,29 +211,39 @@ class _MeetPageState extends ConsumerState<MeetPage> {
   }
 
   List<Widget> _syncNotices(AppStrings strings, OpenAppointment open) {
-    Widget notice(String key, {String? titleKey, bool canRetry = true}) =>
-        RoundNotice(
-          symbol: Icons.wifi_off,
-          tone: RoundTone.warning,
-          isLive: true,
-          title: titleKey == null ? null : strings.text(titleKey),
-          text: strings.text(key),
-          child: canRetry
-              ? RoundQuietButton(
-                  key: MeetPage.retryKey,
-                  label: strings.text('round.retry'),
-                  onPressed: () =>
-                      reportDetached(_open(), origin: 'rally.meet.retry'),
-                )
-              : null,
-        );
+    Widget notice(
+      AppSymbol symbol,
+      String key, {
+      String? titleKey,
+      bool canRetry = true,
+    }) => RoundNotice(
+      symbol: symbol,
+      tone: RoundTone.warning,
+      isLive: true,
+      title: titleKey == null ? null : strings.text(titleKey),
+      text: strings.text(key),
+      child: canRetry
+          ? RoundQuietButton(
+              key: MeetPage.retryKey,
+              label: strings.text('round.retry'),
+              onPressed: () =>
+                  reportDetached(_open(), origin: 'rally.meet.retry'),
+            )
+          : null,
+    );
     return switch (open.sync) {
       RoundSync.offline => <Widget>[
-        notice('round.room.offline.body', titleKey: 'round.room.offline.title'),
+        notice(
+          PlaySymbols.offline,
+          'round.room.offline.body',
+          titleKey: 'round.room.offline.title',
+        ),
       ],
-      RoundSync.switchedOff => <Widget>[notice('rally.sync.off')],
+      RoundSync.switchedOff => <Widget>[
+        notice(PlaySymbols.hourglass, 'rally.sync.off'),
+      ],
       RoundSync.updateRequired => <Widget>[
-        notice('round.fail.update', canRetry: false),
+        notice(PlaySymbols.phone, 'round.fail.update', canRetry: false),
       ],
       RoundSync.live ||
       RoundSync.asking ||

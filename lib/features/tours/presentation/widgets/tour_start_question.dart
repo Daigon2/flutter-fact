@@ -7,6 +7,10 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -60,13 +64,13 @@ class TourStartQuestion extends ConsumerWidget {
     final TourStartChoices choices = ref.watch(
       tourStartChoicesProvider(wish.wantsHighlights),
     );
-    Widget spot(TourSpotChoice choice, IconData icon, {String? why}) {
+    Widget spot(TourSpotChoice choice, AppSymbol symbol, {String? why}) {
       final List<String> detail = <String>[
         ?why,
         if (choice.meters case final double meters) _distance(meters, strings),
       ];
       return StepChoice(
-        leading: Icon(icon),
+        leading: InkSymbol(symbol),
         title: choice.spot.nameIn(strings.language.code),
         detail: detail.isEmpty ? null : detail.join(', '),
         isChosen: start?.spotId == choice.spot.id,
@@ -83,14 +87,14 @@ class TourStartQuestion extends ConsumerWidget {
         if (choices.highlights case final TourSpotChoice center)
           spot(
             center,
-            Icons.star_rounded,
+            PlaySymbols.star,
             why: strings.text('walk.start.highlights'),
           ),
         _own(ref, strings, planning),
         for (final TourSpotChoice choice in choices.near)
-          spot(choice, Icons.place_outlined),
+          spot(choice, AppSymbols.pin),
         StepChoice(
-          leading: const Icon(Icons.search),
+          leading: const InkSymbol(PlaySymbols.magnifier),
           title: strings.text('walk.elsewhere'),
           detail: isElsewhere
               ? tourStartName(start!, wish.startName, strings)
@@ -125,7 +129,7 @@ class TourStartQuestion extends ConsumerWidget {
     final TourFix? fix = ref.watch(tourFreshFixProvider(TourFix.freshFor));
     if (fix == null && access != TourLocationAccess.granted) {
       return StepChoice(
-        leading: const Icon(Icons.my_location),
+        leading: const InkSymbol(PlaySymbols.position),
         title: strings.text('walk.start.share'),
         detail: access == TourLocationAccess.off
             ? strings.text('walk.start.off')
@@ -134,7 +138,7 @@ class TourStartQuestion extends ConsumerWidget {
       );
     }
     return StepChoice(
-      leading: const Icon(Icons.my_location),
+      leading: const InkSymbol(PlaySymbols.position),
       title: strings.text('walk.start.here'),
       detail: fix == null
           ? '${strings.text('walk.searching')} …'
@@ -225,13 +229,13 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
         ],
         if (!isTyped)
           StepChoice(
-            leading: const Icon(Icons.map_outlined),
+            leading: const InkSymbol(AppSymbols.foldedMap),
             title: strings.text('walk.start.onMap'),
             onTap: _planning.openPin,
           ),
         for (final TourStartSpot spot in spots)
           StepChoice(
-            leading: const Icon(Icons.place_outlined),
+            leading: const InkSymbol(AppSymbols.pin),
             title: spot.nameIn(strings.language.code),
             onTap: () => _planning.choose(spot.start),
           ),
@@ -267,7 +271,7 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
     return <Widget>[
       for (final FoundPlace place in found.places.take(room))
         StepChoice(
-          leading: const Icon(Icons.home_outlined),
+          leading: const InkSymbol(PlaySymbols.house),
           title: place.name,
           detail: place.detail.isEmpty ? null : place.detail,
           onTap: () => _take(place),

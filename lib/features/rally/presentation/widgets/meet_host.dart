@@ -5,6 +5,10 @@ library;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/rally/application/open_appointment.dart';
@@ -378,26 +382,30 @@ class _MeetHostState extends ConsumerState<MeetHost> {
           ? _Step.phones
           : _Step.missing,
     );
-    MeetRow row(MeetEdit edit, IconData icon, String titleKey, String value) =>
-        MeetRow(
-          key: MeetHost.rowKey(edit),
-          leading: Icon(icon),
-          title: strings.text(titleKey),
-          detail: value,
-          label: strings.text(
-            'rally.meet.row.change',
-            params: <String, String>{
-              'label': strings.text(titleKey),
-              'value': value,
-            },
-          ),
-          onTap: () => _ask(edit),
-        );
+    MeetRow row(
+      MeetEdit edit,
+      AppSymbol symbol,
+      String titleKey,
+      String value,
+    ) => MeetRow(
+      key: MeetHost.rowKey(edit),
+      leading: InkSymbol(symbol),
+      title: strings.text(titleKey),
+      detail: value,
+      label: strings.text(
+        'rally.meet.row.change',
+        params: <String, String>{
+          'label': strings.text(titleKey),
+          'value': value,
+        },
+      ),
+      onTap: () => _ask(edit),
+    );
     return <Widget>[
       AppointmentCard(round: _round, strings: strings, now: now),
       if (days != null && days < 0)
         RoundNotice(
-          symbol: Icons.event_busy_outlined,
+          symbol: PlaySymbols.calendarOver,
           tone: RoundTone.gold,
           text: strings.text('rally.meet.home.pastBody'),
         ),
@@ -428,13 +436,13 @@ class _MeetHostState extends ConsumerState<MeetHost> {
       MeetRows(<Widget>[
         row(
           MeetEdit.when,
-          Icons.event_outlined,
+          PlaySymbols.calendar,
           'rally.meet.row.when',
           appointmentText(context, strings, settings.appointment),
         ),
         row(
           MeetEdit.guests,
-          Icons.checklist,
+          PlaySymbols.guestList,
           'rally.meet.row.guests',
           _planned.guests.isEmpty
               ? strings.text('rally.meet.guests.none')
@@ -445,7 +453,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
         ),
         row(
           MeetEdit.phones,
-          Icons.smartphone,
+          PlaySymbols.phone,
           'rally.meet.row.phones',
           strings.text(
             _planned.isTeamPhones
@@ -455,14 +463,14 @@ class _MeetHostState extends ConsumerState<MeetHost> {
         ),
         row(
           MeetEdit.teams,
-          Icons.flag_outlined,
+          PlaySymbols.flags,
           'rally.meet.row.teams',
           strings.plural('rally.meet.teams.count', _round.teamCount),
         ),
         if (!_planned.isTeamPhones)
           row(
             MeetEdit.split,
-            Icons.shuffle,
+            splitSymbol(settings.assignment),
             'rally.meet.row.split',
             strings.text(switch (settings.assignment) {
               TeamAssignment.draw => 'rally.meet.split.draw',
@@ -590,7 +598,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
         ),
       if (isTooFew)
         RoundNotice(
-          symbol: Icons.info_outline,
+          symbol: AppSymbols.team,
           tone: RoundTone.gold,
           text: there < PlanRules.minTeams
               ? strings.text('rally.meet.missing.few')
@@ -754,7 +762,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
         for (final int no in teams) _phoneRow(strings, no),
         MeetRow(
           key: MeetHost.rowKey(MeetEdit.mine),
-          leading: const Icon(Icons.smartphone),
+          leading: const InkSymbol(PlaySymbols.phone),
           title: strings.text('rally.meet.connect.mine'),
           detail: mine == null ? null : teamName(strings, mine),
           onTap: () => _ask(MeetEdit.mine),
@@ -870,7 +878,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
     return text == null
         ? null
         : RoundNotice(
-            symbol: Icons.info_outline,
+            symbol: PlaySymbols.warning,
             tone: RoundTone.warning,
             isLive: true,
             text: text,

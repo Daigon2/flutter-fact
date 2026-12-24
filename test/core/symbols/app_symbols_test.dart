@@ -1,11 +1,16 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
-import 'package:flutter/widgets.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/theme/colors.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Der Kasten um das Gemalte. `Path.getBounds` zählt bei Bögen die Griffe mit.
@@ -23,15 +28,21 @@ Rect drawnBounds(String data) {
 
 /// Die eigenen Zeichen (P140): Raster, Töne und Pinsel.
 void main() {
+  const List<AppSymbol> all = <AppSymbol>[
+    ...AppSymbols.all,
+    ...PlaySymbols.all,
+  ];
+
   test('jedes Zeichen hat einen eigenen Namen', () {
     final Set<String> names = <String>{
-      for (final AppSymbol symbol in AppSymbols.all) symbol.name,
+      for (final AppSymbol symbol in all) symbol.name,
     };
-    expect(names, hasLength(AppSymbols.all.length));
+    expect(names, hasLength(all.length));
     expect(AppSymbols.all, hasLength(39));
+    expect(PlaySymbols.all, hasLength(17));
   });
 
-  for (final AppSymbol symbol in AppSymbols.all) {
+  for (final AppSymbol symbol in all) {
     test('${symbol.name} bleibt im Raster und füllt es aus', () {
       Rect? bounds;
       for (final SymbolPart part in symbol.parts) {
@@ -148,5 +159,54 @@ void main() {
       findsNothing,
     );
     handle.dispose();
+  });
+
+  for (final (String ground, ThemeData theme, bool isOnDark)
+      in <(String, ThemeData, bool)>[
+        ('hellem', FactTheme.light(), false),
+        ('dunklem', FactTheme.dark(), true),
+      ]) {
+    test('auf $ground Grund hebt sich jeder Hauptton ab', () {
+      final double base = theme
+          .extension<FactColors>()!
+          .surface
+          .computeLuminance();
+      for (final AppSymbol symbol in all) {
+        final double ink = symbolColorsOf(
+          symbol,
+          isOnDark: isOnDark,
+        ).main.computeLuminance();
+        final double ratio =
+            (math.max(ink, base) + 0.05) / (math.min(ink, base) + 0.05);
+        expect(ratio, greaterThanOrEqualTo(3), reason: symbol.name);
+      }
+    });
+  }
+
+  testWidgets('bunt ist die Münze immer die eine, in Zeilen folgt das Zeichen '
+      'der Zeile', (tester) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: IconTheme(
+          data: IconThemeData(size: 22, color: Color(0xFF112233)),
+          child: Row(
+            children: <Widget>[
+              ColorSymbol(AppSymbols.coin, size: 24),
+              InkSymbol(PlaySymbols.phone),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(AppCoin), findsOneWidget);
+    final SymbolIcon phone = tester.widget<SymbolIcon>(
+      find.descendant(
+        of: find.byType(InkSymbol),
+        matching: find.byType(SymbolIcon),
+      ),
+    );
+    expect(phone.size, 22);
+    expect(phone.colors, SymbolColors.ink(const Color(0xFF112233)));
   });
 }

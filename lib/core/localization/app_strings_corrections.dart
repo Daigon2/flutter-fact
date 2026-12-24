@@ -42,6 +42,9 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'Goldener Ballon neben deiner Figur',
       now: 'Goldener Kreis auf der Karte',
     ),
+    // P140: Das Zeichen steht daneben, nicht im Text.
+    'tour.start.here': (was: '📍 Mein Standort', now: 'Mein Standort'),
+    'tour.start.other': (was: '🚩 Anderer Ort', now: 'Anderer Ort'),
   },
   AppLanguage.en: <String, ({String was, String now})>{
     'audio.dialog.activate': (was: 'Activate', now: 'Turn on'),
@@ -486,6 +489,8 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'Get within 50 m to collect this fact here.',
       now: 'Get within 50 m to collect this story here.',
     ),
+    'tour.start.here': (was: '📍 Where I am', now: 'Where I am'),
+    'tour.start.other': (was: '🚩 Somewhere else', now: 'Somewhere else'),
     'tour.themeLabel': (
       was: 'What fits today?',
       now: 'What are you in the mood for?',

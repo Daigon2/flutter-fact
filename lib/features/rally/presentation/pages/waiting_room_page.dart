@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -226,7 +229,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
     if (current.wasRemoved) {
       return _over(
         strings,
-        icon: '👋',
+        symbol: PlaySymbols.hand,
         titleKey: 'rally.play.removed.title',
         bodyKey: 'round.room.removed.body',
       );
@@ -241,7 +244,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
         RoundSync.updateRequired => <Widget>[_update(strings)],
         RoundSync.live => _over(
           strings,
-          icon: '🔎',
+          symbol: PlaySymbols.magnifier,
           titleKey: 'round.room.gone.title',
           bodyKey: 'round.room.cancelled.body',
         ),
@@ -256,13 +259,13 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
         round.closedBecause == RoundClosing.expired
             ? _over(
                 strings,
-                icon: '⏳',
+                symbol: PlaySymbols.hourglass,
                 titleKey: 'round.room.expired.title',
                 bodyKey: 'round.room.expired.body',
               )
             : _over(
                 strings,
-                icon: '👋',
+                symbol: PlaySymbols.hand,
                 titleKey: 'round.room.cancelled.title',
                 bodyKey: 'round.room.cancelled.body',
               ),
@@ -279,7 +282,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
   );
 
   Widget _offline(AppStrings strings) => RoundNotice(
-    icon: '📶',
+    symbol: PlaySymbols.offline,
     tone: RoundTone.warning,
     isLive: true,
     title: strings.text('round.room.offline.title'),
@@ -287,7 +290,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
   );
 
   Widget _switchedOff(AppStrings strings) => RoundNotice(
-    icon: '⏸️',
+    symbol: PlaySymbols.hourglass,
     tone: RoundTone.warning,
     isLive: true,
     text: strings.text('rally.sync.off'),
@@ -302,19 +305,19 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
   );
 
   Widget _update(AppStrings strings) => RoundNotice(
-    icon: '⬆️',
+    symbol: PlaySymbols.phone,
     tone: RoundTone.warning,
     text: strings.text('round.fail.update'),
   );
 
   List<Widget> _over(
     AppStrings strings, {
-    required String icon,
+    required AppSymbol symbol,
     required String titleKey,
     required String bodyKey,
   }) => <Widget>[
     RoundNotice(
-      icon: icon,
+      symbol: symbol,
       isLive: true,
       title: strings.text(titleKey),
       text: strings.text(bodyKey),
@@ -383,7 +386,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
             : null,
       ),
       RoundNotice(
-        icon: round.teamCount == 1 ? '🤝' : '⚔️',
+        symbol: round.teamCount == 1 ? AppSymbols.team : PlaySymbols.flags,
         isLive: true,
         text: strings.text(
           round.teamCount == 1
@@ -394,13 +397,13 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
       if (room.mayStart) ..._start(strings, room, acting),
       if (_failureText(acting, strings) case final String text)
         RoundNotice(
-          icon: '⚠️',
+          symbol: PlaySymbols.warning,
           tone: RoundTone.warning,
           isLive: true,
           text: text,
         ),
       _facts(strings, round),
-      RoundNotice(icon: '📍', text: strings.text('round.room.tip')),
+      RoundNotice(symbol: AppSymbols.pin, text: strings.text('round.room.tip')),
       if (!me.isLead) ?code,
       _exits(strings, room, acting),
     ];
@@ -424,7 +427,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
     final RoundMember? lead = room.lead;
     if (lead == null) {
       return RoundNotice(
-        icon: '🚀',
+        symbol: AppSymbols.shoe,
         tone: RoundTone.gold,
         isLive: true,
         text: strings.text('round.room.noLead'),
@@ -434,7 +437,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
       'name': roundNameOf(lead, strings),
     };
     return RoundNotice(
-      icon: room.mayStart ? '🚀' : '⏳',
+      symbol: room.mayStart ? AppSymbols.shoe : PlaySymbols.hourglass,
       tone: RoundTone.gold,
       isLive: true,
       title: room.mayStart
@@ -458,14 +461,14 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
     return <Widget>[
       if (room.missing > 0)
         RoundNotice(
-          icon: '🫂',
+          symbol: AppSymbols.team,
           tone: RoundTone.warning,
           text: strings.text('round.room.missing'),
           child: oneTeam,
         )
       else if (room.isUnfair)
         RoundNotice(
-          icon: '⚖️',
+          symbol: PlaySymbols.scales,
           tone: RoundTone.warning,
           text: strings.text('rally.quick.lobby.unfair'),
           child: oneTeam,
