@@ -1653,6 +1653,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.discardTitle': 'Entwurf verwerfen?',
     'rally.plan.discardBody':
         'Er liegt nur auf diesem Handy und lässt sich danach nicht zurückholen.',
+    'rally.save.title': 'Diesen Weg behalten?',
+    'rally.save.body':
+        'Speicher ihn als eigene Rallye. Dann kannst du ihn ändern und andere damit losschicken.',
+    'rally.save.guest':
+        'Mit einem Konto kannst du ihn als eigene Rallye speichern und andere damit losschicken.',
+    'rally.save.save': 'Weg speichern',
+    'rally.save.name': 'Runde vom {date}',
+    'rally.save.doneTitle': 'Gespeichert',
+    'rally.save.done': 'Du findest den Weg unter „Spielen“ bei deinen Rallyes.',
+    'rally.save.open': 'Ansehen',
+    'rally.save.full':
+        'Du hast schon {n} Rallyes gespeichert. Lösch unter „Spielen“ eine davon, dann passt dieser Weg dazu.',
     'rally.plan.save': 'Speichern',
     'rally.plan.invite': 'Gäste einladen',
     'rally.plan.later': 'Später',
@@ -4245,6 +4257,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.discardTitle': 'Discard this draft?',
     'rally.plan.discardBody':
         'It’s only on this phone and can’t be brought back afterwards.',
+    'rally.save.title': 'Keep this route?',
+    'rally.save.body':
+        'Save it as your own rally. Then you can change it and send others out on it.',
+    'rally.save.guest':
+        'With an account, you can save it as your own rally and send others out on it.',
+    'rally.save.save': 'Save the route',
+    'rally.save.name': 'Round from {date}',
+    'rally.save.doneTitle': 'Saved',
+    'rally.save.done': 'You’ll find the route under “Play”, with your rallies.',
+    'rally.save.open': 'Take a look',
+    'rally.save.full':
+        'You already have {n} saved rallies. Delete one under “Play” to make room for this route.',
     'rally.plan.save': 'Save',
     'rally.plan.invite': 'Invite guests',
     'rally.plan.later': 'Later',

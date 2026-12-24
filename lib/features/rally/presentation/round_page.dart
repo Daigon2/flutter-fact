@@ -18,6 +18,7 @@ import 'package:fact_app/features/rally/domain/arrival_rule.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/round_clock.dart';
 import 'package:fact_app/features/rally/domain/round_invite.dart';
 import 'package:fact_app/features/rally/domain/round_view.dart';
@@ -61,6 +62,7 @@ class RoundPage extends ConsumerStatefulWidget {
     this.onPickTeam,
     this.onReport,
     this.onReportStation,
+    this.onOpenPlan,
     super.key,
   });
 
@@ -97,6 +99,9 @@ class RoundPage extends ConsumerStatefulWidget {
 
   /// Meldet, was die Leitung an einer Station geschrieben hat.
   final ValueChanged<RoundStation>? onReportStation;
+
+  /// Öffnet den Plan, der aus einer schnellen Runde entstand (T143).
+  final ValueChanged<PlanId>? onOpenPlan;
 
   /// Führt zum Anlegen eines Kontos.
   final VoidCallback onCreateAccount;
@@ -322,6 +327,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
           onShowStation: (int station) => setState(() => _walk.show(station)),
           onCreateAccount: widget.onCreateAccount,
           onReport: widget.onReport,
+          onOpenPlan: widget.onOpenPlan,
           onErase: round.planned != null && round.me.isLead && !_isBusy
               ? _erase
               : null,

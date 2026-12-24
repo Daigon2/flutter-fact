@@ -16,6 +16,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/user_location
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/round_page.dart';
 import 'package:fact_app/services/links/link_providers.dart';
@@ -68,6 +69,7 @@ class RallyRoundPage extends ConsumerWidget {
     required this.onPickTeam,
     this.onReport,
     this.onReportStation,
+    this.onOpenPlan,
     super.key,
   });
 
@@ -91,6 +93,9 @@ class RallyRoundPage extends ConsumerWidget {
 
   /// Meldet, was die Leitung an einer Station geschrieben hat.
   final ValueChanged<RoundStation>? onReportStation;
+
+  /// Öffnet den Plan, der aus einer schnellen Runde entstand.
+  final ValueChanged<PlanId>? onOpenPlan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -133,6 +138,7 @@ class RallyRoundPage extends ConsumerWidget {
       onPickTeam: onPickTeam,
       onReport: onReport,
       onReportStation: onReportStation,
+      onOpenPlan: onOpenPlan,
     );
   }
 

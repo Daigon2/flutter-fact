@@ -1492,6 +1492,8 @@ class RallyRoundRoute extends GoRouteData with $RallyRoundRoute {
         unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
     onPickTeam: (RoundId round) =>
         RallyMeetRoute(id: round.value).pushReplacement(context),
+    onOpenPlan: (PlanId plan) =>
+        unawaited(RallyPlannerRoute(id: plan.value).push<void>(context)),
   ).inColumn();
 }
 

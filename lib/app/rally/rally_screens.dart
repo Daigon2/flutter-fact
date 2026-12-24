@@ -198,6 +198,7 @@ class RallyRoundScreen extends ConsumerWidget {
     required this.onOpenFact,
     required this.onCreateAccount,
     required this.onPickTeam,
+    required this.onOpenPlan,
     super.key,
   });
 
@@ -213,6 +214,9 @@ class RallyRoundScreen extends ConsumerWidget {
   /// Zurück zur Verabredung, wenn ein anderes Handy das Team übernommen hat.
   final ValueChanged<RoundId> onPickTeam;
 
+  /// Zum Plan, der aus der Runde entstand.
+  final ValueChanged<PlanId> onOpenPlan;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     void report(RoundMember member) => reportDetached(
@@ -225,6 +229,7 @@ class RallyRoundScreen extends ConsumerWidget {
         onOpenFact: onOpenFact,
         onCreateAccount: onCreateAccount,
         onPickTeam: onPickTeam,
+        onOpenPlan: onOpenPlan,
         onReport: report,
         onReportStation: (RoundStation station) => reportDetached(
           reportRoundStation(context, ref, station),

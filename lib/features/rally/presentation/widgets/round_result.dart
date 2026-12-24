@@ -9,6 +9,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/reveal_parts.dart';
@@ -16,6 +17,7 @@ import 'package:fact_app/features/rally/presentation/widgets/reward_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_answers.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_people.dart';
+import 'package:fact_app/features/rally/presentation/widgets/save_tour_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +43,7 @@ class RoundResult extends ConsumerWidget {
     required this.onDone,
     this.onReport,
     this.onErase,
+    this.onOpenPlan,
     super.key,
   });
 
@@ -58,6 +61,10 @@ class RoundResult extends ConsumerWidget {
 
   /// Löscht die Rallye für alle. Nur für die Leitung einer geplanten.
   final VoidCallback? onErase;
+
+  /// Öffnet den aus der Runde gespeicherten Plan. `null`: Speichern geht hier
+  /// nicht.
+  final ValueChanged<PlanId>? onOpenPlan;
 
   /// „Fertig“.
   final VoidCallback onDone;
@@ -141,6 +148,15 @@ class RoundResult extends ConsumerWidget {
                 onOpen: (RoundStation station) => onShowStation(station.no),
               ),
             ],
+          ),
+        // Eine geplante Rallye gehört ihrer Leitung, die hat den Plan schon.
+        if (onOpenPlan case final ValueChanged<PlanId> onOpenPlan
+            when planned == null && round.stations.isNotEmpty)
+          SaveTourCard(
+            round: round,
+            strings: strings,
+            onOpenPlan: onOpenPlan,
+            onCreateAccount: onCreateAccount,
           ),
         if (onReport != null && round.present.length > 1)
           RoundPeople(
