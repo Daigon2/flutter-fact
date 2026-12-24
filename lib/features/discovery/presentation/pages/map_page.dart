@@ -37,7 +37,6 @@ import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/bearing_smoothing.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
-import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
@@ -157,6 +156,7 @@ class MapPage extends ConsumerStatefulWidget {
     required this.mapSurface,
     this.userMarker,
     this.huntOverlay,
+    this.tourPin,
     this.tourOverlay,
     this.ownStories,
     this.storyPrompt,
@@ -208,6 +208,10 @@ class MapPage extends ConsumerStatefulWidget {
   /// laufende Jagd, trotzdem ein Widget zu bauen (und via `challenges`
   /// aufzulösen), nur um es sofort nichts zeichnen zu lassen.
   final Widget? huntOverlay;
+
+  /// Die Karte, auf der man den Start eines Rundgangs mit der Nadel wählt
+  /// (P133). Unter dem Umschalter, sonst käme man von dort nicht zurück.
+  final Widget? tourPin;
 
   /// Der Rundgang über der Karte (P125), aus demselben Grund hereingereicht wie
   /// [huntOverlay]. Er liegt zuoberst: Sein Blatt deckt bei großer Schrift auch
@@ -687,9 +691,9 @@ class _MapPageState extends ConsumerState<MapPage> {
       _deliverOverlay();
     });
 
-    // RG6: die Vorschau eines Rundgangs hat die Karte für sich.
+    // P133: das Einrichten eines Rundgangs hat die Karte für sich.
     ref.listenManual<bool>(
-      mapShowsTourRouteProvider,
+      mapIsPlanningTourProvider,
       (_, _) => _deliverOverlay(),
     );
   }
@@ -864,7 +868,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (overlay == null || !_balloonImagesRegistered) {
       return;
     }
-    if (ref.read(mapShowsTourRouteProvider)) {
+    if (ref.read(mapIsPlanningTourProvider)) {
       ref.read(mapHostProvider).removeOverlay(overlay.id);
       return;
     }
@@ -1366,6 +1370,7 @@ class _MapPageState extends ConsumerState<MapPage> {
   @override
   Widget build(BuildContext context) {
     final mode = ref.watch(mapModeProvider);
+    final bool isPlanningTour = ref.watch(mapIsPlanningTourProvider);
     ref.listen(userLocationProvider, _onLocationChange);
     // **Zuhören und nicht beobachten.** Wer in Reichweite ist, ändert an
     // diesem Bildschirm nichts Sichtbares; es entscheidet allein darüber,
@@ -1396,7 +1401,8 @@ class _MapPageState extends ConsumerState<MapPage> {
         const MapAtmosphere(),
         // P65: die Stadtkugeln unter Zoom 11, wo keine Ballons stehen. Unter
         // den Ballons und der Karte unten, wie die Marker der Quelle.
-        const MapCityOrbs(),
+        // Beim Einrichten eines Rundgangs lägen sie auf dessen Punkten.
+        if (!isPlanningTour) const MapCityOrbs(),
         // P44d: die gekaufte Spur. Zeichnet nichts in Flutter, sie liegt als
         // Linie in der Karte und damit hinter der Figur.
         const MapWalkTrailLine(),
@@ -1461,8 +1467,7 @@ class _MapPageState extends ConsumerState<MapPage> {
         // liegen und ihn nicht verdecken.
         Positioned(
           left: MapAttribution.sideInset,
-          // Rechts daneben liegt der Knopf der Kartenbibliothek (E-248).
-          right: mapCreditButtonInset + mapCreditButtonSize,
+          right: MapAttribution.sideInset,
           bottom:
               MediaQuery.paddingOf(context).bottom + MapAttribution.bottomGap,
           child: Align(
@@ -1471,7 +1476,11 @@ class _MapPageState extends ConsumerState<MapPage> {
               constraints: const BoxConstraints(
                 maxHeight: MapAttribution.maxHeight,
               ),
-              child: const MapAttribution(),
+              // Dann liegt das Blatt darüber und trägt einen eigenen.
+              child: ExcludeSemantics(
+                excluding: isPlanningTour,
+                child: const MapAttribution(),
+              ),
             ),
           ),
         ),
@@ -1514,6 +1523,7 @@ class _MapPageState extends ConsumerState<MapPage> {
         // Jagd-Pille (`zIndex` 45 in der Quelle), unter dem Top-Chrome und
         // seinen Blasen.
         const LocationStatusLayer(),
+        ?widget.tourPin,
         MapTopChrome(
           cityName:
               ref

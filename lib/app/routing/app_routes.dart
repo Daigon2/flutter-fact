@@ -165,8 +165,6 @@ import 'package:fact_app/features/settings/application/appearance_providers.dart
 import 'package:fact_app/features/settings/domain/appearance.dart';
 import 'package:fact_app/features/settings/presentation/widgets/audio_activation_dialog.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
-import 'package:fact_app/features/tours/presentation/pages/tour_start_page.dart';
-import 'package:fact_app/features/tours/presentation/widgets/tour_start_options.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:fact_app/map/presentation/avatar/avatar_motion.dart';
@@ -398,10 +396,8 @@ class MapRoute extends GoRouteData with $MapRoute {
           ),
           // P125: der Rundgang, derselbe Grund. Ohne Schalter gibt es ihn
           // nicht, siehe `tours_composition.dart`.
-          tourOverlay: ToursOnMainMap(
-            onPickOnMap: () =>
-                const TourStartRoute().push<TourPickedStart>(context),
-          ),
+          tourPin: const TourPinOnMainMap(),
+          tourOverlay: const ToursOnMainMap(),
           // P107: der Creator auf der Karte, derselbe Grund.
           ownStories: OwnStoriesOnMainMap(
             onOpen: (String id) =>
@@ -1463,26 +1459,6 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
           .request(ShellTab.collection);
       const CollectionRoute().go(context);
     },
-  );
-}
-
-/// Den Startpunkt eines Rundgangs auf der Karte zeigen, `/tour-start` (P125).
-/// Gibt den Punkt zurück. Hinter `NEW_FEATURES`.
-@TypedGoRoute<TourStartRoute>(path: '/tour-start')
-class TourStartRoute extends GoRouteData with $TourStartRoute {
-  /// Erzeugt die Route.
-  const TourStartRoute();
-
-  @override
-  String? redirect(BuildContext context, GoRouterState state) =>
-      mapUnlessOn(context, NewFeature.walkingTour);
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) => TourStartPage(
-    map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
-    attribution: const MapAttribution(),
-    onDone: (TourPickedStart? picked) =>
-        context.canPop() ? context.pop(picked) : const MapRoute().go(context),
   );
 }
 

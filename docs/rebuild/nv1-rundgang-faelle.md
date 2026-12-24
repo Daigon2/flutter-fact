@@ -1,14 +1,15 @@
 # Rundgang: Fälle und Tests
 
 Gehört zu `nv1-rundgang.md`, Stand 23.12.2026. Regeln und Zahlen stehen dort in 4 und 4a bis 4c, hier steht,
-was in welcher Lage passiert und welcher Test es beweist.
+was in welcher Lage passiert und welcher Test es beweist. Das Einrichten läuft seit P133 Frage für Frage; dessen eigene Fälle
+(F und G) stehen in `p133-einrichten.md`, hier ist angepasst, was dadurch anders ausgeht.
 
 ## 1. Tests für den Planer (RG2)
-Naht: `planTour` und `editTour`, reine Funktionen. Keine Uhr, kein Netz.
+Naht: `planTour` und `withoutTourStop`, reine Funktionen. Keine Uhr, kein Netz.
 
 | Nr. | Gegeben | Wenn | Dann |
 |---|---|---|---|
-| P1 | die 300 erfundenen Fakten aus 4a | geplant für 30, 60, 90, 120, 180, 240 | genau die Stopps der Tabelle, Minuten auf 0,1 gleich |
+| P1 | die 300 erfundenen Fakten aus 4a | geplant für 30 (gespeicherte Vorschläge), 60, 90, 120, 180, 240 | genau die Stopps der Tabelle, Minuten auf 0,1 gleich |
 | P2 | dieselben Fakten in gemischter Reihenfolge | geplant | dieselbe Route |
 | P3 | zwei Fakten mit gleichem Wert am selben Ort | geplant | die kleinere Nummer ist dabei, die andere nicht |
 | P4 | jeder Startpunkt und jede Zeit aus P1 | geplant | nie über der Zeit, kein Teilstück über der Grenze seiner Stufe, auch nach dem Glätten |
@@ -21,10 +22,9 @@ Naht: `planTour` und `editTour`, reine Funktionen. Keine Uhr, kein Netz.
 | P11 | zwei Themen | geplant | ein Fakt aus einem von beiden passt |
 | P12 | Vorschlag genau bei 85 % und knapp darunter | geplant | kein Hinweis, Hinweis |
 | P13 | Route mit 7 Stopps | Stopp entfernt | sechs Stopps, übrige gleich, die Nummer ist gesperrt |
-| P14 | danach „+ 1“ | bearbeitet | ein anderer Stopp kommt, nicht der entfernte |
-| P15 | 20 Stopps, oder nichts mehr in Reichweite | „+ 1“ | derselbe Plan |
 | P16 | drei Stopps | entfernt | derselbe Plan (P133) |
 | P17 | gesammelt, vorgemerkt, archiviert, ohne Ort, eigene in Prüfung, eigene veröffentlichte | Topf gebildet | nur die letzte ist drin |
+| P19 | vier Geschichten in 400 m; hundert dünne Gegenden | geplant für jeden Zehner von 40 bis 240 | reicht eine Zeit, reicht auch jede längere, und bleibt viel Zeit übrig, liegen die Stopps enger (J265, E-795) |
 
 ## 2. Tests für den laufenden Rundgang und den Speicher (RG4)
 Naht: `TourRun.apply`, der Port-Vertrag (derselbe Testsatz gegen beide Adapter), der Notifier mit
@@ -79,7 +79,7 @@ Ersatz-Uhr und Ersatz-Konto, `accountScopedKeys`.
 | Speicher voll | Vorschlag lebt bis zum Beenden der App | ebenso (L22) | wie sonst | ebenso |
 | alte Fassung liest neuen Stand | verworfen (L20) | verworfen (L20) | wie sonst | verworfen |
 | zweites Gerät | jedes plant für sich | Stopp gilt nach dem Abgleich (L2) | Münzen nur einmal, `collect_fact` | jedes für sich |
-| 320 dp, Schrift 3,0 | Blatt scrollt, Knopf bleibt erreichbar (B12) | Karte wächst, Liste im Blatt (U12) | wie sonst | scrollt (U12) |
+| 320 dp, Schrift 3,0 | Blatt scrollt, Knopf bleibt stehen, die Frage wächst nur bis 1,4 (B12) | Karte wächst, Liste im Blatt (U12) | wie sonst | scrollt (U12) |
 | Screenreader | Liste statt Karte (K8) | Ansage bei Ankunft, Liste mit allem (U11) | wie sonst | Zahlen als ein Satz |
 | weniger Bewegung | Karte springt statt zu fliegen (K7) | ebenso | wie sonst | keine Feier-Animation |
 | Dunkel | Farben aus den Marken (K9) | ebenso | wie sonst | ebenso |
@@ -88,21 +88,21 @@ Ersatz-Uhr und Ersatz-Konto, `accountScopedKeys`.
 | langsam | Suche zeigt Warten, alte Antwort wird verworfen (B6) | Luftlinie, bis der Weg da ist | wie sonst | wie sonst |
 | Antwort geht nach dem Buchen verloren | nichts wird gebucht | nichts wird gebucht | Wiederholung mit gleicher Kennung, Stopp erst dann erreicht | nichts wird gebucht |
 | Server lehnt ab, Wartung | Satz in der Suche | nur Luftlinie | Stopp bleibt erreicht (N9) | wie sonst |
-| **Ort:** verweigert | ohne vorgewählten Start (B2) | kein Start, Grund steht da (K5) | geht nicht | jederzeit |
+| **Ort:** verweigert | statt „Hier, wo ich bin“ steht „Standort freigeben“ (B2) | kein Start, Grund steht da (K5) | geht nicht | jederzeit |
 | mittendrin entzogen | wie verweigert | „Standort wird gesucht“, Liste bleibt (U3) | geht nicht | jederzeit |
-| ungenau | über 100 m nicht vorgewählt (B2) | über 30 m keine Meter, keine Ankunft (L12) | Grenze 30 m wie überall | „Hier beenden“ |
+| ungenau | über 100 m kein eigener Standort als Start, auf der Karte kein schwarzer Punkt (B2) | über 30 m keine Meter, keine Ankunft (L12) | Grenze 30 m wie überall | „Hier beenden“ |
 | springt | Vorschlag bleibt stehen (B5) | über 200 m zählt nicht (L15) | Tempo- und Abstandsregel wie überall | wie sonst |
 | gefälscht | nutzlos | kein Gewinn | so gut oder schlecht wie ohne Rundgang | Zahlen sieht nur die Person |
 | weit weg | Planen für andere Städte geht | bis 10 km, darüber „Hier neu planen“ (K4) | geht nicht | jederzeit |
 | **Daten:** keine | zu wenige Geschichten (P9) | geht nicht ohne Vorschlag | geht nicht | geht nicht |
-| eine, zwei | zu wenige, nächste Startpunkte (B3) | nur wenn Stopps entfernt wurden, einer reicht | wie sonst | „1 von 1“ |
+| eine, zwei | Satz, „Weiter“ gesperrt (B3) | nur wenn nach dem Planen welche gesammelt oder archiviert wurden, einer reicht | wie sonst | „1 von 1“ |
 | sehr viele | höchstens 20 Stopps, Rechenzeit in der Handliste | wie sonst | wie sonst | wie sonst |
 | inzwischen archiviert | beim Öffnen und Losgehen heraus (K6, L25) | übersprungen (L7), alle weg: eigener Satz (U8) | geht nicht | erreichte zählen |
 | inzwischen geändert, verschoben | neue Werte beim Laden | Ziel ist der neue Ort | wie sonst | wie sonst |
 | Übersetzung fehlt | Kategorie statt Anreißer, nie der deutsche Satz auf Englisch (K2) | ebenso | wie sonst | wie sonst |
 | sehr lange Texte | Anreißer zwei Zeilen (K2) | ebenso | wie sonst | wie sonst |
 | Bild fehlt | es gibt keins | es gibt keins | wie sonst | wie sonst |
-| **Zeit:** zweimal schnell getippt | ein Vorschlag (B9) | ein Rundgang (K10) | Sperre des Sammelns | eine Rückfrage (U6) |
+| **Zeit:** zweimal schnell getippt | ein Schritt weiter, nie gleich los (B9) | ein Rundgang (K10) | Sperre des Sammelns | eine Rückfrage (U6) |
 | in falscher Reihenfolge | späte Antwort verworfen (B6) | Stopp 3 vor 1 (L1) | wie sonst | geht jederzeit |
 | Frist vorbei | nach 24 Stunden weg (L24) | Frage nach 24 Stunden (L17), nach 7 Tagen weg (U9) | wie sonst | Ergebnis nach 24 Stunden weg (U7) |
 | Mitternacht, Zeitzone | gerechnet in UTC | gerechnet in UTC | wie sonst | gerechnet in UTC |
@@ -110,8 +110,8 @@ Ersatz-Uhr und Ersatz-Konto, `accountScopedKeys`.
 | veränderte App | rechnet nur bei sich | sendet nichts | Server prüft wie immer | nichts geht hinaus |
 | fremde Kennung, Spam, Anstößiges | keine Eingabe wird gespeichert oder gezeigt | ebenso | wie sonst | wird nicht geteilt |
 | Abschöpfen der Suche | Grenzen von `place-search`, Zähler J102 offen | Grenzen von `walking-route`, höchstens 10 je Ziel | wie sonst | nichts geht hinaus |
-| **Leben:** Abbruch bei jedem Schritt | Zurück behält den alten Stand (B10) | bleibt gespeichert | Akte zu, Stopp offen | Rückfrage verneint: läuft weiter (U6) |
-| Schnitzeljagd läuft | Umschalter weg | Frage, erst löschen, dann schreiben (N5) | Jagd-Regeln | wie sonst |
+| **Leben:** Abbruch bei jedem Schritt | Zurück behält die Antworten (B10), beendet sind sie weg, der Vorschlag bleibt | bleibt gespeichert | Akte zu, Stopp offen | Rückfrage verneint: läuft weiter (U6) |
+| Schnitzeljagd läuft | Umschalter weg, ein offenes Blatt fährt hinaus | Frage, erst löschen, dann schreiben (N5) | Jagd-Regeln | wie sonst |
 | Schalter aus, Stand liegt da | nichts zu sehen (A1) | nichts zu sehen, Karte normal (A1) | wie sonst | Abmelden löscht (A3) |
 | Sprache gewechselt | gleiche Stopps, andere Texte (K2) | ebenso | wie sonst | wie sonst |
 
@@ -123,32 +123,32 @@ in keinem.
 **RG3, Naht: das Werkzeug.** S1: `--check` meldet eine geänderte Quelle. S2: doppelte Kennung, S3: Name fehlt in einer Sprache,
 S4: 149 m und 150 m Abstand, S5: unbekannte Stadt, jeweils Abbruch mit Grund (bei 150 m keiner). S6: 40 Orte in 9 Städten.
 
-**RG5, Naht: Planungsblatt als Widget, Fakten, Ortung und Suche als Ersatz.**
+**RG5, Naht: die Fragen als Widget, Fakten, Ortung und Suche als Ersatz.**
 
 | Nr. | Gegeben | Wenn | Dann |
 |---|---|---|---|
-| B1 | Ortung 100 m genau | Blatt offen | eigener Standort gewählt, 90 Minuten, alle Themen |
-| B2 | Ortung 101 m genau; 61 Sekunden alt; Zugriff verweigert | Blatt offen | nichts gewählt, drei Wege, keine Systemabfrage |
-| B3 | dünne Gegend | geplant | Satz über Geschichten und die drei nächsten Startpunkte |
-| B4 | 30 Minuten, 60 reichen | Knopf „60 Minuten“ getippt | Vorschlag für 60 |
+| B1 | allererster Rundgang | Blatt offen | „Worauf hast du Lust?“, 60 Minuten, nichts gewählt oder nur „Highlights“ (P133, Abschnitt 5) |
+| B2 | Ortung 101 m genau; 61 Sekunden alt; Zugriff verweigert | Startfrage | „Hier, wo ich bin“ fehlt oder sagt den Grund, „Woanders“ geht immer, keine Systemabfrage |
+| B3 | dünne Gegend | Zeitfrage | ein Satz, „Weiter“ gesperrt, „Zurück“ führt zum Start |
+| B4 | 40 Minuten, 70 reichen | Regler losgelassen | „In 40 Minuten geht hier kein Rundgang. Ab 70 Minuten schon.“ Beim Ziehen fehlt der zweite Satz |
 | B5 | Vorschlag da | 150 m gelaufen, Fakten neu sortiert | derselbe Vorschlag |
 | B6 | zwei Suchen, die erste antwortet später | beide fertig | Treffer der zweiten |
 | B7 | Suche ohne Netz; 2 und 3 Zeichen | getippt | Satz, Orte bleiben; keine Anfrage, eine Anfrage |
 | B8 | Fakten laden; scheitern | Blatt offen | Warten; „Nochmal“, nie „zu wenige“ |
-| B9 | „Planen“ zweimal getippt | fertig | ein Vorschlag |
-| B10 | Startpunkt-Wahl offen | Zurück | alter Startpunkt |
+| B9 | „Weiter“ zweimal schnell getippt | bei der Zeitfrage | ein Vorschlag, „Losgehen“ ist nicht mitgetippt |
+| B10 | Suche oder Nadel offen | Zurück; „Entdecken“ | Startfrage, alter Startpunkt; Blatt zu, der Umschalter bleibt auch über der Nadel frei |
 | B11 | Orte mit 0, 3 und 3 freien Geschichten | Liste offen | zwei Orte, bei Gleichstand nach Kennung |
 | B12 | 320 dp, Schrift 3,0 | Blatt offen | kein Überlauf, Knopf erreichbar |
-| B13 | „Natur“, 3 von 6 passen; 85 % und 84 % der Zeit | geplant | Satz mit 3 von 6; kein Satz, Satz mit den echten Minuten |
-| B14 | gleicher Wunsch, dann ein Stopp entfernt | Blatt offen | kein „Neu planen“, dann da |
+| B13 | „Natur“, 3 von 6 passen; keiner passt; 85 % und 84 % der Zeit | Zeitfrage | Satz mit 3 von 6; „Davon liegt hier nichts am Weg“; kein Satz, Satz mit den echten Minuten |
+| B14 | Vorschlag da, ein Stopp entfernt | Lust, Start oder Zeit geändert | Rückfrage, siehe K12; ohne entfernten Stopp keine |
 | B15 | Englisch | Blatt offen | „Tour“, Ortsnamen englisch, nichts Deutsches |
 
-**RG6, Naht: Vorschau als Widget, Kartenaufträge aufgezeichnet.**
+**RG6, Naht: Übersicht und Stopps als Widget, Kartenaufträge aufgezeichnet.** „Vorschau“ meint beide Blätter.
 
 | Nr. | Gegeben | Wenn | Dann |
 |---|---|---|---|
 | K1 | neun Stopps | Vorschau offen | Nummern 1 bis 9, geschlossene Linie, Startfahne sichtbar |
-| K2 | Fakt ohne Anreißer, ohne Englisch, mit 300 Zeichen | gezeigt | Kategorie; Kategorie; zwei Zeilen. Nirgends ein Titel, auch nicht nach Tipp auf Nummer oder Zeile |
+| K2 | Fakt ohne Anreißer, ohne Englisch, mit 300 Zeichen | gezeigt | Kategorie; Kategorie; zwei Zeilen. Nirgends ein Titel, auch nicht nach Tipp auf Nummer oder Zeile. Farbpunkte sind gar nicht antippbar (G1) |
 | K3 | Stopp am Start | gezeigt | Fahne und Nummer nebeneinander |
 | K4 | Start 801 m, 10.000 m, 10.001 m weg | „Losgehen“ | Entfernung steht da; geht; gesperrt mit „Hier neu planen“ |
 | K5 | keine Ortung, Ortung 61 Sekunden alt | Vorschau offen | Grund statt Knopf |
@@ -157,8 +157,8 @@ S4: 149 m und 150 m Abstand, S5: unbekannte Stadt, jeweils Abbruch mit Grund (be
 | K8 | Screenreader | Vorschau offen | jede Zeile sagt Nummer, Kategorie, Entfernung, Knöpfe einzeln benannt |
 | K9 | dunkel, 320 dp | gezeigt | lesbar, kein Überlauf |
 | K10 | Vorschau offen | „Losgehen“ zweimal schnell getippt | ein Rundgang |
-| K11 | „+ 1“, wenn nichts mehr passt; bei drei Stopps entfernt | getippt | Satz; nichts (P133) |
-| K12 | Stopps geändert | Zeit umgestellt, Frage verneint | Stopps und alte Zeit bleiben |
+| K11 | noch drei Stopps | „Stopps“ offen | Kreuze gesperrt, ein Satz darüber sagt, warum |
+| K12 | Stopps geändert | Lust, Start oder Zeit umgestellt, Frage verneint | Stopps und alte Antwort bleiben |
 
 **RG7, Naht: Unterwegs-Ansicht mit Ersatz für Ortung, Uhr und Speicher.**
 
@@ -214,7 +214,8 @@ Emulator mit aufgezeichnetem Weg, wenn nichts anderes dasteht.
 
 1. Echtes Handy, echter Spaziergang mit 5 Stopps: Akku vorher und nachher, gelaufene Meter gegen eine zweite App.
 2. Echtes Handy: Bildschirm sperren, 100 m gehen, entsperren. Die Karte findet den Stand, der verpasste Stopp springt beim nächsten Halt auf.
-3. Rechenzeit für 240 Minuten mit dem vollen Bestand auf einem einfachen Android-Gerät, Ziel unter 100 ms (Node: rund 10 ms).
+3. Rechenzeit für 240 Minuten mit dem vollen Bestand auf einem einfachen Android-Gerät, Ziel unter 100 ms (Entwicklungsrechner,
+   5.000 Geschichten, 24.12.2026: im Mittel 25 bis 28 ms, höchstens 38 ms).
 4. Startfahne und Nummern bei drei Zoomstufen, hell und dunkel, nahe Stopps überdecken sich nicht.
 5. TalkBack und VoiceOver einmal von „Planen“ bis „Fertig“, ohne die Karte zu berühren.
 6. Zwei Handys, ein Konto: Stopp am einen sammeln, am anderen gilt er nach dem Abgleich.

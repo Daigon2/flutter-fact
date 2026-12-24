@@ -53,17 +53,17 @@ Stories about the places around you. Walk over and collect them.
 
 ### Vollständige Beschreibung (höchstens 4000 Zeichen)
 
-Deutsch, **2307 Zeichen**:
+Deutsch, **2277 Zeichen**:
 
 <!-- feld: gp.de.lang max=4000 -->
 ```text
 Lenin hat in Schwabing gewohnt. Und an der Alten Pinakothek sieht man bis heute, wo im Krieg die Bomben eingeschlagen haben. Man hat die Lücke mit schlichten Ziegeln geschlossen und den alten Schmuck weggelassen. In München liegt so eine Geschichte fast an jeder Ecke, nur steht selten ein Schild daneben.
 
-FACT zeigt sie dir auf der Karte, an dem Ort, an dem sie passiert sind. Den Anfang liest du von überall. Die ganze Geschichte gibt es erst, wenn du wirklich dort stehst: Die App prüft, ob du höchstens 50 Meter entfernt bist.
+FACT zeigt sie dir auf der Karte, an dem Ort, an dem sie passiert sind. Die ganze Geschichte gibt es erst, wenn du wirklich dort stehst: Die App prüft, ob du höchstens 50 Meter entfernt bist.
 
 WAS DU IN FACT MACHEN KANNST
 
-• Geschichten vor Ort sammeln. Über den Orten schweben Ballons auf der Karte. Geh hin, tippe auf Sammeln, und die Geschichte kommt in dein Reisebuch. Wenn du willst, liest die App sie dir vor, und du kannst dir den Ort ansehen statt das Handy.
+• Geschichten vor Ort sammeln. Über den Orten schweben Ballons auf der Karte. Geh hin, tippe auf Einsammeln, und die Geschichte kommt in dein Reisebuch. Wenn du willst, liest die App sie dir vor, und du kannst dir den Ort ansehen statt das Handy.
 
 • Die Geschichte des Tages. Jeden Tag wartet eine neue Geschichte mit einer Frage. Du kannst mitraten oder einfach nur lesen.
 
@@ -96,13 +96,13 @@ GUT ZU WISSEN
 • Fragen oder Probleme: support@fact-guide.com
 ```
 
-Englisch, **2171 Zeichen**:
+Englisch, **2129 Zeichen**:
 
 <!-- feld: gp.en.lang max=4000 -->
 ```text
 Lenin lived in Schwabing. And on the Alte Pinakothek you can still see where the wartime bombs hit. The gap was closed with plain bricks, and the old ornament was simply left off. Munich has a story like that on almost every corner, but there is rarely a sign next to it.
 
-FACT puts them on the map, at the spot where they happened. You can read the beginning from anywhere. For the whole story, you have to actually be there: the app checks that you are within 50 metres.
+FACT puts them on the map, at the spot where they happened. For the whole story, you have to actually be there: the app checks that you are within 50 metres.
 
 WHAT YOU CAN DO IN FACT
 
@@ -151,6 +151,11 @@ Prüfstellen zu den Texten:
 - [PRÜFEN: Schnitzeljagd mit Schwierigkeit und der Kiosk mit genau diesen drei
   Gruppen sind gebaut (Schritte 34 bis 39, P59, `kiosk.group*`); zum Start
   brauchen beide Inhalte in der Live-Datenbank]
+- [PRÜFEN: „Unser Team liest jede Einreichung“ stimmt erst mit der Seite für die
+  Redaktion (P141)]
+- „Den Anfang liest du von überall“ ist gestrichen: Erst ein Teil der
+  Geschichten hat einen Anfang (J127, E-732). Haben ihn alle, darf der Satz
+  zurück.
 - Großbuchstaben in Zwischenzeilen sind in Google Play üblich, weil der Text
   kein Markdown kennt. Emojis und Wörter wie „beste“ oder „Nr. 1“ verbietet die
   Richtlinie für Metadaten; der Text hat keine.

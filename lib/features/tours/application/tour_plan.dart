@@ -69,8 +69,7 @@ extension TourStartOnMap on TourStart {
 
 /// Ein Rundweg über [stops], vom Start und zurück.
 ///
-/// Trägt alles, was eine Änderung braucht: Zeit, Themen und die entfernten
-/// Stopps. „+ 1 Stopp“ holt nichts Entferntes zurück.
+/// Trägt den Wunsch, aus dem er entstand, und die entfernten Stopps.
 final class TourPlan {
   /// Erzeugt einen Plan. Normalerweise baut ihn der Planer; der gespeicherte
   /// Vorschlag wird hiermit wiederhergestellt.

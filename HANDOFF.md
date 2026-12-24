@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 und S2.
+**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -42,7 +42,7 @@ Das oberste offene Paket ist dran. Stand 23.12.2026: P72 bis P75, P77, P81 bis P
 P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 liegt als
 Vorschlag bei Dairen. P110, P41 und P109
 (Fußweg und Adresssuche über den Server) auch; die beiden Functions sind noch nicht
-eingespielt, der Schlüssel fehlt. P111 (Name an der eigenen Geschichte) ist
+eingespielt, der Schlüssel liegt bereit. P111 (Name an der eigenen Geschichte) ist
 fertig. P112 ist der Nachtrag dazu, P113 lässt den App-Code gegen eine echte lokale
 Supabase laufen (Gate 5e), P114 lädt Fakten nach der letzten Kennung statt mit `OFFSET`.
 P115 hat die App am Emulator durchgespielt, P116 bis P118 haben Funde
@@ -110,9 +110,18 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 24.12.2026, der Rundgang fragt Schritt für Schritt (P133 S3)
+
+Einrichten ist gebaut und am Emulator angesehen, dazu E-739 (Standort ohne Google), die Karte in
+FACT-Farben beim Zeigen (E-752) und der kleine Kartennachweis (E-753). **Überraschend:** Die Karte
+kippt sich nach jedem Zoom selbst, und kein Widget-Test sieht das. Lehnt jemand Googles Frage ab,
+stirbt der Standort-Strom. `animateTo(0)` endet mit `completed`, nicht mit `dismissed`. Und
+`flutter install` löscht die Daten der App, `adb install -r` nicht.
+
 ### 24.12.2026, Nachtest, und das Einrichten Frage für Frage beginnt (P121, P133)
 
-32 von 33 Abläufen sind nachgetestet, vier Reste behoben (E-721 bis E-724). Janek hat die Skizze
+Der Nachtest ist durch (33 Abläufe, Note 2 bis 3), E-721 bis E-724 sind behoben und am Emulator
+bestätigt. **Am echten Handy prüfen:** ein Absturz im Hintergrund (E-736). Janek hat die Skizze
 für P133 und P134 freigegeben; S1 (Planer) und S2 (Blatt) sind gebaut, S3 (Rundgang) ist in Arbeit.
 **Überraschend:** Ein `Scaffold` verschweigt seinem Rumpf die Tastatur, und mehrere `PopScope` in
 einer Route feuern alle. Die Zahl der Wikipedia-Sprachen misst Bekanntheit, nicht ob sich ein
@@ -137,12 +146,3 @@ ohne Server. Vorschläge an Dairen kommen als PR-Entwurf (119) und nie in den Ar
 **Überraschend:** Tester 1 gab eine 3, obwohl 7000 Tests grün waren. Kein Fund war ein Absturz:
 Texte widersprechen der Regel, und unter einer Geschichte über die Pogromnacht steht Konfetti.
 So etwas sieht nur, wer die App wie ein Mensch liest. Der Bericht wird Fund für Fund behoben.
-
-### 23.12.2026, was der App noch fehlte, und die ersten neuen Teile (P125 bis P131)
-
-Mini-Player, Fehlerseite und Teilbild gehören zu Version 1; Kommentare, Bildrätsel, Damals/Heute
-und die Kerne von Rundgang und Rallye liegen hinter Schaltern. **Überraschend:** Der Kompass war
-seit Schritt 14 nicht angeschlossen (E-425), und jeder Test war grün, weil der stille Standard
-heil aussieht. `production_connections_test.dart` vergleicht jetzt alle stillen Standards mit
-`lib/app/`. Und **ein einzelner Simulationslauf beweist nichts**: „0 m im Stehen“ war Glück,
-über 500 Läufe waren es im Mittel 479 m (E-430).
