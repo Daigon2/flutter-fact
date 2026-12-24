@@ -47,6 +47,9 @@ enum LeadQuestion {
   /// Seine Punkte.
   points,
 
+  /// Um welches Team es geht, im Finale.
+  scores,
+
   /// Alles Seltene.
   more,
 
@@ -95,6 +98,9 @@ class LeadRunSheet extends StatefulWidget {
   /// Eine Station.
   static Key stationKey(int no) => Key('lead-station-$no');
 
+  /// Ein Team.
+  static Key teamKey(int no) => Key('lead-pick-$no');
+
   /// „15 Minuten dazu“.
   static const Key extendKey = Key('lead-extend');
 
@@ -104,7 +110,7 @@ class LeadRunSheet extends StatefulWidget {
   /// „Alle zum Ziel rufen“.
   static const Key callKey = Key('lead-call');
 
-  /// „Rallye beenden“.
+  /// „Zum Finale“.
   static const Key endKey = Key('lead-end');
 
   /// „Punkte ändern“.
@@ -257,6 +263,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
           (left!.inSeconds / 60).ceil(),
         ),
         LeadQuestion.team => teamName(_strings, _team),
+        LeadQuestion.scores => _text('rally.reveal.changePoints'),
         LeadQuestion.points => _text(
           'rally.lead.points.title',
           <String, String>{'team': teamName(_strings, _team)},
@@ -297,6 +304,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
           LeadQuestion.time => _time(),
           LeadQuestion.team => _teamSheet(),
           LeadQuestion.points => _pointsSheet(),
+          LeadQuestion.scores => _scores(),
           LeadQuestion.more => _more(),
           LeadQuestion.spare => _spare(),
           LeadQuestion.leads => <Widget>[
@@ -471,17 +479,57 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
     _text('rally.lead.endBody'),
     () => _do(
       _confirm(
-        const EndRound(),
+        const StartReveal(),
         title: _text('rally.lead.endTitle'),
-        body: _text('rally.end.body'),
-        yes: _text('rally.end.confirm'),
+        body: _endBody(),
+        yes: _text('rally.lead.end'),
         no: _text('rally.end.cancel'),
       ),
       'end',
     ),
   );
 
+  /// Was es kostet: wer noch unterwegs ist und wessen Antworten vielleicht auf
+  /// Netz warten.
+  String _endBody() {
+    final List<LeadTeam> onWay = <LeadTeam>[
+      for (final LeadTeam team in _lead.teams)
+        if (team.open.isNotEmpty) team,
+    ];
+    Map<String, String> teams(Iterable<LeadTeam> which) => <String, String>{
+      'teams': _names(<int>[for (final LeadTeam team in which) team.no]),
+    };
+    final Iterable<LeadTeam> silent = onWay.where(
+      (LeadTeam team) => team.isSilentAt(widget.now),
+    );
+    return <String>[
+      _text('rally.lead.endAsk.body'),
+      if (onWay.isNotEmpty) _text('rally.lead.endAsk.onWay', teams(onWay)),
+      if (silent.isNotEmpty) _text('rally.lead.endAsk.silent', teams(silent)),
+    ].join(' ');
+  }
+
   // Ein Team ------------------------------------------------------------------
+
+  static String? _oneOrNone(List<String> lines) =>
+      lines.isEmpty ? null : lines.join('\n');
+
+  bool get _isRevealing => _round.state == RoundState.revealing;
+
+  List<Widget> _scores() => <Widget>[
+    for (final LeadTeam team in _lead.teams)
+      StepChoice(
+        key: LeadRunSheet.teamKey(team.no),
+        title: teamName(_strings, team.no),
+        detail: _oneOrNone(<String>[
+          if (team.isExcluded) _text('rally.lead.excluded'),
+          for (final PointsAdjustment entry in team.adjustments)
+            '${pointsText(_strings, entry.points)}: ${entry.reason}',
+        ]),
+        leading: TeamFlag(team.no, strings: _strings),
+        onTap: () => widget.onAsk(leadTask(LeadQuestion.team, team: team.no)),
+      ),
+  ];
 
   List<Widget> _teamSheet() {
     final LeadTeam seen = _lead.team(_team)!;
@@ -499,7 +547,8 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
     ];
     return <Widget>[
       if (names.isNotEmpty) QuestionNote(joinedNames(_strings, names)),
-      if (seen.isSilentAt(widget.now))
+      // Im Finale wartet niemand mehr auf Antworten.
+      if (!_isRevealing && seen.isSilentAt(widget.now))
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: RallyNote(
@@ -533,7 +582,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
           'exclude',
         ),
       ),
-      if (phone != null)
+      if (phone != null && !_isRevealing)
         _row(
           LeadRunSheet.freeKey,
           OutingSymbols.phone,

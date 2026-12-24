@@ -7,6 +7,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
@@ -16,13 +17,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Warum es keine Coins gibt, in einem Satz.
-String refusalText(AppStrings strings, RewardRefusal reason) => strings.text(
+String refusalText(
+  AppStrings strings,
+  RewardRefusal reason, {
+  bool isPlanned = false,
+}) => strings.text(
   switch (reason) {
     RewardRefusal.guest => 'rally.reward.guestBody',
     RewardRefusal.notPlaying => 'rally.reward.notPlaying',
     RewardRefusal.placesOpen => 'rally.reward.placesOpen',
     RewardRefusal.left => 'rally.reward.left',
     RewardRefusal.alone => 'rally.reward.alone',
+    // Geplant zählen nur FACT-Rätsel, nicht jede Station.
+    RewardRefusal.tooFewStations when isPlanned => 'rally.reward.tooFewFact',
     RewardRefusal.tooFewStations => 'rally.reward.tooFew',
     RewardRefusal.tooManyReported => 'rally.reward.tooManyReported',
     RewardRefusal.joinedLate => 'rally.reward.joinedLate',
@@ -39,11 +46,15 @@ class RewardCard extends ConsumerStatefulWidget {
   const RewardCard({
     required this.reward,
     required this.onCreateAccount,
+    this.planned,
     super.key,
   });
 
   /// Was der Server sagt.
   final RoundReward reward;
+
+  /// Was die Runde zu einer geplanten macht.
+  final PlannedRound? planned;
 
   /// Führt zum Anlegen eines Kontos.
   final VoidCallback onCreateAccount;
@@ -125,7 +136,9 @@ class _RewardCardState extends ConsumerState<RewardCard> {
             size: 19,
           ),
           const SizedBox(height: 6),
-          PlayText(refusalText(strings, reason)),
+          PlayText(
+            refusalText(strings, reason, isPlanned: widget.planned != null),
+          ),
           if (isGuest) ...<Widget>[
             const SizedBox(height: 14),
             PlayMainButton(
@@ -171,6 +184,14 @@ class _RewardCardState extends ConsumerState<RewardCard> {
               ),
               const SizedBox(height: 4),
               PlayText(strings.text(body), textAlign: TextAlign.center),
+              // Ein Handy je Team: Die anderen fragen sonst, wo ihre sind.
+              if (widget.planned?.isTeamPhones ?? false) ...<Widget>[
+                const SizedBox(height: 4),
+                PlayText(
+                  strings.text('rally.reward.phoneOnly'),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ],
           ),
         ),

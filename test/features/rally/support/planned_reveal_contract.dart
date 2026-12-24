@@ -487,6 +487,27 @@ void plannedRevealContract(FutureOr<PlanWorld> Function() world) {
       );
     });
 
+    test('wer zuhört, erfährt, dass die Leitung noch da ist', () async {
+      final List<RallyPlayer> teams = await running();
+      await tom.act(const StartReveal());
+      final List<DateTime> seen = <DateTime>[];
+      final StreamSubscription<RoundUpdate> watching = teams.first.phone
+          .watch(teams.first.round)
+          .listen(
+            (RoundUpdate update) => seen.add(
+              update.snapshot!.present
+                  .firstWhere((RoundMember each) => each.isLead)
+                  .lastSeen,
+            ),
+          );
+      addTearDown(watching.cancel);
+      await pumpEventQueue();
+      await g.pass(const Duration(minutes: 5));
+      await tom.act(const EnterRound());
+      await pumpEventQueue();
+      expect(seen.last.difference(seen.first).inMinutes, 5);
+    });
+
     test('J318: Liegt alles offen, darf jede Person abschließen', () async {
       final List<RallyPlayer> teams = await running();
       await tom.act(const StartReveal());
@@ -525,6 +546,18 @@ void plannedRevealContract(FutureOr<PlanWorld> Function() world) {
       expect(over.planned!.reveal, isNull);
       expect(over.closedAt, isNotNull);
       expect(over.ranking, hasLength(2));
+    });
+
+    test('warum das Spiel vorbei war, bleibt stehen, auch wenn die Leitung '
+        'abschließt', () async {
+      final List<RallyPlayer> teams = await running();
+      for (final RallyPlayer team in teams) {
+        await team.playAll();
+      }
+      await tom.act(const EndRound());
+      final RoundSnapshot over = await teams.first.look();
+      expect(over.state, RoundState.finished);
+      expect(over.closedBecause, RoundClosing.everyoneFinished);
     });
 
     test('zwölf Stunden nach dem Start ist sie von selbst zu Ende, auch wenn '
@@ -712,6 +745,30 @@ void plannedRevealContract(FutureOr<PlanWorld> Function() world) {
         );
       });
     }
+
+    test(
+      'geht die Station nach dem Tipp zu, bringt er niemandem etwas',
+      () async {
+        final List<RallyPlayer> teams = await running(
+          estimates: const <int, PlanNumber>{1: _hundred},
+        );
+        await teams.first.guess(1, '100');
+        await tom.act(const CloseStation(1));
+        await tom.closeRally();
+        final RoundSnapshot over = await tom.look();
+        expect(over.ranking.map((RoundRank r) => r.points.estimates), <int>[
+          0,
+          0,
+        ]);
+        expect(over.planned!.summary.first.isClosed, isTrue);
+        expect(
+          over.planned!.summary.first.estimate!.guesses.map(
+            (TeamGuess guess) => guess.points,
+          ),
+          everyElement(0),
+        );
+      },
+    );
 
     test('ein Tipp, kein Hinweis, höchstens drei Nachkommastellen, jede '
         'Sprache nach ihrer Art', () async {

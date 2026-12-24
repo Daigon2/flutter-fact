@@ -1457,7 +1457,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.report.failed': 'Das ging gerade nicht. Versuch es gleich noch mal.',
     'round.trial.title': 'Probebetrieb ohne Server',
     'round.trial.answers':
-        'Richtig ist hier immer die erste Auswahl, beim Kompass Norden und sonst die 7.',
+        'Richtig ist hier immer die erste Auswahl, beim Kompass Norden und sonst die 7. Bei der Schätzfrage darfst du frei tippen.',
     'round.trial.addMate': 'Mitspielerin hinzufügen',
     'round.trial.nobody': 'Gerade passt niemand mehr dazu.',
     'round.trial.invite': 'Einladung bekommen',
@@ -1814,7 +1814,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das Team kann ohne Netz weiterspielen, seine Antworten kommen später an. Bist du unsicher, ruf kurz an.',
     'rally.lead.excluded': 'Außer Wertung',
     'rally.lead.noMap':
-        'FACT zeigt dir nie, wo jemand gerade ist. Die Punkte seht ihr alle zusammen in der Auswertung.',
+        'FACT zeigt dir nie, wo jemand gerade ist. Die Punkte seht ihr alle zusammen im Finale.',
     'rally.lead.message.title': 'Nachricht an alle Teams',
     'rally.lead.message.body':
         'Sie erscheint, sobald ein Team FACT offen hat. Antworten kann man nicht.',
@@ -1841,12 +1841,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.close.askPoints':
         'Punkte von dort fallen weg, auch für {teams}.',
     'rally.lead.close.askEnd':
-        'Danach hat kein Team mehr etwas vor sich, und die Rallye ist zu Ende.',
+        'Danach hat kein Team mehr etwas vor sich, und das Finale beginnt.',
     'rally.lead.close.askFinal': 'Zurück geht es nicht.',
     'rally.lead.close.yes': 'Schließen',
     'rally.lead.close.done': '{place} ist geschlossen',
     'rally.lead.time.fine': 'Nach Plan reicht die Zeit für alle.',
-    'rally.lead.time.auto': 'Ist sie um, kommt die Auswertung von selbst.',
+    'rally.lead.time.auto': 'Ist sie um, beginnt das Finale von selbst.',
     'rally.lead.time.add': '{n} Minuten dazu',
     'rally.lead.time.addBody':
         'Schluss ist dann um {time}. Alle Teams erfahren es.',
@@ -1855,12 +1855,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.time.closeBody': 'Spart allen, die noch hinmüssen, einen Weg',
     'rally.lead.time.call': 'Alle zum Ziel rufen',
     'rally.lead.time.callBody': 'Schickt allen „Kommt jetzt bitte zum Ziel“',
-    'rally.lead.end': 'Rallye beenden',
-    'rally.lead.endTitle': 'Rallye für alle beenden?',
-    'rally.lead.endBody': 'Dann kommt sofort die Auswertung, für alle',
+    'rally.lead.end': 'Zum Finale',
+    'rally.lead.endTitle': 'Jetzt ins Finale?',
+    'rally.lead.endBody': 'Dann ist für alle Schluss, und du löst auf',
     'rally.lead.points': 'Punkte ändern',
     'rally.lead.pointsBody':
-        'Das Team erfährt es gleich, die anderen in der Auswertung.',
+        'Das Team erfährt es gleich, die anderen im Finale.',
     'rally.lead.exclude': 'Aus der Wertung nehmen',
     'rally.lead.excludeBody':
         'Es spielt weiter, bekommt aber keinen Platz. Das erfährt es gleich.',
@@ -1878,7 +1878,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.points.plus.other': '{n} Punkte dazu',
     'rally.lead.points.minus.one': '{n} Punkt weg',
     'rally.lead.points.minus.other': '{n} Punkte weg',
-    'rally.lead.points.why': 'Warum? Das lesen alle in der Auswertung.',
+    'rally.lead.points.why': 'Warum? Das lesen alle im Finale.',
     'rally.lead.points.own': 'Oder ein anderer Grund',
     'rally.lead.points.save': 'Eintragen',
     'rally.lead.points.saved': 'Eingetragen',
@@ -1941,10 +1941,104 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.notice.closed':
         '{place} ist geschlossen. Eure Antwort zählt dort nicht mehr.',
     'rally.score.closed': 'Geschlossen',
-    'rally.score.others': 'Die Punkte der anderen seht ihr in der Auswertung.',
+    'rally.score.others': 'Die Punkte der anderen seht ihr im Finale.',
     'rally.lead.trial.later': '20 Minuten vorspulen',
     'rally.lead.trial.quiet': 'Ein Team hat kein Netz mehr',
     'rally.lead.trial.loud': 'Das Team hat wieder Netz',
+    // Das Finale (R18).
+    'rally.reveal.title': 'Finale',
+    'rally.reveal.estimate': 'Schätzfrage',
+    'rally.reveal.places': 'Siegerehrung',
+    'rally.reveal.here': 'Alle da?',
+    'rally.reveal.soon': 'Gleich wird aufgelöst',
+    'rally.reveal.open.one': 'Eine Schätzfrage ist noch offen',
+    'rally.reveal.open.other': '{n} Schätzfragen sind noch offen',
+    'rally.reveal.open.none': 'Als Nächstes kommt die Siegerehrung',
+    'rally.reveal.follows': 'Euer Handy zieht mit, sobald {lead} blättert',
+    'rally.reveal.leadBody':
+        'Du blätterst, alle Handys ziehen mit. Punkte kannst du noch ändern, bis die Siegerehrung beginnt.',
+    'rally.reveal.points': '{points} bis jetzt.',
+    'rally.reveal.pointsAnd.one':
+        '{points} bis jetzt. Die Schätzfrage fehlt noch.',
+    'rally.reveal.pointsAnd.other':
+        '{points} bis jetzt. Die Schätzfragen fehlen noch.',
+    'rally.reveal.byLead': 'Die Spielleitung hat das Spiel beendet.',
+    'rally.reveal.go.estimate': 'Schätzfrage aufdecken',
+    'rally.reveal.go.next': 'Nächste Schätzfrage',
+    'rally.reveal.go.value': 'Und richtig ist …',
+    'rally.reveal.go.places': 'Zur Siegerehrung',
+    'rally.reveal.go.place': 'Nächster Platz',
+    'rally.reveal.go.winner': 'Siegerteam zeigen',
+    'rally.reveal.go.end': 'Rallye beenden',
+    'rally.reveal.skip': 'Direkt zum Ergebnis',
+    'rally.reveal.skip.title': 'Finale überspringen?',
+    'rally.reveal.skip.body':
+        'Alle sehen dann sofort das Ergebnis. Zurück geht es nicht.',
+    'rally.reveal.skip.yes': 'Überspringen',
+    'rally.reveal.at': 'Schätzfrage bei {place}',
+    'rally.reveal.atOf': 'Schätzfrage {n} von {total}, {place}',
+    'rally.reveal.guesses': 'Das haben die Teams getippt.',
+    'rally.reveal.noGuess': 'Hier hat kein Team getippt.',
+    'rally.reveal.noGuessOf': 'Ohne Tipp: {teams}',
+    'rally.reveal.off': '{n} daneben',
+    'rally.reveal.exact': 'Genau getroffen',
+    'rally.reveal.you': '{team} (ihr)',
+    'rally.reveal.backToFront': 'Von hinten nach vorn.',
+    'rally.reveal.secret': 'Noch geheim',
+    'rally.reveal.secretRange': 'Platz 1 bis {n}',
+    'rally.reveal.winner': 'Das Siegerteam',
+    'rally.reveal.tie': 'Gemeinsam auf Platz 1',
+    'rally.reveal.nobody': 'Diesmal ohne Sieger',
+    'rally.reveal.nobodyBody': 'Alle Teams spielen außer Wertung.',
+    'rally.reveal.faster': 'Punktgleich, aber schneller',
+    'rally.reveal.said': 'Platz {rank}: {team}, {points}',
+    'rally.reveal.leaveBody':
+        'Das Finale läuft ohne dich weiter. Deine Coins bleiben dir, und das Ergebnis siehst du hier, sobald alles aufgelöst ist.',
+    'rally.reveal.offline':
+        'Keine Verbindung. Sobald du wieder Netz hast, geht es hier weiter.',
+    'rally.reveal.silent':
+        'Von {lead} kommt gerade nichts. Du kannst weiterblättern, alle Handys ziehen mit.',
+    'rally.reveal.changePoints': 'Bei welchem Team?',
+    'rally.reveal.own.title': 'Eure Rallye wird aufgelöst',
+    'rally.reveal.own.body': 'Gleich steht fest, wer gewonnen hat.',
+    'rally.reveal.own.action': 'Zum Finale',
+    'rally.guess.label': 'Eure Zahl',
+    'rally.guess.rule':
+        'Ihr habt einen Tipp. Wie nah ihr dran seid, zeigt das Finale.',
+    'rally.guess.unreadable':
+        'Bitte nur eine Zahl, höchstens drei Stellen nach dem Komma.',
+    'rally.guess.done': 'Euer Tipp steht',
+    'rally.guess.later': 'Wie nah ihr dran seid, zeigt das Finale.',
+    'rally.guess.yours': 'Euer Tipp',
+    'rally.score.guessed': 'Tipp abgegeben',
+    'rally.late.guessed': 'Station {n}: Euer Tipp ist angekommen',
+    'rally.done.planned':
+        'Sobald alle Teams fertig sind, beginnt das Finale. Bleibt in der Nähe.',
+    'rally.done.plannedWaiting':
+        'Eure letzten Antworten warten noch auf Netz. Sie zählen, wenn sie vor dem Finale ankommen.',
+    'rally.reward.notPlaying':
+        'Du hast geleitet und nicht selbst gespielt. Coins gibt es fürs Mitspielen.',
+    'rally.reward.placesOpen':
+        'Hier ließen sich die Fragen überall öffnen. Coins gibt es nur, wenn man zu den Orten gehen muss.',
+    'rally.reward.tooFewFact':
+        'Coins gibt es ab {n} beantworteten FACT-Rätseln im Team. Eigene Fragen der Spielleitung zählen nicht mit.',
+    'rally.reward.phoneOnly':
+        'Du bekommst sie, weil du mit deinem Konto gespielt hast. Wer ohne Handy dabei war, bekommt keine.',
+    'rally.result.answers': 'Die Antworten',
+    'rally.result.knew': '{n} von {total} Teams wussten es',
+    'rally.result.knewNone': 'Kein Team wusste es',
+    'rally.result.closed': 'Geschlossen, zählt für niemanden',
+    'rally.result.value': 'Richtig: {n}',
+    'rally.result.best': 'Am nächsten dran: {teams}',
+    'rally.result.own': 'Ihr: {text}',
+    'rally.result.noSolutions':
+        'Lösungen, die ein Team nicht gefunden hat, verrät FACT nicht. Vor Ort kann es noch jeder allein versuchen.',
+    'rally.lead.endAsk.body':
+        'Das Spiel ist dann für alle vorbei. Offene Stationen zählen nicht mehr.',
+    'rally.lead.endAsk.onWay': 'Noch unterwegs: {teams}.',
+    'rally.lead.endAsk.silent':
+        'Länger nicht verbunden: {teams}. Antworten, die dort noch auf Netz warten, kämen zu spät.',
+    'rally.trial.estimate': 'Wie viele Schritte ist Mia gestern gegangen?',
     // Ende geplante Runde.
     'rally.round.loading': 'Deine Runde wird geladen …',
     'rally.round.needsNet': 'Deine Runde erscheint, sobald du Netz hast.',
@@ -3617,7 +3711,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.report.failed': 'That didn’t work. Try again in a moment.',
     'round.trial.title': 'Trial run without a server',
     'round.trial.answers':
-        'The first choice is always right here. For the compass it is north, for everything else 7.',
+        'The first choice is always right here. For the compass it is north, for everything else 7. For the estimate, guess whatever you like.',
     'round.trial.addMate': 'Add a player',
     'round.trial.nobody': 'Nobody else can join right now.',
     'round.trial.invite': 'Get an invitation',
@@ -3969,7 +4063,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'The team can keep playing without a connection, their answers will arrive later. If you’re worried, give them a call.',
     'rally.lead.excluded': 'Not on the leaderboard',
     'rally.lead.noMap':
-        'FACT never shows you where anyone is. You’ll all see the points together in the results.',
+        'FACT never shows you where anyone is. You’ll all see the points together in the finale.',
     'rally.lead.message.title': 'Message to all teams',
     'rally.lead.message.body':
         'It shows up as soon as a team has FACT open. They can’t reply.',
@@ -3997,13 +4091,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.close.askPoints':
         'Points from there are gone, for {teams} too.',
     'rally.lead.close.askEnd':
-        'After that no team has anything left to do, and the rally is over.',
+        'After that no team has anything left to do, and the finale starts.',
     'rally.lead.close.askFinal': 'You can’t undo this.',
     'rally.lead.close.yes': 'Close it',
     'rally.lead.close.done': '{place} is closed',
     'rally.lead.time.fine':
         'Going by the plan, there’s enough time for everyone.',
-    'rally.lead.time.auto': 'When it’s up, the results appear on their own.',
+    'rally.lead.time.auto': 'When it’s up, the finale starts on its own.',
     'rally.lead.time.add': 'Add {n} minutes',
     'rally.lead.time.addBody':
         'It then ends at {time}. All the teams will be told.',
@@ -4014,12 +4108,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.time.call': 'Call everyone to the finish',
     'rally.lead.time.callBody':
         'Sends everyone “Please come to the finish now”',
-    'rally.lead.end': 'End the rally',
-    'rally.lead.endTitle': 'End the rally for everyone?',
-    'rally.lead.endBody': 'The results appear right away, for everyone',
+    'rally.lead.end': 'Go to the finale',
+    'rally.lead.endTitle': 'Go to the finale now?',
+    'rally.lead.endBody':
+        'Playing stops for everyone and you reveal the result',
     'rally.lead.points': 'Change points',
     'rally.lead.pointsBody':
-        'The team is told right away, the others see it in the results.',
+        'The team is told right away, the others see it in the finale.',
     'rally.lead.exclude': 'Take off the leaderboard',
     'rally.lead.excludeBody':
         'They keep playing but won’t get a place. They’re told right away.',
@@ -4037,7 +4132,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.points.plus.other': '{n} points added',
     'rally.lead.points.minus.one': '{n} point taken off',
     'rally.lead.points.minus.other': '{n} points taken off',
-    'rally.lead.points.why': 'Why? Everyone will read this in the results.',
+    'rally.lead.points.why': 'Why? Everyone will read this in the finale.',
     'rally.lead.points.own': 'Or another reason',
     'rally.lead.points.save': 'Save',
     'rally.lead.points.saved': 'Saved',
@@ -4100,10 +4195,104 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.notice.closed':
         '{place} is closed. Your answer there no longer counts.',
     'rally.score.closed': 'Closed',
-    'rally.score.others': 'You’ll see the other teams’ points in the results.',
+    'rally.score.others': 'You’ll see the other teams’ points in the finale.',
     'rally.lead.trial.later': 'Skip ahead 20 minutes',
     'rally.lead.trial.quiet': 'One team loses its connection',
     'rally.lead.trial.loud': 'The team is back online',
+    // Das Finale (R18).
+    'rally.reveal.title': 'The finale',
+    'rally.reveal.estimate': 'Estimate',
+    'rally.reveal.places': 'Award ceremony',
+    'rally.reveal.here': 'Everyone here?',
+    'rally.reveal.soon': 'Results coming up',
+    'rally.reveal.open.one': 'One estimate is still open',
+    'rally.reveal.open.other': '{n} estimates are still open',
+    'rally.reveal.open.none': 'The award ceremony is next',
+    'rally.reveal.follows': 'Your phone follows when {lead} moves on',
+    'rally.reveal.leadBody':
+        'You move things along and every phone follows. You can still change points until the award ceremony starts.',
+    'rally.reveal.points': '{points} so far.',
+    'rally.reveal.pointsAnd.one':
+        '{points} so far. The estimate is still to come.',
+    'rally.reveal.pointsAnd.other':
+        '{points} so far. The estimates are still to come.',
+    'rally.reveal.byLead': 'The game lead ended the game.',
+    'rally.reveal.go.estimate': 'Show the estimate',
+    'rally.reveal.go.next': 'Next estimate',
+    'rally.reveal.go.value': 'And the answer is…',
+    'rally.reveal.go.places': 'On to the awards',
+    'rally.reveal.go.place': 'Next place',
+    'rally.reveal.go.winner': 'Show the winners',
+    'rally.reveal.go.end': 'End the rally',
+    'rally.reveal.skip': 'Skip to the result',
+    'rally.reveal.skip.title': 'Skip the finale?',
+    'rally.reveal.skip.body':
+        'Everyone will see the result right away. You can’t undo this.',
+    'rally.reveal.skip.yes': 'Skip',
+    'rally.reveal.at': 'Estimate at {place}',
+    'rally.reveal.atOf': 'Estimate {n} of {total}, {place}',
+    'rally.reveal.guesses': 'Here’s what the teams guessed.',
+    'rally.reveal.noGuess': 'No team made a guess here.',
+    'rally.reveal.noGuessOf': 'No guess from {teams}',
+    'rally.reveal.off': 'off by {n}',
+    'rally.reveal.exact': 'Spot on',
+    'rally.reveal.you': '{team} (you)',
+    'rally.reveal.backToFront': 'From last place to first.',
+    'rally.reveal.secret': 'Still a secret',
+    'rally.reveal.secretRange': 'Places 1 to {n}',
+    'rally.reveal.winner': 'The winners',
+    'rally.reveal.tie': 'Tied for first place',
+    'rally.reveal.nobody': 'No winner this time',
+    'rally.reveal.nobodyBody': 'None of the teams is on the leaderboard.',
+    'rally.reveal.faster': 'Same points, but faster',
+    'rally.reveal.said': 'Place {rank}: {team}, {points}',
+    'rally.reveal.leaveBody':
+        'The finale goes on without you. You keep your coins, and you’ll see the result here once everything is revealed.',
+    'rally.reveal.offline':
+        'No connection. This picks up again once you’re back online.',
+    'rally.reveal.silent':
+        'We haven’t heard from {lead} in a while. You can move things along, and every phone follows.',
+    'rally.reveal.changePoints': 'For which team?',
+    'rally.reveal.own.title': 'Your rally’s results are coming up',
+    'rally.reveal.own.body': 'You’re about to find out who won.',
+    'rally.reveal.own.action': 'Go to the finale',
+    'rally.guess.label': 'Your number',
+    'rally.guess.rule':
+        'You get one guess. The finale shows how close you were.',
+    'rally.guess.unreadable':
+        'Just a number, please, with up to three decimals.',
+    'rally.guess.done': 'Your guess is in',
+    'rally.guess.later': 'The finale shows how close you were.',
+    'rally.guess.yours': 'Your guess',
+    'rally.score.guessed': 'Guess made',
+    'rally.late.guessed': 'Stop {n}: your guess has arrived',
+    'rally.done.planned':
+        'The finale starts once every team is done. Stay close by.',
+    'rally.done.plannedWaiting':
+        'Your last answers are still waiting for a connection. They count if they arrive before the finale.',
+    'rally.reward.notPlaying':
+        'You led the rally and didn’t play yourself. Coins are for playing.',
+    'rally.reward.placesOpen':
+        'You could open these questions from anywhere. You only get coins when you have to go to the places.',
+    'rally.reward.tooFewFact':
+        'You get coins once your team has answered {n} FACT puzzles. Questions written by the game lead don’t count.',
+    'rally.reward.phoneOnly':
+        'You get them because you played with your account. Teammates without a phone don’t get any.',
+    'rally.result.answers': 'The answers',
+    'rally.result.knew': '{n} of {total} teams got it right',
+    'rally.result.knewNone': 'No team got it right',
+    'rally.result.closed': 'Closed, doesn’t count for anyone',
+    'rally.result.value': 'Answer: {n}',
+    'rally.result.best': 'Closest: {teams}',
+    'rally.result.own': 'You: {text}',
+    'rally.result.noSolutions':
+        'FACT doesn’t give away answers a team didn’t find. Anyone can still try on their own at the place.',
+    'rally.lead.endAsk.body':
+        'Playing then stops for everyone. Open stops no longer count.',
+    'rally.lead.endAsk.onWay': 'Still on the way: {teams}.',
+    'rally.lead.endAsk.silent':
+        'Not online for a while: {teams}. Answers still waiting there would arrive too late.',
+    'rally.trial.estimate': 'How many steps did Mia take yesterday?',
     // Ende geplante Runde.
     'rally.round.loading': 'Loading your round…',
     'rally.round.needsNet': 'Your round will show up as soon as you’re online.',

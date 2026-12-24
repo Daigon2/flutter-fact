@@ -24,6 +24,7 @@ import 'package:fact_app/features/rally/domain/lead_forecast.dart';
 import 'package:fact_app/features/rally/domain/round_clock.dart';
 import 'package:fact_app/features/rally/domain/round_invite.dart';
 import 'package:fact_app/features/rally/presentation/widgets/lead_run_sheet.dart';
+import 'package:fact_app/features/rally/presentation/widgets/lead_sheets.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_news_card.dart';
@@ -96,16 +97,15 @@ class LeadRunView extends ConsumerStatefulWidget {
   ConsumerState<LeadRunView> createState() => _LeadRunViewState();
 }
 
-class _LeadRunViewState extends ConsumerState<LeadRunView> {
-  /// Die offenen Blätter, das oberste zuletzt.
-  final List<LeadTask> _tasks = <LeadTask>[];
-  bool _isBusy = false;
-  RallyFailure? _failure;
-
+class _LeadRunViewState extends ConsumerState<LeadRunView>
+    with LeadSheets<LeadRunView> {
   /// Die Minuten laufen auch, wenn niemand etwas tut.
   late final Timer _tick;
 
   RoundSnapshot get _round => widget.round;
+
+  @override
+  Future<RallyFailure?> send(RoundAction action) => widget.onRun(action);
 
   @override
   void initState() {
@@ -117,42 +117,6 @@ class _LeadRunViewState extends ConsumerState<LeadRunView> {
   void dispose() {
     _tick.cancel();
     super.dispose();
-  }
-
-  void _ask(LeadTask task) => setState(() {
-    _failure = null;
-    _tasks.add(task);
-  });
-
-  void _back() => setState(() {
-    _failure = null;
-    _tasks.removeLast();
-  });
-
-  void _closeAll() => setState(() {
-    _failure = null;
-    _tasks.clear();
-  });
-
-  Future<bool> _run(RoundAction action, {String? said}) async {
-    setState(() {
-      _isBusy = true;
-      _failure = null;
-    });
-    final RallyFailure? failure = await widget.onRun(action);
-    if (!mounted) {
-      return failure == null;
-    }
-    setState(() {
-      _isBusy = false;
-      _failure = failure;
-    });
-    if (failure == null && said != null) {
-      ScaffoldMessenger.maybeOf(context)
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(said)));
-    }
-    return failure == null;
   }
 
   @override
@@ -167,101 +131,62 @@ class _LeadRunViewState extends ConsumerState<LeadRunView> {
     final List<int> short = lead == null || left == null
         ? const <int>[]
         : teamsShortOf(lead, left);
-    final LeadTask? task = lead == null ? null : _tasks.lastOrNull;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (bool didPop, _) {
-        // Das Blatt nimmt die Geste selbst.
-        if (!didPop && task == null) {
-          widget.onClose();
-        }
-      },
-      child: Stack(
+    return withSheets(
+      round: _round,
+      now: widget.isLive ? now : _round.serverNow,
+      left: left,
+      short: short,
+      invite: widget.invite,
+      strings: strings,
+      onLeave: widget.onClose,
+      page: RoundPageFrame(
+        title: strings.text('rally.meet.run.title'),
+        backLabel: widget.backLabel,
+        onBack: widget.onClose,
         children: <Widget>[
-          Positioned.fill(
-            child: ExcludeSemantics(
-              excluding: task != null,
-              child: RoundPageFrame(
-                title: strings.text('rally.meet.run.title'),
-                backLabel: widget.backLabel,
-                onBack: widget.onClose,
-                children: <Widget>[
-                  ...widget.notices,
-                  ...RoundNewsCard.of(ref, _round),
-                  _TimeCard(
-                    round: _round,
-                    left: left,
-                    strings: strings,
-                    onAsk: lead == null
-                        ? null
-                        : (LeadQuestion ask) => _ask(leadTask(ask)),
-                  ),
-                  if (short.isNotEmpty && left! > Duration.zero)
-                    RallyNote(
-                      symbol: OutingSymbols.clock,
-                      title: strings.text('rally.lead.short'),
-                      text: strings.text(
-                        'rally.lead.shortBody',
-                        params: <String, String>{
-                          'teams': joinedNames(strings, <String>[
-                            for (final int no in short) teamName(strings, no),
-                          ]),
-                        },
-                      ),
-                      isGold: true,
-                      child: RoundQuietButton(
-                        key: LeadRunView.shortKey,
-                        label: strings.text('rally.lead.shortHelp'),
-                        ground: context.factColors.surface,
-                        onPressed: () => _ask(leadTask(LeadQuestion.time)),
-                      ),
-                    ),
-                  if (lead?.message case final SentMessage message)
-                    _sent(strings, message),
-                  if (lead != null)
-                    _teams(
-                      strings,
-                      lead,
-                      widget.isLive ? now : _round.serverNow,
-                    ),
-                  WholeWordText(
-                    strings.text('rally.lead.noMap'),
-                    style: roundText(context.factColors),
-                  ),
-                  RoundQuietButton(
-                    key: LeadRunView.moreKey,
-                    label: strings.text('rally.lead.more'),
-                    onPressed: () => _ask(leadTask(LeadQuestion.more)),
-                  ),
-                ],
-              ),
-            ),
+          ...widget.notices,
+          ...RoundNewsCard.of(ref, _round),
+          _TimeCard(
+            round: _round,
+            left: left,
+            strings: strings,
+            onAsk: lead == null
+                ? null
+                : (LeadQuestion about) => ask(leadTask(about)),
           ),
-          if (task != null) ...<Widget>[
-            const Positioned.fill(
-              child: ModalBarrier(dismissible: false, color: Color(0x66000000)),
-            ),
-            Positioned.fill(
-              child: LeadRunSheet(
-                key: ValueKey<LeadTask>(task),
-                task: task,
-                round: _round,
-                lead: lead!,
-                now: widget.isLive ? now : _round.serverNow,
-                left: left,
-                short: short,
-                invite: widget.invite,
-                strings: strings,
-                failure: _failure,
-                isBusy: _isBusy,
-                onRun: _run,
-                onAsk: _ask,
-                onBack: _tasks.length > 1 ? _back : null,
-                onDone: _tasks.length > 1 ? _back : _closeAll,
-                onClose: _closeAll,
+          if (short.isNotEmpty && left! > Duration.zero)
+            RallyNote(
+              symbol: OutingSymbols.clock,
+              title: strings.text('rally.lead.short'),
+              text: strings.text(
+                'rally.lead.shortBody',
+                params: <String, String>{
+                  'teams': joinedNames(strings, <String>[
+                    for (final int no in short) teamName(strings, no),
+                  ]),
+                },
+              ),
+              isGold: true,
+              child: RoundQuietButton(
+                key: LeadRunView.shortKey,
+                label: strings.text('rally.lead.shortHelp'),
+                ground: context.factColors.surface,
+                onPressed: () => ask(leadTask(LeadQuestion.time)),
               ),
             ),
-          ],
+          if (lead?.message case final SentMessage message)
+            _sent(strings, message),
+          if (lead != null)
+            _teams(strings, lead, widget.isLive ? now : _round.serverNow),
+          WholeWordText(
+            strings.text('rally.lead.noMap'),
+            style: roundText(context.factColors),
+          ),
+          RoundQuietButton(
+            key: LeadRunView.moreKey,
+            label: strings.text('rally.lead.more'),
+            onPressed: () => ask(leadTask(LeadQuestion.more)),
+          ),
         ],
       ),
     );
@@ -313,7 +238,7 @@ class _LeadRunViewState extends ConsumerState<LeadRunView> {
               hasPhone: _round.phoneOf(team.no) != null,
               now: now,
               strings: strings,
-              onTap: () => _ask(leadTask(LeadQuestion.team, team: team.no)),
+              onTap: () => ask(leadTask(LeadQuestion.team, team: team.no)),
             ),
       ]),
     ],
