@@ -298,6 +298,42 @@ void main() {
     expect(closed, 1);
   });
 
+  for (final (double width, double scale) in <(double, double)>[
+    (390, 1),
+    (320, 1),
+    (390, 2),
+  ]) {
+    testWidgets('E-916: Der Pfeil klebt nicht am Titel und steht auf der '
+        'Mitte, $width breit bei $scale', (WidgetTester tester) async {
+      const String title = 'Ein Turm mit Verwandtschaft in London am Fluss';
+      server.feedResult = DailyFeed(
+        serverDay: FakeDailyRepository.day,
+        today: DailyEntry(question: dailyQuestion('h', teaser: title)),
+      );
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(
+        tester,
+        Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: DailyTodayRow(onOpen: () {}),
+            ),
+          ),
+        ),
+      );
+      final Rect arrow = tester.getRect(find.text('›'));
+      final Rect text = tester.getRect(find.text(title));
+      expect(arrow.left - text.right, greaterThanOrEqualTo(8));
+      expect(
+        arrow.center.dy,
+        closeTo(tester.getCenter(find.byKey(DailyTodayRow.rowKey)).dy, 0.5),
+      );
+    });
+  }
+
   testWidgets('ist sie gelesen, sieht man den Haken und hört „Gelesen“ '
       '(E-841)', (WidgetTester tester) async {
     await pump(tester, page());
