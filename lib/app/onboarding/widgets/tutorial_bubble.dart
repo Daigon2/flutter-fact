@@ -93,6 +93,7 @@ class TutorialBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool? below = layout.below;
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
     Widget bubble = Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
@@ -120,8 +121,24 @@ class TutorialBubble extends StatelessWidget {
               borderRadius: const BorderRadius.all(Radius.circular(20)),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-                // „Weiter“ bleibt stehen, der Text darüber rollt (E-620).
-                child: CardWithAction(content: _content(), action: _controls()),
+                // „Weiter“ bleibt stehen, der Text darüber rollt (E-620). Bei
+                // großer Schrift rollt „Überspringen“ mit, und die Punkte
+                // fallen weg, „1 von 4“ steht schon oben (E-623): zusammen
+                // nähmen sie der Erklärung den ganzen Platz.
+                child: CardWithAction(
+                  content: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _content(),
+                      if (isLarge && !isLast)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: _skipButton(),
+                        ),
+                    ],
+                  ),
+                  action: isLarge ? _largeNext() : _controls(),
+                ),
               ),
             ),
           ),
@@ -241,6 +258,30 @@ class TutorialBubble extends StatelessWidget {
     );
   }
 
+  Widget _skipButton() => TextButton(
+    key: skipKey,
+    onPressed: onSkip,
+    style: TextButton.styleFrom(
+      minimumSize: const Size(44, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      foregroundColor: TutorialPalette.skip,
+      textStyle: const TextStyle(
+        fontFamily: FactFont.body,
+        fontWeight: FontWeight.w600,
+        fontSize: 14,
+      ),
+    ),
+    child: KeepWordsWhole(child: Text(skipLabel)),
+  );
+
+  Widget _largeNext() => Padding(
+    padding: const EdgeInsets.only(top: 10),
+    child: Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: _NextButton(label: nextLabel, onPressed: onNext),
+    ),
+  );
+
   /// Punkte, „Überspringen“ und „Weiter“.
   Widget _controls() {
     return Padding(
@@ -260,25 +301,7 @@ class TutorialBubble extends StatelessWidget {
             spacing: 4,
             runSpacing: 4,
             children: <Widget>[
-              if (!isLast)
-                TextButton(
-                  key: skipKey,
-                  onPressed: onSkip,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(44, 44),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    foregroundColor: TutorialPalette.skip,
-                    textStyle: const TextStyle(
-                      fontFamily: FactFont.body,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  child: KeepWordsWhole(child: Text(skipLabel)),
-                ),
+              if (!isLast) _skipButton(),
               _NextButton(label: nextLabel, onPressed: onNext),
             ],
           ),

@@ -14,6 +14,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/picture_over_gradient.dart';
+import 'package:fact_app/core/widgets/rolling_area.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/material.dart';
@@ -114,7 +115,7 @@ class MapDailyCard extends ConsumerWidget {
                               70,
                         ),
                       ),
-                      child: SingleChildScrollView(
+                      child: RollingArea(
                         padding: EdgeInsets.fromLTRB(
                           10,
                           10,

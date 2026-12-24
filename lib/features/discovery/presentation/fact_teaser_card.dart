@@ -43,6 +43,7 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/rolling_area.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:flutter/widgets.dart';
 
@@ -274,7 +275,8 @@ class FactTeaserCard extends StatelessWidget {
         children: <Widget>[
           if (maxHeight.isFinite && _hasLargeText(context))
             Flexible(
-              child: SingleChildScrollView(
+              child: RollingArea(
+                barColor: RollingArea.onColor,
                 physics: const ClampingScrollPhysics(),
                 child: text,
               ),

@@ -28,6 +28,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/card_with_action.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/rolling_area.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/hunt_navigation_aids.dart';
@@ -252,14 +253,19 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     // Zugeklappt bleibt „Rätsel öffnen“ stehen und nur die Zeile darüber
     // rollt. Aufgeklappt rollt alles, die Hinweise stehen unter dem Knopf.
     if (_expanded) {
-      return SingleChildScrollView(
+      return RollingArea(
+        barColor: RollingArea.onColor,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[row, ?openPuzzle, _details(strings, run)],
         ),
       );
     }
-    return CardWithAction(content: row, action: openPuzzle);
+    return CardWithAction(
+      content: row,
+      action: openPuzzle,
+      barColor: RollingArea.onColor,
+    );
   }
 
   /// Der Titel der Station steht hier nicht: er verriete das Ziel.

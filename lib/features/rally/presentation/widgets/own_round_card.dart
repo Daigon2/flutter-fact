@@ -9,6 +9,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/rolling_area.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/map/domain/map_card_room.dart';
@@ -149,7 +150,8 @@ class OwnRoundPill extends ConsumerWidget {
                         math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
                   ),
                 ),
-                child: SingleChildScrollView(
+                child: RollingArea(
+                  barColor: RollingArea.onColor,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
