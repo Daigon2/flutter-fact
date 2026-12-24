@@ -920,6 +920,15 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   **Empfehlung:** A sofort, C nach dem Start.
 - **J204 Zum Start etwa fünf Geschichten zurückhalten** und jede Woche neue bringen?
   **Empfehlung:** ja.
+- **J207 Höchstens zehn eingereichte Geschichten in 24 Stunden je Konto?** Gilt auch für die
+  Redaktion, und Zurückgezogenes zählt mit. **Empfehlung:** ja.
+- **J208 Höchstens 10000 Zeichen je Geschichte?** Die Grenze ist neu. **Empfehlung:** ja.
+- **J209 Die Person liest den Grund wörtlich, wenn ihre Geschichte heruntergenommen wird.**
+  **Empfehlung:** ja, und die Redaktionsseite sagt es direkt am Feld.
+- **J210 Soll der Name der Stelle unter der Geschichte stehen?** **Empfehlung:** ja, die
+  Redaktion bestätigt ihn bei der Freigabe.
+- **J211 Passen die neuen Texte rund um eigene Geschichten?** Sie stehen im Protokoll des PR.
+  **Empfehlung:** ja.
 - **J213 Wie soll die Redaktion arbeiten (P141)?** A: in der App, eine Geschichte nach der
   anderen. B: Liste in der App, je Geschichte eine lange Seite. C: zwei Spalten am Computer.
   **Empfehlung:** A. C später dazu, wenn an vielen Abenden mehr als zehn Geschichten warten.

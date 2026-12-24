@@ -5997,6 +5997,21 @@ eine Fundstelle.
 | E-639 | **Die Kaufvorschau zeigte für Fußspur und Funkeln nur ein Emoji.** Jetzt die Zeichnung der Karte. | 3 | behoben (P121) |
 | E-650 | **Die Lizenzseite war fliederfarben**, die Grundfarbe von Material. Sie ist die einzige Seite, die FACT nicht selbst baut. | 3 | behoben (P121) |
 | E-651 | **Der erste Eintrag der Lizenzseite hat keinen Namen.** Die Lizenzdatei von `maplibre_gl` enthält Flutters Trennlinie und zerfällt deshalb in zwei Einträge. Der Text ist vollständig. | 4 | bleibt, liegt am Paket |
+| E-652 | **Eingereichte Geschichten konnte die Redaktion nirgends lesen.** Neu ist `list_open_submissions` (Vertrag in `p121-geschichten-danach.md`), die Seite dazu ist P141. | 1 | Server behoben (P121), Seite offen |
+| E-653 | **Nahm die Redaktion eine Geschichte herunter, las die Person weiter „Sie steht auf der Karte“.** Jetzt „Nicht mehr auf der Karte“ mit Grund. | 1 | behoben (P121), J209, D73 |
+| E-654 | **Die Quelle der Person ging bei der Freigabe verloren**, obwohl die App sie verspricht. | 2 | behoben (P121) |
+| E-655 | **Eine Geschichte aus Rosenheim ließ sich als München freigeben.** Der Server lehnt eine Stadt ab, deren Mitte über 30 km entfernt ist. | 2 | behoben (P121), D73 |
+| E-656 | **Der Server kannte beim Einreichen weder Obergrenze noch Mindestlänge**, 30 gleiche Texte gingen durch. Jetzt 10 in 24 Stunden und 80 bis 10000 Zeichen, als versionierte Regel. | 1 | behoben (P121), J207, J208 |
+| E-657 | **Der Meldegrund „Das stimmt nicht“ fehlte.** | 2 | behoben (P121) |
+| E-658 | **Der Name der gewählten Stelle ging verloren**, nur die Koordinaten kamen an. Die Redaktion liest ihn jetzt, unter der Geschichte steht er noch nicht. | 2 | teilweise behoben (P121), J210 |
+| E-659 | **Die Person sah nie, was die Redaktion aus ihrem Text gemacht hat.** Die Seite zeigt die erschienene Fassung und sagt, ob etwas geändert wurde. | 2 | behoben (P121) |
+| E-660 | **Nach dem Abschicken fehlte, wie es weitergeht.** Eine Dauer nennt die App nicht, die hat niemand entschieden. | 2 | behoben (P121) |
+| E-661 | **Kein Hinweis auf Telefonnummern und Adressen von Privatleuten beim Schreiben.** | 2 | behoben (P121) |
+| E-662 | **Ein angefangener Entwurf machte sich nicht bemerkbar.** Die Karte im Profil nennt ihn. | 3 | behoben (P121) |
+| E-663 | **Die Sprache der Geschichte war immer die der App.** Jetzt eine kleine Wahl unter der Quelle. | 2 | behoben (P121) |
+| E-664 | **„Erstellt“ zählte auch Abgelehntes**, mit einer Kamera als Zeichen. | 3 | behoben (P121), J211 |
+| E-665 | **Nach einem Kontowechsel zeigte die Karte sekundenlang die Haken des vorigen Kontos.** Sie wartete auf neu geladene Fakten. | 2 | behoben (P121) |
+| E-666 | **Der leere Titel im Creator lief bei großer Schrift und offener Tastatur über.** | 3 | behoben (P121) |
 
 ## Wie Tests hier blind werden
 

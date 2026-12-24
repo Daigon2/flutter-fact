@@ -33,6 +33,22 @@ Can wait until after launch: D36 (P106) and D37.
   stays with the archived fact, so a corrected version cannot reuse it. Proposal: a new
   revision of the same fact, as `published_revision` already suggests.
 
+  **More urgent since 24.12.2026:** readers can now report "Das stimmt nicht", and without a
+  correction the only answer is to take the story down. See D71.
+
+**Four short ones from the final test (24.12.2026),** all in part 2 of
+`docs/rebuild/p121-geschichten-danach.md`. Part 1 there describes the migration
+`20261223115000_story_followup.sql`: the editors can list open submissions, and there are limits per day.
+
+- **D70:** undo a decision, `reopen_submission` and `restore_fact`. Recommendation: both, with a
+  reason and an audit entry.
+- **D71:** `correct_published_fact`, a new revision with texts and source only. Recommendation: before launch.
+- **D72:** reports need `moderator`, taking a story down needs `editor`. Recommendation: each may do
+  the matching half of the other. Until then give the same people both roles.
+- **D73:** two effects of the migration to check. The reason in `archive_fact` is now readable by the
+  author, and a story more than 30 km from the centre of a city can no longer be approved for it,
+  which closes the shortcut "if a place is urgent" in section 6 of P106. Recommendation: keep both.
+
 - **D58:** a flag for grave stories? The final test found confetti under a story about the
   pogrom of 9 November 1938. The app now shows a calm line under every story, so nothing is
   urgent. A column such as `tone` (`normal`, `grave`) on `app.facts`, in the editor contract, the

@@ -113,7 +113,7 @@ den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 ### 24.12.2026, fünf von sechs Testern, und alle Vorschläge für die Datenbank (P121)
 
 Noten 3, 3, 4, 3 und 2, für die Redaktion eine 6: Sie hat keine Oberfläche (P141, Skizze liegt
-Janek vor). Die Funde der ersten vier sind behoben. Sechs Vorschläge für neue Teile liegen als
+Janek vor). Die Funde dieser fünf sind behoben. Sechs Vorschläge für neue Teile liegen als
 Entwürfe bei Dairen (PR 119, 121, 124 bis 127, nie selbst mergen).
 **Überraschend:** Nach einem Start im Funkloch blieb die Karte für immer leer, weil Riverpod
 nach zwei Minuten still aufgibt (E-553). Wer etwas lädt, nimmt deshalb `loadWithRecovery`. Und
