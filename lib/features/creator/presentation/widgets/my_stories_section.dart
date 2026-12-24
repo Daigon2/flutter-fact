@@ -6,10 +6,13 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/features/creator/application/creator_photo_providers.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/domain/submission_photo_repository.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_state.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
@@ -305,6 +308,13 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
                   story.state,
                   isTakenDown: story.takenDown != null,
                 ),
+                // Ein Entwurf ist noch nirgends, sein Foto auch nicht.
+                if (ref.watch(myStoryPhotosProvider)[story.id]
+                    case final SubmissionPhoto photo
+                    when story.state != SubmissionState.draft) ...<Widget>[
+                  const SizedBox(height: 2),
+                  StoryPhotoLine(photo),
+                ],
                 if (widget.newsOf?.call(story.id)
                     case final String news) ...<Widget>[
                   const SizedBox(height: 4),

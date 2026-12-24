@@ -136,7 +136,6 @@ void main() {
       (container.read(activeTourProvider)! as TourProposed).plan;
 
   test('P23: drei Highlights in 1,5 km sind vorgewählt, zwei nicht', () async {
-    // Vier in der Stadt, das Feld gibt es also beide Male.
     expect(
       wish(
         await opened(highlights: <double>[300, 900, 1498, 3000]),
@@ -181,13 +180,14 @@ void main() {
     );
   });
 
-  test('P22: ohne das Feld ist auch nichts vorgewählt', () async {
-    expect(
-      wish(
-        await opened(highlights: <double>[300, 600], fix: () => null),
-      ).wantsHighlights,
-      isFalse,
+  test('P23: zwei in der ganzen Stadt sind auch ohne Ortung nicht '
+      'vorgewählt, aber wählbar', () async {
+    final ProviderContainer container = await opened(
+      highlights: <double>[300, 600],
+      fix: () => null,
     );
+    expect(wish(container).wantsHighlights, isFalse);
+    expect(container.read(tourOffersHighlightsProvider), isTrue);
   });
 
   test('P23: beim zweiten Rundgang gilt die letzte Wahl', () async {
@@ -267,10 +267,7 @@ void main() {
     expect(plan(first).matchingStops, isNotNull);
     first.read(activeTourProvider.notifier).finish();
     await pumpEventQueue();
-    expect(
-      wish(await opened(highlights: <double>[300, 600])).wantsHighlights,
-      isFalse,
-    );
+    expect(wish(await opened(highlights: <double>[])).wantsHighlights, isFalse);
   });
 
   test('zugemacht und wieder auf: die Antworten bleiben', () async {
@@ -288,11 +285,15 @@ void main() {
       highlights: <double>[300, 600, 900],
     );
     expect(wish(container).wantsHighlights, isTrue);
-    await container
-        .read(collectedFactsProvider.notifier)
-        .collect(const FactId(1));
-    container.read(tourPlanningProvider.notifier).open();
-    expect(wish(container).wantsHighlights, isFalse);
+    for (final (int id, bool isLeft) in <(int, bool)>[
+      (1, true),
+      (2, true),
+      (3, false),
+    ]) {
+      await container.read(collectedFactsProvider.notifier).collect(FactId(id));
+      container.read(tourPlanningProvider.notifier).open();
+      expect(wish(container).wantsHighlights, isLeft);
+    }
   });
 
   test('laden die Geschichten noch, kommt die Vorauswahl mit ihnen', () async {

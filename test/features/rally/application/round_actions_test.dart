@@ -223,6 +223,30 @@ void main() {
       expect(phone.round.snapshot!.stations.first.state, StationState.open);
     });
 
+    testWidgets('E-497: ausgeschaltet wartet die Antwort, ohne zu fragen', (
+      WidgetTester tester,
+    ) async {
+      final InMemoryRallyWorld world = InMemoryRallyWorld();
+      final RallyPlayer a = (await RallyGame(world).running(1)).first;
+      final AppPhone phone = AppPhone(a);
+      await tester.pump();
+      await tester.pump();
+      world.server.isSwitchedOff = true;
+      phone.actions.arrive(1, ArrivalKind.located);
+      await tester.pump();
+      await tester.pump();
+      world.server.isSwitchedOff = false;
+      await tester.pump(const Duration(hours: 1));
+      await tester.pump();
+      expect(phone.queue.waiting, hasLength(1));
+
+      await phone.container.read(currentRoundProvider.notifier).refresh();
+      await tester.pump();
+      await tester.pump();
+      expect(phone.queue.waiting, isEmpty);
+      expect(phone.round.snapshot!.stations.first.state, StationState.open);
+    });
+
     test('im Hintergrund still, beim Öffnen geht es weiter', () async {
       final RallyPlayer a = (await game.running(1)).first;
       final AppPhone phone = await startedPhone(a);

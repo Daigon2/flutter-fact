@@ -127,6 +127,26 @@ dependencies:
   # lagen schon im Baum, gemessen am Unterschied der Sperrdatei. Heimatverzeichnis
   # `lib/services/share/`, durchgesetzt als Regel 29.
   share_plus: 13.3.1
+  # Eigene Fotos zu eigenen Geschichten, P127. Alle drei von Janek am
+  # 24.12.2026 freigegeben (J149), fest gepinnt, deshalb ohne Caret.
+  # Heimatverzeichnis `lib/services/photos/`, durchgesetzt als Regel 31.
+  #
+  # `image_picker` (flutter.dev, BSD-3 und Apache-2.0): Kamera und Auswahl des
+  # Systems. 1.2.4 ist am 24.12.2026 die neueste Fassung. Neu in `pubspec.lock`
+  # sind `image_picker` mit seinen Plattformpaketen, `file_selector_linux`,
+  # `_macos`, `_windows`, `_platform_interface` und
+  # `flutter_plugin_android_lifecycle`. Keines bringt auf Android ein Recht mit.
+  image_picker: 1.2.4
+  # `image` (taosengine.com, MIT): schreibt das JPEG neu, ohne Angaben der
+  # Kamera. Lag schon mittelbar im Baum (`maplibre_gl_web`, 4.9.2). Neuer ist
+  # 4.14.0, bei der Aufnahme keine zwei Tage alt und ohne Änderung an dem, was
+  # hier gebraucht wird; 4.13.1 ist seit dem 14.11.2026 draußen. Hebt `archive`
+  # von 4.2.0 auf 4.8.0, das sonst niemand braucht.
+  image: 4.13.1
+  # `path_provider` (flutter.dev, BSD-3): der private Ordner der App. Lag schon
+  # mittelbar im Baum (`audioplayers`, `share_plus`), dieselbe Fassung. 2.1.7
+  # verlangt Flutter 3.47, dieses Projekt baut mit 3.44.1.
+  path_provider: 2.1.6
   # Absturzberichte, P88. Von Janek am 22.12.2026 freigegeben (J77). Fest
   # gepinnt, hier aus einem zweiten Grund: welche Daten das SDK sammelt, hängt
   # an der Fassung, und die Einstellungen in `sentry_crash_reporter.dart` sind

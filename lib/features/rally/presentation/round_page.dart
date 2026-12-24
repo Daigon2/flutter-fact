@@ -177,6 +177,17 @@ class _RoundPageState extends ConsumerState<RoundPage> {
 
   String _place = '';
 
+  /// Ein Satz, warum der Stand fehlt oder alt ist, und der Knopf, der neu
+  /// fragt.
+  Widget _retryNotice(AppStrings strings, String key) => PlayNotice(
+    strings.text(key),
+    action: strings.text('rally.round.retry'),
+    onAction: () => reportDetached(
+      ref.read(currentRoundProvider.notifier).refresh(),
+      origin: 'rally.round_page.retry',
+    ),
+  );
+
   List<Widget> _withoutRound(CurrentRound current, AppStrings strings) {
     _place = 'none';
     if (current.wasRemoved) {
@@ -203,14 +214,8 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       switch (current.sync) {
         RoundSync.asking ||
         RoundSync.refreshing => PlayNotice(strings.text('rally.round.loading')),
-        RoundSync.offline => PlayNotice(
-          strings.text('rally.round.needsNet'),
-          action: strings.text('rally.round.retry'),
-          onAction: () => reportDetached(
-            ref.read(currentRoundProvider.notifier).refresh(),
-            origin: 'rally.round_page.retry',
-          ),
-        ),
+        RoundSync.offline => _retryNotice(strings, 'rally.round.needsNet'),
+        RoundSync.switchedOff => _retryNotice(strings, 'rally.sync.off'),
         RoundSync.updateRequired => PlayNotice(
           strings.text('rally.sync.update'),
         ),
@@ -278,6 +283,8 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       ...notices,
       if (current.sync == RoundSync.updateRequired)
         PlayNotice(strings.text('rally.sync.update'))
+      else if (current.sync == RoundSync.switchedOff)
+        _retryNotice(strings, 'rally.sync.off')
       else if (current.sync == RoundSync.offline && !isOver)
         PlayNotice(strings.text('rally.sync.offline')),
       if (view is! LastAnswersView && view is! ResultView)
@@ -294,14 +301,17 @@ class _RoundPageState extends ConsumerState<RoundPage> {
           accent: context.factColors.red,
           children: <Widget>[
             PlayTitle(strings.text('rally.play.timeup.title')),
-            const SizedBox(height: 8),
-            PlayText(
-              strings.text(
-                current.sync == RoundSync.offline
-                    ? 'rally.last.offline'
-                    : 'rally.last.body',
+            // Ausgeschaltet kommt gleich nichts, das sagt der Hinweis darüber.
+            if (current.sync != RoundSync.switchedOff) ...<Widget>[
+              const SizedBox(height: 8),
+              PlayText(
+                strings.text(
+                  current.sync == RoundSync.offline
+                      ? 'rally.last.offline'
+                      : 'rally.last.body',
+                ),
               ),
-            ),
+            ],
           ],
         ),
         _ when view is NoTeamView => PlayCard(

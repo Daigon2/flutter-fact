@@ -29,8 +29,7 @@
 /// `kernel/puzzle_difficulty.dart`, und dessen Kopfkommentar verlangt
 /// ausdrücklich: „Wer sie anzeigt, übersetzt über `AppStrings` und nicht über
 /// [code]." [HuntPauseView.difficultyTextKeys] nimmt dafür die Namen der
-/// Auswahl, „Besucher“, „Entdecker“ und „Urgestein“: wer „Visitor“ gewählt
-/// hatte, las hier sonst „easy“ (E-337).
+/// Auswahl, damit eine Stufe überall gleich heißt (E-337, P144).
 library;
 
 import 'dart:math' as math;

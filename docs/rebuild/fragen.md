@@ -887,9 +887,6 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   **Empfehlung:** das Wort weglassen, bis die App es wirklich weiß.
 - **J183 Heißt eine Rallye mit Freunden auf Englisch „round“ oder „game“?** **Empfehlung, so
   gebaut:** „round“.
-- **J184 Ein Name je Sache auch auf Deutsch?** Eine Kategorie heißt mal „Fun-Fact“, mal
-  „Kurioses“. Die Schwierigkeit heißt in der Jagd „Besucher, Entdecker, Urgestein“, im Rätsel
-  „leicht, mittel, schwer“. **Empfehlung:** „Kurioses“ und überall leicht, mittel, schwer.
 - **J185 Schätzrätsel sagen „wer am nächsten dran ist, gewinnt“**, dabei spielt man allein. Das
   steht in elf Rätseln der Datenbank. **Empfehlung:** Die neuen Rätsel aus der Pipeline nennen
   stattdessen, wie nah man dran sein muss.
@@ -914,12 +911,6 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J201 Pausen in der Jagd als Spielzeit zählen?** **Empfehlung:** Pausen über drei Stunden nicht.
 - **J202 Zählt eine Geschichte um 2 Uhr nachts für „Nachteule“?** Heute zählt sie als
   „Frühaufsteher“. **Empfehlung:** Nachteule von 22 bis 4 Uhr, Frühaufsteher von 4 bis 8 Uhr.
-- **J203 Coins und Level** (`docs/rebuild/p121-vorschlag-coins-und-level.md`): Zwei Dinge im Kiosk
-  kann heute niemand bekommen, und ab Woche zwei gibt es kaum etwas zu verdienen. A: drei
-  Level senken. B: Rätsel besser bezahlen. C: Coins für die Geschichte des Tages.
-  **Empfehlung:** A sofort, C nach dem Start.
-- **J204 Zum Start etwa fünf Geschichten zurückhalten** und jede Woche neue bringen?
-  **Empfehlung:** ja.
 - **J207 Höchstens zehn eingereichte Geschichten in 24 Stunden je Konto?** Gilt auch für die
   Redaktion, und Zurückgezogenes zählt mit. **Empfehlung:** ja.
 - **J208 Höchstens 10000 Zeichen je Geschichte?** Die Grenze ist neu. **Empfehlung:** ja.
@@ -929,8 +920,6 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   Redaktion bestätigt ihn bei der Freigabe.
 - **J211 Passen die neuen Texte rund um eigene Geschichten?** Sie stehen im Protokoll des PR.
   **Empfehlung:** ja.
-- **J218 Tablets im Play Store vorerst ausschließen?** Die App läuft dort, aber mit winziger
-  Schrift und gedehnten Seiten. **Empfehlung:** ja, das lässt sich jederzeit zurücknehmen.
 - **J219 Darf die Ortung in Reisebuch und Profil nach zwei Minuten ruhen?** Nicht bei Audio,
   Rundgang, Rallye, Schnitzeljagd oder gekaufter Spur. **Empfehlung:** ja, aber erst nach einer
   Messung am echten Handy, wie viel Akku es spart und wie lange die Ortung danach braucht.
@@ -938,20 +927,6 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   antippen. **Empfehlung:** ja.
 - **J223 `fun_fact` ist als Name gesperrt,** weil „fact“ als eigenes Wort zählt. **Empfehlung:** so
   lassen.
-- **J240 Geplante Rallye: Welcher Weg zum Planen (P126)?** Die Skizze hat Janek am 24.12.2026
-  bekommen. A: Frage für Frage. B: fertiger Vorschlag zum Ausbessern. C: Orte auf der Karte
-  antippen. **Empfehlung:** A, derselbe Ablauf wie beim Rundgang.
-- **J241 Ein Handy je Team als Vorgabe, auch bei Erwachsenen?** **Empfehlung:** ja, umstellbar.
-- **J242 Welche Anlässe?** **Empfehlung:** Geburtstag, Firma oder Verein, Junggesellenabschied,
-  Klasse oder Kinder, einfach so.
-- **J243 Darf die Spielleitung unterwegs Nachrichten schicken?** **Empfehlung:** ja, vier fertige
-  Sätze und ein eigener bis 160 Zeichen, ohne Antwort. Braucht eine Regel auf dem Server.
-- **J244 Darf man die Zeit im laufenden Spiel verlängern?** **Empfehlung:** ja, um 15 Minuten,
-  höchstens zweimal. Braucht eine Regel auf dem Server.
-- **J245 Sehen Teams unterwegs die Punkte der anderen?** **Empfehlung:** nein, das hebt sich das
-  Finale auf.
-- **J246 Wer bekommt die Coins bei einem Handy je Team?** **Empfehlung:** die Person, mit deren
-  Konto gespielt wird, und die App sagt es vor dem Start.
 - **J235 Wann warnt der Rallye-Planer, dass das Zeitlimit nicht reicht?** **Empfehlung, so gebaut:**
   wenn das langsamste Team seine letzte Station nicht mehr schafft.
 - **J226 Text, wenn das Konto schon geschlossen, aber noch nicht ganz gelöscht ist (P79)?** Er steht
@@ -966,11 +941,6 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J247 Schnitzeljagd: lieber eine Station weniger, dafür öfter eine andere Route (E-725)?** Es
   betrifft nur Leute, die neu starten, ohne zu spielen. **Empfehlung, so gebaut:** nein, die volle
   Jagd geht vor.
-- **J261 Welche Orte sind Highlights (P133)?** Je Stadt „wie empfohlen“ oder die Nummern nennen,
-  Liste in `docs/rebuild/highlights-vorschlag.md`. **Empfehlung:** wie empfohlen. Solange die
-  Antwort fehlt, zeigt die App keine Highlights.
-- **J262 Dürfen kleine Städte auch weniger bekannte Orte bekommen (E-786)?** Passau, Piran und
-  Göttingen. **Empfehlung:** ja, bis zu fünf je Stadt, von Hand gewählt.
 - **J263 Soll die Überschrift einer Frage bei größter Schrift auf sehr kleinen Handys kleiner
   werden (P133)?** Sie füllt dort das Blatt, die Antworten sieht man erst nach dem Rollen.
   **Empfehlung:** nein, wer so große Schrift einstellt, braucht sie.
@@ -1003,13 +973,6 @@ Tages überspringen (P64).
 ### J130 und J131 Blättern durch die ganze Stadt, Bild auf der Leseseite
 **Empfehlung, so gebaut (P123):** beides wie im Prototyp. Bilder erscheinen, sobald der Server
 welche liefert.
-
-### J129 „Geografie“ oder „Geografie & Natur“?
-**Lage (P122):** „Natur“ steht im Creator nicht mehr zur Wahl, weil die Datenbank „Geografie &
-Natur“ kennt. Die App schreibt aber überall nur „Geografie“, wie der Prototyp.
-
-**Empfehlung:** in der App „Geografie & Natur“, sonst findet niemand den Platz für einen
-Baum oder einen Park. Noch nicht gebaut, weil es Karte, Faktseite und Reisebuch ändert.
 
 ### J128 Ohne die Foto- und Suchbild-Rätsel starten?
 **Lage (P122):** 17 Rätsel der Pipeline brauchen ein Foto oder eine Stelle im Bild. Dafür gibt es
@@ -1186,6 +1149,30 @@ Geschichten liegen, und „Drei Stopps bleiben mindestens.“ beim Streichen.
 - **J277 Passen die sechs fertigen Sätze zum Zurückgeben?** **Empfehlung:** so lassen und nach den
   ersten echten Geschichten nachschärfen.
 
+### J278 und J279 Fotos (P127)
+- **J278 Soll der Foto-Wähler von Android auch vor Android 16 kommen?** Sonst öffnet sich dort die
+  Dateiauswahl, die weniger schön ist. Dafür werden zwei Pakete direkt eingetragen, die schon im Bau
+  stecken (`image_picker_android`, `image_picker_platform_interface`). **Empfehlung:** ja.
+- **J279 Soll beim Überarbeiten einer zurückgegebenen Geschichte das alte Foto mitkommen?** Heute wählt
+  man es neu. **Empfehlung:** ja, sobald der Server steht.
+
+### J284 bis J286 Fotos in der Redaktion (P127, F11)
+Janek, 24.12.2026: Eingereichte Geschichten prüft später eher ein Agent als ein Mensch (E14). Alle drei
+Regeln gelten für ihn genauso.
+- **J284 Eine Geschichte geht zurück, das Foto gefällt aber schon. Gleich freigeben?** **Empfehlung, so
+  gebaut:** nein, es wartet auf die neue Fassung. Nur ein Nein geht sofort mit.
+- **J285 Darf eine Geschichte auf die Karte, während ihr Foto noch wartet?** **Empfehlung, so gebaut:**
+  ja, mit „Foto später“.
+- **J286 Die Redaktion schreibt die Bildbeschreibung selbst, Deutsch und Englisch?** **Empfehlung, so
+  gebaut:** ja, ein Satz je Sprache.
+
+### J287 bis J289 Das Foto in der Geschichte (P127, F14)
+- **J287 Fähnchen zum Melden auf dem Foto oder unten bei „Geschichte melden“?** **Empfehlung, so
+  gebaut:** auf dem Foto, dann ist klar, was gemeint ist.
+- **J288 Foto antippen und ganz ansehen?** Hochkant sieht man sonst nur einen Ausschnitt.
+  **Empfehlung, so gebaut:** vorerst nein.
+- **J289 Nutzerfoto auch im Reisebuch?** **Empfehlung, so gebaut:** vorerst nein.
+
 ### J268 Was sagt der Rundgang, wenn der echte Weg deutlich länger dauert als gewünscht?
 **Lage (P142):** Ab 15 Prozent und zehn Minuten mehr steht da: „Zu Fuß dauert das etwa … Minuten
 länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“
@@ -1196,12 +1183,27 @@ länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“
 **Empfehlung:** ja, der Server gibt die Längen dann mit. Erst nach dem ersten Test mit dem
 echten Dienst.
 
-### Beantwortet am 24.12.2026: J149, J161, J187 bis J189, J213 bis J217, J265, J267, J271
+### Beantwortet am 24.12.2026: J95, J129, J149, J161, J184, J187 bis J189, J203, J204, J213 bis J218, J240 bis J246, J261, J262, J265, J267, J271
+- **J95 (Janek):** „München und Umgebung“ reicht 100 km weit, nur im selben Land (P106).
+- **J129, J184 (Janek):** Überall „Geografie & Natur“ und „Kurioses“. Die Schwierigkeit heißt überall
+  leicht, mittel, schwer. Gebaut mit P144.
+- **J203 = A (Janek):** Drei Level im Kiosk sinken jetzt (P144). Coins für die Geschichte des Tages (C)
+  kommen nach dem Start.
+- **J204 = nein (Janek):** Zum Start erscheinen alle Geschichten sofort, nichts wird zurückgehalten.
+- **J218 = nein (Janek):** Tablets werden nicht ausgeschlossen. Viele probieren die App erst zu Hause
+  auf dem Tablet aus, also passen wir die Seiten an (P143).
+- **J240 bis J246 (Janek, wie empfohlen):** Frage für Frage. Ein Handy je Team, umstellbar. Anlässe
+  Geburtstag, Firma oder Verein, Junggesellenabschied, Klasse oder Kinder, einfach so. Nachrichten der
+  Leitung: vier fertige Sätze und ein eigener bis 160 Zeichen, ohne Antwort. Zweimal 15 Minuten
+  verlängern. Punkte der anderen erst im Finale. Die Coins bekommt, wer mit seinem Konto spielt, und die
+  App sagt es vorher.
+- **J261 (Janek):** Highlights wie empfohlen. **J262:** Keine feste Zahl je Stadt, weder höchstens noch
+  mindestens: Ein kleiner Ort hat vielleicht drei oder keins, Paris viele. Siehe E13 in `queue.md`. 72 Orte
+  sind nach dieser Regel ergänzt, Janek hat sie noch nicht einzeln gesehen.
 - **J149 (Janek):** Ja, die drei Pakete für Fotos dürfen hinein.
-- **J187 (Janek):** Alles selbst gezeichnet, damit es überall gleich aussieht. Hell und leicht wie
-  A, ohne dunkle Scheibe, nicht so groß wie B; Lachgesicht, Faltkarte und Tor wie in B. Er sieht
-  die neue Fassung vor dem Einbau.
-- **J188, J189 (nach Empfehlung):** Laterne statt Totenkopf, Schüssel statt Bierkrug, Stadttor statt
+- **J187 (Janek):** Alles selbst gezeichnet, damit es überall gleich aussieht, hell und leicht. Die neue
+  Fassung D ist freigegeben, nur „Dunkel & Kriminell“ bekommt einen Fingerabdruck.
+- **J188, J189 (nach Empfehlung):** Schüssel statt Bierkrug, Stadttor statt
   Tokyo Tower. Sticker, Herz und Podestplätze behalten vorerst ihr Emoji, Medaillen und Stufen nicht.
 - **J213 = A (Janek):** Redaktion in der App, eine Geschichte nach der anderen.
 - **J214 bis J217 (nach Empfehlung):** Erst entscheiden, später am Stück übersetzen. Ohne KI, mit
@@ -1281,15 +1283,6 @@ fahren, und jede neue Geschichte dort senkte den Fortschritt aller.
 
 **Empfehlung:** nein. Münzen, Punkte und Medaillen wie „Geschichtensammler“ gibt es
 trotzdem voll, nur Siegel und Rangliste der Stadt bleiben bei der Stadt.
-
-### J95 Wie weit reicht „München und Umgebung“?
-**Lage (P106):** Bis 30 km um die Mitte zählt eine Geschichte zur Stadt selbst, Dachau
-also zu München, so rechnet die App schon heute. Danach beginnt die Umgebung. Bei 60 km
-gehören Augsburg und Rosenheim dazu, bei 100 km auch Garmisch, Regensburg nicht mehr.
-Alles dahinter steht im Buch „Unterwegs“, ebenso Orte in einem anderen Land als die Stadt.
-
-**Empfehlung:** 100 km im selben Land. Das ist ungefähr ein Tagesausflug, und die
-Redaktion kann im Einzelfall anders entscheiden.
 
 ### J94 Muss man zu einer eigenen Geschichte eine Quelle angeben?
 **Lage, gefunden mit P107 (E-287):** Du hast entschieden, dass „Woher weißt du das?“

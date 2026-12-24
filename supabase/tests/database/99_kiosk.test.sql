@@ -114,9 +114,9 @@ set local role authenticated;
 select pg_temp.login(current_setting('t.a'));
 select results_eq(
   $$ select e ->> 'item_key', (e ->> 'price')::bigint, (e ->> 'min_level')::integer from jsonb_array_elements(public.get_kiosk() -> 'items') e
-      where e ->> 'item_key' in ('shirt_navy', 'eyes_sun', 'coat_explorer', 'title_legende') order by 1 $$,
-  $$ values ('coat_explorer', 2500::bigint, 5), ('eyes_sun', 250::bigint, null), ('shirt_navy', 100::bigint, null), ('title_legende', 2500::bigint, 9) $$,
-  'Preise und Mindestlevel wie in kiosk.jsx');
+      where e ->> 'item_key' in ('shirt_navy', 'eyes_sun', 'coat_explorer', 'cover_gilded', 'title_legende', 'trail_gold') order by 1 $$,
+  $$ values ('coat_explorer', 2500::bigint, 5), ('cover_gilded', 2000::bigint, 5), ('eyes_sun', 250::bigint, null), ('shirt_navy', 100::bigint, null), ('title_legende', 2500::bigint, 6), ('trail_gold', 2000::bigint, 5) $$,
+  'Preise wie in kiosk.jsx, die Mindestlevel nach P144');
 select is(public.get_kiosk() -> 'level', '1'::jsonb, 'ein neues Konto steht auf Level 1');
 
 -- 3. Kaufen ------------------------------------------------------------------

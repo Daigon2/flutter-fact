@@ -548,7 +548,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(_rankingSwitch);
       await tester.pumpAndSettle();
-      expect(find.textContaining("Couldn't save"), findsOneWidget);
+      expect(find.textContaining('Couldn’t save'), findsOneWidget);
     });
 
     for (final AppLanguage language in AppLanguage.values) {

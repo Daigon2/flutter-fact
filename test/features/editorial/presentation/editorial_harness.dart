@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:fact_app/app/editorial/editorial_composition.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -6,13 +7,17 @@ import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
+import 'package:fact_app/features/editorial/application/editorial_photos.dart';
 import 'package:fact_app/features/editorial/application/editorial_providers.dart';
+import 'package:fact_app/features/editorial/domain/editorial_photo_repository.dart';
 import 'package:fact_app/features/editorial/domain/open_story.dart';
+import 'package:fact_app/features/editorial/domain/review_photo.dart';
 import 'package:fact_app/features/editorial/domain/story_work_store.dart';
 import 'package:fact_app/features/editorial/presentation/pages/editorial_page.dart';
 import 'package:fact_app/features/editorial/presentation/widgets/editorial_profile_card.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -28,7 +33,21 @@ class EditorialApp {
   EditorialApp([List<OpenStory>? stories])
     : server = FakeEditorialServer(stories);
 
+  /// Mit eingeschalteten Fotos und [photos] am Server.
+  EditorialApp.withPhotos(List<ReviewPhoto> photos, {List<OpenStory>? stories})
+    : server = FakeEditorialServer(stories),
+      hasPhotos = true {
+    this.photos.photos = photos;
+  }
+
   final FakeEditorialServer server;
+  late final FakePhotoServer photos = FakePhotoServer(server, <ReviewPhoto>[]);
+  final InMemoryPhotoWorkStore photoWorks = InMemoryPhotoWorkStore();
+  bool hasPhotos = false;
+
+  /// Ob die Datei des Fotos kaputt ist.
+  bool isBroken = false;
+  ui.Image? _picture;
   final InMemoryStoryWorkStore works = InMemoryStoryWorkStore();
   String? account = 'anna';
   AppLanguage language = AppLanguage.de;
@@ -89,7 +108,7 @@ class EditorialApp {
           path: '/',
           builder: (BuildContext context, _) => Scaffold(
             body: SafeArea(
-              child: Column(
+              child: ListView(
                 children: <Widget>[
                   const Text('PROFIL'),
                   EditorialProfileCard(
@@ -115,6 +134,10 @@ class EditorialApp {
       ],
     );
     addTearDown(router.dispose);
+    if (hasPhotos) {
+      await tester.runAsync(() async => _picture ??= await drawTestPhoto());
+      addTearDown(_picture!.dispose);
+    }
     container = ProviderContainer(
       overrides: [
         languagePreferenceStoreProvider.overrideWithValue(
@@ -123,6 +146,14 @@ class EditorialApp {
         editorialRepositoryProvider.overrideWithValue(server),
         editorialAccountProvider.overrideWith((ref) => ref.watch(_session)),
         storyWorkStoreProvider.overrideWithValue(works),
+        editorialPhotosAreOnProvider.overrideWithValue(hasPhotos),
+        editorialPhotoRepositoryProvider.overrideWithValue(photos),
+        photoWorkStoreProvider.overrideWithValue(photoWorks),
+        photoDecoderProvider.overrideWithValue(
+          (Uint8List bytes) async => isBroken
+              ? throw const FormatException('kaputt')
+              : _picture!.clone(),
+        ),
         editorialClockProvider.overrideWithValue(
           () => DateTime.utc(2026, 12, 24, 12),
         ),
@@ -148,6 +179,52 @@ class EditorialApp {
       await tester.pumpAndSettle();
     }
   }
+}
+
+/// Ein gemaltes Haus mit Uhr und davor ein Auto mit Kennzeichen, 4:3.
+Future<ui.Image> drawTestPhoto() {
+  final ui.PictureRecorder recorder = ui.PictureRecorder();
+  Paint fill(int color) => Paint()..color = Color(color);
+  final Canvas canvas = Canvas(recorder)
+    ..scale(2)
+    ..drawRect(const Rect.fromLTWH(0, 0, 800, 600), fill(0xFFA9C7DB))
+    ..drawRect(const Rect.fromLTWH(0, 430, 800, 170), fill(0xFF8D8A86))
+    ..drawRect(const Rect.fromLTWH(140, 110, 520, 330), fill(0xFFD9B48A))
+    ..drawPath(
+      Path()
+        ..moveTo(110, 115)
+        ..lineTo(400, 10)
+        ..lineTo(690, 115)
+        ..close(),
+      fill(0xFF9A4B36),
+    )
+    ..drawRect(const Rect.fromLTWH(355, 300, 90, 140), fill(0xFF5B3A29));
+  for (final double x in <double>[180, 270, 480, 570]) {
+    canvas.drawRect(Rect.fromLTWH(x, 180, 56, 80), fill(0xFF44606F));
+  }
+  canvas
+    ..drawCircle(const Offset(400, 190), 52, fill(0xFF5B3A29))
+    ..drawCircle(const Offset(400, 190), 44, fill(0xFFF8F3E6))
+    ..drawRect(const Rect.fromLTWH(397, 156, 6, 36), fill(0xFF2B2B2B))
+    ..drawRect(const Rect.fromLTWH(376, 187, 26, 6), fill(0xFF2B2B2B))
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(520, 440, 230, 80),
+        const Radius.circular(24),
+      ),
+      fill(0xFF2F5D8C),
+    )
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(560, 400, 140, 60),
+        const Radius.circular(20),
+      ),
+      fill(0xFF3E6E9E),
+    )
+    ..drawCircle(const Offset(570, 522), 24, fill(0xFF222222))
+    ..drawCircle(const Offset(702, 522), 24, fill(0xFF222222))
+    ..drawRect(const Rect.fromLTWH(604, 486, 62, 16), fill(0xFFFFFFFF));
+  return recorder.endRecording().toImage(1600, 1200);
 }
 
 /// Zeichen und Vorschau wie in der App, statt der Karte eine Fläche.

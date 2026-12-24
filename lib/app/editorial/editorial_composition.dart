@@ -1,15 +1,20 @@
 /// Was die Redaktionsseite aus anderen Features braucht (P141).
 library;
 
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
+import 'package:fact_app/features/editorial/application/editorial_photos.dart';
 import 'package:fact_app/features/editorial/application/editorial_providers.dart';
+import 'package:fact_app/features/editorial/data/key_value_photo_work_store.dart';
 import 'package:fact_app/features/editorial/data/key_value_story_work_store.dart';
+import 'package:fact_app/features/editorial/data/supabase_editorial_photo_repository.dart';
 import 'package:fact_app/features/editorial/data/supabase_editorial_repository.dart';
+import 'package:fact_app/features/editorial/domain/editorial_photo_repository.dart';
 import 'package:fact_app/features/editorial/presentation/widgets/editorial_pieces.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -36,6 +41,16 @@ List<Override> editorialOverrides(KeyValueStore preferences) => <Override>[
     (ref) => ref.watch(authSessionProvider).userId,
   ),
   storyWorkStoreProvider.overrideWithValue(KeyValueStoryWorkStore(preferences)),
+  // P127, F11: ohne den Schalter bleibt der Adapter untätig.
+  editorialPhotosAreOnProvider.overrideWith(
+    (ref) => ref.watch(newFeaturesProvider).contains(NewFeature.creatorPhoto),
+  ),
+  editorialPhotoRepositoryProvider.overrideWith(
+    (ref) => ref.watch(editorialPhotosAreOnProvider)
+        ? SupabaseEditorialPhotoRepository(ref.watch(supabaseClientProvider))
+        : unavailableEditorialPhotoRepository,
+  ),
+  photoWorkStoreProvider.overrideWithValue(KeyValuePhotoWorkStore(preferences)),
 ];
 
 /// Die Stelle einer eingereichten Geschichte, mit Nadel und Nachweis.

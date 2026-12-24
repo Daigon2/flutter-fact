@@ -34,6 +34,15 @@ void main() {
     expect(spot.nameIn('fr'), 'Isar Gate');
   });
 
+  test('E-738: gezeigt wird ’, gefunden wird er mit beiden Apostrophen', () {
+    final TourStartSpot spot = tourStartSpotOf('rom-petersplatz')!;
+    expect(spot.nameIn('en'), 'St Peter’s Square');
+    for (final String typed in <String>["st peter's", ' ST PETER’S ', '']) {
+      expect(spot.isNamedLike(typed, 'en'), isTrue, reason: typed);
+    }
+    expect(spot.isNamedLike('st paul', 'en'), isFalse);
+  });
+
   test('als Startpunkt trägt er seine Kennung', () {
     final TourStart start = tourStartSpotsForCity(
       const FactCity('Piran'),

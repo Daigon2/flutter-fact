@@ -9,6 +9,7 @@ import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/reward_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_result.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -109,6 +110,32 @@ void main() {
       await page.close();
     });
 
+    testWidgets('E-497: ausgeschaltet kommen sie erst beim nächsten Öffnen', (
+      tester,
+    ) async {
+      final InMemoryRallyWorld world = InMemoryRallyWorld();
+      game = RallyGame(world);
+      final List<RallyPlayer> all = await game.running(2);
+      await all.first.playAll();
+      final PagePhone page = await PagePhone.open(
+        tester,
+        all.first,
+        beforeOpen: () => world.server.isSwitchedOff = true,
+      );
+      world.server.isSwitchedOff = false;
+      await tester.pump(const Duration(hours: 1));
+      await tester.pumpAndSettle();
+      expect((await all.first.look()).reward, isA<RewardWaiting>());
+      expect(find.text(de.text('rally.reward.later')), findsOneWidget);
+
+      page.phone
+        ..background()
+        ..foreground();
+      await tester.pumpAndSettle();
+      expect(find.text(de.text('rally.reward.paid')), findsOneWidget);
+      await page.close();
+    });
+
     testWidgets('die Antwort geht verloren: gezahlt ist trotzdem einmal', (
       tester,
     ) async {
@@ -156,6 +183,39 @@ void main() {
       final PagePhone other = await PagePhone.open(tester, all.last);
       expect(find.text('von 2 Teams'), findsOneWidget);
       expect(find.text(de.text('rally.play.end.won')), findsNothing);
+      await other.close();
+    });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      test('E-476: jeder Grund ohne Zielbonus hat einen Satz, '
+          '${language.code}', () {
+        final AppStrings strings = AppStrings.of(language);
+        expect(<String>{
+          for (final SpeedRefusal reason in SpeedRefusal.values)
+            speedRefusalText(strings, reason),
+        }, hasLength(SpeedRefusal.values.length));
+      });
+    }
+
+    testWidgets('E-476: warum kein Zielbonus, nur beim eigenen Team', (
+      tester,
+    ) async {
+      final List<RallyPlayer> all = await game.running(
+        2,
+        teams: 2,
+        legMeters: 80,
+      );
+      await game.pass(const Duration(minutes: 20));
+      await all.first.playAll();
+      await all.first.act(const EndRound());
+      final String reason = speedRefusalText(de, SpeedRefusal.notFinished);
+
+      final PagePhone winner = await PagePhone.open(tester, all.first);
+      expect(find.text(reason), findsNothing);
+      await winner.close();
+
+      final PagePhone other = await PagePhone.open(tester, all.last);
+      expect(find.text(reason), findsOneWidget);
       await other.close();
     });
 

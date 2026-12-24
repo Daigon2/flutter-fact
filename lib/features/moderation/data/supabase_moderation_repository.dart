@@ -21,6 +21,10 @@ class SupabaseModerationRepository implements ModerationRepository {
   /// Meldet eine Geschichte oder eine Spielerin.
   static const String reportFunction = 'report_content';
 
+  /// Meldet ein Foto (P127). Der Vertrag steht als Vorschlag in
+  /// `20261223150000_story_photos.sql`.
+  static const String reportPhotoFunction = 'report_submission_photo';
+
   /// Blockiert, wer hinter dem Ziel steht.
   static const String blockFunction = 'block_user';
 
@@ -50,13 +54,24 @@ class SupabaseModerationRepository implements ModerationRepository {
     String? details,
   }) async {
     final String? trimmed = details?.trim();
-    final Object? answer = await _call(reportFunction, <String, dynamic>{
-      'p_target_type': target.wireType,
-      'p_target_id': target.wireId,
-      'p_reason': reason.wireName,
-      'p_details': trimmed == null || trimmed.isEmpty ? null : trimmed,
-      'p_operation': newOperationId(),
-    });
+    final bool isPhoto = target is PhotoTarget;
+    final Object? answer = await _call(
+      isPhoto ? reportPhotoFunction : reportFunction,
+      <String, dynamic>{
+        if (isPhoto)
+          'p_media_id': target.wireId
+        else ...<String, dynamic>{
+          'p_target_type': target.wireType,
+          'p_target_id': target.wireId,
+        },
+        'p_reason': reason.wireName,
+        'p_details': trimmed == null || trimmed.isEmpty ? null : trimmed,
+        'p_operation': newOperationId(),
+      },
+    );
+    if (answer case {'data': {'hidden': true}}) {
+      return ReportOutcome.hidden;
+    }
     if (answer case {'data': {'duplicate': final bool duplicate}}) {
       return duplicate ? ReportOutcome.alreadyReported : ReportOutcome.reported;
     }
@@ -141,6 +156,15 @@ class SupabaseModerationRepository implements ModerationRepository {
           .rpc<Object?>(function, params: params)
           .timeout(_timeout);
     } on PostgrestException catch (error) {
+      // Bei Fotos steht 22023 auch für ein eigenes oder einen Grund, den ein
+      // älterer Server nicht kennt. Dann ist es noch zu sehen.
+      if (function == reportPhotoFunction &&
+          error.code == '22023' &&
+          error.message != 'published photo required') {
+        throw _report(
+          const ModerationFailure(ModerationFailureKind.unavailable, '22023'),
+        );
+      }
       throw _report(failureOf(error.code));
     } catch (error) {
       throw _report(

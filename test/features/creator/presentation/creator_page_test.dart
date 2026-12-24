@@ -29,6 +29,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
+import '../../../support/text_layout.dart';
+import '../../../support/unbroken_words.dart';
 import 'creator_harness.dart';
 
 /// Der Creator nach dem Ort (P107), der Einstieg im Profil und „Meine
@@ -753,6 +755,24 @@ void main() {
     expect(button.hitTestable(), findsOneWidget);
     expect(tester.getBottomLeft(button).dy, greaterThan(480));
   });
+
+  for (final AppLanguage language in AppLanguage.values) {
+    testWidgets('auch bei Schrift 3,0 auf 320 Punkten steht jeder Anstoß ganz '
+        'da, ${language.code} (E-770)', (tester) async {
+      phone.write(step: StoryStep.write);
+      await phone.pump(
+        tester,
+        size: const Size(320, 1600),
+        textScale: 3,
+        language: language,
+      );
+      expect(find.byType(ActionChip), findsWidgets);
+      expect(labelsCutOff(), isEmpty);
+      for (final Element chip in find.byType(ActionChip).evaluate()) {
+        expectNoBrokenWords(tester, within: find.byWidget(chip.widget));
+      }
+    });
+  }
 
   testWidgets('Uhr und Akku bleiben in der Vorschau lesbar: hell über dem '
       'Kopf, dunkel über dem Text', (tester) async {

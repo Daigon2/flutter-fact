@@ -28,6 +28,12 @@ final moderationReloadProvider = Provider<void Function(BlockScope)>(
   (ref) => (BlockScope scope) {},
 );
 
+/// Nimmt ein Foto auf diesem Handy weg, sobald es ausgeblendet ist oder beim
+/// Melden schon weg war (P127, F14). Wo es zu sehen ist, weiß nur `lib/app/`.
+final moderationPhotoGoneProvider = Provider<void Function(String photoId)>(
+  (ref) => (String photoId) {},
+);
+
 /// Erzeugt die Kennung für das Aufheben.
 final moderationOperationIdProvider = Provider<String Function()>(
   (ref) => newOperationId,
@@ -104,16 +110,35 @@ class ModerationNotifier extends Notifier<bool> {
   bool build() => false;
 
   /// Meldet [target] mit [reason] und optionaler Begründung [details].
+  ///
+  /// Ein ausgeblendetes Foto nimmt schon dieser Aufruf weg und nicht das Blatt:
+  /// das kann jemand wegwischen, während die Meldung noch läuft.
   Future<ModerationResult?> report(
     ModerationTarget target,
     ReportReason reason, {
     String? details,
   }) => _run(() async {
-    final ReportOutcome outcome = await ref
-        .read(moderationRepositoryProvider)
-        .report(target, reason, details: details);
-    return ReportDone(outcome);
+    try {
+      final ReportOutcome outcome = await ref
+          .read(moderationRepositoryProvider)
+          .report(target, reason, details: details);
+      if (outcome == ReportOutcome.hidden) {
+        _photoIsGone(target);
+      }
+      return ReportDone(outcome);
+    } on ModerationFailure catch (failure) {
+      if (failure.kind == ModerationFailureKind.targetGone) {
+        _photoIsGone(target);
+      }
+      rethrow;
+    }
   });
+
+  void _photoIsGone(ModerationTarget target) {
+    if (target case PhotoTarget(:final String photoId)) {
+      ref.read(moderationPhotoGoneProvider)(photoId);
+    }
+  }
 
   /// Blockiert, wer hinter [target] steht.
   Future<ModerationResult?> block(ModerationTarget target) => _run(() async {

@@ -57,6 +57,7 @@ import 'package:fact_app/app/editorial/editorial_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
+import 'package:fact_app/app/moderation/story_photos.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -104,6 +105,7 @@ import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
 import 'package:fact_app/features/creator/presentation/pages/my_story_page.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_profile_hint.dart';
 import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
@@ -615,6 +617,15 @@ class _FactDetail extends StatelessWidget {
           tourNote: tourNoteFor(ref, factId),
           // J172: der Kopf einer Geschichte ohne eigenes Bild.
           cityPicture: (Fact fact) => factCityPictureOf(fact, strings),
+          // P127: das Fähnchen auf einem Nutzerfoto.
+          photoReport: (Fact fact, String photoId) => storyPhotoReport(
+            fact,
+            photoId,
+            account: account,
+            onSignIn: () => unawaited(
+              const LoginRoute(returnToOrigin: true).push<void>(context),
+            ),
+          ),
           // F2: ohne den Schalter gibt es weder Knopf noch Frage.
           thenAndNow:
               ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
@@ -1454,6 +1465,11 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
       body: draft.body,
       source: draft.source,
       categoryId: draft.categoryId,
+      picture: switch (draft.photo?.file) {
+        final String file when ref.watch(creatorPhotosAreOnProvider) =>
+          CreatorPhotoPicture(file),
+        _ => null,
+      },
     ),
     onClose: () =>
         context.canPop() ? context.pop() : const ProfileRoute().go(context),
@@ -1574,7 +1590,9 @@ Widget _storyPreview({
   required String? categoryId,
   required String? author,
   bool isPale = false,
+  Widget? picture,
 }) => FactStoryPreview(
+  picture: picture,
   author: author,
   title: title.trim(),
   body: body.trim(),

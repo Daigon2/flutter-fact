@@ -141,9 +141,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpPause(tester, run: _mixedRun(), language: AppLanguage.en);
-      expect(find.text('München · Difficulty: Visitor'), findsOneWidget);
+      expect(find.text('München · Difficulty: Easy'), findsOneWidget);
       await pumpPause(tester, run: _mixedRun(), language: AppLanguage.de);
-      expect(find.text('München · Schwierigkeit: Besucher'), findsOneWidget);
+      expect(find.text('München · Schwierigkeit: Leicht'), findsOneWidget);
     });
 
     testWidgets('nennt Stadt und Schwierigkeit', (WidgetTester tester) async {
