@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -183,11 +185,21 @@ class ChallengeGenreFilter extends ConsumerWidget {
               longest) {
         count--;
       }
-      return _rows(count, strings, colors);
+      return _rows(
+        count,
+        strings,
+        colors,
+        balloonSize: math.min(MediaQuery.textScalerOf(context).scale(28), 44),
+      );
     },
   );
 
-  Widget _rows(int columns, AppStrings strings, FactColors colors) {
+  Widget _rows(
+    int columns,
+    AppStrings strings,
+    FactColors colors, {
+    required double balloonSize,
+  }) {
     final List<FactTopic> genres = topics;
     final List<Widget> rows = <Widget>[];
     for (int start = 0; start < genres.length; start += columns) {
@@ -203,7 +215,12 @@ class ChallengeGenreFilter extends ConsumerWidget {
                 if (column > 0) const SizedBox(width: gridGap),
                 Expanded(
                   child: start + column < genres.length
-                      ? _tile(genres[start + column], strings, colors)
+                      ? _tile(
+                          genres[start + column],
+                          strings,
+                          colors,
+                          balloonSize: balloonSize,
+                        )
                       : const SizedBox.shrink(),
                 ),
               ],
@@ -218,7 +235,28 @@ class ChallengeGenreFilter extends ConsumerWidget {
   TextStyle _labelStyle(Color color) =>
       FactTypography.heading.copyWith(fontSize: 11, height: 1.2, color: color);
 
-  Widget _tile(FactTopic genre, AppStrings strings, FactColors colors) {
+  /// Das Zeichen des Themas in seiner Farbe, wie auf der Karte.
+  Widget _balloon(FactCategory look, double size) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Color(look.colorArgb),
+      shape: BoxShape.circle,
+    ),
+    child: SymbolIcon(
+      look.symbol,
+      size: size * symbolInBalloon,
+      colors: SymbolColors.argb(look.symbolArgb),
+    ),
+  );
+
+  Widget _tile(
+    FactTopic genre,
+    AppStrings strings,
+    FactColors colors, {
+    required double balloonSize,
+  }) {
     final bool on = selected.contains(genre);
     return MergeSemantics(
       child: Semantics(
@@ -247,7 +285,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(genre.emoji, style: const TextStyle(fontSize: 16)),
+                    _balloon(genre.look, balloonSize),
                     const SizedBox(height: tileGap),
                     Text(
                       strings.text(genre.labelKey),

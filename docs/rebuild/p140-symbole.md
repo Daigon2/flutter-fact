@@ -50,18 +50,29 @@ Das Reisebuch hatte eigene Kategoriezeichen (`§`, `△`, `☾`). Sie sind weg.
 `test/core/symbols/no_emoji_test.dart` hält die umgestellten Ordner frei. Jeder weitere Teil trägt
 seine Ordner dort ein.
 
+## Teil 2, erledigt
+
+Rätsel (Liste, Kopf, Tipps), Schnitzeljagd (Start, Themen, Pille auf der Karte, Ergebnis) und die
+Geschichte (Vorlesen, Ort, Entfernung, Freischalten, „Damals & Heute“). In den Texten
+`challenge.pills.*`, `puzzle.hint.buy` und `fact.gpsRequired` steht kein Emoji mehr, das Zeichen ist
+daneben gezeichnet. Die Flagge am Hinweis „nur auf Deutsch“ ist weg.
+
+| Datei in `lib/core/symbols/` | Inhalt |
+|---|---|
+| `play_symbols.dart` | 18 weitere Zeichen, dieselbe Bauart. Wer eine Datei dazulegt, trägt sie in `allSymbols` in `app_symbols_test.dart` ein |
+| `play_symbol_colors.dart` | die Farben dieser Seiten, je Zeichen überall dieselben |
+| `symbol_text.dart` | `SymbolText`: Zeichen und Text in einem Absatz. Es wächst mit der Schrift und kostet bei großer Schrift nur in der ersten Zeile Platz |
+
+- Ein Rätsel nimmt nie das Zeichen einer Kategorie. Zählen ist eine Strichliste, die Inschrift eine
+  Steintafel mit römischer Zahl.
+- Die Stufen der Jagd sind eine Reihe: Hügel, zwei Berge, Gipfel mit Fahne (J296).
+- Ein Thema der Jagd trägt Zeichen und Farbe seiner ersten Kategorie, wie auf der Karte (J297).
+- Gold und Bernstein sind hier etwas dunkler als in der Tabelle unten (`AD7B00`, `CB6C00`). Mit den
+  Werten der Skizze lag der Hauptton auf den Kacheln unter 3 zu 1. Teil 3 braucht dasselbe.
+- `find.text` sieht einen `SymbolText` nicht, `findsNothing` ist dort also immer grün. Im Test
+  `findSymbolText` aus `test/support/symbols.dart` nehmen.
+
 ## Was noch ein Emoji zeigt
-
-**Teil 2, Rätsel und Jagd (samt Geschichte)**
-
-- Rätsel: `fact_puzzle_section.dart`, `puzzle_type_look.dart` (20 Arten), `puzzle_hint_panel.dart`,
-  Text `puzzle.hint.buy`
-- Jagd: `hunt_pill.dart`, `hunt_resumed_toast.dart`, `hunt_start_point_view.dart`,
-  `hunt_result_view.dart`, `challenge_setup_view.dart`, Texte `challenge.pills.*`
-- Themen der Jagd: `facts/application/fact_topic.dart`
-- Geschichte: Vorlesen, Pause, Standort und Hingehen in `fact_page.dart`, Ort, Münze und Stern in
-  `fact_reveal.dart`, `then_and_now_button.dart`, die Flagge am Hinweis „nur auf Deutsch“, Text
-  `fact.gpsRequired`. Diese Zeichen waren keinem Teil zugeordnet (E-823).
 
 **Teil 3, Reisebuch und Profil**
 

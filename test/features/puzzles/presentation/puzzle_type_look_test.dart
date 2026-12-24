@@ -1,5 +1,9 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,35 +39,35 @@ void main() {
       ]);
     });
 
-    test('Symbol und Schlüssel stehen paarweise wie in der Quelle', () {
+    test('Symbol und Schlüssel stehen paarweise zusammen', () {
       // Einzeln festgenagelt und nicht über eine Schleife: ein vertauschtes
       // Paar wäre sonst unsichtbar, und die Kopfzeile zeigte zum Kompass ein
       // Ohr.
       expect(
-        <String, (String, String)>{
+        <String, (AppSymbol, String)>{
           for (final PuzzleTypeLook look in puzzleTypeLooks)
-            look.type: (look.icon, look.labelKey),
+            look.type: (look.symbol, look.labelKey),
         },
-        <String, (String, String)>{
-          'detektiv-zaehlen': ('🔍', 'puzzle.type.detektiv'),
-          'inschrift-decoder': ('📜', 'puzzle.type.inschrift'),
-          'foto-beweis': ('📷', 'puzzle.type.foto'),
-          'local-fragen': ('💬', 'puzzle.type.local'),
-          'perspektiven': ('👁', 'puzzle.type.perspektive'),
-          'kombi': ('🧮', 'puzzle.type.kombi'),
-          'kompass': ('🧭', 'puzzle.type.kompass'),
-          'verstecktes-detail': ('🔎', 'puzzle.type.detail'),
-          'klang-sinnes-check': ('👂', 'puzzle.type.sinnes'),
-          'tap-counter': ('👆', 'puzzle.type.tap'),
-          'zeitreise': ('🕰', 'puzzle.type.zeitreise'),
-          'vor-ort': ('📍', 'puzzle.type.vorort'),
-          'mcq': ('❓', 'puzzle.type.quiz'),
-          'zaehlen': ('🔍', 'puzzle.type.detektiv'),
-          'inschrift': ('📜', 'puzzle.type.inschrift'),
-          'perspektive': ('👁', 'puzzle.type.perspektive'),
-          'sinne': ('👂', 'puzzle.type.sinnes'),
-          'symbologie-check': ('🔎', 'puzzle.type.detail'),
-          'hotspot': ('🎯', 'puzzle.type.spot'),
+        <String, (AppSymbol, String)>{
+          'detektiv-zaehlen': (PlaySymbols.tally, 'puzzle.type.detektiv'),
+          'inschrift-decoder': (PlaySymbols.plaque, 'puzzle.type.inschrift'),
+          'foto-beweis': (AppSymbols.camera, 'puzzle.type.foto'),
+          'local-fragen': (AppSymbols.speechBubble, 'puzzle.type.local'),
+          'perspektiven': (AppSymbols.eye, 'puzzle.type.perspektive'),
+          'kombi': (PlaySymbols.abacus, 'puzzle.type.kombi'),
+          'kompass': (AppSymbols.compass, 'puzzle.type.kompass'),
+          'verstecktes-detail': (PlaySymbols.magnifier, 'puzzle.type.detail'),
+          'klang-sinnes-check': (PlaySymbols.ear, 'puzzle.type.sinnes'),
+          'tap-counter': (PlaySymbols.tapFinger, 'puzzle.type.tap'),
+          'zeitreise': (PlaySymbols.clockBack, 'puzzle.type.zeitreise'),
+          'vor-ort': (AppSymbols.pin, 'puzzle.type.vorort'),
+          'mcq': (AppSymbols.questionMark, 'puzzle.type.quiz'),
+          'zaehlen': (PlaySymbols.tally, 'puzzle.type.detektiv'),
+          'inschrift': (PlaySymbols.plaque, 'puzzle.type.inschrift'),
+          'perspektive': (AppSymbols.eye, 'puzzle.type.perspektive'),
+          'sinne': (PlaySymbols.ear, 'puzzle.type.sinnes'),
+          'symbologie-check': (PlaySymbols.magnifier, 'puzzle.type.detail'),
+          'hotspot': (PlaySymbols.spot, 'puzzle.type.spot'),
         },
       );
     });
@@ -86,10 +90,33 @@ void main() {
     });
   });
 
+  test('kein Rätsel nimmt das Zeichen einer Kategorie (P140)', () {
+    // Sonst sieht ein Rätsel in der Liste aus wie ein Ballon der Karte.
+    expect(
+      <AppSymbol>{
+        for (final PuzzleTypeLook look in puzzleTypeLooks) look.symbol,
+      }.intersection(<AppSymbol>{
+        for (final FactCategory category in FactCategory.values)
+          category.symbol,
+      }),
+      isEmpty,
+    );
+  });
+
+  test('verschiedene Beschriftungen haben verschiedene Zeichen', () {
+    final Map<AppSymbol, String> labels = <AppSymbol, String>{};
+    for (final PuzzleTypeLook look in puzzleTypeLooks) {
+      expect(
+        labels.putIfAbsent(look.symbol, () => look.labelKey),
+        look.labelKey,
+      );
+    }
+  });
+
   group('Wertgleichheit eines Eintrags', () {
     // Ohne diese Gruppe überlebt `==` auf `identical` reduziert die ganze
     // Rätsel-Suite (gemessen): die Tabellentests oben
-    // vergleichen `(String, String)`-Tupel und nie zwei `PuzzleTypeLook`
+    // vergleichen Tupel und nie zwei `PuzzleTypeLook`
     // gegeneinander.
 
     test('gleicher Inhalt, verschiedene Instanzen, gleich', () {
@@ -99,12 +126,12 @@ void main() {
       // werden", Vorbild `auth_session_test.dart`.
       final PuzzleTypeLook left = PuzzleTypeLook(
         type: 'kompass',
-        icon: '🧭',
+        symbol: AppSymbols.compass,
         labelKey: 'puzzle.type.kompass',
       );
       final PuzzleTypeLook right = PuzzleTypeLook(
         type: String.fromCharCodes('kompass'.codeUnits),
-        icon: String.fromCharCodes('🧭'.runes),
+        symbol: AppSymbols.compass,
         labelKey: String.fromCharCodes('puzzle.type.kompass'.codeUnits),
       );
 
@@ -116,7 +143,7 @@ void main() {
     test('jedes der drei Felder zählt', () {
       const PuzzleTypeLook base = PuzzleTypeLook(
         type: 'kompass',
-        icon: '🧭',
+        symbol: AppSymbols.compass,
         labelKey: 'puzzle.type.kompass',
       );
 
@@ -125,7 +152,7 @@ void main() {
         isNot(
           const PuzzleTypeLook(
             type: 'kombi',
-            icon: '🧭',
+            symbol: AppSymbols.compass,
             labelKey: 'puzzle.type.kompass',
           ),
         ),
@@ -135,7 +162,7 @@ void main() {
         isNot(
           const PuzzleTypeLook(
             type: 'kompass',
-            icon: '🧮',
+            symbol: PlaySymbols.abacus,
             labelKey: 'puzzle.type.kompass',
           ),
         ),
@@ -145,7 +172,7 @@ void main() {
         isNot(
           const PuzzleTypeLook(
             type: 'kompass',
-            icon: '🧭',
+            symbol: AppSymbols.compass,
             labelKey: 'puzzle.type.kombi',
           ),
         ),
@@ -155,12 +182,12 @@ void main() {
 
   group('Auflösung mit Rückfall', () {
     test('ein bekannter Typ bekommt Symbol und übersetzte Beschriftung', () {
-      final ({String icon, String label}) meta = puzzleTypeMetaOf(
+      final ({AppSymbol symbol, String label}) meta = puzzleTypeMetaOf(
         'kompass',
         stringsOf(),
       );
 
-      expect(meta.icon, '🧭');
+      expect(meta.symbol, AppSymbols.compass);
       expect(meta.label, stringsOf().text('puzzle.type.kompass'));
       // Gegenprobe zu einer Abschrift, die den Schlüssel statt des Textes
       // zurückgibt.
@@ -182,15 +209,21 @@ void main() {
       // Ein roher Datenwert wie „neuer-typ“ ist kein Lesetext.
       for (final String? type in <String?>['neuer-typ', null]) {
         expect(puzzleTypeMetaOf(type, stringsOf()), (
-          icon: '❓',
+          symbol: AppSymbols.questionMark,
           label: 'Quizfrage',
         ));
       }
     });
 
     test('der Vergleich ist genau und nicht geglättet', () {
-      expect(puzzleTypeMetaOf('Kompass', stringsOf()).icon, '❓');
-      expect(puzzleTypeMetaOf(' kompass', stringsOf()).icon, '❓');
+      expect(
+        puzzleTypeMetaOf('Kompass', stringsOf()).symbol,
+        AppSymbols.questionMark,
+      );
+      expect(
+        puzzleTypeMetaOf(' kompass', stringsOf()).symbol,
+        AppSymbols.questionMark,
+      );
     });
   });
 }

@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbol_colors.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -368,7 +371,14 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
     FactColors colors,
     bool isDark,
   ) => <Widget>[
-    const ExcludeSemantics(child: Text('📍', style: TextStyle(fontSize: 32))),
+    SymbolIcon(
+      AppSymbols.pin,
+      size: 44,
+      colors: playSymbolColors(
+        AppSymbols.pin,
+        isDark ? Brightness.dark : Brightness.light,
+      ),
+    ),
     const SizedBox(height: 8),
     WholeWordText(
       strings.text('hunt.spot.locatingTitle'),

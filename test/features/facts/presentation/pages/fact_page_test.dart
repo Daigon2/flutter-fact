@@ -7,6 +7,8 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
@@ -378,7 +380,7 @@ void main() {
       // Der Ort steht einmal, auf dem Bild.
       expect(find.text(place), findsOneWidget);
       expect(find.byKey(FactStoryHead.placeKey), findsOneWidget);
-      expect(find.byIcon(Icons.place), findsNothing);
+      expect(findSymbol(AppSymbols.pin), findsNothing);
       expect(find.text('Blick über München'), findsOneWidget);
       // Der Nachweis lässt sich öffnen, wie es die Lizenz verlangt.
       await tester.tap(find.text('Erika Beispiel · CC BY 2.0'));
@@ -690,8 +692,8 @@ void main() {
         expect(find.byKey(FactPage.heroImageKey), findsOneWidget);
         expect(find.text('[ GLYPTOTHEK UM 1900 ]'), findsOneWidget);
         expect(find.text('Blick über München'), findsNothing);
-        expect(find.text(place), findsOneWidget);
-        expect(find.byIcon(Icons.place), findsOneWidget);
+        expect(findSymbolText(place), findsOneWidget);
+        expect(findSymbol(AppSymbols.pin), findsOneWidget);
       },
     );
   });
@@ -1691,7 +1693,7 @@ void main() {
       // Seit `d7474cf` mit Leerzeichen vor der Einheit, `sfFmtDist`
       // (`screen-fact.jsx:122-127`).
       expect(
-        find.text('111 m ${stringsOf().text('fact.away')}'),
+        findSymbolText('111 m ${stringsOf().text('fact.away')}'),
         findsOneWidget,
       );
     });
@@ -1705,7 +1707,10 @@ void main() {
           fact: factFixture(coordinates: glyptothek),
           userPosition: fixAt(latitude, 11),
         );
-        expect(find.text(stringsOf().text('map.cities.here')), findsOneWidget);
+        expect(
+          findSymbolText(stringsOf().text('map.cities.here')),
+          findsOneWidget,
+        );
         expect(
           find.textContaining(stringsOf().text('fact.away')),
           findsNothing,
@@ -1722,7 +1727,7 @@ void main() {
       );
 
       expect(
-        find.text('167 m ${stringsOf().text('fact.away')}'),
+        findSymbolText('167 m ${stringsOf().text('fact.away')}'),
         findsOneWidget,
       );
     });
@@ -1747,10 +1752,13 @@ void main() {
       // P38 der gesperrte Knopf, und nur, solange es etwas zu sammeln gibt.
       await pumpFact(tester, fact: factFixture(coordinates: glyptothek));
 
-      expect(find.byIcon(Icons.straighten), findsNothing);
+      expect(findSymbol(AppSymbols.route), findsNothing);
       expect(find.textContaining(stringsOf().text('fact.away')), findsNothing);
       expect(find.textContaining('null'), findsNothing);
-      expect(find.text(stringsOf().text('fact.gpsRequired')), findsNothing);
+      expect(
+        findSymbolText(stringsOf().text('fact.gpsRequired')),
+        findsNothing,
+      );
     });
 
     testWidgets('ohne Koordinate am Fakt ebenso', (tester) async {
@@ -1761,7 +1769,7 @@ void main() {
         userPosition: fixAt(48.001, 11),
       );
 
-      expect(find.byIcon(Icons.straighten), findsNothing);
+      expect(findSymbol(AppSymbols.route), findsNothing);
       expect(find.textContaining('NaN'), findsNothing);
     });
 
@@ -1776,7 +1784,7 @@ void main() {
       );
 
       expect(
-        find.text('1,2 km ${stringsOf().text('fact.away')}'),
+        findSymbolText('1,2 km ${stringsOf().text('fact.away')}'),
         findsOneWidget,
       );
     });
@@ -1790,7 +1798,7 @@ void main() {
       );
 
       expect(
-        find.text('1.2 km ${stringsOf(AppLanguage.en).text('fact.away')}'),
+        findSymbolText('1.2 km ${stringsOf(AppLanguage.en).text('fact.away')}'),
         findsOneWidget,
       );
     });
@@ -1799,20 +1807,17 @@ void main() {
       // Nur mit eigenem Bild, sonst steht der Ort im Kopf (J172).
       await pumpFact(tester, fact: factFixture(media: ownPicture));
 
-      final Finder pin = find.byIcon(Icons.place);
-      expect(pin, findsOneWidget);
-      // In derselben Pille und nicht irgendwo auf der Seite: die Ortsangabe
-      // steht rechts neben der Nadel und auf derselben Höhe.
-      final Rect pinRect = tester.getRect(pin);
-      final Rect placeRect = tester.getRect(
-        find
-            .descendant(
-              of: find.byKey(FactPage.sheetKey),
-              matching: find.text('Glyptothek · Koenigsplatz'),
-            )
-            .last,
+      // In derselben Pille und nicht irgendwo auf der Seite: die Nadel steht
+      // vorn und auf der Höhe der Ortsangabe.
+      final Finder place = findSymbolText('Glyptothek · Koenigsplatz');
+      final Finder pin = find.descendant(
+        of: place,
+        matching: findSymbol(AppSymbols.pin),
       );
-      expect(placeRect.left, greaterThan(pinRect.right));
+      expect(pin, findsOneWidget);
+      final Rect pinRect = tester.getRect(pin);
+      final Rect placeRect = tester.getRect(place);
+      expect(pinRect.left, closeTo(placeRect.left, 1));
       expect(placeRect.center.dy, closeTo(pinRect.center.dy, 4));
     });
 
@@ -1822,7 +1827,7 @@ void main() {
       await pumpFact(tester, fact: factFixture(place: null));
 
       expect(find.text('Passau'), findsNothing);
-      expect(find.byIcon(Icons.place), findsNothing);
+      expect(findSymbol(AppSymbols.pin), findsNothing);
     });
   });
 
@@ -1932,7 +1937,7 @@ void main() {
         );
 
         expect(find.textContaining('KOENIGSPLATZ'), findsNothing);
-        expect(find.text('Glyptothek · Koenigsplatz'), findsOneWidget);
+        expect(findSymbolText('Glyptothek · Koenigsplatz'), findsOneWidget);
       },
     );
 
@@ -2134,7 +2139,10 @@ void main() {
       final Finder button = find.byKey(FactPage.listenKey);
       expect(button, findsOneWidget);
       expect(
-        find.descendant(of: button, matching: find.text('🎧')),
+        find.descendant(
+          of: button,
+          matching: findSymbol(AppSymbols.headphones),
+        ),
         findsOneWidget,
       );
       expect(
@@ -2360,8 +2368,8 @@ void main() {
       await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
-      expect(find.text('⏸'), findsOneWidget);
-      expect(find.text('🎧'), findsNothing);
+      expect(findSymbol(PlaySymbols.pause), findsOneWidget);
+      expect(findSymbol(AppSymbols.headphones), findsNothing);
       expect(find.text(stringsOf().text('audio.listenPause')), findsOneWidget);
       // E-617: weiß auf der Kategoriefarbe war zu schwach, bei Mythen 4,0.
       final Text pause = tester.widget<Text>(
@@ -2446,7 +2454,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('🎧'), findsOneWidget);
+      expect(findSymbol(AppSymbols.headphones), findsOneWidget);
       await tester.tap(find.byKey(FactPage.listenKey));
       await tester.pump();
 
@@ -2768,7 +2776,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: note, matching: find.text('🚶')),
+        find.descendant(of: note, matching: findSymbol(AppSymbols.route)),
         findsOneWidget,
       );
     });
@@ -2792,7 +2800,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: note, matching: find.text('📍')),
+        find.descendant(of: note, matching: findSymbol(AppSymbols.pin)),
         findsOneWidget,
       );
     });
@@ -2984,7 +2992,9 @@ void main() {
           expect(
             find.descendant(
               of: button,
-              matching: find.text(stringsOf(language).text(reason.value)),
+              matching: reason.key == FactCollectGate.noLocation
+                  ? findSymbolText(stringsOf(language).text(reason.value))
+                  : find.text(stringsOf(language).text(reason.value)),
             ),
             findsOneWidget,
           );
@@ -3451,7 +3461,13 @@ void main() {
       expect(sizeOf(tester, inSources('[1]')), 11);
       expect(sizeOf(tester, inSources('Wikipedia')), 14);
       expect(sizeOf(tester, find.text(stringsOf().text('cat.arch'))), 13);
-      expect(sizeOf(tester, find.text('Glyptothek · Koenigsplatz')), 13);
+      expect(
+        tester
+            .widget<SymbolText>(findSymbolText('Glyptothek · Koenigsplatz'))
+            .style
+            .fontSize,
+        13,
+      );
       expect(
         sizeOf(tester, find.text('[ AM KOENIGSPLATZ ]')),
         greaterThanOrEqualTo(11),

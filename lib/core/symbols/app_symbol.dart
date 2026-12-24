@@ -15,7 +15,7 @@ enum SymbolTone {
   /// Der zweite, hellere Ton.
   light,
 
-  /// Nur für das Band der Medaille.
+  /// Selten, etwa für das Band der Medaille.
   third,
 }
 

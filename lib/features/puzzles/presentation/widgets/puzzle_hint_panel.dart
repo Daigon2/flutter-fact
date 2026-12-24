@@ -1,5 +1,10 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_coin.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbol_colors.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
@@ -66,6 +71,10 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
     final FactColors colors = context.factColors;
     final List<PuzzleHint>? hints = session.hintsFor(puzzle);
     final PuzzleHint? next = session.nextHintFor(puzzle);
+    final SymbolColors bulb = playSymbolColors(
+      AppSymbols.lightBulb,
+      Theme.of(context).brightness,
+    );
     final TextStyle body = FactTypography.bodyText.copyWith(
       fontSize: 15,
       height: 1.5,
@@ -89,8 +98,10 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  WholeWordText(
-                    '💡 ${strings.text('puzzle.tip')} ${hint.number}',
+                  SymbolText(
+                    AppSymbols.lightBulb,
+                    '${strings.text('puzzle.tip')} ${hint.number}',
+                    colors: bulb,
                     style: body.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
@@ -140,8 +151,17 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
                     borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                 ),
-                child: WholeWordText(
-                  '💡 ${_label(hints, next, strings)}',
+                child: SymbolText(
+                  AppSymbols.lightBulb,
+                  _label(hints, next, strings),
+                  colors: bulb,
+                  // Der Betrag steht am Ende des Textes, die Münze sagt „Coins“.
+                  trailing: next != null && next.price > 0
+                      ? Semantics(
+                          label: strings.text('fact.coinsLabel'),
+                          child: const AppCoin(size: 18),
+                        )
+                      : null,
                   textAlign: TextAlign.center,
                   style: body.copyWith(color: colors.ink2),
                 ),
