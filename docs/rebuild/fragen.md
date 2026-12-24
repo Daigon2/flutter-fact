@@ -1210,6 +1210,14 @@ Regeln gelten für ihn genauso.
   gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
 - **J299 Im Kiosk zeigt jede Ware sich selbst in ihrer Farbe. Passt das?** **Empfehlung, so gebaut:** ja.
 
+### J316 bis J318 Das Finale der Rallye (P126, R18)
+- **J316 Wie viele Schritte hat das Finale?** **Empfehlung, so gebaut:** je Schätzfrage erst die Tipps,
+  dann der richtige Wert, danach jeder Platz einzeln. Wer es eilig hat, tippt „Direkt zum Ergebnis“.
+- **J317 Bis wann darf die Leitung im Finale noch Punkte ändern?** **Empfehlung, so gebaut:** bis der
+  erste Platz aufgedeckt ist. Sonst verliert ein Team einen Platz, den alle schon gesehen haben.
+- **J318 Wer darf die Rallye abschließen, wenn das Siegerteam zu sehen ist?** **Empfehlung, so
+  gebaut:** jede Person. Zu verraten gibt es dann nichts mehr.
+
 ### J305 bis J308 Rallye unterwegs leiten (P126, R17)
 - **J305 Darf die Leitung, die selbst nicht mitspielt, mit ihrem Handy für ein Team einspringen?**
   **Empfehlung, so gebaut:** ja. Seit J245 sieht sie keine Antworten mehr und hat keinen Vorteil.

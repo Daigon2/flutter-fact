@@ -184,6 +184,13 @@ once they are on, so they need more thought.
     carries its number so two leads cannot extend twice at once. Recommendation: yes.
   - **D109:** up to three leads (account required, creator protected), and immediate deletion that pays open coins first,
     with a receipt that outlives the round. Recommendation: yes.
+- **D110 to D112 (rally, the finale, not in draft #121 yet, nothing is live):** full text in
+  `docs/rebuild/nv1-rallye.md`, 5.9.
+  - **D110:** the server calculates the steps of the finale and sends only the current one. The round stores a counter
+    (`reveal_step`), later values, guesses and places never leave the server early. Recommendation: yes.
+  - **D111:** the decision who gets coins is fixed when the finale starts, in the same transaction. Recommendation: yes.
+  - **D112:** members may turn the pages after 30 minutes without a lead, and end the rally once everything is shown.
+    Recommendation: yes.
 
 That makes seven drafts. **Suggested order:** #130 (account deletion, needed for version 1), #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).

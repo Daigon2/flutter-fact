@@ -6109,7 +6109,7 @@ eine Fundstelle.
 | E-853 | **Handgepflegte Texte, die niemand mehr zeigt.** Sechs Schlüssel entfernt, `unused_texts_test.dart` hält neue draußen. In den erzeugten Dateien bleiben die aus der PWA. | 4 | behoben |
 | E-854 | **Beim Beitritt als Gast war die Lücke zwischen zwei Hinweisen doppelt so groß.** Ein leerer Platzhalter für J141 zählte als Zeile. | 4 | behoben |
 | E-857 | **Der Plan gab der Leitung unterwegs Antworten und Punkte, gegen J245.** Ihr Stand enthält beides nicht mehr. | 2 | behoben (P126, R17) |
-| E-858 | **Ist das letzte Team fertig, endet die Rallye sofort.** Eine Korrektur der Leitung kommt dann zu spät. R18 bringt die Auflösung dazwischen. | 2 | offen bis R18 |
+| E-858 | **War das letzte Team fertig, endete die Rallye sofort,** eine Korrektur der Leitung kam zu spät. Jetzt steht das Finale dazwischen, bis zum ersten aufgedeckten Platz lässt sich korrigieren. | 2 | behoben (P126, R18) |
 | E-859 | **Nach einer verlorenen Antwort hätte die App eine Korrektur doppelt gebucht.** `RoundAction.addsUp` behält jetzt die Kennung. | 1 | behoben (P126, R17) |
 | E-860 | **Gehen, Absetzen und Mitspielerliste kannten nur eine Leitung** und hätten Vertretungen ihr Team genommen. Jetzt `isHost` und `isLead`. | 2 | behoben (P126, R17) |
 | E-861 | **Ohne eigenes Netz hätte die Leitung nach 20 Minuten alle Teams für still gehalten.** Gemessen wird mit der Serverzeit des letzten Stands. | 2 | behoben (P126, R17) |
@@ -6121,6 +6121,13 @@ eine Fundstelle.
 | E-881 | **Der Buchstabe `č` (Sečovlje bei Piran) fehlt in neun von zehn Schriftdateien.** Das Gerät hilft mit seiner Schrift aus. Betrifft jede Stadt mit slawischen Namen, Abhilfe wären Schriftdateien mit mehr Zeichen. | 4 | offen |
 | E-882 | **`rally.meet.failed` zeigt kein Bildschirm.** Ausnahme in `unused_texts_test.dart`. Anzeigen oder löschen. | 4 | offen |
 | E-883 | **Wer als Gast einen Kommentar oder eine Person melden will, bekommt weiter nur „Anmelden“.** Ob Gäste beide Stellen erreichen, ist nicht geprüft. | 4 | offen |
+| E-889 | **Der gespielte Server rechnete den Bonus fürs Ankommen immer mit „niedrig“,** egal was im Plan stand. | 2 | behoben (P126, R18) |
+| E-890 | **Die Regel T135 sah für die ganze Siegerehrung einen Schritt vor.** Ein Tippen hätte alles verraten, jetzt kommt jeder Platz einzeln. | 2 | behoben (P126, R18) |
+| E-891 | **Korrekturen waren in der ganzen Auflösung erlaubt.** Ein Team hätte einen schon gezeigten Platz verlieren können. | 2 | behoben (P126, R18) |
+| E-892 | **Ein Doppeltipp auf „Nächster Platz“ hätte zwei Plätze auf einmal gezeigt.** | 2 | behoben (P126, R18) |
+| E-893 | **Der rote Hauptknopf im Spiel war 44 statt 48 Punkte hoch.** | 3 | behoben (P126, R18) |
+| E-894 | **Bei 320 × 568 und Schrift 3,0 brachen Teamname und Textknöpfe der Rallye mitten im Wort um.** | 3 | behoben (P126, R18) |
+| E-895 | **Im Probebetrieb spielten die Teams nicht, wenn jedes Team ein Handy hat.** Die gespielte Person hielt ihr eigenes Handy für einen Menschen. | 3 | behoben (P126, R18) |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
