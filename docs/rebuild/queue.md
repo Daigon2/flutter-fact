@@ -603,7 +603,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Stufe 2: R13 fertig (Pläne und
   ihre Prüfungen, ohne Bildschirme). **Skizze freigegeben (Janek, 24.12.2026)**,
   Regeln in J240 bis J246. R16 (Einladen, Teams, Start) fertig, im Probebetrieb spielbar. R17 (unterwegs leiten)
-  und R18 (Finale) fertig, R14 (Planer) in Arbeit, dann R15 (eigene Fragen).
+  und R18 (Finale) fertig, R14 (Planer) fertig, R15 (eigene Fragen, „Tour speichern“) in Arbeit.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
   `nv1-fotos-faelle.md`. F4 bis F8, F11 (Foto in der Redaktion) und F14 (Foto in der Geschichte, melden) fertig, hinter dem
   Schalter. Vor dem Einschalten: eigenes Foto entfernen (E-816), F13 (Texte). Server als Entwurf bei Dairen (PR 124 und

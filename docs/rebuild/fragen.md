@@ -1218,6 +1218,19 @@ Regeln gelten für ihn genauso.
   gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
 - **J299 Im Kiosk zeigt jede Ware sich selbst in ihrer Farbe. Passt das?** **Empfehlung, so gebaut:** ja.
 
+### J320 bis J324 Der Planer der Rallye (P126, R14)
+- **J320 Zeigt der Planer Titel von Geschichten?** **Empfehlung, so gebaut:** nie, nur Ort, Anreißer
+  und Kategorie. Ob jemand nur leitet, fragt erst die Verabredung, und ein Titel verrät manchmal die
+  Lösung.
+- **J321 „Klasse oder Kinder“ ist ein Anlass, die Regeln kennen zwei Tempos.** **Empfehlung, so
+  gebaut:** Kindertempo für beide, lieber etwas zu viel Zeit.
+- **J322 Wer Treffpunkt oder Dauer ändert, bekommt einen neuen Weg, eigene Änderungen daran sind
+  weg.** **Empfehlung, so gebaut:** sofort, mit „Rückgängig“ statt einer Rückfrage.
+- **J323 Soll die Rallye an einem anderen Ort enden können?** **Empfehlung:** erst, wenn es jemand
+  vermisst. Der Plan könnte es schon.
+- **J324 „Rallye planen“ steht immer unter „Spielen“, auch ohne Konto.** **Empfehlung, so gebaut:** ja,
+  erst „Speichern“ verlangt ein Konto.
+
 ### J316 bis J318 Das Finale der Rallye (P126, R18)
 - **J316 Wie viele Schritte hat das Finale?** **Empfehlung, so gebaut:** je Schätzfrage erst die Tipps,
   dann der richtige Wert, danach jeder Platz einzeln. Wer es eilig hat, tippt „Direkt zum Ergebnis“.

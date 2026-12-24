@@ -6138,6 +6138,9 @@ eine Fundstelle.
 | E-893 | **Der rote Hauptknopf im Spiel war 44 statt 48 Punkte hoch.** | 3 | behoben (P126, R18) |
 | E-894 | **Bei 320 × 568 und Schrift 3,0 brachen Teamname und Textknöpfe der Rallye mitten im Wort um.** | 3 | behoben (P126, R18) |
 | E-895 | **Im Probebetrieb spielten die Teams nicht, wenn jedes Team ein Handy hat.** Die gespielte Person hielt ihr eigenes Handy für einen Menschen. | 3 | behoben (P126, R18) |
+| E-897 | **Eine Rallye aus dem Planer hätte zwei Entwürfe bekommen,** weil sie eine Kennung vom Handy und eine vom Server hat. Beide meinen jetzt denselben. | 2 | behoben (P126, R14) |
+| E-898 | **Ohne Netz hätte der Planer „keine Geschichten“ gemeldet,** weil die gewählte Stadt dann unbekannt ist. Jetzt gilt die Stadt der Geschichten im Umkreis von 20 km. | 2 | behoben (P126, R14) |
+| E-899 | **Auf Englisch stand im Planer „3 teams in all of 4“,** der Text war für eine andere Stelle geschrieben. | 3 | behoben (P126, R14) |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
