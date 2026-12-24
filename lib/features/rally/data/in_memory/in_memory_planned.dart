@@ -15,6 +15,11 @@ final class _Planned {
   RoundSettings settings;
   bool leadPlays = false;
 
+  // Unterwegs. Neuigkeiten zählen ab 1, die Nummer ist also der Platz.
+  final List<RoundNews> news = <RoundNews>[];
+  final Set<int> closed = <int>{};
+  int extensions = 0;
+
   bool get isTeamPhones => settings.naming == RoundNaming.teams;
 
   /// J293.
@@ -162,7 +167,7 @@ extension on InMemoryRallyServer {
       person: person,
       name: name,
       joinedAt: now,
-    )..isLead = true;
+    )..makeHost();
     round.members.add(member);
     _rounds.add(round);
     person._opened.add(now);
@@ -175,7 +180,7 @@ extension on InMemoryRallyServer {
         (_Round r) =>
             r.planned != null &&
             r.state == RoundState.open &&
-            r.memberOf(person)!.isLead,
+            r.memberOf(person)!.isHost,
       )
       .length;
 
@@ -288,6 +293,13 @@ extension on InMemoryRallyServer {
     _Member member,
     PlannedAction action,
   ) {
+    if (action is LeadAction) {
+      return _lead(round, planned, member, action);
+    }
+    if (action is ReadNews) {
+      _requireState(round, RoundState.running);
+      return _readNews(round, member, action.no);
+    }
     // Alles andere stellt nur die Leitung ein, und nur vor dem Start.
     if (action is! EnterRound && action is! ChooseTeam) {
       _requireState(round, RoundState.open);
@@ -338,8 +350,10 @@ extension on InMemoryRallyServer {
         }
         return _change(round, planned.leadPlays != plays, () {
           planned.leadPlays = plays;
-          member.seat = null;
+          round.host?.seat = null;
         });
+      case ReadNews() || LeadAction():
+        throw StateError('Schon oben erledigt');
     }
   }
 
@@ -394,7 +408,7 @@ extension on InMemoryRallyServer {
       }
       if (next.naming != planned.settings.naming) {
         planned.leadPlays = false;
-        round.lead!.seat = null;
+        round.host!.seat = null;
       }
       planned.settings = next;
       round
@@ -434,7 +448,7 @@ extension on InMemoryRallyServer {
       // Wer schon da ist, findet vielleicht erst jetzt seinen Eintrag.
       for (final _Member member in round.present) {
         if (member.name case final String name
-            when !member.isLead && planned.guestOf(member) == null) {
+            when !member.isHost && planned.guestOf(member) == null) {
           if (_entryFor(planned, name) case final entry?) {
             _takeEntry(entry, member);
           }
@@ -500,7 +514,7 @@ extension on InMemoryRallyServer {
   /// Wer mit eigenem Handy beim Start ein Team bekommt.
   List<_Member> _players(_Round round, _Planned planned) => <_Member>[
     for (final _Member member in round.present)
-      if (_isThere(round, member) && (!member.isLead || planned.leadPlays))
+      if (_isThere(round, member) && (!member.isHost || planned.leadPlays))
         member,
   ];
 
@@ -562,7 +576,7 @@ extension on InMemoryRallyServer {
       ..enteredAt = now;
     if (round.state == RoundState.open ||
         planned.isTeamPhones ||
-        member.isLead ||
+        member.isHost ||
         member.team != null) {
       return _change(round, isNews, () {});
     }
@@ -639,7 +653,7 @@ extension on InMemoryRallyServer {
   /// ohnehin nur eins je Team (J292).
   void _givePhone(_Round round, _Member member, int? team) {
     if (round.state == RoundState.running) {
-      member.team = round.team(team);
+      member.join(round.team(team));
     } else {
       member.seat = team;
     }
@@ -680,7 +694,12 @@ extension on InMemoryRallyServer {
 
   // Zeigen ------------------------------------------------------------------
 
-  PlannedRound _plannedOf(_Round round, _Planned planned, _Member me) {
+  PlannedRound _plannedOf(
+    _Round round,
+    _Planned planned,
+    _Member me,
+    String languageCode,
+  ) {
     final int? place = round.placeOf(me);
     final bool seesTeam =
         planned.isTeamPhones && place != null && !planned.hidesNames;
@@ -690,6 +709,8 @@ extension on InMemoryRallyServer {
       cityOffset: _cityOffset,
       leadPlays: planned.leadPlays,
       hidesNames: planned.hidesNames,
+      news: _newsFor(round, me, languageCode),
+      lead: _sightOf(round, me, languageCode),
       canChooseTeam: switch (round.state) {
         RoundState.open =>
           planned.isTeamPhones

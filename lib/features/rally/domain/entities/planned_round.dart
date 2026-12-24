@@ -2,6 +2,7 @@
 /// Handys, Einteilung und Gästeliste (`nv1-rallye.md` 6.10).
 library;
 
+import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 
 /// Wer ein Handy braucht (J241).
@@ -195,6 +196,8 @@ final class PlannedRound {
     this.canChooseTeam = false,
     this.leadPlays = false,
     this.hidesNames = false,
+    this.news = const <RoundNews>[],
+    this.lead,
   });
 
   /// Die Einstellungen.
@@ -221,6 +224,13 @@ final class PlannedRound {
 
   /// Sieht nur die Leitung die Namen? So ist es bei Kindern und Klassen (J293).
   final bool hidesNames;
+
+  /// Was die Leitung getan hat und diese Person noch nicht gelesen hat, das
+  /// Älteste zuerst. Nur solange die Runde läuft.
+  final List<RoundNews> news;
+
+  /// Der Blick der Leitung auf die laufende Runde, sonst leer.
+  final LeadSight? lead;
 
   /// Wer ein Handy braucht.
   RoundNaming get naming => settings.naming;

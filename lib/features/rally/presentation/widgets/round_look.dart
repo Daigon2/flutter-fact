@@ -689,14 +689,17 @@ Future<bool> confirmRound(
       context: context,
       builder: (BuildContext context) => AlertDialog(
         scrollable: true,
-        title: Text(title),
-        content: Text(body),
+        title: KeepWordsWhole(child: Text(title)),
+        content: KeepWordsWhole(child: Text(body)),
         actions: <Widget>[
-          TextButton(onPressed: () => context.pop(false), child: Text(cancel)),
+          TextButton(
+            onPressed: () => context.pop(false),
+            child: KeepWordsWhole(child: Text(cancel)),
+          ),
           TextButton(
             key: confirmRoundKey,
             onPressed: () => context.pop(true),
-            child: Text(confirm),
+            child: KeepWordsWhole(child: Text(confirm)),
           ),
         ],
       ),

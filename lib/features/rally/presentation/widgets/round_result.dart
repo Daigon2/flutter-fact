@@ -7,10 +7,12 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/reward_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_news_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_people.dart';
 import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +38,7 @@ class RoundResult extends ConsumerWidget {
     required this.onCreateAccount,
     required this.onDone,
     this.onReport,
+    this.onErase,
     super.key,
   });
 
@@ -50,6 +53,9 @@ class RoundResult extends ConsumerWidget {
 
   /// Meldet eine Person. `null`: Es gibt keinen Weg dorthin.
   final ValueChanged<RoundMember>? onReport;
+
+  /// Löscht die Rallye für alle. Nur für die Leitung einer geplanten.
+  final VoidCallback? onErase;
 
   /// „Fertig“.
   final VoidCallback onDone;
@@ -94,18 +100,20 @@ class RoundResult extends ConsumerWidget {
       children: <Widget>[
         _Hero(round: round, mine: mine, strings: strings),
         if (why != null) PlayText(why, textAlign: TextAlign.center),
-        _Stats(round: round, strings: strings),
+        // Wer nur geleitet hat, hat selbst nichts beantwortet.
+        if (round.stations.isNotEmpty) _Stats(round: round, strings: strings),
         if (round.ranking.length > 1) _Standings(round, strings),
         if (reward != null)
           RewardCard(reward: reward, onCreateAccount: onCreateAccount),
-        PlayCard(
-          children: <Widget>[
-            StationList(
-              round: round,
-              onOpen: (RoundStation station) => onShowStation(station.no),
-            ),
-          ],
-        ),
+        if (round.stations.isNotEmpty)
+          PlayCard(
+            children: <Widget>[
+              StationList(
+                round: round,
+                onOpen: (RoundStation station) => onShowStation(station.no),
+              ),
+            ],
+          ),
         if (onReport != null && round.present.length > 1)
           RoundPeople(
             present: round.present,
@@ -113,6 +121,12 @@ class RoundResult extends ConsumerWidget {
             onMore: onReport,
           ),
         done,
+        if (onErase != null)
+          PlayLink(
+            strings.text('rally.lead.erase'),
+            key: RoundPageKeys.erase,
+            onPressed: onErase,
+          ),
       ],
     );
   }
@@ -153,7 +167,9 @@ class _Hero extends StatelessWidget {
             strings.text(
               hasAnswered ? 'rally.quick.solo.title' : 'rally.play.end.thanks',
             ),
-            null,
+            (mine?.isExcluded ?? false)
+                ? strings.text('rally.lead.excluded')
+                : null,
           );
     TextStyle white(TextStyle style, double size) =>
         style.copyWith(fontSize: size, height: 1.15, color: Colors.white);
@@ -201,12 +217,14 @@ class _Hero extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: white(FactTypography.heading, 16),
                 ),
-              WholeWordText(
-                strings.plural('rally.play.end.points', total),
-                textAlign: TextAlign.center,
-                style: white(FactTypography.mono, 28),
-              ),
-              if (rank == null)
+              // Wer nur geleitet hat, hat keine eigenen Punkte.
+              if (mine != null || round.ranking.length < 2)
+                WholeWordText(
+                  strings.plural('rally.play.end.points', total),
+                  textAlign: TextAlign.center,
+                  style: white(FactTypography.mono, 28),
+                ),
+              if (rank == null && round.ranking.length < 2)
                 Text(
                   strings.text(
                     'rally.quick.score.max',
@@ -234,7 +252,7 @@ class _Stats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int count(bool Function(RoundStation station) test) =>
-        round.stations.where(test).length;
+        round.countingStations.where(test).length;
     final int right = count((RoundStation s) => s.state == StationState.right);
     final int answered = count((RoundStation s) => s.answers.isNotEmpty);
     // Bei sehr großer Schrift untereinander, sonst bricht jede Zahl um.
@@ -332,6 +350,12 @@ class _Standings extends StatelessWidget {
                       ),
                   ].join(' · '),
                 ),
+                if (rank.isExcluded)
+                  PlayText(strings.text('rally.lead.excluded')),
+                for (final PointsAdjustment entry in rank.adjustments)
+                  PlayText(
+                    '${pointsText(strings, entry.points)}: ${entry.reason}',
+                  ),
                 if (rank.speedRefused case final SpeedRefusal reason
                     when rank.team == round.myTeam)
                   PlayText(speedRefusalText(strings, reason)),

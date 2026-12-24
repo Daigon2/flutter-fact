@@ -95,7 +95,7 @@ Audio-Guide.
 Start des Rundgangs, Highlights, Spielen-Tab, Schnellstart, Beitritt, Warteraum, Verabredung (für
 Leitung und Gäste), Rallye zusammenstellen, die Karte am Weg zur Station.
 
-- Neue Zeichen: `outing_symbols.dart`, 12 Stück. Stern, Lupe, Kalender und Stift kommen aus
+- Neue Zeichen: `outing_symbols.dart`, 13 Stück (`clock` kam mit R17). Stern, Lupe, Kalender und Stift kommen aus
   `book_symbols.dart`, der Würfel aus `play_symbols.dart`.
 - Bunt (`TonedSymbol`) auf Karten und in Hinweisen, ruhig in einer Farbe (`InkSymbol`, folgt dem
   `IconTheme` der Zeile) in Listen und Auswahlen. In Hinweisen fällt das Zeichen ab Schrift 2,0 weg.
@@ -133,6 +133,7 @@ Aus der Skizze, für hellen Grund: Hauptton, heller Ton, dritter Ton.
 | `eye` | `5C4A30` `3B82F6` |
 | `backpack`, `suitcase` | `C76A0B` `F7BC6B` |
 | `camera` | `E23F8E` `F7ADD0` |
+| `clock` | `6D78F0` `E4E6FD` |
 | `shoe` | `16914A` `8FDDAE` |
 | `team` | `6D78F0` `BCC2FB` |
 | `sunrise` | `CB6C00` `FAC66C` |

@@ -181,10 +181,11 @@ class OpenAppointmentNotifier extends Notifier<OpenAppointment> {
         ref.mounted && identical(rounds, _rounds) && _wanted == id;
     state = state._acting(_sending.phase, action);
     try {
-      final RoundReply? reply = await _sending.run((
-        id,
-        action,
-      ), (String operationId) => rounds.act(id, action, operationId));
+      final RoundReply? reply = await _sending.run(
+        (id, action),
+        (String operationId) => rounds.act(id, action, operationId),
+        addsUp: action.addsUp,
+      );
       if (reply != null && stillHere()) {
         reply.snapshot == null ? _forget() : _show(reply.snapshot!);
       }
@@ -197,7 +198,12 @@ class OpenAppointmentNotifier extends Notifier<OpenAppointment> {
             _forget(wasRemoved: true);
           case RoundNotFound():
             _forget();
-          case LeadRequired() || AlreadyRunning() || RoundOver() || TeamTaken():
+          case LeadRequired() ||
+              NotStarted() ||
+              AlreadyRunning() ||
+              RoundOver() ||
+              ResultIsFinal() ||
+              TeamTaken():
             // Der gezeigte Stand ist überholt.
             reportDetached(refresh(), origin: 'rally.appointment.outdated');
           default:

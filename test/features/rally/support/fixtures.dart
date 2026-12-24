@@ -110,6 +110,14 @@ typedef ExpectedRank = ({
   SpeedRefusal? refused,
 });
 
+Duration _time(String text) {
+  final List<String> parts = text.split(':');
+  return Duration(
+    minutes: int.parse(parts.first),
+    seconds: int.parse(parts.last),
+  );
+}
+
 /// Eine ganze Runde, S8 bis S19.
 final class RoundCase {
   RoundCase._(Map<String, Object?> json)
@@ -148,14 +156,6 @@ final class RoundCase {
           ),
       ];
 
-  static Duration _time(String text) {
-    final List<String> parts = text.split(':');
-    return Duration(
-      minutes: int.parse(parts.first),
-      seconds: int.parse(parts.last),
-    );
-  }
-
   /// Die Nummer im Plan.
   final String no;
 
@@ -186,6 +186,75 @@ final class RoundCase {
 final List<RoundCase> roundCases = <RoundCase>[
   for (final Map<String, Object?> json in _maps(_scoring['rounds']))
     RoundCase._(json),
+];
+
+/// Was die Leitung in einem Beispiel tut.
+typedef LeadDeed = ({String deed, int team, int station, int points});
+
+/// Eine geplante Runde, S24, S28 und S29. Alle spielen dieselben [steps], nur
+/// die Leitung greift anders ein.
+final class PlannedCase {
+  PlannedCase._(Map<String, Object?> json)
+    : no = json['no']! as String,
+      title = json['title']! as String,
+      deeds = <LeadDeed>[
+        for (final Map<String, Object?> deed in _maps(json['lead']))
+          (
+            deed: deed['do']! as String,
+            team: deed['team'] as int? ?? 0,
+            station: deed['station'] as int? ?? 0,
+            points: deed['points'] as int? ?? 0,
+          ),
+      ],
+      expected = <({int answers, int speed, int total, int? rank})>[
+        for (final Map<String, Object?> row in _maps(json['expected']))
+          (
+            answers: row['answers']! as int,
+            speed: row['speed']! as int,
+            total: row['total']! as int,
+            rank: row['rank'] as int?,
+          ),
+      ];
+
+  static final Map<String, Object?> _json =
+      _scoring['planned']! as Map<String, Object?>;
+
+  /// Wie viele Stationen.
+  static final int stationCount = _json['stationCount']! as int;
+
+  /// Siehe [RoundCase.legMeters].
+  static final double legMeters = (_json['legMeters']! as num).toDouble();
+
+  /// Je Team seine Schritte in seiner Reihenfolge.
+  static final List<List<({Duration at, StationDeed deed})>> steps =
+      <List<({Duration at, StationDeed deed})>>[
+        for (final Map<String, Object?> team in _maps(_json['teams']))
+          <({Duration at, StationDeed deed})>[
+            for (final Map<String, Object?> step in _maps(team['stations']))
+              (
+                at: _time(step['at']! as String),
+                deed: StationDeed.values.byName(step['do']! as String),
+              ),
+          ],
+      ];
+
+  /// Die Nummer im Plan.
+  final String no;
+
+  /// Worum es geht.
+  final String title;
+
+  /// Was die Leitung tut, kurz bevor das letzte Team fertig ist.
+  final List<LeadDeed> deeds;
+
+  /// Je Team.
+  final List<({int answers, int speed, int total, int? rank})> expected;
+}
+
+/// S24 bis S29.
+final List<PlannedCase> plannedCases = <PlannedCase>[
+  for (final Map<String, Object?> json in _maps(PlannedCase._json['cases']))
+    PlannedCase._(json),
 ];
 
 /// Was für eine Zahl von Teams herauskommt.

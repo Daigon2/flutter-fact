@@ -629,7 +629,9 @@ Sie stehen in `PlanRules` und ergänzen `RoundRules`.
 | Gästeliste | 60 Namen zu je 20 Zeichen, keiner doppelt | | wie Plätze |
 | Pläne je Konto | 50 | der 51. sagt es vor dem Bauen | Plan 5.2 |
 | Offene geplante Runden je Leitung | 10 | | neu |
-| Korrektur | 1 bis 500 Punkte je Eintrag, Grund 1 bis 80 Zeichen, Pflicht | | neu |
+| Korrektur | 1 bis 500 Punkte je Eintrag, Grund 1 bis 80 Zeichen, Pflicht, 100 je Runde | | neu |
+| Nachricht der Leitung | vier fertige Sätze oder 160 Zeichen, 50 je Runde | | J243 |
+| Verlängern | zweimal je 15 min, nur mit Zeitlimit | ein drittes Mal geht nicht | J243 |
 | „Da“ | hat die Runde in den letzten 12 h geöffnet | | neu, 2.4 |
 | Leitung still in der Auflösung | 30 min, danach darf jede Person weiterdrücken | ab genau 30 min | neu, 2.2 |
 | Späteste Ende | 12 h nach dem Start | | Plan 4.7 |
@@ -684,16 +686,17 @@ tritt mit dem normalen Code bei, eine Leitung tippt auf ihren Namen und wählt �
 zweites Geheimnis, das im Gruppenchat landen kann. Eine Leitung braucht ein Konto. Wer die Runde angelegt hat, kann nicht
 von anderen abgesetzt werden.
 
-**Leitung mit oder ohne Team.** Jede Leitung hat den Schalter „Ich spiele mit“. Er entscheidet, was sie sieht:
+**Leitung mit oder ohne Team.** Seit J245 sehen beide unterwegs dasselbe: den Fortschritt, keine Punkte, keine Antworten.
 
 | | Leitung ohne Team | Leitung mit Team |
 |---|---|---|
 | Fortschritt aller Teams, zuletzt aktiv | ja | ja |
-| Antworten anderer Teams | sofort | erst in der Auflösung |
+| Punkte und Antworten anderer Teams | erst in der Auflösung | erst in der Auflösung |
 | Lösung eigener Fragen | ja | nur, wer den Plan geschrieben hat, kennt sie ohnehin |
 | Lösung von FACT-Rätseln | nie (E-440) | nie |
 
-Nach dem Start steht der Schalter fest, sonst könnte man erst alles lesen und dann antworten. Der Plan gab jeder Leitung die Antworten aller Teams, auch der mitspielenden.
+Der Schalter „Ich spiele mit“ steht nach dem Start fest. Fehlt einem Team unterwegs ein Handy, darf eine Leitung ohne Team trotzdem
+einspringen (J305): Sie hat nichts gelesen, was ihr helfen würde. Eine weitere Leitung darf alles, was die erste darf (J308).
 
 ### 2.4 Termin, Gästeliste, Teams
 
@@ -983,6 +986,8 @@ Handlungen der Leitung warten mit Absicht nicht: „Station schließen“ zehn M
 | `TeamTaken` | `55000 team taken` | nur Teamhandy: „Dieses Team hat schon ein Handy“. Schweigt es seit drei Minuten, fragt die App, ob dieses übernehmen soll |
 | `AppointmentPast` | `22023 appointment in the past` | „Dieser Tag ist am Treffpunkt schon vorbei. Wähl einen anderen.“ |
 | `LeadLimit`, `LeadNeedsAccount` | `54000`, `42501` | Satz, Knopf verschwindet |
+| `EntryLimit` | `54000 entry limit` | „Mehr davon geht in dieser Rallye nicht.“ |
+| `TextNotAllowed` | `22023 text not allowed` | bittet um andere Worte, das Getippte bleibt stehen |
 | `ResultIsFinal` | `55000 result is final` | „Das Ergebnis steht fest.“ |
 
 `RoundReply` bekommt den Ausgang `stationClosed` für Antworten, die nach dem Schließen eintreffen.
@@ -1024,11 +1029,11 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T123 | Termin gestern | anlegen | abgelehnt, heute geht | V | R16 |
 | T124 | 30 Tage nach dem Termin, 90 ohne | lesen | abgesagt | V | R16 |
 | T125 | Runde angelegt | Plan ändern, Plan löschen | Runde unverändert | V | R16 |
-| T126 | Leitung mit und ohne Team | Stand lesen | Antworten anderer erst in der Auflösung, sofort; FACT-Lösung nie | V | R17 |
-| T127 | Leitung ohne Team | nach dem Start mitspielen wollen | abgelehnt | V | R17 |
+| T126 | Leitung mit und ohne Team | Stand lesen | Fortschritt ja, Punkte und Antworten anderer erst in der Auflösung (J245); FACT-Lösung nie | V | R17 |
+| T127 | Leitung ohne Team | nach dem Start ein Team übernehmen | geht wie bei jedem Ersatzhandy (J305) | V | R17 |
 | T128 | A leitet | ernennt B, C, D, einen Gast | B und C, `LeadLimit`, `LeadNeedsAccount`; B kann A nicht absetzen | V | R17 |
 | T129 | Station 6 bei Team 1 erledigt, Team 2 davor, Team 3 mit wartender Antwort | schließen | Punkte weg, Team 2 ist weiter, Team 3 bekommt `stationClosed` | V | R17 |
-| T130 | alle übrigen Stationen geschlossen | | Runde geht in die Auflösung | V | R17 |
+| T130 | alle übrigen Stationen geschlossen | | Runde geht in die Auflösung, bis R18 endet sie | V | R17 |
 | T131 | S24 bis S24c, S28, S29 | korrigieren, ausschließen, zurücknehmen | Punkte und Plätze aus der Datei | V, DB | R17 |
 | T132 | gleiche Korrektur zweimal, eine Kennung und zwei | | einmal, zweimal gebucht | V | R17 |
 | T133 | Team ausgeschlossen | Mitglied ruft Coins ab | zahlt | V | R17, R19 |

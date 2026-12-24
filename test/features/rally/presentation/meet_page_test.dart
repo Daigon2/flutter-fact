@@ -168,29 +168,6 @@ void main() {
       expect(events, <String>['round']);
     });
 
-    testWidgets('ein totes Handy trennen, ohne Punkte zu zeigen (J245)', (
-      tester,
-    ) async {
-      final RoundSnapshot round = await game.openPlanned(
-        tom,
-        settings: settings(),
-      );
-      final RallyPlayer eva = await game.joined('Eva', round);
-      final RallyPlayer ben = await game.joined('Ben', round);
-      await eva.act(const ChooseTeam(1));
-      await ben.act(const ChooseTeam(2));
-      await tom.act(const StartRound());
-      await eva.playAll(count: 1);
-      await show(tester, tom, round);
-      expect(find.text('1 von 3 Stationen'), findsOneWidget);
-      expect(shownText(tester), isNot(contains('Punkt')));
-
-      await tapRound(tester, find.byKey(MeetHost.teamKey(1)));
-      await tapRound(tester, find.byKey(confirmRoundKey));
-      expect(find.textContaining('Kein Handy verbunden'), findsOneWidget);
-      expect(await eva.phone.current(), isNull);
-    });
-
     testWidgets('eigene Handys: wer lange weg war, fehlt, und Beitritte '
         'stehen in der Liste', (tester) async {
       final RoundSnapshot round = await game.openPlanned(

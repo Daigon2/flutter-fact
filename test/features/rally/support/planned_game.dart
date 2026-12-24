@@ -50,9 +50,10 @@ final class PlannedGame extends RallyGame {
   Future<SavedPlan> plan(
     RallyPlayer owner, {
     int stations = 3,
+    double legMeters = 150,
     RallyAudience audience = RallyAudience.adults,
   }) async {
-    this.stations = await world.stations(stations);
+    this.stations = await world.stations(stations, legMeters: legMeters);
     final RallyPlans plans = await world.plans(owner.person);
     return plans.create(
       planFor(this.stations, audience: audience),

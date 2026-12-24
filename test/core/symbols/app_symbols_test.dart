@@ -41,7 +41,7 @@ void main() {
     expect(AppSymbols.all, hasLength(39));
     expect(BookSymbols.all, hasLength(46));
     expect(BookSymbols.levels, hasLength(10));
-    expect(OutingSymbols.all, hasLength(12));
+    expect(OutingSymbols.all, hasLength(13));
     expect(PlaySymbols.all, hasLength(15));
   });
 

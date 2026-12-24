@@ -133,6 +133,10 @@ final class RallyPuzzle {
         : PuzzleFit.missingLanguage;
   }
 
+  /// Die Texte in [languageCode], sonst in irgendeiner Sprache.
+  RallyPuzzleText textIn(String languageCode) =>
+      texts[languageCode] ?? texts.values.first;
+
   /// Stimmt [answer] in [languageCode]? `null` heißt: So kann man auf dieses
   /// Rätsel nicht antworten, das kostet keinen Versuch. Dieselbe Prüfung wie
   /// `private.puzzle_is_correct`.

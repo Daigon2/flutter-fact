@@ -127,11 +127,13 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
   @override
   Future<RoundReply> act(RoundId id, RoundAction action, String operationId) =>
       _call(() {
-        final (:RoundOutcome outcome, :_Round round, :_Member member) = _server
-            ._act(person, id, action, operationId);
+        final (:RoundOutcome outcome, :({_Round round, _Member member})? seat) =
+            _server._act(person, id, action, operationId);
         return RoundReply(
           outcome,
-          round.belongsTo(member) ? _snapshotOf(round, member) : null,
+          seat != null && seat.round.belongsTo(seat.member)
+              ? _snapshotOf(seat.round, seat.member)
+              : null,
         );
       });
 
@@ -205,7 +207,7 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
     startPoint: round.startPoint,
     limit: round.limit,
     teamCount: round.teamCount,
-    stationCount: round.stations.length,
+    stationCount: round.stationCount,
     createdAt: round.createdAt,
     startedAt: round.startedAt,
     endsAt: round.endsAt,
@@ -218,6 +220,7 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
           name: member.isRemoved ? null : member.name,
           team: round.placeOf(member),
           isLead: member.isLead,
+          isHost: member.isHost,
           isMe: identical(member, me),
           isPresent: member.isPresent,
           lastSeen: member.lastSeen,
@@ -229,8 +232,14 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
         RoundTeam(
           no: team.no,
           done: team.done,
-          total: team.runs.length,
-          points: team.runs.fold(0, (int sum, _Run run) => sum + run.points),
+          total: team.total,
+          // Geplant sieht man die der anderen erst im Finale (J245).
+          points:
+              round.planned == null ||
+                  round.state == RoundState.finished ||
+                  identical(team, me.team)
+              ? team.points
+              : null,
         ),
     ]),
     stations: List<RoundStation>.unmodifiable(<RoundStation>[
@@ -250,13 +259,17 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
     reward: _server._rewardOf(round, me),
     planned: switch (round.planned) {
       null => null,
-      final _Planned planned => _server._plannedOf(round, planned, me),
+      final _Planned planned => _server._plannedOf(
+        round,
+        planned,
+        me,
+        languageCode,
+      ),
     },
   );
 
   RoundStation _stationOf(_Run run) {
-    final RallyPuzzleText text =
-        run.puzzle.texts[languageCode] ?? run.puzzle.texts.values.first;
+    final RallyPuzzleText text = run.puzzle.textIn(languageCode);
     return RoundStation(
       no: run.no,
       place: text.place,
@@ -361,22 +374,31 @@ final class _Watcher {
 
   /// Neu ist eine neue Fassung, im Warteraum auch ein Lebenszeichen des
   /// Gastgebers. Sonst böte das Handy nach drei Minuten „Los geht’s“ an,
-  /// obwohl er da ist (E-462).
+  /// obwohl er da ist (E-462). Unterwegs will die Leitung wissen, wann sich
+  /// jedes Team zuletzt gemeldet hat.
   bool _isNews(RoundSnapshot? before, RoundSnapshot? after) {
     if (before == null || after == null) {
       return !identical(before, after);
     }
     DateTime? leadSeen(RoundSnapshot round) {
       for (final RoundMember member in round.present) {
-        if (member.isLead && !member.isMe) {
+        if (member.isHost && !member.isMe) {
           return member.lastSeen;
         }
       }
       return null;
     }
 
+    List<DateTime?> teamsSeen(RoundSnapshot round) => <DateTime?>[
+      for (final LeadTeam team
+          in round.planned?.lead?.teams ?? const <LeadTeam>[])
+        team.lastSeen,
+    ];
+
     return before.version != after.version ||
-        (after.state == RoundState.open && leadSeen(before) != leadSeen(after));
+        (after.state == RoundState.open &&
+            leadSeen(before) != leadSeen(after)) ||
+        teamsSeen(before).join() != teamsSeen(after).join();
   }
 
   void _plan(DateTime? dueAt) {

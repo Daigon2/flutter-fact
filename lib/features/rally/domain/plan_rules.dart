@@ -155,6 +155,33 @@ abstract final class PlanRules {
   /// Bis hier sind die Wege fair: längster durch kürzester.
   static const double fairRatio = 1.25;
 
+  /// So viele Leitungen hat eine Runde höchstens, samt der ersten.
+  static const int maxLeads = 3;
+
+  /// Um so viel verlängert ein Tipp.
+  static const Duration extension = Duration(minutes: 15);
+
+  /// Und so oft geht es (J243).
+  static const int maxExtensions = 2;
+
+  /// So lange darf ein Team still sein, bevor die Leitung es gesagt bekommt.
+  static const Duration teamSilence = Duration(minutes: 20);
+
+  /// Zeichen einer eigenen Nachricht an alle.
+  static const int maxMessage = 160;
+
+  /// So viele Nachrichten nimmt eine Runde an.
+  static const int maxMessages = 50;
+
+  /// So viele Punkte hat eine Korrektur höchstens.
+  static const int maxAdjustment = 500;
+
+  /// Zeichen ihres Grunds.
+  static const int maxReason = 80;
+
+  /// So viele Korrekturen nimmt eine Runde an.
+  static const int maxAdjustments = 100;
+
   /// Zeichen eines Titels, als Codepunkte gezählt wie in der Datenbank.
   static const int maxTitle = 60;
 

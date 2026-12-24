@@ -57,14 +57,15 @@ final class _Round {
   List<_Member> get present =>
       members.where((_Member m) => m.isPresent).toList();
 
-  _Member? get lead {
-    for (final _Member member in members) {
-      if (member.isLead) {
-        return member;
-      }
-    }
-    return null;
-  }
+  /// Die erste Leitung, im Schnellstart der Gastgeber.
+  _Member? get host => members.where((_Member m) => m.isHost).firstOrNull;
+
+  /// Alle Leitungen, die da sind.
+  List<_Member> get leads =>
+      members.where((_Member m) => m.isLead && m.isPresent).toList();
+
+  /// Ohne geschlossene.
+  int get stationCount => stations.length - (planned?.closed.length ?? 0);
 
   _Member? memberOf(RallyPerson person) {
     for (final _Member member in members) {
@@ -160,7 +161,11 @@ final class _Member {
   String? name;
   _Team? team;
   bool isLead = false;
+  bool isHost = false;
   DateTime lastSeen;
+
+  /// Bis zu dieser Neuigkeit hat sie alles weggetippt.
+  int newsRead = 0;
 
   // Nur in einer geplanten Runde: das vorgesehene Team, wann sie zuletzt
   // geöffnet wurde und was die Leitung von Hand abgehakt hat.
@@ -181,6 +186,15 @@ final class _Member {
   RewardRefusal? refusal;
 
   bool get isPresent => leftAt == null;
+
+  void makeHost() => isHost = isLead = true;
+
+  /// Spielt ab jetzt für [next]. Was dieses Team schon gelesen hat, muss sie
+  /// nicht noch einmal lesen, den Rest schon.
+  void join(_Team? next) {
+    team = next;
+    newsRead = max(newsRead, next?.newsRead ?? 0);
+  }
 }
 
 final class _Team {
@@ -191,7 +205,27 @@ final class _Team {
   /// In der Reihenfolge dieses Teams.
   final List<_Run> runs;
 
-  int get done => runs.where((_Run r) => r.state.isSettled).length;
+  final List<PointsAdjustment> adjustments = <PointsAdjustment>[];
+  bool isExcluded = false;
+
+  /// So weit hat irgendein Handy des Teams die Neuigkeiten gelesen.
+  int newsRead = 0;
+
+  void hasRead(int upTo) => newsRead = max(newsRead, upTo);
+
+  Iterable<_Run> get _counting =>
+      runs.where((_Run r) => r.state != StationState.closed);
+
+  int get total => _counting.length;
+
+  int get done => _counting.where((_Run r) => r.state.isSettled).length;
+
+  /// Ohne Tempo. Erst zählen, dann bei 0 enden (S29).
+  int get points => max(
+    0,
+    runs.fold(0, (int sum, _Run run) => sum + run.points) +
+        adjustments.fold(0, (int sum, PointsAdjustment a) => sum + a.points),
+  );
 
   /// Die Station, die dran ist, oder `null`, wenn das Team fertig ist.
   _Run? get current {
@@ -203,10 +237,11 @@ final class _Team {
     return null;
   }
 
-  _Run? after(_Run run) {
-    final int next = runs.indexOf(run) + 1;
-    return next < runs.length ? runs[next] : null;
-  }
+  /// Die nächste nach [run], die es noch gibt.
+  _Run? after(_Run run) => runs
+      .skip(runs.indexOf(run) + 1)
+      .where((_Run r) => r.state != StationState.closed)
+      .firstOrNull;
 
   _Run? runOf(int station) {
     for (final _Run run in runs) {
@@ -219,6 +254,8 @@ final class _Team {
 
   TeamRun get asRun => TeamRun(
     no: no,
+    isExcluded: isExcluded,
+    adjustments: List<PointsAdjustment>.unmodifiable(adjustments),
     stations: <StationRun>[
       for (final _Run run in runs)
         StationRun(
@@ -227,6 +264,7 @@ final class _Team {
           points: run.points,
           isReported: run.isReported,
           settledAt: run.settledAt,
+          wasAnswered: run.wasAnswered,
         ),
     ],
   );
@@ -247,6 +285,16 @@ final class _Run {
   DateTime? settledAt;
   bool isReported = false;
   int points = 0;
+
+  /// War sie beantwortet, bevor sie zuging? Dann zählt sie für die Coins.
+  bool wasAnswered = false;
+
+  /// Zu, für niemanden mehr Punkte.
+  void shut() {
+    wasAnswered = state == StationState.right || state == StationState.wrong;
+    state = StationState.closed;
+    points = 0;
+  }
 
   void settle(StationState end, _Member by, DateTime at) {
     state = end;
