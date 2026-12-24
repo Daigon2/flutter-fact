@@ -28,11 +28,20 @@
 /// Runde steht eine Probe (Verbindung auf, Verbindung zu); ohne Netz geht also
 /// keine einzige Anfrage hinaus. Die Pausen verdoppeln sich, auch wenn das Netz
 /// flackert.
+///
+/// ## Was veraltet
+///
+/// Manches kam an und stimmt später trotzdem nicht mehr: der Stand, weil
+/// jemand am Tablet weitergesammelt hat, und die Geschichte des Tages, weil ein
+/// neuer Tag da ist. Auch das meldet sich selbst an, mit [refreshAfterAbsence]
+/// oder [refreshAt], und lädt dann auf demselben Weg wie alles andere. Bis das
+/// Neue da ist, steht das Alte da, ohne Netz so lange wie nötig.
 library;
 
 import 'dart:async';
 
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
     show ProviderException, ProviderOrFamily;
@@ -47,17 +56,25 @@ final loadRecoveryProbeProvider = Provider<ConnectionProbe>(
       () async => true,
 );
 
+/// Die Uhr dafür, was veraltet ist. Ein Test stellt sie.
+///
+/// Die Uhr des Geräts und keine [Stopwatch]: die steht still, solange das Handy
+/// schläft, und gerade dann vergeht die Zeit.
+final loadRecoveryClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
+
 /// Wer auf die Verbindung wartet. Er arbeitet nur, solange ihm jemand zuhört:
 /// die App-Wurzel tut das (`lib/app/app.dart`).
 final loadRecoveryProvider = Provider<LoadRecovery>((ref) {
   final LoadRecovery recovery = LoadRecovery._(ref);
   ref
     ..listen<bool>(appForegroundProvider, (_, bool isForeground) {
-      isForeground ? recovery._onForeground() : recovery._rest();
+      isForeground ? recovery._onForeground() : recovery._onBackground();
     })
     ..onAddListener(recovery._onListener)
     ..onCancel(recovery._onNobody)
-    ..onDispose(recovery._rest);
+    ..onDispose(recovery._restAll);
   return recovery;
 });
 
@@ -76,9 +93,23 @@ class LoadRecovery {
   /// antwortet, wie er soll.
   static const Duration longestPauseOnline = Duration(minutes: 1);
 
+  /// Ab dieser Zeit im Hintergrund gilt ein Stand als veraltet. Wer kurz eine
+  /// Nachricht liest oder auf die Karte schaut, ist schneller zurück und fragt
+  /// den Server nicht. Wer am zweiten Gerät weitergesammelt hat, braucht länger.
+  static const Duration longAbsence = Duration(minutes: 5);
+
   final Ref _ref;
   final Map<Object, void Function()> _waiting = <Object, void Function()>{};
+
+  /// Was davon nur aufgefrischt wird, also schon einen Stand hat.
+  final Set<Object> _refreshing = <Object>{};
+
+  /// Was veralten kann, und wann. `null`: nach einer längeren Pause.
+  final Map<Ref, DateTime?> _aging = <Ref, DateTime?>{};
+  DateTime? _leftAt;
+  int _bookings = 0;
   Timer? _timer;
+  Timer? _agingTimer;
   bool _isHeard = false;
 
   /// Wie viele Runden schon vergeblich waren.
@@ -94,6 +125,7 @@ class LoadRecovery {
   /// Für Providers ist [loadWithRecovery] da; das hier braucht nur, wer ohne
   /// Provider etwas nachzuholen hat, etwa einen Fund ohne Netz.
   void waitFor(Object token, void Function() load) {
+    _refreshing.remove(token);
     _waiting[token] = load;
     if (_timer == null) {
       _schedule(_pause);
@@ -102,10 +134,68 @@ class LoadRecovery {
 
   /// [token] braucht nichts mehr.
   void forget(Object token) {
+    _refreshing.remove(token);
     _waiting.remove(token);
     if (_waiting.isEmpty) {
       _rest();
     }
+  }
+
+  /// Solange [booking] läuft, wird nichts aufgefrischt, danach gleich. Sonst
+  /// läse die App womöglich den Stand von vor der Buchung. Was fehlt, lädt
+  /// trotzdem. Den Fehler von [booking] behandelt, wer gebucht hat.
+  void holdDuring(Future<void> booking) {
+    _bookings++;
+    booking.whenComplete(() => _bookings--).ignore();
+  }
+
+  /// Ob gerade eine Buchung läuft, siehe [holdDuring].
+  @visibleForTesting
+  bool get isHolding => _bookings > 0;
+
+  void _age(Ref ref, DateTime? due) {
+    _aging[ref] = due;
+    ref.onDispose(() => _aging.remove(ref));
+    _scheduleAging();
+  }
+
+  /// Stellt an, was inzwischen veraltet ist.
+  void _refreshAged({required bool wasLongAway}) {
+    final DateTime now = _ref.read(loadRecoveryClockProvider)();
+    final List<Ref> aged = <Ref>[
+      for (final MapEntry<Ref, DateTime?>(key: Ref ref, value: DateTime? due)
+          in _aging.entries)
+        if (due == null ? wasLongAway : !now.isBefore(due)) ref,
+    ];
+    for (final Ref ref in aged) {
+      _aging.remove(ref);
+      if (!_waiting.containsKey(ref)) {
+        _waiting[ref] = ref.invalidateSelf;
+        _refreshing.add(ref);
+      }
+    }
+  }
+
+  /// Wartet auf die nächste Uhrzeit. Nur, solange die App vorn ist: beim
+  /// Zurückkommen wird ohnehin nachgesehen.
+  void _scheduleAging() {
+    _agingTimer?.cancel();
+    _agingTimer = null;
+    final Iterable<DateTime> dues = _aging.values.nonNulls;
+    if (!_isHeard || dues.isEmpty || !_ref.read(appForegroundProvider)) {
+      return;
+    }
+    final DateTime next = dues.reduce(
+      (DateTime a, DateTime b) => a.isBefore(b) ? a : b,
+    );
+    final Duration left = next.difference(
+      _ref.read(loadRecoveryClockProvider)(),
+    );
+    _agingTimer = Timer(left.isNegative ? Duration.zero : left, () {
+      _refreshAged(wasLongAway: false);
+      _scheduleAging();
+      unawaited(_runRound());
+    });
   }
 
   /// Lädt sofort alles, was fehlt, ohne Probe: wer tippt, will eine Antwort.
@@ -134,8 +224,11 @@ class LoadRecovery {
       _isHeard = true;
       // Nicht sofort: hier ist `ref` gesperrt.
       scheduleMicrotask(() {
-        if (_timer == null && _ref.mounted) {
-          _schedule(_pause);
+        if (_ref.mounted) {
+          if (_timer == null) {
+            _schedule(_pause);
+          }
+          _scheduleAging();
         }
       });
     }
@@ -143,12 +236,33 @@ class LoadRecovery {
 
   void _onNobody() {
     _isHeard = false;
-    _rest();
+    _restAll();
+  }
+
+  void _onBackground() {
+    _leftAt = _ref.read(loadRecoveryClockProvider)();
+    _restAll();
   }
 
   void _onForeground() {
     _round = 0;
+    final DateTime? leftAt = _leftAt;
+    _leftAt = null;
+    _refreshAged(
+      wasLongAway:
+          leftAt != null &&
+          // Ohne Vorzeichen: die Uhr kann inzwischen zurückgestellt sein.
+          _ref.read(loadRecoveryClockProvider)().difference(leftAt).abs() >=
+              longAbsence,
+    );
+    _scheduleAging();
     unawaited(_runRound());
+  }
+
+  void _restAll() {
+    _rest();
+    _agingTimer?.cancel();
+    _agingTimer = null;
   }
 
   void _rest() {
@@ -177,6 +291,10 @@ class LoadRecovery {
     if (_isProbing || _waiting.isEmpty) {
       return;
     }
+    if (_waiting.keys.every(_isHeld)) {
+      _schedule(firstPause);
+      return;
+    }
     _isProbing = true;
     final bool isReachable = await _ref.read(loadRecoveryProbeProvider)();
     _isProbing = false;
@@ -193,15 +311,37 @@ class LoadRecovery {
     }
   }
 
+  /// Ob [token] auf eine Buchung wartet, siehe [holdDuring].
+  bool _isHeld(Object token) => _bookings > 0 && _refreshing.contains(token);
+
   void _loadAll() {
     _rest();
-    final List<void Function()> loads = _waiting.values.toList();
-    _waiting.clear();
+    final List<void Function()> loads = <void Function()>[
+      for (final Object token in _waiting.keys.toList())
+        if (!_isHeld(token)) _waiting.remove(token)!,
+    ];
+    _refreshing.removeWhere((Object token) => !_waiting.containsKey(token));
+    if (_waiting.isNotEmpty) {
+      _schedule(firstPause);
+    }
     for (final void Function() load in loads) {
       load();
     }
   }
 }
+
+/// Lädt den Provider hinter [ref] neu, wenn die App nach
+/// [LoadRecovery.longAbsence] wieder vorn ist. In `build` aufrufen, und nur für
+/// ein Konto: ein Gast hat am Server nichts, was sich geändert haben könnte.
+void refreshAfterAbsence(Ref ref) =>
+    ref.read(loadRecoveryProvider)._age(ref, null);
+
+/// Lädt den Provider hinter [ref] neu, sobald es [due] ist, oder beim nächsten
+/// Zurückkommen danach. Einmal je Aufbau. Liegt [due] schon zurück, sofort: wer
+/// das nicht ausschließen kann, muss für einen Abstand sorgen, sonst lädt es im
+/// Kreis.
+void refreshAt(Ref ref, DateTime due) =>
+    ref.read(loadRecoveryProvider)._age(ref, due);
 
 /// Für einen Provider, der fertig wird, obwohl ein Rest liegen blieb: das
 /// Ergebnis aufgerufen, lädt er später noch einmal. Vor dem ersten `await`
