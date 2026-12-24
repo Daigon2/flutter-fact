@@ -9,8 +9,9 @@ import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -87,14 +88,14 @@ class TourStartQuestion extends ConsumerWidget {
         if (choices.highlights case final TourSpotChoice center)
           spot(
             center,
-            PlaySymbols.star,
+            BookSymbols.star,
             why: strings.text('walk.start.highlights'),
           ),
         _own(ref, strings, planning),
         for (final TourSpotChoice choice in choices.near)
           spot(choice, AppSymbols.pin),
         StepChoice(
-          leading: const InkSymbol(PlaySymbols.magnifier),
+          leading: const InkSymbol(BookSymbols.magnifier),
           title: strings.text('walk.elsewhere'),
           detail: isElsewhere
               ? tourStartName(start!, wish.startName, strings)

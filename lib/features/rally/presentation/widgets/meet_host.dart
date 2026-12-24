@@ -7,8 +7,9 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/rally/application/open_appointment.dart';
@@ -436,7 +437,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
       MeetRows(<Widget>[
         row(
           MeetEdit.when,
-          PlaySymbols.calendar,
+          BookSymbols.calendar,
           'rally.meet.row.when',
           appointmentText(context, strings, settings.appointment),
         ),

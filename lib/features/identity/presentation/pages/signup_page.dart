@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -487,7 +488,7 @@ class _SignupPageState extends ConsumerState<SignupPage> with RestorationMixin {
             label: strings.text('onboarding.email'),
             placeholder: strings.text('onboarding.emailPlaceholder'),
             controller: _email,
-            icon: '✉',
+            icon: BookSymbols.envelope,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const <String>[AutofillHints.email],
           ),
@@ -497,7 +498,7 @@ class _SignupPageState extends ConsumerState<SignupPage> with RestorationMixin {
             // ("Mind. 6 Zeichen") und nicht eine Reihe von Punkten.
             placeholder: strings.text('onboarding.passwordHint'),
             controller: _password,
-            icon: '🔒',
+            icon: BookSymbols.lock,
             obscureText: !_passwordVisible,
             // `autoComplete="new-password"`: der Passwortspeicher soll ein neues
             // Passwort vorschlagen, nicht das gespeicherte einsetzen.

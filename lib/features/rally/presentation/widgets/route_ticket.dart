@@ -5,7 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -124,7 +124,7 @@ class TicketStatus extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
-      Center(child: ColorSymbol(symbol, size: 40, isOnDark: true)),
+      Center(child: TonedSymbol(symbol, size: 40, isDark: true)),
       const SizedBox(height: 8),
       Semantics(
         liveRegion: true,
@@ -309,7 +309,7 @@ class RouteOverview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: <Widget>[
-        ColorSymbol(symbol, size: 20, isOnDark: true),
+        TonedSymbol(symbol, size: 20, isDark: true),
         Expanded(
           child: WholeWordText(
             text,

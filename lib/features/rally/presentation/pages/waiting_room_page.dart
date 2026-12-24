@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/types/operation_id.dart';
@@ -244,7 +245,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
         RoundSync.updateRequired => <Widget>[_update(strings)],
         RoundSync.live => _over(
           strings,
-          symbol: PlaySymbols.magnifier,
+          symbol: BookSymbols.magnifier,
           titleKey: 'round.room.gone.title',
           bodyKey: 'round.room.cancelled.body',
         ),

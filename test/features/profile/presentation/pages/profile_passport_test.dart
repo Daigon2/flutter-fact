@@ -9,6 +9,9 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
@@ -59,6 +62,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../../../support/text_contrast.dart';
 import '../../../creator/fake_submission_repository.dart';
 import '../../../identity/fake_auth_repository.dart';
@@ -366,7 +370,7 @@ void main() {
       expect(inPassport(find.text('janek')), findsOneWidget);
       expect(inPassport(find.text('340')), findsOneWidget);
       expect(inPassport(find.text(stale)), findsOneWidget);
-      expect(find.text('🪙 340'), findsOneWidget);
+      expect(findSymbolText('340'), findsOneWidget);
     });
 
     testWidgets('nie gesehen: Striche statt 0 und statt eines leeren Namens', (
@@ -400,7 +404,7 @@ void main() {
         find.bySemanticsLabel('Coins: noch nicht bekannt'),
         findsOneWidget,
       );
-      expect(find.text('🪙 0'), findsNothing);
+      expect(findSymbolText('0'), findsNothing);
       await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
       semantics.dispose();
     });
@@ -756,7 +760,7 @@ void main() {
           ),
         ),
       );
-      double y() => tester.getTopLeft(find.text('🔥')).dy;
+      double y() => tester.getTopLeft(findSymbol(AppSymbols.flame)).dy;
 
       await pumpCard(reduced: false);
       final double rest = y();
@@ -839,19 +843,19 @@ void main() {
     testWidgets('Zeichen in den Knöpfen von Design und Avatar, und der '
         'Schalter steht rechts neben seinem Text', (tester) async {
       await pumpApp(tester);
-      Finder chip(String icon, String label) => find.ancestor(
+      Finder chip(AppSymbol icon, String label) => find.ancestor(
         of: find.text(label),
         matching: find.ancestor(
-          of: find.text(icon),
+          of: findSymbol(icon),
           matching: find.byWidgetPredicate(
             (Widget w) => w is Row && w.mainAxisSize == MainAxisSize.min,
           ),
         ),
       );
-      expect(chip('☀️', 'Hell'), findsOneWidget);
-      expect(chip('🌙', 'Dunkel'), findsOneWidget);
-      expect(chip('👦', 'Männlich'), findsOneWidget);
-      expect(chip('👧', 'Weiblich'), findsOneWidget);
+      expect(chip(BookSymbols.sun, 'Hell'), findsOneWidget);
+      expect(chip(BookSymbols.moon, 'Dunkel'), findsOneWidget);
+      expect(chip(BookSymbols.figureMale, 'Männlich'), findsOneWidget);
+      expect(chip(BookSymbols.figureFemale, 'Weiblich'), findsOneWidget);
 
       final Rect text = tester.getRect(
         find.text('Goldener Kreis auf der Karte'),
@@ -995,11 +999,11 @@ void main() {
       await pumpApp(tester);
       expect(
         find.text(
-          '👇 Wähl deinen Avatar. Er läuft als deine Figur über die Karte.',
+          'Wähl deinen Avatar. Er läuft als deine Figur über die Karte.',
         ),
         findsOneWidget,
       );
-      expect(inPassport(find.text('👦')), findsOneWidget);
+      expect(inPassport(findSymbol(BookSymbols.figureMale)), findsOneWidget);
     });
 
     testWidgets('„Weiblich“ wird gemerkt, der Hinweis geht, der Pass folgt', (
@@ -1010,14 +1014,14 @@ void main() {
 
       expect(device.readString(KeyValueFigureChoiceStore.storageKey), 'female');
       expect(find.textContaining('Wähl deinen Avatar'), findsNothing);
-      expect(inPassport(find.text('👧')), findsOneWidget);
+      expect(inPassport(findSymbol(BookSymbols.figureFemale)), findsOneWidget);
     });
 
     testWidgets('die Wahl übersteht den Neustart', (tester) async {
       await device.writeString(KeyValueFigureChoiceStore.storageKey, 'female');
       await pumpApp(tester);
       expect(find.textContaining('Wähl deinen Avatar'), findsNothing);
-      expect(inPassport(find.text('👧')), findsOneWidget);
+      expect(inPassport(findSymbol(BookSymbols.figureFemale)), findsOneWidget);
     });
   });
 

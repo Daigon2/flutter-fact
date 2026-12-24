@@ -2,6 +2,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -207,7 +208,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
         RoundNotice(
           symbol: failure is RallyOffline
               ? PlaySymbols.offline
-              : PlaySymbols.magnifier,
+              : BookSymbols.magnifier,
           tone: RoundTone.warning,
           isLive: true,
           text: failure is RallyOffline
@@ -286,7 +287,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
         ),
       if (isMeeting && !preview.isRunning)
         RoundNotice(
-          symbol: form.needsName ? PlaySymbols.calendar : PlaySymbols.phone,
+          symbol: form.needsName ? BookSymbols.calendar : PlaySymbols.phone,
           tone: RoundTone.gold,
           text: strings.text(
             form.needsName ? 'rally.meet.join.people' : 'rally.meet.join.phone',

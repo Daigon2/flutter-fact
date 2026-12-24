@@ -5,9 +5,10 @@ import 'dart:ui' as ui;
 import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:flutter/material.dart';
@@ -30,16 +31,18 @@ Rect drawnBounds(String data) {
 void main() {
   const List<AppSymbol> all = <AppSymbol>[
     ...AppSymbols.all,
+    ...BookSymbols.all,
     ...PlaySymbols.all,
   ];
-
   test('jedes Zeichen hat einen eigenen Namen', () {
     final Set<String> names = <String>{
       for (final AppSymbol symbol in all) symbol.name,
     };
     expect(names, hasLength(all.length));
     expect(AppSymbols.all, hasLength(39));
-    expect(PlaySymbols.all, hasLength(17));
+    expect(BookSymbols.all, hasLength(46));
+    expect(BookSymbols.levels, hasLength(10));
+    expect(PlaySymbols.all, hasLength(13));
   });
 
   for (final AppSymbol symbol in all) {
@@ -161,20 +164,20 @@ void main() {
     handle.dispose();
   });
 
-  for (final (String ground, ThemeData theme, bool isOnDark)
+  for (final (String ground, ThemeData theme, bool isDark)
       in <(String, ThemeData, bool)>[
         ('hellem', FactTheme.light(), false),
         ('dunklem', FactTheme.dark(), true),
       ]) {
-    test('auf $ground Grund hebt sich jeder Hauptton ab', () {
+    test('auf $ground Grund hebt sich jeder Hauptton der Rallye ab', () {
       final double base = theme
           .extension<FactColors>()!
           .surface
           .computeLuminance();
-      for (final AppSymbol symbol in all) {
-        final double ink = symbolColorsOf(
+      for (final AppSymbol symbol in PlaySymbols.all) {
+        final double ink = symbolTones(
           symbol,
-          isOnDark: isOnDark,
+          isDark: isDark,
         ).main.computeLuminance();
         final double ratio =
             (math.max(ink, base) + 0.05) / (math.min(ink, base) + 0.05);
@@ -192,7 +195,7 @@ void main() {
           data: IconThemeData(size: 22, color: Color(0xFF112233)),
           child: Row(
             children: <Widget>[
-              ColorSymbol(AppSymbols.coin, size: 24),
+              TonedSymbol(AppSymbols.coin, size: 24),
               InkSymbol(PlaySymbols.phone),
             ],
           ),

@@ -1,6 +1,6 @@
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
@@ -64,7 +64,7 @@ class _RallyStationMapState extends State<RallyStationMap> {
                       0,
                       -pin * (19.5 - symbolGrid / 2) / symbolGrid,
                     ),
-                    child: const ColorSymbol(AppSymbols.pin, size: pin),
+                    child: const TonedSymbol(AppSymbols.pin, size: pin),
                   ),
                 ],
               ),

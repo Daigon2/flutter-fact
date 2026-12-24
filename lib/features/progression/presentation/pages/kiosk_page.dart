@@ -6,6 +6,11 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -16,6 +21,7 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
 import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
+import 'package:fact_app/features/progression/presentation/widgets/kiosk_swatch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -39,7 +45,7 @@ class KioskPage extends ConsumerStatefulWidget {
   const KioskPage({
     required this.onClose,
     required this.onSignIn,
-    this.figure = '👦',
+    this.figure = BookSymbols.figureMale,
     this.coinsPerStory = 50,
     this.cityNames = const <String, String>{},
     this.figureBuilder,
@@ -53,7 +59,7 @@ class KioskPage extends ConsumerStatefulWidget {
   final VoidCallback onSignIn;
 
   /// Die gewählte Figur als Symbol, aus `settings`.
-  final String figure;
+  final AppSymbol figure;
 
   /// Die 3D-Figur mit den Teilen je Platz (P44c), von `KioskRoute`
   /// hereingereicht. `null` im Test: dann Symbol und Farben.
@@ -329,6 +335,7 @@ class _KioskPageState extends ConsumerState<KioskPage> {
           worn: wornKey == null,
           lockLevel: null,
           cityNames: widget.cityNames,
+          figure: widget.figure,
           onAction: account == null || wornKey == null
               ? null
               : () => unawaited(_equip(account, slot, null)),
@@ -343,6 +350,7 @@ class _KioskPageState extends ConsumerState<KioskPage> {
           worn: wornKey == item.key,
           lockLevel: kioskLevelLockOf(item, level: level),
           cityNames: widget.cityNames,
+          figure: widget.figure,
           onAction: item.owned && account != null
               ? (wornKey == item.key
                     ? null
@@ -589,8 +597,8 @@ class _Header extends StatelessWidget {
             borderRadius: const BorderRadius.all(Radius.circular(999)),
             border: Border.all(color: colors.coin),
           ),
-          child: Text(
-            '🪙 ${strings.number(n)}',
+          child: SymbolText.coin(
+            strings.number(n),
             style: FactTypography.emphasis.copyWith(
               fontSize: 14,
               color: colors.goldText,
@@ -765,6 +773,7 @@ class _ItemRow extends StatelessWidget {
     required this.lockLevel,
     required this.cityNames,
     required this.onAction,
+    required this.figure,
     super.key,
   });
 
@@ -776,6 +785,11 @@ class _ItemRow extends StatelessWidget {
   final int? lockLevel;
   final Map<String, String> cityNames;
   final VoidCallback? onAction;
+
+  /// Der Kopf der Figur, für den Profilrahmen.
+  final AppSymbol figure;
+
+  static const double _subSize = 13;
 
   @override
   Widget build(BuildContext context) {
@@ -794,24 +808,51 @@ class _ItemRow extends StatelessWidget {
     final Map<String, String> onVolume = <String, String>{
       'city': cityNames[stickerCity] ?? stickerCity ?? '',
     };
-    final String sub;
+    // Mit Schloss beginnt eine gesperrte Ware, mit Münze jeder Preis.
+    final List<InlineSpan> sub;
     if (item == null) {
-      sub = strings.text('kiosk.standardSub');
+      sub = <InlineSpan>[TextSpan(text: strings.text('kiosk.standardSub'))];
     } else if (lockLevel case final int n) {
-      sub =
-          '🔒 ${strings.text('kiosk.levelLock', params: <String, String>{'n': '$n', 'name': _levelName(strings, n)})} · 🪙 ${strings.number(item.price)}';
+      sub = <InlineSpan>[
+        symbolSpan(
+          BookSymbols.lock,
+          fontSize: _subSize,
+          colors: SymbolColors.ink(colors.ink3Text),
+        ),
+        TextSpan(
+          text:
+              ' ${strings.text('kiosk.levelLock', params: <String, String>{'n': '$n', 'name': _levelName(strings, n)})}\n',
+        ),
+        coinSpan(fontSize: _subSize),
+        TextSpan(text: ' ${strings.number(item.price)}'),
+      ];
     } else if (owned) {
-      sub = stickerCity == null
-          ? strings.text('kiosk.owned')
-          : strings.text('kiosk.stickerOn', params: onVolume);
-    } else if (item.requiredCity case final String city) {
-      sub =
-          '🪙 $price · ${strings.text('kiosk.cityFrom', params: <String, String>{'n': '${item.requiredStories ?? 0}', 'city': cityNames[city] ?? city})}';
-    } else if (stickerCity != null) {
-      sub =
-          '🪙 $price · ${strings.text('kiosk.stickerCity', params: onVolume)}';
+      sub = <InlineSpan>[
+        TextSpan(
+          text: stickerCity == null
+              ? strings.text('kiosk.owned')
+              : strings.text('kiosk.stickerOn', params: onVolume),
+        ),
+      ];
     } else {
-      sub = '🪙 $price';
+      final String? condition = switch (item.requiredCity) {
+        final String city => strings.text(
+          'kiosk.cityFrom',
+          params: <String, String>{
+            'n': '${item.requiredStories ?? 0}',
+            'city': cityNames[city] ?? city,
+          },
+        ),
+        null when stickerCity != null => strings.text(
+          'kiosk.stickerCity',
+          params: onVolume,
+        ),
+        null => null,
+      };
+      sub = <InlineSpan>[
+        coinSpan(fontSize: _subSize),
+        TextSpan(text: ' $price${condition == null ? '' : ' · $condition'}'),
+      ];
     }
     final String buttonLabel;
     final bool filled;
@@ -832,8 +873,27 @@ class _ItemRow extends StatelessWidget {
     final bool isLarge = _isLarge(context);
     final Widget swatch = Opacity(
       opacity: lockLevel != null ? 0.55 : 1,
-      child: _Swatch(slot: slot, look: look, colors: colors),
+      child: KioskSwatch(slot: slot, look: look, figure: figure),
     );
+    final List<InlineSpan> title = <InlineSpan>[
+      if (goal) ...<InlineSpan>[
+        symbolSpan(
+          BookSymbols.star,
+          fontSize: 13,
+          colors: SymbolColors.ink(colors.goldText),
+        ),
+        const TextSpan(text: ' '),
+      ],
+      TextSpan(text: slot == 'title' && item != null ? '„$name“' : name),
+      if (look != null)
+        TextSpan(
+          text: '  ${strings.text('kiosk.tier.${look.tier.name}')}',
+          style: FactTypography.bodyText.copyWith(
+            fontSize: 11,
+            color: goal ? colors.goldText : colors.ink3Text,
+          ),
+        ),
+    ];
     // Als ein Halt, getrennt vom Knopf und von den anderen Zeilen.
     final Widget texts = Semantics(
       container: true,
@@ -842,26 +902,8 @@ class _ItemRow extends StatelessWidget {
         children: <Widget>[
           KeepWordsWhole(
             child: Text.rich(
-              TextSpan(
-                children: <InlineSpan>[
-                  if (goal)
-                    TextSpan(
-                      text: '★ ',
-                      style: TextStyle(color: colors.goldText),
-                    ),
-                  TextSpan(
-                    text: slot == 'title' && item != null ? '„$name“' : name,
-                  ),
-                  if (look != null)
-                    TextSpan(
-                      text: '  ${strings.text('kiosk.tier.${look.tier.name}')}',
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 11,
-                        color: goal ? colors.goldText : colors.ink3Text,
-                      ),
-                    ),
-                ],
-              ),
+              TextSpan(children: title),
+              semanticsLabel: _spoken(title),
               style: FactTypography.emphasis.copyWith(
                 fontSize: 15,
                 height: 1.3,
@@ -870,12 +912,15 @@ class _ItemRow extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          WholeWordText(
-            sub,
-            style: FactTypography.bodyText.copyWith(
-              fontSize: 13,
-              height: 1.4,
-              color: colors.ink3Text,
+          KeepWordsWhole(
+            child: Text.rich(
+              TextSpan(children: sub),
+              semanticsLabel: _spoken(sub),
+              style: FactTypography.bodyText.copyWith(
+                fontSize: _subSize,
+                height: 1.4,
+                color: colors.ink3Text,
+              ),
             ),
           ),
         ],
@@ -939,56 +984,9 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
-/// Die kleine Vorschau einer Zeile, `screen-profil.jsx:550-594`.
-class _Swatch extends StatelessWidget {
-  const _Swatch({required this.slot, required this.look, required this.colors});
-
-  final String slot;
-  final KioskLook? look;
-  final FactColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    final KioskLook? look = this.look;
-    final Color? from = look?.from;
-    final Color? to = look?.to;
-    final bool gradient = from != null && to != null;
-    final String? glyph = look == null
-        ? kioskSlotGlyph(slot)
-        : look.glyph ??
-              (look.color == null && !gradient ? kioskSlotGlyph(slot) : null);
-    return ExcludeSemantics(
-      child: Container(
-        width: 40,
-        height: slot == 'cover' ? 42 : 40,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: slot == 'cover' || slot == 'title'
-              ? BoxShape.rectangle
-              : BoxShape.circle,
-          borderRadius: slot == 'cover' || slot == 'title'
-              ? const BorderRadius.all(Radius.circular(6))
-              : null,
-          color: glyph != null ? colors.surface3 : look?.color,
-          gradient: gradient && glyph == null
-              ? LinearGradient(colors: <Color>[from, to])
-              : null,
-          border: Border.all(
-            color: look == null ? colors.border2 : const Color(0x33000000),
-            width: look == null ? 2 : 1,
-          ),
-        ),
-        child: glyph == null
-            ? null
-            : Text(
-                glyph,
-                textScaler: TextScaler.noScaling,
-                style: const TextStyle(fontSize: 18),
-              ),
-      ),
-    );
-  }
-}
+/// Was ein Vorleser von [spans] sagt: nur die Worte, ohne die Zeichen.
+String _spoken(List<InlineSpan> spans) =>
+    TextSpan(children: spans).toPlainText(includePlaceholders: false).trim();
 
 /// Die Figur mit den Farben dessen, was sie trägt.
 ///
@@ -1003,7 +1001,7 @@ class _FigureStage extends StatelessWidget {
     this.figure3d,
   });
 
-  final String figure;
+  final AppSymbol figure;
   final Widget? figure3d;
   final FactColors colors;
   final List<Color> worn;
@@ -1026,11 +1024,7 @@ class _FigureStage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
                   children: <Widget>[
-                    Text(
-                      figure,
-                      textScaler: TextScaler.noScaling,
-                      style: const TextStyle(fontSize: 64),
-                    ),
+                    TonedSymbol(figure, size: 96),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       spacing: 6,
@@ -1165,7 +1159,7 @@ class _BuySheet extends ConsumerWidget {
   final String itemKey;
   final KioskItem fallback;
   final String? account;
-  final String figure;
+  final AppSymbol figure;
   final KioskFigureBuilder? figureBuilder;
   final int coinsPerStory;
   final Map<String, String> cityNames;
@@ -1209,8 +1203,13 @@ class _BuySheet extends ConsumerWidget {
 
     final String status;
     if (lock != null) {
-      status =
-          '🔒 ${strings.text('kiosk.levelLockLong', params: <String, String>{'n': '$lock', 'name': _levelName(strings, lock)})}';
+      status = strings.text(
+        'kiosk.levelLockLong',
+        params: <String, String>{
+          'n': '$lock',
+          'name': _levelName(strings, lock),
+        },
+      );
     } else if (account == null || failure is KioskNeedsAccount) {
       status = strings.text('kiosk.guestHint');
     } else if (failure != null) {
@@ -1280,6 +1279,28 @@ class _BuySheet extends ConsumerWidget {
       ),
     };
 
+    final TextStyle statusStyle = FactTypography.bodyText.copyWith(
+      fontSize: 15,
+      height: 1.5,
+      color: colors.ink,
+    );
+    final List<InlineSpan> heading = <InlineSpan>[
+      if (lock != null || closeOnly) ...<InlineSpan>[
+        TextSpan(text: '$name\n'),
+        coinSpan(fontSize: 19),
+        TextSpan(text: ' ${strings.number(item.price)}'),
+      ] else
+        TextSpan(
+          text: strings.text(
+            'kiosk.confirm',
+            params: <String, String>{
+              'name': name,
+              'price': strings.number(item.price),
+            },
+          ),
+        ),
+    ];
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
       child: Column(
@@ -1307,18 +1328,11 @@ class _BuySheet extends ConsumerWidget {
           Row(
             spacing: 14,
             children: <Widget>[
-              _Swatch(slot: item.slot, look: look, colors: colors),
+              KioskSwatch(slot: item.slot, look: look, figure: figure),
               Expanded(
-                child: Text(
-                  lock != null || closeOnly
-                      ? '$name · 🪙 ${strings.number(item.price)}'
-                      : strings.text(
-                          'kiosk.confirm',
-                          params: <String, String>{
-                            'name': name,
-                            'price': strings.number(item.price),
-                          },
-                        ),
+                child: Text.rich(
+                  TextSpan(children: heading),
+                  semanticsLabel: _spoken(heading),
                   style: FactTypography.emphasis.copyWith(
                     fontSize: 19,
                     height: 1.3,
@@ -1331,14 +1345,13 @@ class _BuySheet extends ConsumerWidget {
           const SizedBox(height: 14),
           Semantics(
             liveRegion: true,
-            child: Text(
-              status,
-              style: FactTypography.bodyText.copyWith(
-                fontSize: 15,
-                height: 1.5,
-                color: colors.ink,
-              ),
-            ),
+            child: lock == null
+                ? Text(status, style: statusStyle)
+                : SymbolText(
+                    status,
+                    symbol: BookSymbols.lock,
+                    style: statusStyle,
+                  ),
           ),
           const SizedBox(height: 18),
           if (_isLarge(context))
@@ -1423,7 +1436,7 @@ class _TryOn extends StatelessWidget {
 
   final KioskItem item;
   final KioskLook? look;
-  final String figure;
+  final AppSymbol figure;
   final String name;
 
   @override
@@ -1448,51 +1461,22 @@ class _TryOn extends StatelessWidget {
     final Color? from = look?.from;
     final Color? to = look?.to;
     final Widget inner = switch (item.slot) {
-      'cover' when from != null && to != null => Container(
-        width: 96,
+      'cover' when from != null && to != null => KioskBookCover(
+        from: from,
+        to: to,
         height: 132,
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.horizontal(
-            left: Radius.circular(4),
-            right: Radius.circular(10),
-          ),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: <Color>[from, to],
-          ),
-        ),
       ),
-      'frame' when from != null && to != null => Container(
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(22)),
-          gradient: LinearGradient(colors: <Color>[from, to]),
-        ),
-        child: Container(
-          width: 64,
-          height: 64,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: Color(0xFF1B2230),
-            borderRadius: BorderRadius.all(Radius.circular(18)),
-          ),
-          child: Text(
-            figure,
-            textScaler: TextScaler.noScaling,
-            style: const TextStyle(fontSize: 32),
-          ),
-        ),
+      'frame' when from != null && to != null => KioskFrame(
+        from: from,
+        to: to,
+        figure: figure,
+        size: 88,
       ),
       'title' => Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 12,
         children: <Widget>[
-          Text(
-            figure,
-            textScaler: TextScaler.noScaling,
-            style: const TextStyle(fontSize: 48),
-          ),
+          TonedSymbol(figure, size: 64),
           Flexible(
             child: Text(
               name,
@@ -1505,37 +1489,26 @@ class _TryOn extends StatelessWidget {
         ],
       ),
       'trail' || 'sparkle' =>
-        effect ??
-            Text(
-              look?.glyph ?? kioskSlotGlyph(item.slot),
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(fontSize: 56, color: look?.color),
-            ),
+        effect ?? TonedSymbol(kioskSymbolOf(item.slot, look), size: 72),
+      'sticker' when look?.glyph != null => Text(
+        look!.glyph!,
+        textScaler: TextScaler.noScaling,
+        style: const TextStyle(fontSize: 72),
+      ),
       _ => Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
-          Text(
-            figure,
-            textScaler: TextScaler.noScaling,
-            style: const TextStyle(fontSize: 88),
-          ),
+          TonedSymbol(figure, size: 116),
           Positioned(
             right: -10,
             bottom: 0,
             child: Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: look?.color ?? colors.surface3,
+              padding: const EdgeInsets.all(3),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFFFFF),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFFFFFFF), width: 3),
               ),
-              child: Text(
-                kioskSlotGlyph(item.slot),
-                textScaler: TextScaler.noScaling,
-                style: const TextStyle(fontSize: 20),
-              ),
+              child: KioskSwatch(slot: item.slot, look: look, figure: figure),
             ),
           ),
         ],

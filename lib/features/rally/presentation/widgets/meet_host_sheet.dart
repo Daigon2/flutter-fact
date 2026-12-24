@@ -5,8 +5,9 @@ library;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
-import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
 import 'package:fact_app/core/widgets/step_sheet_room.dart';
@@ -47,7 +48,7 @@ enum MeetEdit {
 AppSymbol splitSymbol(TeamAssignment how) => switch (how) {
   TeamAssignment.draw => PlaySymbols.dice,
   TeamAssignment.choose => PlaySymbols.hand,
-  TeamAssignment.fixed => PlaySymbols.pencil,
+  TeamAssignment.fixed => BookSymbols.pencil,
 };
 
 /// Jemand, den die Leitung abhakt oder umsetzt: ein Name von der Liste oder

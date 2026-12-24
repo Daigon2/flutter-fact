@@ -7,8 +7,9 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
@@ -198,7 +199,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
         if (ref.watch(playablePlansProvider).value?.isNotEmpty ?? false)
           _PlayCard(
             key: RallyPlayTab.planKey,
-            symbol: PlaySymbols.calendar,
+            symbol: BookSymbols.calendar,
             title: strings.text('rally.meet.card.title'),
             text: strings.text('rally.meet.card.body'),
             onTap: widget.onPlanRound,
@@ -276,7 +277,7 @@ class _PlayCard extends StatelessWidget {
         WholeWordText(text, style: roundText(colors, size: 13.5)),
       ],
     );
-    final Widget sign = ColorSymbol(symbol, size: 38);
+    final Widget sign = TonedSymbol(symbol, size: 38);
     return Semantics(
       button: true,
       container: true,

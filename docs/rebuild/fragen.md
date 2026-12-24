@@ -1176,6 +1176,11 @@ Regeln gelten für ihn genauso.
 ### J290 Bleiben die Länderflaggen an den Stadtkugeln Emojis (P140)?
 **Empfehlung, so gelassen:** ja. Eine Flagge steht für ein Land und ist kein Symbol.
 
+### J298 und J299 Level und Waren in eigenen Zeichen (P140, Teil 3)
+- **J298 Die zehn Level sind eine wachsende Stadt, vom Zelt bis zur Burg. Passt das?** **Empfehlung, so
+  gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
+- **J299 Im Kiosk zeigt jede Ware sich selbst in ihrer Farbe. Passt das?** **Empfehlung, so gebaut:** ja.
+
 ### J292 bis J294 Die verabredete Rallye (P126, R16)
 - **J292 Wer bekommt die Coins, wenn ein Ersatzhandy einspringt?** **Empfehlung, so gebaut:** das Konto
   auf dem Handy, das am Ende spielt, eins je Team.

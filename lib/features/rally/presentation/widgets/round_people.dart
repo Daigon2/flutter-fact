@@ -1,6 +1,6 @@
 import 'package:fact_app/core/localization/app_strings.dart';
-import 'package:fact_app/core/symbols/color_symbol.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -177,22 +177,14 @@ class _Person extends StatelessWidget {
                       ),
                     ),
                     if (role.isNotEmpty)
-                      Row(
-                        spacing: 5,
-                        children: <Widget>[
-                          if (member.isLead)
-                            ColorSymbol(
-                              PlaySymbols.star,
-                              size: MediaQuery.textScalerOf(context).scale(16),
-                            ),
-                          Expanded(
-                            child: WholeWordText(
-                              role,
-                              style: roundText(colors, size: 13),
-                            ),
-                          ),
-                        ],
-                      ),
+                      if (member.isLead)
+                        SymbolText(
+                          role,
+                          symbol: BookSymbols.star,
+                          style: roundText(colors, size: 13),
+                        )
+                      else
+                        WholeWordText(role, style: roundText(colors, size: 13)),
                   ],
                 ),
               ),

@@ -3,7 +3,8 @@
 library;
 
 import 'package:fact_app/core/symbols/app_symbol.dart';
-import 'package:fact_app/core/symbols/color_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -273,7 +274,7 @@ class RoundNotice extends StatelessWidget {
                 spacing: 12,
                 children: <Widget>[
                   if (symbol case final AppSymbol symbol)
-                    ColorSymbol(symbol, size: 24),
+                    TonedSymbol(symbol, size: 24),
                   Expanded(child: words),
                 ],
               ),
@@ -320,7 +321,10 @@ class RoundQuietButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     final Color ink = color ?? colors.ink;
-    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final TextStyle style = FactTypography.emphasis.copyWith(
+      fontSize: 14.5,
+      color: ink,
+    );
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
@@ -334,25 +338,15 @@ class RoundQuietButton extends StatelessWidget {
           borderRadius: BorderRadius.all(Radius.circular(14)),
         ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: <Widget>[
-          // Bei großer Schrift nähme es der Beschriftung den Platz.
-          if (symbol case final AppSymbol symbol when !isLarge)
-            ColorSymbol(symbol, size: 20),
-          Flexible(
-            child: WholeWordText(
-              label,
-              textAlign: TextAlign.center,
-              style: FactTypography.emphasis.copyWith(
-                fontSize: 14.5,
-                color: ink,
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: switch (symbol) {
+        null => WholeWordText(label, textAlign: TextAlign.center, style: style),
+        final AppSymbol symbol => SymbolText(
+          label,
+          symbol: symbol,
+          textAlign: TextAlign.center,
+          style: style,
+        ),
+      },
     );
   }
 }
@@ -426,7 +420,7 @@ class RoundOption extends StatelessWidget {
           borderRadius: const BorderRadius.all(Radius.circular(14)),
           border: Border.all(color: colors.border2),
         ),
-        child: ColorSymbol(symbol, size: 28),
+        child: TonedSymbol(symbol, size: 28),
       ),
     );
     final Widget words = Column(

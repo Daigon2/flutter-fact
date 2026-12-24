@@ -8,28 +8,6 @@ import 'package:fact_app/core/symbols/app_symbol.dart';
 
 /// Die Zeichen, benannt nach dem Motiv.
 abstract final class PlaySymbols {
-  /// Highlights und Gastgeber.
-  static const AppSymbol star = AppSymbol('star', <SymbolPart>[
-    SymbolPart(SymbolTone.light, _star),
-    SymbolPart.line(SymbolTone.main, _star, 2.2),
-  ]);
-  static const String _star =
-      'M12 3.6L14.65 8.96L20.56 9.82L16.28 13.99L17.29 19.88L12 17.1L6.71 19.88L7.72 13.99L3.44 9.82L9.35 8.96Z';
-
-  /// Suchen und nicht gefunden.
-  static const AppSymbol magnifier = AppSymbol('magnifier', <SymbolPart>[
-    SymbolPart(
-      SymbolTone.light,
-      'M3.7 10.2A6.5 6.5 0 1 1 16.7 10.2A6.5 6.5 0 1 1 3.7 10.2Z',
-    ),
-    SymbolPart.line(
-      SymbolTone.main,
-      'M3.7 10.2A6.5 6.5 0 1 1 16.7 10.2A6.5 6.5 0 1 1 3.7 10.2Z',
-      2.4,
-    ),
-    SymbolPart.line(SymbolTone.main, 'M15.7 15.7L20.2 20.2', 3),
-  ]);
-
   /// Der eigene Standort.
   static const AppSymbol position = AppSymbol('position', <SymbolPart>[
     SymbolPart(
@@ -166,41 +144,23 @@ abstract final class PlaySymbols {
     SymbolPart.line(SymbolTone.main, 'M3.4 3.7V20.9', 2.4),
   ]);
 
-  /// Termin.
-  static const AppSymbol calendar = AppSymbol('calendar', <SymbolPart>[
-    _sheet,
-    _page,
-    _rings,
+  /// Termin vorbei oder abgesagt, wie `BookSymbols.calendar` mit Kreuz.
+  static const AppSymbol calendarOver = AppSymbol('calendarOver', <SymbolPart>[
     SymbolPart(
       SymbolTone.main,
-      'M12.4 14.5A0.9 0.9 0 0 1 13.3 13.6H15.3A0.9 0.9 0 0 1 16.2 14.5V16.3A0.9 0.9 0 0 1 15.3 17.2H13.3A0.9 0.9 0 0 1 12.4 16.3Z',
+      'M2.8 6.8A2.2 2.2 0 0 1 5 4.6L19 4.6A2.2 2.2 0 0 1 21.2 6.8L21.2 8.9A0.1 0.1 0 0 1 21.1 9L2.9 9A0.1 0.1 0 0 1 2.8 8.9Z',
     ),
-  ]);
-
-  /// Termin vorbei oder abgesagt.
-  static const AppSymbol calendarOver = AppSymbol('calendarOver', <SymbolPart>[
-    _sheet,
-    _page,
-    _rings,
+    SymbolPart.line(SymbolTone.main, 'M7.4 3.4V5.4M16.6 3.4V5.4', 2.3),
+    SymbolPart(
+      SymbolTone.light,
+      'M2.8 10.5A0.1 0.1 0 0 1 2.9 10.4L21.1 10.4A0.1 0.1 0 0 1 21.2 10.5L21.2 19A2.4 2.4 0 0 1 18.8 21.4L5.2 21.4A2.4 2.4 0 0 1 2.8 19Z',
+    ),
     SymbolPart.line(
       SymbolTone.main,
-      'M9.9 12.3L14.1 16.5M14.1 12.3L9.9 16.5',
-      2.1,
+      'M9.6 13.5L14.4 18.3M14.4 13.5L9.6 18.3',
+      2.2,
     ),
   ]);
-  static const SymbolPart _sheet = SymbolPart(
-    SymbolTone.main,
-    'M5.4 4.2H18.6A2.4 2.4 0 0 1 21 6.6V19A2.4 2.4 0 0 1 18.6 21.4H5.4A2.4 2.4 0 0 1 3 19V6.6A2.4 2.4 0 0 1 5.4 4.2ZM5.2 9.6H18.8V18.3A0.9 0.9 0 0 1 17.9 19.2H6.1A0.9 0.9 0 0 1 5.2 18.3Z',
-  );
-  static const SymbolPart _page = SymbolPart(
-    SymbolTone.light,
-    'M5.2 9.6H18.8V18.3A0.9 0.9 0 0 1 17.9 19.2H6.1A0.9 0.9 0 0 1 5.2 18.3Z',
-  );
-  static const SymbolPart _rings = SymbolPart.line(
-    SymbolTone.main,
-    'M8 2.9V5M16 2.9V5',
-    2.2,
-  );
 
   /// Gästeliste.
   static const AppSymbol guestList = AppSymbol('guestList', <SymbolPart>[
@@ -240,22 +200,8 @@ abstract final class PlaySymbols {
   static const String _pips =
       'M6 7.9A1.9 1.9 0 1 1 9.8 7.9A1.9 1.9 0 1 1 6 7.9ZM14.2 7.9A1.9 1.9 0 1 1 18 7.9A1.9 1.9 0 1 1 14.2 7.9ZM10.1 12A1.9 1.9 0 1 1 13.9 12A1.9 1.9 0 1 1 10.1 12ZM6 16.1A1.9 1.9 0 1 1 9.8 16.1A1.9 1.9 0 1 1 6 16.1ZM14.2 16.1A1.9 1.9 0 1 1 18 16.1A1.9 1.9 0 1 1 14.2 16.1Z';
 
-  /// Selbst einteilen.
-  static const AppSymbol pencil = AppSymbol('pencil', <SymbolPart>[
-    SymbolPart(
-      SymbolTone.main,
-      'M13.6 5.6L18.4 10.4L9.2 19.6C9 19.8 8.7 20 8.4 20.1L4.2 21.3C3.3 21.6 2.4 20.7 2.7 19.8L3.9 15.6C4 15.3 4.2 15 4.4 14.8Z',
-    ),
-    SymbolPart(
-      SymbolTone.light,
-      'M14.9 4.3L16.2 3A2 2 0 0 1 19 3L21 5A2 2 0 0 1 21 7.8L19.7 9.1Z',
-    ),
-  ]);
-
   /// Alle, für Tests und Übersichten.
   static const List<AppSymbol> all = <AppSymbol>[
-    star,
-    magnifier,
     position,
     house,
     hand,
@@ -265,11 +211,9 @@ abstract final class PlaySymbols {
     hourglass,
     scales,
     flags,
-    calendar,
     calendarOver,
     guestList,
     phone,
     dice,
-    pencil,
   ];
 }
