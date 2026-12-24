@@ -97,7 +97,10 @@ final class _RoundWatcher {
       if (_isOver) {
         return RoundRules.heartbeat;
       }
-      if (failure is! RallyOffline && failure is! RallyUnavailable) {
+      final bool isPassing =
+          failure is RallyOffline ||
+          failure is RallyUnavailable && failure is! RallySwitchedOff;
+      if (!isPassing) {
         _finish(failure);
         return RoundRules.heartbeat;
       }

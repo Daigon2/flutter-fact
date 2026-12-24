@@ -1741,6 +1741,7 @@ Future<void> _playRound(RallyGame g, RoundCase c) async {
     );
     expect(row.points.answers, expected.answers, reason: 'Team ${t + 1}');
     expect(row.points.speed, expected.speed, reason: 'Team ${t + 1}');
+    expect(row.speedRefused, expected.refused, reason: 'Team ${t + 1}');
     expect(row.rank, expected.rank, reason: 'Team ${t + 1}');
   }
 }

@@ -112,6 +112,7 @@ abstract final class RoundMapper {
             adjustment: r.whole('adjustment'),
           ),
           rank: r.maybeWhole('rank'),
+          speedRefused: r.maybeNamed('speed_refused', SpeedRefusal.values),
         ),
       ),
       reward: f.json['reward'] == null ? null : _reward(f.object('reward')),
@@ -212,8 +213,13 @@ extension type _Fields._(Map<String, Object?> json) {
       ]);
 
   /// Der Server schreibt `too_few_stations`, das Enum heißt `tooFewStations`.
-  T named<T extends Enum>(String key, List<T> values) {
-    final String name = text(key).replaceAllMapped(
+  T named<T extends Enum>(String key, List<T> values) =>
+      maybeNamed(key, values) ?? (throw FormatException('$key ${json[key]}'));
+
+  /// Wie [named], nur ist ein Name, den diese App nicht kennt, `null`: für
+  /// Angaben, ohne die der Stand trotzdem stimmt.
+  T? maybeNamed<T extends Enum>(String key, List<T> values) {
+    final String? name = maybeText(key)?.replaceAllMapped(
       RegExp('_([a-z])'),
       (Match match) => match[1]!.toUpperCase(),
     );
@@ -222,6 +228,6 @@ extension type _Fields._(Map<String, Object?> json) {
         return value;
       }
     }
-    throw FormatException('$key $name');
+    return null;
   }
 }

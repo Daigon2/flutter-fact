@@ -962,10 +962,11 @@ niemand die Uhr der Datenbank auf die Millisekunde stellt (dafür pgTAP), und oh
 - **E-496**, Schwere 3, offen. Eine Runde mit 8 Handys, 2 Teams und 8 Stationen schickt 40 Signale, nicht 25, das sind höchstens 360
   Nachrichten. Mehr wiegt das Lesen: rund 5 KB je Stand, zusammen etwa 4 MB je Runde. Eine Antwort „nichts Neues“, die nur die
   Lebenszeichen trägt, halbierte das ungefähr.
-- **E-497**, Schwere 3, offen. Schaltet der Server die Rallye aus, fragen Handys mit eingeschalteter App weiter alle 15 Sekunden.
-  `CurrentRound` behandelt „ausgeschaltet“ wie „kein Netz“. *Empfehlung:* bei `RallyUnavailable` erst beim nächsten Öffnen wieder fragen.
+- **E-497**, Schwere 3, behoben. Schaltete der Server die Rallye aus, fragten Handys mit eingeschalteter App weiter alle 15 Sekunden.
+  Der Adapter macht aus `55000 rally disabled` jetzt `RallySwitchedOff`, und der Strom einer laufenden Runde endet damit. Gefragt wird
+  erst wieder über den Knopf oder beim nächsten Öffnen.
 - **Zu E-476:** Der Stand trägt jetzt `speed_refused` je Zeile der Rangliste (`not_finished`, `skipped`, `too_many_reported`, `too_fast`). Die App
-  liest es noch nicht.
+  liest es. Einen Grund, den sie nicht kennt, lässt sie weg, statt eine neue Version zu verlangen.
 - **Zu E-463:** offen, die Datenbank hält die Runde nicht davon ab. Gehört zu J165.
 
 **Fehlt bis zum Einschalten:** Dairens Ja, der Putzlauf (D56), die Antwort auf E-463, für Gäste R9 in der App.

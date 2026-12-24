@@ -133,6 +133,34 @@ void main() {
     );
   });
 
+  for (final (String? wire, SpeedRefusal? reason) in <(String?, SpeedRefusal?)>[
+    ('not_finished', SpeedRefusal.notFinished),
+    ('skipped', SpeedRefusal.skipped),
+    ('too_many_reported', SpeedRefusal.tooManyReported),
+    ('too_fast', SpeedRefusal.tooFast),
+    (null, null),
+    ('neuer_grund', null),
+  ]) {
+    test(
+      'kein Zielbonus wegen „$wire“ liest sich als $reason (E-476)',
+      () async {
+        final Map<String, Object?> json = _snapshot();
+        final Map<String, Object?> row =
+            (json['ranking']! as List<Object?>).single! as Map<String, Object?>;
+        final RoundSnapshot round = (await rounds(
+          (http.Request r) => _json(r, <String, Object?>{
+            ...json,
+            'ranking': <Object?>[
+              <String, Object?>{...row, 'speed_refused': wire},
+            ],
+          }),
+        ).current())!;
+
+        expect(round.ranking.single.speedRefused, reason);
+      },
+    );
+  }
+
   test('ohne Anmeldung gibt es keine Runde, und niemand fragt', () async {
     expect(
       await rounds(
@@ -208,7 +236,7 @@ void main() {
           ('54000', 'round full', RoundFull),
           ('55000', 'round half over', RoundHalfOver),
           ('55000', 'round is over', RoundOver),
-          ('55000', 'rally disabled', RallyUnavailable),
+          ('55000', 'rally disabled', RallySwitchedOff),
           ('42501', 'removed from round', RemovedFromRound),
           ('42501', 'registered account required', AccountRequired),
           (
@@ -405,6 +433,42 @@ void main() {
 
         expect(seen, <String>['connected 1', 'RemovedFromRound', 'fertig']);
         expect(calls.length, asked);
+      });
+    });
+
+    test(
+      'ausgeschaltet: der Grund kommt an, und niemand fragt mehr (E-497)',
+      () {
+        watching((FakeAsync async, List<String> seen, _) {
+          status = 400;
+          answer = () => <String, Object?>{
+            'code': '55000',
+            'message': 'rally disabled',
+          };
+          line.add(true);
+          async.flushMicrotasks();
+          final int asked = calls.length;
+          async.elapse(const Duration(minutes: 5));
+
+          expect(seen, <String>['connected 1', 'RallySwitchedOff', 'fertig']);
+          expect(calls.length, asked);
+        });
+      },
+    );
+
+    test('nur gestört: der Strom bleibt und fragt weiter', () {
+      watching((FakeAsync async, List<String> seen, _) {
+        final Object? Function() works = answer;
+        status = 503;
+        answer = () => <String, Object?>{'code': '57P03', 'message': 'weg'};
+        line.add(true);
+        async.flushMicrotasks();
+        expect(seen, <String>['connected 1', 'offline 1']);
+
+        status = 200;
+        answer = works;
+        async.elapse(const Duration(seconds: 15));
+        expect(seen.last, 'connected 1');
       });
     });
   });

@@ -236,7 +236,7 @@ final class SupabaseRallyRounds implements RallyRounds {
       'round not started' => const NotStarted(),
       'round already running' => const AlreadyRunning(),
       'operation_id payload conflict' => const OperationConflict(),
-      'rally disabled' => const RallyUnavailable(),
+      'rally disabled' => const RallySwitchedOff(),
       _ => switch (error.code) {
         '54000' when DateTime.tryParse(detail) != null => TooManyAttempts(
           DateTime.parse(detail).toUtc(),
