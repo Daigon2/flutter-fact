@@ -48,7 +48,9 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -1021,10 +1023,10 @@ class _ListenButton extends StatelessWidget {
               border: Border.fromBorderSide(BorderSide(color: border)),
             ),
             // Ein Zeichen in einem festen Kreis: es wächst nicht mit.
-            child: const Text(
-              '🎧',
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(fontSize: 18, height: 1),
+            child: const TonedSymbol(
+              AppSymbols.headphones,
+              size: 25,
+              isDark: false,
             ),
           ),
         ),

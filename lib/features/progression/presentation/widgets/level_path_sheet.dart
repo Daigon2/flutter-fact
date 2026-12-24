@@ -3,12 +3,19 @@ import 'dart:async';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/application/level_symbol.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
@@ -53,7 +60,7 @@ Future<void> showLevelPathSheet(
 ///
 /// ## Münzen und Kiosk (P44b, J4, J12)
 ///
-/// Die Quelle zeigt je Level die Münzen des Aufstiegs (`🪙 +50` bis
+/// Die Quelle zeigt je Level die Münzen des Aufstiegs (`+50` bis
 /// `+1000`), die Kiosk-Teile, die das Level freischaltet, und unten einen
 /// Knopf „Zum Kiosk“, dazu den Untertitel `level.pathSub`. Die Münzen kommen
 /// hier aus `get_my_level_rewards`, also aus der Regel, die der Server
@@ -196,7 +203,8 @@ class _LevelPathSheetState extends ConsumerState<LevelPathSheet> {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: PrimaryButton(
-                        label: '🛍 ${strings.text('level.toKiosk')}',
+                        label: strings.text('level.toKiosk'),
+                        symbol: AppSymbols.shop,
                         onPressed: () {
                           context.pop();
                           open();
@@ -245,11 +253,7 @@ class _CloseButton extends StatelessWidget {
                 color: colors.surface3,
                 shape: BoxShape.circle,
               ),
-              child: Text(
-                '✕',
-                style: TextStyle(fontSize: 16, color: colors.ink),
-                textScaler: TextScaler.noScaling,
-              ),
+              child: Icon(Icons.close, size: 20, color: colors.ink),
             ),
           ),
         ),
@@ -337,11 +341,14 @@ class LevelPathRow extends StatelessWidget {
           width: current ? 3 : 2,
         ),
       ),
-      child: Text(
-        tier.icon,
-        style: const TextStyle(fontSize: 20),
-        textScaler: TextScaler.noScaling,
-      ),
+      child: switch (levelSymbolFor(tier.level)) {
+        final AppSymbol symbol when done => SymbolIcon(
+          symbol,
+          size: 30,
+          colors: symbolOnGold,
+        ),
+        final AppSymbol symbol => TonedSymbol(symbol, size: 30),
+      },
     );
     if (known && !done && !next) {
       disc = Opacity(
@@ -457,14 +464,21 @@ class LevelPathRow extends StatelessWidget {
                       runSpacing: 6,
                       children: <Widget>[
                         if (coins case final int n when n > 0)
-                          _TitleChip(label: '🪙 +$n', colors: colors),
+                          _TitleChip(label: '+$n', colors: colors),
                         _TitleChip(
-                          label:
-                              '🏷 ${strings.text('level.titleReward', params: <String, String>{'name': _name})}',
+                          label: strings.text(
+                            'level.titleReward',
+                            params: <String, String>{'name': _name},
+                          ),
+                          symbol: BookSymbols.nameTag,
                           colors: colors,
                         ),
                         for (final String unlock in unlocks)
-                          _TitleChip(label: '🔓 $unlock', colors: colors),
+                          _TitleChip(
+                            label: unlock,
+                            symbol: BookSymbols.lockOpen,
+                            colors: colors,
+                          ),
                       ],
                     ),
                   ],
@@ -480,27 +494,39 @@ class LevelPathRow extends StatelessWidget {
 
 /// Der Titel-Chip, `profLvChip` in `screen-profil.jsx:1269-1275`.
 class _TitleChip extends StatelessWidget {
-  const _TitleChip({required this.label, required this.colors});
+  const _TitleChip({required this.label, required this.colors, this.symbol});
 
   final String label;
+
+  /// Das Zeichen davor, `null` für die Münze.
+  final AppSymbol? symbol;
   final FactColors colors;
 
   @override
   Widget build(BuildContext context) {
+    final TextStyle style = FactTypography.bodyText.copyWith(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: colors.ink,
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.all(Radius.circular(999)),
         border: Border.all(color: colors.border2),
       ),
-      child: WholeWordText(
-        label,
-        style: FactTypography.bodyText.copyWith(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: colors.ink,
+      child: switch (symbol) {
+        null => SymbolText.coin(label, style: style),
+        final AppSymbol symbol => SymbolText(
+          label,
+          symbol: symbol,
+          style: style,
+          colors: symbolTones(
+            symbol,
+            isDark: Theme.of(context).brightness == Brightness.dark,
+          ),
         ),
-      ),
+      },
     );
   }
 }

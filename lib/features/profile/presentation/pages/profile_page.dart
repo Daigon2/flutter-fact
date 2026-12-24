@@ -4,6 +4,9 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -268,7 +271,7 @@ class ProfilePage extends ConsumerWidget {
                 strings: strings,
                 facts: passport,
                 isSignedIn: isSignedIn,
-                figure: _figureGlyph(ref.watch(shownFigureProvider)),
+                figure: _figureSymbol(ref.watch(shownFigureProvider)),
                 onOpenLevels: onOpenLevels,
               ),
               const SizedBox(height: 12),
@@ -296,7 +299,7 @@ class ProfilePage extends ConsumerWidget {
               ],
               if (medals case final Widget board) ...<Widget>[
                 ProfileSection(
-                  icon: '🏅',
+                  icon: AppSymbols.medal,
                   title: strings.text('medal.title'),
                   child: board,
                 ),
@@ -304,7 +307,7 @@ class ProfilePage extends ConsumerWidget {
               ],
               if (isSignedIn) ...<Widget>[
                 ProfileSection(
-                  icon: '🏆',
+                  icon: AppSymbols.trophy,
                   title: strings.text('ranking.title'),
                   child: ranking,
                 ),
@@ -323,13 +326,13 @@ class ProfilePage extends ConsumerWidget {
               // P61, `screen-profil.jsx:2047`: nach den Einstellungen und
               // aufklappbar wie Rechtliches.
               ProfileSection(
-                icon: '🎧',
+                icon: AppSymbols.headphones,
                 title: strings.text('audio.settings.section'),
                 child: const ProfileAudioSettings(),
               ),
               const SizedBox(height: 12),
               ProfileSection(
-                icon: '§',
+                icon: BookSymbols.document,
                 title: strings.text('profil.legalSection'),
                 child: _legal(context, ref, strings, colors),
               ),
@@ -372,7 +375,7 @@ class ProfilePage extends ConsumerWidget {
           _usernameRow(strings, colors),
           divider,
           ProfileSettingRow(
-            icon: '🌐',
+            icon: BookSymbols.globe,
             label: strings.text('profil.language'),
             trailing: ProfileChoice<AppLanguage>(
               options: <AppLanguage, String>{
@@ -391,7 +394,7 @@ class ProfilePage extends ConsumerWidget {
           divider,
           Builder(
             builder: (BuildContext context) => ProfileSettingRow(
-              icon: '🔠',
+              icon: BookSymbols.letterSizes,
               label: strings.text('profil.textSize'),
               trailing: ProfileChoice<TextSize>(
                 options: <TextSize, String>{
@@ -420,7 +423,7 @@ class ProfilePage extends ConsumerWidget {
           divider,
           if (dailyOnMap case final Widget daily) ...<Widget>[
             ProfileSettingRow(
-              icon: '🎈',
+              icon: BookSymbols.calendar,
               label: strings.text('daily.setting'),
               subtitle: strings.text('daily.settingSub'),
               isTrailingBeside: true,
@@ -430,7 +433,7 @@ class ProfilePage extends ConsumerWidget {
           ],
           if (placeConsent case final Widget consent) ...<Widget>[
             ProfileSettingRow(
-              icon: '💬',
+              icon: AppSymbols.speechBubble,
               label: strings.text('placeQuestions.setting'),
               subtitle: strings.text('placeQuestions.settingSub'),
               isTrailingBeside: true,
@@ -440,14 +443,14 @@ class ProfilePage extends ConsumerWidget {
           ],
           if (isSignedIn) ...<Widget>[
             ProfileSettingRow(
-              icon: '👀',
+              icon: AppSymbols.eye,
               label: strings.text('ranking.showMe'),
               trailing: rankingVisibility,
             ),
             divider,
           ],
           ProfileSettingRow(
-            icon: '↻',
+            icon: BookSymbols.replay,
             label: strings.text('profil.replayTutorial'),
             onTap: onReplayTutorial,
           ),
@@ -457,9 +460,9 @@ class ProfilePage extends ConsumerWidget {
   }
 
   /// Die Figur im Pass, `screen-profil.jsx:1665`.
-  static String _figureGlyph(FigureChoice figure) => switch (figure) {
-    FigureChoice.male => '👦',
-    FigureChoice.female => '👧',
+  static AppSymbol _figureSymbol(FigureChoice figure) => switch (figure) {
+    FigureChoice.male => BookSymbols.figureMale,
+    FigureChoice.female => BookSymbols.figureFemale,
   };
 
   /// Der Benutzername, `screen-profil.jsx:1851-1863`, nur zum Lesen: er ist
@@ -468,7 +471,7 @@ class ProfilePage extends ConsumerWidget {
     final String? username = passport.username;
     final bool isKnown = !isSignedIn || passport.usernameKnown;
     return ProfileSettingRow(
-      icon: '🏷',
+      icon: BookSymbols.nameTag,
       label: strings.text('username.label'),
       value: !isSignedIn
           ? strings.text('profil.usernameSigninReq')
@@ -496,16 +499,16 @@ class ProfilePage extends ConsumerWidget {
     FactColors colors, {
     required bool isDark,
   }) => ProfileSettingRow(
-    icon: isDark ? '🌙' : '☀️',
+    icon: isDark ? BookSymbols.moon : BookSymbols.sun,
     label: strings.text('profil.theme'),
     trailing: ProfileChoice<ThemeChoice>(
       options: <ThemeChoice, String>{
         ThemeChoice.light: strings.text('profil.themeLight'),
         ThemeChoice.dark: strings.text('profil.themeDark'),
       },
-      icons: const <ThemeChoice, String>{
-        ThemeChoice.light: '☀️',
-        ThemeChoice.dark: '🌙',
+      icons: const <ThemeChoice, AppSymbol>{
+        ThemeChoice.light: BookSymbols.sun,
+        ThemeChoice.dark: BookSymbols.moon,
       },
       selectedFill: isDark ? colors.gold : const Color(0xFF1A1208),
       selectedInk: isDark ? const Color(0xFF1A1208) : const Color(0xFFFFFFFF),
@@ -533,8 +536,7 @@ class ProfilePage extends ConsumerWidget {
         colors.surface2,
       ),
       child: Text(
-        '👇 $hint',
-        semanticsLabel: hint,
+        hint,
         style: FactTypography.bodyText.copyWith(
           fontSize: 13,
           height: 1.4,
@@ -549,7 +551,7 @@ class ProfilePage extends ConsumerWidget {
   Widget _figureRow(WidgetRef ref, AppStrings strings) {
     final FigureChoice figure = ref.watch(shownFigureProvider);
     return ProfileSettingRow(
-      icon: '🧑',
+      icon: _figureSymbol(figure),
       label: strings.text('profil.avatarLabel'),
       labelTrailing: _ShirtDot(
         // Ohne gekauftes Shirt die Farbe, die die Figur von selbst trägt.
@@ -571,9 +573,9 @@ class ProfilePage extends ConsumerWidget {
           FigureChoice.male: strings.text('profil.avatarMale'),
           FigureChoice.female: strings.text('profil.avatarFemale'),
         },
-        icons: const <FigureChoice, String>{
-          FigureChoice.male: '👦',
-          FigureChoice.female: '👧',
+        icons: const <FigureChoice, AppSymbol>{
+          FigureChoice.male: BookSymbols.figureMale,
+          FigureChoice.female: BookSymbols.figureFemale,
         },
         hasShadow: false,
         selected: figure,

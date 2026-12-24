@@ -1,3 +1,5 @@
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/progression/presentation/medal_look.dart';
 import 'package:flutter/widgets.dart';
@@ -31,10 +33,9 @@ class RankedMedalBadge extends StatelessWidget {
           color: colors.goldSoft,
           border: Border.all(color: colors.gold, width: size >= 30 ? 3 : 1.5),
         ),
-        child: Text(
-          MedalLook.glyphOf(medalKey),
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(fontSize: (size * 0.55).roundToDouble(), height: 1),
+        child: TonedSymbol(
+          MedalLook.symbolOf(medalKey),
+          size: size * symbolInBalloon,
         ),
       ),
     );

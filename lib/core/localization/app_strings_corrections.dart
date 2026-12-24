@@ -42,12 +42,28 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'Goldener Ballon neben deiner Figur',
       now: 'Goldener Kreis auf der Karte',
     ),
+    // P140: Das Zeichen steht als `SymbolIcon` neben dem Text.
+    'audio.dialog.title': (
+      was: '🎧 Audio-Guide aktivieren',
+      now: 'Audio-Guide aktivieren',
+    ),
+    'wallet.savedEmpty': (
+      was:
+          'Noch nichts gemerkt. Tippe in einer Geschichte auf 🔖, dann findest du sie hier wieder.',
+      now:
+          'Noch nichts gemerkt. Tippe in einer Geschichte auf das Lesezeichen, dann findest du sie hier wieder.',
+    ),
   },
   AppLanguage.en: <String, ({String was, String now})>{
     'audio.dialog.activate': (was: 'Activate', now: 'Turn on'),
     'audio.dialog.title': (
       was: '🎧 Activate Audio Guide',
-      now: '🎧 Turn on the audio guide',
+      now: 'Turn on the audio guide',
+    ),
+    'wallet.savedEmpty': (
+      was: "Nothing saved yet. Tap 🔖 in any story and you'll find it here.",
+      now:
+          "Nothing saved yet. Tap the bookmark in any story and you'll find it here.",
     ),
     'audio.listenAria': (
       was: 'Read this fact aloud',

@@ -1,6 +1,10 @@
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/card_with_action.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -340,8 +344,10 @@ class AudioActivationDialog extends ConsumerWidget {
   /// Die Familie steht am Kasten: `fontFamily: 'Nunito, sans-serif'`, also
   /// [FactTypography.emphasis].
   Widget _title(AppStrings strings) {
-    return WholeWordText(
+    return SymbolText(
       strings.text('audio.dialog.title'),
+      symbol: AppSymbols.headphones,
+      colors: symbolTones(AppSymbols.headphones, isDark: false),
       style: FactTypography.emphasis.copyWith(
         fontSize: 20,
         color: const Color(0xFF1A1A1A),
@@ -398,7 +404,7 @@ class AudioActivationDialog extends ConsumerWidget {
   /// Der Schlüssel `audio.dialog.volumeHint` steht in **keinem** der beiden
   /// Wörterbücher der PWA. `window.t` gibt bei einem fehlenden Schlüssel den
   /// Schlüsselnamen zurück, die laufende PWA zeigt dem Nutzer dort also
-  /// wörtlich `🔊 audio.dialog.volumeHint`. Das ist E-28.
+  /// wörtlich `audio.dialog.volumeHint`. Das ist E-28.
   ///
   /// Der Wortlaut liegt deshalb in `app_strings_supplement.dart`, dem Ort für
   /// handgeschriebene Schlüssel (E-39), und ist vom Eigentümer freigegeben.
@@ -416,10 +422,8 @@ class AudioActivationDialog extends ConsumerWidget {
   /// Quelle, die ihn ebenfalls nicht themt. Ein Themezugriff für einen
   /// themeunabhängigen Wert wäre eine Abhängigkeit ohne Gegenwert.
   ///
-  /// Das `🔊` steht in der Quelle als Zeichen **vor** dem Text und nicht im
-  /// Text (`{'🔊 '}` plus Aufruf). Deshalb trägt der Schlüssel es nicht mit:
-  /// ein Emoji in einer Übersetzung wäre in jeder Sprache zu wiederholen und
-  /// beim ersten Vergessen weg.
+  /// Der Lautsprecher steht wie in der Quelle **vor** dem Text und nicht im
+  /// Schlüssel, sonst wäre er in jeder Sprache zu wiederholen.
   Widget _volumeHint(AppStrings strings) {
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -429,8 +433,10 @@ class AudioActivationDialog extends ConsumerWidget {
       ),
       child: Padding(
         padding: hintPadding,
-        child: WholeWordText(
-          '🔊 ${strings.text('audio.dialog.volumeHint')}',
+        child: SymbolText(
+          strings.text('audio.dialog.volumeHint'),
+          symbol: BookSymbols.speaker,
+          colors: symbolTones(BookSymbols.speaker, isDark: false),
           style: FactTypography.bodyText.copyWith(
             fontSize: 13,
             height: 1.4,

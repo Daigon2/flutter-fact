@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
@@ -78,7 +80,7 @@ class _MedalRankUpToastState extends ConsumerState<MedalRankUpToast> {
     }
     final AppStrings strings = ref.watch(appStringsProvider);
     final Color tierColor = MedalLook.color(head.tier);
-    final (String glyph, String name) = _describe(strings, head);
+    final (AppSymbol symbol, String name) = _describe(strings, head);
     final double top = math.max(
       MedalRankUpToast.topOffset,
       MediaQuery.paddingOf(context).top + 16,
@@ -116,13 +118,7 @@ class _MedalRankUpToastState extends ConsumerState<MedalRankUpToast> {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 12,
                     children: <Widget>[
-                      ExcludeSemantics(
-                        child: Text(
-                          glyph,
-                          textScaler: TextScaler.noScaling,
-                          style: const TextStyle(fontSize: 28),
-                        ),
-                      ),
+                      TonedSymbol(symbol, size: 36, isDark: true),
                       Flexible(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -168,7 +164,7 @@ class _MedalRankUpToastState extends ConsumerState<MedalRankUpToast> {
   }
 
   /// Symbol und Name, `app.jsx:286-291`.
-  (String, String) _describe(AppStrings strings, MedalRankUp rankUp) {
+  (AppSymbol, String) _describe(AppStrings strings, MedalRankUp rankUp) {
     final String? account = ref.read(progressionAccountProvider);
     final MedalBoard? board = account == null
         ? null
@@ -182,7 +178,7 @@ class _MedalRankUpToastState extends ConsumerState<MedalRankUpToast> {
                 ?.title ??
             rankUp.key;
         return (
-          MedalLook.glyphOf(rankUp.key),
+          MedalLook.symbolOf(rankUp.key),
           MedalLook.nameOf(strings, rankUp.key, title),
         );
       case MedalRankUpKind.city:
@@ -192,7 +188,7 @@ class _MedalRankUpToastState extends ConsumerState<MedalRankUpToast> {
                 .firstOrNull
                 ?.nameIn(strings.language.code) ??
             rankUp.key;
-        return (MedalLook.cityGlyph, MedalLook.cityExpert(strings, city));
+        return (MedalLook.citySymbol, MedalLook.cityExpert(strings, city));
     }
   }
 }

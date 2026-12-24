@@ -63,21 +63,23 @@ seine Ordner dort ein.
   `fact_reveal.dart`, `then_and_now_button.dart`, die Flagge am Hinweis „nur auf Deutsch“, Text
   `fact.gpsRequired`. Diese Zeichen waren keinem Teil zugeordnet (E-823).
 
-**Teil 3, Reisebuch und Profil**
+**Teil 3, Reisebuch und Profil: erledigt**
 
-- Reisebuch: `library_header_card.dart`, `library_more_cities.dart`, `library_saved_section.dart`,
-  `library_cover_view.dart`, `library_chapters_view.dart`, `library_gap_row.dart`, das Vorlesen in
-  `library_reader_view.dart`, Text `wallet.savedEmpty`
-- Medaillen und Stufen: `medal_look.dart`, `medal_section.dart`, `progression/domain/level.dart`. Die
-  Stufe steht auch in der Blase am Stufenring der Karte (`map_info_bubble.dart`)
-- Profil: `profile_passport.dart`, `profile_streak_card.dart`, `profile_kiosk_tile.dart`,
-  `profile_guest_box.dart`, `profile_page.dart`, `profile_audio_settings.dart`,
-  `audio_activation_dialog.dart` mit Text `audio.dialog.title`
-- Kiosk und Levelweg: `kiosk_look.dart`, `kiosk_page.dart`, `kiosk_nudge_card.dart`,
-  `level_path_sheet.dart`
-- Anmelden und Startseite: login, signup, new_password, `splash_language_row.dart`,
-  `city_picker.dart`, `city_overview_sheet.dart`; Fehlerseite `broken_screen.dart`
-- Sprechblase in `comment_reactions.dart`
+Reisebuch, Medaillen, Stufen (auch in der Blase am Stufenring der Karte), Profil, Kiosk, Levelweg,
+Anmelden, Startseite, Stadtwahl, Fehlerseite, Sprechblase unter der Geschichte, Dialog zum
+Audio-Guide.
+
+- Neue Zeichen: `book_symbols.dart`, 46 Stück. Farben für Zeichen ohne farbigen Grund:
+  `symbol_tones.dart` (`TonedSymbol`), auch für die Zeichen aus `app_symbols.dart`.
+- Zeichen in einer Textzeile: `symbol_text.dart` (`SymbolText`, `SymbolText.coin`). Es bricht mit um,
+  wächst mit der Schrift und wird nicht vorgelesen. Im Test findet `findSymbolText` so eine Zeile.
+- Stufen: aus einem Zelt wird in zehn Schritten eine Burg (J298), `level_symbol.dart`. Die Zuordnung
+  liegt in `application`, weil `domain` nichts aus `core` importieren darf.
+- Medaillen: dunkel graviert im Ton der Stufe, ohne Stufe grau.
+- Kiosk: Kleidung in ihrer Farbe, der Einband als Buch, der Rahmen um den Kopf der Figur (J299),
+  `kiosk_swatch.dart`. Unter hellen Waren ist der Grund dunkel, sonst sähe man sie nicht.
+- Zwischen Münze und Zahl kann eine Zeile brechen, auch mit geschütztem Leerzeichen. Deshalb beginnt
+  der Preis bei gesperrten Waren und im Kaufblatt eine eigene Zeile.
 
 **Teil 4, Rundgang und Rallye**
 

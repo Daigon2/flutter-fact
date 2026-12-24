@@ -4,9 +4,12 @@ import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
-import 'package:fact_app/core/widgets/css_grayscale_filter.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -303,10 +306,6 @@ class MedalBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool on = medal.isEarned;
     final Color tierColor = MedalLook.color(medal.tier);
-    final Widget glyph = WholeWordText(
-      MedalLook.glyph(medal),
-      style: TextStyle(fontSize: (size * 0.46).roundToDouble(), height: 1),
-    );
     return ExcludeSemantics(
       child: Container(
         width: size,
@@ -334,15 +333,11 @@ class MedalBadge extends StatelessWidget {
                 ]
               : null,
         ),
-        child: on
-            ? glyph
-            : Opacity(
-                opacity: 0.6,
-                child: ColorFiltered(
-                  colorFilter: ColorFilter.matrix(cssGrayscaleColorMatrix(1)),
-                  child: glyph,
-                ),
-              ),
+        child: SymbolIcon(
+          MedalLook.symbolOf(medal.key),
+          size: size * symbolInBalloon,
+          colors: MedalLook.engraved(medal.tier),
+        ),
       ),
     );
   }
@@ -600,9 +595,7 @@ class _CityExpertsState extends State<_CityExperts> {
                   child: Row(
                     spacing: 12,
                     children: <Widget>[
-                      const ExcludeSemantics(
-                        child: Text('🏙', style: TextStyle(fontSize: 20)),
-                      ),
+                      const TonedSymbol(MedalLook.citySymbol, size: 28),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -687,7 +680,7 @@ class _CityExpertsState extends State<_CityExperts> {
                         child: Row(
                           spacing: 10,
                           children: <Widget>[
-                            const ExcludeSemantics(child: Text('🧭')),
+                            const TonedSymbol(AppSymbols.compass, size: 22),
                             Expanded(
                               child: WholeWordText(
                                 strings.plural(
@@ -783,6 +776,7 @@ class _CityRow extends StatelessWidget {
         ),
     ].join(' · ');
     final bool isLarge = _isLarge(context);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Widget seal = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: const BoxDecoration(
@@ -790,13 +784,13 @@ class _CityRow extends StatelessWidget {
         borderRadius: BorderRadius.all(Radius.circular(999)),
         border: Border.fromBorderSide(BorderSide(color: Color(0x99D4A017))),
       ),
-      child: WholeWordText(
-        '🏅 ${strings.text('medal.seal')}',
+      child: SymbolText(
+        strings.text('medal.seal'),
+        symbol: AppSymbols.medal,
+        colors: symbolTones(AppSymbols.medal, isDark: isDark),
         style: FactTypography.heading.copyWith(
           fontSize: 12,
-          color: Theme.of(context).brightness == Brightness.light
-              ? const Color(0xFF7A5A00)
-              : const Color(0xFFF6DD84),
+          color: isDark ? const Color(0xFFF6DD84) : const Color(0xFF7A5A00),
         ),
       ),
     );

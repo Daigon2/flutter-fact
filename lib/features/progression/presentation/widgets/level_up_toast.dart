@@ -4,8 +4,10 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
+import 'package:fact_app/features/progression/application/level_symbol.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
 import 'package:fact_app/features/progression/domain/level_rewards.dart';
@@ -114,12 +116,10 @@ class _LevelUpToastState extends ConsumerState<LevelUpToast> {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 12,
                     children: <Widget>[
-                      ExcludeSemantics(
-                        child: Text(
-                          tier.icon,
-                          textScaler: TextScaler.noScaling,
-                          style: const TextStyle(fontSize: 28),
-                        ),
+                      TonedSymbol(
+                        levelSymbolFor(tier.level),
+                        size: 38,
+                        isDark: true,
                       ),
                       Flexible(
                         child: Column(

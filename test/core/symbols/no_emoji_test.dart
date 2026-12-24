@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/dart_string_literals.dart';
@@ -18,11 +20,32 @@ void main() {
     'lib/features/facts/application/fact_category.dart',
     'lib/features/facts/presentation/widgets/fact_sheet_parts.dart',
     'lib/features/facts/presentation/widgets/fact_story_head.dart',
-    'lib/features/identity/presentation/widgets/bubble_pin.dart',
-    'lib/features/collection/presentation/library_chapter_look.dart',
+    'lib/features/collection/presentation',
+    'lib/features/progression/domain',
+    'lib/features/progression/presentation',
+    'lib/features/profile',
+    'lib/features/identity',
+    'lib/features/city',
+    'lib/features/comments',
+    'lib/features/settings',
+    'lib/app/broken_screen.dart',
+    'lib/app/kiosk',
+    'lib/app/profile',
+    'lib/app/routing/app_routes.dart',
     'lib/app/editorial',
     'lib/app/onboarding',
   ];
+  // Was selbst Inhalt ist und Emoji bleibt (J189).
+  const Map<String, List<String>> kept = <String, List<String>>{
+    // Die Sticker.
+    'kiosk_look.dart': <String>['⛪', '🏟️', '🌉', '⛵', '🪶', '🧂', '🎓', '🗼'],
+    // Die Plätze 1 bis 3.
+    'leaderboard_section.dart': <String>['🥇', '🥈', '🥉'],
+    // Das Herz.
+    'comment_reactions.dart': <String>['❤️', '🤍'],
+  };
+  // Haken und Kreuz in einfacher Form sind Schriftzeichen.
+  final RegExp letterlike = RegExp('[✓✗]');
   final RegExp emoji = RegExp(
     '[\u{1F000}-\u{1FAFF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]',
     unicode: true,
@@ -43,10 +66,24 @@ void main() {
           for (final DartStringLiteral literal in dartStringLiterals(
             file.readAsStringSync(),
           ))
-            if (emoji.hasMatch(literal.value))
+            if (emoji.hasMatch(literal.value.replaceAll(letterlike, '')) &&
+                !(kept[file.uri.pathSegments.last]?.contains(literal.value) ??
+                    false))
               '${file.path}:${literal.line} ${literal.value}',
       ];
       expect(found, isEmpty);
     });
   }
+
+  test('diese Texte tragen ihr Zeichen nicht mehr selbst', () {
+    for (final AppLanguage language in AppLanguage.values) {
+      final AppStrings strings = AppStrings.of(language);
+      for (final String key in <String>[
+        'audio.dialog.title',
+        'wallet.savedEmpty',
+      ]) {
+        expect(strings.text(key), isNot(contains(emoji)), reason: key);
+      }
+    }
+  });
 }
