@@ -352,6 +352,7 @@ class MapCameraHost implements MapHost {
   /// `State` heraus und nicht aus einem `LayoutBuilder`-Aufbau, der zwischen
   /// Entsorgen und Neuaufbau gar nicht erneut läuft.
   void unbindSurface() {
+    _resizeTimer?.cancel();
     _driver = null;
     _camera = null;
     _viewport = null;
@@ -540,9 +541,37 @@ class MapCameraHost implements MapHost {
     MapViewport viewport, {
     required double devicePixelRatio,
   }) {
+    final bool isResized =
+        _camera != null &&
+        _viewport != null &&
+        (_viewport != viewport || _devicePixelRatio != devicePixelRatio);
     _viewport = viewport;
     _devicePixelRatio = devicePixelRatio;
     _applyTopInset();
+    if (isResized) {
+      _repeatCameraSoon();
+    }
+  }
+
+  /// So lange braucht die Karte des Systems, bis sie eine neue Größe
+  /// übernommen hat. Vorher antwortete sie noch mit den alten Plätzen.
+  static const Duration resizeSettles = Duration(milliseconds: 300);
+
+  Timer? _resizeTimer;
+
+  /// Meldet die Kamera nach einer neuen Größe noch einmal, obwohl sie steht
+  /// (P121, E-682).
+  ///
+  /// Figur, nahe Ballons und Ziel erfragen ihren Platz nur, wenn die Kamera
+  /// sich bewegt. Nach dem Drehen eines Tablets oder auf einem geteilten
+  /// Bildschirm stünden sie sonst, wo sie vorher waren, etwa am unteren Rand.
+  void _repeatCameraSoon() {
+    _resizeTimer?.cancel();
+    _resizeTimer = Timer(resizeSettles, () {
+      if (_camera case final MapCameraView camera) {
+        _cameraChanges.add(camera);
+      }
+    });
   }
 
   /// Der zuletzt an die laufende Karte gegebene obere Rand.
