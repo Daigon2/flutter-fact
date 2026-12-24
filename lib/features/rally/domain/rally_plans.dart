@@ -101,6 +101,7 @@ final class SavedPlan {
     required this.savedAt,
     required this.plan,
     required this.facts,
+    this.cityOffset,
   });
 
   /// Die Kennung.
@@ -118,6 +119,10 @@ final class SavedPlan {
   /// Die Fakten der Stationen, wie sie heute sind. Ein archivierter steht als
   /// solcher darin, ein geändertes Rätsel in seiner neuen Fassung.
   final List<StationFact> facts;
+
+  /// So weit ist die Uhr der Stadt gerade vor UTC. `null`, wenn der Server es
+  /// nicht sagt, dann zählt beim Verabreden die Uhr des Handys (E-869).
+  final Duration? cityOffset;
 
   /// Sucht in [facts], für `RallyPlanCheck`.
   StationFact? factOf(int factId) {
