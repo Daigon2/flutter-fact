@@ -473,7 +473,7 @@ end $$;
 set local role postgres;
 revoke create on schema private from fact_runtime;
 
-create function public.list_open_submissions(p_after_submitted_at timestamptz,p_after_id uuid,p_limit integer) returns jsonb
+create function public.list_open_submissions(p_after_submitted_at timestamptz default null,p_after_id uuid default null,p_limit integer default 20) returns jsonb
 language sql stable security invoker set search_path='' as $$ select private.list_open_submissions(p_after_submitted_at,p_after_id,p_limit) $$;
 comment on function public.list_open_submissions(timestamptz,uuid,integer) is 'Redaktion (P121): die offenen Einreichungen, die älteste zuerst, höchstens p_limit (1 bis 50, sonst 20). Weiter geht es mit next_cursor. Je Eintrag id und version für die Entscheidung, Texte, Quellen, Kategorie, Ort, gewählte und nächste Stadt mit Entfernung, die drei nächsten Geschichten und die zurückgegebene Fassung davor. Ohne E-Mail und Kontokennung; author_name nur, wenn der Name an der Geschichte stehen soll. Nur editor oder admin.';
 revoke execute on function public.list_open_submissions(timestamptz,uuid,integer) from public,anon,authenticated,service_role;

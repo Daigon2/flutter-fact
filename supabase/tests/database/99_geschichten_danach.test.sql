@@ -6,7 +6,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(78);
+select plan(79);
 
 insert into auth.users (instance_id, id, aud, role, email, created_at,
   updated_at, is_anonymous, raw_app_meta_data, raw_user_meta_data)
@@ -109,6 +109,7 @@ select is(jsonb_array_length(current_setting('t.seite')::jsonb -> 'items'), 2, '
 select is(current_setting('t.seite')::jsonb #>> '{items,0,id}', pg_temp.id('eins')::text, 'die älteste steht vorn');
 select is((select string_agg(i ->> 'id', ',') from jsonb_array_elements(public.list_open_submissions((current_setting('t.seite')::jsonb #>> '{next_cursor,submitted_at}')::timestamptz, (current_setting('t.seite')::jsonb #>> '{next_cursor,id}')::uuid, 50) -> 'items') i),
   pg_temp.id('ohne') || ',' || pg_temp.id('krumm'), 'die zweite Seite schließt genau an');
+select lives_ok($$ select public.list_open_submissions() $$, 'die erste Seite braucht keine Angaben');
 select throws_ok($$ select public.list_open_submissions(now(), null, 10) $$, '22023', 'complete submission cursor required', 'ein halber Zeiger gilt nicht');
 select throws_ok($$ select pg_temp.queue(51) $$, '22023', 'submission page limit 1-50 required', 'höchstens 50 je Seite');
 
