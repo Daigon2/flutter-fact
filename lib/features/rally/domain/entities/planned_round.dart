@@ -5,6 +5,7 @@ library;
 import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reveal.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 
 /// Wer ein Handy braucht (J241).
 enum RoundNaming {
@@ -201,10 +202,20 @@ final class PlannedRound {
     this.lead,
     this.reveal,
     this.summary = const <StationSummary>[],
+    this.opensOnSite = true,
+    this.plan,
   });
 
   /// Die Einstellungen.
   final RoundSettings settings;
+
+  /// Öffnet sich eine Frage erst mit der Ankunft? Sonst darf das Team die
+  /// nächste von überall beantworten.
+  final bool opensOnSite;
+
+  /// Aus welchem Plan sie entstand. Nur bei der Person, der er gehört: Ihr
+  /// Planer sagt damit, dass die Verabredung ihre Fragen behält.
+  final PlanId? plan;
 
   /// Wie der Treffpunkt heißt. Leer, wenn der Plan keinen Namen hat.
   final String place;

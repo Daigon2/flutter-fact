@@ -16,6 +16,7 @@ import 'dart:math';
 import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_name_filter.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_scoring.dart';
+import 'package:fact_app/features/rally/data/in_memory/round_stop.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
@@ -39,6 +40,7 @@ import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
 import 'package:fact_app/kernel/city_id.dart';
 
+part 'in_memory_at_station.dart';
 part 'in_memory_leading.dart';
 part 'in_memory_planned.dart';
 part 'in_memory_plans.dart';
@@ -64,8 +66,9 @@ final class RallyPerson {
   final Set<RallyPerson> _blocked = <RallyPerson>{};
 }
 
-/// Eine Meldung, wie die Moderation sie bekäme.
-typedef RallyReport = ({String? name, String reason});
+/// Eine Meldung, wie die Moderation sie bekäme: der Name einer Person oder der
+/// Wortlaut einer Station.
+typedef RallyReport = ({String? name, String? text, String reason});
 
 /// Der gespielte Server.
 final class InMemoryRallyServer {
@@ -384,7 +387,7 @@ final class InMemoryRallyServer {
     }
     _throttle(person._opened, RoundRules.maxOpened, RoundRules.openWindow);
     _checkTeamCount(request.teamCount);
-    final List<RallyPuzzle> stations = _eligibleStations(request);
+    final List<RoundStop> stations = _eligibleStations(request);
     final String name = _checkedName(request.name);
 
     final _Round round = _Round(
@@ -432,7 +435,7 @@ final class InMemoryRallyServer {
     }
   }
 
-  List<RallyPuzzle> _eligibleStations(RoundRequest request) {
+  List<RoundStop> _eligibleStations(RoundRequest request) {
     final List<String> ids = request.puzzleVersionIds;
     if (ids.length < RoundRules.minStations ||
         ids.length > RoundRules.maxStations) {
@@ -446,7 +449,9 @@ final class InMemoryRallyServer {
     if (refused.isNotEmpty) {
       throw StationsNotEligible(List<String>.unmodifiable(refused));
     }
-    return <RallyPuzzle>[for (final String id in ids) _puzzles[id]!];
+    return <RoundStop>[
+      for (final String id in ids) RoundStop.fact(_puzzles[id]!),
+    ];
   }
 
   bool _isEligible(RallyPuzzle? puzzle, RoundRequest request) =>
@@ -732,19 +737,30 @@ final class InMemoryRallyServer {
         return _claim(round, member);
       case ReportMember(member: final MemberId id, :final String reason):
         final _Member target = _other(round, member, id);
-        if (!_reportReasons.contains(reason)) {
-          throw RoundRequestRejected('report reason $reason');
-        }
-        final RallyPerson person = member.person!;
-        _throttle(
-          person._reports,
-          RoundRules.maxReports,
-          RoundRules.reportWindow,
+        return _report(member, reason, name: target.name);
+      case ReportStation(:final int station, :final String reason):
+        return _report(
+          member,
+          reason,
+          text: _reportableAt(round, member, station),
         );
-        person._reports.add(now);
-        reports.add((name: target.name, reason: reason));
-        return const Applied();
     }
+  }
+
+  RoundOutcome _report(
+    _Member member,
+    String reason, {
+    String? name,
+    String? text,
+  }) {
+    if (!_reportReasons.contains(reason)) {
+      throw RoundRequestRejected('report reason $reason');
+    }
+    final RallyPerson person = member.person!;
+    _throttle(person._reports, RoundRules.maxReports, RoundRules.reportWindow);
+    person._reports.add(now);
+    reports.add((name: name, text: text, reason: reason));
+    return const Applied();
   }
 
   RoundOutcome _change(_Round round, bool isNew, void Function() change) {
@@ -957,169 +973,6 @@ final class InMemoryRallyServer {
     return refusal == null
         ? const RewardWaiting(RoundRules.rewardCoins)
         : RewardRefused(refusal);
-  }
-
-  // An der Station -----------------------------------------------------------
-
-  RoundOutcome _performAtStation(
-    _Round round,
-    _Member member,
-    StationAction action,
-  ) {
-    if (round.state == RoundState.open) {
-      throw const NotStarted();
-    }
-    if (!round.isActive || round.state == RoundState.revealing) {
-      return const TooLate();
-    }
-    // Ohne Team ist nichts an der Reihe, etwa auf einem abgelösten Teamhandy.
-    final _Team? team = member.team;
-    final _Run? run = team?.runOf(action.station);
-    if (team == null || run == null) {
-      throw const NotTheCurrentStation();
-    }
-    if (run.state == StationState.closed) {
-      return const StationClosed();
-    }
-    if (run.state.isSettled) {
-      return Superseded(run.settledBy);
-    }
-    final _Run current = team.current!;
-    if (!identical(run, current)) {
-      if (action is! ReportArrival && action is! SkipStation ||
-          !identical(run, team.after(current)) ||
-          current.state == StationState.ahead) {
-        throw const NotTheCurrentStation();
-      }
-      current.settle(
-        current.state == StationState.secondTry
-            ? StationState.wrong
-            : StationState.skipped,
-        member,
-        now,
-      );
-      round.version++;
-    }
-    final RoundOutcome outcome = switch (action) {
-      ReportArrival(:final ArrivalKind kind) => _arrive(run, member, kind),
-      TakeHint() => _takeHint(run, member),
-      AnswerStation() => _answer(run, member, action),
-      SkipStation() => _skip(run, member),
-    };
-    if (outcome is Applied) {
-      round.version++;
-      _endIfDone(round);
-    }
-    return outcome;
-  }
-
-  RoundOutcome _arrive(_Run run, _Member member, ArrivalKind kind) {
-    if (run.state != StationState.ahead) {
-      return Superseded(run.openedBy);
-    }
-    run
-      ..state = StationState.open
-      ..openedBy = member.id
-      ..isReported = kind == ArrivalKind.reported;
-    return const Applied();
-  }
-
-  RoundOutcome _takeHint(_Run run, _Member member) {
-    if (run.state == StationState.ahead) {
-      throw const NotTheCurrentStation();
-    }
-    if (run.puzzle.texts.values.first.hint == null) {
-      throw const HintNotAvailable();
-    }
-    if (run.hintBy != null) {
-      return Superseded(run.hintBy);
-    }
-    run.hintBy = member.id;
-    return const Applied();
-  }
-
-  RoundOutcome _answer(_Run run, _Member member, AnswerStation action) {
-    if (run.state == StationState.ahead) {
-      throw const NotTheCurrentStation();
-    }
-    final int due = run.answers.length + 1;
-    if (action.attempt == 1 && due == 2) {
-      return Superseded(run.answers.last.by);
-    }
-    if (action.attempt != due) {
-      throw RoundRequestRejected('attempt ${action.attempt}');
-    }
-    final bool fits = utf8.encode(action.answer).length <= 1000;
-    if (run.puzzle.isOwn) {
-      final PlanNumber? guess = fits
-          ? readGuess(action.answer, action.languageCode)
-          : null;
-      return _guess(run, member, action, guess);
-    }
-    final bool? isRight = fits
-        ? run.puzzle.check(action.languageCode, action.answer)
-        : null;
-    if (isRight == null) {
-      throw const AnswerDoesNotFit();
-    }
-    member.hasAnswered = true;
-    run.answers.add(
-      TeamAnswer(
-        attempt: due,
-        value: action.answer,
-        by: member.id,
-        isRight: isRight,
-      ),
-    );
-    if (!isRight && due == 1 && run.puzzle.allowsSecondTry) {
-      run.state = StationState.secondTry;
-      return const Applied();
-    }
-    run
-      ..settle(isRight ? StationState.right : StationState.wrong, member, now)
-      ..points = stationPoints(
-        isRight: isRight,
-        attempt: due,
-        tookHint: run.hintBy != null,
-      );
-    return const Applied();
-  }
-
-  /// Eine Schätzung steht mit dem ersten Tipp. Ob sie gut war, sagt erst das
-  /// Finale.
-  RoundOutcome _guess(
-    _Run run,
-    _Member member,
-    AnswerStation action,
-    PlanNumber? guess,
-  ) {
-    if (guess == null) {
-      throw const AnswerDoesNotFit();
-    }
-    member.hasAnswered = true;
-    run
-      ..guess = guess
-      ..answers.add(
-        TeamAnswer(
-          attempt: 1,
-          value: action.answer,
-          by: member.id,
-          isRight: null,
-        ),
-      )
-      ..settle(StationState.guessed, member, now);
-    return const Applied();
-  }
-
-  RoundOutcome _skip(_Run run, _Member member) {
-    run.settle(
-      run.state == StationState.secondTry
-          ? StationState.wrong
-          : StationState.skipped,
-      member,
-      now,
-    );
-    return const Applied();
   }
 
   // Von selbst --------------------------------------------------------------

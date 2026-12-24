@@ -49,6 +49,15 @@ extension on InMemoryRallyServer {
       return _replayedPlan(person, receipt);
     }
     _requireOpenAccount(person, registered: true);
+    return _addPlan(person, content, operationId, payload);
+  }
+
+  _Plan _addPlan(
+    RallyPerson person,
+    RallyPlan content,
+    String operationId,
+    Object payload,
+  ) {
     if (_plans.where((_Plan p) => identical(p.owner, person)).length >=
         PlanRules.maxPlans) {
       throw const PlanLimit();
@@ -98,6 +107,50 @@ extension on InMemoryRallyServer {
       throw const PlanConflict();
     }
     return plan;
+  }
+
+  _Plan _createPlanFromRound(
+    RallyPerson person,
+    RoundId id,
+    String operationId, {
+    required String title,
+    required String languageCode,
+  }) {
+    final Object payload = ('plan from round', id, title, languageCode);
+    if (_receiptOf(person, operationId, payload)
+        case final _PlanReceipt receipt) {
+      return _replayedPlan(person, receipt);
+    }
+    _requireOpenAccount(person, registered: true);
+    final _Round round = _membership(person, id).round;
+    _requireClosed(round);
+    if (round.planned != null || round.startedAt == null) {
+      throw const RoundRequestRejected('not a played quick round');
+    }
+    return _addPlan(
+      person,
+      RallyPlan(
+        cityId: round.cityId,
+        languageCode: languageCode,
+        title: title,
+        start: OwnPlace(round.startPoint),
+        stations: <PlanStation>[
+          for (final RoundStop stop in round.stations)
+            PlanStation(
+              place: FactPlace(stop.factId!),
+              question: FactQuestion(
+                (stop.question! as FactStopQuestion).puzzle.puzzleId,
+              ),
+            ),
+        ],
+        settings: PlanSettings(
+          teamCount: max(PlanRules.minTeams, round.teamCount),
+          limit: PlanRules.allowsLimit(round.limit) ? round.limit : null,
+        ),
+      ),
+      operationId,
+      payload,
+    );
   }
 
   void _deletePlan(RallyPerson person, PlanId id, String operationId) {

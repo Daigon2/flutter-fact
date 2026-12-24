@@ -367,6 +367,9 @@ enum StationState {
   /// Eine Schätzung ist abgegeben. Wie gut sie war, zeigt erst das Finale.
   guessed,
 
+  /// Dort gewesen, an einer Station ohne Frage.
+  visited,
+
   /// Ausgelassen.
   skipped,
 
@@ -377,7 +380,7 @@ enum StationState {
   /// Ist sie für dieses Team erledigt?
   bool get isSettled => switch (this) {
     ahead || open || secondTry => false,
-    right || wrong || guessed || skipped || closed => true,
+    right || wrong || guessed || visited || skipped || closed => true,
   };
 }
 
@@ -394,6 +397,9 @@ final class RoundStation {
     this.answers = const <TeamAnswer>[],
     this.points = 0,
     this.explanation,
+    this.text = '',
+    this.note,
+    this.writtenIn,
   });
 
   /// Ihre Nummer in der Runde, für alle Teams dieselbe. Aktionen nennen sie.
@@ -409,11 +415,24 @@ final class RoundStation {
   /// Wo das Team hier steht.
   final StationState state;
 
-  /// Der Fakt an diesem Ort. Leer erst ab Stufe 2 (eigener Ort).
+  /// Der Fakt an diesem Ort. Leer an einem Punkt, den die Leitung gesetzt hat.
   final int? factId;
 
-  /// Die Frage. Leer erst ab Stufe 2 (Station ohne Frage).
+  /// Die Frage, `null` an einer Station ohne.
   final RoundQuestion? question;
+
+  /// Was die Leitung zu dieser Station geschrieben hat, oft leer. Es ist schon
+  /// vor der Ankunft da, damit es auch ohne Netz erscheint. Gezeigt wird es
+  /// erst dort.
+  final String text;
+
+  /// Ihre Nachricht für danach. Kommt erst, wenn die Station erledigt ist
+  /// (T114).
+  final String? note;
+
+  /// Die Sprache der Texte, die die Leitung für diese Station geschrieben hat,
+  /// `null` ohne welche. FACT übersetzt sie nicht (T111).
+  final String? writtenIn;
 
   /// Was das Team geantwortet hat, je Versuch eine.
   final List<TeamAnswer> answers;
@@ -423,6 +442,9 @@ final class RoundStation {
 
   /// Die Erklärung, nur nach einer richtigen Antwort (E-440).
   final String? explanation;
+
+  /// Steht hier etwas, das die Leitung geschrieben hat? Nur das kann man melden.
+  bool get hasOwnTexts => writtenIn != null;
 }
 
 /// Die Frage einer Station, ohne Lösung.
@@ -435,10 +457,14 @@ final class RoundQuestion {
     this.choices = const <RoundChoice>[],
     this.hint,
     this.isEstimate = false,
+    this.isOwn = false,
   });
 
   /// Die Aufgabe.
   final String text;
+
+  /// Hat sie die Leitung geschrieben? Dann bringt sie Punkte, aber keine Coins.
+  final bool isOwn;
 
   /// Eine Schätzfrage: ein Tipp, kein Hinweis, aufgelöst wird im Finale.
   final bool isEstimate;
