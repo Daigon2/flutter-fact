@@ -14,6 +14,7 @@
 /// denselben Ladevorgang.
 library;
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,4 +102,4 @@ final FutureProvider<FactCatalogStats> factCatalogStatsProvider =
     FutureProvider<FactCatalogStats>((ref) async {
       final List<Fact> facts = await ref.watch(allFactsProvider.future);
       return FactCatalogStats.of(facts);
-    });
+    }, retry: leaveToLoadRecovery);

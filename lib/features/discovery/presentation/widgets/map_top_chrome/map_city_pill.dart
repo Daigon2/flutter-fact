@@ -74,6 +74,7 @@ class MapCityPill extends StatelessWidget {
       return pill;
     }
     return Semantics(
+      container: true,
       button: true,
       label: tooltip,
       excludeSemantics: true,

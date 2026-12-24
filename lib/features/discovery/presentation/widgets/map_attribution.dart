@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/services/links/legal_links.dart';
 import 'package:fact_app/services/links/link_providers.dart';
@@ -52,6 +53,15 @@ class MapAttribution extends ConsumerWidget {
   /// Abstand über der Tab-Leiste.
   static const double bottomGap = 4;
 
+  /// So hoch darf er höchstens werden, wo über ihm Karten und Pillen stehen.
+  /// Die beginnen 70 über der Tab-Leiste (`FactTeaserCard.bottomOffsetFor`).
+  static const double maxHeight = 60;
+
+  static const EdgeInsets _padding = EdgeInsets.symmetric(
+    horizontal: 4,
+    vertical: 2,
+  );
+
   /// Abstand zum linken Rand, bündig mit der Tab-Leiste
   /// (`FloatingTabBar.sideInset`).
   static const double sideInset = 12;
@@ -95,6 +105,14 @@ class MapAttribution extends ConsumerWidget {
         '${showsRoute ? '$routeCredit · ' : ''}'
         '${strings.text('map.attribution.osm')} · $tileProvider · '
         '$schemaCredit';
+    final TextStyle style = FactTypography.bodyText.copyWith(
+      fontSize: 11,
+      height: 1.3,
+      // Etwas enger, damit die Zeile mit 11 Pixeln auf 390
+      // neben den Knopf passt (E-248).
+      letterSpacing: -0.1,
+      color: colors.ink2,
+    );
     return Semantics(
       link: true,
       container: true,
@@ -108,28 +126,33 @@ class MapAttribution extends ConsumerWidget {
         // 48 hoch für den Finger, sichtbar ist nur die schmale Zeile darin.
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.surface.withValues(alpha: 0.9),
-                borderRadius: const BorderRadius.all(Radius.circular(6)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                // Ohne Kürzen: bei großer Schrift bricht die Zeile um, statt
-                // den Nachweis abzuschneiden.
-                child: Text(
-                  label,
-                  style: FactTypography.bodyText.copyWith(
-                    fontSize: 11,
-                    height: 1.3,
-                    // Etwas enger, damit die Zeile mit 11 Pixeln auf 390
-                    // neben den Knopf passt (E-248).
-                    letterSpacing: -0.1,
-                    color: colors.ink2,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints limits) => Align(
+              alignment: Alignment.bottomLeft,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.surface.withValues(alpha: 0.9),
+                  borderRadius: const BorderRadius.all(Radius.circular(6)),
+                ),
+                child: Padding(
+                  padding: _padding,
+                  // Ohne Kürzen, die Lizenz verlangt den ganzen Nachweis. Bei
+                  // großer Schrift bricht er um und wird nur so groß, wie Platz
+                  // ist: vier Zeilen lagen sonst über „Einsammeln“ (E-612).
+                  child: Text(
+                    label,
+                    textScaler: TextScaler.noScaling,
+                    style: style.copyWith(
+                      fontSize: fittingFontSize(
+                        context,
+                        label,
+                        style,
+                        maxWidth: limits.maxWidth - _padding.horizontal,
+                        maxHeight: limits.maxHeight - _padding.vertical,
+                      ),
+                    ),
                   ),
                 ),
               ),

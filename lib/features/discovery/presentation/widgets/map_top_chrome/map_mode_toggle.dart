@@ -105,6 +105,7 @@ class _MapModeButton extends StatelessWidget {
     return AnchorTarget(
       anchorId: mapMode.anchorId,
       child: Semantics(
+        container: true,
         button: true,
         selected: isActive,
         child: GestureDetector(

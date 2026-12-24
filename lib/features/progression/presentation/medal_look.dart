@@ -67,9 +67,10 @@ abstract final class MedalLook {
   /// Symbol des Stadtkenners, wie im Hinweis der Quelle (`app.jsx:291`).
   static const String cityGlyph = '🏙️';
 
-  /// Einheit des Zählers, leer für eine unbekannte Medaille.
-  static String unit(AppStrings strings, MedalProgress medal) =>
-      isKnown(medal) ? strings.text('medal.unit.${medal.key}') : '';
+  /// Einheit zur Zahl [n], leer für eine unbekannte Medaille. Eins steht in
+  /// der Einzahl (E-635).
+  static String unit(AppStrings strings, MedalProgress medal, int n) =>
+      isKnown(medal) ? strings.plural('medal.unit.${medal.key}', n) : '';
 
   /// Name einer Stufe, `profMedalTierName`.
   static String tierName(AppStrings strings, MedalTier? tier) =>
@@ -85,6 +86,7 @@ abstract final class MedalLook {
     if (target == null) {
       return strings.text('medal.platinum');
     }
-    return '${medal.value} / $target ${unit(strings, medal)}'.trimRight();
+    return '${medal.value} / $target ${unit(strings, medal, target)}'
+        .trimRight();
   }
 }

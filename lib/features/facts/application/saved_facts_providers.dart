@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
@@ -43,9 +44,14 @@ final savedFactsProvider = Provider.autoDispose<List<FactId>>(
 /// der PWA (`hydrateUser`, `app.jsx:909-955`). Aus der Gast-Liste verschwindet
 /// nur, was angekommen ist oder was es nicht mehr gibt.
 ///
-/// Scheitert etwas, bleibt der Rest liegen und Riverpod versucht es mit
-/// wachsender Pause erneut.
-final savedFactsSyncProvider = FutureProvider<void>((ref) async {
+/// Scheitert etwas, bleibt der Rest liegen und wird nachgeholt, sobald der
+/// Server wieder zu erreichen ist.
+final savedFactsSyncProvider = FutureProvider<void>(
+  (ref) => loadWithRecovery(ref, () => _syncSavedFacts(ref)),
+  retry: leaveToLoadRecovery,
+);
+
+Future<void> _syncSavedFacts(Ref ref) async {
   final String? account = ref.watch(collectedFactsAccountProvider);
   if (account == null) {
     return;
@@ -103,7 +109,7 @@ final savedFactsSyncProvider = FutureProvider<void>((ref) async {
   if (interrupted != null) {
     throw interrupted;
   }
-});
+}
 
 /// Besitzer der Merkliste eines Kontos.
 class SavedFactsNotifier extends Notifier<List<FactId>> {

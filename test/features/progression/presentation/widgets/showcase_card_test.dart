@@ -277,7 +277,7 @@ void main() {
       );
       await pump(tester, language: AppLanguage.en, child: host());
       expect(find.text('NEW MEDAL: SILVER'), findsOneWidget);
-      expect(find.text('Munich Expert'), findsOneWidget);
+      expect(find.text('Munich expert'), findsOneWidget);
       expect(
         container.read(medalRankUpProvider).single.kind,
         MedalRankUpKind.city,

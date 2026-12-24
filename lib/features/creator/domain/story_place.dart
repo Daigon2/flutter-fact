@@ -33,7 +33,7 @@ final class StoryPlace {
   final double longitude;
 
   /// Wie die Stelle für den Schreibenden heißt: der Suchtreffer oder die Straße
-  /// auf der Karte (P107). Nur am Gerät; der Server kennt kein Feld dafür.
+  /// auf der Karte (P107). Seit P121 geht er als Hinweis für die Redaktion mit.
   final String? name;
 
   /// Aus dem Gerätespeicher, `null` bei unlesbarem Inhalt.

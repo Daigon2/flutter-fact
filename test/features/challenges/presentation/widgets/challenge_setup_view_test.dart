@@ -109,6 +109,35 @@ void main() {
     expect(find.byKey(ChallengeSetupView.missingKey), findsNothing);
   });
 
+  testWidgets('was gewählt ist, hört man auch (P121, E-621)', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await pump(tester);
+    for (final Key key in <Key>[
+      ChallengeSetupView.difficultyKey(PuzzleDifficulty.mittel),
+      ChallengeSetupView.durationKey(HuntDuration.values.first),
+      ChallengeGenreFilter.tileKey(FactTopic.myth),
+    ]) {
+      expect(
+        tester.getSemantics(find.byKey(key)),
+        isSemantics(
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: false,
+          hasTapAction: true,
+        ),
+        reason: '$key',
+      );
+      await tester.tap(find.byKey(key));
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.byKey(key)),
+        isSemantics(isButton: true, isSelected: true),
+        reason: '$key',
+      );
+    }
+    handle.dispose();
+  });
+
   testWidgets('„Alle Themen“ ist mit dem Finger zu treffen', (tester) async {
     await pump(tester);
     await tester.tap(find.byKey(ChallengeGenreFilter.tileKey(FactTopic.myth)));

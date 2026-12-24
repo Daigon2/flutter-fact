@@ -163,6 +163,18 @@ DateTime _dayOf(DateTime moment) {
   return DateTime(shifted.year, shifted.month, shifted.day);
 }
 
+/// Ob eine offene Jagd den Ballon verdrängt (P121, E-632).
+///
+/// [startedAt] ist ihr Beginn, [momentAt] der Augenblick, in dem die App
+/// zuletzt nach einer Pause zurückkam, `null` ohne Pause seit dem Start. Eine
+/// Jagd von vor der Pause ruht: wer sie abends offen lässt, sah am Morgen sonst
+/// keine Geschichte des Tages. Spielt er weiter, geht der Ballon wie immer nach
+/// 150 m.
+bool mapDailyHuntHides({
+  required DateTime? startedAt,
+  required DateTime? momentAt,
+}) => startedAt != null && (momentAt == null || !startedAt.isBefore(momentAt));
+
 /// Ob der goldene Ballon neben der Figur steht (`screen-map.jsx:4995-4996`
 /// und `daily-story.jsx:345`).
 ///

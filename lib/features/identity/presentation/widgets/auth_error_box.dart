@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/widgets.dart';
 
 /// Die Fehlerbox über dem Formular,
@@ -53,7 +54,7 @@ class AuthErrorBox extends StatelessWidget {
           borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
           border: Border.fromBorderSide(BorderSide(color: borderColor)),
         ),
-        child: Text(
+        child: WholeWordText(
           message,
           style: FactTypography.bodyText.copyWith(
             fontSize: fontSize,

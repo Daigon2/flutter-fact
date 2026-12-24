@@ -27,6 +27,7 @@
 /// (`02_Frontend/app/api.jsx:119`, siehe auch `FactQuery`).
 library;
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
@@ -44,23 +45,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// kann. **Eine leere Liste wäre hier die schlechteste Antwort**, weil sie von
 /// einer Stadt ohne Fakten nicht zu unterscheiden ist.
 ///
-/// ## Ein Fehlschlag bleibt nicht einfach stehen, Riverpod wiederholt ihn
+/// ## Nach einem Fehlschlag (E-553)
 ///
-/// `ProviderContainer.defaultRetry` wiederholt einen gescheiterten Provider
-/// **zehnmal** mit wachsender Pause, 200 ms verdoppelnd bis zur Deckelung bei
-/// 6400 ms, in Summe also rund 38 Sekunden
-/// (`riverpod-3.4.2/lib/src/core/provider_container.dart:982-996`).
-/// Ausgenommen sind allein `Error` und `ProviderException` (`:990`);
-/// `FactFailure implements Exception`
-/// (`features/facts/domain/failures/fact_failure.dart:22`) und wird deshalb
-/// wiederholt.
-///
-/// Das ist für diesen Provider die richtige Voreinstellung, ein Netzfehler
-/// beim Start ist oft nach Sekunden weg. Wissen muss man es trotzdem an zwei
-/// Stellen: der Zustand steht rund eine halbe Minute auf `AsyncError`, bevor er
-/// endgültig ist, und in einem Test überlebt der erste dieser Zeitgeber den
-/// Widget-Baum. Deshalb überschreibt `map_page_test.dart` diesen Provider,
-/// statt das Repository werfen zu lassen.
+/// Dann steht hier derselbe Fehler, die Karte sagt es (`map_stories_missing.dart`),
+/// und die Überlagerung entsteht neu, sobald [allFactsProvider] nachgeladen
+/// hat. Eine eigene Wiederholung hier hülfe niemandem.
 final FutureProvider<MapOverlay> factOverlayProvider =
     FutureProvider<MapOverlay>((ref) async {
       // Vor dem `await` gelesen: nach einer Unterbrechung ist ein `ref.watch`
@@ -72,7 +61,20 @@ final FutureProvider<MapOverlay> factOverlayProvider =
       // und Regel 8 lässt ihn nicht an diesen Provider heran. Geladen wird
       // deshalb in `features/facts/application/fact_providers.dart`, ein
       // Abruf für beide; hier bleibt allein die Umformung zur Überlagerung.
-      final Future<List<Fact>> facts = ref.watch(allFactsProvider.future);
+      //
+      // **Was schon da ist, gilt weiter, während neu geladen wird (E-665).**
+      // Nach einem Kontowechsel holt [allFactsProvider] die Fakten neu. Wartete
+      // diese Überlagerung darauf, blieben so lange die alten Ballons liegen,
+      // mit den Haken des vorigen Kontos.
+      final List<Fact>? held = ref.watch(
+        allFactsProvider.select(
+          (AsyncValue<List<Fact>> facts) =>
+              facts.isLoading ? facts.value : null,
+        ),
+      );
+      final Future<List<Fact>>? loading = held == null
+          ? ref.watch(allFactsProvider.future)
+          : null;
       final DiagnosticSink diagnostics = ref.watch(diagnosticSinkProvider);
       // **`watch` und nicht `read`.** Ein Sammelvorgang muss den Ballon
       // golden machen, und dafür muss diese Überlagerung neu entstehen. Der
@@ -85,8 +87,8 @@ final FutureProvider<MapOverlay> factOverlayProvider =
           .map((FactId id) => id.value)
           .toSet();
       return factOverlayOf(
-        await facts,
+        held ?? await loading!,
         diagnostics: diagnostics,
         collected: collected,
       );
-    });
+    }, retry: leaveToLoadRecovery);

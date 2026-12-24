@@ -5,6 +5,7 @@
 library;
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/collection/application/avatar_patches.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
@@ -73,7 +74,7 @@ final FutureProvider<List<LibraryVolume>> libraryShelfProvider =
         );
       }
       return shelf;
-    });
+    }, retry: leaveToLoadRecovery);
 
 /// Städte, in denen schon etwas gesammelt ist (`visitedCityN` der Quelle).
 int _visitedCities(List<LibraryVolume> shelf) =>
@@ -175,7 +176,7 @@ final libraryChaptersProvider =
         cityKey: cityKey,
         collected: collected,
       );
-    });
+    }, retry: leaveToLoadRecovery);
 
 /// Die Farben der Stadt-Aufnäher auf dem Rucksack der Figur (P31), siehe
 /// [avatarPatchColorsOf].

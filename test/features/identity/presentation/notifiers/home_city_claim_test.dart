@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
@@ -96,6 +97,37 @@ void main() {
     await pumpEventQueue();
     expect(auth.claimPendingHomeCityCount, 2);
     expect(sink.events, hasLength(1));
+  });
+
+  test('ohne Netz folgt der nächste Versuch mit der Verbindung, aber nicht '
+      'für ein anderes Konto', () async {
+    final ProviderContainer container = start();
+    auth
+      ..claimPendingHomeCityFailure = const AuthBackendUnavailable()
+      ..emit(user('a'));
+    await pumpEventQueue();
+    auth.claimPendingHomeCityFailure = null;
+    container.read(loadRecoveryProvider).retryNow();
+    await pumpEventQueue();
+    expect(auth.claimPendingHomeCityCount, 2);
+
+    auth
+      ..claimPendingHomeCityFailure = const AuthBackendUnavailable()
+      ..emit(const AuthSession.signedOut())
+      ..emit(user('b'));
+    await pumpEventQueue();
+    auth.emit(const AuthSession.signedOut());
+    await pumpEventQueue();
+    expect(container.read(loadRecoveryProvider).isWaiting, isFalse);
+  });
+
+  test('eine Absage des Servers wird nicht wiederholt', () async {
+    final ProviderContainer container = start();
+    auth
+      ..claimPendingHomeCityFailure = const AuthRequestRejected(code: '42501')
+      ..emit(user('a'));
+    await pumpEventQueue();
+    expect(container.read(loadRecoveryProvider).isWaiting, isFalse);
   });
 
   test('eine nicht mehr wählbare Stadt wird gemeldet', () async {

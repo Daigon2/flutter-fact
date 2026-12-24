@@ -23,6 +23,8 @@ Future<int?> showScoreSheet(
   ValueChanged<RoundMember>? onReport,
 }) => showModalBottomSheet<int>(
   context: context,
+  // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
   isScrollControlled: true,
   useSafeArea: true,
   backgroundColor: context.factColors.surface,

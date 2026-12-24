@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
 
 /// Die Lese-Serie als eigene Karte, `screen-profil.jsx:1751-1758` (P123).
@@ -107,7 +108,7 @@ class _ProfileStreakCardState extends State<ProfileStreakCard>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
+                WholeWordText(
                   widget.strings.plural('profil.streakN', widget.days),
                   style: FactTypography.emphasis.copyWith(
                     fontSize: 16,
@@ -115,7 +116,7 @@ class _ProfileStreakCardState extends State<ProfileStreakCard>
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                WholeWordText(
                   widget.strings.text('profil.streakSub'),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 13,

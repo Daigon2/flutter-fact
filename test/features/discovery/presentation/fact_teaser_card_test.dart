@@ -1,5 +1,6 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,24 @@ void main() {
 
   setUpAll(loadAppFonts);
   setUp(calls.clear);
+
+  test('E-617: weiße Schrift ist auf jeder Stelle des Verlaufs lesbar', () {
+    const LinearGradient gradient = FactTeaserPalette.gradient;
+    for (int i = 0; i + 1 < gradient.colors.length; i++) {
+      for (int step = 0; step <= 10; step++) {
+        final Color ground = Color.lerp(
+          gradient.colors[i],
+          gradient.colors[i + 1],
+          step / 10,
+        )!;
+        expect(
+          contrastBetween(const Color(0xFFFFFFFF), ground),
+          greaterThanOrEqualTo(readableTextContrast),
+          reason: '$ground',
+        );
+      }
+    }
+  });
 
   Future<void> pumpCard(
     WidgetTester tester, {
@@ -506,4 +525,45 @@ void main() {
       );
     });
   });
+
+  for (final double width in const <double>[320, 390]) {
+    for (final double scale in const <double>[1, 2.3]) {
+      testWidgets('E-617: bei $width und $scale liegt kein Text auf dem '
+          'Lichtfleck, und alle Schrift ist reinweiß', (
+        WidgetTester tester,
+      ) async {
+        tester.view
+          ..physicalSize = Size(width, 800)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await pumpCard(tester);
+
+        final Finder glow = find.byKey(FactTeaserCard.glowKey);
+        final Finder words = find.byType(RichText);
+        expect(words, findsAtLeastNWidgets(3));
+        for (final Element element in words.evaluate()) {
+          final RichText text = element.widget as RichText;
+          if (!RegExp(
+            r'\p{L}|\d',
+            unicode: true,
+          ).hasMatch(text.text.toPlainText())) {
+            continue;
+          }
+          expect(text.text.style!.color, const Color(0xFFFFFFFF));
+          if (glow.evaluate().isEmpty) continue;
+          final RenderBox box = element.renderObject! as RenderBox;
+          expect(
+            (box.localToGlobal(Offset.zero) & box.size).overlaps(
+              // Nach 70 % des Halbmessers ist er durchsichtig.
+              tester.getRect(glow).deflate(16),
+            ),
+            isFalse,
+            reason: text.text.toPlainText(),
+          );
+        }
+      });
+    }
+  }
 }

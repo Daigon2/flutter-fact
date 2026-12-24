@@ -80,7 +80,7 @@ class _LevelUpToastState extends ConsumerState<LevelUpToast> {
         ? tier.nameDe
         : tier.nameEn;
     final String coins = head.coins > 0
-        ? ' · +${strings.text('kiosk.price', params: <String, String>{'n': '${head.coins}'})}'
+        ? ' · +${strings.text('kiosk.price', params: <String, String>{'n': strings.number(head.coins)})}'
         : '';
     return Positioned(
       top: math.max(80, MediaQuery.paddingOf(context).top + 16),

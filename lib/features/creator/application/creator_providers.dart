@@ -8,6 +8,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
@@ -82,8 +83,11 @@ final FutureProvider<StoryTerms> _termsLoadProvider =
       final String? account = ref.watch(creatorAccountProvider);
       return account == null
           ? StoryTerms.none
-          : ref.watch(submissionRepositoryProvider).terms(account);
-    }, retry: (int retryCount, Object error) => null);
+          : loadWithRecovery(
+              ref,
+              () => ref.watch(submissionRepositoryProvider).terms(account),
+            );
+    }, retry: leaveToLoadRecovery);
 
 /// Was der Server zu Name und Münzen sagt (P111). Bis zur Antwort, nach einem
 /// Fehler und bei einem Server vor P108 [StoryTerms.none]: dann gibt es keinen
@@ -536,6 +540,7 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       languageCode: languageCode,
       cityId: cityId,
       showsName: showsName,
+      namesPlace: ref.read(storyTermsProvider).takesPlaceName,
       drafts: ref.read(creatorDraftProvider.notifier),
       server: ref.read(submissionRepositoryProvider),
       newId: ref.read(creatorOperationIdProvider),
@@ -557,6 +562,8 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       return null;
     } on SubmissionFailure catch (failure) {
       if (failure.kind == SubmissionFailureKind.invalid ||
+          failure.kind == SubmissionFailureKind.tooShort ||
+          failure.kind == SubmissionFailureKind.limitReached ||
           failure.kind == SubmissionFailureKind.superseded) {
         // Abgelehnt, also sicher nicht eingereicht: Änderungen gehen wieder.
         // Schon beim ersten Speichern abgelehnt heißt, der Server hat nichts;
@@ -591,7 +598,7 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
   /// freigeben könnte sie dann niemand (E-279). War sie an diesem Ort schon
   /// einmal unterwegs, gilt, was damals hinausging.
   Future<bool> _knowsCity(StoryDraft draft) async =>
-      draft.attempt?.cityAt(draft.place!) != null ||
+      draft.attempt?.sentAt(draft.place!) != null ||
       ref.read(creatorCitiesKnownProvider) ||
       await ref.read(creatorCitiesLoadProvider)();
 
@@ -615,6 +622,7 @@ class _Sending {
     required this.languageCode,
     required this.cityId,
     required this.showsName,
+    required this.namesPlace,
     required this.drafts,
     required this.server,
     required this.newId,
@@ -627,6 +635,9 @@ class _Sending {
   final String languageCode;
   final String? cityId;
   final bool showsName;
+
+  /// Ob der Server den Namen der Stelle annimmt (P121).
+  final bool namesPlace;
   final CreatorDraft drafts;
   final SubmissionRepository server;
   final String Function() newId;
@@ -639,6 +650,7 @@ class _Sending {
       languageCode: languageCode,
       cityId: cityId,
       canShowName: showsName,
+      canNamePlace: namesPlace,
     ),
   );
 
@@ -797,15 +809,16 @@ final FutureProviderFamily<List<MySubmission>, String> _submissionsOfProvider =
       String account,
     ) async {
       ref.read(myStoriesRefreshProvider)._noteLoad();
-      final List<MySubmission> stories = await ref
-          .watch(submissionRepositoryProvider)
-          .mine(account);
+      final List<MySubmission> stories = await loadWithRecovery(
+        ref,
+        () => ref.watch(submissionRepositoryProvider).mine(account),
+      );
       if (ref.mounted) {
         ref.read(storiesOnMapRefreshProvider)._noteList(account, stories);
       }
       _retryDiscards(ref);
       return stories;
-    });
+    }, retry: leaveToLoadRecovery);
 
 /// Nach einem geglückten Laden ist Netz da.
 void _retryDiscards(Ref ref) {
@@ -853,6 +866,11 @@ final myStoriesProvider = Provider<List<MySubmission>?>((ref) {
         discards.contains(story.revisedBy?.id) ? story.withoutSuccessor : story,
   ];
 });
+
+/// Wie viele davon heute auf der Karte stehen, für „Erstellt“ im Pass (E-664).
+/// `null`, solange niemand die Geschichten kennt.
+int? publishedCount(List<MySubmission>? stories) =>
+    stories?.where((MySubmission story) => story.isPublished).length;
 
 /// Lädt „Meine Geschichten“ neu, wenn das Reisebuch aufgeht (E-333).
 final myStoriesRefreshProvider = Provider<MyStoriesRefresh>(MyStoriesRefresh._);
@@ -903,6 +921,7 @@ class MyStoriesRefresh {
     for (final MySubmission known in stories) {
       if (known.id == story.id &&
           known.state == story.state &&
+          known.takenDown == story.takenDown &&
           known.revisedBy == story.revisedBy) {
         return;
       }
@@ -918,15 +937,16 @@ final FutureProviderFamily<List<MySubmission>, String> _waitingOfProvider =
     ) async {
       final StoriesOnMapRefresh refresh = ref.read(storiesOnMapRefreshProvider)
         .._noteLoad();
-      final List<MySubmission> stories = await ref
-          .watch(submissionRepositoryProvider)
-          .waiting(account);
+      final List<MySubmission> stories = await loadWithRecovery(
+        ref,
+        () => ref.watch(submissionRepositoryProvider).waiting(account),
+      );
       if (ref.mounted) {
         refresh._noteStories(account, stories);
       }
       _retryDiscards(ref);
       return stories;
-    });
+    }, retry: leaveToLoadRecovery);
 
 /// Die eigenen Geschichten, die als blasser Ballon auf der Karte stehen (P107).
 /// Leer für den Gast, ohne Netz und solange der Server keinen Ort nennt;
@@ -1038,16 +1058,19 @@ final FutureProviderFamily<MyStory, ({String account, String id})>
 myStoryProvider = FutureProvider.autoDispose
     .family<MyStory, ({String account, String id})>(
       (Ref ref, ({String account, String id}) key) async {
-        final MyStory story = await ref
-            .watch(submissionRepositoryProvider)
-            .story(key.account, key.id);
+        final MyStory story = await loadWithRecovery(
+          ref,
+          () => ref
+              .watch(submissionRepositoryProvider)
+              .story(key.account, key.id),
+        );
         if (ref.mounted) {
           ref.read(myStoriesRefreshProvider)._noteStory(key.account, story);
         }
         return story;
       },
       // Wer wartet, bekommt nach dem ersten Fehlschlag „Nochmal versuchen“.
-      retry: (int retryCount, Object error) => null,
+      retry: leaveToLoadRecovery,
     );
 
 /// Womit der Creator aufgeht, wenn er nicht einfach den Entwurf zeigt.

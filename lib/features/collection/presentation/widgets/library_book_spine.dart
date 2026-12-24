@@ -125,6 +125,8 @@ class LibraryBookSpine extends ConsumerWidget {
     List<LibrarySticker> stickers,
     double height,
   ) => Semantics(
+    container: true,
+    onTap: onTap,
     button: true,
     label: label,
     // **`excludeSemantics` ist die Entsprechung von `aria-label`.** In HTML

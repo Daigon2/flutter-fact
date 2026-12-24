@@ -395,74 +395,80 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
     final HuntStartOption option = widget.options[index];
     final bool selected = _selected == index;
 
-    return GestureDetector(
-      key: HuntStartPointView.optionKey(index),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _picked = index),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          // `rgba(232,56,13,0.10)` gegen `cardBg`, `:3068`. Der ausgewählte
-          // Ton ist `--stamp` mit 10 Prozent und steht als Literal in der
-          // Quelle; [FactColors.redSoft] trägt 0.12 und wäre der falsche Wert.
-          color: selected
-              ? const Color.fromRGBO(232, 56, 13, 0.10)
-              : _cardBackground(isDark),
-          borderRadius: const BorderRadius.all(Radius.circular(14)),
-          // `1.5px solid ${selected ? stamp : 'transparent'}`, `:3069`. Der
-          // durchsichtige Rahmen bleibt stehen, sonst hüpfte die Zeile beim
-          // Auswählen um drei Pixel.
-          border: Border.all(
-            color: selected ? colors.red : const Color(0x00000000),
-            width: 1.5,
-          ),
-        ),
-        child: Padding(
-          // `padding: '14px 16px'`, `:3067`.
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            // `alignItems: 'flex-start'`, `:3066`.
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // `marginTop: 2` am Punkt, `:3078`.
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: KeyedSubtree(
-                  key: HuntStartPointView.radioKey(index),
-                  child: _radio(selected, colors, isDark),
-                ),
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
+          key: HuntStartPointView.optionKey(index),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _picked = index),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              // `rgba(232,56,13,0.10)` gegen `cardBg`, `:3068`. Der ausgewählte
+              // Ton ist `--stamp` mit 10 Prozent und steht als Literal in der
+              // Quelle; [FactColors.redSoft] trägt 0.12 und wäre der falsche Wert.
+              color: selected
+                  ? const Color.fromRGBO(232, 56, 13, 0.10)
+                  : _cardBackground(isDark),
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
+              // `1.5px solid ${selected ? stamp : 'transparent'}`, `:3069`. Der
+              // durchsichtige Rahmen bleibt stehen, sonst hüpfte die Zeile beim
+              // Auswählen um drei Pixel.
+              border: Border.all(
+                color: selected ? colors.red : const Color(0x00000000),
+                width: 1.5,
               ),
-              // `gap: 12`, `:3066`.
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    WholeWordText(
-                      option.isCurrentLocation
-                          ? strings.text('hunt.spot.here')
-                          : option.hotspotName!,
-                      // `fontWeight: 700` ohne eigene Schriftfamilie, erbt
-                      // also DM Sans aus `body` (`styles.css:116`), `:3081`.
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: colors.ink,
-                      ),
+            ),
+            child: Padding(
+              // `padding: '14px 16px'`, `:3067`.
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                // `alignItems: 'flex-start'`, `:3066`.
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // `marginTop: 2` am Punkt, `:3078`.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: KeyedSubtree(
+                      key: HuntStartPointView.radioKey(index),
+                      child: _radio(selected, colors, isDark),
                     ),
-                    // `marginBottom: 2` am Titel, `:3081`.
-                    const SizedBox(height: 2),
-                    WholeWordText(
-                      _hintOf(option, strings),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 13,
-                        color: _inkSoft(isDark),
-                      ),
+                  ),
+                  // `gap: 12`, `:3066`.
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        WholeWordText(
+                          option.isCurrentLocation
+                              ? strings.text('hunt.spot.here')
+                              : option.hotspotName!,
+                          // `fontWeight: 700` ohne eigene Schriftfamilie, erbt
+                          // also DM Sans aus `body` (`styles.css:116`), `:3081`.
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: colors.ink,
+                          ),
+                        ),
+                        // `marginBottom: 2` am Titel, `:3081`.
+                        const SizedBox(height: 2),
+                        WholeWordText(
+                          _hintOf(option, strings),
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 13,
+                            color: _inkSoft(isDark),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -553,12 +559,13 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// Schatten `0 3px 0` statt zweien und ohne Drück-Animation. Wer den
   /// gemeinsamen Knopf einsetzt, zeigt einen anderen Knopf, als die PWA zeigt.
   Widget _startButton(AppStrings strings, FactColors colors) {
-    return GestureDetector(
-      key: HuntStartPointView.startKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: () => widget.onPick(widget.options[_selected].point),
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: HuntStartPointView.startKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => widget.onPick(widget.options[_selected].point),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.red,
@@ -595,12 +602,13 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// `common.back` aus den erzeugten Tabellen, nicht ein neuer Schlüssel: der
   /// Wert ist dort „Zurück" und „Back", also genau der Text der Quelle.
   Widget _backButton(AppStrings strings, bool isDark) {
-    return GestureDetector(
-      key: HuntStartPointView.backKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onBack,
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: HuntStartPointView.backKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onBack,
         child: Container(
           // `padding: 10`, `minHeight: 44`.
           padding: const EdgeInsets.all(10),

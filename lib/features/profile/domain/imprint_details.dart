@@ -18,8 +18,11 @@ const String imprintOperatorName = 'Janek Postpischil';
 /// Von Janek am 22.12.2026 bestätigt und gleich mit dem Impressum der Website.
 /// Sie darf öffentlich sein (J70). Bei einem Umzug hier und in `docs/legal/`
 /// ändern. [imprintAddressIsPlaceholder] meldet, falls sie wieder fehlt.
-const String imprintPostalAddress =
-    'Deisenhofener Straße 47\n81539 München\nDeutschland';
+const String imprintPostalAddress = '$imprintStreetAndCity\nDeutschland';
+
+/// Dieselbe Anschrift ohne Land. Das heißt je nach Sprache anders und steht
+/// als `imprint.country` in den Texten (P121, E-561).
+const String imprintStreetAndCity = 'Deisenhofener Straße 47\n81539 München';
 
 /// Ob [imprintPostalAddress] noch der Platzhalter ist.
 ///

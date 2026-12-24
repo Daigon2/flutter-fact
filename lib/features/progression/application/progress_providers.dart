@@ -1,4 +1,5 @@
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
 import 'package:fact_app/features/progression/domain/repositories/last_standing_store.dart';
@@ -26,7 +27,10 @@ final progressionAccountProvider = Provider<String?>((ref) => null);
 /// Gäste stehen bei [ProgressSnapshot.zero], ohne Netz (Runde 2: Münzen
 /// gibt es erst mit Konto).
 final progressProvider = AsyncNotifierProvider.autoDispose
-    .family<ProgressNotifier, ProgressSnapshot, String?>(ProgressNotifier.new);
+    .family<ProgressNotifier, ProgressSnapshot, String?>(
+      ProgressNotifier.new,
+      retry: leaveToLoadRecovery,
+    );
 
 /// Der letzte bekannte Stand je Konto. Die Komposition setzt den
 /// Gerätespeicher ein.
@@ -72,15 +76,30 @@ class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
   /// Wessen Stand das ist.
   final String? account;
 
+  /// Ein Zeichen für den heutigen Stand, das mit jedem neuen wechselt. Wer eine
+  /// Buchung abschickt, holt es vorher und gibt es bei [applyServerTotals] mit.
+  Object get standing => _standing;
+  Object _standing = Object();
+
+  /// Die letzte Buchung, die während des Lesens ankam.
+  ProgressSnapshot? _bookedMeanwhile;
+
   @override
   Future<ProgressSnapshot> build() async {
     final String? account = this.account;
     if (account == null) {
       return ProgressSnapshot.zero;
     }
-    final ProgressSnapshot progress = await ref
-        .watch(progressRepositoryProvider)
-        .read(account);
+    _standing = Object();
+    _bookedMeanwhile = null;
+    final ProgressSnapshot progress = await loadWithRecovery(
+      ref,
+      () => ref.watch(progressRepositoryProvider).read(account),
+    );
+    // Gelesen wurde vielleicht vor der Buchung, also gilt sie (E-631).
+    if (_bookedMeanwhile case final ProgressSnapshot booked) {
+      return booked;
+    }
     _remember(progress);
     return progress;
   }
@@ -107,11 +126,20 @@ class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
   ///
   /// Die Zahlen kommen aus derselben Transaktion wie die Buchung und sind
   /// damit genauer als ein erneutes Lesen der Views.
+  ///
+  /// [sentAt] ist [standing] vom Abschicken. Hat sich der Stand seitdem
+  /// geändert, kann diese Antwort die ältere von zweien sein, dann wird neu
+  /// gelesen statt übernommen (E-631).
   void applyServerTotals({
     required int coinBalance,
     required int xp,
     required int score,
+    Object? sentAt,
   }) {
+    if (sentAt != null && sentAt != _standing) {
+      ref.invalidateSelf();
+      return;
+    }
     _set(ProgressSnapshot(coinBalance: coinBalance, xp: xp, score: score));
   }
 
@@ -133,6 +161,8 @@ class ProgressNotifier extends AsyncNotifier<ProgressSnapshot> {
   }
 
   void _set(ProgressSnapshot progress) {
+    _standing = Object();
+    _bookedMeanwhile = progress;
     state = AsyncData<ProgressSnapshot>(progress);
     _remember(progress);
   }

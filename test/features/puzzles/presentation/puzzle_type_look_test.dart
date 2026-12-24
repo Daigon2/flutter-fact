@@ -174,7 +174,7 @@ void main() {
       );
       expect(
         puzzleTypeMetaOf('zeitreise', stringsOf(AppLanguage.en)).label,
-        'Time Travel',
+        'Time travel',
       );
     });
 

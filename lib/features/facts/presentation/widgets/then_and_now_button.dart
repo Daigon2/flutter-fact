@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/then_and_now_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -44,11 +45,12 @@ class ThenAndNowButton extends ConsumerWidget {
           borderRadius: corners,
           side: BorderSide(color: palette.border),
         ),
-        child: InkWell(
-          borderRadius: corners,
-          onTap: onOpen,
-          child: Semantics(
-            button: true,
+        child: Semantics(
+          container: true,
+          button: true,
+          child: InkWell(
+            borderRadius: corners,
+            onTap: onOpen,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
@@ -61,7 +63,7 @@ class ThenAndNowButton extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
+                        WholeWordText(
                           strings.text('dh.button'),
                           style: FactTypography.emphasis.copyWith(
                             fontSize: 15,
@@ -69,7 +71,7 @@ class ThenAndNowButton extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 1),
-                        Text(
+                        WholeWordText(
                           strings.text('thenAndNow.hint'),
                           style: FactTypography.bodyText.copyWith(
                             fontSize: 13,

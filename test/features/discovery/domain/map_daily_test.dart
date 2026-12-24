@@ -102,6 +102,39 @@ void main() {
     });
   });
 
+  group('mapDailyHuntHides (E-632)', () {
+    final DateTime moment = DateTime(2026, 12, 19, 8);
+
+    test('ohne Jagd verdrängt nichts den Ballon', () {
+      expect(mapDailyHuntHides(startedAt: null, momentAt: moment), isFalse);
+    });
+
+    test('eine Jagd von vor der Pause ruht', () {
+      expect(
+        mapDailyHuntHides(
+          startedAt: moment.subtract(const Duration(hours: 12)),
+          momentAt: moment,
+        ),
+        isFalse,
+      );
+    });
+
+    test('eine Jagd aus diesem Moment läuft', () {
+      expect(mapDailyHuntHides(startedAt: moment, momentAt: moment), isTrue);
+      expect(
+        mapDailyHuntHides(
+          startedAt: moment.add(const Duration(minutes: 5)),
+          momentAt: moment,
+        ),
+        isTrue,
+      );
+    });
+
+    test('ohne Pause seit dem Beginn läuft sie, auch nach einem Neustart', () {
+      expect(mapDailyHuntHides(startedAt: moment, momentAt: null), isTrue);
+    });
+  });
+
   group('showsDailyCard', () {
     bool card(
       MapDailyInvite? invite, {

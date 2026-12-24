@@ -230,6 +230,24 @@ void main() {
     },
   );
 
+  test('kommen die Fakten erst später, geht die Jagd dann weiter', () async {
+    await launch().read(huntRunProvider.notifier).start(_plan(2));
+    bool online = false;
+    final ProviderContainer second = launch(
+      loadFacts: () => online
+          ? Future<List<Fact>>.value(_facts(4))
+          : Future<List<Fact>>.error(const FormatException('kein Netz')),
+    );
+    expect(await resumed(second), isNull);
+
+    online = true;
+    second.invalidate(allFactsProvider);
+    await pumpEventQueue();
+
+    expect(second.read(huntRunProvider)!.stops, hasLength(2));
+    expect(second.read(huntResumedProvider), isNotNull);
+  });
+
   test(
     'eine alte Nutzlast der Fassung 2 wird verworfen und gelöscht',
     () async {

@@ -756,8 +756,8 @@ void main() {
       await stand(tester, online: false, language: AppLanguage.en);
       expect(
         find.text(
-          'Without a connection, this goes into your travel book, but earns '
-          'no coins.',
+          'Without a connection, this goes into your travel book but doesn’t '
+          'earn any coins.',
         ),
         findsOneWidget,
       );
@@ -3035,7 +3035,8 @@ void main() {
       expect(find.bySemanticsLabel(de.text('daily.card.hide')), findsOne);
       expect(
         tester.getSize(find.byKey(MapDailyCard.hideKey)).width,
-        greaterThanOrEqualTo(44),
+        // P121, E-621: 48 statt 44, das Kreuz steht, wo es stand.
+        greaterThanOrEqualTo(48),
       );
       await tester.tap(find.byKey(MapDailyCard.hideKey));
       expect(hides, 1);

@@ -510,7 +510,7 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('§ HISTORICAL'), findsOneWidget);
+      expect(find.text('§ HISTORY'), findsOneWidget);
     });
   });
 

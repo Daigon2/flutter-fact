@@ -118,7 +118,8 @@ Fakten, die Schnitzeljagd und den Kompass. Dafür geht er nicht an uns.
    bist. Wir speichern weder deinen Standort noch den Weg. Bei Zielen, die mehr als
    zehn Kilometer entfernt sind, fragt die App nicht.
 
-Die Erklärkarte vor der Standortabfrage in der App nennt dieselben drei Fälle.
+Dieselben drei Fälle nennt die App vor der Standortabfrage, auf der Erklärkarte hinter
+dem Link „Was mit deinem Standort passiert“.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Den Zugriff auf den Standort am
 Gerät erlaubst du über die Abfrage deines Betriebssystems.
