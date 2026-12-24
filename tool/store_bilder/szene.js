@@ -180,10 +180,13 @@ add(H(1080 + 84, to, TEXT.t2));
 add(H(2160 + 84, to, TEXT.t3, 138));
 add(H(3240 + 84, to, TAB ? TEXT.t6 : TEXT.t4, TAB ? 126 : 138));
 add(H(4320 + 84, to, TEXT.t5));
-// Kartennachweis wie in der App, auf jedem Bild, das Karte zeigt
-const nachweis = (rechts, trenner) => add(`<div style="right:${5400 - rechts}px;top:${HH - (trenner === '<br>' ? 76 : 50)}px;padding:6px 12px;border-radius:14px;background:rgba(253,247,238,.94);font:400 20px/26px DM;color:#4a3d31;white-space:nowrap">${APP.nachweis.join(trenner)}</div>`);
-nachweis(2148, '<br>');
-nachweis(930, ' · ');
+// Nachweise unten auf der Fläche, ort = Abstand von links oder rechts
+const nachweis = (ort, zeilen, trenner = '<br>') => add(`<div style="${ort};top:${HH - (trenner === '<br>' ? 76 : 50)}px;padding:6px 12px;border-radius:14px;background:rgba(253,247,238,.94);font:400 20px/26px DM;color:#4a3d31;white-space:nowrap">${zeilen.join(trenner)}</div>`);
+// Karte: derselbe Text wie in der App, auf jedem Bild, das sie zeigt
+nachweis('right:3252px', APP.nachweis);
+nachweis('right:4470px', APP.nachweis, ' · ');
+// Foto von München: auf Bild 5 nur als Vorschau zu sehen, dort nennt die App keinen Namen
+nachweis(STORE === 'google-play' ? 'right:12px' : T7 ? 'left:4325px' : 'left:4332px', APP.foto[L]);
 
 // Kein Titel darf an den Bildrand stoßen: zu breite werden kleiner gesetzt.
 document.fonts.ready.then(() => {

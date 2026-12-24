@@ -182,8 +182,10 @@ geprüft, hochgeladen wurde nichts.
   ist keine Karte zu sehen. OpenFreeMap bittet nur um die Nennung und steht
   deshalb nicht mehr da, so wie in der App (`map_attribution.dart`).
 - Das Foto von München im Gerät ist von Andrew Parlette, CC BY 2.0. Auf den großen
-  Titelbildern steht das dabei. **Offen:** Auf Bild 5 ist es als kleines
-  Vorschaubild ohne Namen zu sehen, auf den Handys und den Tablets (E-915).
+  Titelbildern der Tablets steht das schon in der App dabei. Auf Bild 5 zeigt die
+  App es nur als kleine Vorschau ohne Namen. Dort steht seit E-915 unten am Rand
+  „Foto: Andrew Parlette, CC BY 2.0“, im Englischen „Photo: …“. Urheber und Lizenz
+  holt `zeichen.dart` aus `city_pictures.dart`, sie stehen kein zweites Mal da.
 - Hell: Stadt und Türme sind selbst gezeichnet, die Figur ist die der App.
 
 ## 7. Wenn die helle Reihe endgültig ist

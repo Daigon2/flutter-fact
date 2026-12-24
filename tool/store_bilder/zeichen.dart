@@ -22,6 +22,8 @@ import 'dart:io';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/text_symbols.dart';
+import 'package:fact_app/features/city/application/city_pictures.dart';
+import 'package:fact_app/features/city/domain/entities/city_picture.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 
 /// Kantenlänge des Zeichens im Verhältnis zum Ballon, `symbolInBalloon`.
@@ -60,6 +62,24 @@ const List<String> storeMapCredits = <String>[
 /// Der Pfad der erzeugten Datei unter [out].
 String storeSymbolFile(String out) => '$out/teile/zeichen.js';
 
+/// Der Nachweis zum Stadtbild von München, Urheber und Lizenz aus der App.
+///
+/// Als kleines Vorschaubild zeigt die App das Foto ohne Namen, auf einem
+/// Store-Bild muss er trotzdem stehen (E-915).
+Map<String, List<String>> _photoCredit() {
+  final CityPicture picture = cityPicturesById['muenchen_1']!;
+  return <String, List<String>>{
+    for (final (String language, String word) in <(String, String)>[
+      ('de', 'Foto'),
+      ('en', 'Photo'),
+    ])
+      language: <String>[
+        '$word: ${picture.author},',
+        picture.license.shortName,
+      ],
+  };
+}
+
 /// Der Inhalt von `zeichen.js`.
 String storeSymbolScript() {
   final Map<String, Object> data = <String, Object>{
@@ -93,6 +113,7 @@ String storeSymbolScript() {
     },
     'texte': storeTexts,
     'nachweis': storeMapCredits,
+    'foto': _photoCredit(),
   };
   return 'const APP = ${jsonEncode(data)};\n';
 }
