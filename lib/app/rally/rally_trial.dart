@@ -20,9 +20,11 @@ import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
+import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/round_route.dart';
@@ -166,6 +168,8 @@ RallyPlan? trialPlanOf(
           question: FactQuestion(puzzle.puzzleId),
         ),
     ],
+    // Mit Zeitlimit, sonst ließe sich das Verlängern nicht ausprobieren.
+    settings: const PlanSettings(limit: Duration(minutes: 60)),
   );
 }
 
@@ -305,6 +309,7 @@ final class RallyTrial {
             title: title,
             teamCount: 2,
             appointment: RoundAppointment(_server.now),
+            limit: example.settings.limit,
           ),
           guests: const <String>['Mia', 'Ben', 'Lea', 'Tom', 'Ida', 'Emil'],
           name: mate.name,
@@ -318,6 +323,31 @@ final class RallyTrial {
     } on RallyFailure {
       _mates.remove(mate);
       return null;
+    }
+  }
+
+  /// Wie viel [skipAhead] vorspult: so viel, dass ein Team ohne Netz als still
+  /// gilt.
+  static const Duration leap = PlanRules.teamSilence;
+
+  /// Lässt [leap] vergehen.
+  void skipAhead() => _server.elapse(leap);
+
+  /// Hat gerade ein gespieltes Team kein Netz?
+  bool get hasQuietTeam =>
+      _mates.any((_TrialMate mate) => !mate.phone.isOnline);
+
+  /// Nimmt der letzten gespielten Person mit Team das Netz, oder gibt es ihr
+  /// zurück.
+  void toggleQuietTeam() {
+    final bool isQuiet = hasQuietTeam;
+    for (final _TrialMate mate in _mates.reversed) {
+      if (isQuiet ? !mate.phone.isOnline : mate.hasTeam) {
+        mate.phone.isOnline = isQuiet;
+        // Wer zuschaut, soll es gleich sehen.
+        _server.elapse(Duration.zero);
+        return;
+      }
     }
   }
 
@@ -363,6 +393,9 @@ final class _TrialMate {
   Timer? _next;
   bool isDone = false;
 
+  /// Spielt sie gerade für ein Team?
+  bool hasTeam = false;
+
   void follow(RoundSnapshot round) {
     _watching = phone
         .watch(round.id)
@@ -380,6 +413,7 @@ final class _TrialMate {
   }
 
   void _plan(RoundSnapshot? round) {
+    hasTeam = round?.me.team != null;
     if (round == null || isDone || (_next?.isActive ?? false)) {
       return;
     }
@@ -412,13 +446,54 @@ final class _TrialMate {
         if (round.phoneOf(no) == null) no,
     ];
     if (round.me.isLead) {
-      return free.isEmpty ? const StartRound() : null;
+      return round.state == RoundState.open && free.isEmpty
+          ? const StartRound()
+          : null;
     }
     return round.state == RoundState.open &&
             planned.canChooseTeam &&
             round.me.team == null &&
             free.isNotEmpty
         ? ChooseTeam(free.first)
+        : null;
+  }
+
+  /// Unterwegs: lesen, was die Leitung schreibt. Leitet sie selbst, macht sie
+  /// von jedem etwas vor, nach jeder ihrer Stationen das nächste.
+  static RoundAction? _leadAction(RoundSnapshot round, PlannedRound planned) {
+    if (planned.news.lastOrNull case final RoundNews news) {
+      return ReadNews(news.no);
+    }
+    final LeadSight? lead = planned.lead;
+    final int? mine = round.me.team;
+    if (lead == null || mine == null) {
+      return null;
+    }
+    final LeadTeam? other = lead.teams
+        .where((LeadTeam team) => team.no != mine)
+        .firstOrNull;
+    final int done = lead.stations.length - lead.team(mine)!.open.length;
+    if (done >= 1 && lead.message == null) {
+      return const SendMessage.phrase(LeadPhrase.takeBreak);
+    }
+    if (done >= 2 && lead.extensions == 0 && round.limit != null) {
+      return const ExtendTime(1);
+    }
+    if (other == null) {
+      return null;
+    }
+    if (done >= 3 && other.adjustments.isEmpty) {
+      return AdjustPoints(
+        other.no,
+        const PointsAdjustment(50, 'Beste Verkleidung'),
+      );
+    }
+    final int? last = other.open.lastOrNull;
+    return done >= 4 &&
+            last != null &&
+            !lead.wouldEnd(last) &&
+            !lead.stations.any((LeadStation station) => station.isClosed)
+        ? CloseStation(last)
         : null;
   }
 
@@ -431,6 +506,12 @@ final class _TrialMate {
       return round.me.isLead && round.present.length > 1
           ? const StartRound()
           : null;
+    }
+    if (round.planned case final PlannedRound planned
+        when round.state == RoundState.running) {
+      if (_leadAction(round, planned) case final RoundAction action) {
+        return action;
+      }
     }
     final RoundStation? station = round.stations
         .where((RoundStation each) => !each.state.isSettled)

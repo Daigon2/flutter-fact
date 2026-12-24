@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/application/open_appointment.dart';
 import 'package:fact_app/features/rally/application/round_setup_providers.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/round_route.dart';
@@ -34,6 +35,12 @@ class RallyTrialStrip extends ConsumerStatefulWidget {
 
   /// Eine Einladung zu einer Verabredung bekommen.
   static const Key meetingKey = Key('rally-trial-meeting');
+
+  /// Zeit vergehen lassen.
+  static const Key laterKey = Key('rally-trial-later');
+
+  /// Einem Team das Netz nehmen und zurückgeben.
+  static const Key quietKey = Key('rally-trial-quiet');
 
   /// Die Seite.
   final Widget child;
@@ -119,6 +126,18 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
   Widget _strip(RallyTrial trial) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final RoundSnapshot? round = ref.watch(currentRoundProvider).snapshot;
+    // Wer kein eigenes Team hat, leitet über die Verabredung.
+    final bool isLeading =
+        <RoundSnapshot?>[
+          round,
+          ref.watch(openAppointmentProvider).snapshot,
+        ].any(
+          (RoundSnapshot? each) =>
+              each != null &&
+              each.planned != null &&
+              each.state == RoundState.running &&
+              each.me.isLead,
+        );
     final RoundCode? code =
         widget.code ?? ((round?.isActive ?? false) ? round?.code : null);
     const Color ground = Color(0xFF1F2A44);
@@ -182,6 +201,20 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
                             RallyTrialStrip.meetingKey,
                             'rally.meet.trial.invite',
                             () => _beInvitedToMeeting(trial),
+                          ),
+                        ],
+                        if (isLeading) ...<Widget>[
+                          button(
+                            RallyTrialStrip.laterKey,
+                            'rally.lead.trial.later',
+                            () async => trial.skipAhead(),
+                          ),
+                          button(
+                            RallyTrialStrip.quietKey,
+                            trial.hasQuietTeam
+                                ? 'rally.lead.trial.loud'
+                                : 'rally.lead.trial.quiet',
+                            () async => setState(trial.toggleQuietTeam),
                           ),
                         ],
                         if (_said case final String said)

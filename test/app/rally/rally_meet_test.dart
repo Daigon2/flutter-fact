@@ -4,14 +4,19 @@ import 'package:fact_app/app/rally/rally_trial_strip.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
+import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/pages/join_round_page.dart';
 import 'package:fact_app/features/rally/presentation/pages/plan_round_page.dart';
+import 'package:fact_app/features/rally/presentation/widgets/lead_run_sheet.dart';
+import 'package:fact_app/features/rally/presentation/widgets/lead_run_view.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_guest.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_host.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_host_sheet.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
+import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_news_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -81,14 +86,25 @@ void main() {
     expect(app.path, const RallyRoundRoute().location);
     expect(app.round!.teams, hasLength(4));
     expect(app.round!.me.team, 1);
-    // Fällt irgendwo ein Handy aus, hat die Leitung den Code zur Hand.
-    expect(
-      find.textContaining(
-        'Mit dem Code ${app.round!.code!.value} springt',
-        skipOffstage: false,
-      ),
-      findsOneWidget,
-    );
+
+    // Unterwegs leiten: Ein Team verstummt, und nach einer Weile fällt es auf.
+    await app.tap(find.byKey(RoundPageKeys.lead));
+    await app.tap(find.byKey(RallyTrialStrip.toggleKey));
+    await app.tap(find.byKey(RallyTrialStrip.quietKey));
+    await app.tap(find.byKey(RallyTrialStrip.laterKey));
+    expect(find.text('Seit 20 Minuten nichts gehört'), findsOneWidget);
+    await app.tap(find.byKey(RallyTrialStrip.quietKey));
+    expect(find.textContaining('nichts gehört'), findsNothing);
+    await app.tap(find.byKey(RallyTrialStrip.toggleKey));
+
+    // Die Gespielten lesen, was man schreibt.
+    await app.tap(find.byKey(LeadRunView.messageKey));
+    await app.tap(find.byKey(LeadRunSheet.phraseKey(LeadPhrase.toFinish)));
+    for (int i = 0; i < 3; i++) {
+      await tester.pump(trial.pace);
+      await tester.pumpAndSettle();
+    }
+    expect(app.round!.planned!.lead!.message!.readBy, containsAll(<int>[2, 3]));
     trial.dispose();
     await app.close();
   });
@@ -125,6 +141,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.path, const RallyRoundRoute().location);
     expect(app.round!.me.team, 2);
+
+    // Mia leitet und macht vor, was unterwegs ankommen kann.
+    for (int i = 0; i < 16; i++) {
+      await tester.pump(trial.pace);
+      await tester.pumpAndSettle();
+    }
+    final List<RoundNews> news = app.round!.planned!.news;
+    expect(news.whereType<LeadMessage>(), hasLength(1));
+    expect(news.whereType<TimeExtended>(), hasLength(1));
+    expect(news.whereType<PointsAdjusted>(), hasLength(1));
+    expect(news.whereType<StationWasClosed>(), hasLength(1));
+    expect(find.byType(RoundNewsCard), findsOneWidget);
     trial.dispose();
     await app.close();
   });
@@ -146,7 +174,8 @@ void main() {
     await app.show();
     await app.go(RallyMeetRoute(id: round.id.value).location);
     expect(app.text('rally.meet.run.title'), findsOneWidget);
-    await app.tap(find.byKey(MeetHost.endKey));
+    await app.tap(find.byKey(LeadRunView.moreKey));
+    await app.tap(find.byKey(LeadRunSheet.endKey));
     await app.tap(find.byKey(confirmRoundKey));
     expect(app.path, const RallyRoundRoute().location);
     expect(app.round!.state, RoundState.finished);
