@@ -526,60 +526,18 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P132 Goldene Ränder in der Fußgängerzone** (E-548, Janek, 23.12.2026).
   Fußgängerstraßen und Plätze haben jetzt denselben Rand wie Straßen, kleine Fußwege sind
   schmal und ohne Rand, Zufahrten bleiben weg. Am echten Gerät noch anzusehen.
-- [?] **P133 Einrichten, Frage für Frage** (E11). Janek hat am 23.12.2026 die Variante
-  „Karte“ gewählt, die Freigabe der überarbeiteten Skizze steht noch aus
-  (https://claude.ai/artifact/CpvcFqfUN8c24dzHitU9vR, nur für Janek sichtbar). Danach Plan mit
-  `refine-feature`. Bis dahin an `tour_wish_sheet.dart`, `challenge_setup_view.dart` und
-  `quick_start_page.dart` nichts am Aussehen ändern. Der Weg hinein gehört dazu:
-  - Rundgang: Karte und Umschalter bleiben stehen, die Kamera geht in die Übersicht, das
-    Blatt fährt von unten hoch. Heute steht es ohne Bewegung da (E-549).
-  - Schnitzeljagd und Rallye: Die Seite kommt aus dem Tab „Spielen“ von unten, wie heute
-    Fakt und Rätsel (`sheetTransitionPage`), oben dieselbe Karte, unten die Frage.
-  - Zwischen zwei Fragen bleibt das Blatt stehen, nur der Inhalt rückt nach. Schließen,
-    nach unten ziehen und „Entdecken“ führen dorthin zurück, wo man herkam.
-  - Schnitzeljagd und Rallye haben oben links von der ersten Frage an einen Zurück-Knopf.
-    Er geht einen Schritt zurück, von der ersten Frage zu „Wer spielt mit?“. Die
-    Zurück-Geste von Android tut dasselbe.
-  - Reihenfolge im Rundgang: Lust, Start, Zeit. Die Route zeichnet sich dabei auf der Karte
-    und ändert sich mit jeder Antwort. Jagd und schnelle Rallye zeigen nur ein ungefähres
-    Gebiet, nie die Stationen.
-  - Bei „Worauf hast du Lust?“ zeigt die Karte die ganze Stadt mit allen Geschichten als
-    Punkten in den Themenfarben. Was gewählt ist, wird größer. Keine Anzahl auf dem Knopf.
-    Bei „Wo geht’s los?“ fährt die Karte zum eigenen Standort (Janek, 24.12.2026).
-  - Geplant wird immer rund um den Start, nicht um die Innenstadt. „Woanders“ hat eine Suche
-    und eine Karte zum Verschieben mit fester Nadel. Der Umkreis der Suche nach Stopps wächst
-    in der Skizze mit der Zeit (1,5 bis 4 km), Vorschlag für den Plan.
-  - **Highlights** steht als normales Feld zwischen den Themen. Vorschlag aus der Skizze, noch
-    nicht bestätigt: vorausgewählt nur, wenn im Umkreis von 1,5 km mindestens drei liegen.
-    Sonst nichts vorauswählen, und wer sie trotzdem wählt, bekommt „Marienplatz, mitten in
-    den Highlights“ als ersten Start angeboten. Beim ersten Rundgang gilt die Vorauswahl,
-    danach die letzte Wahl. Reichen sie nicht für die Zeit, füllt FACT
-    mit Geschichten am Weg auf und sagt es („11 Highlights und 5 Geschichten am Weg“).
-  - Welche Orte Highlights sind, steht heute nirgends (`quality_score` bewertet die
-    Geschichte, nicht die Bekanntheit). Entschieden: Vorschlag automatisch nach der Zahl der
-    Wikipedia-Sprachen je Ort, Janek prüft die Liste je Stadt. Das Feld dafür ist eine
-    Schema-Änderung und braucht den üblichen Weg.
-  - Nicht im Rundgang: Orte in der Karte antippen, um sie dazuzunehmen, und eine Suche nach
-    einem Wunschort. Stopps lassen sich nur herausnehmen. Damit entfällt „+ 1 Stopp“.
-  - Stopps zeigen weiter den Anreißer und nie den Titel (E-378). Die Skizze zeigt an der
-    Stelle Ortsnamen, weil sie keine echten Fakten hat.
-  - „Mit Freunden“ bekommt neben „Zusammen“ und „Gegeneinander“ den Weg „Selbst planen“
-    (R13 bis R18). Nur dort lassen sich Stationen über eine Namensliste dazunehmen.
-  - Einladen mit QR-Code, Code und Link: J144 ist beantwortet, Möglichkeit 2, Paket `qr`.
-  - Das Thema „Persönlichkeit“ heißt überall „Menschen“. „Kunst & Kultur“ bleibt wählbar.
-  - Themenfarben, `PrimaryButton` und Tab-Leiste kommen aus der App, nicht aus der Skizze.
-    Unterwegs gelten die Statusfarben der Stopps (`tour_marker_images.dart`), weil eine
-    grüne Natur-Nummer sonst wie „geschafft“ aussieht. Dunkles Design ist noch offen.
-  - Schnitzeljagd und schnelle Rallye gehen bis 2 Stunden (Janek, 24.12.2026: 90 Minuten
-    waren zu wenig, das Gebiet zu klein). Die App kennt heute nur 30, 60 und 90. Die Skizze
-    rechnet 11 Stationen für 120 Minuten, die Zahl ist ein Vorschlag.
-  - Kommen in der gewählten Zeit keine drei Stopps zusammen, sagt das Blatt, ab wie vielen
-    Minuten es hier geht, und der Knopf bleibt gesperrt.
-  - Bauen in dieser Reihenfolge: Rundgang, Schnitzeljagd, schnelle Rallye, Selbst planen.
-- [?] **P134 Geschichte des Tages als Kreis** (E12). Wartet auf dieselbe Freigabe. Ersetzt
-  die Regeln „nur nach drei Stunden Pause“ und „weg nach 150 m“. Rechts unten steht schon
-  die Entfernung zur nächsten Geschichte, der Kreis sitzt darüber. Achtung: E-546 ändert
-  gerade dieselbe Stelle (`map_daily.dart`).
+- [ ] **P133 Einrichten, Frage für Frage** (E11). **Skizze von Janek freigegeben am
+  24.12.2026** (https://claude.ai/artifact/CpvcFqfUN8c24dzHitU9vR, nur für Janek sichtbar,
+  Variante „Karte“). Plan: `p133-einrichten.md`, alles Weitere steht dort.
+  - Neu seit dem 24.12.: Beim Planen verschwinden Stadt, Coins und Tab-Leiste, der Umschalter
+    rückt nach oben, das Blatt wird niedriger. Auf kleinen Handys war zu wenig Karte zu sehen.
+  - Pakete in dieser Reihenfolge: S1 Planer mit Highlights und S2 Blatt (nebeneinander),
+    S3 Rundgang, S4 Schnitzeljagd, S5 schnelle Rallye, S6 Selbst planen (als R14), S7 QR-Code
+    (nach R12), S8 Highlight-Feld (nach Dairen).
+  - Offen: J240 bis J246 und J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
+- [ ] **P134 Geschichte des Tages als Kreis** (E12), in derselben Skizze freigegeben. Plan:
+  `p134-tageskreis.md`. Ein Paket, unabhängig von P133. Berührt `map_page.dart` wie S3, deshalb
+  nicht gleichzeitig bauen.
 - [?] **P135 Rundgang zum Hören** (Janek, 23.12.2026), nach dem Start. Die Fakten sind zum
   Lesen gebaut, vorgelesen dauern sie 30 bis 40 Sekunden. Zum Hören bräuchte ein Platz
   einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu
