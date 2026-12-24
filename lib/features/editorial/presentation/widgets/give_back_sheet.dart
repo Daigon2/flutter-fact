@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/chip_label.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/editorial/application/editorial_providers.dart';
 import 'package:fact_app/features/editorial/domain/editorial_repository.dart';
@@ -124,9 +125,7 @@ class _GiveBackSheetState extends ConsumerState<GiveBackSheet> {
                 for (final String reason in giveBackReasons)
                   ActionChip(
                     key: GiveBackSheet.reasonKey(reason),
-                    label: EditorialChipLabel(
-                      strings.text('editorial.back.$reason'),
-                    ),
+                    label: ChipLabel(strings.text('editorial.back.$reason')),
                     onPressed: () => _take(reason),
                     materialTapTargetSize: MaterialTapTargetSize.padded,
                     backgroundColor: colors.surface,

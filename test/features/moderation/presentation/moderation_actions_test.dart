@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../support/keyboard.dart';
+import '../../../support/text_layout.dart';
 import '../fake_moderation_repository.dart';
 
 /// Melden und Blockieren an Geschichte und Spielerkarte (P84).
@@ -157,6 +158,7 @@ void main() {
     await tester.ensureVisible(find.byKey(ModerationActions.reportButtonKey));
     await tester.tap(find.byKey(ModerationActions.reportButtonKey));
     await tester.pumpAndSettle();
+    expect(labelsCutOff(), isEmpty);
     final Finder field = find.byKey(ModerationActions.detailsFieldKey);
     await tester.ensureVisible(field);
     await tester.showKeyboard(field);
