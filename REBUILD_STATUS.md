@@ -6089,12 +6089,14 @@ eine Fundstelle.
 | E-818 | **Wer als Gast eine Geschichte meldet, bekommt nur „Anmelden“,** beim Foto auch die Support-Adresse. | 4 | offen |
 | E-821 | **Dieselbe Kategorie hatte je nach Seite ein anderes Zeichen.** Karte, Kopfbild, Startseite, Einführung und Reisebuch führten eigene Tabellen. Jetzt kommt alles aus `FactCategory`. | 3 | behoben (P140, Teil 1) |
 | E-822 | **Die Store-Bilder zeigen noch Emojis und das alte Kirchenblau** (`tool/store_bilder/szene.js`). Neu erzeugen, wenn alle vier Teile fertig sind. | 3 | offen (P140) |
-| E-823 | **Die Emojis der Geschichte gehörten zu keinem der vier Teile** (Vorlesen, Standort, Hingehen, Freischalten, Damals und heute). | 3 | offen (P140, Teil 2) |
+| E-823 | **Die Emojis der Geschichte gehörten zu keinem der vier Teile** (Vorlesen, Standort, Hingehen, Freischalten, Damals und heute). | 3 | behoben (P140, Teil 2) |
 | E-824 | **Der Haken am gesammelten Ballon war ein Schriftzeichen, das in den Schriften der App fehlt.** Jetzt ist er gezeichnet. | 3 | behoben (P140, Teil 1) |
 | E-826 | **Der Tempo-Bonus der Rallye kannte nur zwei Plätze.** Mit dem dritten Team im Ziel wäre das Ergebnis abgestürzt. Jetzt 50, 30, 20, ab dem vierten 10. | 2 | behoben (P126, R16) |
 | E-827 | **Ein Handy je Team schloss Gästeliste und Los aus** (Fälle 2.4). Seit J241 ist es die Vorgabe, also verteilt die Leitung die Namen, und die Handys bleiben namenlos. | 1 | behoben (P126, R16) |
 | E-833 | **Das Feld „Highlights“ erschien erst ab drei Orten in einer Stadt,** obwohl der Planer ohnehin auffüllt. | 3 | behoben (P133) |
 | E-834 | **Die App weiß nicht, dass ein Haus geschlossen ist.** Neue Pinakothek voraussichtlich bis 2029, Goethes Wohnhaus seit November 2026. Von außen lohnen sich beide. | 4 | offen |
+| E-837 | **Die Themen der Jagd trugen andere Bilder als dieselben Kategorien auf der Karte,** etwa eine Zielscheibe für Kurioses. Zeichen und Farbe kommen jetzt aus der ersten Kategorie des Themas. | 3 | behoben (P140, Teil 2) |
+| E-838 | **Bei großer Schrift bestand der Knopf „Tipps“ in der Jagdpille nur aus dem Emoji,** ohne das Wort für die Sprachausgabe. Ein eigener Test dafür fehlt. | 3 | behoben (P140, Teil 2) |
 | E-841 | **Den Schriften der App fehlen `✓` und `▾`, `№` gibt es nur in Nunito SemiBold.** Der Buchrücken setzt „№ 1“ in JetBrains Mono, im Testbild steht dort ein Kästchen. Auf dem Gerät müsste eine Systemschrift einspringen, ungeprüft. | 4 | offen |
 | E-842 | **`trophy_catalog.dart` trägt noch Emojis, kein Bildschirm benutzt es.** Löschen oder beim Einbau umstellen. | 4 | offen |
 | E-845 | **Android-Tablets waren auf Hochkant gesperrt,** über eine Ausnahme, die mit targetSdk 37 endet. | 3 | behoben (P143) |

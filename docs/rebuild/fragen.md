@@ -1186,6 +1186,12 @@ Regeln gelten für ihn genauso.
 - **J302 Eigene Tablet-Bilder für Google Play, 7 und 10 Zoll?** Sie sind freiwillig, ohne sie wirbt Play
   auf Tablets schlechter für die App. **Empfehlung:** ja, vor dem Start. Noch nicht gemacht.
 
+### J296 und J297 Zeichen in der Jagd (P140, Teil 2)
+- **J296 Leicht, mittel, schwer sind Hügel, zwei Berge und ein Gipfel mit Fahne. Passt das?**
+  **Empfehlung, so gebaut:** ja, man sieht sofort, dass es schwerer wird.
+- **J297 Die Themen der Jagd sehen aus wie die Ballons auf der Karte. So lassen?** **Empfehlung, so
+  gebaut:** ja, dann lernt man jedes Zeichen nur einmal.
+
 ### J298 und J299 Level und Waren in eigenen Zeichen (P140, Teil 3)
 - **J298 Die zehn Level sind eine wachsende Stadt, vom Zelt bis zur Burg. Passt das?** **Empfehlung, so
   gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
