@@ -53,7 +53,6 @@ import 'package:fact_app/map/domain/bearing_smoothing.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_gate.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
-import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
@@ -381,10 +380,7 @@ void main() {
           tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(rect.left, MapAttribution.sideInset);
       expect(rect.bottom, screen.height - barHeight - MapAttribution.bottomGap);
-      expect(
-        find.text('© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles'),
-        findsOneWidget,
-      );
+      expect(find.text('© OpenStreetMap · © OpenMapTiles'), findsOneWidget);
       // Ein Tipp trifft ihn und nicht eine Ebene darüber.
       final Finder chipFinder = find.descendant(
         of: attribution,
@@ -399,40 +395,6 @@ void main() {
         isTrue,
       );
     });
-
-    for (final (Size size, double scale) in <(Size, double)>[
-      (const Size(390, 844), 1),
-      (const Size(320, 568), 1),
-      (const Size(320, 568), 2),
-    ]) {
-      testWidgets('E-248: neben dem Nachweis bleibt Platz für den Knopf der '
-          'Karte, ${size.width.toInt()} breit, Schrift $scale', (tester) async {
-        const double barHeight = 90;
-        tester.view
-          ..physicalSize = size
-          ..devicePixelRatio = 1
-          ..padding = const FakeViewPadding(bottom: barHeight);
-        addTearDown(tester.view.reset);
-        tester.platformDispatcher.textScaleFactorTestValue = scale;
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        await pumpPage(tester, container: newContainer());
-        await tester.pumpAndSettle();
-
-        final Rect button = Rect.fromLTWH(
-          size.width - mapCreditButtonInset - mapCreditButtonSize,
-          size.height -
-              barHeight -
-              mapCreditButtonBottomGap -
-              mapCreditButtonSize,
-          mapCreditButtonSize,
-          mapCreditButtonSize,
-        );
-        expect(
-          tester.getRect(find.byType(MapAttribution)).overlaps(button),
-          isFalse,
-        );
-      });
-    }
 
     testWidgets('zeigt einem Gast ohne Stadt den leeren Stand', (tester) async {
       await pumpPage(tester, container: newContainer());
@@ -1100,7 +1062,7 @@ void main() {
         (Widget w) =>
             w is SingleChildRenderObjectWidget &&
             switch (w.child) {
-              Stack(:final List<Widget> children) =>
+              Visibility(child: Stack(:final List<Widget> children)) =>
                 children.single.key == const ValueKey<String>('figur'),
               _ => false,
             },

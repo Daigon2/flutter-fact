@@ -27,9 +27,11 @@ void paintTourPin(
   final Offset center = Offset(radius, radius);
   final Path shape = Path()
     ..addOval(Rect.fromCircle(center: center, radius: radius))
-    ..moveTo(radius - size * 0.18, size * 0.93)
+    // In der Richtung des Kreises, sonst heben sich beide dort auf, wo sie
+    // sich decken.
+    ..moveTo(radius + size * 0.18, size * 0.93)
     ..lineTo(radius, tourPinHeight(size))
-    ..lineTo(radius + size * 0.18, size * 0.93)
+    ..lineTo(radius - size * 0.18, size * 0.93)
     ..close();
   canvas
     ..drawPath(shape, Paint()..color = Colors.white)

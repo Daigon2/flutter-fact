@@ -16,6 +16,7 @@ import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
@@ -35,10 +36,12 @@ class TourMapLink {
   const TourMapLink({
     this.isCardOpen = false,
     this.wayTo,
+    this.isHomeWayShown = false,
     this.wayLength,
     this.canCollect,
     this.onWay,
     this.onCollect,
+    this.onHomeWay,
   });
 
   /// Ob gerade die Karte zu einem Ballon offen ist. Dann macht die des
@@ -47,6 +50,9 @@ class TourMapLink {
 
   /// Zu welchem Fakt ein Weg gezeigt wird.
   final int? wayTo;
+
+  /// Ob der Weg zurück zum Start gezeigt wird.
+  final bool isHomeWayShown;
 
   /// Wie lang dieser Weg ist, etwa „310 m zu Fuß“.
   final String? wayLength;
@@ -59,6 +65,9 @@ class TourMapLink {
 
   /// Sammelt den Fakt ein.
   final ValueChanged<FactId>? onCollect;
+
+  /// Zeigt den Weg zurück zum Start oder blendet ihn aus.
+  final ValueChanged<MapPosition>? onHomeWay;
 }
 
 /// Siehe Bibliothek.
@@ -202,6 +211,7 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
       return const SizedBox.shrink();
     }
     final Widget? bottom = _bottom(tour!, run);
+    final TourWalk? walk = ref.watch(tourWalkOnMapProvider);
     return PopScope(
       canPop: !_isListOpen && !_isEnding,
       onPopInvokedWithResult: (bool didPop, _) {
@@ -217,6 +227,9 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
               points: tourRunPoints(run, ref.watch(tourRunFactsProvider)),
               hasFixedSize: false,
             ),
+          // Zwei Wege auf einmal liest niemand.
+          if (walk != null && widget.map.wayTo == null)
+            TourWalkLine(walk: walk),
           if (bottom != null)
             Align(alignment: Alignment.bottomCenter, child: bottom),
         ],
@@ -386,11 +399,7 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
                   : Colors.white,
             ),
           ),
-        if (isWayShown && widget.map.wayLength != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(widget.map.wayLength!, style: TourWalkCard.text),
-          ),
+        if (isWayShown) ..._wayLength(),
         ..._signal(strings, way),
       ],
       primary:
@@ -416,8 +425,16 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
     );
   }
 
-  /// Der Rückweg: nur Entfernung und Richtung. Ein Weg vom Server schickte den
-  /// Startpunkt hinaus, und der kann die eigene Haustür sein.
+  /// Wie lang der gezeigte Weg ist.
+  List<Widget> _wayLength() => <Widget>[
+    if (widget.map.wayLength case final String length)
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(length, style: TourWalkCard.text),
+      ),
+  ];
+
+  /// Der Rückweg: Entfernung und Richtung, der Fußweg auf Wunsch.
   Widget _toStart(TourRun run, AppStrings strings) {
     final TourWay? way = _way(run.start.position);
     return TourWalkCard(
@@ -449,9 +466,21 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
             ),
           ],
         ),
+        if (widget.map.isHomeWayShown) ..._wayLength(),
         ..._signal(strings, way),
       ],
-      primary: (
+      primary:
+          _locationAction(strings) ??
+          (
+            label: strings.text(
+              widget.map.isHomeWayShown
+                  ? 'map.cta.hideWay'
+                  : 'tour.cta.showWay',
+            ),
+            onTap: () => widget.map.onHomeWay?.call(run.start.position),
+            key: TourUnderway.wayKey,
+          ),
+      secondary: (
         label: strings.text('walk.endHere'),
         onTap: _tour.end,
         key: null,

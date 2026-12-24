@@ -33,9 +33,7 @@ class TourSheet extends StatelessWidget {
     required this.body,
     required this.footer,
     required this.maxHeightShare,
-    this.scroll,
     this.onDragDown,
-    this.onDragUp,
     super.key,
   });
 
@@ -51,14 +49,8 @@ class TourSheet extends StatelessWidget {
   /// Wie viel vom Schirm das Blatt höchstens nimmt.
   final double maxHeightShare;
 
-  /// Rollt den Inhalt.
-  final ScrollController? scroll;
-
   /// Das Blatt wurde nach unten gezogen.
   final VoidCallback? onDragDown;
-
-  /// Das Blatt wurde nach oben gezogen.
-  final VoidCallback? onDragUp;
 
   static const double _side = 18;
 
@@ -101,11 +93,8 @@ class TourSheet extends StatelessWidget {
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onVerticalDragEnd: (DragEndDetails details) {
-                  final double speed = details.primaryVelocity ?? 0;
-                  if (speed > 60) {
+                  if ((details.primaryVelocity ?? 0) > 60) {
                     onDragDown?.call();
-                  } else if (speed < -60) {
-                    onDragUp?.call();
                   }
                 },
                 child: Padding(
@@ -131,7 +120,6 @@ class TourSheet extends StatelessWidget {
               if (body.isNotEmpty || isLarge)
                 Flexible(
                   child: SingleChildScrollView(
-                    controller: scroll,
                     padding: EdgeInsets.fromLTRB(
                       _side,
                       4,
@@ -267,70 +255,6 @@ class TourRoundButton extends StatelessWidget {
   }
 }
 
-/// Eine Wahl unter mehreren: Zeit, Thema, Art des Startpunkts.
-class TourChoice extends StatelessWidget {
-  /// Erzeugt sie.
-  const TourChoice({
-    required this.label,
-    required this.isChosen,
-    required this.onTap,
-    this.spoken,
-    super.key,
-  });
-
-  /// Die Aufschrift.
-  final String label;
-
-  /// Was vorgelesen wird, wenn die Aufschrift allein zu knapp ist.
-  final String? spoken;
-
-  /// Ob sie gewählt ist.
-  final bool isChosen;
-
-  /// Der Tipp.
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final FactColors colors = context.factColors;
-    return Semantics(
-      container: true,
-      button: true,
-      selected: isChosen,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: Ink(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: isChosen ? colors.redFill : colors.surface2,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isChosen ? colors.redFill : colors.border2,
-              ),
-            ),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: Text(
-                label,
-                semanticsLabel: spoken,
-                textAlign: TextAlign.center,
-                style: FactTypography.heading.copyWith(
-                  fontSize: 14,
-                  color: isChosen ? Colors.white : colors.ink,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Ein leiser Knopf unter oder neben dem roten.
 class TourQuietButton extends StatelessWidget {
   /// Erzeugt ihn.
@@ -417,13 +341,10 @@ class TourButtonPair extends StatelessWidget {
 /// Ein abgesetzter Satz, der vorgelesen wird, sobald er erscheint.
 class TourNotice extends StatelessWidget {
   /// Erzeugt ihn.
-  const TourNotice({required this.text, this.children, super.key});
+  const TourNotice({required this.text, super.key});
 
   /// Der Satz.
   final String text;
-
-  /// Was man daraufhin tun kann.
-  final List<Widget>? children;
 
   @override
   Widget build(BuildContext context) {
@@ -435,23 +356,17 @@ class TourNotice extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: <Widget>[
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                text,
-                style: FactTypography.bodyEmphasis.copyWith(
-                  fontSize: 14,
-                  height: 1.4,
-                  color: colors.ink,
-                ),
-              ),
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          child: WholeWordText(
+            text,
+            style: FactTypography.bodyEmphasis.copyWith(
+              fontSize: 14,
+              height: 1.4,
+              color: colors.ink,
             ),
-            ...?children,
-          ],
+          ),
         ),
       ),
     );

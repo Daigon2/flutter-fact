@@ -1,9 +1,8 @@
-/// Der gebackene Kartenstil in leisen Farben, zum Wählen eines Orts (P107).
+/// Der gebackene Kartenstil zum Wählen eines Orts (P107): dieselben Farben wie
+/// auf der Hauptkarte, aber schmalere Straßen und lesbare Namen.
 ///
-/// Die Hauptkarte ist kräftig, damit die Ballons darauf wirken. Wer eine Stelle
-/// sucht, liest Straßen und Namen, und dafür waren das Grün zu laut und die
-/// Straßen zu breit. Es bleibt das FACT-Grün, nur gedämpft; Bilder dreier
-/// Fassungen stehen in `docs/rebuild/p107-ort-suche.md`.
+/// Bis zum 24.12.2026 waren auch die Farben gedämpft. Janek sah darin eine
+/// fremde Karte, also bleibt es überall beim Grün von FACT.
 library;
 
 import 'dart:convert';
@@ -19,38 +18,32 @@ final class _Tones {
     required this.water,
     required this.road,
     required this.casing,
-    required this.building,
-    required this.buildingEdge,
     required this.name,
     required this.street,
     required this.halo,
   });
 
   static const _Tones light = _Tones(
-    land: '#CFE3AE',
-    town: '#E7EACB',
-    meadow: '#BCD997',
-    wood: '#A6CB82',
-    water: '#8CC8E6',
+    land: '#97D26E',
+    town: '#97D26E',
+    meadow: '#6CB845',
+    wood: '#6CB845',
+    water: '#46A8E2',
     road: '#FFFDF7',
-    casing: '#D9CFA6',
-    building: '#F3EBD8',
-    buildingEdge: '#D8CBAA',
+    casing: '#E3CD93',
     name: '#1A1208',
-    street: '#5C4A30',
+    street: '#3D2F1B',
     halo: '#FFFDF7',
   );
 
   static const _Tones dark = _Tones(
-    land: '#22372A',
-    town: '#1E2B24',
-    meadow: '#1F4430',
-    wood: '#1B4A31',
-    water: '#1D4566',
+    land: '#22402C',
+    town: '#22402C',
+    meadow: '#1A5233',
+    wood: '#1A5233',
+    water: '#1E4A7A',
     road: '#626A74',
     casing: '#18211C',
-    building: '#262D2A',
-    buildingEdge: '#3D4642',
     name: '#F5F0E8',
     street: '#CFC6B6',
     halo: '#13100E',
@@ -63,8 +56,6 @@ final class _Tones {
   final String water;
   final String road;
   final String casing;
-  final String building;
-  final String buildingEdge;
   final String name;
   final String street;
   final String halo;
@@ -86,7 +77,7 @@ const Set<String> _towns = <String>{
   'label_town',
 };
 
-/// [style], ein gebackener Stil von FACT, in leisen Farben.
+/// [style], ein gebackener Stil von FACT, mit schmaleren Straßen und Namen.
 String calmMapStyle(String style, {required Brightness brightness}) {
   final _Tones tones = brightness == Brightness.dark
       ? _Tones.dark
@@ -109,8 +100,7 @@ void _calm(Map<String, Object?> layer, _Tones tones) {
     case 'raster':
       paint['raster-opacity'] = 0;
     case 'fill' when id == 'building':
-      paint['fill-color'] = tones.building;
-      paint['fill-opacity'] = 1;
+      break;
     case 'fill' when id == 'water':
       paint['fill-color'] = tones.water;
     case 'fill' when id == 'road_area_pattern':
@@ -128,12 +118,6 @@ void _calm(Map<String, Object?> layer, _Tones tones) {
         // Im gebackenen Stil endet die Siedlungsfläche bei Zoom 12.
         layer.remove('maxzoom');
       }
-    case 'fill-extrusion':
-      paint['fill-extrusion-color'] = tones.building;
-      paint['fill-extrusion-opacity'] = 1;
-    case 'line' when id == 'building-outline':
-      paint['line-color'] = tones.buildingEdge;
-      paint['line-opacity'] = 0.8;
     case 'line' when id == 'park_outline':
       paint['line-opacity'] = 0;
     case 'line' when id.startsWith('waterway'):

@@ -70,19 +70,13 @@ void main() {
     },
   );
 
-  testWidgets('E-248: der Knopf mit dem Nachweis liegt oben rechts unter der '
-      'Suchleiste', (tester) async {
-    tester.view
-      ..devicePixelRatio = 1
-      ..padding = const FakeViewPadding(top: 47, bottom: 34);
-    addTearDown(tester.view.reset);
-    final MapLibreMap map = await pump(tester, FactTheme.light());
-    expect(map.attributionButtonPosition, AttributionButtonPosition.topRight);
-    expect(
-      map.attributionButtonMargins,
-      Point<double>(12, 47 + mapSpotCreditButtonTop(16)),
-    );
-  });
+  testWidgets(
+    'E-248: das „i“ der Kartenbibliothek liegt außerhalb des Bildes',
+    (tester) async {
+      final MapLibreMap map = await pump(tester, FactTheme.light());
+      expect(map.attributionButtonMargins, mapCreditButtonAway);
+    },
+  );
 
   testWidgets('nachts die Nachtkarte', (tester) async {
     final MapLibreMap map = await pump(tester, FactTheme.dark());

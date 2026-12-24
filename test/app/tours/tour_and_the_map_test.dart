@@ -7,12 +7,14 @@ import 'package:fact_app/features/collection/domain/entities/collect_outcome.dar
 import 'package:fact_app/features/collection/domain/failures/collect_failure.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_on_map.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
+import 'package:fact_app/features/discovery/domain/walking_routes.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
-import 'package:fact_app/features/discovery/presentation/map_daily_balloon.dart';
+import 'package:fact_app/features/discovery/presentation/map_daily_circle.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/tour_stop_requests.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -20,6 +22,7 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
+import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/presentation/tour_underway.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_result_sheet.dart';
@@ -134,6 +137,57 @@ void main() {
     }
   });
 
+  testWidgets('N8: auch der Rückweg zeigt auf Wunsch einen Fußweg (P142)', (
+    tester,
+  ) async {
+    await walk(tester);
+    await phone.walkTo(tester, 750);
+    for (final Fact stop in <Fact>[first, second, third]) {
+      phone.tour.collectedHere(stop.id);
+    }
+    await tester.pump();
+    expect(find.text('Zum Startpunkt'), findsOneWidget);
+    expect(phone.routes.calls, isEmpty);
+
+    Future<void> tapWay() async {
+      await tester.tap(find.byKey(TourUnderway.wayKey));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    await tapWay();
+    // Der Start kann die eigene Haustür sein, also geht er gerundet hinaus.
+    final WalkingPoint home = phone.routes.calls.single.question.to;
+    expect(
+      home,
+      coarseWalkingPoint((
+        latitude: center.position.latitude,
+        longitude: center.position.longitude,
+      )),
+    );
+    expect(phone.map.lines, contains(factWayLineId));
+    expect(find.text('Weg ausblenden'), findsOneWidget);
+    expect(find.textContaining('Luftlinie'), findsOneWidget);
+    expect(balloonCard(), findsNothing);
+    expect(tourCard(), findsOneWidget);
+
+    await tapWay();
+    expect(phone.map.lines, isEmpty);
+    await tapWay();
+    expect(phone.map.lines, contains(factWayLineId));
+
+    // Endet der Rundgang, geht der Weg mit, und keine Karte bleibt zurück.
+    await tester.tap(find.text('Hier beenden'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(phone.container.read(factWayProvider), isNull);
+    expect(phone.map.lines, isEmpty);
+    phone.tour.finish();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(phone.container.read(factCardTargetProvider), isNot(tourHomeWayId));
+  });
+
   testWidgets('N9: gesammelt ist erreicht, auch per Knopf auf der Karte', (
     tester,
   ) async {
@@ -187,7 +241,7 @@ void main() {
       expect(asks(), !isQuiet);
       expect(shows(), !isQuiet);
       expect(
-        find.byType(MapDailyBalloon),
+        find.byType(MapDailyCircle),
         isQuiet ? findsNothing : findsOneWidget,
       );
       expect(settled(), !isQuiet && phone.container.read(mapSettledProvider));

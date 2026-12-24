@@ -101,6 +101,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          restorationScopeId: 'test',
           theme: theme ?? FactTheme.light(),
           home: Scaffold(body: body),
         ),
@@ -149,6 +150,58 @@ void main() {
 
   String typed(WidgetTester tester) =>
       tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+
+  /// Räumt die App ab und öffnet sie wieder, mit leerem Arbeitsspeicher.
+  Future<void> killAndReopen(
+    WidgetTester tester,
+    Future<void> Function() open,
+  ) async {
+    final TestRestorationData data = await tester.getRestorationData();
+    await tester.pumpWidget(const SizedBox());
+    await tester.restoreFrom(data);
+    await open();
+    await tester.pumpAndSettle();
+  }
+
+  group('räumt Android die App ab (P121, E-726)', () {
+    setUp(
+      () => repository.onSubmit = (_) async => throw const PuzzleUnavailable(),
+    );
+
+    testWidgets('steht die getippte Antwort danach wieder da', (tester) async {
+      await pumpView(tester);
+      await tester.enterText(find.byKey(PuzzleAnswerInput.fieldKey), 'vier');
+      await tester.pump();
+
+      await killAndReopen(tester, () => pumpView(tester));
+
+      expect(typed(tester), 'vier');
+      await tapSubmit(tester);
+      expect(repository.answers.single.answer, 'vier');
+    });
+
+    testWidgets('ebenso die gewählte', (tester) async {
+      await pumpView(tester, puzzle: _choice);
+      await tester.tap(find.byKey(PuzzleAnswerInput.optionKey('c2')));
+      await tester.pump();
+
+      await killAndReopen(tester, () => pumpView(tester, puzzle: _choice));
+
+      await tapSubmit(tester);
+      expect(repository.answers.single.answer, 'c2');
+    });
+
+    testWidgets('sieht ein anderes Konto sie nicht', (tester) async {
+      await pumpView(tester);
+      await tester.enterText(find.byKey(PuzzleAnswerInput.fieldKey), 'vier');
+      await tester.pump();
+
+      account = 'berta';
+      await killAndReopen(tester, () => pumpView(tester));
+
+      expect(typed(tester), isEmpty);
+    });
+  });
 
   group('P67: jede Schrift ist auf ihrem Grund lesbar', () {
     /// Hoch genug für alles ohne Scrollen: Text unter dem Rand des

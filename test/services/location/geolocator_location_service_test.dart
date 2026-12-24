@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/geolocator_location_service.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -49,6 +53,192 @@ void main() {
       // ist in `geolocator_location_service.dart` begründet, und dieser Test
       // hält fest, dass sie eine Entscheidung war und kein Vergessen.
       expect(GeolocatorLocationService.locationSettings.timeLimit, isNull);
+    });
+  });
+
+  group('Ohne die Standortgenauigkeit von Google (E-739)', () {
+    late List<LocationSettings?> opened;
+    late List<StreamController<Position>> sources;
+    late bool isServiceOn;
+    late List<DevicePosition> fixes;
+    late List<Object> errors;
+
+    GeolocatorLocationService service() => GeolocatorLocationService(
+      isServiceEnabled: () async => isServiceOn,
+      positionStream: ({LocationSettings? locationSettings}) {
+        opened.add(locationSettings);
+        final StreamController<Position> source = StreamController<Position>();
+        sources.add(source);
+        return source.stream;
+      },
+    );
+
+    Position at(double latitude) => Position(
+      latitude: latitude,
+      longitude: 11.5,
+      timestamp: DateTime.utc(2026, 12, 24),
+      accuracy: 5,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: 0,
+      headingAccuracy: 0,
+      speed: 0,
+      speedAccuracy: 0,
+    );
+
+    StreamSubscription<DevicePosition> listenTo(
+      GeolocatorLocationService service,
+    ) => service.positionUpdates().listen(fixes.add, onError: errors.add);
+
+    bool usesPlainGps(LocationSettings? settings) =>
+        settings is AndroidSettings && settings.forceLocationManager;
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      opened = <LocationSettings?>[];
+      sources = <StreamController<Position>>[];
+      isServiceOn = true;
+      fixes = <DevicePosition>[];
+      errors = <Object>[];
+    });
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('wer sie ablehnt, wird über das GPS des Geräts gefunden', () async {
+      final subscription = listenTo(service());
+      expect(usesPlainGps(opened.single), isFalse);
+
+      sources.first.addError(const LocationServiceDisabledException());
+      await pumpEventQueue();
+
+      expect(sources.first.hasListener, isFalse);
+      expect(opened, hasLength(2));
+      expect(usesPlainGps(opened.last), isTrue);
+      expect(opened.last!.accuracy, LocationAccuracy.best);
+      expect(opened.last!.distanceFilter, 0);
+      sources.last.add(at(48.1));
+      await pumpEventQueue();
+      expect(fixes.single.latitude, 48.1);
+      expect(errors, isEmpty);
+
+      await subscription.cancel();
+      expect(sources.last.hasListener, isFalse);
+    });
+
+    test('danach fragt Google nicht bei jeder Rückkehr wieder', () async {
+      final GeolocatorLocationService one = service();
+      final first = listenTo(one);
+      sources.first.addError(const LocationServiceDisabledException());
+      await pumpEventQueue();
+      await first.cancel();
+
+      final second = listenTo(one);
+
+      expect(opened, hasLength(3));
+      expect(usesPlainGps(opened.last), isTrue);
+      await second.cancel();
+    });
+
+    test('ist die Ortung ganz aus, bleibt es ein Fehler', () async {
+      isServiceOn = false;
+      final GeolocatorLocationService one = service();
+      final first = listenTo(one);
+
+      sources.first.addError(const LocationServiceDisabledException());
+      await pumpEventQueue();
+
+      expect(errors.single, isA<LocationServiceDisabledException>());
+      expect(opened, hasLength(1));
+      await first.cancel();
+
+      // Wieder an: Google darf es noch einmal versuchen.
+      final second = listenTo(one);
+      expect(usesPlainGps(opened.last), isFalse);
+      await second.cancel();
+    });
+
+    test('auch das GPS kann scheitern, ohne sich im Kreis zu drehen', () async {
+      final subscription = listenTo(service());
+      sources.first.addError(const LocationServiceDisabledException());
+      await pumpEventQueue();
+
+      sources.last.addError(const LocationServiceDisabledException());
+      await pumpEventQueue();
+
+      expect(opened, hasLength(2));
+      expect(errors, hasLength(1));
+      await subscription.cancel();
+    });
+
+    test(
+      'ein anderer Fehler wechselt nichts, der Strom läuft weiter',
+      () async {
+        final subscription = listenTo(service());
+
+        sources.first.addError(const PermissionDeniedException('x'));
+        sources.first.add(at(48.2));
+        await pumpEventQueue();
+
+        expect(errors.single, isA<PermissionDeniedException>());
+        expect(fixes.single.latitude, 48.2);
+        expect(opened, hasLength(1));
+        await subscription.cancel();
+      },
+    );
+
+    test('wer inzwischen aufhört, öffnet keinen zweiten Strom', () async {
+      final subscription = listenTo(service());
+      sources.first.addError(const LocationServiceDisabledException());
+      await Future<void>.value();
+
+      await subscription.cancel();
+      await pumpEventQueue();
+
+      expect(opened, hasLength(1));
+    });
+
+    test('hören zwei zu, wechseln beide', () async {
+      // Wie im Paket: Alle teilen einen Strom, bis der letzte sich abmeldet.
+      final List<bool> plain = <bool>[];
+      final List<StreamController<Position>> native =
+          <StreamController<Position>>[];
+      Stream<Position>? shared;
+      final GeolocatorLocationService one = GeolocatorLocationService(
+        isServiceEnabled: () => Future<bool>.delayed(Duration.zero, () => true),
+        positionStream: ({LocationSettings? locationSettings}) =>
+            shared ??= () {
+              plain.add(usesPlainGps(locationSettings));
+              final StreamController<Position> source =
+                  StreamController<Position>.broadcast(
+                    onCancel: () => shared = null,
+                  );
+              native.add(source);
+              return source.stream;
+            }(),
+      );
+      final first = listenTo(one);
+      final second = listenTo(one);
+      native.single.addError(const LocationServiceDisabledException());
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+
+      expect(plain, <bool>[false, true]);
+      native.last.add(at(48.3));
+      await pumpEventQueue();
+      expect(fixes, hasLength(2));
+      expect(errors, isEmpty);
+      await first.cancel();
+      await second.cancel();
+    });
+
+    test('auf dem iPhone gibt es keinen zweiten Weg', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final subscription = listenTo(service());
+
+      sources.first.addError(const LocationServiceDisabledException());
+      await pumpEventQueue();
+
+      expect(opened, hasLength(1));
+      expect(errors, hasLength(1));
+      await subscription.cancel();
     });
   });
 
