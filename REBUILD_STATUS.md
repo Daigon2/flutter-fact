@@ -6118,6 +6118,16 @@ eine Fundstelle.
 | E-864 | **Rückfragen der Rallye brachen bei Schrift 3,0 mitten im Wort um.** | 3 | behoben (P126, R17) |
 | E-865 | **Die acht Bilder ohne Text und die Feature-Grafik in `docs/store/screenshots/google-play/` zeigen noch Emojis und das alte Kirchenblau.** Sie fallen weg, sobald die neue Reihe eingereicht wird (J310). | 3 | offen |
 | E-866 | **Die Karte in den Store-Bildern ist eine bereinigte ältere Aufnahme,** auf dem Handy steht die Figur höher als heute. Vor dem Einreichen neu aufnehmen und `tool/store_bilder/karten.py` nachziehen. Auf dem Tablet-Bild „Jeden Morgen“ verdecken die Türme außerdem zwei Knöpfe. | 3 | offen |
+| E-869 | **Eine Rallye lässt sich für heute auf eine vergangene Uhrzeit legen.** Um 19:25 Uhr waren 10:00 bis 18:00 wählbar, `meet_questions.dart` und `in_memory_planned.dart` prüfen nur den Tag. | 3 | in Arbeit (P145) |
+| E-870 | **Die Karte meldet „Schnitzeljagd geschafft!“ auch bei 0 von 3 gelösten Rätseln.** Das Ergebnis sagt „Schnitzeljagd beendet“ (J312). | 4 | in Arbeit (P145) |
+| E-871 | **Im Kiosk bleibt der Reiter „Profil“ am Handy nach dem Antippen rechts abgeschnitten.** Die Reihe rollt nicht mit. | 4 | in Arbeit (P145) |
+| E-872 | **Nach dem Drehen ins Querformat stand die Figur manchmal unter der Tab-Leiste.** Bei 3 von 18 Drehungen, eine einzige Nachfrage nach 300 ms reichte nicht. Rest von E-682. Jetzt wird bis 4 Sekunden lang viermal gefragt, 22 Drehungen am Emulator ohne Fehler. | 3 | behoben (P145), am echten Tablet zu prüfen |
+| E-873 | **Quer rückten Seiten auf Tablets mit Kamera am Rand nach rechts,** und der Streifen daneben rollte nicht. Der Schutzrand galt in der Spalte weiter. | 3 | behoben (P145) |
+| E-874 | **Mit der Tab-Taste ist die App kaum bedienbar.** Auf der Startseite erreicht sie nichts, bei der Anmeldung nur die Felder, und die Auswahl ist nicht zu sehen. Vermutlich, weil viele Knöpfe reine `GestureDetector` sind. | 3 | in Arbeit (P145) |
+| E-875 | **Wo auf der Karte die Figur steht, ist das Mausrad auch in anderen Tabs tot.** Dort liegt die WebView der Figur noch sichtbar im Fenster, Finger gehen. | 4 | in Arbeit (P145) |
+| E-876 | **Rallye, Kleinigkeiten.** „Zurück“ ohne „‹“ auf zwei Seiten, „Frage 1 von 1“ bei Einzelfragen, „Mitspieler“ statt des Teamnamens, Farben von Löwen und Füchsen fast gleich, leere Karte ohne Netz ohne Hinweis. | 4 | in Arbeit (P145) |
+| E-877 | **Karte und Reisebuch, Kleinigkeiten.** Tageskreis und Pille verdecken Ballons, Pille bleibt im Dunkeln weiß, Zahl auf Haufen blass, „+1000“ ohne Punkt, Einband „Tinte“ im Dunkeln kaum zu sehen. | 4 | in Arbeit (P145) |
+| E-878 | **Der Dialog „Wirklich abmelden?“ steht quer nicht ganz mittig und sagt am Tablet „auf diesem Handy“.** | 4 | in Arbeit (P145) |
 | E-881 | **Der Buchstabe `č` (Sečovlje bei Piran) fehlt in neun von zehn Schriftdateien.** Das Gerät hilft mit seiner Schrift aus. Betrifft jede Stadt mit slawischen Namen, Abhilfe wären Schriftdateien mit mehr Zeichen. | 4 | offen |
 | E-882 | **`rally.meet.failed` zeigt kein Bildschirm.** Ausnahme in `unused_texts_test.dart`. Anzeigen oder löschen. | 4 | offen |
 | E-883 | **Wer als Gast einen Kommentar oder eine Person melden will, bekommt weiter nur „Anmelden“.** Ob Gäste beide Stellen erreichen, ist nicht geprüft. | 4 | offen |

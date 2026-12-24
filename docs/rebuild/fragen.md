@@ -1176,6 +1176,14 @@ Regeln gelten für ihn genauso.
 ### J290 Bleiben die Länderflaggen an den Stadtkugeln Emojis (P140)?
 **Empfehlung, so gelassen:** ja. Eine Flagge steht für ein Land und ist kein Symbol.
 
+### J311 bis J313 Kleinigkeiten aus dem Test am Emulator (P145)
+- **J311 Zeichen der Kategorie auch beim Einrichten des Rundgangs?** Dort stehen farbige Punkte,
+  unterwegs die Zeichen. **Empfehlung:** überall Zeichen, Punkte nur bei der Themenwahl.
+- **J312 Wie heißt das Ende einer Jagd ohne gelöstes Rätsel?** **Empfehlung:** „Schnitzeljagd
+  beendet“, und „geschafft!“ erst ab einem gelösten Rätsel.
+- **J313 Glasleiste schimmert unter roten Karten leicht rosa, so lassen?** **Empfehlung:** ja, sie
+  bleibt gut lesbar.
+
 ### J309 und J310 Neue Store-Bilder (E-822)
 - **J309 Das vierte Tablet-Bild heißt „Jeden Morgen eine neue Geschichte.“ Passt der Titel?**
   **Empfehlung, so gebaut:** ja, der Satz steht so ähnlich schon in der App.
