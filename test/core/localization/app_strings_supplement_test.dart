@@ -698,6 +698,7 @@ void main() {
         'profil.signOutLoses.trip.one',
         'profil.signOutLoses.trip.other',
         'profil.signOutLoses.draft',
+        'profil.signOutLoses.rally',
         // P90: Mindestalter 16, die PWA fragt es nicht ab (E-242, J82).
         'signup.ageConfirm',
         'signup.errConfirmAge',

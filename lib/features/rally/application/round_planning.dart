@@ -18,20 +18,25 @@ import 'package:fact_app/features/rally/domain/value_objects/name_folding.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Die eigenen Pläne, aus denen sich eine Runde machen lässt, der jüngste
-/// zuerst. Ohne Konto oder Server: keine.
-final FutureProvider<List<SavedPlan>> playablePlansProvider =
+/// Alle eigenen Pläne, auch unfertige, der jüngste zuerst. Ohne Konto: keine.
+final FutureProvider<List<SavedPlan>> allPlansProvider =
     FutureProvider<List<SavedPlan>>((Ref ref) async {
-      final RallyPlans plans = ref.watch(rallyPlansProvider);
       try {
-        return <SavedPlan>[
-          for (final SavedPlan saved in await plans.list())
-            if (RallyPlanCheck(saved.plan, saved.factOf).isPlayable) saved,
-        ];
+        return await ref.watch(rallyPlansProvider).list();
       } on AccountRequired {
         return const <SavedPlan>[];
       }
     }, retry: (_, _) => null);
+
+/// Die eigenen Pläne, aus denen sich eine Runde machen lässt.
+final FutureProvider<List<SavedPlan>> playablePlansProvider =
+    FutureProvider<List<SavedPlan>>(
+      (Ref ref) async => <SavedPlan>[
+        for (final SavedPlan saved in await ref.watch(allPlansProvider.future))
+          if (RallyPlanCheck(saved.plan, saved.factOf).isPlayable) saved,
+      ],
+      retry: (_, _) => null,
+    );
 
 /// Was an einem neuen Namen für die Gästeliste nicht geht.
 enum GuestProblem {
@@ -228,7 +233,7 @@ class RoundPlanningNotifier extends Notifier<RoundPlanning> {
         state = state._with(failure: failure);
         if (failure is PlanConflict || failure is PlanNotFound) {
           // Ein anderes Gerät hat den Plan geändert.
-          ref.invalidate(playablePlansProvider);
+          ref.invalidate(allPlansProvider);
         }
       }
       return null;

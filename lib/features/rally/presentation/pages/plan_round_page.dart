@@ -149,7 +149,7 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
               text: roundFailureText(context, failure, strings),
               child: RoundQuietButton(
                 label: strings.text('round.retry'),
-                onPressed: () => ref.invalidate(playablePlansProvider),
+                onPressed: () => ref.invalidate(allPlansProvider),
               ),
             )
           else

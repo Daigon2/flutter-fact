@@ -980,6 +980,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.signOutLoses.trip.one': 'deine Reiseliste ({n} Stadt)',
     'profil.signOutLoses.trip.other': 'deine Reiseliste ({n} Städte)',
     'profil.signOutLoses.draft': 'die Geschichte, die du gerade schreibst',
+    'profil.signOutLoses.rally': 'die Rallye, die du gerade planst',
     // P90: Mindestalter 16 bei der Registrierung (J69). Die PWA fragt das
     // Alter nicht ab (E-242). Vorläufig, Frage J82.
     'signup.ageConfirm': 'Ich bin mindestens 16 Jahre alt.',
@@ -3172,6 +3173,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.signOutLoses.trip.one': 'your trip list ({n} city)',
     'profil.signOutLoses.trip.other': 'your trip list ({n} cities)',
     'profil.signOutLoses.draft': 'the story you’re writing',
+    'profil.signOutLoses.rally': 'the rally you’re planning',
     'signup.ageConfirm': 'I am at least 16 years old.',
     'signup.errConfirmAge':
         'Please confirm that you are at least 16 years old.',
