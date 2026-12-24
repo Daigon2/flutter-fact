@@ -1,3 +1,4 @@
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -102,7 +103,8 @@ void main() {
     });
 
     test('auf jedem Handy über der Karte unten', () {
-      // Unten 94 bis zur Karte zum Ballon und rund 130 für sie selbst.
+      // Unten die Tab-Leiste mit 77, der Abstand der Karte zum Ballon und rund
+      // 130 für sie selbst.
       for (final double height in <double>[640, 667, 740, 844, 932]) {
         final MapViewport phone = MapViewport(
           widthInScreenPixels: 360,
@@ -110,7 +112,7 @@ void main() {
         );
         expect(
           phone.focusYInScreenPixels,
-          lessThan(height - 94 - 130),
+          lessThan(height - mapCardBottom(77) - 130),
           reason: '$height',
         );
       }

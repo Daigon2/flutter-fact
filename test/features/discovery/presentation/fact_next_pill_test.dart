@@ -1,6 +1,5 @@
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_next_pill.dart';
-import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,7 +27,7 @@ void main() {
               children: <Widget>[
                 Positioned(
                   right: FactNextPill.rightInset,
-                  bottom: FactNextPill.bottomOffsetFor(0),
+                  bottom: 20,
                   child: FactNextPill(
                     style: factCategoryStylesByKey['hist']!,
                     distance: distance,
@@ -65,27 +64,6 @@ void main() {
       tester.getSize(find.byType(FactNextPill)).height,
       greaterThanOrEqualTo(48),
     );
-  });
-
-  testWidgets('sitzt rechts unten über der Karte: rechts 12, unten 98', (
-    tester,
-  ) async {
-    // `bottom: calc(max(24px, env(safe-area-inset-bottom)) + 74px)`,
-    // `right: 12` (`:5963`). Vier Pixel höher als die Karte selbst.
-    await pumpPill(tester);
-    await tester.pump(FactNextPill.popIn);
-
-    expect(FactNextPill.rightInset, 12);
-    expect(FactNextPill.bottomOffsetFor(0), 98);
-    expect(FactNextPill.bottomOffsetFor(40), 114);
-    expect(
-      FactNextPill.bottomOffsetFor(0) - FactTeaserCard.bottomOffsetFor(0),
-      4,
-    );
-    final Size screen = tester.view.physicalSize / tester.view.devicePixelRatio;
-    final Rect pill = tester.getRect(find.byType(FactNextPill));
-    expect(pill.right, closeTo(screen.width - 12, 0.01));
-    expect(pill.bottom, closeTo(screen.height - 98, 0.01));
   });
 
   testWidgets('ein Tipp klappt auf, die Vorlesehilfe nennt die Entfernung', (

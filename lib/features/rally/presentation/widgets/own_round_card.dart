@@ -2,8 +2,6 @@
 /// Pille auf der Stadtkarte.
 library;
 
-import 'dart:math' as math;
-
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -146,8 +144,7 @@ class OwnRoundPill extends ConsumerWidget {
                 constraints: BoxConstraints(
                   maxHeight: mapCardMaxHeight(
                     screenHeight: MediaQuery.sizeOf(context).height,
-                    bottomOffset:
-                        math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
+                    barHeight: MediaQuery.paddingOf(context).bottom,
                   ),
                 ),
                 child: RollingArea(

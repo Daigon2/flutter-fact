@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 const Set<String> failedTextKeys = <String>{
   'daily.loadFailed',
   'daily.sendFailed',
+  'editorial.loadFailed',
   'fact.loadFailed',
   'kiosk.equipFailed',
   'kiosk.loadFailed',

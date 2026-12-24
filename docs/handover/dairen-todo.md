@@ -139,6 +139,12 @@ once they are on, so they need more thought.
 - **D66:** where should "this is a highlight of the city" live? The new design of the tour setup (P133) needs it, and it is in no proposal yet.
   Recommendation: a flag at the fact with its own editor command, in a small migration once the design is final.
   The design is final since 24.12.2026 (`p133-einrichten.md`, section 5). Until the field exists, the app ships a short list.
+- **D92:** may the app ask which roles an account holds? Recommendation: yes, a small `get_my_roles()`. Today every ordinary
+  account makes one refused call per app start.
+- **D93:** a final "no" for a submitted story, so that advertising is not invited to try again. Recommendation: yes, `is_final`
+  and an action `decline`.
+- **D94:** editors may approve their own stories, including the coins. Recommendation: keep it while there are two of you, write
+  it into the audit row, add a switch later. Drafts for D92 to D94: `docs/rebuild/p141-redaktion.md`.
 - **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
   Recommendation: yes, add 120 in the draft before the merge.
 
