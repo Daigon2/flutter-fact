@@ -44,11 +44,13 @@ const double tourStopAtStartInMeters = 50;
 /// Ab so vielen passenden Fakten bleiben nur sie im Topf.
 const int tourMinMatchingFacts = 5;
 
-/// Lockerung in dünner Lage: Faktor der Teilstücke, Faktor des Abstands.
+/// Lockerung in dünner Lage: Faktor der Teilstücke, Faktor des Abstands. Am
+/// Ende gilt nur noch [tourMinGapInMeters].
 const List<(double, double)> _relaxations = <(double, double)>[
   (1, 1),
   (1.5, 0.7),
   (2, 0.5),
+  (2, 0),
 ];
 
 /// Was sich jemand wünscht.
@@ -137,6 +139,10 @@ List<Fact> tourCandidates(
 
 /// Plant einen Rundweg für [wish] aus [facts], siehe [tourCandidates].
 ///
+/// Ergibt weniger Zeit einen Rundgang, gibt es auch hier einen (E-795): Mit mehr
+/// Zeit reicht der Weg weiter und die Auswahl fällt anders aus, das darf
+/// niemanden mit leeren Händen dastehen lassen.
+///
 /// Reicht die Zeit nicht, sucht er in Zehnern bis [tourLongestMinutes] die
 /// erste, die reicht. Das sind bis zu zwanzig Rechnungen mehr, deshalb lässt
 /// der Regler es beim Ziehen mit [triesLonger] aus.
@@ -146,7 +152,15 @@ TourProposal planTour(
   bool triesLonger = true,
 }) {
   final List<_Candidate> all = _candidates(wish.start, facts);
-  final List<Fact> stops = _plan(all, wish, wish.minutes);
+  List<Fact> stops = _plan(all, wish, wish.minutes);
+  final int found = stops.length;
+  for (
+    int minutes = wish.minutes - tourMinutesStep;
+    stops.length < tourMinStops && minutes >= _leastMinutes;
+    minutes -= tourMinutesStep
+  ) {
+    stops = _plan(all, wish, minutes);
+  }
   if (stops.length >= tourMinStops) {
     return TourPlanned(
       TourPlan(
@@ -159,10 +173,13 @@ TourProposal planTour(
     );
   }
   return TooFewStories(
-    found: stops.length,
+    found: found,
     enoughFromMinutes: triesLonger ? _enoughFrom(all, wish) : null,
   );
 }
+
+/// Kürzer ist kein Rundgang möglich: So lange dauern schon die Stopps.
+const double _leastMinutes = tourMinStops * tourMinutesPerStop;
 
 int? _enoughFrom(List<_Candidate> all, TourWish wish) {
   final int next = (wish.minutes ~/ tourMinutesStep + 1) * tourMinutesStep;
@@ -228,9 +245,8 @@ List<Fact> _plan(List<_Candidate> all, TourWish wish, int minutes) {
     )..turnIfEndingAtStart();
     return ring.stops;
   }
-  _Ring ring = _filled(matching, wish, minutes);
-  if (ring.length < tourMinStops ||
-      ring.totalMinutes < minutes * tourShortfallShare) {
+  _Ring ring = _filled(matching, wish, minutes, usesTime: false);
+  if (ring.length < tourMinStops || ring.leavesTime(minutes)) {
     ring = _filled(pool, wish, minutes, kept: ring.stops);
   }
   ring.turnIfEndingAtStart();
@@ -239,26 +255,45 @@ List<Fact> _plan(List<_Candidate> all, TourWish wish, int minutes) {
 
 /// Ein Ring aus [pool], der [kept] enthält und dazu, was passt. In dünner Lage
 /// gelten die [_relaxations].
+///
+/// Der Abstand wächst mit der Zeit. Bleibt mit ihm viel davon übrig, dürfen die
+/// Stopps auch enger liegen, wenn dadurch welche dazukommen (E-795). Mit
+/// [usesTime] `false` nicht: Dann kommen erst noch andere Geschichten infrage.
 _Ring _filled(
   List<_Candidate> pool,
   TourWish wish,
   int minutes, {
   List<Fact> kept = const <Fact>[],
+  bool usesTime = true,
 }) {
   final _Ring ring = _Ring.of(pool, kept);
   final List<int> first = ring._stops;
-  final double gap = math.max(tourMinGapInMeters, 60 + 0.6 * minutes);
-  for (final (double legs, double gaps) in _relaxations) {
-    ring
-      .._stops = List<int>.of(first)
-      ..fill(
-        matches: wish._matches,
-        minutes: minutes.toDouble(),
-        gap: math.max(tourMinGapInMeters, gap * gaps),
-        legs: legs,
-      );
-    if (ring.length >= tourMinStops) {
-      break;
+  final double gap = 60 + 0.6 * minutes;
+  void fill(double legs, double gaps) => ring
+    .._stops = List<int>.of(first)
+    ..fill(
+      matches: wish._matches,
+      minutes: minutes.toDouble(),
+      gap: math.max(tourMinGapInMeters, gap * gaps),
+      legs: legs,
+    );
+
+  int step = 0;
+  fill(_relaxations.first.$1, _relaxations.first.$2);
+  while (ring.length < tourMinStops && step < _relaxations.length - 1) {
+    step++;
+    fill(_relaxations[step].$1, _relaxations[step].$2);
+  }
+  final double legs = _relaxations[step].$1;
+  while (usesTime &&
+      step < _relaxations.length - 1 &&
+      ring.length < tourMaxStops &&
+      ring.leavesTime(minutes)) {
+    step++;
+    final List<int> wide = ring._stops;
+    fill(legs, _relaxations[step].$2);
+    if (ring.length <= wide.length) {
+      ring._stops = wide;
     }
   }
   return ring;
@@ -433,6 +468,9 @@ final class _Ring {
     }
     _stops = _stops.reversed.toList();
   }
+
+  /// Ob von [minutes] so viel übrig ist, dass das Blatt es sagen müsste.
+  bool leavesTime(int minutes) => totalMinutes < minutes * tourShortfallShare;
 
   /// Gehen und Verweilen zusammen, ohne Runden.
   double get totalMinutes {

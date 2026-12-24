@@ -387,20 +387,29 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
           here: fix != null && fix.isPrecise ? fix.position : null,
         ),
         if (marks.isNotEmpty) TourMapMarkers(points: marks),
-        // Ein Satz statt hunderter Punkte. Er fängt keine Finger ab.
-        Semantics(
-          container: true,
-          label: strings.text(switch (wish.step) {
-            TourStep.wish => 'walk.map.city',
-            TourStep.start ||
-            TourStep.search ||
-            TourStep.pin => 'walk.map.start',
-            TourStep.minutes ||
-            TourStep.overview ||
-            TourStep.stops => 'walk.map.route',
-          }),
-          child: const SizedBox.expand(),
-        ),
+        // Ein Satz statt hunderter Punkte. Er fängt keine Finger ab und liegt
+        // nur auf der freien Karte: Eine Vorlesehilfe fände darunter sonst
+        // weder Umschalter noch Blatt. Die Nadel hat ihren eigenen.
+        if (wish.step != TourStep.pin)
+          Positioned(
+            top: widget.top,
+            left: 0,
+            right: 0,
+            bottom: widget.sheetHeight ?? 0,
+            child: Semantics(
+              container: true,
+              label: strings.text(switch (wish.step) {
+                TourStep.wish => 'walk.map.city',
+                TourStep.start ||
+                TourStep.search ||
+                TourStep.pin => 'walk.map.start',
+                TourStep.minutes ||
+                TourStep.overview ||
+                TourStep.stops => 'walk.map.route',
+              }),
+              child: const SizedBox.expand(),
+            ),
+          ),
       ],
     );
   }

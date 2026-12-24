@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_candidates.dart';
@@ -149,6 +150,7 @@ final class TourPlanning {
     hasEdits: hasEdits ?? this.hasEdits,
     allWasCollected: allWasCollected,
     focus: focus,
+    leftOut: leftOut,
   );
 
   /// Eine Kopie mit anderem Startpunkt.
@@ -161,6 +163,7 @@ final class TourPlanning {
     start: start,
     startName: name,
     hasEdits: hasEdits,
+    leftOut: leftOut,
   );
 
   /// Ob [plan] aus genau diesen Antworten entstand.
@@ -179,12 +182,27 @@ final class TourPlanning {
 /// noch auf dem alten Stand.
 final Provider<Object> _basisProvider = Provider<Object>(
   (ref) => (
+    ref.watch(tourCityProvider),
     ref.watch(tourCandidatesProvider),
     ref.watch(tourHighlightIdsProvider),
     ref.watch(tourOffersHighlightsProvider),
     ref.watch(tourTopicsProvider),
   ),
 );
+
+/// Ob das Blatt offen ist.
+///
+/// Neben [TourPlanning], weil ein Wechsel des Kontos die Antworten verwirft,
+/// das Blatt aber offen lässt.
+final NotifierProvider<_SheetOpen, bool> _sheetOpenProvider =
+    NotifierProvider<_SheetOpen, bool>(_SheetOpen.new);
+
+class _SheetOpen extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set({required bool isOpen}) => state = isOpen;
+}
 
 /// Besitzer von [TourPlanning].
 class TourPlanningNotifier extends Notifier<TourPlanning> {
@@ -209,8 +227,7 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
       ..onDispose(() => _pause?.cancel())
       ..listen<ActiveTour?>(activeTourProvider, _onTour)
       ..listen(_basisProvider, (_, _) {
-        if (state.step == TourStep.wish &&
-            ref.read(allFactsProvider).hasValue) {
+        if (state.step == TourStep.wish) {
           _chooseFirst();
         } else if (state.step == TourStep.minutes && !state.isDragging) {
           _refreshDraft();
@@ -242,17 +259,19 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
   /// Das Blatt geht auf, bei der ersten Frage. Liegt schon ein Vorschlag da,
   /// gelten seine Antworten, und die Übersicht ist gleich zu sehen.
   void open() {
+    ref.read(_sheetOpenProvider.notifier).set(isOpen: true);
     _pause?.cancel();
     _pause = null;
     if (_proposed case final TourPlan plan) {
       _showProposal(plan);
     } else {
       state = state.copyWith(step: TourStep.wish, isEditing: false);
-      if (ref.read(allFactsProvider).hasValue) {
-        _chooseFirst();
-      }
+      _chooseFirst();
     }
   }
+
+  /// Das Blatt ist zu. Die Antworten bleiben, wie sie sind (F8).
+  void close() => ref.read(_sheetOpenProvider.notifier).set(isOpen: false);
 
   void _showProposal(TourPlan plan) {
     _isFirstChoiceDue = false;
@@ -276,9 +295,15 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
   /// Wählt vor, was [tourFirstChoice] sagt. Danach fällt nur noch weg, was die
   /// Stadt nicht mehr hergibt: Dessen Feld fehlt, es ließe sich also nicht mehr
   /// abwählen.
+  ///
+  /// Nur bei offenem Blatt und in einer Stadt: Vorher stehen Ort und
+  /// Geschichten noch nicht fest, und neben der Stadt gäbe es gar keine Felder.
   void _chooseFirst() {
-    // Ein wiederhergestellter Vorschlag bringt seine eigenen Antworten mit.
-    if (ref.read(activeTourProvider) is TourProposed) {
+    if (!ref.read(_sheetOpenProvider) ||
+        ref.read(tourCityProvider) == null ||
+        !ref.read(allFactsProvider).hasValue ||
+        // Ein wiederhergestellter Vorschlag bringt seine Antworten mit.
+        ref.read(activeTourProvider) is TourProposed) {
       return;
     }
     if (_isFirstChoiceDue) {
@@ -297,7 +322,11 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
         state.wantsHighlights && ref.read(tourOffersHighlightsProvider);
     if (left.length != state.topics.length ||
         wantsHighlights != state.wantsHighlights) {
-      state = state.copyWith(topics: left, wantsHighlights: wantsHighlights);
+      state = state.copyWith(
+        topics: left,
+        wantsHighlights: wantsHighlights,
+        asked: state.asked,
+      );
     }
   }
 
@@ -416,21 +445,21 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
   /// Öffnet die Zeitfrage. Passt der Vorschlag noch zu den Antworten, ist er zu
   /// sehen, sonst entsteht gleich eine Route.
   void _showMinutes(TourPlanning wish) {
-    final TourPlan? known = _proposed;
     state = wish.copyWith(
       step: TourStep.minutes,
-      minutes: known == null
-          ? wish.minutes.clamp(tourShortestMinutes, tourLongestMinutes)
-          : null,
-      draft: known != null && wish.isWishOf(known) ? null : _draftOf(wish),
+      minutes: _proposed == null ? _onSlider(wish.minutes) : null,
+      draft: _changeOf(wish),
     );
   }
+
+  static int _onSlider(int minutes) =>
+      minutes.clamp(tourShortestMinutes, tourLongestMinutes);
 
   /// Die Zeit unter dem Finger. Die Route folgt höchstens alle
   /// [tourDraftPause].
   void setMinutes(int minutes) {
     state = state.copyWith(
-      minutes: minutes.clamp(tourShortestMinutes, tourLongestMinutes),
+      minutes: _onSlider(minutes),
       draft: state.draft,
       isDragging: true,
     );
@@ -440,23 +469,26 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
       _pause = null;
       if (state.isDragging) {
         state = state.copyWith(
-          draft: _draftOf(state, triesLonger: false),
+          draft: _changeOf(state, triesLonger: false),
           isDragging: true,
         );
       }
     });
   }
 
-  /// Der Regler ist los.
+  /// Der Regler ist los. Wer ihn nur berührt hat, behält seinen Vorschlag samt
+  /// herausgenommener Stopps.
   void finishMinutes() {
     _pause?.cancel();
     _pause = null;
-    state = state.copyWith(draft: _draftOf(state));
+    final TourPlanning wish = state.copyWith(minutes: _onSlider(state.minutes));
+    state = wish.copyWith(draft: _changeOf(wish));
   }
 
   void _refreshDraft() {
     if (state.draft != null || _proposed == null) {
-      state = state.copyWith(draft: _draftOf(state));
+      // Die Frage „Neu planen?“ bleibt dabei offen.
+      state = state.copyWith(draft: _draftOf(state), asked: state.asked);
     }
   }
 
@@ -512,10 +544,21 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
     );
   }
 
-  /// „Neu planen“ auf die Frage aus [TourPlanning.asked].
+  /// „Neu planen“ auf die Frage aus [TourPlanning.asked]. Gerechnet wird noch
+  /// einmal, inzwischen kann eine Geschichte weggefallen sein.
   void acceptAsked() {
-    if (state.asked case final TourPlan plan) {
-      _propose(plan);
+    if (state.asked != null) {
+      _planAnew();
+    }
+  }
+
+  /// Ergibt es keinen Rundgang, sagt die Zeitfrage warum.
+  void _planAnew({bool allWasCollected = false}) {
+    switch (_draftOf(state)) {
+      case TourPlanned(:final TourPlan plan):
+        _propose(plan, allWasCollected: allWasCollected);
+      case final TourProposal? none:
+        state = state.copyWith(step: TourStep.minutes, draft: none);
     }
   }
 
@@ -524,6 +567,25 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
     if (state.asked != null) {
       _restore();
     }
+  }
+
+  /// Was [wish] am Vorschlag ändert, `null`, wenn er dazu noch passt.
+  TourProposal? _changeOf(TourPlanning wish, {bool triesLonger = true}) =>
+      switch (_proposed) {
+        final TourPlan known
+            when wish.isWishOf(known) && _hasFreeStops(known) =>
+          null,
+        _ => _draftOf(wish, triesLonger: triesLonger),
+      };
+
+  /// Ob an [plan] noch etwas zu sammeln ist. Sonst ginge damit niemand los.
+  bool _hasFreeStops(TourPlan plan) {
+    final Set<FactId> stops = <FactId>{
+      for (final Fact stop in plan.stops) stop.id,
+    };
+    return ref
+        .read(tourCandidatesProvider)
+        .any((Fact fact) => stops.contains(fact.id));
   }
 
   /// Was der Planer zu [wish] sagt. `null` ohne Startpunkt oder Fakten.
@@ -582,13 +644,8 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
       _before = null;
       _isFirstChoiceDue = true;
     } else if (result.alreadyCollected > 0) {
-      switch (_draftOf(state)) {
-        case TourPlanned(:final TourPlan plan):
-          _propose(plan, allWasCollected: true);
-        case final TourProposal? none:
-          _before = state;
-          state = state.copyWith(step: TourStep.minutes, draft: none);
-      }
+      _before = state;
+      _planAnew(allWasCollected: true);
     }
   }
 

@@ -396,6 +396,7 @@ class MapRoute extends GoRouteData with $MapRoute {
           ),
           // P125: der Rundgang, derselbe Grund. Ohne Schalter gibt es ihn
           // nicht, siehe `tours_composition.dart`.
+          tourPin: const TourPinOnMainMap(),
           tourOverlay: const ToursOnMainMap(),
           // P107: der Creator auf der Karte, derselbe Grund.
           ownStories: OwnStoriesOnMainMap(

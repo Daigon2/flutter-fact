@@ -33,7 +33,6 @@ class TourOverlay extends ConsumerStatefulWidget {
     required this.onShowCities,
     required this.onAskLocation,
     required this.onPlanAgain,
-    required this.pinMap,
     required this.attribution,
     this.mapTop = 0,
     this.map = const TourMapLink(),
@@ -55,9 +54,6 @@ class TourOverlay extends ConsumerStatefulWidget {
   /// Wählt „Rundgang“ und öffnet das Blatt.
   final VoidCallback onPlanAgain;
 
-  /// Die Kartenfläche unter der Nadel.
-  final TourPinMap pinMap;
-
   /// Der Kartennachweis. Beim Einrichten verdeckt das Blatt den der Karte.
   final Widget attribution;
 
@@ -77,15 +73,35 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
   /// Antworten zurück, und die erste Frage soll nicht noch einmal aufblitzen.
   TourPlannerView? _view;
 
-  /// Wie hoch das Blatt mit dieser Seite wird.
+  /// Wie hoch das Blatt mit dieser Seite wird. Geht es zu, bleibt auch das
+  /// stehen: Wer es gleich wieder öffnet, bekommt keine neue Meldung.
   ({int page, double height})? _sheet;
   MapSpotPicker? _picker;
   bool _isAsking = false;
 
+  /// In [dispose] ist `ref` nicht mehr da.
+  late final TourPinNotifier _pin;
+  TourPinView? _shownPin;
+
+  @override
+  void initState() {
+    super.initState();
+    _pin = ref.read(tourPinProvider.notifier);
+  }
+
   @override
   void dispose() {
+    _showPin(null);
     _picker?.dispose();
     super.dispose();
+  }
+
+  /// Nach dem Aufbau: mitten darin darf niemand einen Provider ändern.
+  void _showPin(TourPinView? pin) {
+    if (_shownPin != pin) {
+      _shownPin = pin;
+      scheduleMicrotask(() => _pin.show(pin));
+    }
   }
 
   /// Hält eine Nadel bereit, solange das Blatt danach fragt.
@@ -168,14 +184,17 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
         wish: wish,
         proposal: tour is TourProposed ? tour : null,
       );
-    } else {
-      _sheet = null;
     }
     _providePicker();
     final TourPlannerView? view = _view;
     final MapSpotPicker? picker = _picker;
     final ({int page, double height})? sheet = _sheet;
     final double top = MediaQuery.paddingOf(context).top + widget.mapTop;
+    _showPin(
+      isOpen && picker != null && sheet != null && sheet.page == view!.page
+          ? (picker: picker, top: top, sheetHeight: sheet.height)
+          : null,
+    );
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -194,17 +213,6 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
                 ? sheet.height
                 : null,
           ),
-        if (isOpen &&
-            picker != null &&
-            sheet != null &&
-            sheet.page == view!.page)
-          TourPin(
-            key: ObjectKey(picker),
-            picker: picker,
-            map: widget.pinMap,
-            top: top,
-            sheetHeight: sheet.height,
-          ),
         _SlidingSheet(
           key: const ValueKey<String>('tour-sheet'),
           isOpen: isOpen,
@@ -217,7 +225,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
                   onShowCities: widget.onShowCities,
                   onAskLocation: widget.onAskLocation,
                   onHeight: (double height) {
-                    if (mounted && widget.isPlanning) {
+                    if (mounted) {
                       setState(
                         () => _sheet = (page: view.page, height: height),
                       );

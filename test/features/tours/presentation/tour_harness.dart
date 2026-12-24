@@ -25,6 +25,7 @@ import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/presentation/tour_overlay.dart';
+import 'package:fact_app/features/tours/presentation/tour_pin.dart';
 import 'package:fact_app/features/tours/presentation/tour_underway.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
@@ -61,6 +62,9 @@ class TourHarness {
 
   /// Die Nadel, solange ihre Karte zu sehen ist.
   MapSpotPicker? pin;
+
+  /// Ob das Blatt offen ist; ein Test macht es mittendrin zu.
+  final ValueNotifier<bool> isPlanning = ValueNotifier<bool>(true);
 
   /// Was die übrige Karte beiträgt.
   TourMapLink Function() link = () => const TourMapLink();
@@ -120,6 +124,7 @@ class TourHarness {
     Widget pinMap = const SizedBox.expand(),
     ThemeData Function(ThemeData theme)? restyle,
   }) async {
+    this.isPlanning.value = isPlanning;
     map.viewport = MapViewport(
       widthInScreenPixels: size.width,
       heightInScreenPixels: size.height,
@@ -185,22 +190,27 @@ class TourHarness {
                     fit: StackFit.expand,
                     children: <Widget>[
                       background ?? const SizedBox.expand(),
-                      TourOverlay(
-                        isPlanning: isPlanning,
-                        onClose: () => events.add('close'),
-                        onShowCities: () => events.add('cities'),
-                        pinMap: (MapSpotPicker picker) {
+                      TourPinLayer(
+                        map: (MapSpotPicker picker) {
                           pin = picker;
                           return pinMap;
                         },
-                        attribution: const Text(
-                          '© OpenStreetMap',
-                          textScaler: TextScaler.noScaling,
+                      ),
+                      ValueListenableBuilder<bool>(
+                        valueListenable: this.isPlanning,
+                        builder: (_, bool isPlanning, _) => TourOverlay(
+                          isPlanning: isPlanning,
+                          onClose: () => events.add('close'),
+                          onShowCities: () => events.add('cities'),
+                          attribution: const Text(
+                            '© OpenStreetMap',
+                            textScaler: TextScaler.noScaling,
+                          ),
+                          mapTop: 104,
+                          onAskLocation: () => events.add('ask'),
+                          onPlanAgain: () => events.add('plan'),
+                          map: link(),
                         ),
-                        mapTop: 104,
-                        onAskLocation: () => events.add('ask'),
-                        onPlanAgain: () => events.add('plan'),
-                        map: link(),
                       ),
                     ],
                   ),

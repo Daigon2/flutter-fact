@@ -26,12 +26,24 @@ import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/presentation/tour_overlay.dart';
+import 'package:fact_app/features/tours/presentation/tour_pin.dart';
 import 'package:fact_app/features/tours/presentation/tour_underway.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Die Karte der Nadel, unter dem Umschalter.
+class TourPinOnMainMap extends StatelessWidget {
+  /// Erzeugt die Ebene.
+  const TourPinOnMainMap({super.key});
+
+  @override
+  Widget build(BuildContext context) => TourPinLayer(
+    map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
+  );
+}
 
 /// Siehe Bibliothek.
 class ToursOnMainMap extends ConsumerWidget {
@@ -58,8 +70,13 @@ class ToursOnMainMap extends ConsumerWidget {
       }
     });
     ref.listen(mapModeProvider, (_, MapMode mode) {
+      final TourPlanningNotifier planning = ref.read(
+        tourPlanningProvider.notifier,
+      );
       if (mode == MapMode.tour) {
-        ref.read(tourPlanningProvider.notifier).open();
+        planning.open();
+      } else {
+        planning.close();
       }
     });
     final bool isPlanning = ref.watch(mapIsPlanningTourProvider);
@@ -69,7 +86,6 @@ class ToursOnMainMap extends ConsumerWidget {
         map: _link(ref),
         isPlanning: isPlanning,
         mapTop: MapTopChrome.planningMapTop,
-        pinMap: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
         attribution: const MapAttribution(),
         onClose: () => _explore(ref),
         onShowCities: () => reportDetached(
