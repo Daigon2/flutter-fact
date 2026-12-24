@@ -1,6 +1,8 @@
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -152,7 +154,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
                   children: <Widget>[
                     RoundOption(
                       key: QuickStartPage.teamsKey(1),
-                      icon: '🤝',
+                      symbol: AppSymbols.team,
                       title: strings.text('rally.quick.together'),
                       text: strings.text('rally.quick.togetherDesc'),
                       isSelected: form.teamCount == 1,
@@ -160,7 +162,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
                     ),
                     RoundOption(
                       key: QuickStartPage.teamsKey(2),
-                      icon: '⚔️',
+                      symbol: OutingSymbols.flags,
                       title: strings.text('rally.quick.versus'),
                       text: strings.text('rally.quick.versusDesc'),
                       isSelected: form.teamCount == 2,
@@ -258,7 +260,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
     }
     if (form.isTooThin) {
       return TicketStatus(
-        icon: '🧭',
+        symbol: AppSymbols.compass,
         text: strings.text(
           form.duration == RoundDuration.ninety
               ? 'round.setup.tooThin'
@@ -272,13 +274,13 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
       switch (position) {
         case PositionSearching():
           return TicketStatus(
-            icon: '📡',
+            symbol: OutingSymbols.position,
             text: strings.text('rally.quick.start.waiting'),
             actions: <Widget>[pick],
           );
         case PositionMissing(:final bool canAsk):
           return TicketStatus(
-            icon: '🗺️',
+            symbol: AppSymbols.foldedMap,
             text: strings.text('round.setup.start.missing'),
             actions: <Widget>[
               pick,
@@ -292,7 +294,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
           );
         case PositionKnown(isGoodEnough: false):
           return TicketStatus(
-            icon: '🗺️',
+            symbol: AppSymbols.foldedMap,
             text: strings.text('round.setup.start.vague'),
             actions: <Widget>[pick],
           );
@@ -300,7 +302,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
       }
     }
     return TicketStatus(
-      icon: planner.hasError ? '📶' : '🧭',
+      symbol: planner.hasError ? OutingSymbols.offline : AppSymbols.compass,
       text: strings.text(
         planner.hasError && !planner.isLoading
             ? 'round.setup.start.loadFailed'
@@ -317,7 +319,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
         spacing: 12,
         children: <Widget>[
           RoundNotice(
-            icon: '🔑',
+            symbol: OutingSymbols.key,
             tone: RoundTone.gold,
             text: strings.text('round.setup.needsAccount'),
           ),
@@ -338,7 +340,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
       children: <Widget>[
         if (failure != null && failure is! NameNotAllowed)
           RoundNotice(
-            icon: '⚠️',
+            symbol: OutingSymbols.warning,
             tone: RoundTone.warning,
             isLive: true,
             text: roundFailureText(context, failure, strings),

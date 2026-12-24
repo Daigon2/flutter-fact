@@ -1,7 +1,10 @@
 /// Was der Server auf Aktionen, Anfragen und beim Zuhören sagt.
 library;
 
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/plan_rules.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -111,6 +114,35 @@ final class RoundRequest {
   final String name;
 }
 
+/// Womit jemand aus einem Plan eine Verabredung macht.
+final class PlannedRoundRequest {
+  /// Erzeugt eine Anfrage.
+  const PlannedRoundRequest({
+    required this.plan,
+    required this.planVersion,
+    required this.settings,
+    required this.name,
+    this.guests = const <String>[],
+  });
+
+  /// Der Plan. Die Runde bekommt eine Kopie, spätere Änderungen und auch das
+  /// Löschen berühren sie nicht.
+  final PlanId plan;
+
+  /// Die Fassung, die die Person vor sich sieht.
+  final int planVersion;
+
+  /// Die Einstellungen.
+  final RoundSettings settings;
+
+  /// Die Gästeliste, freiwillig.
+  final List<String> guests;
+
+  /// Der Name der Spielleitung. Ihn sehen alle, sonst wüsste niemand, auf wen
+  /// er wartet.
+  final String name;
+}
+
 /// Was man vor dem Beitritt sieht. Nie Namen.
 final class RoundPreview {
   /// Erzeugt eine Vorschau.
@@ -122,6 +154,7 @@ final class RoundPreview {
     required this.stationCount,
     required this.memberCount,
     required this.isRunning,
+    this.planned,
   });
 
   /// Die Stadt.
@@ -130,8 +163,8 @@ final class RoundPreview {
   /// Wo es losgeht.
   final RoundPoint startPoint;
 
-  /// Die Spieldauer.
-  final Duration limit;
+  /// Die Spieldauer, `null` ohne Zeitlimit.
+  final Duration? limit;
 
   /// Ein Team oder zwei.
   final int teamCount;
@@ -145,6 +178,13 @@ final class RoundPreview {
   /// Läuft sie schon? Dann steht der Satz zum späten Einstieg da.
   final bool isRunning;
 
+  /// Was eine geplante Runde dazu verrät, `null` beim Schnellstart.
+  final PlannedPreview? planned;
+
+  /// Wie viele hineinpassen.
+  int get maxPeople =>
+      planned == null ? RoundRules.maxPeople : PlanRules.maxPeople;
+
   /// Ist kein Platz mehr frei?
-  bool get isFull => memberCount >= RoundRules.maxPeople;
+  bool get isFull => memberCount >= maxPeople;
 }

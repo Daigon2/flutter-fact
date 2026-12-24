@@ -81,6 +81,27 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
       });
 
   @override
+  Future<RoundSnapshot> openPlanned(
+    PlannedRoundRequest request,
+    String operationId,
+  ) => _call(() {
+    final (:_Round round, :_Member member) = _server._openPlanned(
+      person,
+      request,
+      operationId,
+    );
+    return _snapshotOf(round, member);
+  });
+
+  @override
+  Future<List<RoundSnapshot>> appointments() => _call(
+    () => List<RoundSnapshot>.unmodifiable(<RoundSnapshot>[
+      for (final _Round round in _server._appointmentsOf(person))
+        _snapshotOf(round, round.memberOf(person)!),
+    ]),
+  );
+
+  @override
   Future<RoundSnapshot> join(
     RoundCode code,
     String name,
@@ -195,11 +216,12 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
         RoundMember(
           id: member.id,
           name: member.isRemoved ? null : member.name,
-          team: member.team?.no,
+          team: round.placeOf(member),
           isLead: member.isLead,
           isMe: identical(member, me),
           isPresent: member.isPresent,
           lastSeen: member.lastSeen,
+          isThere: _server._isThere(round, member),
         ),
     ]),
     teams: List<RoundTeam>.unmodifiable(<RoundTeam>[
@@ -226,6 +248,10 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
           )
         : const <RoundRank>[],
     reward: _server._rewardOf(round, me),
+    planned: switch (round.planned) {
+      null => null,
+      final _Planned planned => _server._plannedOf(round, planned, me),
+    },
   );
 
   RoundStation _stationOf(_Run run) {

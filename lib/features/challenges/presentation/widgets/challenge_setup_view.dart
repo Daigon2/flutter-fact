@@ -1,5 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -362,8 +370,8 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                   spacing: 6,
                   runSpacing: 6,
                   children: <Widget>[
-                    for (final String key in _heroPillKeys)
-                      _heroPill(strings.text(key)),
+                    for (final (AppSymbol symbol, String key) in _heroPills)
+                      _heroPill(symbol, strings.text(key)),
                   ],
                 ),
               ),
@@ -377,15 +385,10 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   /// Die Pillen, `:1696-1701`. Ohne `challenge.pills.modes` („Allein oder
   /// gemeinsam“): Hier geht es allein los, die Auswahl steht mit dem Schalter
   /// `rally` davor (J35, P126).
-  ///
-  /// **Ein Sinnbild je Pille.** Das Emoji steckt im übersetzten Text
-  /// (`challenge.pills.routes` ist „🕵️ Versteckte Spuren"). Ein zweites
-  /// daneben wäre doppelt; die PWA hat ihres entfernt
-  /// (`screen-challenge.jsx:501`, E-115).
-  static const List<String> _heroPillKeys = <String>[
-    'challenge.pills.routes',
-    'challenge.pills.stops',
-    'challenge.pills.photo',
+  static const List<(AppSymbol, String)> _heroPills = <(AppSymbol, String)>[
+    (BookSymbols.footprints, 'challenge.pills.routes'),
+    (AppSymbols.puzzlePiece, 'challenge.pills.stops'),
+    (AppSymbols.route, 'challenge.pills.photo'),
   ];
 
   /// Nur für die Richtung des Verlaufs.
@@ -402,7 +405,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   /// `CustomPainter` statt im Layout.
   static const double _heroHeight = 198;
 
-  Widget _heroPill(String label) {
+  Widget _heroPill(AppSymbol symbol, String label) {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: const Color.fromRGBO(255, 255, 255, 0.07),
@@ -411,8 +414,9 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: WholeWordText(
+        child: SymbolText(
           label,
+          symbol: symbol,
           style: FactTypography.bodyText.copyWith(
             fontSize: 12,
             color: const Color.fromRGBO(245, 240, 232, 0.78),
@@ -429,7 +433,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     FactColors colors,
   ) {
     final bool selected = _difficulty == difficulty;
-    final ({String emoji, String labelKey, String descriptionKey}) look =
+    final ({AppSymbol symbol, String labelKey, String descriptionKey}) look =
         _difficultyLook[difficulty]!;
 
     return MergeSemantics(
@@ -483,7 +487,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                   // Mit Platz für den Punkt gerechnet, damit die Karte beim
                   // Antippen nicht umspringt.
                   final double beside =
-                      constraints.maxWidth - _emojiTileSize - 2 * gap - dot;
+                      constraints.maxWidth - _symbolTileSize - 2 * gap - dot;
                   final bool fits =
                       longestWordWidth(context, label, labelStyle) <= beside &&
                       longestWordWidth(
@@ -496,7 +500,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: gap,
                     children: <Widget>[
-                      if (fits) _emojiTile(look.emoji, colors),
+                      if (fits) _symbolTile(look.symbol, colors),
                       Expanded(
                         child: fits
                             ? texts
@@ -504,7 +508,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 spacing: 10,
                                 children: <Widget>[
-                                  _emojiTile(look.emoji, colors),
+                                  _symbolTile(look.symbol, colors),
                                   texts,
                                 ],
                               ),
@@ -526,50 +530,51 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     );
   }
 
-  /// Sinnbild, Beschriftung und Beschreibung je Stufe, `:1847-1868`.
+  /// Zeichen, Beschriftung und Beschreibung je Stufe, `:1847-1868`. Die drei
+  /// Zeichen sind eine Reihe: Hügel, zwei Berge, Gipfel.
   ///
   /// Die kürzeren `challenge.easyDesc` und Geschwister gehören zu einem
   /// anderen Bildschirm.
   static const Map<
     PuzzleDifficulty,
-    ({String emoji, String labelKey, String descriptionKey})
+    ({AppSymbol symbol, String labelKey, String descriptionKey})
   >
   _difficultyLook =
       <
         PuzzleDifficulty,
-        ({String emoji, String labelKey, String descriptionKey})
+        ({AppSymbol symbol, String labelKey, String descriptionKey})
       >{
         PuzzleDifficulty.leicht: (
-          emoji: '🚶',
+          symbol: PlaySymbols.hill,
           labelKey: 'challenge.easy',
           descriptionKey: 'challenge.solo.easyLong',
         ),
         PuzzleDifficulty.mittel: (
-          emoji: '🏃',
+          symbol: PlaySymbols.mountains,
           labelKey: 'challenge.medium',
           descriptionKey: 'challenge.solo.mediumLong',
         ),
         PuzzleDifficulty.schwer: (
-          emoji: '🧭',
+          symbol: PlaySymbols.summit,
           labelKey: 'challenge.hard',
           descriptionKey: 'challenge.solo.hardLong',
         ),
       };
 
-  static const double _emojiTileSize = 54;
+  static const double _symbolTileSize = 54;
 
-  /// Die 54er-Kachel mit dem Sinnbild, `:1877-1882`.
-  Widget _emojiTile(String emoji, FactColors colors) {
+  /// Die 54er-Kachel mit dem Zeichen, `:1877-1882`.
+  Widget _symbolTile(AppSymbol symbol, FactColors colors) {
     return Container(
-      width: _emojiTileSize,
-      height: _emojiTileSize,
+      width: _symbolTileSize,
+      height: _symbolTileSize,
       decoration: BoxDecoration(
         color: colors.surface2,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: colors.border2),
       ),
       alignment: Alignment.center,
-      child: WholeWordText(emoji, style: const TextStyle(fontSize: 26)),
+      child: TonedSymbol(symbol, size: 34),
     );
   }
 
@@ -727,7 +732,10 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: <Widget>[
-            const Text('🎲', style: TextStyle(fontSize: 22)),
+            TonedSymbol(
+              PlaySymbols.dice,
+              size: math.min(MediaQuery.textScalerOf(context).scale(28), 48),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

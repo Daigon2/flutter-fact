@@ -19,61 +19,50 @@ import 'package:fact_app/features/facts/application/fact_category.dart';
 enum FactTopic {
   /// Geschichte.
   history(
-    emoji: '📜',
     labelKey: 'tour.genre.history.label',
     categories: <FactCategory>{FactCategory.hist, FactCategory.dark},
   ),
 
   /// Menschen.
   people(
-    emoji: '👤',
     labelKey: 'tour.genre.people.label',
     categories: <FactCategory>{FactCategory.pers},
   ),
 
   /// Architektur.
   architecture(
-    emoji: '🏛',
     labelKey: 'tour.genre.arch.label',
     categories: <FactCategory>{FactCategory.arch, FactCategory.kirche},
   ),
 
   /// Mythos.
   myth(
-    emoji: '🐉',
     labelKey: 'tour.genre.myth.label',
     categories: <FactCategory>{FactCategory.myth},
   ),
 
   /// Kurioses.
   curious(
-    emoji: '🎯',
     labelKey: 'tour.genre.curious.label',
     categories: <FactCategory>{FactCategory.fun, FactCategory.kul},
   ),
 
   /// Natur.
   nature(
-    emoji: '🌳',
     labelKey: 'tour.genre.nature.label',
     categories: <FactCategory>{FactCategory.nat, FactCategory.geo},
   ),
 
   /// Kunst und Kultur.
   arts(
-    emoji: '🎨',
     labelKey: 'tour.genre.arts.label',
     categories: <FactCategory>{FactCategory.kult},
   );
 
-  const FactTopic({
-    required this.emoji,
-    required this.labelKey,
-    required this.categories,
-  });
+  const FactTopic({required this.labelKey, required this.categories});
 
-  /// Das Sinnbild auf der Kachel.
-  final String emoji;
+  /// Die Kategorie, deren Zeichen und Farbe das Thema trägt: seine erste.
+  FactCategory get look => categories.first;
 
   /// Der i18n-Schlüssel der Beschriftung.
   final String labelKey;

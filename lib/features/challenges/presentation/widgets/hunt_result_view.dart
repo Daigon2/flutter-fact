@@ -2,6 +2,10 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -57,6 +61,9 @@ class HuntResultView extends ConsumerWidget {
           stop.status != HuntStopStatus.missed ||
           collected.contains(stop.stop.fact.id),
     );
+    final AppSymbol symbol = solved > 0
+        ? PlaySymbols.partyPopper
+        : AppSymbols.compass;
     final TextStyle line = FactTypography.bodyText.copyWith(
       fontSize: 15,
       height: 1.6,
@@ -72,12 +79,7 @@ class HuntResultView extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                ExcludeSemantics(
-                  child: Text(
-                    solved > 0 ? '🎉' : '🧭',
-                    style: const TextStyle(fontSize: 56),
-                  ),
-                ),
+                TonedSymbol(symbol, size: 72),
                 const SizedBox(height: 8),
                 WholeWordText(
                   strings.text('hunt.result.title'),

@@ -50,14 +50,18 @@
 /// der Kopfkarte steht an ihr selbst.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
@@ -485,6 +489,12 @@ class _CollectionPageState extends ConsumerState<CollectionPage>
     });
     return _step(
       onBack: toShelf,
+      // P143: Ein Buch steht hochkant. Breiter schnitte der Deckel die Türme
+      // seiner Stadt ab.
+      maxWidth: math.max(
+        narrowColumn + 40,
+        MediaQuery.sizeOf(context).height * 0.6,
+      ),
       // Ohne `SafeArea`: der Deckel läuft bis unter die Statusleiste.
       child: LibraryCoverView(
         volume: volume,
@@ -514,16 +524,20 @@ class _CollectionPageState extends ConsumerState<CollectionPage>
 
   /// Eine Stufe im Buch. Die Stufen sind Zustand und keine Routen; ohne den
   /// [PopScope] schloss die Zurück-Taste von Android hier die App (P115).
-  Widget _step({required VoidCallback onBack, required Widget child}) =>
-      PopScope<Object?>(
-        canPop: false,
-        onPopInvokedWithResult: (bool didPop, _) {
-          if (!didPop) {
-            onBack();
-          }
-        },
-        child: child,
-      );
+  /// [maxWidth] nur, wo ein Teil schmaler sein soll als die ganze Seite.
+  Widget _step({
+    required VoidCallback onBack,
+    required Widget child,
+    double maxWidth = PageColumn.tiles,
+  }) => PopScope<Object?>(
+    canPop: false,
+    onPopInvokedWithResult: (bool didPop, _) {
+      if (!didPop) {
+        onBack();
+      }
+    },
+    child: child.inColumn(maxWidth: maxWidth),
+  );
 
   VoidCallback? _findOnMap(LibraryVolume volume) =>
       switch (widget.onFindOnMap) {
@@ -639,6 +653,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage>
     });
     return _step(
       onBack: close,
+      maxWidth: PageColumn.reading,
       child: LibraryReaderView(
         volume: volume,
         page: page,

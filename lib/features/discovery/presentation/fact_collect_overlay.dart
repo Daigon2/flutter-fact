@@ -160,7 +160,7 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
   });
 
   /// Die Zahl, die im Münzflug aufsteigt und rechts oben auf der Karte zum
-  /// Ballon steht (P27b, `{points} 🪙`).
+  /// Ballon steht (P27b).
   ///
   /// **Erforderlich**, und die Begründung samt der drei gemessenen,
   /// widersprüchlichen Zahlen steht an [FactCollectBurst.coinAmount]. Die
@@ -1206,7 +1206,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final bool near = live != null && (live.collects || live.isLocked);
     if (widget.nudge case final Widget nudge when _teaser == null && !near) {
       return Positioned(
-        left: FactTeaserCard.horizontalInset,
+        left: _cardSides.left,
         right: _cardRightInset(safeBottom),
         bottom: mapCardBottom(safeBottom),
         child: AnchorTarget(
@@ -1292,17 +1292,26 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       );
     }
     return Positioned(
-      left: FactTeaserCard.horizontalInset,
+      left: _cardSides.left,
       right: _cardRightInset(safeBottom),
       bottom: mapCardBottom(safeBottom),
       child: AnchorTarget(anchorId: DiscoveryAnchors.bottomCard, child: child),
     );
   }
 
+  ({double left, double right}) get _cardSides {
+    final Size screen = MediaQuery.sizeOf(context);
+    return mapCardSides(
+      screenWidth: screen.width,
+      screenHeight: screen.height,
+      inset: FactTeaserCard.horizontalInset,
+    );
+  }
+
   double _cardRightInset(double safeBottom) => MapTopChrome.cardRightInset(
     context,
     bottomOffset: mapCardBottom(safeBottom),
-    inset: FactTeaserCard.horizontalInset,
+    inset: _cardSides.right,
   );
 
   /// Der Fakt, auf den unten Karte oder Pille zeigen, gesetzt von
@@ -1381,7 +1390,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       _dailyHeldFrom = fix == null ? null : mapPositionOf(fix);
     }
     return Positioned(
-      left: FactTeaserCard.horizontalInset,
+      left: _cardSides.left,
       right: _cardRightInset(safeBottom),
       bottom: mapCardBottom(safeBottom),
       child: AnchorTarget(
@@ -1551,6 +1560,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       categoryName: _categoryNameOf(teaser.factId, teaser.style, strings),
       // Gäste bekommen nie welche (E-721).
       coins: collected || offline || isGuest ? null : widget.coinAmount,
+      coinsLabel: strings.text('fact.coinsLabel'),
       wholeLine: offline,
       line: collected
           ? strings.text('map.teaser.collected')

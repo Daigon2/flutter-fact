@@ -8,6 +8,12 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -282,9 +288,8 @@ class FactPage extends ConsumerStatefulWidget {
 
   /// Der Vorlesen-Knopf unter dem Titel, `screen-fact.jsx:543-562`.
   ///
-  /// Ein Schlüssel und nicht die Suche über das Emoji: das `⏸` wechselt mit
-  /// dem Zustand, und ein Test, der über den Text sucht, prüfte dann die
-  /// Beschriftung statt den Knopf.
+  /// Ein Schlüssel und nicht die Suche über das Zeichen: es wechselt mit dem
+  /// Zustand.
   static const Key listenKey = Key('fact-listen');
 
   /// Mehr oder weniger anzeigen, `:610-616`.
@@ -933,7 +938,11 @@ class _FactPageState extends ConsumerState<FactPage> {
         // „Zu weit“ ohne Entfernung kommt nur vor, wenn Ortung oder
         // Koordinate fehlen; dann ist es derselbe Fall wie ohne Ortung,
         // `distLabel == null` in `:893`.
-        return _lockedButton(strings.text('fact.gpsRequired'), palette);
+        return _lockedButton(
+          strings.text('fact.gpsRequired'),
+          palette,
+          symbol: AppSymbols.pin,
+        );
     }
   }
 
@@ -1037,8 +1046,16 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   /// Der gesperrte Knopf, `:893-900`: deckend, ohne Rand, Text in `ink2`.
-  Widget _lockedButton(String label, FactDetailPalette palette) {
+  Widget _lockedButton(
+    String label,
+    FactDetailPalette palette, {
+    AppSymbol? symbol,
+  }) {
     final bool light = palette == FactDetailPalette.light;
+    final TextStyle style = FactTypography.heading.copyWith(
+      fontSize: 15,
+      color: palette.ink2,
+    );
     return Semantics(
       key: FactPage.collectButtonKey,
       button: true,
@@ -1056,14 +1073,14 @@ class _FactPageState extends ConsumerState<FactPage> {
           borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: const <BoxShadow>[_collectButtonShadow],
         ),
-        child: WholeWordText(
-          label,
-          textAlign: TextAlign.center,
-          style: FactTypography.heading.copyWith(
-            fontSize: 15,
-            color: palette.ink2,
-          ),
-        ),
+        child: symbol == null
+            ? WholeWordText(label, textAlign: TextAlign.center, style: style)
+            : SymbolText(
+                label,
+                symbol: symbol,
+                textAlign: TextAlign.center,
+                style: style,
+              ),
       ),
     );
   }
@@ -1747,13 +1764,8 @@ class _FactPageState extends ConsumerState<FactPage> {
           border: Border.fromBorderSide(BorderSide(color: palette.border)),
           borderRadius: const BorderRadius.all(Radius.circular(14)),
         ),
-        child: Text.rich(
-          TextSpan(
-            children: <InlineSpan>[
-              const TextSpan(text: '🇩🇪 ', semanticsLabel: ''),
-              TextSpan(text: strings.text('fact.onlyGerman')),
-            ],
-          ),
+        child: Text(
+          strings.text('fact.onlyGerman'),
           style: FactTypography.bodyEmphasis.copyWith(
             fontSize: 13,
             color: palette.ink2,
@@ -1848,12 +1860,17 @@ class _FactPageState extends ConsumerState<FactPage> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // `⏸` und `🎧`, `:560`. Emoji und kein `Icons`-Symbol: die
-              // Quelle zeichnet den Knopf so.
-              WholeWordText(
-                showPause ? '⏸' : '🎧',
-                style: const TextStyle(fontSize: 18, height: 1),
-              ),
+              if (showPause)
+                SymbolIcon(
+                  PlaySymbols.pause,
+                  size: _symbolSize(20, atMost: 40),
+                  colors: SymbolColors.ink(foreground),
+                )
+              else
+                TonedSymbol(
+                  AppSymbols.headphones,
+                  size: _symbolSize(24, atMost: 44),
+                ),
               // `gap: 8`, `:552`.
               const SizedBox(width: 8),
               Flexible(
@@ -1871,6 +1888,11 @@ class _FactPageState extends ConsumerState<FactPage> {
       ),
     );
   }
+
+  /// So groß wie [atOne] bei normaler Schrift. Es wächst mit, lässt dem Text
+  /// daneben aber den Platz.
+  double _symbolSize(double atOne, {required double atMost}) =>
+      math.min(MediaQuery.textScalerOf(context).scale(atOne), atMost);
 
   /// `:564-579`, die Pillen unter dem Vorlesen-Knopf, oder `null`, wenn es
   /// keine gibt.
@@ -1891,14 +1913,14 @@ class _FactPageState extends ConsumerState<FactPage> {
       // `factField(fact, 'ort', lang) || 'Passau'` im alten Stand. Der
       // Ersatzwert ist **nicht** übernommen, und die Quelle hat ihn im
       // Oktober selbst gestrichen. Ohne Ort entfällt die Pille.
-      if (place.isNotEmpty) _pill(Icons.place, place, palette),
+      if (place.isNotEmpty) _pill(AppSymbols.pin, place, palette),
       // `distLabel + ' ' + t('fact.away')`, `:569`, nur mit Ortung. Bis P38
       // stand ohne Ortung hier `fact.gpsRequired`; den Satz sagt seit
       // Oktober der gesperrte Knopf unten, und nur, solange es etwas zu
       // sammeln gibt.
       if (distance != null)
         _pill(
-          Icons.straighten,
+          AppSymbols.route,
           // Genauer ist keine Ortung, und „0 m entfernt“ sagt niemand (E-560).
           distance < 10
               ? strings.text('map.cities.here')
@@ -1913,7 +1935,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     return Wrap(spacing: 8, runSpacing: 8, children: pills);
   }
 
-  Widget _pill(IconData icon, String text, FactDetailPalette palette) {
+  Widget _pill(AppSymbol symbol, String text, FactDetailPalette palette) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -1921,21 +1943,13 @@ class _FactPageState extends ConsumerState<FactPage> {
         border: Border.fromBorderSide(BorderSide(color: palette.border)),
         borderRadius: const BorderRadius.all(Radius.circular(999)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(icon, size: 16, color: palette.ink2, applyTextScaling: true),
-          const SizedBox(width: 5),
-          Flexible(
-            child: WholeWordText(
-              text,
-              style: FactTypography.bodyText.copyWith(
-                fontSize: 13,
-                color: palette.ink2,
-              ),
-            ),
-          ),
-        ],
+      child: SymbolText(
+        text,
+        symbol: symbol,
+        style: FactTypography.bodyText.copyWith(
+          fontSize: 13,
+          color: palette.ink2,
+        ),
       ),
     );
   }
@@ -2027,7 +2041,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   ///
   /// Überschrift `fact.teaserRest`, wenn es noch mehr zu lesen gäbe, sonst
   /// `fact.teaserCollect`; darunter die Entfernung oder die Bitte, den
-  /// Standort einzuschalten. 🚶 mit Ortung, 📍 ohne.
+  /// Standort einzuschalten. Der Weg mit Ortung, der Ort ohne.
   Widget _teaserNote(
     Fact fact,
     FactCategory look,
@@ -2061,11 +2075,9 @@ class _FactPageState extends ConsumerState<FactPage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            ExcludeSemantics(
-              child: WholeWordText(
-                distance == null ? '📍' : '🚶',
-                style: const TextStyle(fontSize: 22, height: 1.2),
-              ),
+            TonedSymbol(
+              distance == null ? AppSymbols.pin : AppSymbols.route,
+              size: _symbolSize(28, atMost: 44),
             ),
             // `gap: 12`, `:595`.
             const SizedBox(width: 12),

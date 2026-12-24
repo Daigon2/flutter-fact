@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -628,23 +629,18 @@ class _Capsule extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  ExcludeSemantics(
-                    child: MediaQuery.withNoTextScaling(
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(category.colorArgb),
-                        ),
-                        child: KeepWordsWhole(
-                          child: Text(
-                            category.emoji,
-                            style: const TextStyle(fontSize: 18, height: 1),
-                          ),
-                        ),
-                      ),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(category.colorArgb),
+                    ),
+                    child: SymbolIcon(
+                      category.symbol,
+                      size: 36 * symbolInBalloon,
+                      colors: SymbolColors.argb(category.symbolArgb),
                     ),
                   ),
                   const SizedBox(width: 10),

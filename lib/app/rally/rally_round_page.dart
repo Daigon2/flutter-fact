@@ -39,6 +39,7 @@ class RallyRoundPage extends ConsumerWidget {
     required this.onOpenFact,
     required this.waitingRoom,
     required this.onCreateAccount,
+    required this.onPickTeam,
     this.onReport,
     super.key,
   });
@@ -54,6 +55,9 @@ class RallyRoundPage extends ConsumerWidget {
 
   /// Führt zum Anlegen eines Kontos.
   final VoidCallback onCreateAccount;
+
+  /// Führt ein abgelöstes Teamhandy zur Auswahl des Teams.
+  final ValueChanged<RoundId> onPickTeam;
 
   /// Meldet eine Person.
   final ValueChanged<RoundMember>? onReport;
@@ -101,6 +105,7 @@ class RallyRoundPage extends ConsumerWidget {
       ),
       waitingRoom: waitingRoom,
       onCreateAccount: onCreateAccount,
+      onPickTeam: onPickTeam,
       onReport: onReport,
     );
   }
