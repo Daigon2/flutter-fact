@@ -569,8 +569,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß.
   Gebaut wird in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.
-- [ ] **P145 Test am Emulator**: Symbole, Tablets und verabredete Rallye angesehen am 24.12.2026.
-  E-872 und E-873 behoben, E-869 bis E-871 und E-874 bis E-878 in Arbeit, dazu J311 und J312.
+- [x] **P145 Test am Emulator**: Symbole, Tablets und verabredete Rallye angesehen am 24.12.2026.
+  Alle Funde behoben bis auf E-875 (Mausrad über der Figur, braucht ein Gerät) und E-908 (J325).
 - [x] **P143 Tablets** (J218, E-682, E-727, E-728), `p143-tablets.md`. Janek, 24.12.2026: nicht
   ausschließen, sondern anpassen. Größere Schrift, Seiten als Spalte, Karte unten quer neben der Figur,
   Drehen ohne Verlust. Offen: ein echtes Tablet vor dem Start (Liste dort), iPad-Fassung (J300),

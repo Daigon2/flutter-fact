@@ -199,6 +199,9 @@ once they are on, so they need more thought.
     stays strict. Recommendation: yes.
   - **D115:** autosave sends the whole plan about a second after the last change. Rate limit of roughly 30 calls a
     minute per account. Recommendation: yes.
+- **D121 (rally, appointments in the past, nothing is live):** `rally_list_plans` returns `city_offset`, the distance of
+  the city to UTC, and the server refuses an appointment that is over at the meeting point with
+  `22023 appointment in the past`. Without the field the app uses the clock of the phone. Recommendation: yes.
 
 That makes seven drafts. **Suggested order:** #130 (account deletion, needed for version 1), #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).
