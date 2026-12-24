@@ -379,6 +379,63 @@ void main() {
     expect(find.text('Schon verabredet'), findsOneWidget);
   });
 
+  testWidgets('Mit offener Tastatur bleibt jedes Feld erreichbar, auch klein '
+      'mit großer Schrift', (WidgetTester tester) async {
+    final PlannerOnScreen screen = await openAt(
+      tester,
+      2,
+      look: const PhoneLook(size: Size(320, 568), textScale: 3),
+    );
+    screen.notifier
+      ..write(PlannerStep.own)
+      ..writeQuestion('Was lag hier?', kind: AnswerKind.choice)
+      ..toSolution();
+    await tester.pumpAndSettle();
+    const double keyboard = 240;
+    tester.view.viewInsets = const FakeViewPadding(bottom: keyboard * 3);
+    await tester.pumpAndSettle();
+    for (final int i in <int>[0, 1]) {
+      await write(SolutionStep.fieldKey(i), 'Antwort $i');
+      await tester.ensureVisible(find.byKey(SolutionStep.fieldKey(i)));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(SolutionStep.fieldKey(i))).bottom,
+        lessThanOrEqualTo(568 - keyboard),
+        reason: 'Feld $i',
+      );
+      expect(tester.takeException(), isNull);
+    }
+    await tester.ensureVisible(find.byKey(RallyPlannerPage.nextKey));
+    await screen.next();
+    expect(screen.at(2).question, isA<OwnQuestion>());
+    expect(find.text('Deine Frage'), findsOneWidget);
+  });
+
+  testWidgets('Mit Vorlesen: Felder haben Namen, die Vorschau keine Knöpfe', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    final PlannerOnScreen screen = await openAt(tester, 2);
+    screen.notifier
+      ..write(PlannerStep.own)
+      ..writeQuestion('Was lag hier?', kind: AnswerKind.choice)
+      ..toSolution();
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.byKey(SolutionStep.fieldKey(0))),
+      isSemantics(label: 'Richtige Antwort', isTextField: true),
+    );
+    await write(SolutionStep.fieldKey(0), 'Ein Schlüssel');
+    await write(SolutionStep.fieldKey(1), 'Ein Schuh');
+    screen.notifier.show(PlannerStep.preview);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.text('Ein Schlüssel')),
+      isSemantics(hasTapAction: false),
+    );
+    handle.dispose();
+  });
+
   for (final PhoneLook look in <PhoneLook>[
     const PhoneLook(size: Size(320, 568), textScale: 3),
     const PhoneLook(isDark: true),

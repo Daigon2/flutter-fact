@@ -1190,7 +1190,7 @@ einen Anschluss. `rallyPlansProvider` steht seit R16 in `rally_composition.dart`
 Kennung gehört zu einem Speichern: Ändert sich der Inhalt, solange eines unterwegs ist, wartet der neue bis zur Antwort und bekommt
 eine neue Kennung. Lädt die Person ihre Pläne und sind es `PlanRules.maxPlans`, sagt die App es vor dem Bauen. So gebaut, siehe 6.13.
 
-**Für R15.** „1,5“ und „1.5“ in `PlanNumber` lesen.
+„1,5“ und „1.5“ liest `readDigits` seit R15.
 
 **Für R16.** `rally_open_planned` prüft mit `RallyPlanCheck(...).isPlayable`, dazu den Wortfilter für den Titel. `PlanHasErrors`
 bekommt die Meldungen gleich mit, sie nennen ihre Station. Der Plan bleibt beim Anlegen unverändert.
