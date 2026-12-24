@@ -108,8 +108,9 @@ Leitung und Gäste), Rallye zusammenstellen, die Karte am Weg zur Station.
 **Bleibt vorerst Emoji (J189):** Sticker im Kiosk, Herz, Plätze 1 bis 3, Mannschaften der Rallye. Die
 Flaggen an den Stadtkugeln der Karte (`map_city_orbs.dart`) sind Frage J290.
 
-**Danach:** `tool/store_bilder/szene.js` malt die Store-Bilder noch mit Emojis und altem Kirchenblau
-(E-822). Neu erzeugen, wenn alle Teile fertig sind.
+**Store-Bilder (E-822):** `tool/store_bilder/szene.js` bekommt Zeichen und Farben jetzt bei jedem Lauf aus
+`FactCategory` und `AppSymbols`, siehe `p100-store-bilder.md`. Die acht Bilder ohne Text und die Feature-Grafik
+unter `docs/store/screenshots/google-play/` sind noch die alten.
 
 ## Farben für Teil 2 bis 4
 
