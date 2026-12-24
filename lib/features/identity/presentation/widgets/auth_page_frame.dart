@@ -1,3 +1,4 @@
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_top_glow.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,7 @@ class AuthPageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final EdgeInsets bars = MediaQuery.paddingOf(context);
+    final double side = sideRoom(MediaQuery.sizeOf(context).width);
     return Scaffold(
       backgroundColor: context.factColors.bg,
       body: Stack(
@@ -53,9 +55,11 @@ class AuthPageFrame extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                top: topInset,
-                bottom: bottomInset + bars.bottom,
+              padding: EdgeInsets.fromLTRB(
+                side,
+                topInset,
+                side,
+                bottomInset + bars.bottom,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -46,6 +46,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_coin.dart';
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
@@ -205,7 +206,9 @@ class MapTopChrome extends ConsumerStatefulWidget {
         mapCardSmallestHeight;
     final double buttonBottom =
         MediaQuery.paddingOf(context).top + compassTop + compassSize;
-    return highestTop < buttonBottom ? modeToggleSideBand : inset;
+    return highestTop < buttonBottom
+        ? math.max(modeToggleSideBand, inset)
+        : inset;
   }
 
   /// Name der Stadt unter der Kartenmitte, `screen-map.jsx:3114`.
@@ -466,13 +469,22 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                           ),
                           child: AnchorTarget(
                             anchorId: DiscoveryAnchors.city,
-                            child: MapCityPill(
-                              palette: palette,
-                              name: cityName,
-                              onTap: onCityTap,
-                              tooltip: strings.text(
-                                'map.cityListAria',
-                                params: <String, String>{'city': cityName},
+                            // Auf Handys wird der Name nur so groß, wie Platz
+                            // ist. Auf einem Tablet ist immer Platz, und er
+                            // wüchse bis unter die Standortmeldung (P143).
+                            child: MediaQuery.withClampedTextScaling(
+                              maxScaleFactor:
+                                  isBigScreen(MediaQuery.sizeOf(context))
+                                  ? 2
+                                  : double.infinity,
+                              child: MapCityPill(
+                                palette: palette,
+                                name: cityName,
+                                onTap: onCityTap,
+                                tooltip: strings.text(
+                                  'map.cityListAria',
+                                  params: <String, String>{'city': cityName},
+                                ),
                               ),
                             ),
                           ),

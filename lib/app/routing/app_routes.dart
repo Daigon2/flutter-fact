@@ -86,6 +86,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
@@ -698,7 +699,10 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      const _OverviewAware(tab: ShellTab.collection, builder: _collection);
+      const _OverviewAware(
+        tab: ShellTab.collection,
+        builder: _collection,
+      ).inColumn(maxWidth: PageColumn.tiles);
 
   /// P10: der eigene Platz gehört `progression`, der Weg ins Profil der App.
   static Widget _collection(int overviewRequests) => Consumer(
@@ -837,7 +841,7 @@ class ChallengesRoute extends GoRouteData with $ChallengesRoute {
         ),
       ),
     ),
-  );
+  ).inColumn(maxWidth: PageColumn.tiles);
 }
 
 /// Reicht den Zähler „aktiver Tab erneut angetippt“ an die Wurzelseite (P32).
@@ -959,7 +963,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
               : null,
           appVersion: appVersionLabel,
         ),
-  );
+  ).inColumn(maxWidth: PageColumn.tiles);
 }
 
 /// Das Impressum, `/profile/imprint` (P83).
@@ -974,7 +978,7 @@ class ImprintRoute extends GoRouteData with $ImprintRoute {
   Widget build(BuildContext context, GoRouterState state) => ImprintPage(
     onClose: () =>
         context.canPop() ? context.pop() : const ProfileRoute().go(context),
-  );
+  ).inColumn();
 }
 
 /// Alle Bildnachweise der Stadt-Intros, `/profile/image-credits` (P95). Im
@@ -989,7 +993,7 @@ class CityPictureCreditsRoute extends GoRouteData
       CityPictureCreditsPage(
         onClose: () =>
             context.canPop() ? context.pop() : const ProfileRoute().go(context),
-      );
+      ).inColumn();
 }
 
 /// Die eigenen Blocks, `/profile/blocked` (P98). Im Zweig des Profils wie das
@@ -1004,7 +1008,7 @@ class BlockedPeopleRoute extends GoRouteData with $BlockedPeopleRoute {
         context.canPop() ? context.pop() : const ProfileRoute().go(context),
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
-  );
+  ).inColumn();
 }
 
 /// „Meine Kommentare“, `/profile/comments` (P129d). Hinter `NEW_FEATURES`.
@@ -1025,7 +1029,7 @@ class MyCommentsRoute extends GoRouteData with $MyCommentsRoute {
     // Wie beim Gemerkten: aus der Ferne steht dort nur der erste Absatz,
     // solange die Geschichte nicht gesammelt ist.
     onOpenStory: (int factId) => FactRoute(factId: factId).go(context),
-  );
+  ).inColumn();
 }
 
 /// Die Prüfseite der Moderation, `/profile/review` (P129e). Ohne Eintrag im
@@ -1046,7 +1050,7 @@ class CommentReviewRoute extends GoRouteData with $CommentReviewRoute {
         onSignIn: () => unawaited(
           const LoginRoute(returnToOrigin: true).push<void>(context),
         ),
-      );
+      ).inColumn();
 }
 
 /// Was der Pass im Profil zeigt (P60), aus fünf Features zusammengesetzt.
@@ -1331,7 +1335,7 @@ class RallyNewRoute extends GoRouteData with $RallyNewRoute {
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
     onShowRound: () => const RallyRoundRoute().pushReplacement(context),
-  );
+  ).inColumn();
 }
 
 /// Mit einem Code beitreten, `/rally/join` (P126).
@@ -1350,7 +1354,7 @@ class RallyJoinRoute extends GoRouteData with $RallyJoinRoute {
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
     onShowRound: () => const RallyRoundRoute().pushReplacement(context),
-  );
+  ).inColumn();
 }
 
 /// Die eigene Runde, `/rally/round` (P126): Warteraum, Spiel und Ergebnis je
@@ -1373,7 +1377,7 @@ class RallyRoundRoute extends GoRouteData with $RallyRoundRoute {
     onOpenFact: (int factId) => FactRoute(factId: factId).go(context),
     onCreateAccount: () =>
         unawaited(const SignupRoute(returnToOrigin: true).push<void>(context)),
-  );
+  ).inColumn();
 }
 
 /// Zurück, oder zu „Spielen“, wenn darunter nichts liegt.
@@ -1520,7 +1524,7 @@ class EditorialRoute extends GoRouteData with $EditorialRoute {
         context.canPop() ? context.pop() : const ProfileRoute().go(context),
     onSignIn: () =>
         unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
-  );
+  ).inColumn();
 }
 
 /// Eine eigene Geschichte lesen, `/my-story/…` (P107).
@@ -1574,7 +1578,7 @@ class MyStoryRoute extends GoRouteData with $MyStoryRoute {
                 )
               : null,
         ),
-  );
+  ).inColumn();
 }
 
 void _toCreator(BuildContext context, WidgetRef ref, CreatorEntry entry) {
@@ -1658,7 +1662,7 @@ class KioskRoute extends GoRouteData with $KioskRoute {
         },
       );
     },
-  );
+  ).inColumn(maxWidth: PageColumn.tiles);
 }
 
 /// Die Anmeldung, `/login`.

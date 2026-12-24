@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
@@ -43,6 +44,7 @@ Future<void> showLevelPathSheet(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
     constraints: BoxConstraints(
+      maxWidth: PageColumn.reading,
       maxHeight: MediaQuery.sizeOf(context).height * 0.88,
     ),
     builder: (context) => LevelPathSheet(onOpenKiosk: onOpenKiosk),

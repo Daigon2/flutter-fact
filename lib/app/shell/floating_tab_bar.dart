@@ -5,6 +5,7 @@ import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/shell_tab_icon.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -125,10 +126,13 @@ class FloatingTabBar extends ConsumerWidget {
       'Die Linse rechnet mit vier Spalten, chrome.jsx:126.',
     );
 
+    // P143: auf einem Tablet mittig und nicht breiter als [narrowColumn].
+    final double side =
+        sideInset + sideRoom(MediaQuery.sizeOf(context).width - 2 * sideInset);
     return Padding(
       padding: EdgeInsets.only(
-        left: sideInset,
-        right: sideInset,
+        left: side,
+        right: side,
         // `paddingOf` und nicht `viewPaddingOf`: bei offener Tastatur schiebt
         // der `Scaffold` die Leiste über die Tastatur, und dort gibt es keinen
         // Home-Indicator, dem man ausweichen müsste.
