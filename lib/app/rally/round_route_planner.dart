@@ -5,6 +5,7 @@ import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/rally/domain/round_route.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
+import 'package:fact_app/features/rally/domain/station_order.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -50,7 +51,6 @@ const double _spotSearchMeters = 1500;
 const double _spotRadiusMeters = 500;
 const double _farthestStartMeters = 5000;
 
-const double _detour = 1.3;
 const double _metersPerSecond = 4000 / 3600;
 const Duration _timePerStation = Duration(minutes: 4);
 
@@ -64,8 +64,9 @@ const Set<String> _notForARound = <String>{
   'image',
 };
 
-Duration _walkingTime(double airMeters) =>
-    Duration(seconds: (airMeters * _detour / _metersPerSecond).ceil());
+Duration _walkingTime(double airMeters) => Duration(
+  seconds: (airMeters * RoundRules.detour / _metersPerSecond).ceil(),
+);
 
 RoundRoute? _plan(List<_Place> all, RouteWish wish, String languageCode) {
   final MapPosition here = _position(wish.start);
@@ -119,7 +120,7 @@ RoundRoute? _plan(List<_Place> all, RouteWish wish, String languageCode) {
     startName: movedTo?.nameIn(languageCode),
     walkMeters: walk,
     walkTime: _walkingTime(walk),
-    lengthMeters: route.airMeters * _detour,
+    lengthMeters: route.airMeters * RoundRules.detour,
     time: route.time + _walkingTime(walk),
     stations: <RouteStation>[
       for (final _Stop stop in route.stations)
@@ -281,13 +282,16 @@ final class _Route {
         return none;
       }
       final Iterable<double> lengths = <double>[
-        for (int team = 0; team < wish.teamCount; team++)
-          _airMeters(
-            start,
-            stations,
-            // Wie der Server die zweite Reihenfolge bildet.
-            offset: (team * stations.length / wish.teamCount).round(),
-          ),
+        for (int team = 1; team <= wish.teamCount; team++)
+          airMetersAlong(<RoundPoint>[
+            _point(start),
+            for (final int i in stationOrder(
+              team: team,
+              teamCount: wish.teamCount,
+              stationCount: stations.length,
+            ))
+              _point(stations[i].place.position),
+          ]),
       ];
       final Duration time =
           _walkingTime(lengths.reduce(math.max)) +
@@ -308,22 +312,6 @@ final class _Route {
   final double airMeters;
 
   final Duration time;
-}
-
-double _airMeters(
-  MapPosition start,
-  List<_Stop> stations, {
-  required int offset,
-}) {
-  double sum = 0;
-  MapPosition last = start;
-  for (int i = 0; i < stations.length; i++) {
-    final MapPosition next =
-        stations[(i + offset) % stations.length].place.position;
-    sum += last.distanceInMetersTo(next);
-    last = next;
-  }
-  return sum;
 }
 
 List<_Stop> _pick(MapPosition start, List<_Place> pool, int count) {

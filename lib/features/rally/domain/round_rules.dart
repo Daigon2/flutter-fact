@@ -48,6 +48,9 @@ abstract final class RoundRules {
   /// Höchstens so viel Ungenauigkeit rechnen wir der Ortung an.
   static const double arrivalAccuracyMeters = 40;
 
+  /// So viel länger als die Luftlinie ist ein Fußweg.
+  static const double detour = 1.3;
+
   /// So lange nach dem Zeitende zählt noch, was ankommt.
   static const Duration overtime = Duration(seconds: 60);
 

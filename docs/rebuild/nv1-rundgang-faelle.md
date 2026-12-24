@@ -14,7 +14,7 @@ Naht: `planTour` und `editTour`, reine Funktionen. Keine Uhr, kein Netz.
 | P4 | jeder Startpunkt und jede Zeit aus P1 | geplant | nie über der Zeit, kein Teilstück über der Grenze seiner Stufe, auch nach dem Glätten |
 | P5 | Fakt genau 900 m vom Start, genau 650 m zum nächsten | geplant | erlaubt; einen Meter weiter erst in der gelockerten Stufe |
 | P6 | letzter Stopp 22 m vor dem Start | geplant | er ist Nummer 1, der Weg ist gleich lang |
-| P7 | 30 Minuten, wo erst 60 reichen | geplant | `TooFewStories(2, enoughFromMinutes: 60)` |
+| P7 | 30 Minuten, wo erst 40 reichen | geplant | `TooFewStories(2, enoughFromMinutes: 40)`, gesucht wird in Zehnern bis 240 (P133) |
 | P8 | zwei Fakten in ganz Reichweite | geplant | `TooFewStories(2, enoughFromMinutes: null)` |
 | P9 | keine Fakten, Fakten ohne Ort | geplant | `TooFewStories(0, null)`, kein Fehler |
 | P10 | vier passende Fakten, fünf passende | geplant mit Thema | bei vier gemischte Route mit `matchingStops`, bei fünf nur passende |
@@ -23,7 +23,7 @@ Naht: `planTour` und `editTour`, reine Funktionen. Keine Uhr, kein Netz.
 | P13 | Route mit 7 Stopps | Stopp entfernt | sechs Stopps, übrige gleich, die Nummer ist gesperrt |
 | P14 | danach „+ 1“ | bearbeitet | ein anderer Stopp kommt, nicht der entfernte |
 | P15 | 20 Stopps, oder nichts mehr in Reichweite | „+ 1“ | derselbe Plan |
-| P16 | ein Stopp | entfernt | derselbe Plan |
+| P16 | drei Stopps | entfernt | derselbe Plan (P133) |
 | P17 | gesammelt, vorgemerkt, archiviert, ohne Ort, eigene in Prüfung, eigene veröffentlichte | Topf gebildet | nur die letzte ist drin |
 
 ## 2. Tests für den laufenden Rundgang und den Speicher (RG4)
@@ -157,7 +157,7 @@ S4: 149 m und 150 m Abstand, S5: unbekannte Stadt, jeweils Abbruch mit Grund (be
 | K8 | Screenreader | Vorschau offen | jede Zeile sagt Nummer, Kategorie, Entfernung, Knöpfe einzeln benannt |
 | K9 | dunkel, 320 dp | gezeigt | lesbar, kein Überlauf |
 | K10 | Vorschau offen | „Losgehen“ zweimal schnell getippt | ein Rundgang |
-| K11 | „+ 1“, wenn nichts mehr passt; letzter Stopp entfernt | getippt | Satz; nichts |
+| K11 | „+ 1“, wenn nichts mehr passt; bei drei Stopps entfernt | getippt | Satz; nichts (P133) |
 | K12 | Stopps geändert | Zeit umgestellt, Frage verneint | Stopps und alte Zeit bleiben |
 
 **RG7, Naht: Unterwegs-Ansicht mit Ersatz für Ortung, Uhr und Speicher.**

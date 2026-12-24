@@ -21,6 +21,7 @@ final SavedTourProposal _proposal = SavedTourProposal(
   ),
   minutes: 90,
   topics: const <String>['history', 'myth'],
+  hasHighlights: true,
   stops: const <int>[3, 1, 2],
   removed: const <int>[7],
   changedAt: tourStartedAt,
@@ -136,7 +137,16 @@ void main() {
       expect(SavedTour.tryFromPayload(run()), isNotNull);
       expect(SavedTour.tryFromPayload(proposal(const {})), isNotNull);
 
+      // Ein Vorschlag von vor P133 kennt keine Highlights und gilt weiter.
+      final Map<String, Object?> older = proposal(const {});
+      (older['content']! as Map<String, Object?>).remove('highlights');
+      expect(
+        (SavedTour.tryFromPayload(older)! as SavedTourProposal).hasHighlights,
+        isFalse,
+      );
+
       final Map<String, String> broken = <String, String>{
+        'Highlights keine Antwort': jsonEncode(proposal({'highlights': 'ja'})),
         'kein JSON': 'kein json',
         'keine Abbildung': '[1]',
         'fremde Version': jsonEncode(run()..['version'] = 2),

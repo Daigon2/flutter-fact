@@ -161,6 +161,11 @@ void main() {
     expect(path(container), '/hunt-story/1');
     expect(find.byType(FactPage), findsOneWidget);
     expect(find.text('Text 1'), findsOneWidget);
+    // E-723: ohne `Material` darunter unterstreicht Flutter alles gelb.
+    expect(
+      DefaultTextStyle.of(tester.element(find.text('Text 1'))).style.decoration,
+      isNot(TextDecoration.underline),
+    );
 
     await tapOn(tester, FactPage.backButtonKey);
     expect(find.byType(FactPage), findsNothing);
