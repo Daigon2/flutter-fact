@@ -132,7 +132,8 @@ add(handy(P2, '01-karte'));
 }
 // Türme der Frauenkirche: Spitze immer unter dem Knopf für den Tipp, auf dem Tablet unter „Mehr über München“
 {
-  const tief = TAB ? 1668 : auf(P4, 40, 1640)[1] + 36;
+  // Im Englischen hat die Geschichte auf 7 Zoll eine Zeile mehr, die Knöpfe sitzen tiefer.
+  const tief = TAB ? (T7 && L === 'en' ? 1712 : 1668) : auf(P4, 40, 1640)[1] + 36;
   if (D) add(`<img src="${FOTO}/turm.png" style="left:3280px;top:${tief - 30}px;filter:saturate(.95) brightness(1.02) drop-shadow(10px 6px 16px rgba(20,10,4,.5))">`);
   else add(`<img src="${OUT}/teile/turm.png" style="left:-54px;top:${tief - 1322}px;width:5400px;filter:drop-shadow(12px 8px 16px rgba(74,50,24,.4))">`);
 }
