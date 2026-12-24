@@ -16,6 +16,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/reveal_in_row.dart';
 import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
@@ -261,15 +262,20 @@ class _KioskPageState extends ConsumerState<KioskPage> {
           spacing: 6,
           children: <Widget>[
             for (final KioskCategory c in categories)
-              _PillButton(
+              Builder(
                 key: KioskPage.tabKey(c.key),
-                label: strings.text(c.titleKey),
-                filled: c.key == category.key,
-                selected: c.key == category.key,
-                onTap: () => setState(() {
-                  _category = c.key;
-                  _openSlot = null;
-                }),
+                builder: (BuildContext context) => _PillButton(
+                  label: strings.text(c.titleKey),
+                  filled: c.key == category.key,
+                  selected: c.key == category.key,
+                  onTap: () {
+                    revealInRow(context);
+                    setState(() {
+                      _category = c.key;
+                      _openSlot = null;
+                    });
+                  },
+                ),
               ),
           ],
         ),
