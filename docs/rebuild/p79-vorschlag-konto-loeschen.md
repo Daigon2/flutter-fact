@@ -30,7 +30,7 @@ The Edge Function `delete-account` does 1 to 4 in one call and checks its secret
 
 ## Decisions
 
-- **D74.** `append_only()` lets rows of a closed account go: only `delete`, only on ten triggers that name the account column. A revision
+- **D74.** `append_only()` lets rows of a closed account go: only `delete`, only on nine triggers that name the account column. A revision
   can only be emptied, and only for a story its author wanted removed.
 - **D75.** The foreign key from `profiles` to `auth.users` is gone. A trigger refuses to delete a login whose data is still there.
 - **D76.** The database starts the hourly run itself (`pg_cron`, `pg_net`). Address and **publishable** key are in the Vault. Supabase
