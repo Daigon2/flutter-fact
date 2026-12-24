@@ -70,7 +70,7 @@ class PageBackHeader extends StatelessWidget {
                         border: Border.all(color: colors.border2),
                       ),
                       child: WholeWordText(
-                        backLabel,
+                        '‹ $backLabel',
                         style: FactTypography.emphasis.copyWith(
                           fontSize: 13,
                           color: colors.ink,
