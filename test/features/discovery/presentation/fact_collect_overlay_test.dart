@@ -6,6 +6,8 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_coin.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
@@ -74,6 +76,7 @@ import '../../../support/active_hunt_fixtures.dart';
 import '../../../support/app_fonts.dart';
 import '../../../support/fake_location.dart';
 import '../../../support/fake_walking_routes.dart';
+import '../../../support/symbols.dart';
 
 /// Das Sammel-Erlebnis: der Ablauf von einem Tipp bis zum Fakt-Blatt.
 ///
@@ -725,7 +728,7 @@ void main() {
     testWidgets('die Karte sagt es und verspricht keine Coins', (tester) async {
       await stand(tester, online: false);
       expect(find.text(hint), findsOneWidget);
-      expect(find.text('50 🪙'), findsNothing);
+      expect(find.text('50'), findsNothing);
 
       await tap(tester, tapOn('7', 20));
       await tester.pump(const Duration(milliseconds: 400));
@@ -742,7 +745,7 @@ void main() {
       await tester.pump(serverProbeInterval);
       await tester.pump();
       expect(find.text(hint), findsNothing);
-      expect(find.text('50 🪙'), findsOneWidget);
+      expect(find.text('50'), findsOneWidget);
     });
 
     testWidgets('ein Gast bekommt auch mit Netz keine versprochen (E-721)', (
@@ -750,7 +753,7 @@ void main() {
     ) async {
       await stand(tester, online: true, account: null);
       expect(find.text(hint), findsNothing);
-      expect(find.textContaining('🪙'), findsNothing);
+      expect(find.byType(AppCoin), findsNothing);
 
       await tap(tester, tapOn('7', 20));
       await tester.pump(const Duration(milliseconds: 400));
@@ -762,7 +765,7 @@ void main() {
     testWidgets('mit Netz bleibt alles beim Alten', (tester) async {
       await stand(tester, online: true);
       expect(find.text(hint), findsNothing);
-      expect(find.text('50 🪙'), findsOneWidget);
+      expect(find.text('50'), findsOneWidget);
     });
 
     testWidgets('ein Gast bekommt den Satz nicht: Coins gibt es für ihn auch '
@@ -797,13 +800,10 @@ void main() {
 
       await tap(tester, tapOn('7', 320));
 
-      final String emoji = factCategoryStylesByKey['hist']!.emoji;
-      expect(
-        find.text('$emoji ${de.text('cat.hist').toUpperCase()}'),
-        findsOneWidget,
-      );
+      expect(find.text(de.text('cat.hist').toUpperCase()), findsOneWidget);
+      expect(find.byType(AppCoin), findsOneWidget);
       // Die Zahl kommt vom Aufrufer, `MapPage.collectCoinAmount`.
-      expect(find.text('50 🪙'), findsOneWidget);
+      expect(find.text('50'), findsOneWidget);
       // P27a: der Titel bleibt geheim, bis man vor Ort ist. Die PWA zeigt
       // den Hook des Fakts, und weil keiner einen hat, den festen Satz
       // `map.teaser.fallback` (`screen-map.jsx:5947-5952`, J8).
@@ -841,10 +841,9 @@ void main() {
 
       await tap(tester, tapOn('7', 320));
 
-      expect(
-        find.text('${unknownFactCategoryStyle.emoji} RAUMFAHRT'),
-        findsOneWidget,
-      );
+      expect(find.text('RAUMFAHRT'), findsOneWidget);
+      // Der Wegweiser, einmal im Kopf und einmal neben dem Namen.
+      expect(findSymbol(AppSymbols.signpost), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
 
@@ -3267,10 +3266,10 @@ void main() {
       await tap(tester, tapOn('7', 20));
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(find.text('+10 🪙'), findsOneWidget);
+      expect(find.text('+10'), findsOneWidget);
       // Die 12 der Quelle ist ein gemessener Defekt (E-06, Anzeigehälfte) und
       // wird nicht nachgebaut.
-      expect(find.text('+12 🪙'), findsNothing);
+      expect(find.text('+12'), findsNothing);
     });
 
     testWidgets('eine andere übergebene Zahl steht auch anders da', (
@@ -3292,8 +3291,8 @@ void main() {
       await tap(tester, tapOn('7', 20));
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(find.text('+50 🪙'), findsOneWidget);
-      expect(find.text('+10 🪙'), findsNothing);
+      expect(find.text('+50'), findsOneWidget);
+      expect(find.text('+10'), findsNothing);
     });
 
     testWidgets('nach 1400 Millisekunden ist die Animation weg und das Blatt '
@@ -3574,7 +3573,7 @@ void main() {
         await tap(tester, tapOn('7', 320));
 
         expect(find.text(line), findsOneWidget);
-        expect(find.textContaining('🪙'), findsNothing);
+        expect(find.byType(AppCoin), findsNothing);
         expect(
           find.text(
             '320 m · ${strings.text('tour.cta.showWay').toUpperCase()}',
@@ -3607,7 +3606,7 @@ void main() {
       await locateUser(tester);
       await tester.pump();
 
-      expect(find.text('10 🪙'), findsOneWidget);
+      expect(find.text('10'), findsOneWidget);
       expect(find.text(de.text('map.nfb.collect')), findsOneWidget);
     });
   });

@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
@@ -117,8 +119,13 @@ class _HuntResumedToastState extends ConsumerState<HuntResumedToast> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const ExcludeSemantics(
-                        child: Text('🎯', style: TextStyle(fontSize: 22)),
+                      SymbolIcon(
+                        AppSymbols.target,
+                        size: math.min(
+                          MediaQuery.textScalerOf(context).scale(28),
+                          44,
+                        ),
+                        colors: SymbolColors.ink(HuntResumedToast.textColor),
                       ),
                       const SizedBox(width: 12),
                       Flexible(

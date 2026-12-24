@@ -4,10 +4,9 @@
 // Drift prüfen: dart run tool/generate_curated_data.dart --check
 // Neu erzeugen: dart run tool/generate_curated_data.dart
 
-/// Ein bekannter Startpunkt, wörtlich wie in der Quelle.
+/// Ein bekannter Startpunkt, Namen und Ort wie in der Quelle.
 typedef TourStartRecord = ({
   String id,
-  String emoji,
   String nameDe,
   String nameEn,
   double latitude,
@@ -21,7 +20,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
       'München': <TourStartRecord>[
         (
           id: 'muc-marienplatz',
-          emoji: '🏰',
           nameDe: 'Marienplatz',
           nameEn: 'Marienplatz',
           latitude: 48.1373,
@@ -29,7 +27,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'muc-isartor',
-          emoji: '🚪',
           nameDe: 'Isartor',
           nameEn: 'Isar Gate',
           latitude: 48.1352,
@@ -37,7 +34,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'muc-odeonsplatz',
-          emoji: '🦁',
           nameDe: 'Odeonsplatz',
           nameEn: 'Odeonsplatz',
           latitude: 48.1425,
@@ -45,7 +41,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'muc-sendlingertor',
-          emoji: '🧱',
           nameDe: 'Sendlinger Tor',
           nameEn: 'Sendling Gate',
           latitude: 48.134,
@@ -53,7 +48,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'muc-koenigsplatz',
-          emoji: '🏛',
           nameDe: 'Königsplatz',
           nameEn: 'Königsplatz',
           latitude: 48.1455,
@@ -61,7 +55,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'muc-gaertnerplatz',
-          emoji: '🌷',
           nameDe: 'Gärtnerplatz',
           nameEn: 'Gärtnerplatz',
           latitude: 48.1316,
@@ -69,7 +62,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'muc-theresienwiese',
-          emoji: '🎡',
           nameDe: 'Theresienwiese',
           nameEn: 'Theresienwiese (Oktoberfest)',
           latitude: 48.1316,
@@ -77,7 +69,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'muc-chinaturm',
-          emoji: '🌳',
           nameDe: 'Chinesischer Turm',
           nameEn: 'Chinese Tower',
           latitude: 48.1527,
@@ -85,7 +76,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'muc-olympiapark',
-          emoji: '🏟',
           nameDe: 'Olympiapark',
           nameEn: 'Olympic Park',
           latitude: 48.1743,
@@ -95,7 +85,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
       'Rom': <TourStartRecord>[
         (
           id: 'rom-kolosseum',
-          emoji: '🏟',
           nameDe: 'Kolosseum',
           nameEn: 'Colosseum',
           latitude: 41.8902,
@@ -103,7 +92,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'rom-forum',
-          emoji: '🏛',
           nameDe: 'Forum Romanum',
           nameEn: 'Roman Forum',
           latitude: 41.8925,
@@ -111,7 +99,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'rom-pantheon',
-          emoji: '⛪',
           nameDe: 'Pantheon',
           nameEn: 'Pantheon',
           latitude: 41.8986,
@@ -119,7 +106,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'rom-navona',
-          emoji: '⛲',
           nameDe: 'Piazza Navona',
           nameEn: 'Piazza Navona',
           latitude: 41.8992,
@@ -127,7 +113,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'rom-petersplatz',
-          emoji: '✝️',
           nameDe: 'Petersplatz',
           nameEn: 'St Peter\'s Square',
           latitude: 41.9022,
@@ -137,7 +122,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
       'Regensburg': <TourStartRecord>[
         (
           id: 'reg-dom',
-          emoji: '⛪',
           nameDe: 'Dom St. Peter',
           nameEn: 'St Peter\'s Cathedral',
           latitude: 49.0195,
@@ -145,7 +129,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'reg-neupfarrplatz',
-          emoji: '🏛',
           nameDe: 'Neupfarrplatz',
           nameEn: 'Neupfarrplatz',
           latitude: 49.0186,
@@ -153,7 +136,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'reg-haidplatz',
-          emoji: '🏰',
           nameDe: 'Haidplatz',
           nameEn: 'Haidplatz',
           latitude: 49.02,
@@ -161,7 +143,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'reg-bruecke',
-          emoji: '🌉',
           nameDe: 'Steinerne Brücke',
           nameEn: 'Stone Bridge',
           latitude: 49.0216,
@@ -169,7 +150,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'reg-stadtamhof',
-          emoji: '🏘',
           nameDe: 'Stadtamhof',
           nameEn: 'Stadtamhof',
           latitude: 49.0243,
@@ -179,7 +159,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
       'Passau': <TourStartRecord>[
         (
           id: 'pas-domplatz',
-          emoji: '⛪',
           nameDe: 'Domplatz',
           nameEn: 'Cathedral Square',
           latitude: 48.5745,
@@ -187,7 +166,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'pas-rathausplatz',
-          emoji: '🏛',
           nameDe: 'Rathausplatz',
           nameEn: 'Town Hall Square',
           latitude: 48.5747,
@@ -195,7 +173,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'pas-innstadt',
-          emoji: '🌊',
           nameDe: 'Innstadt',
           nameEn: 'Innstadt',
           latitude: 48.571,
@@ -203,7 +180,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'pas-oberhaus',
-          emoji: '🏰',
           nameDe: 'Veste Oberhaus',
           nameEn: 'Oberhaus Fortress',
           latitude: 48.5775,
@@ -211,7 +187,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'pas-dreifluesse',
-          emoji: '🔱',
           nameDe: 'Dreiflüsseeck',
           nameEn: 'Three Rivers Point',
           latitude: 48.5738,
@@ -221,7 +196,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
       'Bologna': <TourStartRecord>[
         (
           id: 'bol-maggiore',
-          emoji: '🏛',
           nameDe: 'Piazza Maggiore',
           nameEn: 'Piazza Maggiore',
           latitude: 44.4938,
@@ -229,7 +203,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'bol-duetorri',
-          emoji: '🗼',
           nameDe: 'Zwei Türme',
           nameEn: 'Two Towers',
           latitude: 44.4943,
@@ -237,7 +210,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'bol-stefano',
-          emoji: '⛪',
           nameDe: 'Santo Stefano',
           nameEn: 'Santo Stefano',
           latitude: 44.492,
@@ -245,7 +217,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'bol-uni',
-          emoji: '🎓',
           nameDe: 'Uni-Viertel',
           nameEn: 'University Quarter',
           latitude: 44.497,
@@ -255,7 +226,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
       'Piran': <TourStartRecord>[
         (
           id: 'pir-tartini',
-          emoji: '⛲',
           nameDe: 'Tartinijev trg',
           nameEn: 'Tartini Square',
           latitude: 45.5283,
@@ -263,7 +233,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'pir-jurij',
-          emoji: '⛪',
           nameDe: 'Kathedrale Sv. Jurij',
           nameEn: 'St George\'s Cathedral',
           latitude: 45.5297,
@@ -271,7 +240,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'pir-punta',
-          emoji: '🗼',
           nameDe: 'Punta (Leuchtturm)',
           nameEn: 'Punta lighthouse',
           latitude: 45.529,
@@ -281,7 +249,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
       'Weimar': <TourStartRecord>[
         (
           id: 'wei-frauenplan',
-          emoji: '🪶',
           nameDe: 'Goethehaus am Frauenplan',
           nameEn: 'Goethe\'s House',
           latitude: 50.9775,
@@ -289,7 +256,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'wei-markt',
-          emoji: '🏛',
           nameDe: 'Markt',
           nameEn: 'Market Square',
           latitude: 50.9795,
@@ -297,7 +263,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'wei-theaterplatz',
-          emoji: '🎭',
           nameDe: 'Theaterplatz',
           nameEn: 'Theatre Square',
           latitude: 50.9804,
@@ -305,7 +270,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'wei-ilmpark',
-          emoji: '🌳',
           nameDe: 'Park an der Ilm',
           nameEn: 'Park on the Ilm',
           latitude: 50.976,
@@ -313,7 +277,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'wei-bauhaus',
-          emoji: '📐',
           nameDe: 'Bauhaus-Museum',
           nameEn: 'Bauhaus Museum',
           latitude: 50.9823,
@@ -323,7 +286,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
       'Göttingen': <TourStartRecord>[
         (
           id: 'goe-markt',
-          emoji: '🪿',
           nameDe: 'Markt (Gänseliesel)',
           nameEn: 'Market Square (Goose Girl)',
           latitude: 51.5333,
@@ -331,7 +293,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'goe-bahnhof',
-          emoji: '🚉',
           nameDe: 'Bahnhof',
           nameEn: 'Railway station',
           latitude: 51.5363,
@@ -341,7 +302,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
       'Nürnberg': <TourStartRecord>[
         (
           id: 'nue-hauptmarkt',
-          emoji: '⛲',
           nameDe: 'Hauptmarkt',
           nameEn: 'Main Market',
           latitude: 49.454,
@@ -349,7 +309,6 @@ const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
         ),
         (
           id: 'nue-kaiserburg',
-          emoji: '🏰',
           nameDe: 'Kaiserburg',
           nameEn: 'Imperial Castle',
           latitude: 49.4578,

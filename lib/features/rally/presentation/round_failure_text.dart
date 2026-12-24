@@ -1,5 +1,6 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
 import 'package:flutter/material.dart';
@@ -16,10 +17,19 @@ String roundFailureText(
   RallyUpdateRequired() => strings.text('round.fail.update'),
   AccountRequired() => strings.text('round.fail.account'),
   AlreadyInRound() => strings.text('round.fail.already'),
+  PlanNotFound() || PlanConflict() => strings.text('rally.meet.fail.plan'),
+  PlanHasErrors() => strings.text('rally.meet.fail.errors'),
+  RoundLimit() => strings.text(
+    'rally.meet.fail.limit',
+    params: <String, String>{'n': '${PlanRules.maxAppointments}'},
+  ),
+  AppointmentPast() => strings.text('rally.meet.fail.past'),
+  NotOnGuestList() => strings.text('rally.meet.fail.notListed'),
+  TeamTaken() => strings.text('rally.meet.fail.taken'),
   RoundNotFound() => strings.text('round.fail.notFound'),
-  RoundFull() => strings.text(
+  RoundFull(:final int most) => strings.text(
     'round.fail.full',
-    params: <String, String>{'n': '${RoundRules.maxPeople}'},
+    params: <String, String>{'n': '$most'},
   ),
   RoundHalfOver() => strings.text('round.fail.halfOver'),
   RemovedFromRound() => strings.text('round.fail.removed'),

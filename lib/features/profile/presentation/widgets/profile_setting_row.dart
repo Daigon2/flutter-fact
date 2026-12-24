@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -30,7 +32,7 @@ class ProfileSettingRow extends StatelessWidget {
   static const Key labelKey = Key('profile-setting-label');
 
   /// Symbol links, reine Zierde.
-  final String icon;
+  final AppSymbol icon;
 
   /// Beschriftung.
   final String label;
@@ -79,14 +81,7 @@ class ProfileSettingRow extends StatelessWidget {
           children: <Widget>[
             SizedBox(
               width: 28,
-              child: ExcludeSemantics(
-                child: Text(
-                  icon,
-                  textAlign: TextAlign.center,
-                  textScaler: TextScaler.noScaling,
-                  style: TextStyle(fontSize: 20, color: colors.ink),
-                ),
-              ),
+              child: Center(child: TonedSymbol(icon, size: 26)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -200,7 +195,7 @@ class ProfileChoice<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onSelected,
-    this.icons = const <Never, String>{},
+    this.icons = const <Never, AppSymbol>{},
     this.fontSizes = const <Never, double>{},
     this.selectedFill,
     this.selectedInk,
@@ -224,7 +219,7 @@ class ProfileChoice<T> extends StatelessWidget {
 
   /// Ein Zeichen vor der Beschriftung, je Wert (P123). Reine Zierde: ein
   /// Screenreader liest es nicht vor.
-  final Map<T, String> icons;
+  final Map<T, AppSymbol> icons;
 
   /// Eine andere Schriftgröße als 13, je Wert. „Groß“ steht größer da.
   final Map<T, double> fontSizes;
@@ -249,12 +244,17 @@ class ProfileChoice<T> extends StatelessWidget {
       runSpacing: chipGap - 2 * chipTapInset,
       children: <Widget>[
         for (final MapEntry<T, String> option in options.entries)
-          _button(colors, option.key, option.value),
+          _button(context, colors, option.key, option.value),
       ],
     );
   }
 
-  Widget _button(FactColors colors, T value, String label) {
+  Widget _button(
+    BuildContext context,
+    FactColors colors,
+    T value,
+    String label,
+  ) {
     final bool active = value == selected;
     final Color fill = selectedFill ?? colors.redFill;
     final TextStyle style = FactTypography.emphasis.copyWith(
@@ -293,11 +293,16 @@ class ProfileChoice<T> extends StatelessWidget {
               heightFactor: 1,
               child: switch (icons[value]) {
                 null => WholeWordText(label, style: style),
-                final String icon => Row(
+                final AppSymbol icon => Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 4,
                   children: <Widget>[
-                    ExcludeSemantics(child: WholeWordText(icon, style: style)),
+                    TonedSymbol(
+                      icon,
+                      size: MediaQuery.textScalerOf(
+                        context,
+                      ).scale(style.fontSize! * 1.35),
+                    ),
                     Flexible(child: WholeWordText(label, style: style)),
                   ],
                 ),

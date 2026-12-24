@@ -8,6 +8,8 @@ library;
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
@@ -94,13 +96,21 @@ class LibrarySavedSection extends ConsumerWidget {
                   color: colors.surface,
                   borderRadius: _radius,
                 ),
-                child: WholeWordText(
-                  strings.text('wallet.savedEmpty'),
-                  style: FactTypography.bodyText.copyWith(
-                    fontSize: 14,
-                    height: 1.45,
-                    color: colors.ink2,
-                  ),
+                child: Row(
+                  spacing: 12,
+                  children: <Widget>[
+                    const TonedSymbol(AppSymbols.bookmark, size: 28),
+                    Expanded(
+                      child: WholeWordText(
+                        strings.text('wallet.savedEmpty'),
+                        style: FactTypography.bodyText.copyWith(
+                          fontSize: 14,
+                          height: 1.45,
+                          color: colors.ink2,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -153,9 +163,7 @@ class _SavedRow extends ConsumerWidget {
           ),
           child: Row(
             children: <Widget>[
-              const ExcludeSemantics(
-                child: Text('🔖', style: TextStyle(fontSize: 20, height: 1)),
-              ),
+              const TonedSymbol(AppSymbols.bookmark, size: 26),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

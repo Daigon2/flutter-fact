@@ -10,6 +10,7 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -633,7 +634,11 @@ class FactHeadCoin extends StatelessWidget {
         ],
       ),
       // Gold ist hell und dunkel dasselbe Gold, also auch die Tinte darauf.
-      child: Icon(look.icon, size: 34, color: FactColors.light.ink),
+      child: SymbolIcon(
+        look.symbol,
+        size: 36,
+        colors: SymbolColors.ink(FactColors.light.ink),
+      ),
     ),
   );
 }

@@ -6,11 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Die Kategoriefarbe als Schrift in der Akte (J34).
 void main() {
-  test('jede Kategorie hat ihr eigenes Zeichen (E11)', () {
-    final Set<IconData> icons = <IconData>{
-      for (final FactCategory category in FactCategory.values) category.icon,
-    };
-    expect(icons, hasLength(FactCategory.values.length));
+  test('das Zeichen hebt sich vom Ballon ab, mindestens 3 zu 1 (P140)', () {
+    for (final FactCategory category in FactCategory.values) {
+      expect(
+        contrastRatio(category.symbolColors.main, category.color),
+        greaterThanOrEqualTo(3),
+        reason: category.id,
+      );
+    }
   });
 
   test('das Kontrastverhältnis rechnet wie WCAG', () {

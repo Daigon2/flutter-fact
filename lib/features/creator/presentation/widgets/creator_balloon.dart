@@ -1,3 +1,4 @@
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/balloon_painter.dart';
@@ -63,7 +64,7 @@ class CreatorBalloon extends StatelessWidget {
       darkColor: category == null
           ? colors.redDark
           : Color(category.darkColorArgb),
-      glyph: category?.emoji ?? '!',
+      category: category,
       metrics: _metrics,
       scale: _scale,
       rise: rise,
@@ -101,7 +102,7 @@ class _BalloonPainter extends CustomPainter {
   const _BalloonPainter({
     required this.color,
     required this.darkColor,
-    required this.glyph,
+    required this.category,
     required this.metrics,
     required this.scale,
     required this.rise,
@@ -110,7 +111,7 @@ class _BalloonPainter extends CustomPainter {
 
   final Color color;
   final Color darkColor;
-  final String glyph;
+  final FactCategory? category;
   final FactBalloonMetrics metrics;
   final double scale;
   final double rise;
@@ -121,21 +122,44 @@ class _BalloonPainter extends CustomPainter {
     canvas
       ..save()
       ..scale(scale);
-    final bool isMark = glyph == '!';
     paintBalloon(
       canvas,
       color: color,
       darkColor: darkColor,
-      glyph: glyph,
-      glyphStyle: isMark
-          ? FactTypography.emphasis.copyWith(color: const Color(0xFFFFFFFF))
-          : const TextStyle(color: Color(0xFF000000)),
-      glyphScale: isMark ? 1.7 : 1.3,
+      paintMark: _paintMark,
       metrics: metrics,
       rise: rise / scale,
       hasGround: hasGround,
     );
     canvas.restore();
+  }
+
+  void _paintMark(Canvas canvas, Offset center) {
+    if (category case final FactCategory category) {
+      paintSymbol(
+        canvas,
+        category.symbol,
+        center: center,
+        size: metrics.symbolSize,
+        colors: SymbolColors.argb(category.symbolArgb),
+      );
+      return;
+    }
+    // Das Ausrufezeichen des Logos, in dessen Schrift.
+    final TextPainter mark = TextPainter(
+      text: TextSpan(
+        text: '!',
+        style: FactTypography.emphasis.copyWith(
+          fontSize: metrics.headDiameter * 0.6545,
+          height: 1,
+          color: const Color(0xFFFFFFFF),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    mark
+      ..paint(canvas, center - mark.size.center(Offset.zero))
+      ..dispose();
   }
 
   /// Ein Tipp auf den Ballon gilt der Karte darunter.
@@ -146,7 +170,7 @@ class _BalloonPainter extends CustomPainter {
   bool shouldRepaint(_BalloonPainter old) =>
       old.color != color ||
       old.darkColor != darkColor ||
-      old.glyph != glyph ||
+      old.category != category ||
       old.metrics != metrics ||
       old.scale != scale ||
       old.rise != rise ||

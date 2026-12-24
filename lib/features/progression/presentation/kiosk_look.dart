@@ -10,6 +10,9 @@
 library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,6 +46,7 @@ final class KioskLook {
     this.from,
     this.to,
     this.glyph,
+    this.symbol,
     this.model,
     this.color2,
     this.city,
@@ -60,8 +64,11 @@ final class KioskLook {
   /// Ende des Verlaufs.
   final Color? to;
 
-  /// Symbol (Spur, Funkeln, Sticker).
+  /// Ein Sticker, als Emoji (J189).
   final String? glyph;
+
+  /// Eigenes Zeichen (Spur, Funkeln).
+  final AppSymbol? symbol;
 
   /// Modell der 3D-Figur (`setOutfit` in `tourist-character.js`), P44c.
   /// `null` beim Hemd, das nur eine Farbe ist, und bei allem, was die Figur
@@ -164,18 +171,20 @@ final Set<String> kioskFigureSlots = kioskCategories
 
 const Set<String> kioskSlotsWithoutStandard = <String>{'sticker'};
 
-/// Symbol eines Platzes ohne eigenes Teil-Symbol, `screen-profil.jsx:575`.
-String kioskSlotGlyph(String slot) => switch (slot) {
-  'shirt' => '👕',
-  'head' => '🧢',
-  'eyes' => '🕶️',
-  'back' => '🎒',
-  'neck' => '🧣',
-  'coat' => '🧥',
-  'trail' => '👣',
-  'sparkle' => '✨',
-  'title' => '🎖',
-  _ => '•',
+/// Zeichen eines Platzes, `screen-profil.jsx:575`.
+AppSymbol kioskSlotSymbol(String slot) => switch (slot) {
+  'shirt' => BookSymbols.shirt,
+  'head' => BookSymbols.cap,
+  'eyes' => BookSymbols.sunglasses,
+  'back' => AppSymbols.backpack,
+  'neck' => BookSymbols.scarf,
+  'coat' => BookSymbols.coat,
+  'trail' => BookSymbols.footprints,
+  'sparkle' => BookSymbols.sparkle,
+  'cover' => BookSymbols.closedBook,
+  'frame' => BookSymbols.portraitFrame,
+  'title' => BookSymbols.ribbon,
+  _ => AppSymbols.shop,
 };
 
 /// Der Eintrag zu [key], `null` für ein Teil, das die App nicht kennt.
@@ -261,9 +270,17 @@ const Map<String, KioskLook> kioskLooks = <String, KioskLook>{
     color: Color(0xFF6B4A2B),
     model: 'coat',
   ),
-  'sparkle_collect': KioskLook(KioskTier.mid, glyph: '✨'),
-  'trail_dots': KioskLook(KioskTier.mid, glyph: '👣', color: Color(0xFFE8380D)),
-  'trail_gold': KioskLook(KioskTier.goal, glyph: '✦', color: Color(0xFFD4A017)),
+  'sparkle_collect': KioskLook(KioskTier.mid, symbol: BookSymbols.sparkle),
+  'trail_dots': KioskLook(
+    KioskTier.mid,
+    symbol: BookSymbols.footprints,
+    color: Color(0xFFE8380D),
+  ),
+  'trail_gold': KioskLook(
+    KioskTier.goal,
+    symbol: BookSymbols.trail,
+    color: Color(0xFFD4A017),
+  ),
   'cover_linen': KioskLook(
     KioskTier.mid,
     from: Color(0xFFD8CBB0),

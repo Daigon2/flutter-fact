@@ -1,4 +1,6 @@
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -119,7 +121,7 @@ class _Person extends StatelessWidget {
     final String name = roundNameOf(member, strings);
     final String role = <String>[
       if (member.isMe) strings.text('rally.play.you'),
-      if (member.isLead) '⭐ ${strings.text('rally.quick.lobby.host')}',
+      if (member.isLead) strings.text('rally.quick.lobby.host'),
     ].join(' · ');
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
@@ -175,7 +177,14 @@ class _Person extends StatelessWidget {
                       ),
                     ),
                     if (role.isNotEmpty)
-                      WholeWordText(role, style: roundText(colors, size: 13)),
+                      if (member.isLead)
+                        SymbolText(
+                          role,
+                          symbol: BookSymbols.star,
+                          style: roundText(colors, size: 13),
+                        )
+                      else
+                        WholeWordText(role, style: roundText(colors, size: 13)),
                   ],
                 ),
               ),

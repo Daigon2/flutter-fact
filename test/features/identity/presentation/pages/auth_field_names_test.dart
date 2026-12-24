@@ -1,3 +1,4 @@
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:flutter/material.dart';
@@ -27,7 +28,7 @@ void main() {
             label: 'E-Mail-Adresse',
             placeholder: 'name@example.org',
             controller: controller,
-            icon: '✉️',
+            icon: BookSymbols.envelope,
           ),
         ),
       ),
@@ -44,7 +45,6 @@ void main() {
       find.semantics.byLabel(RegExp('E-Mail-Adresse', caseSensitive: false)),
       findsOne,
     );
-    expect(find.semantics.byLabel(RegExp('✉')), findsNothing);
     handle.dispose();
   });
 
@@ -73,7 +73,7 @@ void main() {
               label: 'Passwort',
               placeholder: rule,
               controller: controller,
-              icon: '🔒',
+              icon: BookSymbols.lock,
               obscureText: true,
             ),
           ),

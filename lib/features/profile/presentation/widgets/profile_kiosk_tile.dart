@@ -1,6 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -85,7 +89,7 @@ class ProfileKioskTile extends StatelessWidget {
                   };
                   final Widget? balance = coins == null
                       ? null
-                      : WholeWordText('🪙 $amount', style: coinStyle);
+                      : SymbolText.coin(amount, style: coinStyle);
                   // Bei großer Schrift auf einem schmalen Telefon bliebe neben
                   // dem Kontostand so wenig Platz, dass „Kiosk“ mitten im Wort
                   // bräche. Dann steht er unter dem Text.
@@ -96,7 +100,9 @@ class ProfileKioskTile extends StatelessWidget {
                       (coins == null
                           ? 0
                           : _gap +
-                                longestWordWidth(context, '🪙', coinStyle) +
+                                MediaQuery.textScalerOf(
+                                  context,
+                                ).scale(coinStyle.fontSize! * 1.2) +
                                 longestWordWidth(
                                   context,
                                   '\u00A0$amount',
@@ -173,11 +179,7 @@ class _Bag extends StatelessWidget {
           BoxShadow(color: Color(0xFFB8900A), offset: Offset(0, 2)),
         ],
       ),
-      child: const Text(
-        '🛍',
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(fontSize: 22),
-      ),
+      child: const SymbolIcon(AppSymbols.shop, size: 29, colors: symbolOnGold),
     ),
   );
 }

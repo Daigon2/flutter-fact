@@ -1,5 +1,6 @@
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/presentation/library_chapter_look.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,40 +15,19 @@ void main() {
       expect(libraryChapterLooks.length, 12);
     });
 
-    test('die Farben der sechs kommen aus der Reiseführer-Tabelle', () {
-      final LibraryChapterLook hist = libraryChapterLookOf('hist');
-
-      expect(hist.glyph, '§');
-      expect(hist.color, const Color(0xFFE8380D));
-      expect(hist.darkColor, const Color(0xFFA82508));
-    });
-
-    test(
-      'die Zeichen der sechs sind die des Reiseführers, nicht der Karte',
-      () {
-        // Der Kommentar der Quelle sagt, warum es die Tabelle gibt: „die
-        // Reiseführer-Optik will andere Glyphen als das normale `window.CAT`".
-        // Auf der Karte trägt ein Geo-Ballon ein Emoji, hier steht ein Dreieck.
-        expect(libraryChapterLookOf('geo').glyph, '△');
-        expect(libraryChapterLookOf('heute').glyph, '◉');
-        expect(libraryChapterLookOf('myth').glyph, '☾');
-      },
-    );
-
-    test('die fünf neuen tragen Farbe und Zeichen der Karte', () {
-      // Aus `screen-map.jsx:195-208`, weil `WalletCats` sie nicht kennt: der
-      // Reiseführer der Quelle hat nur sechs Kapitel, für die fünf neuen gibt
-      // es dort keine Optik, die man abschreiben könnte.
-      expect(libraryChapterLookOf('kul').color, const Color(0xFFF97316));
-      expect(libraryChapterLookOf('pers').glyph, '👤');
-      expect(libraryChapterLookOf('kult').color, const Color(0xFFF59E0B));
-      expect(libraryChapterLookOf('dark').darkColor, const Color(0xFF1E293B));
-      expect(libraryChapterLookOf('kirche').glyph, '⛪');
+    test('Zeichen und Farben sind die der Karte (P140)', () {
+      // Die Quelle hatte im Buch eigene Zeichen (`§`, `△`, `☾`). Eine Kategorie
+      // sieht jetzt überall gleich aus.
+      for (final LibraryChapterLook look in libraryChapterLooks.values) {
+        final FactCategory category = FactCategory.ofId(look.key);
+        expect(look.symbol, category.symbol, reason: look.key);
+        expect(look.color, Color(category.colorArgb), reason: look.key);
+        expect(look.darkColor, Color(category.darkColorArgb), reason: look.key);
+      }
     });
 
     test('„Weitere“ ist grau und nicht rot', () {
       expect(libraryChapterLookOf('unknown').color, const Color(0xFF78716C));
-      expect(libraryChapterLookOf('unknown').glyph, '📍');
     });
 
     test('Fassungen haben Wertgleichheit', () {
