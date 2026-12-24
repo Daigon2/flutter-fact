@@ -692,6 +692,15 @@ abstract class _Through implements RallyRounds {
 
   @override
   Future<RoundPreview> preview(RoundCode code) => inner.preview(code);
+
+  @override
+  Future<RoundSnapshot> openPlanned(
+    PlannedRoundRequest request,
+    String operationId,
+  ) => inner.openPlanned(request, operationId);
+
+  @override
+  Future<List<RoundSnapshot>> appointments() => inner.appointments();
 }
 
 /// Der Server lehnt jede Antwort an einer Station ab.

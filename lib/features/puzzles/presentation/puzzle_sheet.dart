@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -239,7 +241,7 @@ class PuzzleSheet extends ConsumerWidget {
 
   /// Die Marken-Blase, `:123-157`.
   Widget _header(FactColors colors, AppStrings strings) {
-    final ({String icon, String label}) meta = puzzleTypeMetaOf(
+    final ({AppSymbol symbol, String label}) meta = puzzleTypeMetaOf(
       puzzle?.type,
       strings,
     );
@@ -294,11 +296,17 @@ class PuzzleSheet extends ConsumerWidget {
                       const SizedBox(width: headerGap),
                       Expanded(child: _headerTexts(meta.label, strings)),
                       const SizedBox(width: headerGap),
-                      Text(
-                        meta.icon,
+                      Builder(
                         key: typeIconKey,
-                        // `fontSize: 28`, `:156`.
-                        style: const TextStyle(fontSize: 28),
+                        // Wächst mit der Schrift, lässt ihr aber den Platz.
+                        builder: (BuildContext context) => SymbolIcon(
+                          meta.symbol,
+                          size: math.min(
+                            MediaQuery.textScalerOf(context).scale(32),
+                            48,
+                          ),
+                          colors: SymbolColors.ink(const Color(0xFFFFFFFF)),
+                        ),
                       ),
                     ],
                   ),

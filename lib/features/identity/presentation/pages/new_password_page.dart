@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -167,7 +168,7 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
             label: strings.text('auth.newPw.kicker'),
             placeholder: strings.text('onboarding.passwordHint'),
             controller: _password,
-            icon: '🔒',
+            icon: BookSymbols.lock,
             obscureText: !_visible,
             autofillHints: const <String>[AutofillHints.newPassword],
             trailing: SplashPressable(
@@ -196,7 +197,7 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
             label: strings.text('auth.newPw.repeat'),
             placeholder: NewPasswordPage.repeatPlaceholder,
             controller: _repeat,
-            icon: '🔒',
+            icon: BookSymbols.lock,
             obscureText: !_visible,
             autofillHints: const <String>[AutofillHints.newPassword],
           ),

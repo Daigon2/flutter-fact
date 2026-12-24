@@ -18,6 +18,40 @@ const double mapCardGap = 12;
 /// Systemrand und zählt deshalb 70 für die Leiste dazu.
 double mapCardBottom(double barHeight) => barHeight + mapCardGap;
 
+/// Breiter wird keine Karte unten, auch nicht auf einem Tablet (P143).
+const double mapCardMaxWidth = 520;
+
+/// Schmaler rückt eine Karte nicht zur Seite, dann bleibt sie in der Mitte.
+const double mapCardMinWidth = 320;
+
+/// So viel bleibt links von der Bildschirmmitte für die Figur frei: die Hälfte
+/// der größten Figur und etwas Luft.
+const double mapCardFigureRoom = 84;
+
+/// Wie weit eine Karte links und rechts vom Rand steht (P143, E-728).
+///
+/// Auf jedem Handy ist das [inset]. Hochkant auf einem Tablet steht sie in der
+/// Mitte. Quer ist der Bildschirm so niedrig, dass sie dort auf der Figur läge;
+/// dann steht sie links daneben.
+({double left, double right}) mapCardSides({
+  required double screenWidth,
+  required double screenHeight,
+  required double inset,
+}) {
+  if (screenWidth - 2 * inset <= mapCardMaxWidth) {
+    return (left: inset, right: inset);
+  }
+  final double beside = math.min(
+    mapCardMaxWidth,
+    screenWidth / 2 - mapCardFigureRoom - inset,
+  );
+  if (screenWidth > screenHeight && beside >= mapCardMinWidth) {
+    return (left: inset, right: screenWidth - inset - beside);
+  }
+  final double side = (screenWidth - mapCardMaxWidth) / 2;
+  return (left: side, right: side);
+}
+
 /// So weit reichen Stadt und Coins oben, wie beim Ziel eines Weges.
 const double mapCardHeaderHeight = 150;
 

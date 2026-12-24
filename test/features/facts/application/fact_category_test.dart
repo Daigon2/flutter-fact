@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/features/collection/application/generated/wallet_categories.g.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -60,9 +61,14 @@ void main() {
       if (category == FactCategory.unknown) {
         continue;
       }
-      expect(category.emoji, isNot(FactCategory.unknown.emoji));
       expect(category.colorArgb, isNot(FactCategory.unknown.colorArgb));
     }
+  });
+
+  test('jede Kategorie hat ihr eigenes Zeichen', () {
+    expect(<AppSymbol>{
+      for (final FactCategory category in FactCategory.values) category.symbol,
+    }, hasLength(FactCategory.values.length));
   });
 
   test('das Reisebuch hat für seine sechs dieselben Farben', () {

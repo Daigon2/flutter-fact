@@ -39,6 +39,10 @@
 ///   [FactTeaserEntrance.expand]).
 library;
 
+import 'dart:math' as math;
+
+import 'package:fact_app/core/symbols/app_coin.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/rolling_area.dart';
@@ -129,6 +133,7 @@ class FactTeaserCard extends StatelessWidget {
     required this.style,
     required this.categoryName,
     required this.coins,
+    required this.coinsLabel,
     required this.line,
     required this.cta,
     required this.collapseLabel,
@@ -187,9 +192,12 @@ class FactTeaserCard extends StatelessWidget {
   /// Der Name der Kategorie in der Sprache des Nutzers, `t('cat.'+…)`.
   final String categoryName;
 
-  /// Die Münzen rechts oben, `{points} 🪙` (`:2023`). `null` zeigt keine: ein
-  /// schon gesammelter Fakt bringt keine mehr (P101).
+  /// Die Münzen rechts oben (`:2023`). `null` zeigt keine: ein schon
+  /// gesammelter Fakt bringt keine mehr (P101).
   final int? coins;
+
+  /// Wie die Vorlesehilfe die Münzen nennt, `fact.coinsLabel`.
+  final String coinsLabel;
 
   /// Die Zeile neben dem Ballonkopf, `title` (`:2045`).
   final String line;
@@ -248,7 +256,7 @@ class FactTeaserCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              _header(),
+              _header(MediaQuery.textScalerOf(context).scale(11)),
               // `marginBottom: 8` der Kopfzeile, `:2016`.
               const SizedBox(height: 8),
               _body(context),
@@ -377,7 +385,8 @@ class FactTeaserCard extends StatelessWidget {
   }
 
   /// Kopfzeile: Kategorie links, Münzen und Pfeil rechts (`:2016-2034`).
-  Widget _header() => Row(
+  /// [textHeight] ist die Schriftgröße auf dem Schirm, die Zeichen wachsen mit.
+  Widget _header(double textHeight) => Row(
     children: <Widget>[
       Expanded(
         // Bei großer Schrift wird die Zeile kleiner statt gekürzt: „HISTORIS…“
@@ -388,19 +397,29 @@ class FactTeaserCard extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
-              // `textTransform: 'uppercase'`. Wie überall im Neubau am Widget und
-              // nicht im Wörterbuch.
-              '${style.emoji} $categoryName'.toUpperCase(),
-              maxLines: 1,
-              softWrap: false,
-              // `JetBrains Mono, 11, 600, letterSpacing .2em`.
-              style: FactTypography.mono.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 11 * 0.2,
-                color: FactTeaserPalette.text,
-              ),
+            child: Row(
+              children: <Widget>[
+                SymbolIcon(
+                  style.symbol,
+                  size: textHeight * 1.4,
+                  colors: SymbolColors.ink(FactTeaserPalette.text),
+                ),
+                SizedBox(width: textHeight * 0.7),
+                Text(
+                  // `textTransform: 'uppercase'`. Wie überall im Neubau am
+                  // Widget und nicht im Wörterbuch.
+                  categoryName.toUpperCase(),
+                  maxLines: 1,
+                  softWrap: false,
+                  // `JetBrains Mono, 11, 600, letterSpacing .2em`.
+                  style: FactTypography.mono.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 11 * 0.2,
+                    color: FactTeaserPalette.text,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -408,8 +427,10 @@ class FactTeaserCard extends StatelessWidget {
       if (coins case final int coins) ...<Widget>[
         const SizedBox(width: 6),
         Text(
-          '$coins 🪙',
+          '$coins',
           maxLines: 1,
+          // Die Münze daneben ist stumm.
+          semanticsLabel: '$coins $coinsLabel',
           // `JetBrains Mono, 9.5, 700, letterSpacing .18em`, in der Quelle gelb.
           // Hier 11 wie die Kategorie daneben (P123).
           style: FactTypography.mono.copyWith(
@@ -420,6 +441,9 @@ class FactTeaserCard extends StatelessWidget {
             shadows: const <Shadow>[FactTeaserPalette.coinShadow],
           ),
         ),
+        SizedBox(width: textHeight * 0.45),
+        // Nicht größer als in der Pille oben, sonst fehlt der Kategorie Platz.
+        AppCoin(size: math.min(textHeight * 1.35, 22)),
       ],
       // `gap: 2`, dann der Platz, den der Pfeil in der Zeile belegt. Gezeichnet
       // wird er hier, getroffen wird er über [_collapseTarget]. Ohne
@@ -499,7 +523,7 @@ class FactTeaserCard extends StatelessWidget {
 
   /// `NFBBalloonHead` mit `size={40} ring={false}` (`:1981-1991`, `:6001`):
   /// Kreis in Kategoriefarbe, 2 px Rand in der dunklen Kategoriefarbe,
-  /// Emoji in 0,52 der Größe.
+  /// darin das Zeichen. Es wächst nicht mit der Schrift, der Kreis auch nicht.
   Widget _balloonHead() => Container(
     key: balloonHeadKey,
     width: headSize,
@@ -519,12 +543,10 @@ class FactTeaserCard extends StatelessWidget {
         ),
       ],
     ),
-    child: Text(
-      style.emoji,
-      // `Math.round(40 * 0.52)`, `lineHeight: 1`. Ohne Skalierung, damit
-      // das Zeichen bei großer Schrift nicht aus dem Kreis wächst.
-      textScaler: TextScaler.noScaling,
-      style: const TextStyle(fontSize: 21, height: 1),
+    child: SymbolIcon(
+      style.symbol,
+      size: headSize * symbolInBalloon,
+      colors: style.symbolColors,
     ),
   );
 

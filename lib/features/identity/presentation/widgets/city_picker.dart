@@ -1,3 +1,7 @@
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -63,11 +67,8 @@ class CityPicker extends StatelessWidget {
   /// `fontSize: 16` der Sucheingabe, wie die übrigen Felder.
   static const double searchFontSize = 16;
 
-  /// `fontSize: 15` des Zeichens links.
-  static const double magnifierFontSize = 15;
-
-  /// `opacity: 0.75` des Zeichens links.
-  static const double magnifierOpacity = 0.75;
+  /// Kantenlänge der Lupe.
+  static const double magnifierSize = 21;
 
   /// `fontSize: 16` des Löschen-Zeichens.
   static const double clearFontSize = 16;
@@ -93,8 +94,8 @@ class CityPicker extends StatelessWidget {
   /// `borderRadius: 10` am Symbol.
   static const double markRadius = 10;
 
-  /// `fontSize: 14` der Symbol-Glyphe.
-  static const double markFontSize = 14;
+  /// Kantenlänge des Zeichens im Stadt-Symbol.
+  static const double markSymbolSize = 20;
 
   /// Kantenlänge der Auswahlmarke, `width/height: 20`.
   static const double badgeSize = 20;
@@ -108,14 +109,8 @@ class CityPicker extends StatelessWidget {
   /// Der Ländercode, 11: kleiner steht nirgends Schrift (P123).
   static const double countryFontSize = 11;
 
-  /// Die Lupe, in der Quelle als Zeichen hingeschrieben.
-  static const String magnifierGlyph = '🔍';
-
-  /// Das Löschen-Zeichen, ebenfalls ein Zeichen und kein Symbol.
+  /// Das Löschen-Zeichen.
   static const String clearGlyph = '×';
-
-  /// Die Glyphe im Stadt-Symbol.
-  static const String markGlyph = '🏛';
 
   /// Das Häkchen der Auswahlmarke.
   static const String badgeGlyph = '✓';
@@ -217,14 +212,10 @@ class CityPicker extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              const ExcludeSemantics(
-                child: Opacity(
-                  opacity: magnifierOpacity,
-                  child: WholeWordText(
-                    magnifierGlyph,
-                    style: TextStyle(fontSize: magnifierFontSize),
-                  ),
-                ),
+              SymbolIcon(
+                BookSymbols.magnifier,
+                size: magnifierSize,
+                colors: SymbolColors.ink(colors.ink3Text),
               ),
               const SizedBox(width: searchGap),
               Expanded(
@@ -375,10 +366,13 @@ class CityPicker extends StatelessWidget {
               ]
             : const <BoxShadow>[],
       ),
-      child: const WholeWordText(
-        markGlyph,
-        style: TextStyle(fontSize: markFontSize),
-      ),
+      child: isSelected
+          ? SymbolIcon(
+              AppSymbols.city,
+              size: markSymbolSize,
+              colors: SymbolColors.ink(const Color(0xFFFFFFFF)),
+            )
+          : const TonedSymbol(AppSymbols.city, size: markSymbolSize),
     );
   }
 

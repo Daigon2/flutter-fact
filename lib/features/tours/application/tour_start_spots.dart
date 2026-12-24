@@ -20,9 +20,6 @@ final class TourStartSpot {
   /// Feste Kennung, etwa `muc-marienplatz`.
   String get id => _record.id;
 
-  /// Das Zeichen in der Liste.
-  String get emoji => _record.emoji;
-
   /// Der Name in [languageCode]. Nur Deutsch bekommt den deutschen, jede
   /// andere Sprache den englischen.
   String nameIn(String languageCode) => withCurlyApostrophes(

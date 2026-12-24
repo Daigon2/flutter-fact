@@ -113,11 +113,7 @@ class CityIntroCloseButton extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text(
-                '✕',
-                style: TextStyle(fontSize: 18, color: Colors.white),
-                textScaler: TextScaler.noScaling,
-              ),
+              child: Icon(Icons.close, size: 22, color: Colors.white),
             ),
           ),
         ),

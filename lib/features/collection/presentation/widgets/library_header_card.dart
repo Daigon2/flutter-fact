@@ -6,6 +6,9 @@ library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
@@ -251,7 +254,7 @@ class LibraryHeaderCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Text('🏆', style: TextStyle(fontSize: 14)),
+            const _CardSymbol(AppSymbols.trophy, size: 20),
           ],
         ),
       ),
@@ -262,22 +265,34 @@ class LibraryHeaderCard extends ConsumerWidget {
     spacing: chipGap,
     runSpacing: chipGap,
     children: <Widget>[
-      _chip(strings, cityChipKey, '🏙', cityCount, 'wallet.citiesWord'),
-      _chip(strings, medalChipKey, '🏅', medalsEarned, 'wallet.medalsWord'),
+      _chip(
+        strings,
+        cityChipKey,
+        AppSymbols.city,
+        cityCount,
+        'wallet.citiesWord',
+      ),
+      _chip(
+        strings,
+        medalChipKey,
+        AppSymbols.medal,
+        medalsEarned,
+        'wallet.medalsWord',
+      ),
     ],
   );
 
   static Widget _chip(
     AppStrings strings,
     Key key,
-    String glyph,
+    AppSymbol symbol,
     int? count,
     String wordKey,
   ) {
     final String word = strings.plural(wordKey, count ?? 0);
     final Widget chip = _Chip(
       key: key,
-      glyph: glyph,
+      symbol: symbol,
       value: '${count ?? '–'}',
       label: word,
     );
@@ -293,6 +308,27 @@ class LibraryHeaderCard extends ConsumerWidget {
             child: chip,
           );
   }
+}
+
+/// Ein Zeichen auf der farbigen Karte: weiß, der zweite Ton gelb wie die
+/// Zahlen. Es wächst mit der Schrift, aber nur ein Stück.
+class _CardSymbol extends StatelessWidget {
+  const _CardSymbol(this.symbol, {required this.size});
+
+  final AppSymbol symbol;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SymbolIcon(
+    symbol,
+    size: MediaQuery.textScalerOf(
+      context,
+    ).clamp(maxScaleFactor: 1.8).scale(size),
+    colors: const SymbolColors(
+      main: Color(0xFFFFFFFF),
+      light: libraryHeaderNumberColor,
+    ),
+  );
 }
 
 /// Einer der beiden Deko-Kreise, `screen-wallet.jsx:820-828`.
@@ -315,13 +351,13 @@ class _DecoCircle extends StatelessWidget {
 /// Ein Merkmal-Chip in der Kopfkarte, `screen-wallet.jsx:866-877`.
 class _Chip extends StatelessWidget {
   const _Chip({
-    required this.glyph,
+    required this.symbol,
     required this.value,
     required this.label,
     super.key,
   });
 
-  final String glyph;
+  final AppSymbol symbol;
   final String value;
   final String label;
 
@@ -337,7 +373,7 @@ class _Chip extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(glyph, style: const TextStyle(fontSize: 14, height: 1)),
+        _CardSymbol(symbol, size: 19),
         const SizedBox(width: 6),
         Flexible(
           child: FittedBox(

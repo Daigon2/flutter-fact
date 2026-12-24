@@ -1,3 +1,4 @@
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
@@ -19,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../services/share/fake_link_sharer.dart';
 import '../../../support/app_fonts.dart';
+import '../../../support/symbols.dart';
 import '../support/in_memory_rally_world.dart';
 import '../support/rally_game.dart';
 import '../support/rally_page.dart';
@@ -107,6 +109,9 @@ void main() {
     expect(find.text('Dabei (2)'), findsOneWidget);
     expect(find.text('Ben'), findsOneWidget);
     expect(find.text('Ben ist dabei.'), findsOneWidget);
+    // Der Stern steht nur beim Gastgeber.
+    expect(findSymbolText('Du · Gastgeber'), findsOneWidget);
+    expect(findSymbol(BookSymbols.star), findsOneWidget);
   });
 
   group('Einladen', () {

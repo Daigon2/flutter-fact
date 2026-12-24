@@ -25,19 +25,23 @@ final class _Round {
     required this.teamCount,
     required this.stations,
     required this.createdAt,
+    this.planned,
   }) : usedCodes = <String>{code.value};
 
   final RoundId id;
   final CityId cityId;
   final RoundPoint startPoint;
-  final Duration limit;
   final List<RallyPuzzle> stations;
   final DateTime createdAt;
+
+  /// Leer beim Schnellstart.
+  final _Planned? planned;
   final Set<String> usedCodes;
   final List<_Member> members = <_Member>[];
   final List<_Team> teams = <_Team>[];
 
   RoundCode? code;
+  Duration? limit;
   int teamCount;
   int version = 1;
   RoundState state = RoundState.open;
@@ -45,7 +49,7 @@ final class _Round {
   DateTime? closedAt;
   RoundClosing? closedBecause;
 
-  DateTime? get endsAt => startedAt?.add(limit);
+  DateTime? get endsAt => limit == null ? null : startedAt?.add(limit!);
 
   bool get isActive => state == RoundState.open || state == RoundState.running;
 
@@ -78,6 +82,28 @@ final class _Round {
       !member.isDismissed &&
       (member.isPresent || member.endedRound);
 
+  /// Steht sie bei [member] nur im Kalender? Siehe
+  /// [RoundSnapshot.isAppointment].
+  bool isAppointmentOf(_Member member) =>
+      planned != null &&
+      (state == RoundState.open ||
+          state == RoundState.running && member.team == null);
+
+  /// Das Team Nummer [no]. Fehlende gibt es, wenn die Leitung ohne sie
+  /// gestartet hat.
+  _Team? team(int? no) {
+    for (final _Team team in teams) {
+      if (team.no == no) {
+        return team;
+      }
+    }
+    return null;
+  }
+
+  /// Das Team von [member], vor dem Start das vorgesehene.
+  int? placeOf(_Member member) =>
+      startedAt == null ? member.seat : member.team?.no;
+
   void renewCode(RoundCode next) {
     code = next;
     usedCodes.add(next.value);
@@ -88,6 +114,7 @@ final class _Round {
     closedBecause = why;
     closedAt = at;
     code = null;
+    planned?.guests.clear();
     version++;
     if (end == RoundState.finished) {
       for (final _Member member in members) {
@@ -123,7 +150,8 @@ final class _Member {
     required this.person,
     required this.name,
     required this.joinedAt,
-  }) : lastSeen = joinedAt;
+  }) : lastSeen = joinedAt,
+       enteredAt = joinedAt;
 
   final MemberId id;
   final DateTime joinedAt;
@@ -133,6 +161,13 @@ final class _Member {
   _Team? team;
   bool isLead = false;
   DateTime lastSeen;
+
+  // Nur in einer geplanten Runde: das vorgesehene Team, wann sie zuletzt
+  // geöffnet wurde und was die Leitung von Hand abgehakt hat.
+  int? seat;
+  DateTime enteredAt;
+  bool? marked;
+
   DateTime? leftAt;
   bool isRemoved = false;
   bool isDismissed = false;

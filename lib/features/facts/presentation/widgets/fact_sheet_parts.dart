@@ -7,6 +7,7 @@
 /// `02_Frontend/app/screen-fact.jsx`.
 library;
 
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -241,7 +242,7 @@ class FactCategoryChip extends StatelessWidget {
 }
 
 /// `:359-364`: 20 mal 20, Radius 6, Verlauf `145deg`, harter Schatten
-/// `0 2px 0 ${cat.dk}`, Zeichen in Größe 11.
+/// `0 2px 0 ${cat.dk}`, darin das Zeichen.
 class _CategoryGlyph extends StatelessWidget {
   const _CategoryGlyph(this.look);
 
@@ -254,29 +255,22 @@ class _CategoryGlyph extends StatelessWidget {
       angleDegrees: 145,
       box: box,
     );
-    return MediaQuery.withNoTextScaling(
-      // Die Kachel hat eine feste Kantenlänge; ein mitwachsendes Zeichen
-      // sprengte sie. Dieselbe Regel wie bei `AuthWordmarkSmall`.
-      child: Container(
-        width: box.width,
-        height: box.height,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: gradient.begin,
-            end: gradient.end,
-            colors: <Color>[look.color.withAlpha(0xcc), look.color],
-          ),
-          borderRadius: const BorderRadius.all(Radius.circular(6)),
-          boxShadow: <BoxShadow>[
-            BoxShadow(color: look.darkColor, offset: const Offset(0, 2)),
-          ],
+    return Container(
+      width: box.width,
+      height: box.height,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: gradient.begin,
+          end: gradient.end,
+          colors: <Color>[look.color.withAlpha(0xcc), look.color],
         ),
-        child: WholeWordText(
-          look.emoji,
-          style: const TextStyle(fontSize: 11, height: 1),
-        ),
+        borderRadius: const BorderRadius.all(Radius.circular(6)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(color: look.darkColor, offset: const Offset(0, 2)),
+        ],
       ),
+      child: SymbolIcon(look.symbol, size: 15.5, colors: look.symbolColors),
     );
   }
 }

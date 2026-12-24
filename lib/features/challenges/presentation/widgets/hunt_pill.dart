@@ -24,6 +24,11 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/card_with_action.dart';
@@ -104,6 +109,9 @@ class _HuntPillState extends ConsumerState<HuntPill> {
 
   static const Color _dark = Color(0xFFC02A05);
 
+  /// Weiß wie die Schrift auf dem Rot der Pille.
+  static final SymbolColors _symbolColors = SymbolColors.ink(Colors.white);
+
   @override
   Widget build(BuildContext context) {
     final HuntRun? run = ref.watch(huntRunProvider);
@@ -181,7 +189,10 @@ class _HuntPillState extends ConsumerState<HuntPill> {
             longestWordWidth(context, title, titleStyle),
             longestWordWidth(context, sub, subStyle),
           );
-          final double flag = MediaQuery.textScalerOf(context).scale(26) * 1.3;
+          final double flag = math.min(
+            MediaQuery.textScalerOf(context).scale(34),
+            64,
+          );
           // Der Knopf bricht seine zwei Wörter lieber um, als dem Text den
           // Platz zu nehmen.
           final double buttonWidth =
@@ -194,8 +205,10 @@ class _HuntPillState extends ConsumerState<HuntPill> {
               spacing: gap,
               children: <Widget>[
                 if (flag + words + gap <= constraints.maxWidth)
-                  const ExcludeSemantics(
-                    child: Text('🏁', style: TextStyle(fontSize: 26)),
+                  SymbolIcon(
+                    PlaySymbols.finishFlag,
+                    size: flag,
+                    colors: _symbolColors,
                   ),
                 Expanded(child: texts),
                 if (oneRow)
@@ -246,7 +259,8 @@ class _HuntPillState extends ConsumerState<HuntPill> {
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
             child: _button(
               key: HuntPill.openPuzzleKey,
-              label: '🧩 ${strings.text('hunt.pill.openPuzzle')}',
+              symbol: AppSymbols.puzzlePiece,
+              label: strings.text('hunt.pill.openPuzzle'),
               onTap: () => widget.onOpenPuzzle(run.currentStopIndex),
             ),
           );
@@ -309,7 +323,14 @@ class _HuntPillState extends ConsumerState<HuntPill> {
             ),
             child: Row(
               children: <Widget>[
-                const Text('🎯', style: TextStyle(fontSize: 20)),
+                SymbolIcon(
+                  AppSymbols.target,
+                  size: math.min(
+                    MediaQuery.textScalerOf(context).scale(26),
+                    40,
+                  ),
+                  colors: _symbolColors,
+                ),
                 const SizedBox(width: HuntPill.rowGap),
                 Expanded(
                   child: Column(
@@ -369,15 +390,28 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                       horizontal: 10,
                       vertical: 6,
                     ),
-                    child: WholeWordText(
-                      // Bei großer Schrift bliebe sonst kein Platz für den Satz.
-                      isLarge ? '💡' : '💡 ${strings.text('hunt.pill.hints')}',
-                      style: FactTypography.emphasis.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
+                    // Bei großer Schrift bliebe sonst kein Platz für den Satz.
+                    child: isLarge
+                        ? Semantics(
+                            label: strings.text('hunt.pill.hints'),
+                            child: SymbolIcon(
+                              AppSymbols.lightBulb,
+                              size: math.min(
+                                MediaQuery.textScalerOf(context).scale(18),
+                                36,
+                              ),
+                              colors: _symbolColors,
+                            ),
+                          )
+                        : SymbolText(
+                            strings.text('hunt.pill.hints'),
+                            symbol: AppSymbols.lightBulb,
+                            style: FactTypography.emphasis.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                 ),
               ],
@@ -437,7 +471,8 @@ class _HuntPillState extends ConsumerState<HuntPill> {
           if (_skipAskedFor != index)
             _button(
               key: HuntPill.skipKey,
-              label: '⏭ ${strings.text('hunt.pill.skip')}',
+              symbol: AppSymbols.skip,
+              label: strings.text('hunt.pill.skip'),
               isQuiet: true,
               onTap: () => setState(() => _skipAskedFor = index),
             )
@@ -549,6 +584,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
   Widget _button({
     required String label,
     required VoidCallback onTap,
+    AppSymbol? symbol,
     Key? key,
     bool isQuiet = false,
   }) => TextButton(
@@ -568,11 +604,17 @@ class _HuntPillState extends ConsumerState<HuntPill> {
       textStyle: _buttonStyle,
     ),
     child: Builder(
-      builder: (BuildContext context) => WholeWordText(
-        label,
-        style: DefaultTextStyle.of(context).style,
-        textAlign: TextAlign.center,
-      ),
+      builder: (BuildContext context) {
+        final TextStyle style = DefaultTextStyle.of(context).style;
+        return symbol == null
+            ? WholeWordText(label, style: style, textAlign: TextAlign.center)
+            : SymbolText(
+                label,
+                symbol: symbol,
+                style: style,
+                textAlign: TextAlign.center,
+              );
+      },
     ),
   );
 }

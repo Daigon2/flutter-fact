@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
@@ -82,14 +85,11 @@ void main() {
       expect(factBalloonHeight, 12 + 26 + 50 + 7);
     });
 
-    test('das Zeichen im Kopf ist zehn Pixel groß und nicht fünfzehn', () {
-      // `screen-map.jsx:2261-2264`: der innere Kasten ist 0,7 des Kopfes, die
-      // Schrift 0,55 davon. Bei 26 sind das 10,01 und nicht die 15 aus
-      // `coinMakeEl`. Der Unterschied ist ein Drittel, und das Zeichen ist der
-      // sichtbarste Teil des Ballons.
-      expect(FactBalloonMetrics.resting.emojiSize, closeTo(10.01, 1e-9));
-      expect(factBalloonInnerFraction, 0.7);
-      expect(factBalloonEmojiFraction, 0.55);
+    test('das Zeichen im Kopf ist 16 Punkte groß und nicht zehn', () {
+      // Die Quelle malte ihr Emoji mit 38,5 % des Kopfes, in Ruhe also zehn
+      // Punkte (`screen-map.jsx:2261-2264`). Die eigenen Zeichen nehmen 62 %
+      // (P140, freigegebene Skizze).
+      expect(FactBalloonMetrics.resting.symbolSize, closeTo(16.12, 1e-9));
     });
 
     test('der Bodenschatten ist 23,4 breit und nicht 22', () {
@@ -111,7 +111,7 @@ void main() {
 
     test('Zeichen und Bodenschatten wachsen mit dem Kopf', () {
       const FactBalloonMetrics near = FactBalloonMetrics(emphasis: 1);
-      expect(near.emojiSize, closeTo(48 * 0.7 * 0.55, 1e-9));
+      expect(near.symbolSize, closeTo(48 * 0.62, 1e-9));
       expect(near.groundShadowWidth, closeTo(48 * 0.9, 1e-9));
     });
 
@@ -399,43 +399,34 @@ void main() {
     });
 
     test('im Kopf steht wirklich ein Zeichen', () async {
-      // **Ein einzelner Bildpunkt trägt diese Aussage nicht.** `flutter test`
-      // lädt keine Schriften; das Emoji erscheint als Ersatzkasten, und
-      // gemessen ist der ein **hohler** Rahmen: die Kopfmitte selbst bleibt
-      // leer, gezeichnet wird nur der Umriss. Welcher Punkt getroffen wird,
-      // hängt damit an der Ersatzschrift und nicht am Code.
-      //
-      // Geprüft wird deshalb der Unterschied zu einem sonst gleichen Ballon
-      // **ohne** Zeichen. Der ist von der Schrift unabhängig und fällt, sobald
-      // gar kein Zeichen mehr gesetzt wird. Ohne diese Prüfung überlebte genau
-      // das: alle zwölf Ballons ohne Emoji, und „zwei Kategorien ergeben zwei
-      // verschiedene Bilder" bliebe grün, weil die Farben sie unterscheiden.
-      const FactCategoryStyle withEmoji = FactCategoryStyle(
+      // Verglichen mit demselben Ballon ohne Zeichen. Sonst überlebte genau
+      // das: alle Ballons leer, und „zwei Kategorien ergeben zwei verschiedene
+      // Bilder“ bliebe grün, weil die Farben sie unterscheiden.
+      FactCategoryStyle probe(AppSymbol symbol) => FactCategoryStyle(
         key: 'probe',
-        emoji: '🌿',
-        color: Color(0xFF22C55E),
-        darkColor: Color(0xFF15803D),
-      );
-      const FactCategoryStyle withoutEmoji = FactCategoryStyle(
-        key: 'probe',
-        emoji: '',
-        color: Color(0xFF22C55E),
-        darkColor: Color(0xFF15803D),
+        symbol: symbol,
+        symbolColors: const SymbolColors(
+          main: Color(0xFFFFFFFF),
+          light: Color(0xFFFFFFFF),
+        ),
+        color: const Color(0xFF22C55E),
+        darkColor: const Color(0xFF15803D),
       );
 
       final ui.Image drawn = await decode(
-        await buildFactBalloonImage(withEmoji, pixelRatio: 1),
+        await buildFactBalloonImage(probe(AppSymbols.sprout), pixelRatio: 1),
       );
       addTearDown(drawn.dispose);
       final ui.Image bare = await decode(
-        await buildFactBalloonImage(withoutEmoji, pixelRatio: 1),
+        await buildFactBalloonImage(
+          probe(const AppSymbol('leer', <SymbolPart>[])),
+          pixelRatio: 1,
+        ),
       );
       addTearDown(bare.dispose);
 
-      // Der Zeichenkasten ist gut zehn Pixel groß und sitzt mittig im Kopf
-      // (25, 25), liegt also vollständig innerhalb von (20, 20) bis (30, 30).
-      // Der Rahmen des Kopfes beginnt erst bei Radius 11 und kommt darin nicht
-      // vor.
+      // Nur das Innere des Kopfes um (25, 25), der Rahmen beginnt erst bei
+      // Radius 11.
       int differing = 0;
       for (int y = 20; y <= 30; y++) {
         for (int x = 20; x <= 30; x++) {
@@ -445,7 +436,7 @@ void main() {
         }
       }
 
-      expect(differing, greaterThan(0), reason: 'im Kopf steht ein Zeichen');
+      expect(differing, greaterThan(20), reason: 'im Kopf steht ein Zeichen');
     });
 
     test('es entsteht ein Bild je Kategorie und Sammelzustand, mit '

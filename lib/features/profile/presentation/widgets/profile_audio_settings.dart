@@ -8,6 +8,8 @@ library;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -46,7 +48,7 @@ class ProfileAudioSettings extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           ProfileSettingRow(
-            icon: '🔊',
+            icon: BookSymbols.speaker,
             label: strings.text('audio.settings.mode'),
             trailing: _switch(
               context,
@@ -60,7 +62,7 @@ class ProfileAudioSettings extends ConsumerWidget {
           ),
           divider,
           ProfileSettingRow(
-            icon: '🎵',
+            icon: BookSymbols.speedometer,
             label: strings.text('audio.settings.rate'),
             trailing: ProfileChoice<SpeechTempo>(
               options: <SpeechTempo, String>{
@@ -80,14 +82,14 @@ class ProfileAudioSettings extends ConsumerWidget {
           if (voices.length > 1) ...<Widget>[
             divider,
             ProfileSettingRow(
-              icon: '🎤',
+              icon: BookSymbols.microphone,
               label: strings.text('audio.settings.voice'),
               trailing: _voiceChoice(context, ref, strings, voices),
             ),
           ],
           divider,
           ProfileSettingRow(
-            icon: '🎧',
+            icon: AppSymbols.headphones,
             label: strings.text('audio.settings.headphones'),
             trailing: _switch(
               context,

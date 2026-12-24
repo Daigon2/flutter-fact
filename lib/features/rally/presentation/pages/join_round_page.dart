@@ -1,20 +1,26 @@
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/application/open_appointment.dart';
 import 'package:fact_app/features/rally/application/round_join.dart';
 import 'package:fact_app/features/rally/application/round_sending.dart';
 import 'package:fact_app/features/rally/application/round_setup_providers.dart';
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/round_failure_text.dart';
+import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_age_notice.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/route_ticket.dart';
@@ -31,6 +37,7 @@ class JoinRoundPage extends ConsumerStatefulWidget {
     required this.placeNear,
     required this.onClose,
     required this.onShowRound,
+    required this.onShowAppointment,
     required this.onSignIn,
     this.initialCode,
     this.nameSuggestion,
@@ -67,6 +74,9 @@ class JoinRoundPage extends ConsumerStatefulWidget {
 
   /// Dabei, oder man war es schon.
   final VoidCallback onShowRound;
+
+  /// Dabei bei einer geplanten Runde, die noch nicht die eigene ist (R16).
+  final ValueChanged<RoundId> onShowAppointment;
 
   /// Der Server verlangt ein Konto.
   final VoidCallback onSignIn;
@@ -108,7 +118,20 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
   }
 
   Future<void> _join({bool leaveOther = false}) async {
-    if (await _form.join(leaveOther: leaveOther) && mounted) {
+    // Der Beitritt räumt das Formular ab.
+    final RoundCodeReading code = RoundCode.read(
+      ref.read(roundJoinProvider).code,
+    );
+    if (!await _form.join(leaveOther: leaveOther) || !mounted) {
+      return;
+    }
+    final RoundSnapshot? meeting = ref.read(openAppointmentProvider).snapshot;
+    if (meeting != null &&
+        meeting.isAppointment &&
+        code is RoundCodeRead &&
+        code.code == meeting.code) {
+      widget.onShowAppointment(meeting.id);
+    } else {
       widget.onShowRound();
     }
   }
@@ -162,7 +185,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
       ),
       if (form.isOwnRound) ...<Widget>[
         RoundNotice(
-          icon: '👋',
+          symbol: OutingSymbols.hand,
           tone: RoundTone.gold,
           isLive: true,
           text: strings.text('round.join.own'),
@@ -183,7 +206,9 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
         )
       else if (failure != null) ...<Widget>[
         RoundNotice(
-          icon: failure is RallyOffline ? '📶' : '🔎',
+          symbol: failure is RallyOffline
+              ? OutingSymbols.offline
+              : BookSymbols.magnifier,
           tone: RoundTone.warning,
           isLive: true,
           text: failure is RallyOffline
@@ -216,8 +241,10 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
   ) {
     final RallyFailure? failure = form.failure;
     final RoundSnapshot? other = ref.watch(currentRoundProvider).snapshot;
-    final bool isElsewhere =
-        other?.state == RoundState.open || other?.state == RoundState.running;
+    // Verabreden kann man sich auch, während man etwas anderes spielt.
+    final bool isMeeting =
+        preview.planned != null && (!preview.isRunning || !form.needsName);
+    final bool isElsewhere = !isMeeting && (other?.isActive ?? false);
     final bool isFull = preview.isFull || failure is RoundFull;
     // Damit ist der Beitritt vorbei, ein zweiter Druck änderte nichts.
     final bool isOver =
@@ -248,15 +275,29 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
       ),
       if (preview.isRunning)
         RoundNotice(
-          icon: '🏃',
+          symbol: AppSymbols.shoe,
           tone: RoundTone.gold,
           text: strings.text(
-            preview.teamCount == 1 ? 'round.join.late' : 'rally.play.join.late',
+            !form.needsName
+                ? 'rally.meet.late.body'
+                : preview.teamCount == 1
+                ? 'round.join.late'
+                : 'rally.play.join.late',
+          ),
+        ),
+      if (isMeeting && !preview.isRunning)
+        RoundNotice(
+          symbol: form.needsName ? BookSymbols.calendar : OutingSymbols.phone,
+          tone: RoundTone.gold,
+          text: strings.text(
+            form.needsName ? 'rally.meet.join.people' : 'rally.meet.join.phone',
           ),
         ),
       if (failure != null && failure is! NameNotAllowed && !isFull)
         RoundNotice(
-          icon: '⚠️',
+          symbol: failure is RallyOffline
+              ? OutingSymbols.offline
+              : OutingSymbols.warning,
           tone: RoundTone.warning,
           isLive: true,
           text: failure is RallyOffline
@@ -265,10 +306,14 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
         ),
       if (isFull) ...<Widget>[
         RoundNotice(
-          icon: '🙈',
+          symbol: AppSymbols.team,
           tone: RoundTone.warning,
           isLive: true,
-          text: roundFailureText(context, const RoundFull(), strings),
+          text: roundFailureText(
+            context,
+            RoundFull(preview.maxPeople),
+            strings,
+          ),
         ),
         RoundMainButton(
           key: JoinRoundPage.retryKey,
@@ -278,33 +323,40 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
       ] else if (failure is AccountRequired)
         _signIn(strings)
       else if (!isOver) ...<Widget>[
-        RoundNameField(
-          value: form.name,
-          label: strings.text('rally.play.join.nameLabel'),
-          hint: strings.text('rally.quick.nameHint'),
-          placeholder: strings.text('rally.play.join.namePh'),
-          error: roundNameErrorText(
-            strings,
-            problem: form.nameProblem,
-            failure: failure,
+        if (form.needsName)
+          RoundNameField(
+            value: form.name,
+            label: strings.text('rally.play.join.nameLabel'),
+            hint: strings.text('rally.quick.nameHint'),
+            placeholder: strings.text('rally.play.join.namePh'),
+            error: roundNameErrorText(
+              strings,
+              problem: form.nameProblem,
+              failure: failure,
+            ),
+            suggestion: widget.nameSuggestion,
+            suggestionLabel: strings.text(
+              'rally.play.join.suggest',
+              params: <String, String>{'name': widget.nameSuggestion ?? ''},
+            ),
+            onChanged: _form.rename,
+            onDone: () {},
           ),
-          suggestion: widget.nameSuggestion,
-          suggestionLabel: strings.text(
-            'rally.play.join.suggest',
-            params: <String, String>{'name': widget.nameSuggestion ?? ''},
-          ),
-          onChanged: _form.rename,
-          onDone: () {},
-        ),
         if (ref.watch(roundAccountProvider) == null) ...<Widget>[
-          RoundNotice(icon: '🎒', text: strings.text('round.join.guest')),
+          RoundNotice(
+            symbol: AppSymbols.backpack,
+            text: strings.text('round.join.guest'),
+          ),
           const RoundAgeNotice(),
         ],
-        if (widget.hasHuntWaiting)
-          RoundNotice(icon: '⏸️', text: strings.text('round.join.huntWaits')),
+        if (widget.hasHuntWaiting && !isMeeting)
+          RoundNotice(
+            symbol: AppSymbols.target,
+            text: strings.text('round.join.huntWaits'),
+          ),
         if (isElsewhere) ...<Widget>[
           RoundNotice(
-            icon: '👋',
+            symbol: OutingSymbols.hand,
             tone: RoundTone.gold,
             text: strings.text('round.join.other'),
           ),
@@ -363,7 +415,22 @@ class _Found extends StatelessWidget {
           spacing: 8,
           children: <Widget>[
             RoundKicker(strings.text('rally.play.join.found')),
-            if (city case final String city)
+            if (preview.planned case final PlannedPreview planned) ...<Widget>[
+              WholeWordText(planned.title, style: roundHeading(colors, 24)),
+              if (!preview.isRunning)
+                WholeWordText(
+                  appointmentText(context, strings, planned.appointment),
+                  style: roundText(colors, size: 15, color: colors.ink),
+                ),
+              if (planned.place.isNotEmpty)
+                WholeWordText(
+                  strings.text(
+                    'rally.meet.home.place',
+                    params: <String, String>{'place': planned.place},
+                  ),
+                  style: roundText(colors, size: 15),
+                ),
+            ] else if (city case final String city)
               WholeWordText(
                 strings.text(
                   'round.join.city',
@@ -371,7 +438,7 @@ class _Found extends StatelessWidget {
                 ),
                 style: roundHeading(colors, 24),
               ),
-            if (place case final String place)
+            if (place case final String place when preview.planned == null)
               WholeWordText(
                 strings.text(
                   'round.join.start',
@@ -380,19 +447,22 @@ class _Found extends StatelessWidget {
                 style: roundText(colors, size: 15),
               ),
             RoundFacts(<String>[
-              strings.text(
-                'round.join.minutes',
-                params: <String, String>{'n': '${preview.limit.inMinutes}'},
-              ),
+              if (preview.limit case final Duration limit)
+                strings.text(
+                  'round.join.minutes',
+                  params: <String, String>{'n': '${limit.inMinutes}'},
+                ),
               strings.text(
                 'round.join.stations',
                 params: <String, String>{'n': '${preview.stationCount}'},
               ),
               strings.plural('rally.play.join.teams', preview.teamCount),
-              strings.text(
-                'rally.play.join.players',
-                params: <String, String>{'n': '${preview.memberCount}'},
-              ),
+              // Bei Teamhandys wären das Handys und keine Leute.
+              if (preview.planned?.naming != RoundNaming.teams)
+                strings.text(
+                  'rally.play.join.players',
+                  params: <String, String>{'n': '${preview.memberCount}'},
+                ),
             ]),
           ],
         ),

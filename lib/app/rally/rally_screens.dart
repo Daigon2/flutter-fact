@@ -18,12 +18,15 @@ import 'package:fact_app/features/identity/presentation/notifiers/auth_providers
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/moderation/presentation/moderation_dialog.dart';
 import 'package:fact_app/features/moderation/presentation/report_reason_sheet.dart';
+import 'package:fact_app/features/rally/application/open_appointment.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/pages/join_round_page.dart';
+import 'package:fact_app/features/rally/presentation/pages/meet_page.dart';
+import 'package:fact_app/features/rally/presentation/pages/plan_round_page.dart';
 import 'package:fact_app/features/rally/presentation/pages/quick_start_page.dart';
 import 'package:fact_app/features/rally/presentation/pages/waiting_room_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
@@ -79,6 +82,7 @@ class RallyJoinScreen extends ConsumerWidget {
     required this.onClose,
     required this.onSignIn,
     required this.onShowRound,
+    required this.onShowAppointment,
     super.key,
   });
 
@@ -90,6 +94,9 @@ class RallyJoinScreen extends ConsumerWidget {
 
   /// Zur eigenen Runde.
   final VoidCallback onShowRound;
+
+  /// Zu einer Verabredung.
+  final ValueChanged<RoundId> onShowAppointment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => RallyTrialStrip(
@@ -103,6 +110,76 @@ class RallyJoinScreen extends ConsumerWidget {
       onClose: onClose,
       onSignIn: onSignIn,
       onShowRound: onShowRound,
+      onShowAppointment: onShowAppointment,
+    ),
+  );
+}
+
+/// Aus einem Plan eine Verabredung machen, `/rally/plan`.
+class RallyPlanScreen extends ConsumerWidget {
+  /// Erzeugt die Seite.
+  const RallyPlanScreen({
+    required this.onClose,
+    required this.onCreated,
+    super.key,
+  });
+
+  /// Zurück.
+  final VoidCallback onClose;
+
+  /// Zur neuen Verabredung.
+  final ValueChanged<RoundId> onCreated;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => RallyTrialStrip(
+    child: PlanRoundPage(
+      nameSuggestion: _ownName(ref),
+      onClose: onClose,
+      onCreated: onCreated,
+    ),
+  );
+}
+
+/// Eine Verabredung, `/rally/meet/:id`.
+class RallyMeetScreen extends ConsumerWidget {
+  /// Erzeugt die Seite.
+  const RallyMeetScreen({
+    required this.round,
+    required this.onClose,
+    required this.onShowRound,
+    super.key,
+  });
+
+  /// Welche.
+  final RoundId round;
+
+  /// Zurück. Verabredet bleibt man.
+  final VoidCallback onClose;
+
+  /// Zur laufenden Runde.
+  final VoidCallback onShowRound;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => RallyTrialStrip(
+    code: ref.watch(
+      openAppointmentProvider.select(
+        (OpenAppointment open) => open.snapshot?.code,
+      ),
+    ),
+    child: MeetPage(
+      round: round,
+      onClose: onClose,
+      onShowRound: onShowRound,
+      onReport: (RoundMember member) => reportDetached(
+        reportRoundMember(
+          context,
+          ref,
+          member,
+          send: (RoundAction action) =>
+              ref.read(openAppointmentProvider.notifier).run(action),
+        ),
+        origin: 'app.rally.report',
+      ),
     ),
   );
 }
@@ -114,6 +191,7 @@ class RallyRoundScreen extends ConsumerWidget {
     required this.onClose,
     required this.onOpenFact,
     required this.onCreateAccount,
+    required this.onPickTeam,
     super.key,
   });
 
@@ -126,6 +204,9 @@ class RallyRoundScreen extends ConsumerWidget {
   /// Zum Anlegen eines Kontos.
   final VoidCallback onCreateAccount;
 
+  /// Zurück zur Verabredung, wenn ein anderes Handy das Team übernommen hat.
+  final ValueChanged<RoundId> onPickTeam;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     void report(RoundMember member) => reportDetached(
@@ -137,6 +218,7 @@ class RallyRoundScreen extends ConsumerWidget {
         onClose: onClose,
         onOpenFact: onOpenFact,
         onCreateAccount: onCreateAccount,
+        onPickTeam: onPickTeam,
         onReport: report,
         waitingRoom: (_) => WaitingRoomPage(
           placeNear: (RoundPoint point) => placeNear(ref, point),
@@ -153,12 +235,14 @@ class RallyRoundScreen extends ConsumerWidget {
 }
 
 /// Meldet [member] über die Runde. Das geht auch ohne Konto, der Server weiß,
-/// wer mitspielt (`nv1-rallye-faelle.md`, 1.8 „Beleidigung“).
+/// wer mitspielt (`nv1-rallye-faelle.md`, 1.8 „Beleidigung“). [send] geht einen
+/// anderen Weg als über die laufende Runde.
 Future<void> reportRoundMember(
   BuildContext context,
   WidgetRef ref,
-  RoundMember member,
-) async {
+  RoundMember member, {
+  Future<bool> Function(RoundAction action)? send,
+}) async {
   final strings = ref.read(appStringsProvider);
   final RoundActionsNotifier actions = ref.read(roundActionsProvider.notifier);
   final ReportReason? reason = await askReportReason(
@@ -169,8 +253,13 @@ Future<void> reportRoundMember(
     return;
   }
   String answer = 'round.report.done';
+  final ReportMember report = ReportMember(member.id, reason.wireName);
   try {
-    await actions.perform(ReportMember(member.id, reason.wireName));
+    if (send == null) {
+      await actions.perform(report);
+    } else if (!await send(report)) {
+      answer = 'round.report.failed';
+    }
   } on RallyFailure {
     answer = 'round.report.failed';
   }

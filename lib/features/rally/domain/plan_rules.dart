@@ -112,6 +112,31 @@ abstract final class PlanRules {
   /// So viele Pläne hat ein Konto höchstens.
   static const int maxPlans = 50;
 
+  /// So viele Leute oder Handys passen in eine geplante Runde, samt Leitung.
+  static const int maxPeople = 60;
+
+  /// So viele verschiedene sieht sie im Laufe der Zeit höchstens.
+  static const int maxDifferentPeople = 120;
+
+  /// So viele Namen hat eine Gästeliste. Jeder so lang wie ein Name in der
+  /// Runde.
+  static const int maxGuests = 60;
+
+  /// So viele offene Verabredungen leitet ein Konto höchstens.
+  static const int maxAppointments = 10;
+
+  /// Wer die Verabredung in dieser Zeit geöffnet hat, gilt als da.
+  static const Duration thereFor = Duration(hours: 12);
+
+  /// So viele Tage nach dem Termin ist eine nie gestartete Runde abgesagt.
+  static const int daysAfterAppointment = 30;
+
+  /// Dasselbe ohne Termin, ab dem Anlegen.
+  static const int daysWithoutAppointment = 90;
+
+  /// Ohne Zeitlimit ist nach dieser Zeit Schluss.
+  static const Duration longestRun = Duration(hours: 12);
+
   /// Aufenthalt an einer Station ohne Frage, in Minuten.
   static const int minutesWithoutQuestion = 2;
 

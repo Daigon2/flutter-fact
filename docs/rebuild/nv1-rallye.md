@@ -1,7 +1,7 @@
 # Rallye und alles, was man zusammen spielt: Analyse und Vorschlag
 
-Stand 24.12.2026. **Gebaut sind R1 bis R7 und R13**, alles ohne Server und hinter dem Schalter `rally`. Wie man auf R2 aufbaut, steht in
-6.6, das Spiel und das Ergebnis in 6.7, die Einbindung in die App und der Probebetrieb in 6.8, die Pläne in 6.9. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
+Stand 24.12.2026. **Gebaut sind R1 bis R7, R13 und R16**, alles ohne Server und hinter dem Schalter `rally`. Wie man auf R2 aufbaut, steht in
+6.6, das Spiel und das Ergebnis in 6.7, die Einbindung in die App und der Probebetrieb in 6.8, die Pläne in 6.9, die geplante Runde in 6.10. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
 Migrationen vom 17. und 18.10., die Entwürfe vom 03.06., 05.06. und 17.10. und das Schema in `supabase/migrations`.
 Umfasst Schritt 40 aus `steps.md` (Gruppe, Koop, Teams), die Rallye mit Spielleitung, den Schnellstart mit Freunden
 und die Bibliothek der Vorlagen.
@@ -618,6 +618,51 @@ Eine volle geplante Rallye (60 Handys, 8 Teams, 10 Stationen) erzeugt etwa 160 S
 Das eigene Team liest sofort, alle anderen höchstens alle 5 Sekunden mit etwas Zufall. Drei solche Runden gleichzeitig
 passen in die 200 Verbindungen, rund 200 im Monat in die 2 Mio. Nachrichten.
 
+### 5.7 Planned rounds, proposal for the server (R16, for R19)
+
+Written in English because it goes to Dairen with R19. The fake server in `lib/features/rally/data/in_memory/in_memory_planned.dart`
+does exactly this, and `test/features/rally/support/planned_round_contract.dart` is the contract the database has to pass as well.
+Nothing here is live.
+
+**Settings.** `rally_open_planned(p_plan, p_expected_version, p_settings, p_guests, p_name, p_operation)`. `p_settings` holds `title`,
+`team_count`, `starts_on`, `starts_at` (wall clock of the city, both nullable), `limit_min`, `naming` (`teams` is the default, `people`),
+`assign` (`draw`, `choose`, `fixed`) and `list_only`. The title goes through the same word check as names. `naming = teams` excludes
+`choose` and `list_only`: `22023 invalid settings`. A new date before today in the city is `22023 appointment in the past`; a date that
+has passed since may stay.
+
+**Two extra columns on `app.rally_rounds`:** `audience`, copied from the plan, because it decides who may see names, and `lead_plays`.
+
+**Two kinds of seats.**
+
+| | `naming = people` | `naming = teams` |
+|---|---|---|
+| `rally_members.name` | required | null, except for the lead |
+| guest list | matched on join, one entry per person | names only, never linked to a member |
+| present | opened the round within the last 12 hours, or set by the lead | every guest until the lead crosses the name out |
+| team before the start | planned seat (`team_no` stays empty until the start) | the phone picks it, one phone per team |
+| at the start | everybody present gets a team, the rest gets one when they open the round | only teams with a phone play |
+
+**Actions** (all with `p_operation`, all return the caller's own snapshot):
+
+| Call | Who | Rule |
+|---|---|---|
+| `rally_enter` | everybody | marks as present. After the start with `naming = people` it assigns the planned team, otherwise the smallest |
+| `rally_choose_team(p_round, p_team, p_take_over)` | the phone itself, the lead too | `p_team` null gives the team back. With `teams` only after the names are drawn, if there are any. Taken: `55000 team taken`, with `silent` in `detail` when the holder has been quiet for three minutes. Only then does `p_take_over = true` replace it |
+| `rally_lead` `settings`, `guests`, `mark_guest`, `place_guest`, `mark_member`, `draw`, `lead_plays` | lead | until the start. `naming` can change only while the lead is alone. Fewer teams: people of the removed teams have no team again |
+| `rally_lead` `move` with team null | lead | disconnects a team phone, also while running |
+| `rally_start(p_round, p_without_empty)` | lead only, no takeover after three minutes (J294) | a team without phone or people: `55000 team empty` with the numbers in `detail`. With `p_without_empty` these teams are dropped and their guests spread over the others; below two teams it stays an error |
+
+**Who reads what.** The guest list is visible to the lead. A team phone gets the names of its own team, unless `audience` is `kids` or
+`school` (J293). Nobody else gets a name from it, and no error reveals one. The list is deleted in the same transaction that finishes or
+cancels the round or hands the lead to somebody else.
+
+**`rally_current` and `rally_appointments`.** A planned round is in `rally_appointments` while it is open, and while it runs without the
+caller having a team. It moves to `rally_current` once the caller has a team, and for the lead when it is over.
+`rally_appointments` does not count as a sign of life; otherwise opening the app would make somebody present.
+
+**Finishing.** While a team that still has open stations has no phone, the round stays open, even if all others are done. It ends through
+the lead, the time limit or twelve hours after the start.
+
 ## 6. App-Design
 
 ### 6.1 Wohin
@@ -940,6 +985,88 @@ bekommt die Meldungen gleich mit, sie nennen ihre Station. Der Plan bleibt beim 
   gewarnt wird bis 82. Bei sechs Stationen in einer Linie und zwei Teams schweigt er bei 90 Minuten, obwohl Team 2 dafür 98 braucht.
   *Lösung:* das langsamste Team bis zu seiner letzten Station (T177, J235).
 
+### 6.10 Die geplante Runde (R16)
+
+Aus einem gespeicherten Plan wird eine Verabredung: Termin, Handys, Gästeliste, Teams, Anwesenheit und der Start. Nach dem Start
+läuft das Spiel aus Stufe 1 mit bis zu acht Teams. Leiten unterwegs ist R17, das Finale R18.
+
+**Was gegenüber `nv1-rallye-faelle.md` 2.3 und 2.4 neu ist.** J241 macht ein Handy je Team zur Vorgabe, auch bei Erwachsenen. Der
+alte Text schloss dabei Gästeliste und Los aus. Die Spielleitung braucht aber beides:
+
+- `RoundNaming.teams`: Die Gäste stehen nur als Namen auf der Liste der Spielleitung. Sie streicht, wer fehlt, und lost die Namen auf
+  die Teams. Die Handys treten ohne Namen bei und wählen danach ihr Team. Einen Namen hat nur die Spielleitung, damit alle wissen, auf
+  wen sie warten.
+- `RoundNaming.people`: Jede Person tritt mit eigenem Handy und Namen bei. Die Liste hilft nur beim Zuordnen.
+- Umstellen geht, solange außer der Spielleitung niemand beigetreten ist. Danach passten Plätze und Namen nicht mehr zusammen.
+
+**Randfälle**, festgelegt vor dem Bauen:
+
+| Lage | Was passiert |
+|---|---|
+| Gast kommt nicht | Bei einem Handy je Team streicht ihn die Spielleitung unter „Wer fehlt?“, er kommt nicht in den Lostopf. Mit eigenem Handy gilt er von selbst als nicht da, wenn er die Runde 12 h nicht geöffnet hat |
+| Gast kommt zu spät, Runde läuft | Mit eigenem Handy öffnet er die Runde und ist im vorgesehenen Team, sonst im kleinsten. Bei einem Handy je Team läuft er einfach mit, die App muss davon nichts wissen |
+| Gast kommt zu spät, noch nicht gestartet | Die Spielleitung holt den Namen mit einem Tipp zurück. Nach dem Losen landet er im kleinsten Team, ohne dass neu gelost wird |
+| Gast sagt ab | Name von der Liste nehmen. Wer schon beigetreten ist, kann selbst gehen. Sein Eintrag wird frei |
+| Gast hat kein Handy | Genau dafür ist ein Handy je Team die Vorgabe. Bei eigenen Handys zeigt „Wer fehlt?“ den Namen ohne Haken; die Spielleitung stellt vor dem Beitritt anderer um |
+| Gast steht doppelt auf der Liste | „Jana“ und „jana“ sind derselbe Eintrag, das Feld sagt es beim Hinzufügen. Zwei echte Janas brauchen einen Zusatz, „Jana M.“ |
+| Handy vor dem Start gewechselt | Das alte gibt sein Team frei („Anderes Team wählen“), oder die Spielleitung trennt es |
+| Handy mitten im Spiel leer | Ein anderes Handy tritt mit dem Code bei und wählt das Team. War das alte in den letzten 3 Minuten noch da, kommt `TeamTaken`, sonst fragt die App nach und übergibt. Stationen und Punkte bleiben. Die Spielleitung kann jederzeit trennen (J292) |
+| Altes Handy kommt zurück | Es sieht „Ein anderes Handy spielt jetzt für euer Team“ und darf nichts mehr abgeben. Was noch in seiner Reihe wartet, lehnt der Server ab |
+| Spielleitung verliert das Netz | Liste und Teams bleiben lesbar, Ändern und Starten braucht Netz, das steht auf der Seite. Eine laufende Runde braucht die Spielleitung nicht |
+| Handy der Spielleitung leer vor dem Start | Mit demselben Konto auf einem anderen Handy geht es weiter, alles liegt auf dem Server. Sonst startet niemand: Drei Minuten Stille wie im Schnellstart reichen hier nicht, sonst startete ein Gast am Abend vorher (J294). Eine Vertretung bringt R17 |
+| Termin verstreicht | Die Karte sagt „Der Termin ist vorbei“ und bietet einen neuen an. Starten geht weiter. 30 Tage danach gilt die Runde als abgesagt, ohne Termin 90 Tage nach dem Anlegen |
+| Ein Team hat kein Handy oder keine Leute | `TeamEmpty` nennt die Nummern. „Ohne Füchse starten“ lässt sie weg, ihre Namen kommen in die kleinsten übrigen Teams. Unter zwei Teams geht es nicht |
+| Zu wenige für zwei Teams | „Für zwei Teams braucht ihr mindestens zwei Leute“, der Knopf bleibt aus. Reicht es nur für weniger Teams, führt ein Knopf dorthin |
+| Jemand ohne Konto | Spielt mit wie in Stufe 1, Coins gibt es keine. Anlegen und leiten geht nur mit Konto |
+| Kinder ohne eigenes Handy | Ein Handy je Team. Bei Kindern und Schulklassen sieht nur die Spielleitung die Namen, auch das eigene Teamhandy nicht (J293) |
+| Spielleitung geht oder löscht ihr Konto | Die am längsten beigetretene Person mit Konto übernimmt, wie in 2.8. Die Gästeliste erbt sie nicht, die ist weg |
+| Runde vorbei oder abgesagt | Die Gästeliste ist im selben Schritt gelöscht |
+| Jemand spielt gerade eine andere Runde | Eine Verabredung stört nicht. Startet sie, gilt die Person als nicht da, und „Mitspielen“ sagt ihr, dass sie erst die andere verlassen muss |
+| Zwei Teams tippen auf dasselbe Team | Das erste bekommt es, das zweite `TeamTaken` und die übrigen Teams |
+| Alle Teams mit Handy sind fertig, eins hat gerade keins | Die Runde bleibt offen, bis die Spielleitung sie beendet oder die Zeit um ist. Sonst wäre sie vorbei, während jemand das Ersatzhandy holt |
+
+**Daten sparsam.** Von Gästen gibt es einen Vornamen oder Spitznamen bis 20 Zeichen, sonst nichts: keine Nummer, kein Kontakt aus dem
+Telefonbuch. Die Liste sieht die Spielleitung, dazu jedes Teamhandy die Namen seines eigenen Teams.
+
+**Was man sieht.** Unter „Spielen“ steht „Rallye verabreden“, sobald es einen fertigen Plan gibt, und jede Verabredung als Karte. Das
+Anlegen fragt nacheinander nach Plan (nur bei mehreren), Handys, Termin, Gästen, Teams und Namen. Danach kommt „Deine Rallye“ mit Termin,
+Code und einer Einladung, in der Tag, Uhrzeit und Treffpunkt stehen. Am Treffpunkt sind es drei Schritte: „Wer fehlt?“, „Eure Teams“,
+„Ein Handy für jedes Team“. Eingeladene sehen den Termin, warten aufs Los, wählen ihr Team und landen mit dem Start im Spiel.
+
+| Datei | Aufgabe |
+|---|---|
+| `domain/entities/planned_round.dart`, `guest_match.dart` | Termin, Einstellungen, Gästeliste, Vergleich der Namen |
+| `data/in_memory/in_memory_planned.dart` | der gespielte Server dazu; was die Datenbank braucht, steht in 5.7 |
+| `application/open_appointment.dart` | die Verabredungen und die geöffnete. Sie stehen **neben** `currentRoundProvider`, erst mit einem Team im Spiel geht die Runde dorthin über |
+| `application/round_planning.dart` | die Antworten beim Anlegen |
+| `presentation/pages/plan_round_page.dart`, `meet_page.dart` | `/rally/plan` und `/rally/meet/:id` |
+| `presentation/widgets/meet_*.dart` | Leitung, Eingeladene, Frageblätter und gemeinsame Teile |
+
+**Pläne in der App.** `rallyPlansProvider` ist angelegt und in `rally_composition.dart` angeschlossen. Ohne Server gibt es keine Pläne und
+damit keine Karte. Im Probebetrieb liegt ein Beispielplan bereit (`trialPlanOf`: fünf nahe Rätsel in der Stadt mit den meisten), Mitspieler
+nehmen sich freie Teams, und „Zu einer Verabredung einladen lassen“ zeigt die Seite der Gäste. R14 ersetzt nur den Beispielplan.
+
+**Noch nicht drin.**
+
+- Unterwegs kann die Leitung ohne Team den Fortschritt sehen, ein Handy trennen und beenden. Spielt sie selbst mit, sieht sie nur den
+  Code für ein Ersatzhandy. Nachrichten, Verlängern, Vertretung und Korrekturen bringt R17 (J243, J244), das Finale R18 (J245).
+- `onlyGuests` („Nur Namen von der Liste“) kann der Server, einen Schalter gibt es nicht. Bei einem Handy je Team ergibt er keinen Sinn.
+- Das Zeitlimit kommt aus dem Plan und lässt sich in der Runde nicht ändern. `speed` und `opensOnSite` des Plans wertet noch niemand aus.
+- Eigene Orte und Fragen lehnt die Attrappe beim Anlegen ab, bis R15 sie spielen kann.
+
+**Zeichen.** Seit P140 Teil 4 stehen hier eigene Zeichen (`outing_symbols.dart`, `book_symbols.dart`), Material-Icons nur noch dort, wo man
+etwas bedient: Kalender, Gästeliste, Handy, zwei Fahnen für die Teams, Würfel, Hand und Stift für die Einteilung, ein Kalender mit
+Kreuz für den vergangenen Termin, der Schuh für „läuft schon“. Beim Satz über die Coins steht die Münze, ohne Konto der Rucksack. Nur die
+Teams haben noch ihr farbiges Kürzel (`TeamFlag`), dort gehört das gezeichnete Tier hin.
+
+**Funde**
+
+- **E-826, Schwere 2, behoben. Der Tempo-Bonus kannte nur zwei Plätze.** Stufe 1 hat höchstens zwei Teams, die Liste der Boni war so lang.
+  Mit dem dritten Team im Ziel wäre das Ergebnis abgestürzt. *Lösung:* 50, 30, 20 und ab dem vierten 10.
+- **E-827, Schwere 1, behoben. Ein Handy je Team schloss Gästeliste und Los aus.** So stand es in den Fällen 2.4, gedacht für den
+  Kindergeburtstag. Seit J241 ist es die Vorgabe für alle, und zwölf Erwachsene hätten ihre Teams auf Papier auslosen müssen. *Lösung:*
+  Die Namen stehen auf der Liste der Leitung und werden dort verteilt, die Handys bleiben namenlos.
+
 ## 7. Arbeitspakete
 
 Jedes Paket beginnt mit dem Test an der genannten Naht. **[ohne]** geht jetzt mit `InMemoryRallyServer`, **[Dairen]**
@@ -974,7 +1101,7 @@ Spielen-Tab erst mit Stufe 2.
 | R13 [ohne], **gebaut** | `RallyPlans` mit Attrappe, `PlanRules`, Prüfungen, Fairness der Wege, Ersatz für rote Stationen (6.9) | reine Funktionen, Port, T99 bis T104, T172 bis T175, T177, T178 | R2 |
 | R14 [ohne] | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche, „Tour speichern“ | Seiten mit Fake, T105 bis T108, T143, T176 | R13, R3 |
 | R15 [ohne] | Eigene Fragen, Stationen ohne Frage, Nachrichten | Vertrag, Editor und Spiel, T109 bis T114 | R14, R5 |
-| R16 [ohne] | Runde anlegen, Termin, Gästeliste, Teams, Anwesenheit, Teamhandy | Vertrag, Seite, T115 bis T125, T144 | R13, R4 |
+| R16 [ohne], **gebaut** | Runde anlegen, Termin, Gästeliste, Teams, Anwesenheit, Teamhandy (6.10) | Vertrag, Seite, T115 bis T125, T144 | R13, R4 |
 | R17 [ohne] | Leitungsansicht ohne Karte der Personen, weitere Leitung, Korrekturen, Station schließen | Vertrag: Leitung handelt, Team sieht es; T126 bis T134, T148 | R16 |
 | R18 [ohne] | Finale mit Auflösung, Schätzfragen, Coins der geplanten Runde | Vertrag, `RoundView`, Seite, T135 bis T142 | R15, R17 |
 | R19 [Dairen] | Datenbank und Adapter für R13 bis R18 | die Verträge gegen die lokale Datenbank, T145, T146 | R8, R10 |
@@ -1083,7 +1210,31 @@ Zeilen Text.
 schafft. 2. Wie im Prototyp: Weg in der Reihenfolge des Plans, samt Rückweg. **Empfehlung: 1.** So wird gebaut (E-741). Weg 2 warnt
 manchmal umsonst und schweigt, wenn ein anderes Team weiter läuft.
 
+**J292 Wer bekommt die Coins, wenn ein Ersatzhandy einspringt?** 1. Das Konto auf dem Handy, das am Ende spielt, eins je Team. 2. Das
+erste Handy. 3. Beide. **Empfehlung: 1.** So wird gebaut. Bei 2 ginge der leer aus, der den Rest gespielt hat, und 3 lädt dazu ein,
+kurz vor Schluss das Handy zu tauschen.
+
+**J293 Wer sieht bei Kindern und Schulklassen die Namen?** 1. Nur die Spielleitung. 2. Auch das Handy des Teams, wie bei Erwachsenen.
+**Empfehlung: 1.** So wird gebaut. Die Leitung liest die Teams am Treffpunkt vor, und kein Kindername liegt auf einem fremden Handy.
+
+**J294 Wer darf eine geplante Rallye starten, wenn die Spielleitung ausfällt?** 1. Nur sie selbst, mit ihrem Konto auch von einem
+anderen Handy. Eine Vertretung kommt mit R17. 2. Nach drei Minuten Stille jede Person, wie im Schnellstart. **Empfehlung: 1.** So wird
+gebaut. Bei 2 könnte jemand die Rallye am Abend vorher starten, weil die Leitung schläft.
+
 ### An Dairen
+
+**D104 Extra columns and calls for planned rounds (5.7)?** `audience` and `lead_plays` on `rally_rounds`, `p_guests` and `p_name` on
+`rally_open_planned`, `p_take_over` on `rally_choose_team`, and the new error `22023 appointment in the past`. **Recommendation: yes.**
+`audience` has to be on the round because the plan can change or be deleted before Saturday.
+
+**D105 Who gets the bonus when a team switches phones?** One bonus per team, paid to the account whose phone holds the team when the round
+ends; joining after half-time does not disqualify a replacement phone. **Recommendation: yes** (J292). `rally_claim_reward` then checks
+the seat at the end instead of `joined_at`.
+
+**D106 Delete the guest list in the closing transaction instead of after 30 days?** 5.5 keeps it for 30 days with the round. Nobody needs
+it after the finish, and it holds first names of people who never used the app. **Recommendation: delete it when the round is finished,
+cancelled, or the lead changes.** Team phones then show a team without names in the result.
+
 
 **D80 Dürfen unfertige Pläne in der Datenbank stehen?** Die Tabelle in 5.2 verlangt einen Titel von 1 bis 60 Zeichen und 1 bis 30
 Stationen. Der Editor speichert aber von selbst, auch einen leeren Plan. 1. Nur die Obergrenzen prüfen, die Untergrenzen erst in

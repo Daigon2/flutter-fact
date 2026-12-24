@@ -1,5 +1,9 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
@@ -66,11 +70,16 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
     final FactColors colors = context.factColors;
     final List<PuzzleHint>? hints = session.hintsFor(puzzle);
     final PuzzleHint? next = session.nextHintFor(puzzle);
+    final SymbolColors bulb = symbolTones(
+      AppSymbols.lightBulb,
+      isDark: Theme.of(context).brightness == Brightness.dark,
+    );
     final TextStyle body = FactTypography.bodyText.copyWith(
       fontSize: 15,
       height: 1.5,
       color: colors.ink,
     );
+    final TextStyle buttonStyle = body.copyWith(color: colors.ink2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -89,8 +98,10 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  WholeWordText(
-                    '💡 ${strings.text('puzzle.tip')} ${hint.number}',
+                  SymbolText(
+                    '${strings.text('puzzle.tip')} ${hint.number}',
+                    symbol: AppSymbols.lightBulb,
+                    colors: bulb,
                     style: body.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
@@ -140,11 +151,19 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
                     borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                 ),
-                child: WholeWordText(
-                  '💡 ${_label(hints, next, strings)}',
-                  textAlign: TextAlign.center,
-                  style: body.copyWith(color: colors.ink2),
-                ),
+                child: next != null && next.price > 0
+                    ? _buyLabel(next.price, bulb, strings, buttonStyle)
+                    : SymbolText(
+                        strings.text(
+                          next == null || next.number == 1
+                              ? 'puzzle.hint.ask'
+                              : 'puzzle.hint.next',
+                        ),
+                        symbol: AppSymbols.lightBulb,
+                        colors: bulb,
+                        textAlign: TextAlign.center,
+                        style: buttonStyle,
+                      ),
               ),
             ),
           ),
@@ -184,21 +203,36 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
     );
   }
 
-  /// Der Preis steht nur da, wenn der Server einen verlangt. Heute verlangt er
-  /// keinen (J30), was ein Tipp trotzdem ändert, sagt der Satz darunter.
-  static String _label(
-    List<PuzzleHint>? hints,
-    PuzzleHint? next,
+  /// Der Knopf, wenn der Tipp etwas kostet: der Betrag, dahinter die Münze.
+  /// Heute verlangt der Server keinen (J30), was ein Tipp trotzdem ändert, sagt
+  /// der Satz darunter.
+  static Widget _buyLabel(
+    int price,
+    SymbolColors bulb,
     AppStrings strings,
+    TextStyle style,
   ) {
-    if (next != null && next.price > 0) {
-      return strings.text(
-        'puzzle.hint.buy',
-        params: <String, String>{'price': '${next.price}'},
-      );
-    }
-    return next == null || next.number == 1
-        ? strings.text('puzzle.hint.ask')
-        : strings.text('puzzle.hint.next');
+    final String label = strings.text(
+      'puzzle.hint.buy',
+      params: <String, String>{'price': '$price'},
+    );
+    return KeepWordsWhole(
+      child: Text.rich(
+        TextSpan(
+          children: <InlineSpan>[
+            symbolSpan(
+              AppSymbols.lightBulb,
+              fontSize: style.fontSize!,
+              colors: bulb,
+            ),
+            TextSpan(text: ' $label '),
+            coinSpan(fontSize: style.fontSize!),
+          ],
+        ),
+        textAlign: TextAlign.center,
+        style: style,
+        semanticsLabel: '$label ${strings.text('fact.coinsLabel')}',
+      ),
+    );
   }
 }
