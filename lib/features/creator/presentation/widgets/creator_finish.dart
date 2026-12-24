@@ -98,13 +98,14 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
     );
     final String? trouble = problem == StoryDraftProblem.tooLong
         ? 'creator.tooLong'
-        : failure == null
-        ? null
-        : failure == SubmissionFailureKind.invalid
-        ? 'creator.tooLong'
-        : failure == SubmissionFailureKind.superseded
-        ? 'creator.superseded'
-        : 'creator.submitFailed';
+        : switch (failure) {
+            null => null,
+            SubmissionFailureKind.invalid => 'creator.tooLong',
+            SubmissionFailureKind.tooShort => 'creator.tooShort',
+            SubmissionFailureKind.limitReached => 'creator.limitReached',
+            SubmissionFailureKind.superseded => 'creator.superseded',
+            _ => 'creator.submitFailed',
+          };
     _wasNamed = _wasNamed || draft.showsAuthorName;
     final bool canName = canChooseStoryName(ref, isChosen: _wasNamed);
     final bool isNamed = canName && draft.showsAuthorName;
@@ -230,6 +231,11 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
         ],
         const SizedBox(height: 16),
         Text(strings.text('creator.look.editors'), style: creatorText(colors)),
+        // Beim Schreiben war dafür kein Platz (P121, E-661).
+        if (hasCreatorLargeText(context)) ...<Widget>[
+          const SizedBox(height: 12),
+          Text(strings.text('creator.write.care'), style: creatorText(colors)),
+        ],
         if (coins > 0) ...<Widget>[
           const SizedBox(height: 12),
           StoryCoins(coins),

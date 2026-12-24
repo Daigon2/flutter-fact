@@ -92,6 +92,7 @@ class SupabasePuzzleRepository
               puzzleId: puzzleId,
               isSolved: solved,
               lockedUntilUtc: _time(row['locked_until']),
+              attemptsLeft: (row['attempts_left'] as num?)?.toInt(),
             )
           else
             throw const FormatException('progress'),

@@ -193,6 +193,7 @@ class MapCompassButton extends StatelessWidget {
     }
 
     return Semantics(
+      container: true,
       button: true,
       label: tooltip,
       child: RawGestureDetector(

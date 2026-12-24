@@ -1,15 +1,18 @@
 import 'dart:async';
 
 import 'package:fact_app/core/preferences/key_value_store.dart';
+import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fake_kiosk_repository.dart';
 import '../fake_medal_repository.dart';
 
 class _Progress implements ProgressRepository {
@@ -31,12 +34,25 @@ class _Progress implements ProgressRepository {
   }
 }
 
+class _Kiosk extends FakeKioskRepository {
+  Object? error;
+
+  @override
+  Future<KioskEquipment> equipment(String account) =>
+      error == null ? super.equipment(account) : Future.error(error!);
+
+  @override
+  Future<KioskCatalog> catalog(String? account) =>
+      error == null ? super.catalog(account) : Future.error(error!);
+}
+
 /// E-330: ohne Netz steht der letzte bekannte Stand da, und wer noch keinen
 /// hat, sieht „unbekannt“ und keine Null (P117).
 void main() {
   late InMemoryKeyValueStore device;
   late _Progress progress;
   late FakeMedalRepository medals;
+  late _Kiosk kiosk;
   late String? account;
 
   setUp(() {
@@ -44,6 +60,7 @@ void main() {
     progress = _Progress();
     medals = FakeMedalRepository()
       ..boards['a'] = medalBoardWith(tier: MedalTier.silver);
+    kiosk = _Kiosk();
     account = 'a';
   });
 
@@ -53,6 +70,7 @@ void main() {
       overrides: [
         progressRepositoryProvider.overrideWithValue(progress),
         medalRepositoryProvider.overrideWithValue(medals),
+        kioskRepositoryProvider.overrideWithValue(kiosk),
         lastStandingStoreProvider.overrideWithValue(
           KeyValueLastStandingStore(device),
         ),
@@ -180,6 +198,100 @@ void main() {
       );
     },
   );
+
+  group('Outfit (P121, E-554)', () {
+    const KioskEquipment worn = KioskEquipment(
+      version: 3,
+      itemsBySlot: <String, String>{'shirt': 'shirt-blue'},
+      ownedKeys: <String>{'shirt-blue', 'sticker-x'},
+    );
+
+    ProviderContainer dressed() => start()
+      ..listen(equippedItemKeysProvider, (_, _) {})
+      ..listen(ownedItemKeysProvider, (_, _) {});
+
+    test('ein Start ohne Netz zeigt, was zuletzt getragen wurde', () async {
+      kiosk.equipments['a'] = worn;
+      dressed();
+      await pumpEventQueue();
+
+      kiosk.error = const KioskUnreachable('SocketException');
+      final ProviderContainer second = dressed();
+      expect(second.read(equippedItemKeysProvider), worn.itemsBySlot);
+      await pumpEventQueue();
+      expect(second.read(equippedItemKeysProvider), worn.itemsBySlot);
+      expect(second.read(ownedItemKeysProvider), containsAll(worn.ownedKeys));
+    });
+
+    test('sagt der Server etwas anderes, gilt das', () async {
+      kiosk.equipments['a'] = worn;
+      dressed();
+      await pumpEventQueue();
+      // Auf einem anderen Gerät ausgezogen.
+      kiosk.equipments['a'] = const KioskEquipment(
+        version: 4,
+        itemsBySlot: <String, String>{},
+      );
+      final ProviderContainer second = dressed();
+      await pumpEventQueue();
+      expect(second.read(equippedItemKeysProvider), isEmpty);
+
+      kiosk.error = const KioskUnreachable('SocketException');
+      expect(dressed().read(equippedItemKeysProvider), isEmpty);
+    });
+
+    test('auch ein Anziehen wird gemerkt', () async {
+      kiosk.equipments['a'] = worn;
+      final ProviderContainer first = dressed();
+      await pumpEventQueue();
+      await first
+          .read(kioskEquipmentProvider('a').notifier)
+          .equip('shirt', null);
+      await pumpEventQueue();
+
+      kiosk.error = const KioskUnreachable('SocketException');
+      expect(dressed().read(equippedItemKeysProvider), isEmpty);
+    });
+
+    test('weder Gast noch das nächste Konto tragen es', () async {
+      kiosk.equipments['a'] = worn;
+      dressed();
+      await pumpEventQueue();
+
+      kiosk.error = const KioskUnreachable('SocketException');
+      for (final String? next in <String?>[null, 'b']) {
+        account = next;
+        final ProviderContainer other = dressed();
+        await pumpEventQueue();
+        expect(other.read(equippedItemKeysProvider), isEmpty);
+        expect(other.read(ownedItemKeysProvider), isEmpty);
+      }
+    });
+
+    test('eine Antwort nach dem Abmelden schreibt nichts ans Gerät', () async {
+      kiosk.equipments['a'] = worn;
+      final ProviderContainer container = start()
+        ..listen(kioskEquipmentProvider('a'), (_, _) {});
+      account = null;
+      container.invalidate(progressionAccountProvider);
+      await pumpEventQueue();
+      expect(
+        device.readString(KeyValueLastStandingStore.outfitKeyFor('a')),
+        isNull,
+      );
+    });
+
+    test('Unlesbares gilt als nie gesehen', () {
+      for (final String raw in <String>['', 'x', '[]', '{"worn":3}']) {
+        final store = KeyValueLastStandingStore(
+          InMemoryKeyValueStore(<String, Object>{
+            KeyValueLastStandingStore.outfitKeyFor('a'): raw,
+          }),
+        );
+        expect(store.readOutfit('a'), isNull, reason: raw);
+      }
+    });
+  });
 
   test('Unlesbares am Gerät gilt als unbekannt', () {
     for (final String raw in <String>['', 'x', '1,2', '1,2,x', '-1,2,3']) {

@@ -297,6 +297,25 @@ void main() {
     expect(tester.getBottomLeft(button).dy, 844 - 16);
   });
 
+  for (final (double scale, Matcher shown) in <(double, Matcher)>[
+    (1, findsOneWidget),
+    (2, findsNothing),
+  ]) {
+    testWidgets('der Pfeil am Knopf steht nur, wo er nicht in eine eigene '
+        'Zeile fällt, bei $scale (P121, E-622)', (WidgetTester tester) async {
+      await pump(tester, still: true, scale: scale);
+      await answer(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(DailyPage.nextKey),
+          matching: find.text('→'),
+        ),
+        shown,
+      );
+      expect(find.byKey(DailyPage.nextKey), findsOneWidget);
+    });
+  }
+
   testWidgets(
     '„Rätselstadt“ steht nur vor einer Karte, die auch fragt (P121)',
     (WidgetTester tester) async {

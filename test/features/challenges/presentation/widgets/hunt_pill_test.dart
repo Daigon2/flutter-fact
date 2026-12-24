@@ -397,7 +397,7 @@ void main() {
       );
       await expand(tester);
       expect(find.textContaining('Hinweis'), findsNothing);
-      expect(find.text('Take a careful look around you.'), findsOneWidget);
+      expect(find.text('Take a careful look around.'), findsOneWidget);
     });
 
     testWidgets('überspringen fragt erst nach', (tester) async {

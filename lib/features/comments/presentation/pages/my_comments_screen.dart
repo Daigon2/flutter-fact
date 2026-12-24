@@ -146,6 +146,7 @@ class _MyCommentRow extends ConsumerWidget {
               )
             else
               Semantics(
+                container: true,
                 button: true,
                 child: InkWell(
                   key: MyCommentsScreen.storyKey(comment.id),

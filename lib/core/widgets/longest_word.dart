@@ -49,18 +49,59 @@ class WholeWordText extends StatelessWidget {
   final TextAlign? textAlign;
 
   @override
-  Widget build(BuildContext context) => _KeepWordsWhole(
+  Widget build(BuildContext context) => KeepWordsWhole(
     child: Text(text, style: style, textAlign: textAlign),
   );
 }
 
-/// Setzt den Text so breit wie sein längstes Wort und zeichnet ihn kleiner,
-/// wenn der Platz schmaler ist.
+/// Ein Text, der nach [maxLines] Zeilen mit „…“ endet. Bei großer Schrift bliebe
+/// davon zu wenig übrig, dann steht er ganz da (E-620).
+class ClampedText extends StatelessWidget {
+  /// Erzeugt den Text.
+  const ClampedText(
+    this.text, {
+    required this.style,
+    this.maxLines = 1,
+    this.semanticsLabel,
+    super.key,
+  });
+
+  /// Der Text.
+  final String text;
+
+  /// Sein Stil.
+  final TextStyle style;
+
+  /// So viele Zeilen bei normaler Schrift.
+  final int maxLines;
+
+  /// Was ein Vorleser statt [text] sagt.
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 14
+      ? KeepWordsWhole(
+          child: Text(text, style: style, semanticsLabel: semanticsLabel),
+        )
+      : Text(
+          text,
+          style: style,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          semanticsLabel: semanticsLabel,
+        );
+}
+
+/// Wie [WholeWordText], für einen Text aus mehreren Teilen oder den eines
+/// Knopfs: setzt [child] so breit wie sein längstes Wort und zeichnet es
+/// kleiner, wenn der Platz schmaler ist.
 ///
 /// Kein `LayoutBuilder`: Der kann seine Größe nicht vorab nennen und bräche in
 /// jedem `IntrinsicHeight` ab, etwa auf dem Startbildschirm (E-478).
-class _KeepWordsWhole extends SingleChildRenderObjectWidget {
-  const _KeepWordsWhole({required Widget super.child});
+class KeepWordsWhole extends SingleChildRenderObjectWidget {
+  /// Erzeugt den Rahmen.
+  const KeepWordsWhole({required Widget super.child, super.key});
 
   @override
   RenderObject createRenderObject(BuildContext context) =>

@@ -335,6 +335,8 @@ class _TabButton extends StatelessWidget {
     return AnchorTarget(
       anchorId: tab.anchorId,
       child: Semantics(
+        container: true,
+        onTap: onTap,
         // `aria-label` und `aria-current="page"`, chrome.jsx:142-143. Die
         // sichtbare Beschriftung ist dort `aria-hidden`.
         button: true,

@@ -1,4 +1,5 @@
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -40,7 +41,9 @@ class RankingVisibilitySwitch extends ConsumerWidget {
         children: <Widget>[
           _note(strings.text('rally.ui.event.loadError'), colors.ink2),
           OutlinedButton(
-            onPressed: () => ref.invalidate(rankingVisibilityProvider(account)),
+            onPressed: () => ref
+                .read(loadRecoveryProvider)
+                .retryNow(also: rankingVisibilityProvider(account)),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(48, 48),
               foregroundColor: colors.ink,

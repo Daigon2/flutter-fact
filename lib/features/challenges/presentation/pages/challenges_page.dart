@@ -22,6 +22,7 @@ import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
@@ -213,6 +214,8 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
       duration: choice.duration,
       startNear: point,
       categories: choice.categories,
+      known: ref.read(collectedFactsProvider).toSet(),
+      random: ref.read(huntRandomProvider),
       isPlayable: (FactPuzzle puzzle) => isPuzzleWorthAStation(
         puzzle,
         languageCode: languageCode,

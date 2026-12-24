@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
@@ -12,6 +13,7 @@ import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 /// Wo das Vollbild steht.
 enum DailyPhase {
@@ -156,6 +158,8 @@ class DailySession extends Notifier<DailySessionState> {
   /// Konto und Sprache.
   final DailyKey key;
 
+  late LoadRecovery _recovery;
+
   @override
   DailySessionState build() {
     // Beim Schließen merken, wann man zuletzt drin war (`:571`). Vorher
@@ -168,6 +172,8 @@ class DailySession extends Notifier<DailySessionState> {
       final DateTime closed = clock();
       scheduleMicrotask(() => resume.closedAt(closed));
     });
+    _recovery = ref.read(loadRecoveryProvider);
+    ref.onDispose(() => _recovery.forget(this));
     unawaited(Future<void>.microtask(_load));
     return const DailySessionState();
   }
@@ -216,8 +222,14 @@ class DailySession extends Notifier<DailySessionState> {
         );
   }
 
-  /// Lädt den Feed noch einmal.
-  Future<void> reload() => _load();
+  /// Lädt den Feed noch einmal. Ein Tipp darauf holt auch alles andere nach,
+  /// was ohne Netz liegen blieb.
+  Future<void> reload() {
+    _recovery
+      ..forget(this)
+      ..retryNow();
+    return _load();
+  }
 
   /// Tippt auf eine Möglichkeit.
   Future<void> choose(String choiceId) =>
@@ -278,6 +290,7 @@ class DailySession extends Notifier<DailySessionState> {
           phase: DailyPhase.failed,
           loadFailure: failure,
         );
+        _recovery.waitFor(this, () => unawaited(_load()));
       }
       return;
     }
@@ -365,6 +378,17 @@ class DailySession extends Notifier<DailySessionState> {
             number: number,
           );
     state = state._copy(busy: true, pending: pending, clearActionFailure: true);
+    // Wer das Blatt vor der Antwort schließt, hat trotzdem geantwortet
+    // (E-631).
+    final KeepAliveLink link = ref.keepAlive();
+    try {
+      await _send(walk, pending);
+    } finally {
+      link.close();
+    }
+  }
+
+  Future<void> _send(DailyWalk walk, DailyPendingAction pending) async {
     final DailyRepository repository = ref.read(dailyRepositoryProvider);
     final DailyOutcome outcome;
     try {
@@ -433,15 +457,18 @@ class DailySession extends Notifier<DailySessionState> {
       reveals: <String, DailyReveal>{...state.reveals, record.storyId: ?reveal},
       busy: false,
       clearPending: true,
-      stampFor: action == DailyAction.read ? null : record.storyId,
+      stampFor: pending.action == DailyAction.read ? null : record.storyId,
     );
     _remember();
     // P121, E-506: ab hier steht die Geschichte da, der Tag zählt für die
     // Lese-Serie im Profil. Eine Rechnung des Geräts, der Server kennt keine.
-    reportDetached(
-      ref.read(readDaysProvider.notifier).markRead(),
-      origin: 'daily.read_day',
-    );
+    // Ist inzwischen ein anderes Konto da, wäre es dessen Serie.
+    if (ref.read(dailyAccountProvider) == key.account) {
+      reportDetached(
+        ref.read(readDaysProvider.notifier).markRead(),
+        origin: 'daily.read_day',
+      );
+    }
     // Die Zeile im Reisebuch soll den neuen Stand zeigen.
     ref.invalidate(dailyFeedProvider(key));
     // Und „Schon gelesen“ am Buchdeckel darunter (P63). Für einen Gast reicht

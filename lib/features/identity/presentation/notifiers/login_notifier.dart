@@ -1,4 +1,3 @@
-import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -110,14 +109,6 @@ class LoginNotifier extends AsyncNotifier<void> {
       }
       return false;
     }
-    // Nach der Anmeldung und unabhängig vom Bildschirm: der Name aus einer
-    // Registrierung mit E-Mail-Bestätigung. Abgekoppelt, weil ein Fehlschlag
-    // (vergeben, kein Netz) keine gescheiterte Anmeldung ist; der Nutzer wählt
-    // dann im Profil.
-    reportDetached(
-      repository.claimPendingUsername(),
-      origin: 'login.claim_pending_username',
-    );
     if (!ref.mounted) {
       // Der Bildschirm ist weg. Die Anmeldung selbst ist trotzdem passiert; der
       // Sitzungsstrom trägt sie in `authSessionProvider`.

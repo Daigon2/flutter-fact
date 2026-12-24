@@ -205,6 +205,7 @@ class _Results extends ConsumerWidget {
       children: <Widget>[
         for (final FoundPlace place in state.places)
           Semantics(
+            container: true,
             button: true,
             child: InkWell(
               onTap: () => onTake(place),
@@ -330,6 +331,7 @@ class _SpotTile extends StatelessWidget {
     final FactColors colors = context.factColors;
     return MergeSemantics(
       child: Semantics(
+        container: true,
         button: true,
         child: InkWell(
           onTap: onTap,

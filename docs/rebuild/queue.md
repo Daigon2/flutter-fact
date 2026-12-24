@@ -512,8 +512,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `20261223110000_base_data.sql`, Werkzeug `tool/import_pipeline_facts.dart`. Lokal liefen
   alle 50 fertigen Münchner Fakten und 77 Rätsel bis in die Lesesicht. Offen: J126, J128,
   J129, D38, D39.
-- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Tester 1 von 6 ist durch
-  (Gesamtnote 3), seine Funde sind behoben und werden am Schluss am Emulator nachgetestet. Mehrere Tester
+- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Tester 1 bis 5 von 6
+  sind durch (Gesamtnoten 3, 3, 4, 3 und 2, als Redaktion aber 6, siehe P141). Die 4 kommt von großer Schrift und Vorlesehilfe. Die
+  Funde von Tester 1 bis 5 sind behoben, Tester 6 läuft. Offen: die Bildschirme zum Erzählen
+  bei 200 und 300 Prozent Schrift, sie stehen noch nicht in `main_screens_large_text_test.dart`. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
@@ -541,6 +543,19 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu
   klären: wer diese Texte schreibt und prüft, was sie kosten, und dass der Ton heute beim
   Sperren des Bildschirms endet (J15).
+- [?] **P140 Symbole statt Emojis** (E11). 224 Stellen zeigen ein Emoji als Symbol, auf dem
+  iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß. Die
+  klickbare Skizze mit drei Varianten liegt Janek vor (J187 bis J189). Empfehlung: eigene
+  Zeichen für Karte, Kategorien und Medaillen, Material Icons für die Bedienung. Erst nach der
+  Auswahl bauen, in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
+  Rundgang und Rallye.
+- [?] **P141 Seite für die Redaktion** (Fund von Tester 5, 24.12.2026). Eingereichte Geschichten
+  kann heute niemand in einer Oberfläche lesen, freigeben oder ablehnen, es gibt nur die
+  Funktionen am Server. **Vorher das Einreichen nicht für alle öffnen.** Die klickbare
+  Skizze mit drei Varianten liegt Janek vor (J213 bis J217), gebaut wird nach der Auswahl (E10).
+  Empfehlung: in der App, eine Geschichte nach der anderen. Bauschritte: Zugriff und Regeln;
+  Liste und Einstieg im Profil; Lesen und Zurückgeben; Ballon, Übersetzung und Freigeben;
+  zehn Sekunden Rückgängig; Zwischenstand; Gemeldetes und Herunternehmen; Durchspielen am Gerät.
 - [ ] **P124 bis P131 Alles, was der Prototyp noch voraus hat** (Janek, 23.12.2026).
   Regeln für diese Pakete:
   - Ablauf je Teil: Prototyp ausprobieren und Logikfehler suchen, Plan kritisch
@@ -554,20 +569,21 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   mit `--dart-define=NEW_FEATURES=…`, ab Werk alles aus.
 - [ ] **P125 Rundgang** (Schritte 41 bis 44). Plan `nv1-rundgang.md`, Fälle und Tests
   `nv1-rundgang-faelle.md`. RG1 bis RG8 fertig, hinter dem Schalter. RG9 wartet auf J161,
-  RG10 und RG11 auf D40, D41.
+  RG10 und RG11 liegen als Entwurf bei Dairen (PR 127, nie selbst mergen; D40, D41, D66).
 - [ ] **P126 Rallye und Spielen mit Freunden** (Schritt 40). Plan `nv1-rallye.md`, Fälle und
   Tests `nv1-rallye-faelle.md`. R1 bis R7 fertig, hinter dem Schalter, im Probebetrieb
   ohne Server spielbar (Plan, 6.8). R8, R10 und der Server-Teil von R11 liegen als
   Entwurf bei Dairen (PR 121, nie selbst mergen; D42 bis D45, D51, D55 bis D57). Vor dem
   Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Danach Stufe 2: R13, dann R14 und R16, dann R15 und R17, dann R18.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
-  `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 warten auf J149. Server: D46, D47.
+  `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 warten auf J149. Server als Entwurf bei Dairen (PR 124 und
+  125, nie selbst mergen; D46, D47, D59 bis D62).
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
 - [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle
   `nv1-kommentare-faelle.md`. a bis f fertig: Der Datenbankvorschlag liegt als Entwurf bei Dairen (PR 119, nie selbst
   mergen). Offen: g (Rechtstexte), Server: D48, D53, D54.
 - [ ] **P130 Ortsfragen an eine KI** (E-83). Derselbe Plan. a und b fertig, c kostet Geld und
-  braucht Janeks Ja (J155). Server: D49.
+  braucht Janeks Ja (J155). d liegt als Entwurf bei Dairen (PR 126, nie selbst mergen; D49, D63, D64).
 - [x] **P131 Restliste** (`nv1-restliste.md`), gehört zu Version 1. Fertig bis auf c (Quellen
   antippen, D48) und g. Wer P125 bis P130 abschließt, lässt einmal
   `dart run tool/compare_prototype_keys.dart --source <Pfad>` laufen: Es nennt Texte des Prototyps, die der

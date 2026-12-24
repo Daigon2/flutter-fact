@@ -44,6 +44,7 @@ import 'dart:async';
 
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
+import 'package:fact_app/app/account/sign_out_note.dart';
 import 'package:fact_app/app/app_version.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
@@ -542,6 +543,7 @@ class _FactDetail extends StatelessWidget {
         // P104: nach einem Wechsel ist die eigene Geschichte eine fremde.
         final String? account = ref.watch(collectedFactsAccountProvider);
         final bool hasComments = ref.watch(commentsAreOnProvider);
+        final AppStrings strings = ref.watch(appStringsProvider);
         return FactPage(
           factId: FactId(factId),
           userPosition: fix,
@@ -560,7 +562,6 @@ class _FactDetail extends StatelessWidget {
             ref,
             factId: factId,
             fix: fix,
-            isMounted: () => context.mounted,
             messenger: ScaffoldMessenger.maybeOf(context),
             // P129b, P130: jetzt darf man hier auch schreiben und fragen.
             onConfirmed: (_) {
@@ -587,6 +588,8 @@ class _FactDetail extends StatelessWidget {
                   ),
                 ),
           tourNote: tourNoteFor(ref, factId),
+          // J172: der Kopf einer Geschichte ohne eigenes Bild.
+          cityPicture: (Fact fact) => factCityPictureOf(fact, strings),
           // F2: ohne den Schalter gibt es weder Knopf noch Frage.
           thenAndNow:
               ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
@@ -887,9 +890,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             ref.read(accountSignOutProvider.notifier).signOut(),
             origin: 'app.account.sign_out',
           ),
-          signOutNote: ref.watch(roundIsActiveProvider)
-              ? ref.watch(appStringsProvider).text('round.signOut')
-              : null,
+          signOutNote: ref.watch(signOutNoteProvider),
           // P73: bis Dairens neuer Löschweg live ist (D10), beantragt man
           // das Löschen per E-Mail. Der Schalter steht an einer Stelle.
           inAppDeletion: ref.watch(inAppAccountDeletionProvider),
@@ -1044,9 +1045,9 @@ ProfilePassportFacts _passportFacts(WidgetRef ref) {
               ),
     facts: ref.watch(collectedFactsProvider).length,
     coins: coins,
-    // P123: eigene Geschichten, wie „Meine Geschichten“ sie zählt. Ein Gast
-    // hat keine; ohne Netz ist die Zahl unbekannt.
-    created: account == null ? 0 : ref.watch(myStoriesProvider)?.length,
+    // P123, E-664: eigene Geschichten, die auf der Karte stehen. Ein Gast hat
+    // keine; ohne Netz ist die Zahl unbekannt.
+    created: account == null ? 0 : publishedCount(ref.watch(myStoriesProvider)),
     medals: ref.watch(earnedMedalCountProvider),
     level: passportLevel(ref),
     streakDays: ref.watch(readingStreakProvider),
@@ -1488,7 +1489,7 @@ class MyStoryRoute extends GoRouteData with $MyStoryRoute {
             source: story.source,
             categoryId: story.categoryId,
             // Wie auf der Karte: blass, solange nur du sie siehst.
-            isPale: story.state != SubmissionState.approved,
+            isPale: !story.isPublished,
           ),
           onClose: () => context.canPop()
               ? context.pop()

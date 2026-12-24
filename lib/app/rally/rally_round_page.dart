@@ -12,10 +12,8 @@ import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
-import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
-import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/round_page.dart';
@@ -66,16 +64,6 @@ class RallyRoundPage extends ConsumerWidget {
       userLocationProvider.select((UserLocationState state) => state.fix),
     );
     final LocationPhase access = ref.watch(locationAccessProvider);
-    ref.listen<RoundReward?>(
-      currentRoundProvider.select((CurrentRound now) => now.snapshot?.reward),
-      (RoundReward? before, RoundReward? now) {
-        final String? account = ref.read(progressionAccountProvider);
-        if (before is RewardWaiting && now is RewardPaid && account != null) {
-          // Die Antwort nennt kein Guthaben, also neu lesen.
-          ref.invalidate(progressProvider(account));
-        }
-      },
-    );
     return RoundPage(
       location: PlayerLocation(
         position: fix == null ? null : mapPositionOf(fix),

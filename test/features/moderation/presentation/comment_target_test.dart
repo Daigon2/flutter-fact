@@ -64,12 +64,33 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  test('ein Kommentar blendet die Person aus und nimmt jeden Grund', () {
-    const CommentTarget target = CommentTarget('c1');
-    expect(target.scope, BlockScope.player);
-    expect((target.wireType, target.wireId), ('comment', 'c1'));
-    expect(ReportReason.forTarget(target), ReportReason.values);
+  test('„Das stimmt nicht“ gibt es nur für eine Geschichte (E-657)', () {
+    expect(
+      ReportReason.forTarget(
+        const StoryTarget(7),
+      ).map((ReportReason reason) => reason.wireName),
+      contains('incorrect'),
+    );
+    expect(
+      ReportReason.forTarget(
+        const PlayerTarget('h'),
+      ).map((ReportReason reason) => reason.wireName),
+      isNot(contains('incorrect')),
+    );
   });
+
+  test(
+    'ein Kommentar blendet die Person aus und nimmt jeden anderen Grund',
+    () {
+      const CommentTarget target = CommentTarget('c1');
+      expect(target.scope, BlockScope.player);
+      expect((target.wireType, target.wireId), ('comment', 'c1'));
+      expect(ReportReason.forTarget(target), <ReportReason>[
+        for (final ReportReason reason in ReportReason.values)
+          if (reason.wireName != 'incorrect') reason,
+      ]);
+    },
+  );
 
   testWidgets('melden: Blatt mit Titel, Grund, Dank', (
     WidgetTester tester,

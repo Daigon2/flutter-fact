@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
@@ -102,7 +103,7 @@ class DailyTodayRow extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
+                      WholeWordText(
                         '${strings.text('daily.kicker')}${done ? ' ✓' : ''}'
                             .toUpperCase(),
                         style: FactTypography.mono.copyWith(
@@ -113,10 +114,9 @@ class DailyTodayRow extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      ClampedText(
                         title ?? today.question.teaser,
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: FactTypography.heading.copyWith(
                           fontSize: 15,
                           height: 1.25,

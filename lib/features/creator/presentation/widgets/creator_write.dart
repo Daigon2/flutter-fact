@@ -316,8 +316,15 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
     final int missing = draft.missingLength;
     // Ist es ganz eng, gehört der Platz dem Text; der Satz kommt, sobald die
     // Tastatur zugeht.
-    final String? hint = missing == 0 || isCramped
+    // Reicht der Text, steht an derselben Stelle, was nicht hineingehört
+    // (P121, E-661).
+    // Bei großer Schrift nähme er dem Text den Platz, dann steht er in der
+    // Vorschau.
+    final String? hint =
+        isCramped || (missing == 0 && hasCreatorLargeText(context))
         ? null
+        : missing == 0
+        ? strings.text('creator.write.care')
         : draft.bodyLength == 0
         ? strings.text('creator.write.start')
         : strings.text('creator.write.missing');
@@ -545,6 +552,7 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
+      container: true,
       button: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,

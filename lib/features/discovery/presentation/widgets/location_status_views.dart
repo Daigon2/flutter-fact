@@ -5,8 +5,12 @@
 /// `showsLocationPrimeCard` in `domain/location_status.dart`.
 library;
 
+import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// Farben beider Flächen, hell und dunkel, aus `screen-map.jsx:5833-5863`.
 @immutable
@@ -108,6 +112,11 @@ class GpsStatusPill extends StatelessWidget {
   /// Antippen, oder `null`.
   final VoidCallback? onTap;
 
+  static final TextStyle _style = FactTypography.bodyText.copyWith(
+    fontSize: 14,
+    height: 1.4,
+  );
+
   @override
   Widget build(BuildContext context) {
     final Widget box = Container(
@@ -130,13 +139,22 @@ class GpsStatusPill extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: FactTypography.bodyText.copyWith(
-          fontSize: 14,
-          height: 1.4,
-          color: palette.text,
+      // Ist die Höhe begrenzt, wächst die Schrift nur so weit wie der Platz.
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints room) => Text(
+          text,
+          textAlign: TextAlign.center,
+          textScaler: TextScaler.noScaling,
+          style: _style.copyWith(
+            fontSize: fittingFontSize(
+              context,
+              text,
+              _style,
+              maxWidth: room.maxWidth,
+              maxHeight: room.maxHeight,
+            ),
+            color: palette.text,
+          ),
         ),
       ),
     );
@@ -145,6 +163,7 @@ class GpsStatusPill extends StatelessWidget {
       return Semantics(liveRegion: true, child: IgnorePointer(child: box));
     }
     return Semantics(
+      container: true,
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -161,8 +180,10 @@ class LocationPrimeCard extends StatelessWidget {
   const LocationPrimeCard({
     required this.title,
     required this.body,
+    required this.detailsLabel,
     required this.allowLabel,
     required this.laterLabel,
+    required this.onDetails,
     required this.onAllow,
     required this.onLater,
     required this.palette,
@@ -183,14 +204,20 @@ class LocationPrimeCard extends StatelessWidget {
   /// `map.locPrime.title`.
   final String title;
 
-  /// `map.locPrime.bodyTrue`, nicht der Satz der PWA (E-85).
+  /// `map.locPrime.short`, nicht der Satz der PWA (E-85).
   final String body;
+
+  /// `map.locPrime.detailsLink`, der Link zum langen Text (J173).
+  final String detailsLabel;
 
   /// `map.locPrime.allow`.
   final String allowLabel;
 
   /// `map.locPrime.later`.
   final String laterLabel;
+
+  /// Öffnet den langen Text.
+  final VoidCallback onDetails;
 
   /// „Standort erlauben“.
   final VoidCallback onAllow;
@@ -224,31 +251,60 @@ class LocationPrimeCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const ExcludeSemantics(
-              child: Text('📍', style: TextStyle(fontSize: 30, height: 1)),
-            ),
-            const SizedBox(height: 10),
-            Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: FactTypography.emphasis.copyWith(
-                  fontSize: 20,
-                  height: 1.2,
-                  color: palette.text,
+            // Bei großer Schrift rollt nur der Text. Die Knöpfe bleiben stehen.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Icon(
+                        Icons.place,
+                        size: 30,
+                        color: context.factColors.red,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Semantics(
+                      header: true,
+                      child: WholeWordText(
+                        title,
+                        style: FactTypography.emphasis.copyWith(
+                          fontSize: 20,
+                          height: 1.2,
+                          color: palette.text,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    WholeWordText(
+                      body,
+                      style: FactTypography.bodyEmphasis.copyWith(
+                        fontSize: 16,
+                        height: 1.5,
+                        color: palette.bodyText,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: onDetails,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        padding: EdgeInsets.zero,
+                        alignment: Alignment.centerLeft,
+                        foregroundColor: palette.text,
+                        textStyle: FactTypography.bodyEmphasis.copyWith(
+                          fontSize: 16,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                      child: Text(detailsLabel),
+                    ),
+                  ],
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              body,
-              style: FactTypography.bodyEmphasis.copyWith(
-                fontSize: 16,
-                height: 1.5,
-                color: palette.bodyText,
-              ),
-            ),
-            const SizedBox(height: 18),
             _CardButton(
               key: allowKey,
               label: allowLabel,
@@ -284,6 +340,86 @@ class LocationPrimeCard extends StatelessWidget {
   }
 }
 
+/// Zeigt, was mit dem Standort passiert, als Blatt über der Karte (J173).
+///
+/// Vor der Entscheidung, ohne Konto und ohne Netz: der Text steht in der App.
+/// Nach dem Schließen ist die Erklärkarte unverändert da.
+Future<void> showLocationDetails(
+  BuildContext context, {
+  required String title,
+  required List<String> paragraphs,
+  required String closeLabel,
+}) => showModalBottomSheet<void>(
+  context: context,
+  // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: context.factColors.surface,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+  ),
+  builder: (BuildContext context) {
+    final FactColors colors = context.factColors;
+    return Semantics(
+      scopesRoute: true,
+      namesRoute: true,
+      explicitChildNodes: true,
+      label: title,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          24,
+          20,
+          12 + MediaQuery.paddingOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: WholeWordText(
+                title,
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 20,
+                  height: 1.2,
+                  color: colors.ink,
+                ),
+              ),
+            ),
+            for (final String paragraph in paragraphs) ...<Widget>[
+              const SizedBox(height: 12),
+              WholeWordText(
+                paragraph,
+                style: FactTypography.bodyText.copyWith(
+                  fontSize: 16,
+                  height: 1.5,
+                  color: colors.ink,
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => context.pop(),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: colors.ink,
+                  textStyle: FactTypography.heading.copyWith(fontSize: 16),
+                ),
+                child: Text(closeLabel),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  },
+);
+
 class _CardButton extends StatelessWidget {
   const _CardButton({
     required this.label,
@@ -306,6 +442,7 @@ class _CardButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final BoxShadow? glow = shadow;
     return Semantics(
+      container: true,
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -318,7 +455,16 @@ class _CardButton extends StatelessWidget {
             borderRadius: const BorderRadius.all(Radius.circular(14)),
             boxShadow: glow == null ? null : <BoxShadow>[glow],
           ),
-          child: Text(label, textAlign: TextAlign.center, style: style),
+          // Höchstens doppelt: noch größer verdrängten die beiden Knöpfe den
+          // Text, über den sie entscheiden lassen (J173).
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            textScaler: MediaQuery.textScalerOf(
+              context,
+            ).clamp(maxScaleFactor: 2),
+            style: style,
+          ),
         ),
       ),
     );

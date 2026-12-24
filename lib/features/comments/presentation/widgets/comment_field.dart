@@ -373,6 +373,7 @@ class _SendButton extends StatelessWidget {
     final FactColors colors = context.factColors;
     final bool isOff = onTap == null && !isSending;
     return Semantics(
+      container: true,
       button: true,
       enabled: onTap != null,
       label: label,

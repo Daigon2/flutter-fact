@@ -5,6 +5,7 @@
 /// `fact_providers.dart`.
 library;
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +17,11 @@ final Provider<CityRepository> cityRepositoryProvider =
 
 /// Alle freigeschalteten Städte, einmal geladen und geteilt.
 ///
-/// Riverpod wiederholt einen Fehlschlag von selbst, wie bei den Fakten.
+/// Ein Fehlschlag wird nachgeholt, wie bei den Fakten.
 final FutureProvider<List<City>> citiesProvider = FutureProvider<List<City>>(
-  (ref) => ref.watch(cityRepositoryProvider).fetchCities(),
+  (ref) => loadWithRecovery(
+    ref,
+    () => ref.watch(cityRepositoryProvider).fetchCities(),
+  ),
+  retry: leaveToLoadRecovery,
 );
