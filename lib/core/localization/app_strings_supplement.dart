@@ -50,6 +50,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'auth.resetLink.otherDevice':
         'Öffne den Link auf dem Handy, auf dem du ihn angefordert hast. Oder gib hier deine E-Mail ein und tippe auf „Vergessen?“.',
     // Nach dem Speichern des neuen Passworts (P121, E-564).
+    // Mehr nimmt der Server nicht (P121, E-691).
+    'auth.pw.tooLong':
+        'Das Passwort ist zu lang. Möglich sind 72 Zeichen, Umlaute und '
+        'Emojis zählen mehrfach.',
     'auth.newPw.doneTitle': 'Dein neues Passwort gilt',
     'auth.newPw.doneBody':
         'Melde dich ab jetzt überall damit an. Auf diesem Handy bist du schon angemeldet.',
@@ -1642,6 +1646,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This link has expired or was already used. Enter your email and tap “Forgot?” to get a new one.',
     'auth.resetLink.otherDevice':
         'Open the link on the phone where you requested it, or enter your email here and tap “Forgot?”.',
+    'auth.pw.tooLong':
+        'That password is too long. The limit is 72 characters, and accented '
+        'letters and emoji count as more than one.',
     'auth.newPw.doneTitle': 'Your new password is set',
     'auth.newPw.doneBody':
         'Use it to sign in from now on. You’re already signed in on this phone.',

@@ -835,6 +835,25 @@ void main() {
       expect(find.byType(PasswordStrengthMeter), findsOneWidget);
     });
 
+    testWidgets('über 72 Bytes steht am Feld, dass es zu lang ist, statt '
+        '„Stark“ (P121, E-691)', (tester) async {
+      await pumpSignup(tester);
+      final Finder tooLong = find.text(
+        'Das Passwort ist zu lang. Möglich sind 72 Zeichen, Umlaute und '
+        'Emojis zählen mehrfach.',
+      );
+
+      await tester.enterText(authFieldInput(1), 'Aa1!${'x' * 68}');
+      await tester.pump();
+      expect(find.text('STARK'), findsOneWidget);
+      expect(tooLong, findsNothing);
+
+      await tester.enterText(authFieldInput(1), 'Aa1!${'x' * 67}ä');
+      await tester.pump();
+      expect(find.byType(PasswordStrengthMeter), findsNothing);
+      expect(tooLong, findsOneWidget);
+    });
+
     testWidgets('zeigt die fünf Stufen mit ihren Texten', (tester) async {
       await pumpSignup(tester);
 

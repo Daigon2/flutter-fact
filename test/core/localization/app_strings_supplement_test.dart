@@ -604,6 +604,8 @@ void main() {
         'profil.deleteByMailOpenFailed',
         'profil.deleteMailSubject',
         'profil.deleteMailBody',
+        // Ein Passwort, das der Server nicht nimmt (P121, E-691).
+        'auth.pw.tooLong',
         // Die Sitzung endete von außen (P121, E-690).
         'login.sessionEnded',
         // Was beim Abmelden verloren geht (P121, E-634).

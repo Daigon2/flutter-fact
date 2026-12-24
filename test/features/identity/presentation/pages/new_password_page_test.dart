@@ -89,6 +89,22 @@ void main() {
     expect(left, 1);
   });
 
+  testWidgets('ein zu langes Passwort sagt es am Feld, vor dem Speichern '
+      '(P121, E-691)', (WidgetTester tester) async {
+    await pumpPage(tester, FactTheme.light());
+    final Finder tooLong = find.textContaining('Das Passwort ist zu lang.');
+    await tester.enterText(find.byType(TextField).at(0), 'x' * 72);
+    await tester.pump();
+    expect(tooLong, findsNothing);
+    await tester.enterText(find.byType(TextField).at(0), 'x' * 73);
+    await tester.pump();
+    expect(tooLong, findsOneWidget);
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pumpAndSettle();
+    expect(auth.updatedPasswords, isEmpty);
+    expectInView(tester, find.byType(AuthErrorBox));
+  });
+
   testWidgets('„Später“ geht ohne Umweg', (WidgetTester tester) async {
     await pumpPage(tester, FactTheme.light());
     await tester.tap(find.text('Später'));

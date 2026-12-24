@@ -9,6 +9,7 @@ import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_email_draft.dart';
@@ -30,6 +31,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_switch_line
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
 import 'package:fact_app/features/identity/presentation/widgets/confirmation_mail_resend.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
+import 'package:fact_app/features/identity/presentation/widgets/password_too_long_note.dart';
 import 'package:fact_app/features/identity/presentation/widgets/reveal_auth_message.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
@@ -457,6 +459,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             builder: (context, value, _) {
               if (value.text.isEmpty) {
                 return const SizedBox.shrink();
+              }
+              if (isPasswordTooLong(value.text)) {
+                return const PasswordTooLongNote();
               }
               final int score = passwordStrengthScore(value.text);
               return PasswordStrengthMeter(
