@@ -65,7 +65,7 @@ muss. Eine iPad-Fassung hieße `1,2` an drei Stellen im Xcode-Projekt, dazu der 
 
 - App Store: mit iPad-Fassung sind Bilder für 13 Zoll Pflicht (2064 × 2752 oder 2048 × 2732), ohne braucht es keine.
 - Google Play: Bilder für 7 und 10 Zoll sind freiwillig. Ohne sie warnt Play auf Tablets, und die App wird dort seltener
-  empfohlen (J302).
+  empfohlen (J302). Seit E-822 entstehen sie mit den anderen Store-Bildern, siehe `p100-store-bilder.md`.
 
 ## Die schwarze Figur (E-727)
 
