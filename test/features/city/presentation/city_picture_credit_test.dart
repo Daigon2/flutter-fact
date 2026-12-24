@@ -330,7 +330,7 @@ void main() {
       );
       expect(find.text('Cropped, reduced in size'), findsOneWidget);
       expect(find.text('Source: Wikimedia Commons'), findsOneWidget);
-      expect(find.text("Public domain, author's statement"), findsOneWidget);
+      expect(find.text('Public domain, author’s statement'), findsOneWidget);
       expect(find.textContaining('Quelle'), findsNothing);
       expect(find.textContaining('Ausschnitt'), findsNothing);
     });

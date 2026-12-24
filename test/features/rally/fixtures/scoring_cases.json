@@ -58,7 +58,7 @@
         ]}
       ],
       "expected": [
-        {"answers": 600, "speed": 0, "rank": 2},
+        {"answers": 600, "speed": 0, "rank": 2, "refused": "tooManyReported"},
         {"answers": 600, "speed": 50, "rank": 1}
       ]
     },
@@ -136,7 +136,7 @@
         ]}
       ],
       "expected": [
-        {"answers": 400, "speed": 0, "rank": 2},
+        {"answers": 400, "speed": 0, "rank": 2, "refused": "skipped"},
         {"answers": 500, "speed": 50, "rank": 1}
       ]
     },
@@ -159,8 +159,8 @@
         ]}
       ],
       "expected": [
-        {"answers": 400, "speed": 0, "rank": 1},
-        {"answers": 400, "speed": 0, "rank": 2}
+        {"answers": 400, "speed": 0, "rank": 1, "refused": "notFinished"},
+        {"answers": 400, "speed": 0, "rank": 2, "refused": "notFinished"}
       ]
     },
     {
@@ -185,7 +185,7 @@
         ]}
       ],
       "expected": [
-        {"answers": 550, "speed": 0, "rank": 1},
+        {"answers": 550, "speed": 0, "rank": 1, "refused": "tooManyReported"},
         {"answers": 500, "speed": 50, "rank": 2}
       ]
     },
@@ -197,8 +197,8 @@
         {"stations": []}
       ],
       "expected": [
-        {"answers": 0, "speed": 0, "rank": 1},
-        {"answers": 0, "speed": 0, "rank": 1}
+        {"answers": 0, "speed": 0, "rank": 1, "refused": "notFinished"},
+        {"answers": 0, "speed": 0, "rank": 1, "refused": "notFinished"}
       ]
     },
     {
@@ -249,7 +249,7 @@
         ]}
       ],
       "expected": [
-        {"answers": 600, "speed": 0, "rank": 2},
+        {"answers": 600, "speed": 0, "rank": 2, "refused": "tooFast"},
         {"answers": 600, "speed": 50, "rank": 1}
       ]
     },
@@ -288,7 +288,7 @@
         ]}
       ],
       "expected": [
-        {"answers": 200, "speed": 0, "rank": 2},
+        {"answers": 200, "speed": 0, "rank": 2, "refused": "notFinished"},
         {"answers": 600, "speed": 50, "rank": 1}
       ]
     }

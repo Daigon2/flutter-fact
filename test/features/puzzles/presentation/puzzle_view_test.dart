@@ -30,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
 import '../../../support/text_contrast.dart';
+import '../../../support/text_layout.dart';
 import '../../../support/unbroken_words.dart';
 import '../fake_puzzle_repository.dart';
 
@@ -808,6 +809,20 @@ void main() {
       await pumpView(tester, onSkip: () {});
       expect(tester.takeException(), isNull);
       expectNoBrokenWords(tester);
+    });
+
+    testWidgets('Schrift 3,0 auf 320 Pixeln: „Deine Antwort“ steht ganz da', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(320, 1600)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpView(tester, puzzle: _text, onSkip: () {});
+      expect(find.byKey(PuzzleAnswerInput.fieldKey), findsOneWidget);
+      expect(labelsCutOff(), isEmpty);
     });
   });
 

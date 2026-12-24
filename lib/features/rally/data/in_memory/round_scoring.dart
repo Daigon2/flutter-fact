@@ -110,9 +110,16 @@ List<RoundRank> rankTeams({
   required DateTime startedAt,
   required List<TeamRun> teams,
 }) {
-  final Map<int, int> speed = teams.length < 2
-      ? const <int, int>{}
-      : _speed(startPoint, startedAt, teams);
+  // Der Bonus gilt dem schnelleren Team. Allein gibt es keins.
+  final Map<int, SpeedRefusal?> refused = <int, SpeedRefusal?>{
+    if (teams.length > 1)
+      for (final TeamRun team in teams)
+        team.no: _refusal(startPoint, startedAt, team),
+  };
+  final Map<int, int> speed = _speed(<TeamRun>[
+    for (final TeamRun team in teams)
+      if (refused.containsKey(team.no) && refused[team.no] == null) team,
+  ]);
   int total(TeamRun team) => team._points + (speed[team.no] ?? 0);
 
   // Ein Team ohne eine einzige punktende Station liegt bei Gleichstand hinten.
@@ -142,35 +149,43 @@ List<RoundRank> rankTeams({
         rank: teams.length < 2
             ? null
             : 1 + sorted.where((TeamRun t) => compare(t, team) < 0).length,
+        speedRefused: refused[team.no],
       ),
   ];
 }
 
-Map<int, int> _speed(
+/// Warum [team] keinen Tempo-Bonus bekommt, `null`, wenn doch.
+SpeedRefusal? _refusal(
   RoundPoint startPoint,
   DateTime startedAt,
-  List<TeamRun> teams,
+  TeamRun team,
 ) {
-  final Map<int, DateTime> finished = <int, DateTime>{};
-  for (final TeamRun team in teams) {
-    final DateTime? at = team._finishedAt();
-    final int skipped = team.stations.length - team.answered;
-    if (at != null &&
-        skipped <= _freeSkips &&
-        !team.isMostlyReported &&
-        !_isTooFast(startPoint, team, at.difference(startedAt))) {
-      finished[team.no] = at;
-    }
+  final DateTime? at = team._finishedAt();
+  if (at == null) {
+    return SpeedRefusal.notFinished;
   }
-  return <int, int>{
-    for (final MapEntry<int, DateTime>(:int key, :DateTime value)
-        in finished.entries)
-      key:
-          _speedBonus[finished.values
-              .where((DateTime other) => other.isBefore(value))
-              .length],
-  };
+  if (team.stations.length - team.answered > _freeSkips) {
+    return SpeedRefusal.skipped;
+  }
+  if (team.isMostlyReported) {
+    return SpeedRefusal.tooManyReported;
+  }
+  return _isTooFast(startPoint, team, at.difference(startedAt))
+      ? SpeedRefusal.tooFast
+      : null;
 }
+
+/// Der Bonus der [finishers], je Nummer. Alle sind fertig.
+Map<int, int> _speed(List<TeamRun> finishers) => <int, int>{
+  for (final TeamRun team in finishers)
+    team.no:
+        _speedBonus[finishers
+            .where(
+              (TeamRun other) =>
+                  other._finishedAt()!.isBefore(team._finishedAt()!),
+            )
+            .length],
+};
 
 /// Luftlinie vom Start über alle besuchten Stationen, mal Umweg. Ausgelassene
 /// zählen nicht, dorthin musste niemand. Der Rückweg auch nicht: Die Zeit

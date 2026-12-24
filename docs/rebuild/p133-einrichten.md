@@ -104,8 +104,8 @@ gefragt, ob neu geplant werden soll (K12).
 
 **Vorausgewählt** ist beim allerersten Rundgang nur „Highlights“, und nur wenn mindestens drei noch nicht gesammelte im
 Umkreis von 1,5 km um den eigenen Standort liegen. Sonst ist nichts gewählt. Ohne Ortung zählt die ganze Stadt. Danach gilt
-die letzte Wahl von Highlights und Themen (Schlüssel je Konto, in `accountScopedKeys`, wird beim Abmelden gelöscht). Hat eine
-Stadt unter drei Highlights, fehlt das Feld.
+die letzte Wahl von Highlights und Themen (Schlüssel je Konto, in `accountScopedKeys`, wird beim Abmelden gelöscht). Das Feld
+fehlt nur, wenn die Stadt kein freies Highlight hat. Bei einem oder zweien füllt der Planer auf (E-833).
 
 **Im Planer** (`TourWish.highlights`): Eine Geschichte passt, wenn sie Highlight ist oder ihr Thema gewählt wurde.
 
@@ -114,12 +114,15 @@ Stadt unter drei Highlights, fehlt das Feld.
    ersten Runde bleiben dabei drin.
 3. Ohne Highlights gilt 4a unverändert, samt der festen Erwartungen in der Tabelle dort.
 
-**Woher das Merkmal kommt.** Heute steht es nirgends, `quality_score` bewertet den Text. Entschieden ist: Vorschlag nach Zahl
-der Wikipedia-Sprachen, Janek prüft je Stadt.
+**Wie viele eine Stadt hat (Janek, 24.12.2026): keine feste Zahl**, weder nach oben noch nach unten. Maßstab ist allein, ob
+jemand, der die Stadt liebt, einem Gast sagen würde „das musst du gesehen haben“. Die volle Regel für neue Städte steht am
+Kopf von `tool/highlights.js`, das Ergebnis je Stadt in `highlights-vorschlag.md`.
+
+**Woher das Merkmal kommt.** In der Datenbank steht es nirgends, `quality_score` bewertet den Text. Die Zahl der
+Wikipedia-Sprachen hilft beim Suchen, entscheidet aber nichts.
 
 - **Jetzt, ohne Datenbank:** `tool/generate_curated_data.dart` erzeugt `highlights.g.dart` wie heute die Startpunkte. Eine Zeile hat
-  Stadt, Ort, Koordinate, Wikidata-Kennung, Zahl der Sprachen und Janeks Ja oder Nein. Vorgeschlagen werden je Stadt die
-  20 Orte mit den meisten Sprachen, mindestens acht (Setzung). Nur bestätigte kommen in die App. Eine Geschichte ist
+  Stadt, Ort, Koordinate, Wikidata-Kennung, Zahl der Sprachen und Ja oder Nein. In der App zählt nur Ja. Eine Geschichte ist
   Highlight, wenn sie höchstens 60 m neben so einem Ort liegt.
 - **Später:** ein Feld an der Geschichte, D66. Dann entfällt der Abstand, der auch einmal den Nachbarn trifft.
 
@@ -284,7 +287,7 @@ gehört zu Version 1 und wird gerade von den Testern geprüft (P121).** Ihr neue
 | P19 | nur Highlights, sie füllen 85 % und mehr | kein anderer Stopp |
 | P20 | nur Highlights, sie füllen weniger | aufgefüllt, alle Highlights der ersten Runde noch dabei, Zeit nicht überschritten |
 | P21 | Highlights und Natur | beides passt, der Satz zählt beide als passend |
-| P22 | zwei Highlights in der Stadt; drei | Feld fehlt; Feld da |
+| P22 | kein Highlight in der Stadt; 1, 2, 3 oder 60 | Feld fehlt; Feld da |
 | P23 | erster Rundgang mit 2 und 3 Highlights in 1,5 km; zweiter Rundgang | nicht vorgewählt; vorgewählt; letzte Wahl |
 | P24 | Geschichte 60 m und 61 m neben einem Highlight | Highlight; keins |
 

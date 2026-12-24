@@ -3,3 +3,9 @@
 
 /* P131f: „Bild sichern“ im Teilen-Menü. Nur Hinzufügen, kein Lesezugriff. */
 "NSPhotoLibraryAddUsageDescription" = "Damit du das Bild zur Geschichte des Tages in deinen Fotos sichern kannst. Deine Fotos sieht FACT dabei nicht.";
+
+/* P127: eigenes Foto zur Geschichte. Gefragt wird erst beim Tipp auf „Kamera“. */
+"NSCameraUsageDescription" = "Damit du für deine Geschichte ein Foto aufnehmen kannst. Wo du es aufnimmst, schickt FACT nicht mit dem Foto mit.";
+
+/* P127: Diese Frage stellt die App nie, die Auswahl von iOS braucht keine Erlaubnis. Apple verlangt den Satz trotzdem, weil image_picker die Schnittstelle enthält. */
+"NSPhotoLibraryUsageDescription" = "Damit du für deine Geschichte ein Foto auswählen kannst. FACT sieht nur das eine, das du wählst.";

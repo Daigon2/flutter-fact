@@ -65,6 +65,9 @@ class WaitingRoomPage extends ConsumerStatefulWidget {
   /// „Alles klar“.
   static const Key okKey = Key('round-room-ok');
 
+  /// „Noch mal versuchen“, wenn die Rallye ausgeschaltet war.
+  static const Key retryKey = Key('round-room-retry');
+
   /// Was am Startpunkt liegt, `null`, wenn die App nichts kennt.
   final String? Function(RoundPoint point) placeNear;
 
@@ -234,6 +237,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
         RoundSync.asking ||
         RoundSync.refreshing => <Widget>[_quiet(strings.text('round.sending'))],
         RoundSync.offline => <Widget>[_offline(strings)],
+        RoundSync.switchedOff => <Widget>[_switchedOff(strings)],
         RoundSync.updateRequired => <Widget>[_update(strings)],
         RoundSync.live => _over(
           strings,
@@ -282,6 +286,21 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
     text: strings.text('round.room.offline.body'),
   );
 
+  Widget _switchedOff(AppStrings strings) => RoundNotice(
+    icon: '⏸️',
+    tone: RoundTone.warning,
+    isLive: true,
+    text: strings.text('rally.sync.off'),
+    child: RoundQuietButton(
+      key: WaitingRoomPage.retryKey,
+      label: strings.text('rally.round.retry'),
+      onPressed: () => reportDetached(
+        ref.read(currentRoundProvider.notifier).refresh(),
+        origin: 'rally.waiting_room.retry',
+      ),
+    ),
+  );
+
   Widget _update(AppStrings strings) => RoundNotice(
     icon: '⬆️',
     tone: RoundTone.warning,
@@ -326,6 +345,7 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
     };
     return <Widget>[
       if (current.sync == RoundSync.offline) _offline(strings),
+      if (current.sync == RoundSync.switchedOff) _switchedOff(strings),
       if (current.sync == RoundSync.updateRequired) _update(strings),
       if (me.isLead)
         ?code
@@ -489,7 +509,9 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
         RoundOver() ||
         RoundNotFound() ||
         RemovedFromRound() ||
-        TeamEmpty() => null,
+        TeamEmpty() ||
+        // Das sagt schon [_switchedOff], mit Knopf.
+        RallySwitchedOff() => null,
         final RallyFailure failure => roundFailureText(
           context,
           failure,

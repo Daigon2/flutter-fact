@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
@@ -74,6 +75,9 @@ class _RewardCardState extends ConsumerState<RewardCard> {
     }
   }
 
+  static bool _isSwitchedOff(CurrentRound round) =>
+      round.sync == RoundSync.switchedOff;
+
   Future<void> _claimNow() async {
     try {
       await ref
@@ -82,13 +86,28 @@ class _RewardCardState extends ConsumerState<RewardCard> {
     } on RallyFailure {
       if (mounted) {
         setState(() => _hasFailed = true);
-        _retry = Timer(RoundRules.retryOffline, _claim);
+        // Ausgeschaltet fragt erst der nächste Stand wieder, siehe [build].
+        if (!_isSwitchedOff(ref.read(currentRoundProvider))) {
+          _retry = Timer(RoundRules.retryOffline, _claim);
+        }
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<RoundSync>(
+      currentRoundProvider.select((CurrentRound round) => round.sync),
+      (_, RoundSync sync) {
+        if (_hasFailed && sync == RoundSync.live) {
+          _retry?.cancel();
+          _claim();
+        }
+      },
+    );
+    final bool isSwitchedOff = ref.watch(
+      currentRoundProvider.select(_isSwitchedOff),
+    );
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
     final RoundReward reward = widget.reward;
@@ -120,7 +139,11 @@ class _RewardCardState extends ConsumerState<RewardCard> {
       RewardPaid(:final int coins) => (coins, 'rally.reward.paid'),
       RewardWaiting(:final int coins) => (
         coins,
-        _hasFailed ? 'rally.reward.waiting' : 'rally.reward.claiming',
+        !_hasFailed
+            ? 'rally.reward.claiming'
+            : isSwitchedOff
+            ? 'rally.reward.later'
+            : 'rally.reward.waiting',
       ),
       RewardRefused() => throw StateError('oben behandelt'),
     };

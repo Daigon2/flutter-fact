@@ -9,7 +9,7 @@ import '../../support/dart_string_literals.dart';
 
 /// i18n-Scan über `lib/` (P20).
 ///
-/// Vier Fragen, jede als eigener Test:
+/// Fünf Fragen, jede als eigener Test:
 ///
 /// 1. Jedes Literal, das wie ein Textschlüssel aussieht, liefert in DE **und**
 ///    EN einen Text. Ein Schlüssel nur in DE heißt: englische Nutzer sehen
@@ -20,6 +20,8 @@ import '../../support/dart_string_literals.dart';
 ///    in beiden Sprachen dieselben.
 /// 3. Kein Oberflächentext steht als Literal im Code statt in `AppStrings`.
 /// 4. Die Spielwährung heißt auf Deutsch „Coins“ und nirgends „Münzen“ (J113).
+/// 5. Texte außerhalb von `AppStrings` schreiben ’, nie den geraden Apostroph
+///    (E-738). `AppStrings` setzt ihn selbst.
 ///
 /// Die Ausnahmen stehen unten als Liste mit Begründung. Sie darf schrumpfen,
 /// wachsen nur mit Begründung im Review.
@@ -117,6 +119,17 @@ void main() {
     );
   });
 
+  test('kein gerader Apostroph in Texten außerhalb von AppStrings', () {
+    final findings = <String>[
+      for (final MapEntry(key: path, value: source) in sources.entries)
+        if (path != _straightAtSource)
+          for (final lit in dartStringLiterals(source))
+            if (RegExp(r"[A-Za-z]'[A-Za-z]").hasMatch(lit.value))
+              '$path:${lit.line} "${lit.value}"',
+    ];
+    expect(findings, isEmpty);
+  });
+
   test('die Währung heißt auf Deutsch „Coins“, nie „Münzen“ (J113)', () {
     final Map<String, String> texts = _germanTexts();
     // Gegenprobe gegen einen Scan, der nichts mehr findet.
@@ -155,6 +168,11 @@ void main() {
     expect(findings, isEmpty);
   });
 }
+
+/// Erzeugt aus der PWA, die den geraden schreibt. `TourStartSpot.nameIn` setzt
+/// den typografischen ein.
+const String _straightAtSource =
+    'lib/features/tours/application/generated/tour_starts.g.dart';
 
 /// „Münze“, „Münzen“, „Münzstand“, auch als „Muenze“.
 final RegExp _oldCoinWord = RegExp('m(ü|ue)nz', caseSensitive: false);

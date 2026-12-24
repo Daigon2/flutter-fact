@@ -70,20 +70,42 @@ void main() {
     expect(highlights(container), <int>{1, 2, 3});
   });
 
-  test('P24: offene und abgelehnte Vorschläge zählen nicht', () async {
+  test('P24: abgelehnte Vorschläge zählen nicht', () async {
     final ProviderContainer container = await open(
-      <Fact>[factAt(1), factAt(2, north: 500), factAt(3, north: 1000)],
+      <Fact>[factAt(1), factAt(2, north: 500)],
       places: <TourHighlightRecord>[
-        highlightAt(isConfirmed: null),
-        highlightAt(north: 500, isConfirmed: false),
-        highlightAt(north: 1000),
+        highlightAt(isConfirmed: false),
+        highlightAt(north: 500),
       ],
     );
-    expect(highlights(container), <int>{3});
+    expect(highlights(container), <int>{2});
+  });
+
+  test('P22: das Feld fehlt nur ohne Highlight, zwei sind so gut wie drei '
+      'oder sechzig', () async {
+    // Achtzig Geschichten, an den ersten [count] steht ein Highlight.
+    final List<Fact> facts = <Fact>[
+      for (int id = 1; id <= 80; id++)
+        factAt(id, north: id * 200).copyWith(city: inMunich),
+    ];
+    for (final int count in <int>[0, 1, 2, 3, 60]) {
+      final ProviderContainer container = await open(
+        facts,
+        places: <TourHighlightRecord>[
+          for (int id = 1; id <= count; id++) highlightAt(north: id * 200),
+        ],
+      );
+      expect(highlights(container), hasLength(count));
+      expect(
+        container.read(tourOffersHighlightsProvider),
+        count > 0,
+        reason: '$count Highlights',
+      );
+    }
   });
 
   test(
-    'P22: ab drei freien Highlights in der Stadt gibt es das Feld',
+    'P22: nur ein freies Highlight in dieser Stadt bringt das Feld',
     () async {
       Fact beside(int id, {FactCity city = inMunich}) =>
           factAt(id, north: id * 200).copyWith(city: city);
@@ -101,25 +123,15 @@ void main() {
         city: city,
       )).read(tourOffersHighlightsProvider);
 
-      expect(await offers(<Fact>[beside(1), beside(2)]), isFalse);
-      expect(await offers(<Fact>[beside(1), beside(2), beside(3)]), isTrue);
+      expect(await offers(<Fact>[beside(1)]), isTrue);
       // Eine andere Stadt hilft nicht.
-      expect(
-        await offers(<Fact>[beside(1), beside(2), beside(3, city: inRome)]),
-        isFalse,
-      );
+      expect(await offers(<Fact>[beside(1, city: inRome)]), isFalse);
       // Was schon gesammelt ist, kann kein Stopp mehr werden.
       expect(
-        await offers(
-          <Fact>[beside(1), beside(2), beside(3)],
-          collected: const <FactId>[FactId(3)],
-        ),
+        await offers(<Fact>[beside(1)], collected: const <FactId>[FactId(1)]),
         isFalse,
       );
-      expect(
-        await offers(<Fact>[beside(1), beside(2), beside(3)], city: null),
-        isFalse,
-      );
+      expect(await offers(<Fact>[beside(1)], city: null), isFalse);
     },
   );
 
@@ -142,12 +154,11 @@ void main() {
     ]);
     final Set<int> found = highlights(container);
     for (final (int index, TourHighlightRecord place) in shipped.indexed) {
-      if (place.isConfirmed ?? false) {
+      if (place.isConfirmed) {
         expect(found, contains(index + 1), reason: place.name);
       }
     }
-    if (!shipped.any((TourHighlightRecord p) => p.isConfirmed ?? false)) {
-      expect(found, isEmpty);
-    }
+    // Es gibt überhaupt welche, sonst bewiese der Lauf nichts.
+    expect(found, isNotEmpty);
   });
 }

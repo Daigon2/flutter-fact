@@ -77,6 +77,15 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - E12 (Janek, 23.12.2026): **Die Geschichte des Tages hat einen festen Platz auf der
   Karte,** als kleiner goldener Kreis, der dauerhaft antippbar ist. Dass der Ballon mal da
   ist und mal nicht, hat die ersten Tester irritiert.
+- E13 (Janek, 24.12.2026): **Keine festen Stückzahlen für Inhalte.** Wer „fünf je Stadt“ verlangt,
+  bekommt fünf, auch wenn es nur drei gibt, und in Paris fehlen welche. Es zählt, ob etwas
+  gut genug ist. Grenzen aus der Bedienung (ein Rundgang braucht drei Stopps) bleiben.
+- E14 (Janek, 24.12.2026), eine Richtung, kein Auftrag: **Geschichten, die Nutzer einreichen, prüft
+  später voraussichtlich ein Agent**, samt Quellen und Formulierung. Die Seite für die Redaktion
+  (P141) wird deshalb gepflegt, aber nicht ausgebaut. Ein Agent bekommt ein eigenes Konto mit der
+  Rolle `editor` und nutzt dieselben Serverbefehle. Vorher nötig: Janeks Ja zu den Kosten und neue
+  Sätze im Datenschutz (Abschnitt 15) und in den Nutzungsbedingungen (8.1, 8.3), denn dort liest heute
+  „unsere Redaktion“ jede Geschichte.
 - Runde 2, nach Empfehlung: Gäste dürfen entdecken und lokal sammeln, Münzen
   gibt es erst mit Konto (Schema-Semantik). Benutzername einmalig, wie im
   Schema. Foto-Rätsel nicht in v1. Konto löschen ist Pflicht für v1.
@@ -537,12 +546,12 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   - Pakete in dieser Reihenfolge: S1 Planer mit Highlights und S2 Blatt (nebeneinander),
     S3 Rundgang, S4 Schnitzeljagd, S5 schnelle Rallye, S6 Selbst planen (als R14), S7 QR-Code
     (nach R12), S8 Highlight-Feld (nach Dairen).
-  - **S1 und S2 sind gebaut** (24.12.2026). Der Planer kann Highlights, zeigt aber keine, bis
-    Janek die Orte bestätigt (J261, Liste `highlights-vorschlag.md`). Bestätigen erst, wenn S3 das
-    Feld zeigt.
+  - **S1 und S2 sind gebaut** (24.12.2026). Janek hat die Highlights am
+    24.12.2026 bestätigt (J261, E13), 193 Orte in zwölf
+    Städten. 72 davon sind nach seiner Regel ergänzt und in `highlights-vorschlag.md` markiert.
   - **S3 ist gebaut** (24.12.2026, hinter `walking-tour`) und am Emulator angesehen. **Vor S4 geht
     Janek den Rundgang am Handy durch.**
-  - Offen: J240 bis J246 und J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
+  - Offen: J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
 - [x] **P134 Geschichte des Tages als Kreis** (E12). Plan: `p134-tageskreis.md`. Fester goldener
   Kreis rechts unten, der Ballon mit seinen Regeln ist weg. Am Gerät noch ansehen.
 - [x] **P142 Echter Fußweg im Rundgang** (Janek, 24.12.2026), `p142-rundgang-fussweg.md`. Gebaut,
@@ -554,12 +563,18 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu
   klären: wer diese Texte schreibt und prüft, was sie kosten, und dass der Ton heute beim
   Sperren des Bildschirms endet (J15).
-- [?] **P140 Symbole statt Emojis** (E11). **Janek, 24.12.2026: alles selbst gezeichnet**, hell und
-  leicht wie Variante A, Lachgesicht, Faltkarte und Tor wie in B. Eine neue Fassung wird gezeichnet,
-  er sieht sie vor dem Einbau. 224 Stellen zeigen ein Emoji als Symbol, auf dem
+- [ ] **P140 Symbole statt Emojis** (E11). **Fassung D von Janek freigegeben am 24.12.2026**: alles selbst
+  gezeichnet, hell und leicht, Fingerabdruck bei „Dunkel & Kriminell“. Teil 1 in Arbeit. 224 Stellen zeigen ein Emoji als Symbol, auf dem
   iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß.
   Gebaut wird in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.
+- [ ] **P143 Tablets** (J218, E-682, E-727, E-728). Janek, 24.12.2026: nicht ausschließen, sondern
+  anpassen. Lesbare Schrift, Seiten in vernünftiger Breite, Karte und Figur auch im Querformat
+  richtig. Nach P140 Teil 1. *Fertig, wenn* alle Hauptseiten auf 7, 10 und 13 Zoll hoch und quer
+  angesehen sind; ein echtes Tablet vor dem Start.
+- [x] **P144 Ein Name je Sache, Level im Kiosk** (J129, J184, J203). „Geografie & Natur“, „Kurioses“,
+  leicht, mittel, schwer. Goldene Spur und Goldschnitt ab Level 5, „Lebende Legende“ ab 6
+  (`20261223118000_kiosk_levels.sql`).
 - [x] **P141 Seite für die Redaktion** (Fund von Tester 5), `p141-redaktion.md`. In der App unter
   `/editorial`, Eintrag im Profil nur mit Rolle: lesen, zurückgeben oder nehmen, Ballon, zweite
   Sprache, letzter Blick, zehn Sekunden Rückgängig. Offen: endgültiges Nein (D93), gemeldete
@@ -583,11 +598,11 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   ohne Server spielbar (Plan, 6.8). R8, R10 und der Server-Teil von R11 liegen als
   Entwurf bei Dairen (PR 121, nie selbst mergen; D42 bis D45, D51, D55 bis D57). Vor dem
   Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Stufe 2: R13 fertig (Pläne und
-  ihre Prüfungen, ohne Bildschirme). R14 bis R18 warten auf die Freigabe der Skizze (E10), sie
-  liegt Janek seit 24.12.2026 vor (J240 bis J246). R14 erst nach P133, weil es dasselbe Blatt
-  benutzt. Dann R14 und R16, R15 und R17, R18.
+  ihre Prüfungen, ohne Bildschirme). **Skizze freigegeben (Janek, 24.12.2026)**,
+  Regeln in J240 bis J246. R16 (Einladen, Teams, Start) in Arbeit, dann R14, R15 und R17, R18.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
-  `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 in Arbeit (J149 = ja). Server als Entwurf bei Dairen (PR 124 und
+  `nv1-fotos-faelle.md`. F4 bis F8, F11 (Foto in der Redaktion) und F14 (Foto in der Geschichte, melden) fertig, hinter dem
+  Schalter. Vor dem Einschalten: eigenes Foto entfernen (E-816), F13 (Texte). Server als Entwurf bei Dairen (PR 124 und
   125, nie selbst mergen; D46, D47, D59 bis D62).
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
 - [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle

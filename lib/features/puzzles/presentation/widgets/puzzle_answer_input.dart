@@ -287,7 +287,8 @@ class _AnswerFieldState extends State<_AnswerField> {
           color: colors.ink,
         ),
         decoration: InputDecoration(
-          labelText: widget.hint,
+          // Ein `labelText` endete bei großer Schrift mit „…“ (E-770).
+          label: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.hint)),
           counterText: '',
           filled: true,
           fillColor: isDark
