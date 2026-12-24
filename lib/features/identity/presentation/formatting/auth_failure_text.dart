@@ -24,6 +24,7 @@ import 'package:fact_app/features/identity/presentation/notifiers/login_notifier
 import 'package:fact_app/features/identity/presentation/notifiers/new_password_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/password_reset_notifiers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 
 /// Schlüssel für falsche Zugangsdaten, PWA `screen-auth.jsx:174`.
 const String authInvalidLoginKey = 'onboarding.errInvalidLogin';
@@ -55,13 +56,19 @@ const String authTermsNotAcceptedKey = 'signup.errAcceptTerms';
 /// ist vorläufig (J82).
 const String authAgeNotConfirmedKey = 'signup.errConfirmAge';
 
-/// Schlüssel für einen fehlenden oder unbrauchbaren Username, PWA
-/// `screen-auth.jsx:723-727`.
+/// Schlüssel für einen fehlenden Benutzernamen.
 ///
-/// Der Text ist "Pflichtfeld" und deckt damit auch die Fälle "schon vergeben"
-/// und "ungültig" ab. Das Feld selbst sagt über Rahmenfarbe und Abzeichen
-/// schon, was los ist.
-const String authUsernameRequiredKey = 'username.required';
+/// Die PWA sagt hier `username.required`, also nur „Pflichtfeld“, auch wenn
+/// der Name dasteht und vergeben oder ungültig ist (`screen-auth.jsx:723-727`).
+/// Seit P121 sagt jeder Fall, was fehlt.
+const String authUsernameMissingKey = 'signup.errUsernameMissing';
+
+/// Schlüssel, solange die Prüfung des Namens noch läuft (P121).
+const String authUsernameCheckingKey = 'signup.errUsernameChecking';
+
+/// Schlüssel für einen Namen, der vergeben, ungültig oder gesperrt ist
+/// (P121). Der genaue Grund steht am Feld.
+const String authUsernameUnusableKey = 'signup.errUsername';
 
 /// Schlüssel für eine schon registrierte Adresse, PWA `screen-auth.jsx:176`.
 const String authAlreadyRegisteredKey = 'onboarding.errAlreadyRegistered';
@@ -105,7 +112,11 @@ String authFailureTextKey(Object error) {
     LoginInputIncomplete() || SignupInputIncomplete() => authRequiredKey,
     SignupTermsNotAccepted() => authTermsNotAcceptedKey,
     SignupAgeNotConfirmed() => authAgeNotConfirmedKey,
-    SignupUsernameUnusable() => authUsernameRequiredKey,
+    SignupUsernameUnusable(:final UsernameStatus status) => switch (status) {
+      UsernameStatus.idle => authUsernameMissingKey,
+      UsernameStatus.checking => authUsernameCheckingKey,
+      _ => authUsernameUnusableKey,
+    },
     NewPasswordTooShort() => newPasswordTooShortKey,
     NewPasswordMismatch() => newPasswordMismatchKey,
     PasswordResetEmailMissing() => passwordResetEmailMissingKey,

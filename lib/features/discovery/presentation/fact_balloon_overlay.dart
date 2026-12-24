@@ -112,7 +112,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// dazwischen verschöbe jeden Ballon um dessen Höhe.
 class FactBalloonOverlay extends ConsumerStatefulWidget {
   /// Erzeugt die Überlagerung.
-  const FactBalloonOverlay({this.onBalloonTap, super.key});
+  const FactBalloonOverlay({
+    this.onBalloonTap,
+    this.labels = const <String, String>{},
+    super.key,
+  });
+
+  /// Was ein Vorleser zu einem Ballon sagt, nach Kennung. Ohne das wäre er ein
+  /// Knopf ohne Namen (E-616).
+  final Map<String, String> labels;
 
   /// Was ein Tipp auf einen lebenden Ballon auslöst.
   ///
@@ -522,22 +530,29 @@ class _FactBalloonOverlayState extends ConsumerState<FactBalloonOverlay>
       // ein Tipp knapp neben dem Kopf sammelt, statt die Karte zu
       // verschieben. Zu klein wäre schlimmer, denn dann wüsste der Nutzer
       // nicht, warum sein Tipp nichts tut.
-      child: GestureDetector(
-        onTap: onBalloonTap == null ? null : () => onBalloonTap(point),
-        behavior: onBalloonTap == null
-            ? HitTestBehavior.deferToChild
-            : HitTestBehavior.opaque,
-        child: RepaintBoundary(
-          child: CustomPaint(
-            size: size,
-            painter: FactBalloonPainter(
-              style: point.style,
-              metrics: metrics,
-              scale: scale,
-              spinDegrees: _spin.angleOf(point.id),
-              // **Nur der nächste hüpft**, siehe `FactProximity.nearest`.
-              floatProgress: isNearest ? factBalloonFloatProgress(_elapsed) : 0,
-              targeted: isTarget,
+      child: Semantics(
+        container: true,
+        button: onBalloonTap != null,
+        label: widget.labels[point.id],
+        child: GestureDetector(
+          onTap: onBalloonTap == null ? null : () => onBalloonTap(point),
+          behavior: onBalloonTap == null
+              ? HitTestBehavior.deferToChild
+              : HitTestBehavior.opaque,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              size: size,
+              painter: FactBalloonPainter(
+                style: point.style,
+                metrics: metrics,
+                scale: scale,
+                spinDegrees: _spin.angleOf(point.id),
+                // **Nur der nächste hüpft**, siehe `FactProximity.nearest`.
+                floatProgress: isNearest
+                    ? factBalloonFloatProgress(_elapsed)
+                    : 0,
+                targeted: isTarget,
+              ),
             ),
           ),
         ),

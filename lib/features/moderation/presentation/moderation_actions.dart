@@ -122,6 +122,10 @@ class ModerationActions extends ConsumerWidget {
     final ModerationResult? result =
         await showModalBottomSheet<ModerationResult>(
           context: context,
+          // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+          barrierLabel: MaterialLocalizations.of(
+            context,
+          ).modalBarrierDismissLabel,
           useRootNavigator: true,
           isScrollControlled: true,
           useSafeArea: true,

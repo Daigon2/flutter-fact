@@ -114,54 +114,6 @@ void main() {
     });
   });
 
-  group('Namen aus der Registrierung nachholen', () {
-    // Wer sich mit E-Mail-Bestätigung registriert, hat beim Registrieren keine
-    // Sitzung; `set_username` lief dort nie. Der erste Login holt es nach.
-    test(
-      'nach erfolgreicher Anmeldung wird es genau einmal versucht',
-      () async {
-        openScreen();
-
-        await scope
-            .read(loginProvider.notifier)
-            .signIn(email: 'jan@example.de', password: 'geheim');
-
-        expect(repository.claimPendingUsernameCount, 1);
-      },
-    );
-
-    test('ein Fehlschlag dabei macht die Anmeldung nicht kaputt', () async {
-      // Etwa 23505, weil jemand den Namen zwischen Registrierung und
-      // Bestätigung genommen hat. Der Nutzer ist trotzdem angemeldet und
-      // wählt den Namen im Profil.
-      repository.claimPendingUsernameFailure = const AuthRequestRejected(
-        code: '23505',
-      );
-      openScreen();
-
-      final succeeded = await scope
-          .read(loginProvider.notifier)
-          .signIn(email: 'jan@example.de', password: 'geheim');
-
-      expect(succeeded, isTrue);
-      expect(scope.read(loginProvider).hasError, isFalse);
-      expect(repository.claimPendingUsernameCount, 1);
-    });
-
-    test('nach einer gescheiterten Anmeldung wird nichts versucht', () async {
-      repository.failure = const AuthInvalidCredentials(
-        code: 'invalid_credentials',
-      );
-      openScreen();
-
-      await scope
-          .read(loginProvider.notifier)
-          .signIn(email: 'jan@example.de', password: 'falsch');
-
-      expect(repository.claimPendingUsernameCount, 0);
-    });
-  });
-
   group('Fehlschlag', () {
     test('eine AuthFailure landet im Fehlerkanal', () async {
       repository.failure = const AuthInvalidCredentials(

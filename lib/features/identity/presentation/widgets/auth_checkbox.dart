@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -96,6 +97,9 @@ class AuthCheckbox extends StatelessWidget {
     final colors = context.factColors;
     return Semantics(
       checked: checked,
+      // Sonst nimmt `excludeSemantics` dem Vorleser den Tipp, und niemand
+      // stimmte den Bedingungen zu (P121, E-566).
+      onTap: onChanged,
       // Kein `button: true`: für einen Screenreader ist das ein Kontrollkästchen
       // und keine Aktion. Die Quelle sagt beides nicht, sie benutzt ein `<div>`
       // mit `onClick`; damit ist der Zustand dort gar nicht ansagbar.
@@ -153,7 +157,7 @@ class AuthCheckbox extends StatelessWidget {
     if (labelSpans case final List<InlineSpan> spans) {
       return Text.rich(TextSpan(children: spans), style: style);
     }
-    return Text(label, style: style);
+    return WholeWordText(label, style: style);
   }
 
   Widget _box(FactColors colors, {required bool isStill}) {

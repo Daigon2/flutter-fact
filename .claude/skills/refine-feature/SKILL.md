@@ -10,6 +10,10 @@ Input: `$ARGUMENTS` (a plan document `docs/rebuild/nv1-*.md`, a feature name, or
 The result is a plan a builder can follow without guessing: every state has a behavior, every rule has a number, every
 behavior has a test. You change the plan document, not the app.
 
+A new flow or a new look needs a sketch Janek has approved (decision E10 in `docs/rebuild/queue.md`). Without one, stop:
+build a clickable sketch with two or three variants and ask for the choice first. The plan links the approved sketch and
+names the variant. Where sketch and prototype disagree, the sketch wins.
+
 Load `mattpocock-skills:grilling` for the design tree and `mattpocock-skills:domain-modeling` for the terms.
 
 ## 1. Collect the ground truth

@@ -84,10 +84,13 @@ final class SignupAgeNotConfirmed implements Exception {
 /// Siehe `blocksSignup`: `idle` blockiert nicht, auch nicht in der Quelle.
 final class SignupUsernameUnusable implements Exception {
   /// Erzeugt den Fehlschlag.
-  const SignupUsernameUnusable();
+  const SignupUsernameUnusable(this.status);
+
+  /// Warum. [UsernameStatus.idle] heißt hier: das Feld ist leer.
+  final UsernameStatus status;
 
   @override
-  String toString() => 'SignupUsernameUnusable()';
+  String toString() => 'SignupUsernameUnusable(${status.name})';
 }
 
 /// Besitzer des Registriervorgangs.
@@ -191,7 +194,11 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
       return false;
     }
     if (username.isEmpty || blocksSignup(usernameStatus)) {
-      _fail(const SignupUsernameUnusable());
+      _fail(
+        SignupUsernameUnusable(
+          username.isEmpty ? UsernameStatus.idle : usernameStatus,
+        ),
+      );
       return false;
     }
 
@@ -236,6 +243,18 @@ class SignupNotifier extends AsyncNotifier<SignupStatus> {
     }
     state = const AsyncData<SignupStatus>(SignupStatus.untouched);
     return true;
+  }
+
+  /// Das Formular hat sich geändert: eine Meldung über die Eingabe ist damit
+  /// überholt (P121, E-507). Was der Server gemeldet hat, bleibt stehen.
+  void inputChanged() {
+    if (state.error
+        case SignupInputIncomplete() ||
+            SignupTermsNotAccepted() ||
+            SignupAgeNotConfirmed() ||
+            SignupUsernameUnusable()) {
+      state = const AsyncData<SignupStatus>(SignupStatus.untouched);
+    }
   }
 
   /// Legt einen Eingabefehler in den Fehlerkanal.

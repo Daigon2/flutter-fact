@@ -8,6 +8,7 @@ import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -67,6 +68,7 @@ import 'package:fact_app/features/progression/application/leaderboard_providers.
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
+import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
@@ -542,6 +544,11 @@ void main() {
 
       expect(container.read(mapWalkTrailStyleProvider), MapWalkTrailStyle.gold);
       expect(container.read(mapCollectSparkleProvider), isTrue);
+      // P121, E-639: und dasselbe als Vorschau vor dem Kauf.
+      expect(
+        container.read(kioskEffectPreviewProvider)('trail_gold'),
+        isNotNull,
+      );
       expect(
         container.read(libraryCoverProvider),
         const LibraryCover(from: '#1F2A44', to: '#0E1424'),
@@ -865,6 +872,8 @@ void main() {
       // Ohne `--dart-define` gibt es keinen Server, also auch keine Antwort.
       // Die Vorgabe des Providers sagte `true`.
       expect(await container.read(serverProbeProvider)(), isFalse);
+      // Vor dem Nachladen dieselbe Frage (E-553).
+      expect(await container.read(loadRecoveryProbeProvider)(), isFalse);
     });
 
     test('bindet den letzten bekannten Stand an den Speicher (P117)', () {

@@ -25,6 +25,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
 import 'package:flutter/material.dart';
@@ -108,7 +109,7 @@ class _DailyReadListState extends ConsumerState<DailyReadList> {
     children: <Widget>[
       Semantics(
         header: true,
-        child: Text(
+        child: WholeWordText(
           '${strings.text('daily.readList.title')} · ${list.length}'
               .toUpperCase(),
           style: FactTypography.mono.copyWith(
@@ -120,7 +121,7 @@ class _DailyReadListState extends ConsumerState<DailyReadList> {
         ),
       ),
       const SizedBox(height: 2),
-      Text(
+      WholeWordText(
         strings.text('daily.readList.sub'),
         style: FactTypography.bodyText.copyWith(fontSize: 12.5, color: _quiet),
       ),
@@ -135,7 +136,7 @@ class _DailyReadListState extends ConsumerState<DailyReadList> {
             minimumSize: const Size(48, 48),
             foregroundColor: _quiet,
           ),
-          child: Text(
+          child: WholeWordText(
             _open
                 ? strings.text('daily.readList.less')
                 : strings.text(
@@ -167,7 +168,7 @@ class _DailyReadListState extends ConsumerState<DailyReadList> {
           child: Row(
             children: <Widget>[
               Expanded(
-                child: Text(
+                child: WholeWordText(
                   story.reveal.title,
                   style: FactTypography.heading.copyWith(
                     fontWeight: FontWeight.w800,
@@ -196,6 +197,8 @@ Future<void> _showStory(
   AppStrings strings,
 ) => showModalBottomSheet<void>(
   context: context,
+  // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
   isScrollControlled: true,
   backgroundColor: context.factColors.surface,
   shape: const RoundedRectangleBorder(
@@ -212,7 +215,7 @@ Future<void> _showStory(
           children: <Widget>[
             Semantics(
               header: true,
-              child: Text(
+              child: WholeWordText(
                 story.reveal.title,
                 style: FactTypography.heading.copyWith(
                   fontSize: 21,
@@ -222,7 +225,7 @@ Future<void> _showStory(
               ),
             ),
             const SizedBox(height: 10),
-            Text(
+            WholeWordText(
               story.reveal.body,
               style: FactTypography.bodyText.copyWith(
                 fontSize: 16,
@@ -231,7 +234,7 @@ Future<void> _showStory(
               ),
             ),
             const SizedBox(height: 10),
-            Text(
+            WholeWordText(
               '${strings.text('daily.source')}: ${story.reveal.source}',
               style: FactTypography.bodyText.copyWith(
                 fontSize: 12,

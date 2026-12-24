@@ -19,6 +19,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
   /// Erzeugt den Filter.
   const ChallengeGenreFilter({
     required this.selected,
+    this.topics = FactTopic.values,
     required this.onToggle,
     required this.onClear,
     super.key,
@@ -67,6 +68,9 @@ class ChallengeGenreFilter extends ConsumerWidget {
   /// Die Kachel zu [genre], für Tests.
   static Key tileKey(FactTopic genre) => Key('challenge-genre-${genre.name}');
 
+  /// Was zur Wahl steht.
+  final List<FactTopic> topics;
+
   /// Die gewählten Themen. Leer heißt: kein Filter.
   final Set<FactTopic> selected;
 
@@ -109,6 +113,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
                 ),
                 if (!allClear)
                   Semantics(
+                    container: true,
                     button: true,
                     child: GestureDetector(
                       key: clearKey,
@@ -161,7 +166,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
   /// gleich hoch macht und „Persönlichkeit" mehr Zeilen braucht als „Natur".
   Widget _grid(AppStrings strings, FactColors colors) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints constraints) {
-      final double longest = FactTopic.values
+      final double longest = topics
           .map(
             (FactTopic genre) => longestWordWidth(
               context,
@@ -183,7 +188,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
   );
 
   Widget _rows(int columns, AppStrings strings, FactColors colors) {
-    final List<FactTopic> genres = FactTopic.values;
+    final List<FactTopic> genres = topics;
     final List<Widget> rows = <Widget>[];
     for (int start = 0; start < genres.length; start += columns) {
       if (rows.isNotEmpty) {
@@ -215,37 +220,45 @@ class ChallengeGenreFilter extends ConsumerWidget {
 
   Widget _tile(FactTopic genre, AppStrings strings, FactColors colors) {
     final bool on = selected.contains(genre);
-    return GestureDetector(
-      key: tileKey(genre),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => onToggle(genre),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          // Gewählt trägt die Kachel weiße Schrift in 11 Pixeln: auf `red`
-          // maß die 4,2 : 1, auf `redFill` 4,6 (J45, P67).
-          color: on ? colors.redFill : colors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(tileRadius)),
-          border: Border.all(
-            color: on ? colors.redFill : colors.border,
-            width: tileBorderWidth,
-          ),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: tileMinHeight),
-          child: Padding(
-            padding: tilePadding,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(genre.emoji, style: const TextStyle(fontSize: 16)),
-                const SizedBox(height: tileGap),
-                Text(
-                  strings.text(genre.labelKey),
-                  textAlign: TextAlign.center,
-                  style: _labelStyle(on ? const Color(0xFFFFFFFF) : colors.ink),
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: on,
+        child: GestureDetector(
+          key: tileKey(genre),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onToggle(genre),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              // Gewählt trägt die Kachel weiße Schrift in 11 Pixeln: auf `red`
+              // maß die 4,2 : 1, auf `redFill` 4,6 (J45, P67).
+              color: on ? colors.redFill : colors.surface,
+              borderRadius: const BorderRadius.all(Radius.circular(tileRadius)),
+              border: Border.all(
+                color: on ? colors.redFill : colors.border,
+                width: tileBorderWidth,
+              ),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: tileMinHeight),
+              child: Padding(
+                padding: tilePadding,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(genre.emoji, style: const TextStyle(fontSize: 16)),
+                    const SizedBox(height: tileGap),
+                    Text(
+                      strings.text(genre.labelKey),
+                      textAlign: TextAlign.center,
+                      style: _labelStyle(
+                        on ? const Color(0xFFFFFFFF) : colors.ink,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

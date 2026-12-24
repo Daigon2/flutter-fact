@@ -12,6 +12,7 @@ List<RouteBase> get $appRoutes => [
   $factPuzzleRoute,
   $thenAndNowRoute,
   $huntPuzzleRoute,
+  $huntStoryRoute,
   $rallyNewRoute,
   $rallyJoinRoute,
   $rallyRoundRoute,
@@ -434,6 +435,37 @@ mixin $HuntPuzzleRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/hunt/${Uri.encodeComponent(_self.stopIndex.toString())}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $huntStoryRoute => GoRouteData.$route(
+  path: '/hunt-story/:factId',
+  hasOverriddenOnExit: false,
+  factory: $HuntStoryRoute._fromState,
+);
+
+mixin $HuntStoryRoute on GoRouteData {
+  static HuntStoryRoute _fromState(GoRouterState state) =>
+      HuntStoryRoute(factId: int.parse(state.pathParameters['factId']!));
+
+  HuntStoryRoute get _self => this as HuntStoryRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/hunt-story/${Uri.encodeComponent(_self.factId.toString())}',
   );
 
   @override

@@ -16,12 +16,13 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 23.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P41, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
 - **Sammeln, Münzen, Level und Sammlung kommen vom Server** (P07 bis P09b).
-- **E9: die PWA vom 25.10.2026 ist der Zielstand.** Ihre Oktober-Änderungen
+- **E10: diese App ist der Zielstand, nicht mehr die PWA** (23.12.2026, löst E9 ab).
+  Neue Abläufe brauchen erst eine freigegebene Skizze. Die Oktober-Änderungen der PWA
   sind P26 bis P44; Kamera, Texte, Ballon-Tipp mit „Weg zeigen“, Hook,
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
@@ -52,7 +53,7 @@ Codex dorthin. Diese Liste in jedem Paket mitpflegen. **Blockiert das Einreichen
 Löschen per Mail reicht den Stores voraussichtlich nicht (E-258), P79 und D10 vorher;
 der Vertragsentwurf liegt bei Dairen (P105).
 Offen an Janek: Postfach support@ anlegen (die Domain hat keinen MX-Eintrag), Brevo
-(J76), J78 bis J171 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
+(J76), J78 bis J189 (Website-Adressen J81, Store-Texte J85, Sentry J87), Wortlaute
 J41, J42, J60, J66, J68, J72, rechtliche Prüfung von
 `docs/legal/`. **Der wichtigste Termin ist T0**: Backend live mit Inhalten und
 Mailversand. Erst danach startet der Pflichttest bei Google (12 Tester, 14 Tage).
@@ -109,6 +110,16 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 24.12.2026, fünf von sechs Testern, und alle Vorschläge für die Datenbank (P121)
+
+Noten 3, 3, 4, 3 und 2, für die Redaktion eine 6: Sie hat keine Oberfläche (P141, Skizze liegt
+Janek vor). Die Funde dieser fünf sind behoben. Sechs Vorschläge für neue Teile liegen als
+Entwürfe bei Dairen (PR 119, 121, 124 bis 127, nie selbst mergen).
+**Überraschend:** Nach einem Start im Funkloch blieb die Karte für immer leer, weil Riverpod
+nach zwei Minuten still aufgibt (E-553). Wer etwas lädt, nimmt deshalb `loadWithRecovery`. Und
+ein `Semantics` ohne `container: true` verschmilzt mit seinem Nachbarn: Mit Vorlesehilfe ließ
+sich kein Konto anlegen (E-566). Eine Function lief in Node grün und startete am Server nicht (E-578).
+
 ### 23.12.2026, Rundgang, Rallye, Ortsfragen und der erste von sechs Testern (P121, P125, P126, P130)
 
 Alles hinter Schaltern; die Rallye spielt man mit `NEW_FEATURES=rally` und `RALLY_TRIAL=true`
@@ -134,12 +145,3 @@ Spezifikation statt dem Code und übersah neun Dinge (E-423). „Alles gebaut“
 P131. Seit heute gilt vor jedem Bau der Skill `refine-feature`: Er fand in jedem Plan Fehler,
 die das Schreiben und einfache Gegenlesen übersehen hatten.
 **Drei `supabase`-Aufrufe zugleich sperren sich aus**, weil jeder das Login neu setzt.
-
-### 23.12.2026, die App am Emulator durchgespielt (P115)
-
-Vom Registrieren bis zur freigegebenen Geschichte, mit echten Konten und Funkloch, kein
-Absturz. **Überraschend:** Alle fünf Fehler lagen dort, wo Tests nicht hinsehen: eine
-Meldung über dem sichtbaren Rand (E-325), zwei Seiten, die sich eine Fassungsnummer
-teilen (E-326), und die Zurück-Taste, die nur echtes Android kennt (E-327, E-329).
-P118: Der Knopf ⓘ der Karte ist nativ, was die App darüberlegt, muss ihm Platz lassen.
-P117: Je Gerät gilt nur der zuletzt angeforderte Maillink. Nie `supabase config push`.

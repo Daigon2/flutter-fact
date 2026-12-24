@@ -152,17 +152,17 @@ void main() {
       return m!.group(1)!;
     }
 
-    test('Deutsch ist derselbe Satz wie in der App (P83, J84)', () {
+    test('Deutsch ist derselbe Satz wie in der App (P83, J173)', () {
       expect(
         stringsValue('de'),
-        supplementTextsFor(AppLanguage.de)['map.locPrime.bodyTrue'],
+        supplementTextsFor(AppLanguage.de)['map.locPrime.short'],
       );
     });
 
     test('Englisch ist derselbe Satz wie in der App', () {
       final String? inApp = supplementTextsFor(
         AppLanguage.en,
-      )['map.locPrime.bodyTrue'];
+      )['map.locPrime.short'];
       expect(stringsValue('en'), inApp);
       expect(
         read('ios/Runner/Info.plist'),

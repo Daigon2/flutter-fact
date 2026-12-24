@@ -232,11 +232,22 @@ const double libraryReaderQuoteBarWidth = 3;
 /// (`screen-wallet.jsx:1665`).
 const double libraryReaderQuoteGap = 14;
 
-/// Die Schriftgröße der Initiale (`screen-wallet.jsx:1649`).
-const double libraryReaderDropCapSize = 64;
+/// Die Schriftgröße der Initiale. Die Quelle hat 64 (`screen-wallet.jsx:1649`)
+/// und ragt damit über die erste Zeile hinaus. 52 geht genau von der Oberkante
+/// der ersten bis zur Grundlinie der zweiten (P121, E-517).
+const double libraryReaderDropCapSize = 52;
 
-/// Die Zeilenhöhe der Initiale (`screen-wallet.jsx:1649`).
-const double libraryReaderDropCapHeight = 0.85;
+/// Die Zeilenhöhe der Initiale. Klein, damit ihr Kasten in die zwei Zeilen
+/// passt; gemalt wird der Buchstabe nach oben darüber hinaus.
+const double libraryReaderDropCapHeight = 0.45;
+
+/// Der Abstand zwischen Initiale und Text. Die Quelle hat 8
+/// (`screen-wallet.jsx:1649`), das liest sich als „D ie“.
+const double libraryReaderDropCapGap = 4;
+
+/// Um diesen Anteil ihrer Größe rückt die Initiale nach links. Ein großer
+/// Buchstabe bringt so viel Luft an der Seite mit und stünde sonst eingerückt.
+const double libraryReaderDropCapInset = 0.045;
 
 /// Die Mindesthöhe der Fußleiste (`screen-wallet.jsx:1762`).
 const double libraryReaderFooterHeight = 78;

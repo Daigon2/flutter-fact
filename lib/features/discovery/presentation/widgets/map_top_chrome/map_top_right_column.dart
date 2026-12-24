@@ -47,13 +47,20 @@ class MapTopRightColumn extends StatelessWidget {
   /// Abstand zwischen Level-Ring und Kompass, siehe Klassenkommentar.
   static const double levelToCompassGap = 8;
 
+  /// Unsichtbarer Rand über der Münz-Pille. Mit je [_tapGap] zwischen den
+  /// Elementen kommen Pille (32) und Ring (42) auf 48 Punkte zum Treffen
+  /// (P121, E-621). `MapTopChrome` rückt die Spalte um ihn nach oben.
+  static const double tapTopInset = 13;
+
+  static const double _tapGap = coinToLevelGap / 2;
+
   /// Farben der aktiven Fassung.
   final MapChromePalette palette;
 
   /// Der Münzstand.
   ///
   /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
-  final int? coins;
+  final String? coins;
 
   /// Die Levelnummer.
   ///
@@ -106,23 +113,29 @@ class MapTopRightColumn extends StatelessWidget {
     required VoidCallback? onTap,
     required String? label,
     required LayerLink? link,
+    required EdgeInsets inset,
   }) {
+    final Widget held = Padding(
+      padding: inset,
+      child: link == null
+          ? child
+          : CompositedTransformTarget(link: link, child: child),
+    );
     if (onTap == null) {
-      return child;
+      return held;
     }
-    Widget result = Semantics(
+    final Widget result = Semantics(
+      container: true,
       button: true,
       label: label,
+      onTap: label == null ? null : onTap,
       excludeSemantics: label != null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: child,
+        child: held,
       ),
     );
-    if (link != null) {
-      result = CompositedTransformTarget(link: link, child: result);
-    }
     return TapRegion(groupId: tapGroup, child: result);
   }
 
@@ -137,13 +150,14 @@ class MapTopRightColumn extends StatelessWidget {
           onTap: onCoinsTap,
           label: coinsLabel,
           link: coinsLink,
+          inset: const EdgeInsets.only(top: tapTopInset, bottom: _tapGap),
           child: MapCoinPill(palette: palette, coins: coins),
         ),
-        const SizedBox(height: coinToLevelGap),
         _tappable(
           onTap: onLevelTap,
           label: levelLabel,
           link: levelLink,
+          inset: const EdgeInsets.fromLTRB(6, _tapGap, 0, _tapGap),
           child: MapLevelBadge(
             palette: palette,
             level: level,
@@ -152,7 +166,9 @@ class MapTopRightColumn extends StatelessWidget {
         ),
         // Der Kompass trägt oben einen unsichtbaren Rand (J46, P57); um den
         // wird der Abstand kleiner, sichtbar bleibt er 6.
-        const SizedBox(height: levelToCompassGap - MapCompassButton.tapInset),
+        const SizedBox(
+          height: levelToCompassGap - _tapGap - MapCompassButton.tapInset,
+        ),
         MapCompassButton(
           palette: palette,
           symbol: compassSymbol,

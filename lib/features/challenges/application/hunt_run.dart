@@ -73,6 +73,18 @@ final class HuntRunStop {
   /// Nutzlast steht aber schon.
   final List<int> unlockedHintIndices;
 
+  /// Ob die Jagd von hier aus die Geschichte des Orts öffnet (E-520).
+  ///
+  /// Nie, solange das Rätsel offen ist, sie verrät oft die Antwort. Das gilt
+  /// auch für eine übersprungene Station. Nach einer verpassten steht sie
+  /// ohnehin im Reisebuch, wenn der Fakt gesammelt ist; sonst bleibt sie zu,
+  /// denn das Rätsel kommt am nächsten Tag wieder (J25).
+  bool opensStory({required bool isCollected}) => switch (status) {
+    HuntStopStatus.solved => true,
+    HuntStopStatus.missed => isCollected,
+    HuntStopStatus.pending || HuntStopStatus.skipped => false,
+  };
+
   HuntRunStop _copyWith({
     HuntStopStatus? status,
     int? coinsEarned,

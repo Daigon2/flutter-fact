@@ -193,7 +193,7 @@ void main() {
 
     testWidgets('Englisch: Map, Travel Book, Play, Profile', (tester) async {
       await pumpBar(tester, language: AppLanguage.en);
-      for (final text in <String>['Map', 'Travel Book', 'Play', 'Profile']) {
+      for (final text in <String>['Map', 'Travel book', 'Play', 'Profile']) {
         expect(label(text), findsOneWidget, reason: text);
       }
       expect(label('Reisebuch'), findsNothing);
@@ -233,7 +233,7 @@ void main() {
       expect(tester.takeException(), isNull);
       // Nicht abgeschnitten (G4, chrome.jsx:169-171): jede Beschriftung
       // steht vollständig da und darf umbrechen.
-      for (final text in <String>['Map', 'Travel Book', 'Play', 'Profile']) {
+      for (final text in <String>['Map', 'Travel book', 'Play', 'Profile']) {
         final Text widget = tester.widget<Text>(label(text));
         expect(widget.overflow, isNot(TextOverflow.ellipsis), reason: text);
         expect(widget.softWrap, isNot(false), reason: text);

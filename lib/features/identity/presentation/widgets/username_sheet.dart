@@ -20,6 +20,8 @@ Future<bool> showUsernameSheet(
 }) async =>
     await showModalBottomSheet<bool>(
       context: context,
+      // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
@@ -122,6 +124,10 @@ class _UsernameSheetState extends ConsumerState<UsernameSheet> {
             checkingBadge: strings.text('username.checking'),
             takenBadge: strings.text('username.taken'),
             notAllowedBadge: strings.text('username.notAllowed'),
+            problem: switch (usernameProblemKey(_name.text)) {
+              final String key => strings.text(key),
+              null => null,
+            },
           ),
           if (choice == UsernameChoice.failed)
             Padding(

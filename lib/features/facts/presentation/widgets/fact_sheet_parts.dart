@@ -222,10 +222,8 @@ class FactCategoryChip extends StatelessWidget {
           _CategoryGlyph(look),
           const SizedBox(width: 5),
           Flexible(
-            child: Text(
+            child: ClampedText(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: FactTypography.heading.copyWith(
                 fontSize: 13,
                 color: readableCategoryColor(
@@ -274,7 +272,7 @@ class _CategoryGlyph extends StatelessWidget {
             BoxShadow(color: look.darkColor, offset: const Offset(0, 2)),
           ],
         ),
-        child: Text(
+        child: WholeWordText(
           look.emoji,
           style: const TextStyle(fontSize: 11, height: 1),
         ),
@@ -321,7 +319,7 @@ class FactAuthorLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 6),
-    child: Text(
+    child: WholeWordText(
       text,
       style: FactTypography.bodyText.copyWith(
         fontSize: 14,
@@ -348,7 +346,7 @@ class FactTourNote extends StatelessWidget {
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      child: Text(
+      child: WholeWordText(
         text,
         style: FactTypography.heading.copyWith(
           fontSize: 13,
@@ -401,7 +399,7 @@ class FactSourcesCard extends StatelessWidget {
       key: anchor,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
+        WholeWordText(
           // `textTransform: 'uppercase'`, `:479`.
           heading.toUpperCase(),
           style: FactTypography.mono.copyWith(
@@ -439,7 +437,7 @@ class _SourceRow extends StatelessWidget {
         // mehr hinein, und CSS hätte an dieser Stelle dasselbe Problem, nur
         // ohne mitwachsende Schrift.
         constraints: const BoxConstraints(minWidth: 22),
-        child: Text(
+        child: WholeWordText(
           '[${index + 1}]',
           style: FactTypography.mono.copyWith(
             fontSize: 11,
@@ -449,7 +447,7 @@ class _SourceRow extends StatelessWidget {
       ),
       const SizedBox(width: 6),
       Expanded(
-        child: Text(
+        child: WholeWordText(
           source.name,
           style: FactTypography.bodyText.copyWith(
             fontSize: 14,

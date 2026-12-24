@@ -38,6 +38,7 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
     required this.onStart,
     this.cityName,
     this.onBack,
+    this.topics = FactTopic.values,
     super.key,
   });
 
@@ -49,6 +50,9 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
   /// sie nicht, der Assistent ist der erste Schritt.
   final VoidCallback? onBack;
 
+  /// Welche Themen zur Wahl stehen.
+  final List<FactTopic> topics;
+
   /// Der Knopf dazu, für Tests.
   static const Key backKey = Key('challenge-setup-back');
 
@@ -58,8 +62,9 @@ class ChallengeSetupView extends ConsumerStatefulWidget {
   /// Reiterleiste frei. Hier macht das die Shell selbst: ihr `Scaffold` läuft
   /// mit `extendBody: true` und erhöht das untere `MediaQuery`-Padding um die
   /// Höhe der Leiste (`app/shell/app_shell.dart`). Beides zusammen wäre die
-  /// doppelte Lücke, deshalb steht unten ein `SafeArea` und keine 120.
-  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(16, 22, 16, 0);
+  /// doppelte Lücke, deshalb steht unten ein `SafeArea` und keine 120. Die 24
+  /// halten den Startknopf von der Leiste weg (E-524).
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(16, 22, 16, 24);
 
   /// `gap: 12` zwischen den Blöcken, `:1668`.
   static const double blockGap = 12;
@@ -116,7 +121,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       return;
     }
     widget.onStart(difficulty, duration, <FactCategory>{
-      for (final FactTopic genre in _genres) ...genre.categories,
+      for (final FactTopic genre in _chosenTopics) ...genre.categories,
     });
   }
 
@@ -137,7 +142,9 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
             children: <Widget>[
               ChallengeBubble(
                 title: strings.text('tab.challenge'),
-                subtitle: strings.text('challenge.step.time'),
+                // Die Quelle fragt hier nach der Zeit, darunter kommt aber zuerst
+                // die Schwierigkeit (E-524).
+                subtitle: strings.text('challenge.step.both'),
                 step: widget.onBack == null ? 1 : 2,
                 totalSteps: widget.onBack == null ? 2 : 3,
               ),
@@ -156,6 +163,10 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
   }
 
   /// Fügt `gap: 12` zwischen die Blöcke, `:1668`.
+  /// Ohne die, die inzwischen nicht mehr zur Wahl stehen.
+  Set<FactTopic> get _chosenTopics =>
+      _genres.intersection(widget.topics.toSet());
+
   List<Widget> _spaced(List<Widget> blocks) {
     final List<Widget> spaced = <Widget>[];
     for (final Widget block in blocks) {
@@ -207,7 +218,8 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
         child: _routeCard(strings, colors),
       ),
       ChallengeGenreFilter(
-        selected: _genres,
+        topics: widget.topics,
+        selected: _chosenTopics,
         onToggle: (FactTopic genre) => setState(() {
           if (!_genres.remove(genre)) {
             _genres.add(genre);
@@ -222,7 +234,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
           padding: const EdgeInsets.only(top: 8, bottom: 4),
           child: Semantics(
             liveRegion: true,
-            child: Text(
+            child: WholeWordText(
               strings.text(missing),
               textAlign: TextAlign.center,
               style: FactTypography.bodyText.copyWith(
@@ -259,7 +271,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
 
   /// Die Überschriften über Schwierigkeit und Dauer, `:1841-1846`.
   Widget _sectionLabel(String text, FactColors colors) {
-    return Text(
+    return WholeWordText(
       text.toUpperCase(),
       style: FactTypography.bodyText.copyWith(
         fontSize: 11,
@@ -319,7 +331,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
+                    WholeWordText(
                       (cityName == null
                               ? strings.text('challenge.hero.cityAny')
                               : strings.text(
@@ -336,7 +348,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                     ),
                     // `marginBottom: 10` an der Kickerzeile, `:1684`.
                     const SizedBox(height: 10),
-                    Text(
+                    WholeWordText(
                       strings.text('challenge.hero.descSolo'),
                       style: FactTypography.bodyText.copyWith(
                         fontSize: 13.5,
@@ -404,7 +416,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Text(
+        child: WholeWordText(
           label,
           style: FactTypography.bodyText.copyWith(
             fontSize: 12,
@@ -425,84 +437,94 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     final ({String emoji, String labelKey, String descriptionKey}) look =
         _difficultyLook[difficulty]!;
 
-    return GestureDetector(
-      key: ChallengeSetupView.difficultyKey(difficulty),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _difficulty = difficulty),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: selected ? colors.surface2 : colors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
-          border: Border.all(
-            color: selected ? colors.red : colors.border,
-            width: 1.5,
-          ),
-          boxShadow: const <BoxShadow>[
-            // `0 2px 0 rgba(140,100,40,0.06)`, `:1876`.
-            BoxShadow(
-              color: Color.fromRGBO(140, 100, 40, 0.06),
-              offset: Offset(0, 2),
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
+          key: ChallengeSetupView.difficultyKey(difficulty),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _difficulty = difficulty),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: selected ? colors.surface2 : colors.surface,
+              borderRadius: const BorderRadius.all(Radius.circular(18)),
+              border: Border.all(
+                color: selected ? colors.red : colors.border,
+                width: 1.5,
+              ),
+              boxShadow: const <BoxShadow>[
+                // `0 2px 0 rgba(140,100,40,0.06)`, `:1876`.
+                BoxShadow(
+                  color: Color.fromRGBO(140, 100, 40, 0.06),
+                  offset: Offset(0, 2),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final TextStyle labelStyle = FactTypography.emphasis.copyWith(
-                fontSize: 18,
-                height: 1.1,
-                color: colors.ink,
-              );
-              final TextStyle descriptionStyle = FactTypography.bodyText
-                  .copyWith(fontSize: 14, height: 1.4, color: colors.ink2);
-              final String label = strings.text(look.labelKey);
-              final String description = strings.text(look.descriptionKey);
-              const double gap = 14;
-              const double dot = 8;
-              final Widget texts = Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(label, style: labelStyle),
-                  const SizedBox(height: 6),
-                  Text(description, style: descriptionStyle),
-                ],
-              );
-              // Mit Platz für den Punkt gerechnet, damit die Karte beim
-              // Antippen nicht umspringt.
-              final double beside =
-                  constraints.maxWidth - _emojiTileSize - 2 * gap - dot;
-              final bool fits =
-                  longestWordWidth(context, label, labelStyle) <= beside &&
-                  longestWordWidth(context, description, descriptionStyle) <=
-                      beside;
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: gap,
-                children: <Widget>[
-                  if (fits) _emojiTile(look.emoji, colors),
-                  Expanded(
-                    child: fits
-                        ? texts
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 10,
-                            children: <Widget>[
-                              _emojiTile(look.emoji, colors),
-                              texts,
-                            ],
-                          ),
-                  ),
-                  if (selected)
-                    // `marginTop: 22` am Punkt, `:1887`.
-                    Padding(
-                      padding: const EdgeInsets.only(top: 22),
-                      child: _selectedDot(colors, size: dot),
-                    ),
-                ],
-              );
-            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  final TextStyle labelStyle = FactTypography.emphasis.copyWith(
+                    fontSize: 18,
+                    height: 1.1,
+                    color: colors.ink,
+                  );
+                  final TextStyle descriptionStyle = FactTypography.bodyText
+                      .copyWith(fontSize: 14, height: 1.4, color: colors.ink2);
+                  final String label = strings.text(look.labelKey);
+                  final String description = strings.text(look.descriptionKey);
+                  const double gap = 14;
+                  const double dot = 8;
+                  final Widget texts = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      WholeWordText(label, style: labelStyle),
+                      const SizedBox(height: 6),
+                      WholeWordText(description, style: descriptionStyle),
+                    ],
+                  );
+                  // Mit Platz für den Punkt gerechnet, damit die Karte beim
+                  // Antippen nicht umspringt.
+                  final double beside =
+                      constraints.maxWidth - _emojiTileSize - 2 * gap - dot;
+                  final bool fits =
+                      longestWordWidth(context, label, labelStyle) <= beside &&
+                      longestWordWidth(
+                            context,
+                            description,
+                            descriptionStyle,
+                          ) <=
+                          beside;
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: gap,
+                    children: <Widget>[
+                      if (fits) _emojiTile(look.emoji, colors),
+                      Expanded(
+                        child: fits
+                            ? texts
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 10,
+                                children: <Widget>[
+                                  _emojiTile(look.emoji, colors),
+                                  texts,
+                                ],
+                              ),
+                      ),
+                      if (selected)
+                        // `marginTop: 22` am Punkt, `:1887`.
+                        Padding(
+                          padding: const EdgeInsets.only(top: 22),
+                          child: _selectedDot(colors, size: dot),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ),
@@ -552,7 +574,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
         border: Border.all(color: colors.border2),
       ),
       alignment: Alignment.center,
-      child: Text(emoji, style: const TextStyle(fontSize: 26)),
+      child: WholeWordText(emoji, style: const TextStyle(fontSize: 26)),
     );
   }
 
@@ -623,7 +645,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       .copyWith(fontSize: 17, height: 1.1, color: colors.ink);
 
   String _stopsText(HuntDuration duration, AppStrings strings) =>
-      strings.plural('challenge.stopsN', duration.stopCount).toUpperCase();
+      strings.plural('hunt.stopsUpTo', duration.stopCount).toUpperCase();
 
   TextStyle _stopsStyle(FactColors colors) => FactTypography.mono.copyWith(
     fontSize: 11,
@@ -638,39 +660,45 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
     FactColors colors,
   ) {
     final bool selected = _duration == duration;
-    return GestureDetector(
-      key: ChallengeSetupView.durationKey(duration),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _duration = duration),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: selected ? colors.surface2 : colors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
-          border: Border.all(
-            color: selected ? colors.red : colors.border,
-            width: _choiceBorder,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: _durationSidePadding,
-            vertical: 14,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                _minutesText(duration, strings),
-                textAlign: TextAlign.center,
-                style: _minutesStyle(colors),
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
+          key: ChallengeSetupView.durationKey(duration),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _duration = duration),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: selected ? colors.surface2 : colors.surface,
+              borderRadius: const BorderRadius.all(Radius.circular(16)),
+              border: Border.all(
+                color: selected ? colors.red : colors.border,
+                width: _choiceBorder,
               ),
-              const SizedBox(height: 4),
-              Text(
-                _stopsText(duration, strings),
-                textAlign: TextAlign.center,
-                style: _stopsStyle(colors),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: _durationSidePadding,
+                vertical: 14,
               ),
-            ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  WholeWordText(
+                    _minutesText(duration, strings),
+                    textAlign: TextAlign.center,
+                    style: _minutesStyle(colors),
+                  ),
+                  const SizedBox(height: 4),
+                  WholeWordText(
+                    _stopsText(duration, strings),
+                    textAlign: TextAlign.center,
+                    style: _stopsStyle(colors),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -711,14 +739,14 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Text(
+                  WholeWordText(
                     strings.text('challenge.route.zufall.title'),
                     style: FactTypography.heading.copyWith(
                       fontSize: 15,
                       color: colors.ink,
                     ),
                   ),
-                  Text(
+                  WholeWordText(
                     strings.text('challenge.route.zufall.desc'),
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 13,

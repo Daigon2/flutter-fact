@@ -470,6 +470,8 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
     figure = onTap == null
         ? IgnorePointer(child: figure)
         : Semantics(
+            container: true,
+            onTap: onTap,
             button: true,
             label: widget.tapLabel,
             excludeSemantics: true,

@@ -5,6 +5,7 @@
 library;
 
 import 'package:fact_app/features/facts/application/fact_category.dart';
+import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
@@ -69,3 +70,21 @@ NoHuntReason whyNoHunt({
   );
   return anyInLanguage ? NoHuntReason.allDone : NoHuntReason.noneInLanguage;
 }
+
+/// Zu welchen Themen es unter [facts] Stationen gibt.
+///
+/// Was nur gerade gelöst oder gesperrt ist, zählt mit: Das sagt der Start
+/// selbst. In München stand „Natur“ da, ohne eine einzige Geschichte (E-524).
+List<FactTopic> playableTopics(
+  List<Fact> facts, {
+  required String languageCode,
+}) => <FactTopic>[
+  for (final FactTopic topic in FactTopic.values)
+    if (whyNoHunt(
+          facts: facts,
+          categories: topic.categories,
+          languageCode: languageCode,
+        ) ==
+        NoHuntReason.allDone)
+      topic,
+];

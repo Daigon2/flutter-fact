@@ -66,13 +66,19 @@ String _momentText(
 
 /// „5 Fragen übrig, neue ab Montag“. Der Tag kommt vom Server, nie aus der Uhr
 /// des Geräts. `null` ohne Tag.
+///
+/// [PlaceQuestionStatus.renewsAt] ist immer Mitternacht in Berlin, also 22 oder
+/// 23 Uhr UTC. Zwei Stunden später ist dort in beiden Fällen der neue Tag. In
+/// der Zeit des Geräts stünde in London „Sonntag“ (E-545).
 String? placeQuestionStockText(AppStrings strings, PlaceQuestionStatus status) {
   final DateTime? renewsAt = status.renewsAt;
   if (renewsAt == null) {
     return null;
   }
   final Map<String, String> params = <String, String>{
-    'day': strings.text('placeQuestions.day.${renewsAt.toLocal().weekday}'),
+    'day': strings.text(
+      'placeQuestions.day.${renewsAt.toUtc().add(const Duration(hours: 2)).weekday}',
+    ),
   };
   return status.questionsLeft == 0
       ? strings.text('placeQuestions.none', params: params)

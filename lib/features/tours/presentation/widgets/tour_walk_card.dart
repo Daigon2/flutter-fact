@@ -5,10 +5,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/card_with_action.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/rolling_area.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_look.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,9 +88,9 @@ class TourWalkCard extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(sideInset, 0, sideInset, bottom),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: math.max(
-            160,
-            media.size.height - bottom - media.padding.top - 12,
+          maxHeight: mapCardMaxHeight(
+            screenHeight: media.size.height,
+            bottomOffset: bottom,
           ),
         ),
         child: DecoratedBox(
@@ -108,34 +111,55 @@ class TourWalkCard extends StatelessWidget {
           ),
           child: Material(
             type: MaterialType.transparency,
-            child: SingleChildScrollView(
+            child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 6, 12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  if (isLarge) ...<Widget>[
-                    const SizedBox(height: 8),
-                    heading,
-                    Wrap(children: corner),
-                  ] else
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: Row(
+              child: CardWithAction(
+                barColor: RollingArea.onColor,
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (isLarge) ...<Widget>[
+                      const SizedBox(height: 8),
+                      heading,
+                      Wrap(children: corner),
+                    ] else
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(child: heading),
+                            ...corner,
+                          ],
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          Expanded(child: heading),
-                          ...corner,
+                          ...lines,
+                          ..._buttons(
+                            isLarge
+                                ? <TourCardAction?>[secondary]
+                                : <TourCardAction?>[primary, secondary],
+                          ),
                         ],
                       ),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[...lines, ..._buttons()],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
+                // Bei großer Schrift bleibt der helle Knopf stehen, sonst läge
+                // er unter dem Rand (E-623).
+                action: isLarge && primary != null
+                    ? Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: _buttons(<TourCardAction?>[primary]),
+                        ),
+                      )
+                    : null,
               ),
             ),
           ),
@@ -144,10 +168,10 @@ class TourWalkCard extends StatelessWidget {
     );
   }
 
-  List<Widget> _buttons() {
+  List<Widget> _buttons(List<TourCardAction?> shown) {
     final List<(TourCardAction, bool)> actions = <(TourCardAction, bool)>[
-      if (primary case final TourCardAction action) (action, true),
-      if (secondary case final TourCardAction action) (action, false),
+      for (final TourCardAction? action in shown)
+        if (action != null) (action, action == primary),
     ];
     if (actions.isEmpty) {
       return const <Widget>[];

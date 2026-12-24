@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
@@ -13,8 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Eine Geschichte, wie die Fakt-Seite sie nach der Freigabe zeigt (P107).
 ///
-/// Derselbe Kopf wie bei einem Fakt ohne Bild, dieselbe Kapsel, derselbe Titel,
-/// derselbe Absatz, dieselben Quellen. Was die Seite dazu an Knöpfen hat
+/// Dieselbe Kapsel, derselbe Titel, derselbe Absatz, dieselben Quellen. Im Kopf
+/// steht der Ballon statt eines Bildes: welche Stadt es wird und ob ein Foto
+/// dazukommt, entscheidet sich erst mit der Freigabe (J172). Was die Seite dazu an Knöpfen hat
 /// (Vorlesen, Merken, Sammeln), gehört nicht in eine Vorschau.
 class FactStoryPreview extends ConsumerWidget {
   /// Erzeugt sie.
@@ -102,7 +104,7 @@ class FactStoryPreview extends ConsumerWidget {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: look == null
-                        ? Text(
+                        ? WholeWordText(
                             strings.text('creator.look.openCategory'),
                             style: FactTypography.bodyText.copyWith(
                               fontSize: 13,
@@ -127,7 +129,7 @@ class FactStoryPreview extends ConsumerWidget {
                       palette: palette,
                     ),
                   const SizedBox(height: 14),
-                  Text(body, style: factParagraphStyle(palette)),
+                  WholeWordText(body, style: factParagraphStyle(palette)),
                   const SizedBox(height: 10),
                   if (sources.isNotEmpty)
                     FactSourcesCard(

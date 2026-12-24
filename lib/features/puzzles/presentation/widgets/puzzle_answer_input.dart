@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,6 +98,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final bool selected = draft == value;
     return Semantics(
+      container: true,
       button: true,
       inMutuallyExclusiveGroup: true,
       checked: selected,
@@ -117,7 +119,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
                       : const Color.fromRGBO(0, 0, 0, 0.04)),
             borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
-          child: Text(
+          child: WholeWordText(
             label,
             style: FactTypography.bodyText.copyWith(
               fontSize: 15,
@@ -165,7 +167,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
       children: <Widget>[
         Semantics(
           liveRegion: true,
-          child: Text(
+          child: WholeWordText(
             '$count',
             style: FactTypography.emphasis.copyWith(
               fontSize: 72,
@@ -175,7 +177,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
+        WholeWordText(
           strings.text('puzzle.tapEachTime'),
           textAlign: TextAlign.center,
           style: FactTypography.bodyText.copyWith(
@@ -185,6 +187,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
         ),
         const SizedBox(height: 20),
         Semantics(
+          container: true,
           button: true,
           enabled: enabled,
           child: GestureDetector(
@@ -201,7 +204,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
                   BoxShadow(color: colors.redDark, offset: const Offset(0, 6)),
                 ],
               ),
-              child: Text(
+              child: WholeWordText(
                 '+1',
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 28,

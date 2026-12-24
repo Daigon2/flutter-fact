@@ -163,6 +163,7 @@ class MapPage extends ConsumerStatefulWidget {
     this.nudge,
     this.onShowLevelPath,
     this.onOpenKiosk,
+    this.onCreateAccount,
     this.onShowCities,
     this.onOpenDaily,
     this.onOpenFact,
@@ -233,6 +234,10 @@ class MapPage extends ConsumerStatefulWidget {
   /// Öffnet den Kiosk, das Ziel von „Zum Kiosk“ in der Münz-Blase (P44b).
   /// Nullbar aus demselben Grund wie [onShowLevelPath].
   final VoidCallback? onOpenKiosk;
+
+  /// Öffnet die Registrierung, das Ziel von „Konto erstellen“ in den Blasen
+  /// eines Gastes (P121).
+  final VoidCallback? onCreateAccount;
 
   /// Öffnet das Städte-Blatt, der Tipp auf die Stadt-Pille (P42).
   ///
@@ -1314,7 +1319,6 @@ class _MapPageState extends ConsumerState<MapPage> {
       ref,
       factId: id,
       fix: fix,
-      isMounted: () => mounted,
       messenger: ScaffoldMessenger.maybeOf(context),
     );
   }
@@ -1453,9 +1457,14 @@ class _MapPageState extends ConsumerState<MapPage> {
           right: mapCreditButtonInset + mapCreditButtonSize,
           bottom:
               MediaQuery.paddingOf(context).bottom + MapAttribution.bottomGap,
-          child: const Align(
+          child: Align(
             alignment: Alignment.bottomLeft,
-            child: MapAttribution(),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: MapAttribution.maxHeight,
+              ),
+              child: const MapAttribution(),
+            ),
           ),
         ),
         // Die Jagd-Pille, `screen-map.jsx:1011-1135`: über der Tab-Leiste und
@@ -1489,9 +1498,9 @@ class _MapPageState extends ConsumerState<MapPage> {
             bottom: math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
             child: widget.huntOverlay!,
           ),
-        // P36: GPS-Status-Pille oben und Standort-Erklärkarte unten. Über
-        // Ballons, Karte zum Ballon und Jagd-Pille (`zIndex` 45 und 90 in
-        // der Quelle), unter dem Top-Chrome und seinen Blasen.
+        // P36: GPS-Status-Pille oben. Über Ballons, Karte zum Ballon und
+        // Jagd-Pille (`zIndex` 45 in der Quelle), unter dem Top-Chrome und
+        // seinen Blasen.
         const LocationStatusLayer(),
         MapTopChrome(
           cityName:
@@ -1508,6 +1517,8 @@ class _MapPageState extends ConsumerState<MapPage> {
           xp: ref.watch(knownProgressProvider)?.xp,
           onShowAllLevels: widget.onShowLevelPath,
           onOpenKiosk: widget.onOpenKiosk,
+          isGuest: ref.watch(progressionAccountProvider) == null,
+          onCreateAccount: widget.onCreateAccount,
           mode: mode,
           showModeToggle:
               MapMode.switcherVisible ||
@@ -1539,6 +1550,8 @@ class _MapPageState extends ConsumerState<MapPage> {
           // P36: `mapDark = theme === 'dark'` (`screen-map.jsx:2168`).
           isDark: Theme.of(context).brightness == Brightness.dark,
         ),
+        // Die Standort-Erklärkarte über dem Top-Chrome (J173).
+        const LocationPrimeLayer(),
         ?widget.tourOverlay,
       ],
     );

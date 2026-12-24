@@ -20,6 +20,7 @@
 /// ([DailyKey]), ein Kontowechsel sieht nie die Liste des vorigen.
 library;
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
@@ -51,15 +52,21 @@ final dailyReadHistoryProvider = FutureProvider.autoDispose
       }
       // Erst die Gastzeit ins Konto, sonst fehlt, was gerade übergeben wird.
       await ref.watch(dailyHandoverProvider.future);
-      final List<DailyEntry> entries = await ref
-          .watch(dailyRepositoryProvider)
-          .history(languageCode: key.languageCode);
+      if (!ref.mounted) {
+        return const <DailyReadStory>[];
+      }
+      final List<DailyEntry> entries = await loadWithRecovery(
+        ref,
+        () => ref
+            .watch(dailyRepositoryProvider)
+            .history(languageCode: key.languageCode),
+      );
       return <DailyReadStory>[
         for (final DailyEntry entry in entries)
           if (entry.reveal case final DailyReveal reveal)
             DailyReadStory(storyId: entry.question.storyId, reveal: reveal),
       ];
-    }, retry: (int retryCount, Object error) => null);
+    }, retry: leaveToLoadRecovery);
 
 /// Ob jemand zu [factId] schon in der Geschichte des Tages geraten hat
 /// (P131e), `dailyKnownFactBonus` in `daily-story.jsx:182-195`. Übersprungen
@@ -122,27 +129,37 @@ final dailyReadListProvider = FutureProvider.autoDispose
                 (b.recordedAt ?? b.day).compareTo(a.recordedAt ?? a.day),
           );
       final DailyRepository repository = ref.watch(dailyRepositoryProvider);
-      final List<DailyReadStory> stories = <DailyReadStory>[];
-      for (final DailyRecord record in records) {
-        final DailyOutcome outcome;
-        try {
-          outcome = await repository.guess(
-            versionId: record.versionId,
-            action: record.action,
-            choiceId: record.choiceId,
-            number: record.number,
-          );
-        } on DailyStoryGone {
-          continue;
-        } on DailyInputRejected {
-          continue;
-        }
-        final DailyReveal? reveal =
-            outcome.reveals[key.languageCode] ??
-            outcome.reveals.values.firstOrNull;
-        if (reveal != null) {
-          stories.add(DailyReadStory(storyId: record.storyId, reveal: reveal));
-        }
-      }
-      return stories;
-    }, retry: (int retryCount, Object error) => null);
+      return loadWithRecovery(
+        ref,
+        () => _guestStories(repository, records, key.languageCode),
+      );
+    }, retry: leaveToLoadRecovery);
+
+Future<List<DailyReadStory>> _guestStories(
+  DailyRepository repository,
+  List<DailyRecord> records,
+  String languageCode,
+) async {
+  final List<DailyReadStory> stories = <DailyReadStory>[];
+  for (final DailyRecord record in records) {
+    final DailyOutcome outcome;
+    try {
+      outcome = await repository.guess(
+        versionId: record.versionId,
+        action: record.action,
+        choiceId: record.choiceId,
+        number: record.number,
+      );
+    } on DailyStoryGone {
+      continue;
+    } on DailyInputRejected {
+      continue;
+    }
+    final DailyReveal? reveal =
+        outcome.reveals[languageCode] ?? outcome.reveals.values.firstOrNull;
+    if (reveal != null) {
+      stories.add(DailyReadStory(storyId: record.storyId, reveal: reveal));
+    }
+  }
+  return stories;
+}

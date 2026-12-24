@@ -148,18 +148,25 @@ enum StoreStandpoint {
 /// Alles, was die App sonst aus dem Netz oder vom Gerät holt.
 ///
 /// Die Verdrahtung zwischen den Features ist dieselbe wie in `bootstrap.dart`,
-/// nur die Quellen sind ersetzt.
+/// nur die Quellen sind ersetzt. Was hinter [standpoint] steht, brauchen nur die
+/// Prüfungen in `test/support/main_screens.dart`.
 List<Override> storeOverrides({
   required AppLanguage language,
   required StoreStandpoint standpoint,
+  LocationService? location,
+  KioskRepository kiosk = const _StoreKiosk(),
+  bool isGuest = false,
+
+  bool hasLaunched = true,
 }) {
+  final String? account = isGuest ? null : storeAccount;
   final List<FactId> collected = storeCollectedIds.map(FactId.new).toList();
   return <Override>[
     languagePreferenceStoreProvider.overrideWithValue(
       InMemoryLanguagePreferenceStore(language),
     ),
     firstLaunchStoreProvider.overrideWithValue(
-      InMemoryFirstLaunchStore(hasLaunched: true),
+      InMemoryFirstLaunchStore(hasLaunched: hasLaunched),
     ),
     tutorialStoreProvider.overrideWithValue(
       InMemoryTutorialStore(hasSeenTutorial: true),
@@ -167,8 +174,10 @@ List<Override> storeOverrides({
     cityIntroSeenStoreProvider.overrideWithValue(
       InMemoryCityIntroSeenStore(<String>{'muenchen'}),
     ),
-    authRepositoryProvider.overrideWithValue(const _StoreAuth()),
-    locationServiceProvider.overrideWithValue(_StoreLocation(standpoint)),
+    authRepositoryProvider.overrideWithValue(_StoreAuth(account)),
+    locationServiceProvider.overrideWithValue(
+      location ?? _StoreLocation(standpoint),
+    ),
     for (final clock in <Provider<DateTime Function()>>[
       userLocationClockProvider,
       collectClockProvider,
@@ -191,10 +200,10 @@ List<Override> storeOverrides({
     }),
 
     factRepositoryProvider.overrideWithValue(_StoreFacts()),
-    collectedFactsAccountProvider.overrideWithValue(storeAccount),
+    collectedFactsAccountProvider.overrideWithValue(account),
     collectedFactsStoreForAccountProvider.overrideWith(
       (ref, String? account) => InMemoryCollectedFactsStore(
-        account == storeAccount ? collected : const <FactId>[],
+        account == storeAccount || isGuest ? collected : const <FactId>[],
       ),
     ),
     savedFactsRepositoryProvider.overrideWithValue(const _StoreSaved()),
@@ -208,24 +217,24 @@ List<Override> storeOverrides({
       }),
     ),
     collectionRepositoryProvider.overrideWithValue(const _StoreCollection()),
-    collectionSignedInProvider.overrideWithValue(true),
-    moderationSignedInProvider.overrideWithValue(true),
+    collectionSignedInProvider.overrideWithValue(!isGuest),
+    moderationSignedInProvider.overrideWithValue(!isGuest),
 
-    progressionAccountProvider.overrideWithValue(storeAccount),
+    progressionAccountProvider.overrideWithValue(account),
     progressRepositoryProvider.overrideWithValue(const _StoreProgress()),
     leaderboardRepositoryProvider.overrideWithValue(const _StoreRanking()),
     medalRepositoryProvider.overrideWithValue(const _StoreMedals()),
     showcaseRepositoryProvider.overrideWithValue(const _StoreShowcase()),
-    kioskRepositoryProvider.overrideWithValue(const _StoreKiosk()),
+    kioskRepositoryProvider.overrideWithValue(kiosk),
     levelUpSeenStoreProvider.overrideWithValue(
       InMemoryLevelUpSeenStore(<String, int>{storeAccount: 2}),
     ),
 
     puzzleRepositoryProvider.overrideWithValue(const _StorePuzzles()),
-    huntAccountProvider.overrideWithValue(storeAccount),
+    huntAccountProvider.overrideWithValue(account),
 
     dailyRepositoryProvider.overrideWithValue(const _StoreDaily()),
-    dailyAccountProvider.overrideWithValue(storeAccount),
+    dailyAccountProvider.overrideWithValue(account),
     dailyDeviceZoneProvider.overrideWithValue(() async => 'Europe/Berlin'),
     dailyCitiesProvider.overrideWith(dailyCitiesOf),
     dailyCollectedFactIdsProvider.overrideWith(dailyCollectedOf),
@@ -532,11 +541,14 @@ final class _StoreDaily implements DailyRepository {
 
 /// Ein angemeldetes Konto ohne Server dahinter.
 final class _StoreAuth implements AuthRepository {
-  const _StoreAuth();
+  const _StoreAuth(this.account);
 
-  static const AuthSession _session = AuthSession.signedIn(
-    userId: storeAccount,
-  );
+  final String? account;
+
+  AuthSession get _session => switch (account) {
+    final String id => AuthSession.signedIn(userId: id),
+    null => const AuthSession.signedOut(),
+  };
 
   @override
   AuthSession currentSession() => _session;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -46,12 +48,14 @@ void main() {
   late DateTime now;
   late int closed;
   late int results;
+  late List<int> stories;
   final AppStrings strings = AppStrings.of(AppLanguage.de);
 
   setUp(() {
     now = DateTime(2026, 12, 16, 12);
     closed = 0;
     results = 0;
+    stories = <int>[];
     collection = _Collection();
     repository = FakePuzzleRepository()
       ..puzzles['de'] = const <Puzzle>[_puzzle1, _puzzle2];
@@ -93,6 +97,7 @@ void main() {
             onClose: () => closed++,
             onSignIn: () {},
             onShowResult: () => results++,
+            onOpenStory: stories.add,
           ),
         ),
       ],
@@ -160,6 +165,31 @@ void main() {
     expect(run().coinsEarned, 7);
   });
 
+  testWidgets('E-631: wer weitergeht, bevor der Server das Sammeln bestätigt, '
+      'sieht die Coins trotzdem', (tester) async {
+    newContainer();
+    await container.read(huntRunProvider.notifier).start(_plan);
+    final ProviderSubscription<ProgressSnapshot?> shown = container.listen(
+      knownProgressProvider,
+      (_, _) {},
+    );
+    repository.onSubmit = (_) async => right();
+    final Completer<void> server = collection.hold = Completer<void>();
+    await pumpStop(tester, 0);
+    await answer(tester, '16');
+    final int before = shown.read()!.coinBalance;
+    expect(before, isNot(100));
+
+    await tester.tap(find.byKey(HuntPuzzlePage.nextKey));
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(shown.read()!.coinBalance, before);
+    server.complete();
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(shown.read()!.coinBalance, 100);
+    expect(run().stops[0].coinsEarned, 20);
+  });
+
   testWidgets('falsch ohne Rest: verpasst, den Fakt gibt es trotzdem', (
     tester,
   ) async {
@@ -185,6 +215,39 @@ void main() {
 
     expect(run().stops[0].status, HuntStopStatus.pending);
     expect(collection.factIds, isEmpty);
+    expect(find.byKey(HuntPuzzlePage.storyKey), findsNothing);
+  });
+
+  testWidgets('E-520: gelöst geht es zuerst weiter, darunter steht die '
+      'Geschichte', (tester) async {
+    newContainer();
+    await container.read(huntRunProvider.notifier).start(_plan);
+    repository.onSubmit = (_) async => right();
+    await pumpStop(tester, 0);
+    expect(find.byKey(HuntPuzzlePage.storyKey), findsNothing);
+    await answer(tester, '16');
+
+    expect(
+      tester.getTopLeft(find.byKey(HuntPuzzlePage.nextKey)).dy,
+      lessThan(tester.getTopLeft(find.byKey(HuntPuzzlePage.storyKey)).dy),
+    );
+    await tester.tap(find.byKey(HuntPuzzlePage.storyKey));
+    expect(stories, <int>[1]);
+    expect((closed, results), (0, 0));
+  });
+
+  testWidgets('E-520: verpasst, von weitem und nicht gesammelt: keine '
+      'Geschichte, das Rätsel kommt morgen wieder', (tester) async {
+    newContainer(metersAway: 120);
+    await container.read(huntRunProvider.notifier).start(_plan);
+    repository.onSubmit = (_) async =>
+        wrong(left: 0, lockedUntil: now.add(const Duration(hours: 24)).toUtc());
+    await pumpStop(tester, 0);
+    await answer(tester, '17');
+
+    expect(run().stops[0].status, HuntStopStatus.missed);
+    expect(find.byKey(HuntPuzzlePage.nextKey), findsOneWidget);
+    expect(find.byKey(HuntPuzzlePage.storyKey), findsNothing);
   });
 
   testWidgets('vor der Jagd an der Akte gelöst: die Coins zählen nicht noch '
@@ -327,9 +390,13 @@ class _Collection implements CollectionRepository {
   int coins = 10;
   final List<int> factIds = <int>[];
 
+  /// Hält die Antwort auf, solange gesetzt.
+  Completer<void>? hold;
+
   @override
   Future<CollectOutcome> collect(CollectAttempt attempt) async {
     factIds.add(attempt.factId);
+    await hold?.future;
     return CollectOutcome(
       factId: attempt.factId,
       confirmedAtUtc: attempt.measuredAtUtc,

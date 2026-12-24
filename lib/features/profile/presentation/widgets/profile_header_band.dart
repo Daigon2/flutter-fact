@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
 
 /// Das bunte Kopfband des Profils, `screen-profil.jsx:1614-1636` (P123):
@@ -159,11 +160,11 @@ class ProfileHeaderBand extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(kicker, style: _kicker),
+                        WholeWordText(kicker, style: _kicker),
                         const SizedBox(height: _titleGap),
                         Semantics(
                           header: true,
-                          child: Text(title, style: _title),
+                          child: WholeWordText(title, style: _title),
                         ),
                       ],
                     ),
@@ -181,6 +182,9 @@ class ProfileHeaderBand extends StatelessWidget {
 
   /// `screen-profil.jsx:1631-1635`. Die Quelle sagt nur „Design“; hier sagt
   /// der Knopf auch, welches gerade gilt.
+  ///
+  /// Heller Grund und rotes Zeichen statt 🌙 auf Glas: der gelbe Mond ging im
+  /// goldenen Ende des Verlaufs unter (P121, E-518).
   Widget _themeToggle() => Semantics(
     key: themeToggleKey,
     container: true,
@@ -190,10 +194,9 @@ class ProfileHeaderBand extends StatelessWidget {
     onTap: onToggleTheme,
     excludeSemantics: true,
     child: Material(
-      color: const Color(0x33FFFFFF),
+      color: const Color(0xF2FFFFFF),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
-        side: BorderSide(color: Color(0x4DFFFFFF)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -201,10 +204,10 @@ class ProfileHeaderBand extends StatelessWidget {
         child: SizedBox.square(
           dimension: _buttonSize,
           child: Center(
-            child: Text(
-              isDark ? '☀️' : '🌙',
-              textScaler: TextScaler.noScaling,
-              style: const TextStyle(fontSize: 18),
+            child: Icon(
+              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+              size: 22,
+              color: textGround,
             ),
           ),
         ),

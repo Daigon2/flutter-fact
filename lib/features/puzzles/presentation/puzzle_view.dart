@@ -398,7 +398,8 @@ class _Answering extends ConsumerWidget {
           _Message(text: strings.text('puzzle.signInHint')),
           PrimaryButton(
             key: PuzzleView.signInKey,
-            label: strings.text('auth.signIn'),
+            // P121, E-505: wer hier ohne Konto steht, hat meist keins.
+            label: strings.text('auth.createAccount'),
             onPressed: view.onSignIn,
           ),
           _SkipButton(onSkip: view.onSkip),
@@ -483,6 +484,10 @@ class _Answering extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // Nach einem Neustart weiß nur der Server noch, dass einer verbraucht
+        // ist (E-637). In derselben Sitzung sagt es `puzzle.tryAgain`.
+        if (session.result == null && session.attemptsLeft == 1)
+          _Note(strings.text('puzzle.oneTryLeft')),
         if (spot != null)
           _Note(
             strings.text(
@@ -524,6 +529,10 @@ class _Answering extends ConsumerWidget {
         PuzzleHintPanel(
           puzzle: puzzle,
           session: session,
+          onOpened: () => reportDetached(
+            notifier.restoreHints(puzzle),
+            origin: 'puzzles.hints.restore',
+          ),
           onShowNext: () => reportDetached(
             notifier.showNextHint(puzzle),
             origin: 'puzzles.hint',
@@ -544,7 +553,7 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
-    child: Text(
+    child: WholeWordText(
       text,
       style: FactTypography.bodyText.copyWith(
         fontSize: 15,
@@ -588,7 +597,7 @@ class _OtherRoute extends ConsumerWidget {
             : () =>
                   spot.onRoute(byPicture ? SpotRoute.list : SpotRoute.picture),
         style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-        child: Text(
+        child: WholeWordText(
           strings.text(
             byPicture ? 'puzzle.spot.useList' : 'puzzle.spot.usePicture',
           ),
@@ -682,7 +691,7 @@ class _Solved extends ConsumerWidget {
         if (result?.explanation case final String explanation)
           Padding(
             padding: const EdgeInsets.only(bottom: 20),
-            child: Text(
+            child: WholeWordText(
               explanation,
               style: FactTypography.bodyText.copyWith(
                 fontSize: 15,
@@ -717,7 +726,7 @@ class _Message extends StatelessWidget {
               : const Color.fromRGBO(245, 197, 24, 0.16),
           borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
-        child: Text(
+        child: WholeWordText(
           text,
           textAlign: TextAlign.center,
           style: FactTypography.bodyText.copyWith(
@@ -748,7 +757,7 @@ class _SkipButton extends ConsumerWidget {
         key: PuzzleView.skipKey,
         onPressed: onSkip,
         style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-        child: Text(
+        child: WholeWordText(
           ref.watch(appStringsProvider).text('puzzle.skip'),
           style: FactTypography.bodyText.copyWith(
             fontSize: 14,

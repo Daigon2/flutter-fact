@@ -1,12 +1,12 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 23.12.2026 (P131). Each item says what to do, why,
+sources on 21.12.2026. Last updated 24.12.2026 (P121, P125 to P130). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
 
-## Start here: what is open right now (23.12.2026)
+## Start here: what is open right now (24.12.2026)
 
 In this order. Everything below this section is detail and background.
 
@@ -23,7 +23,7 @@ In this order. Everything below this section is detail and background.
 
 Can wait until after launch: D36 (P106) and D37.
 
-**Two new questions, best answered before the first facts go live (P122):**
+**Three questions, the first two best answered before the first facts go live (P122):**
 
 - **D38:** `app.fact_navigation_hints` has no editor contract, so the walking hints of the
   pipeline are lost on import. Proposal: `hints` as an optional field per language in
@@ -33,6 +33,28 @@ Can wait until after launch: D36 (P106) and D37.
   stays with the archived fact, so a corrected version cannot reuse it. Proposal: a new
   revision of the same fact, as `published_revision` already suggests.
 
+  **More urgent since 24.12.2026:** readers can now report "Das stimmt nicht", and without a
+  correction the only answer is to take the story down. See D71.
+
+**Four short ones from the final test (24.12.2026),** all in part 2 of
+`docs/rebuild/p121-geschichten-danach.md`. Part 1 there describes the migration
+`20261223115000_story_followup.sql`: the editors can list open submissions, and there are limits per day.
+
+- **D70:** undo a decision, `reopen_submission` and `restore_fact`. Recommendation: both, with a
+  reason and an audit entry.
+- **D71:** `correct_published_fact`, a new revision with texts and source only. Recommendation: before launch.
+- **D72:** reports need `moderator`, taking a story down needs `editor`. Recommendation: each may do
+  the matching half of the other. Until then give the same people both roles.
+- **D73:** two effects of the migration to check. The reason in `archive_fact` is now readable by the
+  author, and a story more than 30 km from the centre of a city can no longer be approved for it,
+  which closes the shortcut "if a place is urgent" in section 6 of P106. Recommendation: keep both.
+
+- **D58:** a flag for grave stories? The final test found confetti under a story about the
+  pogrom of 9 November 1938. The app now shows a calm line under every story, so nothing is
+  urgent. A column such as `tone` (`normal`, `grave`) on `app.facts`, in the editor contract, the
+  import and the views would only be needed if cheerful stories should celebrate again.
+  Recommendation: not now.
+
 **Coming to you, not urgent and not needed for version 1.** Since 23.12.2026 Claude also
 builds what the prototype has beyond version 1, behind switches that are off. The database
 parts will arrive as separate draft PRs, one per topic. They never go to `main` without your
@@ -41,18 +63,70 @@ yes, because `main` goes live. If you want to steer early, read section 5 of a p
 
 | Topic | Plan | Your questions |
 |---|---|---|
-| Walking tour: start points and themed routes as content | `nv1-rundgang.md` | D40, D41 |
-| Rally and quick game with friends, guest sessions, Realtime | `nv1-rallye.md` | D42 to D45, D51 |
-| Photos, picture puzzles, then and now, two buckets | `nv1-fotos.md` | D46, D47 |
+| Walking tour: start points and themed routes as content | `p125-vorschlag-themenrouten.md` in draft PR #127 | D40, D41, D66 |
+| Rally and quick game with friends, guest sessions, Realtime | `p126-vorschlag-rallye.md` in draft PR #121 | D42, D43, D51, D55 to D57 |
+| Pictures of the editors, picture puzzles, then and now | `p128-vorschlag-bildraetsel.md` in draft PR #124 | D47, D59 |
+| Photos of users with their own story | `p127-vorschlag-fotos.md` in draft PR #125, on top of #124 | D46, D60 to D62 |
 | Comments, hearts, source addresses in `public.facts` | `p129f-vorschlag-kommentare.md` in draft PR #119 | D48, D53, D54 |
-| Questions about a place to an AI | `nv1-kommentare-und-guide.md` | D49 |
+| Questions about a place to an AI | `p130d-vorschlag-ortsfragen.md` in draft PR #126 | D49, D63, D64 |
 
 The most important one is D42 (guests without an account), because it touches sign-in.
 **The first proposal is ready: comments and hearts, draft PR #119.** Start with its two-page cover
 text, it contains the three decisions with a recommendation. The app side is finished and
 switched off, so everything can be tried on a local stack in five minutes. Please do not merge
 before you have decided: `main` goes live. One part is worth taking even without the rest
-(E-485): today two simultaneous reports get past the limit of 10 a day. The rally comes next.
+(E-485): today two simultaneous reports get past the limit of 10 a day.
+
+**The second proposal is ready too: rally with friends, draft PR #121.** Again start with the cover
+text. Both drafts can be accepted alone and in either order. The question that needs the most
+thought is D42 there.
+
+**Two more are ready: pictures of the editors (draft PR #124) and photos of users (draft PR
+#125).** Please look at #124 first: Janek wants a picture for every story, and this is the
+way to get them into the app. #125 can wait until user photos are built. All four drafts can
+be accepted one by one. Whoever merges a second one adjusts two counts in
+`supabase/tests/database/00_katalog.test.sql`.
+
+- **D59:** a public bucket for editorial pictures, and `usage` on schema `private` for `service_role`? The bucket is
+  served from the cache, so a withdrawn picture can stay readable for up to 24 hours. The usage lets the
+  Edge Function call the server-only functions granted to it, nothing else. Recommendation: yes to both.
+- **D60:** user photos in their own table `app.submission_photos` and in a private bucket that asks the database on
+  every request? No signed addresses, because they would outlive a block. The price is one database call
+  per photo and no shared cache. Recommendation: yes.
+- **D61:** who runs the cleanup of photo files? Recommendation: Supabase Cron, once an hour, calling the Edge Function
+  `submission-photo` with `{"action":"sweep"}` and the publishable key. No secret is needed.
+- **D62:** two things before user photos go on. May account deletion (P105) call
+  `private.erase_photo_person(user)` before the delete in `auth.users`? And may the project move to the Pro plan first,
+  because an exceeded quota on the free plan stops the whole app? Recommendation: yes to both.
+
+**Two more proposals: questions about a place (draft PR #126, text `docs/rebuild/p130d-vorschlag-ortsfragen.md`) and
+start points and themed routes for the walking tour (draft PR #127, text `docs/rebuild/p125-vorschlag-themenrouten.md`).**
+Both can be accepted alone and in any order with the other four. Whoever merges a second one adjusts the lists in
+`supabase/tests/database/00_katalog.test.sql`. The tours are small and need no service. The questions cost money for every answer
+once they are on, so they need more thought.
+
+- **D49:** accept the tables and functions for questions about a place? Limits are 2 dollars a day, 20 dollars a month, 10 attempts
+  an hour and 20 a day per person. Recommendation: yes. Nothing is asked until D63 is done and Janek has said yes to a real AI (J155).
+- **D63:** who turns the AI on? Recommendation: you set `ANTHROPIC_API_KEY` as a function secret in its own workspace, with a spending limit
+  of 20 dollars at the provider as a second lock. `ASK_PLACE_FIXED_ANSWER` must never be set in production.
+- **D64:** may account deletion (P105) call `private.erase_account_place_questions(user)` before the delete in `auth.users`, and may the
+  scheduled run from D48 and D61 also call `private.forget_old_place_questions(now())`? Recommendation: yes to both.
+- **D40:** start points and themed routes as content in five tables, and no server state for the tour of a person? The row "Tours" in
+  `docs/architecture/offline-and-sync.md` should then say "on the phone only". Recommendation: yes, after Janek's
+  answer to J187 (P140): with drawn symbols the column `emoji` goes away before the merge.
+- **D41:** the new field `stops` in `walking-route`: a whole tour in one request, not up to twelve. The old question works as
+  before. Recommendation: accept the code, let the app use it only when the free quota (2,000 a day) gets tight, and only after
+  Janek has decided on the sentence in the privacy text (J161).
+- **D66:** where should "this is a highlight of the city" live? The new design of the tour setup (P133) needs it, and it is in no proposal yet.
+  Recommendation: a flag at the fact with its own editor command, in a small migration once the design is final.
+
+That makes six drafts, and no more are planned. **Suggested order:** #124 (pictures), #119
+(comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).
+
+**Before each merge, check the time stamp of the migration.** `supabase db push` refuses a file
+that sorts before the last one applied. In the order above that happens after #124: give every
+following migration a time stamp later than the last one on `main`. Claude can do that in the
+draft, a comment there is enough.
 
 For the first iOS build: `Info.plist` has a new `NSPhotoLibraryAddUsageDescription` (add only),
 because the story of the day can be shared as a picture and iOS needs the text for "Save Image".
