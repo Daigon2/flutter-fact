@@ -18,6 +18,7 @@ import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/presentation/round_failure_text.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
+import 'package:fact_app/features/rally/presentation/widgets/reveal_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,9 +116,29 @@ class _MeetGuestState extends ConsumerState<MeetGuest> {
     }
   }
 
+  Future<RallyFailure?> _reveal(RoundAction action) async {
+    final bool isDone = await ref
+        .read(openAppointmentProvider.notifier)
+        .run(action);
+    return isDone
+        ? null
+        : ref.read(openAppointmentProvider).failure ?? const RallyUnavailable();
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppStrings strings = ref.watch(appStringsProvider);
+    // Ohne Team sieht man dem Finale zu.
+    if (_round.state == RoundState.revealing) {
+      return RevealPage(
+        round: _round,
+        clock: widget.open.clock!,
+        notices: widget.notices,
+        onRun: _reveal,
+        onRefresh: ref.read(openAppointmentProvider.notifier).refresh,
+        onClose: widget.onClose,
+      );
+    }
     final DateTime now = widget.open.clock?.now ?? _round.serverNow;
     final bool isBusy = widget.open.phase == SendingPhase.sending;
     final bool hasAccount = ref.watch(roundAccountProvider) != null;

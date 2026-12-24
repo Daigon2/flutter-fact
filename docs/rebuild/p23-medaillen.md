@@ -56,8 +56,8 @@ Stand 18.12.2026. Quelle in der PWA (Stand `e24d67d`, 25.10.2026):
 Vitrine (`set_showcase_medal` gibt es schon), Profilrahmen in Medaillenfarbe,
 Hinweis beim Aufstieg (`medal.toast`), Sticker im Reisebuch. Am Gerät nicht
 angesehen: eine Medaille braucht zehn Sammlungen oder eine Sammlung vor 8 Uhr.
-`TrophyList`, `trophy_catalog.dart` und `wallet_trophies.g.dart` werden nicht
-mehr benutzt und können mit P25 gehen.
+Die Trophäen der PWA sind ganz weg: die Liste seit P131, Katalog, Stufen und
+erzeugte Daten seit dem 24.12.2026 (E-842).
 
 ## Prüfungen
 

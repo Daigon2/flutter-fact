@@ -151,7 +151,12 @@ class TourPlannerSheet extends ConsumerWidget {
         TourStep.pin =>
           picker == null
               ? null
-              : TourPinAction(key: ObjectKey(picker), picker: picker),
+              : TourPinAction(
+                  key: ObjectKey(picker),
+                  picker: picker,
+                  label: strings.text('walk.start.useHere'),
+                  onChoose: planning.choose,
+                ),
         TourStep.minutes => PrimaryButton(
           label: next,
           onPressed: view.plan == null ? null : planning.next,
@@ -175,7 +180,10 @@ class TourPlannerSheet extends ConsumerWidget {
             wish: wish,
             onAskLocation: onAskLocation,
           ),
-          TourStep.search => const TourStartSearch(),
+          TourStep.search => TourStartSearch(
+            onChoose: planning.choose,
+            onPin: planning.openPin,
+          ),
           TourStep.pin =>
             picker == null
                 ? const SizedBox.shrink()

@@ -69,6 +69,26 @@ Future<ProviderContainer> showRallyPage(
   PhoneLook look = const PhoneLook(),
   List<Override> overrides = const <Override>[],
   Duration Function()? elapsed,
+}) => showRallyWidget(
+  tester,
+  page,
+  look: look,
+  overrides: <Override>[
+    ...phone.overrides,
+    roundClockProvider.overrideWithValue(
+      (DateTime serverNow) =>
+          RoundClock(serverNow, elapsed: elapsed ?? () => Duration.zero),
+    ),
+    ...overrides,
+  ],
+);
+
+/// Dasselbe mit [overrides] statt einem fertigen Handy.
+Future<ProviderContainer> showRallyWidget(
+  WidgetTester tester,
+  Widget page, {
+  required List<Override> overrides,
+  PhoneLook look = const PhoneLook(),
 }) async {
   tester.view
     ..physicalSize = look.size * 3
@@ -85,13 +105,8 @@ Future<ProviderContainer> showRallyPage(
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
-        ...phone.overrides,
         languagePreferenceStoreProvider.overrideWithValue(
           InMemoryLanguagePreferenceStore(look.language),
-        ),
-        roundClockProvider.overrideWithValue(
-          (DateTime serverNow) =>
-              RoundClock(serverNow, elapsed: elapsed ?? () => Duration.zero),
         ),
         ...overrides,
       ],

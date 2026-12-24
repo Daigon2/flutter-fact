@@ -17,6 +17,7 @@ import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/presentation/round_failure_text.dart';
+import 'package:fact_app/features/rally/presentation/widgets/lead_questions.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +44,9 @@ enum MeetEdit {
 
   /// Das Handy der Leitung spielt für ein Team.
   mine,
+
+  /// Wer mitleitet (R17).
+  leads,
 }
 
 /// Das Zeichen zu jeder Art, die Leute einzuteilen.
@@ -246,7 +250,11 @@ class _MeetHostSheetState extends State<MeetHostSheet> {
               ? null
               : ChangeSettings(_settings.copyWith(teamCount: _teams)),
         );
-      case MeetEdit.phones || MeetEdit.split || MeetEdit.move || MeetEdit.mine:
+      case MeetEdit.phones ||
+          MeetEdit.split ||
+          MeetEdit.move ||
+          MeetEdit.mine ||
+          MeetEdit.leads:
         widget.onClose();
     }
   }
@@ -273,6 +281,7 @@ class _MeetHostSheetState extends State<MeetHostSheet> {
           params: <String, String>{'name': widget.mover?.name ?? ''},
         ),
         MeetEdit.mine => strings.text('rally.meet.connect.mine'),
+        MeetEdit.leads => strings.text('rally.lead.leads'),
       },
       onClose: widget.onClose,
       action: isOneTap
@@ -317,6 +326,12 @@ class _MeetHostSheetState extends State<MeetHostSheet> {
             _send(widget.mover!.moveTo(no));
           }),
           MeetEdit.mine => _mine(strings),
+          MeetEdit.leads => LeadsQuestion(
+            round: widget.round,
+            strings: strings,
+            isBusy: widget.isBusy,
+            onRun: widget.onRun,
+          ),
         },
       ],
     );
@@ -371,22 +386,25 @@ class _MeetHostSheetState extends State<MeetHostSheet> {
           'rally.meet.split.fixed',
           'rally.meet.split.fixedBody',
         ),
-        const SizedBox(height: 10),
-        StepChoice(
-          key: MeetHostSheet.leadPlaysKey,
-          title: strings.text('rally.meet.split.leadPlays'),
-          detail: strings.text('rally.meet.split.leadPlaysBody'),
-          leading: Icon(
-            _planned.leadPlays
-                ? Icons.check_box
-                : Icons.check_box_outline_blank,
+        // „Ich spiele mit“ meint, wer die Rallye angelegt hat.
+        if (widget.round.me.isHost) ...<Widget>[
+          const SizedBox(height: 10),
+          StepChoice(
+            key: MeetHostSheet.leadPlaysKey,
+            title: strings.text('rally.meet.split.leadPlays'),
+            detail: strings.text('rally.meet.split.leadPlaysBody'),
+            leading: Icon(
+              _planned.leadPlays
+                  ? Icons.check_box
+                  : Icons.check_box_outline_blank,
+            ),
+            isChosen: _planned.leadPlays,
+            onTap: () => reportDetached(
+              widget.onRun(SetLeadPlays(plays: !_planned.leadPlays)),
+              origin: 'rally.meet.lead_plays',
+            ),
           ),
-          isChosen: _planned.leadPlays,
-          onTap: () => reportDetached(
-            widget.onRun(SetLeadPlays(plays: !_planned.leadPlays)),
-            origin: 'rally.meet.lead_plays',
-          ),
-        ),
+        ],
       ],
     );
   }

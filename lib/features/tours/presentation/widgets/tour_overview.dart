@@ -11,6 +11,7 @@ import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/core/widgets/step_answer.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -117,7 +118,7 @@ class TourOverview extends ConsumerWidget {
                 TourStep.stops,
               ),
             ])
-          _AnswerRow(
+          StepAnswer(
             label: strings.text('walk.overview.$label'),
             value: value,
             onTap: () => planning.edit(step),
@@ -164,67 +165,6 @@ class TourOverview extends ConsumerWidget {
       if (plan.topics.isNotEmpty) tourTopicNames(plan.topics, strings),
     ];
     return chosen.isEmpty ? strings.text('walk.wish.all') : chosen.join(', ');
-  }
-}
-
-/// Links die Frage, rechts die Antwort.
-class _AnswerRow extends StatelessWidget {
-  const _AnswerRow({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final FactColors colors = context.factColors;
-    final bool isLarge = StepSheet.roomOf(context).isLargeText;
-    final Widget question = WholeWordText(label, style: tourText(colors));
-    final Widget answer = WholeWordText(
-      value,
-      style: tourHeading(colors),
-      textAlign: isLarge ? TextAlign.start : TextAlign.end,
-    );
-    return Semantics(
-      container: true,
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.border)),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                spacing: 8,
-                children: <Widget>[
-                  if (isLarge)
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[question, answer],
-                      ),
-                    )
-                  else ...<Widget>[
-                    question,
-                    const SizedBox(width: 8),
-                    Expanded(child: answer),
-                  ],
-                  Icon(Icons.chevron_right, size: 20, color: colors.ink2),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

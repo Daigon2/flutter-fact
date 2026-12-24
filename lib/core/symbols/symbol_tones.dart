@@ -152,6 +152,7 @@ const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   AppSymbols.target: _red,
   OutingSymbols.position: _blue,
   OutingSymbols.phone: _blue,
+  OutingSymbols.clock: (0xFF6D78F0, 0xFFE4E6FD, null),
   OutingSymbols.key: _gold,
   OutingSymbols.hand: _leather,
   OutingSymbols.hourglass: _leather,

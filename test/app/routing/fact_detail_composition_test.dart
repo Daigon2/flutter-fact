@@ -31,6 +31,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../support/fake_location.dart';
+import '../../support/symbols.dart';
 
 /// Was die Akte über Sammeln und Lohn erfährt (P38).
 ///
@@ -305,7 +306,7 @@ void main() {
 
     // 11 m: sammelbar, mit der Regel des Servers.
     await standAt(48.0001);
-    final Finder collect = find.text('✓ Fakt sammeln · +50 Coins · +10 XP');
+    final Finder collect = findSymbolText('Fakt sammeln · +50 Coins · +10 XP');
     expect(collect, findsOneWidget);
     expect(find.byKey(FactPage.teaserNoteKey), findsNothing);
 

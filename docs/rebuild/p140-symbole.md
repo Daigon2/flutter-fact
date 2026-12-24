@@ -95,7 +95,7 @@ Audio-Guide.
 Start des Rundgangs, Highlights, Spielen-Tab, Schnellstart, Beitritt, Warteraum, Verabredung (für
 Leitung und Gäste), Rallye zusammenstellen, die Karte am Weg zur Station.
 
-- Neue Zeichen: `outing_symbols.dart`, 12 Stück. Stern, Lupe, Kalender und Stift kommen aus
+- Neue Zeichen: `outing_symbols.dart`, 13 Stück (`clock` kam mit R17). Stern, Lupe, Kalender und Stift kommen aus
   `book_symbols.dart`, der Würfel aus `play_symbols.dart`.
 - Bunt (`TonedSymbol`) auf Karten und in Hinweisen, ruhig in einer Farbe (`InkSymbol`, folgt dem
   `IconTheme` der Zeile) in Listen und Auswahlen. In Hinweisen fällt das Zeichen ab Schrift 2,0 weg.
@@ -105,11 +105,26 @@ Leitung und Gäste), Rallye zusammenstellen, die Karte am Weg zur Station.
 - Material-Icons bleiben, wo sie bedienen: Zurück, Schließen, Teilen, Pfeile, Haken, Datum und
   Uhrzeit in der Eingabe.
 
+## Haken, Pfeil und Herz (E-841)
+
+`✓`, `✗`, `→`, `♥`, `♡`, `▾` und `▲` hat keine der zehn Schriftdateien. Als Text sprang die Schrift des
+Geräts ein. Sie sind jetzt gezeichnet:
+
+- `text_symbols.dart`, 7 einfarbige Zeichen. Ein Pfeil hinter dem Text: `SymbolText.after`, am Hauptknopf
+  `PrimaryButton(trailing: ...)`. Im Test `findTextWithSymbolAfter`.
+- In den Texten steht das Zeichen nicht mehr. Wo es allein etwas sagte (richtige Antwort, freier Name,
+  gelesene Geschichte), hört der Vorleser jetzt ein Wort dafür.
+- `№` gibt es nur in Nunito SemiBold, der Buchrücken nimmt sie dafür.
+- `test/core/symbols/font_characters_test.dart` vergleicht alle Texte der App in beiden Sprachen und die
+  Texte im Code mit den Zeichentabellen der Schriften. Ausnahmen stehen dort mit Grund: die Emojis aus
+  J189, die Pfeile im Probelauf der Rallye und das č in Orten wie Sečovlje (E-881).
+
 **Bleibt vorerst Emoji (J189):** Sticker im Kiosk, Herz, Plätze 1 bis 3, Mannschaften der Rallye. Die
 Flaggen an den Stadtkugeln der Karte (`map_city_orbs.dart`) sind Frage J290.
 
-**Danach:** `tool/store_bilder/szene.js` malt die Store-Bilder noch mit Emojis und altem Kirchenblau
-(E-822). Neu erzeugen, wenn alle Teile fertig sind.
+**Store-Bilder (E-822):** `tool/store_bilder/szene.js` bekommt Zeichen und Farben jetzt bei jedem Lauf aus
+`FactCategory` und `AppSymbols`, siehe `p100-store-bilder.md`. Die acht Bilder ohne Text und die Feature-Grafik
+unter `docs/store/screenshots/google-play/` sind noch die alten.
 
 ## Farben für Teil 2 bis 4
 
@@ -132,6 +147,7 @@ Aus der Skizze, für hellen Grund: Hauptton, heller Ton, dritter Ton.
 | `eye` | `5C4A30` `3B82F6` |
 | `backpack`, `suitcase` | `C76A0B` `F7BC6B` |
 | `camera` | `E23F8E` `F7ADD0` |
+| `clock` | `6D78F0` `E4E6FD` |
 | `shoe` | `16914A` `8FDDAE` |
 | `team` | `6D78F0` `BCC2FB` |
 | `sunrise` | `CB6C00` `FAC66C` |

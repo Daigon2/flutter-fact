@@ -251,7 +251,7 @@ void main() {
         'FAKTEN',
         'STÄDTE',
         'Audio-Guide',
-        'Jetzt registrieren →',
+        'Jetzt registrieren $symbolPlace',
         'Ohne Konto erkunden',
         ('Dein Fortschritt bleibt auf diesem Gerät gespeichert. Mit einem '
             'Konto kannst du ihn später sichern.'),
@@ -276,7 +276,7 @@ void main() {
         'STORIES',
         'CITIES',
         'Audio guide',
-        'Create account →',
+        'Create account $symbolPlace',
         'Explore without an account',
         ('Your progress is saved on this device. You can back it up with an '
             'account later.'),
@@ -385,7 +385,7 @@ void main() {
         find.byType(SplashQuote),
         find.byType(SplashStatsStrip),
         find.byType(SplashLanguageRow),
-        find.text('Jetzt registrieren →'),
+        findTextWithSymbolAfter('Jetzt registrieren'),
         find.byType(SplashGhostButton),
         find.textContaining('Dein Fortschritt bleibt'),
         find.byType(SplashLoginLink),
@@ -571,7 +571,7 @@ void main() {
         'Zurück-Weg führt zurück', (tester) async {
       await pumpSplash(tester);
 
-      await tapButton(tester, 'Jetzt registrieren →');
+      await tapButton(tester, 'Jetzt registrieren $symbolPlace');
 
       // Beide Richtungen: das erwartete Ziel ist da, das verwechselbare nicht.
       // Ohne die zweite Zeile bleibt ein vertauschtes Ziel unentdeckt, weil

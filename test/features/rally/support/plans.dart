@@ -85,6 +85,8 @@ RallyPlan planOf(
   int teams = PlanRules.defaultTeams,
   Duration? limit,
   CityId city = const CityId('stadt'),
+  SpeedBonus speed = SpeedBonus.low,
+  bool opensOnSite = true,
 }) => RallyPlan(
   cityId: city,
   languageCode: 'de',
@@ -93,5 +95,10 @@ RallyPlan planOf(
   title: title,
   audience: audience,
   stations: stations,
-  settings: PlanSettings(teamCount: teams, limit: limit),
+  settings: PlanSettings(
+    teamCount: teams,
+    limit: limit,
+    speed: speed,
+    opensOnSite: opensOnSite,
+  ),
 );

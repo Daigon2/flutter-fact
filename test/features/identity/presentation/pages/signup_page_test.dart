@@ -5,6 +5,8 @@ import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
@@ -44,6 +46,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../services/links/fake_link_opener.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../fake_auth_repository.dart';
 import 'message_in_view.dart';
 
@@ -152,7 +155,9 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(
       tester,
-      language == AppLanguage.de ? 'Jetzt registrieren →' : 'Create account →',
+      language == AppLanguage.de
+          ? 'Jetzt registrieren $symbolPlace'
+          : 'Create account $symbolPlace',
     );
     expect(find.byType(SignupPage), findsOneWidget);
   }
@@ -175,6 +180,11 @@ void main() {
   Finder usernameBadge(String text) => find.descendant(
     of: find.byType(UsernameField),
     matching: find.text(text),
+  );
+
+  Finder usernameMark(AppSymbol symbol) => find.descendant(
+    of: find.byType(UsernameField),
+    matching: findSymbol(symbol),
   );
 
   /// Die Rahmenfarbe des Username-Feldes, wie sie gezeichnet wird.
@@ -230,7 +240,7 @@ void main() {
   }
 
   Future<void> submit(WidgetTester tester) =>
-      tapText(tester, 'Jetzt registrieren →');
+      tapText(tester, 'Jetzt registrieren $symbolPlace');
 
   group('Der Weg hierher', () {
     testWidgets('der Startbildschirm öffnet die Registrierung, nicht die '
@@ -374,7 +384,7 @@ void main() {
       }
       // Der Primärknopf trägt denselben Text wie der Knopf, der hierher
       // geführt hat.
-      expect(find.text('Jetzt registrieren →'), findsOneWidget);
+      expect(findTextWithSymbolAfter('Jetzt registrieren'), findsOneWidget);
     });
 
     testWidgets('die Einwilligung nennt nur noch den Datenschutz', (
@@ -584,8 +594,8 @@ void main() {
       await pumpSignup(tester);
 
       expect(usernameBorderColor(tester), FactColors.light.border2);
-      expect(usernameBadge('✓'), findsNothing);
-      expect(usernameBadge('✗'), findsNothing);
+      expect(usernameMark(TextSymbols.check), findsNothing);
+      expect(usernameMark(TextSymbols.cross), findsNothing);
       expect(usernameBadge('...'), findsNothing);
       expect(usernameBadge('Bereits vergeben'), findsNothing);
     });
@@ -615,10 +625,10 @@ void main() {
 
       await enterUsername(tester, 'stadtfuchs_m');
 
-      // Die Glyphe ist hartcodiert. `username.available` ("Verfügbar")
-      // **existiert** als Schlüssel und wird in der PWA nicht benutzt.
-      expect(usernameBadge('✓'), findsOneWidget);
+      expect(usernameMark(TextSymbols.check), findsOneWidget);
+      // Das Wort hört nur der Vorleser.
       expect(usernameBadge('Verfügbar'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Verfügbar')), findsOneWidget);
       expect(usernameBorderColor(tester), UsernameField.okColor);
     });
 
@@ -644,7 +654,7 @@ void main() {
 
       // Auch hier eine Glyphe: `username.invalid` ("Nur Buchstaben, Ziffern und
       // _ (max. 20)") existiert und wird in der PWA nicht benutzt.
-      expect(usernameBadge('✗'), findsOneWidget);
+      expect(usernameMark(TextSymbols.cross), findsOneWidget);
       expect(
         usernameBadge('Nur Buchstaben, Ziffern und _ (max. 20)'),
         findsNothing,
@@ -730,13 +740,13 @@ void main() {
       await pumpSignup(tester);
 
       await enterUsername(tester, 'stadtfuchs_m');
-      expect(usernameBadge('✓'), findsOneWidget);
+      expect(usernameMark(TextSymbols.check), findsOneWidget);
 
       await tester.enterText(usernameInput(), '');
       await tester.pump();
 
-      expect(usernameBadge('✗'), findsNothing);
-      expect(usernameBadge('✓'), findsNothing);
+      expect(usernameMark(TextSymbols.cross), findsNothing);
+      expect(usernameMark(TextSymbols.check), findsNothing);
       expect(usernameBorderColor(tester), FactColors.light.border2);
     });
 
@@ -905,8 +915,10 @@ void main() {
   });
 
   group('Der Stadt-Picker', () {
-    Finder mark() =>
-        find.descendant(of: find.byType(CityPicker), matching: find.text('✓'));
+    Finder mark() => find.descendant(
+      of: find.byType(CityPicker),
+      matching: findSymbol(TextSymbols.check),
+    );
 
     testWidgets('nichts ist vorausgewählt, und ohne Auswahl geht keine Stadt '
         'mit', (tester) async {
@@ -1095,7 +1107,7 @@ void main() {
       expect(auth.checkedUsernames, isEmpty);
       await tester.pump(UsernameCheckNotifier.checkDelay);
       expect(auth.checkedUsernames, <String>['goldfuchs_r']);
-      expect(usernameBadge('✓'), findsOneWidget);
+      expect(usernameMark(TextSymbols.check), findsOneWidget);
     });
 
     testWidgets('eine Stadt mit Umlaut vorn ergibt einen gültigen Namen', (
@@ -1237,7 +1249,7 @@ void main() {
       await pumpSignup(tester, language: AppLanguage.en);
 
       await fillForm(tester, confirmAge: false);
-      await tapText(tester, 'Create account →');
+      await tapText(tester, 'Create account $symbolPlace');
 
       expect(
         find.text('Please confirm that you are at least 16 years old.'),
@@ -1525,13 +1537,13 @@ void main() {
       await pumpSignup(tester);
 
       await fillForm(tester);
-      await tester.ensureVisible(find.text('Jetzt registrieren →'));
+      await tester.ensureVisible(findTextWithSymbolAfter('Jetzt registrieren'));
       await tester.pump();
-      await tester.tap(find.text('Jetzt registrieren →'));
+      await tester.tap(findTextWithSymbolAfter('Jetzt registrieren'));
       await tester.pump();
 
       expect(find.text('Lädt…'), findsOneWidget);
-      expect(find.text('Jetzt registrieren →'), findsNothing);
+      expect(findTextWithSymbolAfter('Jetzt registrieren'), findsNothing);
       await tester.tap(find.text('Lädt…'));
       await tester.pump();
       expect(auth.signUpCount, 1);
@@ -1551,9 +1563,9 @@ void main() {
       await pumpSignup(tester);
 
       await fillForm(tester);
-      await tester.ensureVisible(find.text('Jetzt registrieren →'));
+      await tester.ensureVisible(findTextWithSymbolAfter('Jetzt registrieren'));
       await tester.pump();
-      await tester.tap(find.text('Jetzt registrieren →'));
+      await tester.tap(findTextWithSymbolAfter('Jetzt registrieren'));
       await tester.pump();
 
       await tapText(tester, 'Anmelden');

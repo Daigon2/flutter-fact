@@ -194,6 +194,19 @@ abstract final class OutingSymbols {
     ),
   ]);
 
+  /// Uhr: Restzeit, mehr Zeit.
+  static const AppSymbol clock = AppSymbol('clock', <SymbolPart>[
+    SymbolPart(
+      SymbolTone.main,
+      'M2.4 12A9.6 9.6 0 1 1 21.6 12A9.6 9.6 0 1 1 2.4 12ZM5.2 12A6.8 6.8 0 1 1 18.8 12A6.8 6.8 0 1 1 5.2 12Z',
+    ),
+    SymbolPart(
+      SymbolTone.light,
+      'M5.2 12A6.8 6.8 0 1 1 18.8 12A6.8 6.8 0 1 1 5.2 12Z',
+    ),
+    SymbolPart.line(SymbolTone.main, 'M12 7.8V12.2L15 14', 2.2),
+  ]);
+
   /// Alle, für Tests und Übersichten.
   static const List<AppSymbol> all = <AppSymbol>[
     position,
@@ -208,5 +221,6 @@ abstract final class OutingSymbols {
     calendarOver,
     guestList,
     phone,
+    clock,
   ];
 }

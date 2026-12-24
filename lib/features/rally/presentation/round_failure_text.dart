@@ -26,6 +26,12 @@ String roundFailureText(
   AppointmentPast() => strings.text('rally.meet.fail.past'),
   NotOnGuestList() => strings.text('rally.meet.fail.notListed'),
   TeamTaken() => strings.text('rally.meet.fail.taken'),
+  LeadRequired() => strings.text('rally.lead.fail.notLead'),
+  LeadNeedsAccount() => strings.text('rally.lead.fail.account'),
+  LeadLimit() => strings.text('rally.lead.fail.leads'),
+  EntryLimit() => strings.text('rally.lead.fail.entries'),
+  TextNotAllowed() => strings.text('rally.lead.fail.text'),
+  ResultIsFinal() || RoundOver() => strings.text('rally.lead.fail.final'),
   RoundNotFound() => strings.text('round.fail.notFound'),
   RoundFull(:final int most) => strings.text(
     'round.fail.full',

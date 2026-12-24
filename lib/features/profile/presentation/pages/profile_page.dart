@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -342,6 +343,7 @@ class ProfilePage extends ConsumerWidget {
               else
                 PrimaryButton(
                   label: strings.text('profil.signInOrCreate'),
+                  trailing: TextSymbols.arrow,
                   onPressed: onSignIn,
                   padding: const EdgeInsets.all(15),
                   fontSize: 16,

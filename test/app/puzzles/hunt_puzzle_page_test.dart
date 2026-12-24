@@ -39,6 +39,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/puzzles/fake_puzzle_repository.dart';
+import '../../support/symbols.dart';
 
 /// Eine Station der Schnitzeljagd: antworten, Fakt bekommen, weiter.
 void main() {
@@ -147,7 +148,10 @@ void main() {
     await pumpStop(tester, 1);
     await answer(tester, 'Percy');
     expect(run().isFinished, isTrue);
-    expect(find.text(strings.text('puzzle.seeResults')), findsOneWidget);
+    expect(
+      findTextWithSymbolAfter(strings.text('puzzle.seeResults')),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(HuntPuzzlePage.nextKey));
     expect((closed, results), (1, 1));
   });

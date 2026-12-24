@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -395,6 +397,7 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
                 'd': formatCityIntroDistance(target.distanceInMeters),
               },
             ),
+      hasArrow: target == null,
       color: colors.accent,
       onPressed: () => _close(target),
     );
@@ -520,13 +523,22 @@ class _StoryText extends StatelessWidget {
 class _CtaButton extends StatelessWidget {
   const _CtaButton({
     required this.label,
+    required this.hasArrow,
     required this.color,
     required this.onPressed,
   });
 
   final String label;
+  final bool hasArrow;
   final Color color;
   final VoidCallback onPressed;
+
+  static const Color _ink = Color(0xFFFDF5E8);
+  static final TextStyle _style = FactTypography.emphasis.copyWith(
+    fontSize: 15,
+    letterSpacing: 0.3,
+    color: _ink,
+  );
 
   @override
   Widget build(BuildContext context) => FilledButton(
@@ -535,16 +547,20 @@ class _CtaButton extends StatelessWidget {
       minimumSize: const Size(44, 52),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       backgroundColor: color,
-      foregroundColor: const Color(0xFFFDF5E8),
+      foregroundColor: _ink,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(14)),
       ),
-      textStyle: FactTypography.emphasis.copyWith(
-        fontSize: 15,
-        letterSpacing: 0.3,
-      ),
+      textStyle: _style,
     ),
-    child: Text(label, textAlign: TextAlign.center),
+    child: hasArrow
+        ? SymbolText.after(
+            label,
+            symbol: TextSymbols.arrow,
+            textAlign: TextAlign.center,
+            style: _style,
+          )
+        : Text(label, textAlign: TextAlign.center),
   );
 }
 
