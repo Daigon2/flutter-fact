@@ -196,11 +196,6 @@ class LocationPrimeCard extends StatelessWidget {
   /// Kennung des Knopfs „Später“, für Tests.
   static const Key laterKey = Key('location-prime-later');
 
-  /// Abstand von unten über der Tab-Leiste,
-  /// `calc(max(24px, env(safe-area-inset-bottom)) + 66px)` (`:5859`).
-  static double bottomOffsetFor(double safeBottom) =>
-      (safeBottom > 24 ? safeBottom : 24) + 66;
-
   /// `map.locPrime.title`.
   final String title;
 

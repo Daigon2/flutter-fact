@@ -463,13 +463,16 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                                 MapTopRightColumn.tapTopInset,
                             right: 8,
                           ),
-                          child: MapCityPill(
-                            palette: palette,
-                            name: cityName,
-                            onTap: onCityTap,
-                            tooltip: strings.text(
-                              'map.cityListAria',
-                              params: <String, String>{'city': cityName},
+                          child: AnchorTarget(
+                            anchorId: DiscoveryAnchors.city,
+                            child: MapCityPill(
+                              palette: palette,
+                              name: cityName,
+                              onTap: onCityTap,
+                              tooltip: strings.text(
+                                'map.cityListAria',
+                                params: <String, String>{'city': cityName},
+                              ),
                             ),
                           ),
                         ),
