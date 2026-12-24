@@ -9,7 +9,6 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/symbols/text_symbols.dart';
@@ -24,6 +23,7 @@ import 'package:fact_app/features/rally/domain/plan_replacements.dart';
 import 'package:fact_app/features/rally/domain/plan_route.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/plan_suggester.dart';
+import 'package:fact_app/features/rally/presentation/plan_texts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:flutter/material.dart';
@@ -67,7 +67,7 @@ String stationName(
 ) {
   switch (station.place) {
     case OwnPlace(:final String name):
-      return name;
+      return name.isEmpty ? strings.text('rally.plan.spot.unnamed') : name;
     case FactPlace(:final int factId):
       final StationFact? fact = facts(factId);
       return fact == null || fact.isArchived
@@ -125,10 +125,12 @@ class StationsList extends ConsumerWidget {
             no: i + 1,
             count: plan.stations.length,
             name: stationName(station, facts, strings),
-            hint: switch (station.place) {
-              FactPlace(:final int factId) => all?.of(factId)?.category,
-              OwnPlace() => null,
-            },
+            hint: station.question is FactQuestion
+                ? switch (station.place) {
+                    FactPlace(:final int factId) => all?.of(factId)?.category,
+                    OwnPlace() => null,
+                  }
+                : stationKindText(station, strings),
             isGone: stationIsGone(station, facts),
             strings: strings,
           ),
@@ -341,116 +343,6 @@ class StationNumber extends StatelessWidget {
   }
 }
 
-/// Eine Station: ihre Frage und was sich mit ihr machen lässt.
-///
-/// R15 hängt hier die eigene Frage ein, neben „Anderen Ort nehmen“.
-class StationView extends ConsumerWidget {
-  /// Erzeugt sie.
-  const StationView({
-    required this.no,
-    required this.plan,
-    required this.facts,
-    required this.strings,
-    super.key,
-  });
-
-  /// „Anderen Ort nehmen“.
-  static const Key swapKey = Key('plan-station-swap');
-
-  /// „Station entfernen“.
-  static const Key removeKey = Key('plan-station-remove');
-
-  /// „Früher dran“ und „Später dran“.
-  static Key moveKey({required bool isEarlier}) =>
-      Key('plan-station-${isEarlier ? 'earlier' : 'later'}');
-
-  /// Die wievielte.
-  final int no;
-
-  /// Der Plan.
-  final RallyPlan plan;
-
-  /// Seine Fakten.
-  final StationFacts facts;
-
-  /// Die Texte.
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final FactColors colors = context.factColors;
-    final RallyPlannerNotifier planner = ref.read(
-      rallyPlannerProvider.notifier,
-    );
-    final PlanStation station = plan.stations[no - 1];
-    final String? question = switch ((station.place, station.question)) {
-      (FactPlace(:final int factId), FactQuestion(:final String puzzleId)) =>
-        facts(factId)?.puzzle(puzzleId)?.question,
-      _ => null,
-    };
-    Widget choice(Key key, Widget symbol, String text, VoidCallback? onTap) =>
-        StepChoice(
-          key: key,
-          leading: symbol,
-          title: strings.text('rally.plan.station.$text'),
-          onTap: onTap,
-        );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (stationIsGone(station, facts))
-          RoundNotice(
-            symbol: OutingSymbols.warning,
-            tone: RoundTone.warning,
-            text: strings.text('rally.plan.station.gone'),
-          )
-        else ...<Widget>[
-          WholeWordText(
-            stationName(station, facts, strings),
-            style: roundHeading(colors, 18),
-          ),
-          if (question != null) ...<Widget>[
-            const SizedBox(height: 10),
-            RoundNotice(
-              symbol: AppSymbols.questionMark,
-              title: strings.text('rally.plan.station.from'),
-              text: question,
-            ),
-            const SizedBox(height: 8),
-            QuestionNote(strings.text('rally.plan.station.secret')),
-          ],
-        ],
-        choice(
-          swapKey,
-          const InkSymbol(BookSymbols.replay),
-          'swap',
-          () => planner.show(PlannerStep.swap),
-        ),
-        choice(
-          moveKey(isEarlier: true),
-          const InkSymbol(TextSymbols.chevronUp),
-          'earlier',
-          no > 1 ? () => planner.moveStation(no, isEarlier: true) : null,
-        ),
-        choice(
-          moveKey(isEarlier: false),
-          const InkSymbol(TextSymbols.chevronDown),
-          'later',
-          no < plan.stations.length
-              ? () => planner.moveStation(no, isEarlier: false)
-              : null,
-        ),
-        choice(
-          removeKey,
-          const InkSymbol(TextSymbols.cross),
-          'remove',
-          () => planner.removeStation(no),
-        ),
-      ],
-    );
-  }
-}
-
 /// Orte zur Auswahl, zum Tauschen von Station [swapped] oder zum Dazunehmen.
 class StationChoices extends ConsumerWidget {
   /// Erzeugt sie.
@@ -464,6 +356,9 @@ class StationChoices extends ConsumerWidget {
 
   /// Ein Ort zur Auswahl.
   static Key keyOf(int factId) => Key('plan-choice-$factId');
+
+  /// „Eigener Ort“.
+  static const Key spotKey = Key('plan-choice-spot');
 
   /// Der Plan.
   final RallyPlan plan;
@@ -488,8 +383,15 @@ class StationChoices extends ConsumerWidget {
     final List<StationFact> choices = no == null
         ? plannerAdditions(plan, facts, all)
         : plannerSwaps(no, plan, facts, all);
+    final Widget spot = StepChoice(
+      key: spotKey,
+      leading: const InkSymbol(AppSymbols.foldedMap),
+      title: strings.text('rally.plan.spot.choose'),
+      detail: strings.text('rally.plan.spot.chooseBody'),
+      onTap: () => planner.show(PlannerStep.spot),
+    );
     if (choices.isEmpty) {
-      return RoundNotice(
+      final Widget nothing = RoundNotice(
         symbol: OutingSymbols.warning,
         isLive: true,
         text: strings.text(
@@ -499,6 +401,11 @@ class StationChoices extends ConsumerWidget {
               ? 'rally.plan.loadFailed'
               : 'rally.plan.load',
         ),
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: <Widget>[nothing, spot],
       );
     }
     return Column(
@@ -521,6 +428,7 @@ class StationChoices extends ConsumerWidget {
                 ? planner.addStation(fact)
                 : planner.swapStation(no, fact),
           ),
+        spot,
       ],
     );
   }

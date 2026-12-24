@@ -49,8 +49,8 @@ String withoutAccents(String text) => text
 String foldedName(String name) =>
     withoutAccents(name).replaceAll(_space, ' ').trim();
 
-/// Unterscheiden sich [a] und [b] in höchstens einem Zeichen, sei es ein
-/// falsches, ein fehlendes oder ein überzähliges?
+/// Trennt [a] und [b] höchstens ein Vertippen: ein falsches, ein fehlendes oder
+/// ein überzähliges Zeichen, oder zwei vertauschte nebeneinander?
 bool isOneTypo(String a, String b) {
   if ((a.length - b.length).abs() > 1) {
     return false;
@@ -65,5 +65,11 @@ bool isOneTypo(String a, String b) {
       a[a.length - 1 - end] == b[b.length - 1 - end]) {
     end++;
   }
-  return math.max(a.length, b.length) - start - end <= 1;
+  final int differing = math.max(a.length, b.length) - start - end;
+  final bool isSwapped =
+      a.length == b.length &&
+      differing == 2 &&
+      a[start] == b[start + 1] &&
+      a[start + 1] == b[start];
+  return differing <= 1 || isSwapped;
 }

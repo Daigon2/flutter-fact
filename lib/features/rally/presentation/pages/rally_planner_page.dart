@@ -26,6 +26,7 @@ import 'package:fact_app/features/rally/domain/plan_route.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/rally_plan_check.dart';
 import 'package:fact_app/features/rally/domain/rally_plans.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
 import 'package:fact_app/features/rally/presentation/plan_texts.dart';
 import 'package:fact_app/features/rally/presentation/round_failure_text.dart';
@@ -33,8 +34,11 @@ import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
 import 'package:fact_app/features/rally/presentation/widgets/planner_overview.dart';
 import 'package:fact_app/features/rally/presentation/widgets/planner_questions.dart';
+import 'package:fact_app/features/rally/presentation/widgets/planner_station_step.dart';
+import 'package:fact_app/features/rally/presentation/widgets/planner_station_view.dart';
 import 'package:fact_app/features/rally/presentation/widgets/planner_stations.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
+import 'package:fact_app/features/rally/presentation/widgets/question_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
@@ -50,9 +54,13 @@ typedef PlannerMap =
 typedef PlannerSearch =
     Widget Function(ValueChanged<OwnPlace> onChoose, VoidCallback onPin);
 
-/// Der Knopf, der den Ort unter der Fahne nimmt.
+/// Der Knopf [label], der den Ort unter der Fahne nimmt.
 typedef PlannerPinAction =
-    Widget Function(MapSpotPicker picker, ValueChanged<OwnPlace> onChoose);
+    Widget Function(
+      MapSpotPicker picker,
+      String label,
+      ValueChanged<OwnPlace> onChoose,
+    );
 
 /// So nah zeigt die Fahne auf einen Ort.
 const double _pinZoom = 16.5;
@@ -64,6 +72,7 @@ class RallyPlannerPage extends ConsumerStatefulWidget {
     required this.map,
     required this.search,
     required this.pinAction,
+    required this.answerInput,
     required this.attribution,
     required this.onClose,
     required this.onInvite,
@@ -94,6 +103,9 @@ class RallyPlannerPage extends ConsumerStatefulWidget {
 
   /// Siehe [PlannerPinAction].
   final PlannerPinAction pinAction;
+
+  /// Das Eingabefeld beim Spielen, für die Vorschau einer Station.
+  final Widget Function(AnswerField field) answerInput;
 
   /// Der Kartennachweis.
   final Widget attribution;
@@ -165,11 +177,27 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
   }
 
   /// Die Fahne gibt es nur, solange die Frage nach ihr offen ist.
-  void _providePicker(PlannerStep step, RallyPlan plan) {
-    if (step == PlannerStep.pin) {
+  void _providePicker(
+    RallyPlanner planner,
+    RallyPlan plan,
+    StationFacts facts,
+  ) {
+    final PlannerStep step = planner.step;
+    if (step == PlannerStep.pin || step == PlannerStep.spot) {
+      // Eine Station beginnt dort, wo sie jetzt ist, eine neue am Ende des
+      // Wegs.
+      final RoundPoint? from = step == PlannerStep.pin || plan.stations.isEmpty
+          ? null
+          : pointOfPlace(
+              (planner.station == null
+                      ? plan.stations.last
+                      : plan.stations[planner.station! - 1])
+                  .place,
+              facts,
+            );
       _picker ??= MapSpotPicker(
         MapCameraView(
-          center: positionOf(plan.start.point),
+          center: positionOf(from ?? plan.start.point),
           zoom: _pinZoom,
           bearing: 0,
           pitch: 0,
@@ -224,7 +252,7 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
       entry.draft,
       ref.watch(planFactsProvider).value,
     );
-    _providePicker(planner.step, plan);
+    _providePicker(planner, plan, facts);
     final PlannerStep step = planner.step;
     final ({int page, double height})? sheet = _sheet;
     final double top = MediaQuery.paddingOf(context).top;
@@ -251,7 +279,7 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
               PlannerStep.stations ||
               PlannerStep.swap ||
               PlannerStep.add => StepSheetKind.list,
-              PlannerStep.pin => StepSheetKind.pin,
+              PlannerStep.pin || PlannerStep.spot => StepSheetKind.pin,
               _ => StepSheetKind.question,
             },
             title: _titleOf(planner, plan, strings),
@@ -306,7 +334,9 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
     ),
     PlannerStep.swap => strings.text('rally.plan.swap.title'),
     PlannerStep.add => strings.text('rally.plan.add.title'),
+    PlannerStep.spot => strings.text('rally.plan.spot.title'),
     PlannerStep.done => strings.text('rally.plan.done.title'),
+    final PlannerStep step => stationWritingTitle(step, strings),
   };
 
   List<Widget> _children(
@@ -384,8 +414,10 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
           no: planner.station!,
           plan: plan,
           facts: facts,
+          canUndo: planner.canUndo,
           strings: strings,
         ),
+        PlannerStep.spot => QuestionNote(strings.text('rally.plan.spot.body')),
         PlannerStep.swap || PlannerStep.add => StationChoices(
           plan: plan,
           facts: facts,
@@ -393,6 +425,16 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
           strings: strings,
         ),
         PlannerStep.done => _Done(plan: plan, route: route, strings: strings),
+        final PlannerStep step => StationWriting(
+          step: step,
+          no: planner.station!,
+          plan: plan,
+          facts: facts,
+          check: check,
+          planner: _planner,
+          strings: strings,
+          answerInput: widget.answerInput,
+        ),
       },
     ];
   }
@@ -458,7 +500,16 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
         onward,
         plan.stations.isEmpty ? null : _planner.next,
       ),
-      PlannerStep.pin => widget.pinAction(_picker!, _planner.choosePlace),
+      PlannerStep.pin => widget.pinAction(
+        _picker!,
+        strings.text('rally.plan.pin.here'),
+        _planner.choosePlace,
+      ),
+      PlannerStep.spot => widget.pinAction(
+        _picker!,
+        strings.text('rally.plan.spot.here'),
+        _planner.chooseSpot,
+      ),
       PlannerStep.title => button(
         'rally.meet.done',
         RoundName.problemOf(_title.text, maxLength: PlanRules.maxTitle) == null
@@ -507,6 +558,16 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
           ),
         ],
       ),
+      final PlannerStep step when isStationWriting(step) =>
+        stationWritingAction(
+          step,
+          key: RallyPlannerPage.nextKey,
+          no: planner.station!,
+          plan: plan,
+          check: check,
+          planner: _planner,
+          strings: strings,
+        ),
       _ => null,
     };
   }

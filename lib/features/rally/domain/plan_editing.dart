@@ -1,6 +1,8 @@
 /// Was der Planer mit den Stationen macht. Nummern zählen ab 1.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/plan_route.dart';
@@ -85,11 +87,12 @@ extension PlanEditing on RallyPlan {
   RallyPlan withSuggested(List<PlanStation> suggested, StationFacts facts) {
     RallyPlan next = copyWith(stations: suggested);
     final double reach =
+        1.2 *
         <double>[
+          0,
           for (final PlanStation station in suggested)
             ?pointOfPlace(station.place, facts)?.metersTo(start.point),
-        ].fold<double>(0, (double a, double b) => a > b ? a : b) *
-        1.2;
+        ].reduce(math.max);
     for (final PlanStation own in stations.where((PlanStation s) => s.isOwn)) {
       final int same = next.stations.indexWhere(
         (PlanStation s) => s.place == own.place,
@@ -98,32 +101,25 @@ extension PlanEditing on RallyPlan {
         next = next.withStation(same + 1, (_) => own);
         continue;
       }
-      final RoundPoint? at = pointOfPlace(own.place, facts);
-      final int? nearest = at == null ? null : next._nearestOfFact(at, facts);
-      final bool stays =
-          at != null &&
-          (own.place is OwnPlace || at.metersTo(start.point) <= reach);
-      if (!stays) {
+      final RoundPoint at = pointOfPlace(own.place, facts) ?? start.point;
+      final int? nearest = next._nearestOfFact(at, facts);
+      if (nearest != null &&
+          own.place is FactPlace &&
+          at.metersTo(start.point) > reach) {
         next = next.withStation(
-          nearest ?? next._firstOfFact ?? 1,
+          nearest,
           (PlanStation old) => own.copyWith(
             place: old.place,
             question: own.question is FactQuestion ? () => old.question : null,
           ),
         );
-        continue;
+      } else {
+        next = (nearest == null ? next : next.withoutStation(nearest))
+            ._inserted(own, at, facts)
+            .$1;
       }
-      if (nearest != null) {
-        next = next.withoutStation(nearest);
-      }
-      next = next._inserted(own, at, facts).$1;
     }
     return next;
-  }
-
-  int? get _firstOfFact {
-    final int i = stations.indexWhere((PlanStation s) => !s.isOwn);
-    return i < 0 ? null : i + 1;
   }
 
   /// Die Station ohne Eigenes, die [at] am nächsten liegt.
@@ -149,7 +145,7 @@ PlanQuestion? factQuestionAt(StationFact fact) => switch (puzzleFor(fact)) {
   final String puzzle => FactQuestion(puzzle),
 };
 
-/// Siehe Bibliothek.
+/// Was an einer Station geschrieben steht.
 extension StationWriting on PlanStation {
   /// Statt einer Frage steht hier ein Text.
   bool get isTextOnly => question == null && text.isNotEmpty;

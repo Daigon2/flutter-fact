@@ -61,10 +61,42 @@ String teamSizes(int people, int teams, AppStrings strings) {
       : strings.text('rally.plan.people.uneven', params: params);
 }
 
+/// Was eine Station fragt: „Frage von FACT“, „Deine Schätzfrage“, „Nur ein
+/// Text“.
+String stationKindText(PlanStation station, AppStrings strings) => strings.text(
+  switch (station.question) {
+    FactQuestion() => 'rally.plan.station.from',
+    OwnQuestion(kind: AnswerKind.estimate) => 'rally.plan.station.yourEstimate',
+    OwnQuestion() => 'rally.plan.station.yours',
+    null when station.text.isEmpty => 'rally.plan.station.nothing',
+    null => 'rally.plan.station.textOnly',
+  },
+);
+
+/// „8, alle von FACT“, „8, 2 davon mit etwas von dir“.
+String stationsRowText(RallyPlan plan, AppStrings strings) {
+  final int all = plan.stations.length;
+  final int own = plan.stations.where((PlanStation s) => s.isOwn).length;
+  return all == 0
+      ? '0'
+      : own == 0
+      ? strings.text(
+          'rally.plan.row.allFact',
+          params: <String, String>{'n': '$all'},
+        )
+      : own == all
+      ? strings.text(
+          'rally.plan.row.allOwn',
+          params: <String, String>{'n': '$all'},
+        )
+      : strings.plural(
+          'rally.plan.row.someOwn',
+          own,
+          params: <String, String>{'all': '$all'},
+        );
+}
+
 /// Was zu [issue] zu sagen ist, `null`, wenn der Planer dazu schweigt.
-///
-/// R15 ergänzt hier die Sätze zu eigenen Fragen. Bis dahin entstehen deren
-/// Meldungen nicht.
 String? planIssueText(PlanIssue issue, RallyPlan plan, AppStrings strings) {
   final Map<String, String> params = <String, String>{
     'n': '${issue.station}',
@@ -126,10 +158,48 @@ String? planIssueText(PlanIssue issue, RallyPlan plan, AppStrings strings) {
       'rally.plan.issue.long',
       params: params,
     ),
-    // Eine andere Zahl von Teams steht gerade nicht zur Wahl, und eine
-    // Schätzfrage gibt es erst mit R15.
-    PlanIssueKind.unfairForOthers || PlanIssueKind.noEstimate => null,
-    _ =>
+    PlanIssueKind.noEstimate => strings.text('rally.plan.issue.noEstimate'),
+    PlanIssueKind.questionMissing => strings.text(
+      'rally.plan.issue.noQuestion',
+      params: params,
+    ),
+    PlanIssueKind.correctChoiceMissing ||
+    PlanIssueKind.numberMissing ||
+    PlanIssueKind.answerMissing => strings.text(
+      'rally.plan.issue.noAnswer',
+      params: params,
+    ),
+    PlanIssueKind.choiceMissing => strings.text(
+      'rally.plan.issue.noWrong',
+      params: params,
+    ),
+    PlanIssueKind.choiceRepeated => strings.text(
+      'rally.plan.issue.sameAnswers',
+      params: params,
+    ),
+    PlanIssueKind.numberOutOfRange => strings.text(
+      'rally.plan.issue.number',
+      params: params,
+    ),
+    PlanIssueKind.toleranceMissing => strings.text(
+      'rally.plan.issue.tolerance',
+      params: params,
+    ),
+    PlanIssueKind.nothingToDo => strings.text(
+      'rally.plan.issue.nothing',
+      params: params,
+    ),
+    PlanIssueKind.placeNameMissing => strings.text(
+      'rally.plan.issue.noName',
+      params: params,
+    ),
+    // Eine andere Zahl von Teams steht gerade nicht zur Wahl.
+    PlanIssueKind.unfairForOthers => null,
+    // Die Felder nehmen gar nicht erst zu viel an. Nur ein Plan von anderswo
+    // käme hierher.
+    PlanIssueKind.textTooLong ||
+    PlanIssueKind.tooManyChoices ||
+    PlanIssueKind.tooManyAnswers =>
       issue.station == null
           ? null
           : strings.text('rally.plan.issue.open', params: params),
@@ -145,5 +215,14 @@ PlannerStep issueStep(PlanIssue issue) => switch (issue.kind) {
   PlanIssueKind.moreTeamsThanStations ||
   PlanIssueKind.unfairRoutes => PlannerStep.people,
   PlanIssueKind.overTimeLimit || PlanIssueKind.longTour => PlannerStep.duration,
+  PlanIssueKind.noEstimate || PlanIssueKind.questionMissing => PlannerStep.own,
+  PlanIssueKind.correctChoiceMissing ||
+  PlanIssueKind.choiceMissing ||
+  PlanIssueKind.choiceRepeated ||
+  PlanIssueKind.numberMissing ||
+  PlanIssueKind.numberOutOfRange ||
+  PlanIssueKind.toleranceMissing ||
+  PlanIssueKind.answerMissing => PlannerStep.solution,
+  PlanIssueKind.placeNameMissing => PlannerStep.spotName,
   _ => issue.station == null ? PlannerStep.stations : PlannerStep.station,
 };

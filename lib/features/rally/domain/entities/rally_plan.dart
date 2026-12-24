@@ -319,18 +319,27 @@ final class OwnQuestion extends PlanQuestion {
   /// Wie geantwortet wird, `null`, solange das niemand gesagt hat.
   AnswerKind? get kind => solution.kind;
 
+  /// Steht noch gar nichts da?
+  bool get isBlank =>
+      question.isEmpty &&
+      hint.isEmpty &&
+      explanation.isEmpty &&
+      solution.answers.isEmpty &&
+      solution.number == null;
+
   /// Dieselbe, wo nicht anders angegeben. Eine Schätzfrage hat keinen Hinweis.
   OwnQuestion copyWith({
     String? question,
     OwnSolution? solution,
     String? hint,
+    String? explanation,
   }) => OwnQuestion(
     question: question ?? this.question,
     solution: solution ?? this.solution,
     hint: (solution ?? this.solution) is EstimateSolution
         ? ''
         : hint ?? this.hint,
-    explanation: explanation,
+    explanation: explanation ?? this.explanation,
   );
 
   @override
@@ -349,15 +358,7 @@ enum AnswerKind {
   number,
 
   /// Eine Zahl, bei der die nächste gewinnt.
-  estimate;
-
-  /// Die leere Lösung dazu.
-  OwnSolution get blank => switch (this) {
-    choice => const ChoiceSolution(<String>['', ''], correct: 0),
-    text => const TextSolution(<String>['']),
-    number => const NumberSolution(null),
-    estimate => const EstimateSolution(null),
-  };
+  estimate,
 }
 
 /// Die Lösung einer eigenen Frage.
@@ -375,6 +376,43 @@ sealed class OwnSolution extends _Content {
     NumberSolution() => AnswerKind.number,
     EstimateSolution() => AnswerKind.estimate,
   };
+
+  /// Was an Antworten getippt ist, die richtige zuerst. Eine Zahl steht nicht
+  /// dabei, die kennt [number].
+  List<String> get answers => <String>[
+    for (final String text in switch (this) {
+      TextSolution(:final List<String> accepted) => accepted,
+      ChoiceSolution(:final List<String> choices, :final int? correct) =>
+        <String>[
+          if (correct != null && correct < choices.length) choices[correct],
+          for (final (int i, String choice) in choices.indexed)
+            if (i != correct) choice,
+        ],
+      NumberSolution() || EstimateSolution() => const <String>[],
+    })
+      if (text.isNotEmpty) text,
+  ];
+
+  /// Die richtige Zahl oder der echte Wert.
+  PlanNumber? get number => switch (this) {
+    NumberSolution(:final PlanNumber? value) => value,
+    EstimateSolution(:final PlanNumber? value) => value,
+    TextSolution() || ChoiceSolution() => null,
+  };
+
+  /// Dieselbe Lösung für eine andere Art zu antworten, soweit das geht: Wer
+  /// aus einem Wort eine Auswahl macht, soll das Wort nicht noch einmal tippen.
+  OwnSolution as(AnswerKind kind) => kind == this.kind
+      ? this
+      : switch (kind) {
+          AnswerKind.text => TextSolution(<String>[answers.firstOrNull ?? '']),
+          AnswerKind.choice => ChoiceSolution(<String>[
+            answers.firstOrNull ?? '',
+            '',
+          ], correct: 0),
+          AnswerKind.number => NumberSolution(number),
+          AnswerKind.estimate => EstimateSolution(number),
+        };
 }
 
 /// Eine getippte Antwort.
