@@ -1,0 +1,86 @@
+[
+  {
+    "no": "F1", "title": "sechs Stationen in einer Linie", "stations": [[0,200],[0,500],[0,800],[0,1100],[0,1400],[0,1700]], "meters": 4420, "minutes": 90,
+    "teams": {
+      "2": {"ratio":1.3529,"fair":false,"meters":[4420,5980]},
+      "3": {"ratio":1.3681,"fair":false,"meters":[4420,5200,6760]},
+      "4": {"ratio":1.3659,"fair":false,"meters":[4420,5200,5980,7540]},
+      "5": {"ratio":1.4457,"fair":false,"meters":[4420,4420,5200,6760,7540]},
+      "6": {"ratio":1.4444,"fair":false,"meters":[4420,4420,5200,5980,6760,7540]},
+      "7": {"ratio":1.4436,"fair":false,"meters":[4420,4420,5200,5980,5980,6760,7540]},
+      "8": {"ratio":1.4428,"fair":false,"meters":[4420,4420,5200,5200,5980,6760,7540,7540]}
+    }
+  },
+  {
+    "no": "F2", "title": "acht Stationen im Kreis um den Start", "stations": [[0,250],[177,177],[250,0],[177,-177],[0,-250],[-177,-177],[-250,0],[-177,177]], "meters": 2393, "minutes": 68,
+    "teams": {
+      "2": {"ratio":1,"fair":true,"meters":[2393,2393]},
+      "3": {"ratio":1,"fair":true,"meters":[2393,2393,2393]},
+      "4": {"ratio":1,"fair":true,"meters":[2393,2393,2393,2393]},
+      "5": {"ratio":1,"fair":true,"meters":[2393,2393,2393,2393,2393]},
+      "6": {"ratio":1,"fair":true,"meters":[2393,2393,2393,2393,2393,2393]},
+      "7": {"ratio":1,"fair":true,"meters":[2393,2393,2393,2393,2393,2393,2393]},
+      "8": {"ratio":1,"fair":true,"meters":[2393,2393,2393,2393,2393,2393,2393,2393]}
+    }
+  },
+  {
+    "no": "F3", "title": "zwei Teams laufen genau 1,25", "stations": [[0,200],[0,300],[0,400]], "meters": 1040, "minutes": 28,
+    "teams": {
+      "2": {"ratio":1.25,"fair":true,"meters":[1040,1300]},
+      "3": {"ratio":1.1663,"fair":true,"meters":[1040,1040,1300]},
+      "4": {"ratio":1.1721,"fair":true,"meters":[1040,1040,1300,1300]},
+      "5": {"ratio":1.175,"fair":true,"meters":[1040,1040,1040,1300,1300]},
+      "6": {"ratio":1.1663,"fair":true,"meters":[1040,1040,1040,1300,1300,1040]},
+      "7": {"ratio":1.1606,"fair":true,"meters":[1040,1040,1040,1040,1300,1300,1040]},
+      "8": {"ratio":1.1644,"fair":true,"meters":[1040,1040,1040,1040,1300,1300,1300,1040]}
+    }
+  },
+  {
+    "no": "F4", "title": "zehn Meter näher, und es ist mehr als 1,25", "stations": [[0,190],[0,290],[0,390]], "meters": 1014, "minutes": 27,
+    "teams": {
+      "2": {"ratio":1.2564,"fair":false,"meters":[1014,1274]},
+      "3": {"ratio":1.1706,"fair":true,"meters":[1014,1014,1274]},
+      "4": {"ratio":1.1765,"fair":true,"meters":[1014,1014,1274,1274]},
+      "5": {"ratio":1.1795,"fair":true,"meters":[1014,1014,1014,1274,1274]},
+      "6": {"ratio":1.1706,"fair":true,"meters":[1014,1014,1014,1274,1274,1014]},
+      "7": {"ratio":1.1647,"fair":true,"meters":[1014,1014,1014,1014,1274,1274,1014]},
+      "8": {"ratio":1.1686,"fair":true,"meters":[1014,1014,1014,1014,1274,1274,1274,1014]}
+    }
+  },
+  {
+    "no": "F5", "title": "Linie mit Ziel am anderen Ende", "stations": [[0,200],[0,500],[0,800],[0,1100],[0,1400],[0,1700]], "finish": [0,1900], "meters": 2470, "minutes": 61,
+    "teams": {
+      "2": {"ratio":1.8526,"fair":false,"meters":[2470,6370]},
+      "3": {"ratio":1.8737,"fair":false,"meters":[2470,6370,6370]},
+      "4": {"ratio":1.8842,"fair":false,"meters":[2470,6370,6370,6370]},
+      "5": {"ratio":1.8907,"fair":false,"meters":[2470,6370,6370,6370,6370]},
+      "6": {"ratio":1.8947,"fair":false,"meters":[2470,6370,6370,6370,6370,6370]},
+      "7": {"ratio":1.8976,"fair":false,"meters":[2470,6370,6370,6370,6370,6370,6370]},
+      "8": {"ratio":1.9,"fair":false,"meters":[2470,6370,6370,6370,6370,6370,6370,6370]}
+    }
+  },
+  {
+    "no": "F6", "title": "weniger Stationen als Teams", "stations": [[0,100],[0,300]], "meters": 780, "minutes": 20,
+    "teams": {
+      "2": {"ratio":1,"fair":true,"meters":[780,780]},
+      "3": {"ratio":1,"fair":true,"meters":[780,780,780]},
+      "4": {"ratio":1,"fair":true,"meters":[780,780,780,780]},
+      "5": {"ratio":1,"fair":true,"meters":[780,780,780,780,780]},
+      "6": {"ratio":1,"fair":true,"meters":[780,780,780,780,780,780]},
+      "7": {"ratio":1,"fair":true,"meters":[780,780,780,780,780,780,780]},
+      "8": {"ratio":1,"fair":true,"meters":[780,780,780,780,780,780,780,780]}
+    }
+  },
+  {
+    "no": "F7", "title": "eine einzige Station", "stations": [[0,300]], "meters": 780, "minutes": 16,
+    "teams": {
+      "2": {"ratio":1,"fair":true,"meters":[780,780]},
+      "3": {"ratio":1,"fair":true,"meters":[780,780,780]},
+      "4": {"ratio":1,"fair":true,"meters":[780,780,780,780]},
+      "5": {"ratio":1,"fair":true,"meters":[780,780,780,780,780]},
+      "6": {"ratio":1,"fair":true,"meters":[780,780,780,780,780,780]},
+      "7": {"ratio":1,"fair":true,"meters":[780,780,780,780,780,780,780]},
+      "8": {"ratio":1,"fair":true,"meters":[780,780,780,780,780,780,780,780]}
+    }
+  }
+]

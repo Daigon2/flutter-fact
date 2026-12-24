@@ -176,3 +176,64 @@ final List<RoundCase> roundCases = <RoundCase>[
   for (final Map<String, Object?> json in _maps(_scoring['rounds']))
     RoundCase._(json),
 ];
+
+/// Was für eine Zahl von Teams herauskommt.
+typedef ExpectedFairness = ({List<int> meters, double ratio, bool isFair});
+
+/// Eine Route und wie fair sie ist (`route_cases.json`), gerechnet mit
+/// `rally-engine.js`. Orte in Metern östlich und nördlich vom Start.
+final class RouteCase {
+  RouteCase._(Map<String, Object?> json)
+    : no = json['no']! as String,
+      title = json['title']! as String,
+      stations = <(num, num)>[
+        for (final Object? point in json['stations']! as List<Object?>)
+          _point(point),
+      ],
+      finish = json['finish'] == null ? null : _point(json['finish']),
+      meters = json['meters']! as int,
+      minutes = json['minutes']! as int,
+      teams = <int, ExpectedFairness>{
+        for (final MapEntry<String, Object?>(:String key, :Object? value)
+            in (json['teams']! as Map<String, Object?>).entries)
+          int.parse(key): _fairness(value! as Map<String, Object?>),
+      };
+
+  static (num, num) _point(Object? json) {
+    final List<Object?> point = json! as List<Object?>;
+    return (point[0]! as num, point[1]! as num);
+  }
+
+  static ExpectedFairness _fairness(Map<String, Object?> json) => (
+    meters: (json['meters']! as List<Object?>).cast<int>(),
+    ratio: (json['ratio']! as num).toDouble(),
+    isFair: json['fair']! as bool,
+  );
+
+  /// Die Nummer.
+  final String no;
+
+  /// Worum es geht.
+  final String title;
+
+  /// Die Stationen.
+  final List<(num, num)> stations;
+
+  /// Das Ziel, ohne geht es zurück zum Start.
+  final (num, num)? finish;
+
+  /// Der ganze Fußweg in der Reihenfolge des Plans.
+  final int meters;
+
+  /// Wie lange Erwachsene dafür brauchen.
+  final int minutes;
+
+  /// Je Zahl von Teams.
+  final Map<int, ExpectedFairness> teams;
+}
+
+/// F1 bis F7.
+final List<RouteCase> routeCases = <RouteCase>[
+  for (final Map<String, Object?> json in _maps(_read('route_cases.json')))
+    RouteCase._(json),
+];

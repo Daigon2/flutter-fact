@@ -138,6 +138,26 @@ final class TooManyAttempts extends RallyFailure {
   final DateTime until;
 }
 
+/// `P0002 plan not found`. Gelöscht, nie da gewesen oder von jemand anderem:
+/// Der Server verrät nicht, welcher Fall es ist.
+final class PlanNotFound extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const PlanNotFound();
+}
+
+/// `40001 plan version conflict`. Ein anderes Gerät hat inzwischen gespeichert.
+/// Nichts ist überschrieben; `RallyPlans.read` liefert die andere Fassung.
+final class PlanConflict extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const PlanConflict();
+}
+
+/// `54000 plan limit`. Erst einen Plan löschen.
+final class PlanLimit extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const PlanLimit();
+}
+
 /// `22023 operation_id payload conflict`. Ein Programmfehler der App.
 final class OperationConflict extends RallyFailure {
   /// Erzeugt den Fehler.
