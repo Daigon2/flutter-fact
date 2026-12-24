@@ -149,13 +149,7 @@ class StationResultCard extends ConsumerWidget {
         fact,
         const SizedBox(height: 16),
         PlayMainButton(
-          strings.text(
-            round.currentStation != null && round.state == RoundState.running
-                ? 'rally.play.r.next'
-                : round.state == RoundState.running
-                ? 'rally.play.q.infoNext'
-                : 'rally.answer.toResult',
-          ),
+          nextLabelOf(strings, round),
           key: RoundPageKeys.next,
           onPressed: onNext,
         ),
@@ -163,6 +157,15 @@ class StationResultCard extends ConsumerWidget {
     );
   }
 }
+
+/// Wohin es nach einem Stationsergebnis geht.
+String nextLabelOf(AppStrings strings, RoundSnapshot round) => strings.text(
+  round.currentStation != null && round.state == RoundState.running
+      ? 'rally.play.r.next'
+      : round.isActive
+      ? 'rally.play.q.infoNext'
+      : 'rally.answer.toResult',
+);
 
 /// Alle Stationen erledigt, die Runde läuft noch.
 class TeamDoneCard extends ConsumerWidget {
@@ -195,7 +198,12 @@ class TeamDoneCard extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         PlayText(
-          strings.text(isWaiting ? 'rally.done.waiting' : 'rally.done.body'),
+          strings.text(switch ((round.planned != null, isWaiting)) {
+            (true, true) => 'rally.done.plannedWaiting',
+            (true, false) => 'rally.done.planned',
+            (false, true) => 'rally.done.waiting',
+            (false, false) => 'rally.done.body',
+          }),
         ),
         if (round.teams.length > 1) ...<Widget>[
           const SizedBox(height: 16),

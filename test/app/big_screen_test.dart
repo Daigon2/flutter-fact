@@ -2,6 +2,7 @@ import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/features/discovery/presentation/map_credit.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
+import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
@@ -49,6 +50,28 @@ void main() {
       }
     });
   }
+
+  testWidgets('kurze Meldungen unten sind auch in der App schmal (E-849)', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer app = await showMainScreen(
+      tester,
+      MainScreen.profile,
+      size: const Size(800, 1280),
+    );
+    ScaffoldMessenger.of(
+      tester.element(find.byType(ProfilePage)),
+    ).showSnackBar(const SnackBar(content: Text('Gemerkt')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final Finder notice = find.descendant(
+      of: find.byType(SnackBar),
+      matching: find.byType(Material),
+    );
+    expect(tester.getSize(notice.first).width, 520);
+    await tester.pump(const Duration(seconds: 5));
+    await leaveMainScreen(tester, app);
+  });
 
   group('auf der Karte', () {
     const List<MainScreen> withCard = <MainScreen>[

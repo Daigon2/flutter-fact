@@ -366,10 +366,13 @@ void main() {
 
     expect(kiosk.buys.single.shownPrice, 100);
     expect(find.text('SO SIEHT ES AUS'), findsNothing);
-    expect(find.text('✓ T-Shirt Marineblau gehört jetzt dir'), findsOneWidget);
+    expect(
+      findSymbolText('T-Shirt Marineblau gehört jetzt dir'),
+      findsOneWidget,
+    );
     expect(findSymbolText('900'), findsOneWidget);
     expect(kiosk.calls, contains('equip:$anna:shirt:id-shirt_navy'));
-    expect(find.text('✓ Ausgewählt'), findsOneWidget);
+    expect(findSymbolText('Ausgewählt'), findsOneWidget);
   });
 
   testWidgets('ein geänderter Preis wird gezeigt, nichts gebucht', (

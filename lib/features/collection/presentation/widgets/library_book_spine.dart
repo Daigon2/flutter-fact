@@ -255,8 +255,18 @@ class LibraryBookSpine extends ConsumerWidget {
   );
 
   /// Die Bandnummer, in der Quelle Weiß mit Deckkraft 0,55 (`:1006`).
-  Widget _volumeNumber(LibrarySpineInk ink) => Text(
-    '№ $volumeNumber',
+  ///
+  /// Das № gibt es nur in Nunito SemiBold (E-841).
+  Widget _volumeNumber(LibrarySpineInk ink) => Text.rich(
+    TextSpan(
+      children: <InlineSpan>[
+        const TextSpan(
+          text: '№',
+          style: TextStyle(fontFamily: FactFont.display),
+        ),
+        TextSpan(text: ' $volumeNumber'),
+      ],
+    ),
     style: TextStyle(
       fontFamily: FactFont.mono,
       fontWeight: FontWeight.w600,

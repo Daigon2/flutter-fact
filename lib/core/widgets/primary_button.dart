@@ -71,6 +71,7 @@ class PrimaryButton extends StatefulWidget {
     this.fontSize = 16,
     this.letterSpacing,
     this.symbol,
+    this.trailing,
     super.key,
   });
 
@@ -100,6 +101,9 @@ class PrimaryButton extends StatefulWidget {
 
   /// Ein Zeichen vor der Beschriftung.
   final AppSymbol? symbol;
+
+  /// Ein Zeichen dahinter, etwa der Pfeil. Neben [symbol] fällt es weg.
+  final AppSymbol? trailing;
 
   @override
   State<PrimaryButton> createState() => _PrimaryButtonState();
@@ -185,15 +189,21 @@ class _PrimaryButtonState extends State<PrimaryButton> {
               ),
               child: Padding(
                 padding: widget.padding,
-                child: switch (widget.symbol) {
-                  null => WholeWordText(
+                child: switch ((widget.symbol, widget.trailing)) {
+                  (final AppSymbol symbol, _) => SymbolText(
                     widget.label,
+                    symbol: symbol,
                     textAlign: TextAlign.center,
                     style: style,
                   ),
-                  final AppSymbol symbol => SymbolText(
+                  (null, final AppSymbol trailing) => SymbolText.after(
                     widget.label,
-                    symbol: symbol,
+                    symbol: trailing,
+                    textAlign: TextAlign.center,
+                    style: style,
+                  ),
+                  (null, null) => WholeWordText(
+                    widget.label,
                     textAlign: TextAlign.center,
                     style: style,
                   ),

@@ -8,6 +8,7 @@ import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -530,14 +531,20 @@ class _TierRow extends StatelessWidget {
             child: ExcludeSemantics(
               child: SizedBox(
                 width: 24,
-                child: WholeWordText(
-                  reached ? '✓' : '·',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: reached ? const Color(0xFF2F8A4C) : colors.ink3Text,
-                  ),
-                ),
+                child: reached
+                    ? const SymbolIcon(
+                        TextSymbols.check,
+                        size: 24,
+                        colors: SymbolColors(
+                          main: Color(0xFF2F8A4C),
+                          light: Color(0xFF2F8A4C),
+                        ),
+                      )
+                    : WholeWordText(
+                        '·',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 16, color: colors.ink3Text),
+                      ),
               ),
             ),
           ),
@@ -634,12 +641,10 @@ class _CityExpertsState extends State<_CityExperts> {
                           duration: MediaQuery.disableAnimationsOf(context)
                               ? Duration.zero
                               : const Duration(milliseconds: 200),
-                          child: Text(
-                            '▾',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: colors.ink3Text,
-                            ),
+                          child: SymbolIcon(
+                            TextSymbols.chevronDown,
+                            size: MediaQuery.textScalerOf(context).scale(18),
+                            colors: SymbolColors.ink(colors.ink3Text),
                           ),
                         ),
                       ),

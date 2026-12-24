@@ -8,6 +8,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/rolling_area.dart';
+import 'package:fact_app/features/rally/application/news_reading.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/map/domain/map_card_room.dart';
@@ -16,7 +17,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef _Words = ({String title, String? body, String action});
 
-_Words _wordsOf(RoundSnapshot round, AppStrings strings) {
+_Words _wordsOf(WidgetRef ref, RoundSnapshot round) {
+  final AppStrings strings = ref.watch(appStringsProvider);
   switch (round.state) {
     case RoundState.open:
       return (
@@ -28,12 +30,18 @@ _Words _wordsOf(RoundSnapshot round, AppStrings strings) {
         action: strings.text('round.own.open.action'),
       );
     case RoundState.running:
-      final int next = round.stations.indexWhere(
+      final List<RoundStation> stations = round.countingStations;
+      final int next = stations.indexWhere(
         (RoundStation station) => !station.state.isSettled,
       );
       return (
-        title: strings.text('rally.app.next.running'),
-        body: round.stations.isEmpty
+        // Die Leitung hat geschrieben, das geht vor.
+        title: strings.text(
+          unreadNews(round, ref.watch(newsReadingProvider)).isEmpty
+              ? 'rally.app.next.running'
+              : 'rally.news.arrived',
+        ),
+        body: stations.isEmpty
             ? null
             : next < 0
             ? strings.text('round.own.running.done')
@@ -41,10 +49,16 @@ _Words _wordsOf(RoundSnapshot round, AppStrings strings) {
                 'round.own.running.body',
                 params: <String, String>{
                   'n': '${next + 1}',
-                  'total': '${round.stations.length}',
+                  'total': '${stations.length}',
                 },
               ),
         action: strings.text('round.own.running.action'),
+      );
+    case RoundState.revealing:
+      return (
+        title: strings.text('rally.reveal.own.title'),
+        body: strings.text('rally.reveal.own.body'),
+        action: strings.text('rally.reveal.own.action'),
       );
     case RoundState.finished:
       return (
@@ -81,7 +95,7 @@ class OwnRoundCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final _Words words = _wordsOf(round, ref.watch(appStringsProvider));
+    final _Words words = _wordsOf(ref, round);
     final FactColors colors = context.factColors;
     return RoundCard(
       isAccent: true,
@@ -116,7 +130,7 @@ class OwnRoundPill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final _Words words = _wordsOf(round, ref.watch(appStringsProvider));
+    final _Words words = _wordsOf(ref, round);
     final FactColors colors = context.factColors;
     const Color white = Color(0xFFFFFFFF);
     return MergeSemantics(

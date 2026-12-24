@@ -376,7 +376,7 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 | Frage | Naht | Bei anderer Antwort |
 |---|---|---|
 | J140 Gäste | `RoundAccess` mit zwei Werten: `openNeedsAccount`, `joinNeedsAccount` | 1 (alle mit Konto): beide wahr, R9 entfällt. 3 (niemand): beide falsch, R9 bleibt nötig |
-| J141 ab 16 | ein Baustein `RoundAgeNotice` auf der Beitrittsseite | Text und Haken |
+| J141 ab 16 | ein eigener Hinweis auf der Beitrittsseite, unter dem Hinweis für Gäste | Text und Haken |
 | J142 Coins | `RoundReward` im Stand | nur Server und Texte |
 | J143 Positionen | kein Feld, kein Weg | Stufe 2 bekäme ein Feld je Team, Stufe 1 bleibt |
 | J144 QR und Link | `RoundInvite` (Code, Link oder keiner) und die Stelle `RoundCodePicture` | R4 läuft mit Code und Text. Das Paket `qr` füllt nur `RoundCodePicture`, der Link nur `RoundInvite.link` |
@@ -629,7 +629,9 @@ Sie stehen in `PlanRules` und ergänzen `RoundRules`.
 | Gästeliste | 60 Namen zu je 20 Zeichen, keiner doppelt | | wie Plätze |
 | Pläne je Konto | 50 | der 51. sagt es vor dem Bauen | Plan 5.2 |
 | Offene geplante Runden je Leitung | 10 | | neu |
-| Korrektur | 1 bis 500 Punkte je Eintrag, Grund 1 bis 80 Zeichen, Pflicht | | neu |
+| Korrektur | 1 bis 500 Punkte je Eintrag, Grund 1 bis 80 Zeichen, Pflicht, 100 je Runde | | neu |
+| Nachricht der Leitung | vier fertige Sätze oder 160 Zeichen, 50 je Runde | | J243 |
+| Verlängern | zweimal je 15 min, nur mit Zeitlimit | ein drittes Mal geht nicht | J243 |
 | „Da“ | hat die Runde in den letzten 12 h geöffnet | | neu, 2.4 |
 | Leitung still in der Auflösung | 30 min, danach darf jede Person weiterdrücken | ab genau 30 min | neu, 2.2 |
 | Späteste Ende | 12 h nach dem Start | | Plan 4.7 |
@@ -648,8 +650,10 @@ Sie stehen in `PlanRules` und ergänzen `RoundRules`.
 **Die Auflösung gibt es immer, auch ohne Schätzfragen.** Der Plan ließ sie dann aus. Damit hätte die Leitung nach dem
 letzten Team keine Gelegenheit mehr gehabt, Punkte zu korrigieren: Das Ergebnis wäre sofort endgültig gewesen.
 
-Die Schritte bei n Schätzfragen: 0 „Gleich wird aufgelöst“, 1 bis n je eine Frage in der Reihenfolge des Plans, n + 1
-Siegerehrung. Eine geschlossene Station bekommt keinen Schritt.
+Die Schritte (J316): „Gleich wird aufgelöst“, dann je Schätzfrage in der Reihenfolge des Plans zwei, erst die Tipps, dann der
+echte Wert, dann die Plätze von hinten nach vorn, je Platz einer. Hat niemand getippt, kommt gleich der Wert. Eine geschlossene
+Station bekommt keinen Schritt. Teams auf demselben Platz kommen zusammen, Teams außer Wertung stehen ab dem ersten
+Platzschritt ohne Platz darunter. Zuerst waren n + 2 Schritte geplant, die ganze Siegerehrung auf einmal (E-890).
 
 - `RevealNext(from)` nennt den Schritt, den man gerade sieht. Passt er nicht zum Stand, passiert nichts und der frische
   Stand kommt zurück. So springen zwei Leitungen nie zwei Schritte weiter. Zurück geht es nicht.
@@ -658,6 +662,8 @@ Siegerehrung. Eine geschlossene Station bekommt keinen Schritt.
   war zuletzt vor 9 Minuten verbunden.“
 - **Fällt die Leitung aus**, darf nach 30 Minuten ohne Lebenszeichen einer Leitung jede Person weiterdrücken. Der Plan
   wollte nach 30 Minuten alles von selbst aufdecken. Eine Gruppe, die erst essen geht, hätte damit ihr Finale verloren.
+- **Liegt alles offen**, darf jede Person abschließen, auch ohne die 30 Minuten (J318).
+- `EndRound` geht in jedem Schritt, die App fragt vorher nach. Warum das Spiel vorbei war, bleibt dabei stehen.
 - Der Platz auf dem Handy sperrt niemanden: Wer während der Auflösung geht, behält Coins und Ergebnis (2.7).
 
 **Station ohne Frage:** Mit der Ankunft ist sie erledigt, `visited`, 0 Punkte. Der Text bleibt stehen, bis die Person
@@ -675,8 +681,9 @@ Zusätzlich zu 1.3. „Leitung“ heißt jede der bis zu drei.
 | Team umbenennen | Leitung | Leitung | nein | nein |
 | Leitung ernennen, abgeben | Leitung | Leitung | Leitung | nein |
 | Station schließen | nein, dann den Plan ändern | Leitung | nein | nein |
-| Punkte korrigieren, Team ausschließen und zurücknehmen | nein | Leitung | Leitung | nein, Ergebnis steht fest |
+| Punkte korrigieren, Team ausschließen und zurücknehmen | nein | Leitung | Leitung, bis der erste Platz aufgedeckt ist (J317) | nein, Ergebnis steht fest |
 | `StartReveal`, `RevealNext`, `EndRound` | nein | `StartReveal` | Leitung, siehe 2.2 | gibt den Stand zurück |
+| Ankunft, Antwort, Hinweis, auslassen | nein | das eigene Team | kommt an, zählt aber nicht mehr (`tooLate`) | ebenso |
 | Runde sofort löschen (`EraseRound`) | absagen reicht | nein | nein | Leitung |
 
 **Weitere Leitung ohne eigenen Link.** Der Plan wollte einen zweiten Einladungslink. Einfacher und sicherer: Die Person
@@ -684,16 +691,17 @@ tritt mit dem normalen Code bei, eine Leitung tippt auf ihren Namen und wählt �
 zweites Geheimnis, das im Gruppenchat landen kann. Eine Leitung braucht ein Konto. Wer die Runde angelegt hat, kann nicht
 von anderen abgesetzt werden.
 
-**Leitung mit oder ohne Team.** Jede Leitung hat den Schalter „Ich spiele mit“. Er entscheidet, was sie sieht:
+**Leitung mit oder ohne Team.** Seit J245 sehen beide unterwegs dasselbe: den Fortschritt, keine Punkte, keine Antworten.
 
 | | Leitung ohne Team | Leitung mit Team |
 |---|---|---|
 | Fortschritt aller Teams, zuletzt aktiv | ja | ja |
-| Antworten anderer Teams | sofort | erst in der Auflösung |
+| Punkte und Antworten anderer Teams | erst in der Auflösung | erst in der Auflösung |
 | Lösung eigener Fragen | ja | nur, wer den Plan geschrieben hat, kennt sie ohnehin |
 | Lösung von FACT-Rätseln | nie (E-440) | nie |
 
-Nach dem Start steht der Schalter fest, sonst könnte man erst alles lesen und dann antworten. Der Plan gab jeder Leitung die Antworten aller Teams, auch der mitspielenden.
+Der Schalter „Ich spiele mit“ steht nach dem Start fest. Fehlt einem Team unterwegs ein Handy, darf eine Leitung ohne Team trotzdem
+einspringen (J305): Sie hat nichts gelesen, was ihr helfen würde. Eine weitere Leitung darf alles, was die erste darf (J308).
 
 ### 2.4 Termin, Gästeliste, Teams
 
@@ -983,7 +991,9 @@ Handlungen der Leitung warten mit Absicht nicht: „Station schließen“ zehn M
 | `TeamTaken` | `55000 team taken` | nur Teamhandy: „Dieses Team hat schon ein Handy“. Schweigt es seit drei Minuten, fragt die App, ob dieses übernehmen soll |
 | `AppointmentPast` | `22023 appointment in the past` | „Dieser Tag ist am Treffpunkt schon vorbei. Wähl einen anderen.“ |
 | `LeadLimit`, `LeadNeedsAccount` | `54000`, `42501` | Satz, Knopf verschwindet |
-| `ResultIsFinal` | `55000 result is final` | „Das Ergebnis steht fest.“ |
+| `EntryLimit` | `54000 entry limit` | „Mehr davon geht in dieser Rallye nicht.“ |
+| `TextNotAllowed` | `22023 text not allowed` | bittet um andere Worte, das Getippte bleibt stehen |
+| `ResultIsFinal` | `55000 result is final` | „Das Ergebnis steht fest.“ Gilt ab dem ersten aufgedeckten Platz |
 
 `RoundReply` bekommt den Ausgang `stationClosed` für Antworten, die nach dem Schließen eintreffen.
 
@@ -1003,7 +1013,7 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T102 | zwei Geräte, derselbe Plan | beide speichern | `PlanConflict`, keine Änderung verloren | V | R13 |
 | T103 | 50 Pläne | anlegen, duplizieren, Tour speichern | `PlanLimit` | V | R13, „Tour speichern“ mit T143 in R14 |
 | T104 | fremder Plan | lesen, speichern, löschen, Runde anlegen | `PlanNotFound` | V | R13, „Runde anlegen“ in R16 |
-| T105 | Start und Ziel gleich, 1 km, 3 km auseinander; vier Zielgruppen, fünf Dauern | vorschlagen | Anzahl nach 2.1, Zeit höchstens Dauer plus 10 %, bei 3 km ohne Zickzack | reine Funktion in `lib/app/rally/` | R14 |
+| T105 | Start und Ziel gleich, 1 km, 3 km auseinander; vier Zielgruppen, fünf Dauern | vorschlagen | Anzahl nach 2.1, Zeit höchstens Dauer plus 10 %, bei 3 km ohne Zickzack | reine Funktion in `domain/plan_suggester.dart` | R14 |
 | T106 | Änderung, App sofort beendet | neu öffnen | Änderung da und wird gesendet | P | R14 |
 | T107 | Karte, Knöpfe und Vorlesen | Station verschieben | Reihenfolge gleich, Nummern stimmen | S | R14 |
 | T108 | Stadt ohne Fakten, Themen ohne Treffer | vorschlagen | Satz mit Ausweg, nie eine leere Karte | S | R14 |
@@ -1024,8 +1034,8 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T123 | Termin gestern | anlegen | abgelehnt, heute geht | V | R16 |
 | T124 | 30 Tage nach dem Termin, 90 ohne | lesen | abgesagt | V | R16 |
 | T125 | Runde angelegt | Plan ändern, Plan löschen | Runde unverändert | V | R16 |
-| T126 | Leitung mit und ohne Team | Stand lesen | Antworten anderer erst in der Auflösung, sofort; FACT-Lösung nie | V | R17 |
-| T127 | Leitung ohne Team | nach dem Start mitspielen wollen | abgelehnt | V | R17 |
+| T126 | Leitung mit und ohne Team | Stand lesen | Fortschritt ja, Punkte und Antworten anderer erst in der Auflösung (J245); FACT-Lösung nie | V | R17 |
+| T127 | Leitung ohne Team | nach dem Start ein Team übernehmen | geht wie bei jedem Ersatzhandy (J305) | V | R17 |
 | T128 | A leitet | ernennt B, C, D, einen Gast | B und C, `LeadLimit`, `LeadNeedsAccount`; B kann A nicht absetzen | V | R17 |
 | T129 | Station 6 bei Team 1 erledigt, Team 2 davor, Team 3 mit wartender Antwort | schließen | Punkte weg, Team 2 ist weiter, Team 3 bekommt `stationClosed` | V | R17 |
 | T130 | alle übrigen Stationen geschlossen | | Runde geht in die Auflösung | V | R17 |
@@ -1033,15 +1043,15 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T132 | gleiche Korrektur zweimal, eine Kennung und zwei | | einmal, zweimal gebucht | V | R17 |
 | T133 | Team ausgeschlossen | Mitglied ruft Coins ab | zahlt | V | R17, R19 |
 | T134 | Team seit 19 und 20 min still | Leitungsansicht | normal, hervorgehoben mit Satz | S | R17 |
-| T135 | 0, 1 und 3 Schätzfragen, eine davon geschlossen | auflösen | 1, 2 und 3 Schritte samt Siegerehrung | V, D | R18 |
+| T135 | 0, 1 und 3 Schätzfragen, eine davon geschlossen, 2 Teams | auflösen | nach dem Anfang 0, 2 und 4 Schritte fürs Schätzen, dann einer je Platz | V | R18 |
 | T136 | zwei Leitungen auf Schritt 1 | beide drücken | Schritt 2 | V | R18 |
-| T137 | Schritt 1 von 3 | Stand als Mitspieler lesen | Wert der Frage 1, nichts von 2 und 3 | V | R18 |
+| T137 | jeder Schritt bei 2 Schätzfragen | Stand als Mitspieler lesen | der Wert erst in seinem Schritt, vorher nur der eigene Tipp, nichts von der zweiten Frage | V | R18 |
 | T138 | S20 bis S23, S25, S27 | werten | aus der Datei, S25 auch in Postgres | V, DB | R18 |
 | T139 | Leitung still 29:59 und 30:00 | Gast drückt weiter | `LeadRequired`, geht | V | R18 |
 | T140 | Team unterwegs mit Reihe ohne Netz | Leitung löst auf, Reihe kommt an | `tooLate`, Satz auf dem Handy | V, P | R18 |
 | T141 | Person geht in der Auflösung | Coins | zahlt; auch nachdem die Runde gelöscht ist | V | R18, R19 |
 | T142 | Coins: nur eigene Fragen, Leitung ohne Team, Fragen überall offen | | `too_few_stations`, `not_playing`, `places_open` | V | R18, R19 |
-| T143 | Schnellstart beendet | „Tour speichern“ als Gast, Konto, Fremde | Anmeldung, Plan, `RoundNotFound`; bei geplanter Runde kein Knopf | V, S | R14 |
+| T143 | Schnellstart beendet | „Tour speichern“ als Gast, Konto, Fremde | Anmeldung, Plan, `RoundNotFound`; bei geplanter Runde kein Knopf | V, S | R14, offen: wartet auf R18 |
 | T144 | Teamhandy | zwei Handys wählen dasselbe Team | `TeamTaken`; nirgends ein Personenname | V, S | R16, J141 |
 | T145 | 60 Mitspieler, 8 Teams | Team 3 antwortet | eigene Handys lesen sofort, andere höchstens alle 5 s | P | R19 |
 | T146 | Leitung löscht ihr Konto, mit und ohne Nachfolge | | Verabredung geht weiter, wird abgesagt | V | R19 |

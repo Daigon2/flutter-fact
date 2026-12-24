@@ -12,5 +12,8 @@ Finder findSymbol(AppSymbol symbol) => find.byWidgetPredicate(
 /// Zeichen in der Zeile schreibt man als [symbolPlace].
 Finder findSymbolText(String text) => find.text('$symbolPlace $text');
 
+/// Findet einen Text, hinter dem ein Zeichen steht, wie der Pfeil am Knopf.
+Finder findTextWithSymbolAfter(String text) => find.text('$text $symbolPlace');
+
 /// So steht ein Zeichen im Klartext einer Zeile.
 const String symbolPlace = '\uFFFC';

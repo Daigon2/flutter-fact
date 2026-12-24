@@ -15,6 +15,8 @@ List<RouteBase> get $appRoutes => [
   $huntStoryRoute,
   $rallyNewRoute,
   $rallyJoinRoute,
+  $rallyPlansRoute,
+  $rallyPlannerRoute,
   $rallyPlanRoute,
   $rallyMeetRoute,
   $rallyRoundRoute,
@@ -539,6 +541,63 @@ mixin $RallyJoinRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+RouteBase get $rallyPlansRoute => GoRouteData.$route(
+  path: '/rally/plans',
+  hasOverriddenOnExit: false,
+  factory: $RallyPlansRoute._fromState,
+);
+
+mixin $RallyPlansRoute on GoRouteData {
+  static RallyPlansRoute _fromState(GoRouterState state) =>
+      const RallyPlansRoute();
+
+  @override
+  String get location => GoRouteData.$location('/rally/plans');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $rallyPlannerRoute => GoRouteData.$route(
+  path: '/rally/plans/:id',
+  hasOverriddenOnExit: false,
+  factory: $RallyPlannerRoute._fromState,
+);
+
+mixin $RallyPlannerRoute on GoRouteData {
+  static RallyPlannerRoute _fromState(GoRouterState state) =>
+      RallyPlannerRoute(id: state.pathParameters['id']!);
+
+  RallyPlannerRoute get _self => this as RallyPlannerRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/rally/plans/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 RouteBase get $rallyPlanRoute => GoRouteData.$route(
   path: '/rally/plan',
   hasOverriddenOnExit: false,
@@ -547,10 +606,15 @@ RouteBase get $rallyPlanRoute => GoRouteData.$route(
 
 mixin $RallyPlanRoute on GoRouteData {
   static RallyPlanRoute _fromState(GoRouterState state) =>
-      const RallyPlanRoute();
+      RallyPlanRoute(plan: state.uri.queryParameters['plan']);
+
+  RallyPlanRoute get _self => this as RallyPlanRoute;
 
   @override
-  String get location => GoRouteData.$location('/rally/plan');
+  String get location => GoRouteData.$location(
+    '/rally/plan',
+    queryParams: {if (_self.plan != null) 'plan': _self.plan},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

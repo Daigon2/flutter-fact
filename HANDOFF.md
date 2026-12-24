@@ -41,8 +41,8 @@ Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
 Das oberste offene Paket ist dran. Stand 23.12.2026: P72 bis P75, P77, P81 bis P101,
 P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 liegt als
 Vorschlag bei Dairen. P110, P41 und P109
-(Fußweg und Adresssuche über den Server) auch; die beiden Functions sind noch nicht
-eingespielt, der Schlüssel liegt bereit. P111 (Name an der eigenen Geschichte) ist
+(Fußweg und Adresssuche über den Server) auch; beide Functions sind live, im Feld
+`ORS_API_KEY` steht aber noch nicht der richtige Wert. P111 (Name an der eigenen Geschichte) ist
 fertig. P112 ist der Nachtrag dazu, P113 lässt den App-Code gegen eine echte lokale
 Supabase laufen (Gate 5e), P114 lädt Fakten nach der letzten Kennung statt mit `OFFSET`.
 P115 hat die App am Emulator durchgespielt, P116 bis P118 haben Funde
@@ -110,6 +110,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 24.12.2026, die Rallye leiten, auflösen und selbst planen (P126 R14, R17, R18, P145)
+
+Planer, Leitung unterwegs und Finale stehen hinter dem Schalter `rally` und laufen im Probebetrieb. Der Server
+dazu ist ein Vorschlag (`nv1-rallye.md` 5.8 bis 5.10). Die Store-Bilder zeichnen Symbole und Farben jetzt aus der
+App. **Überraschend:** Nach dem Drehen eines Tablets antwortet die Karte sekundenlang mit alten Plätzen und
+meldet nicht, wann sie so weit ist (E-872). Und keine Schrift der App kennt `✓`, `→` oder `♥`: Im Test sind das
+Kästchen, am Gerät springt still eine fremde Schrift ein (E-841). `font_characters_test.dart` hält das fest.
+
 ### 24.12.2026, eigene Symbole, Tablets und die verabredete Rallye (P140, P143, P126 R16)
 
 Die App zeigt keine Emojis mehr als Symbole, `no_emoji_test.dart` hält das fest. Ab 600 Punkten kürzester Seite
@@ -130,10 +138,3 @@ Aufnehmen, zuschneiden, abschicken, in der Redaktion prüfen, in der Geschichte 
 Bildpunkten neu geschrieben, damit kein Aufnahmeort mitgeht. Es fehlen F9 (Server, PR 125), F13
 (Texte), ein Knopf zum Entfernen (E-816) und ein echtes Handy. **Überraschend:** `image_picker` lässt die
 Originale samt Aufnahmeort liegen und fragt auf iOS ab Werk nach allen Fotos. Beides ist abgestellt.
-
-### 24.12.2026, eine Seite für die Redaktion, und Karten knapp über der Leiste (P141, E-754)
-
-Eingereichte Geschichten lassen sich in der App lesen, zurückgeben und freigeben. Alle Karten unten
-rechnen ihren Platz jetzt mit `mapCardBottom`. **Überraschend:** Die Lücke von 70 Punkten stand
-sogar in den Tests als richtig, weil die Zahl aus dem Prototyp stimmte und nur
-ihr Nullpunkt nicht. Wer ein Maß aus der PWA übernimmt, prüft auch, ab wo es zählt.

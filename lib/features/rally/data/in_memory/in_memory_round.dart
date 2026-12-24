@@ -49,22 +49,34 @@ final class _Round {
   DateTime? closedAt;
   RoundClosing? closedBecause;
 
+  /// Wann das Spiel vorbei war. Daran hängen Coins und ihr Tag. Im Finale
+  /// zählt [revealStep] die Schritte.
+  DateTime? playedUntil;
+  int revealStep = 0;
+
   DateTime? get endsAt => limit == null ? null : startedAt?.add(limit!);
 
-  bool get isActive => state == RoundState.open || state == RoundState.running;
+  /// Wann eine geplante Runde spätestens zu Ende ist.
+  DateTime get lastsUntil => startedAt!.add(PlanRules.longestRun);
+
+  bool get isActive => switch (state) {
+    RoundState.open || RoundState.running || RoundState.revealing => true,
+    RoundState.finished || RoundState.cancelled => false,
+  };
 
   /// Wer da ist, nach Beitritt.
   List<_Member> get present =>
       members.where((_Member m) => m.isPresent).toList();
 
-  _Member? get lead {
-    for (final _Member member in members) {
-      if (member.isLead) {
-        return member;
-      }
-    }
-    return null;
-  }
+  /// Die erste Leitung, im Schnellstart der Gastgeber.
+  _Member? get host => members.where((_Member m) => m.isHost).firstOrNull;
+
+  /// Alle Leitungen, die da sind.
+  List<_Member> get leads =>
+      members.where((_Member m) => m.isLead && m.isPresent).toList();
+
+  /// Ohne geschlossene.
+  int get stationCount => stations.length - (planned?.closed.length ?? 0);
 
   _Member? memberOf(RallyPerson person) {
     for (final _Member member in members) {
@@ -76,18 +88,21 @@ final class _Round {
   }
 
   /// Zeigt `current()` diese Runde noch? Nach dem Ende allen, die bis zum
-  /// Schluss dabei waren, auch der Person, die als Letzte ging.
+  /// Schluss dabei waren, auch der Person, die als Letzte ging, und wer im
+  /// Finale ging (T141).
   bool belongsTo(_Member member) =>
       !member.isRemoved &&
       !member.isDismissed &&
-      (member.isPresent || member.endedRound);
+      (member.isPresent ||
+          member.endedRound ||
+          member.leftFinale && state == RoundState.finished);
 
   /// Steht sie bei [member] nur im Kalender? Siehe
   /// [RoundSnapshot.isAppointment].
   bool isAppointmentOf(_Member member) =>
       planned != null &&
-      (state == RoundState.open ||
-          state == RoundState.running && member.team == null);
+      isActive &&
+      (state == RoundState.open || member.team == null);
 
   /// Das Team Nummer [no]. Fehlende gibt es, wenn die Leitung ohne sie
   /// gestartet hat.
@@ -109,6 +124,20 @@ final class _Round {
     usedCodes.add(next.value);
   }
 
+  /// Das Spiel ist vorbei. Geplant folgt das Finale, und ab hier steht fest,
+  /// wer Coins bekommt: Wer danach geht, verliert nichts.
+  void endPlay(RoundClosing why, DateTime at) {
+    if (planned == null) {
+      close(RoundState.finished, why, at);
+      return;
+    }
+    state = RoundState.revealing;
+    closedBecause = why;
+    code = null;
+    version++;
+    _fixRewards(at);
+  }
+
   void close(RoundState end, RoundClosing why, DateTime at) {
     state = end;
     closedBecause = why;
@@ -116,23 +145,34 @@ final class _Round {
     code = null;
     planned?.guests.clear();
     version++;
-    if (end == RoundState.finished) {
-      for (final _Member member in members) {
-        member.refusal = _refusalOf(member);
-      }
+    if (end == RoundState.finished && playedUntil == null) {
+      _fixRewards(at);
+    }
+  }
+
+  void _fixRewards(DateTime at) {
+    playedUntil = at;
+    for (final _Member member in members) {
+      member.refusal = _refusalOf(member);
     }
   }
 
   RewardRefusal? _refusalOf(_Member member) {
-    final TeamRun? team = member.team?.asRun;
+    final TeamRun? team = member.team?.asRun();
     if (member.person?._isGuest ?? false) {
       return RewardRefusal.guest;
+    }
+    if (planned != null && team == null) {
+      return RewardRefusal.notPlaying;
     }
     if (!member.isPresent) {
       return RewardRefusal.left;
     }
     if (present.length < 2) {
       return RewardRefusal.alone;
+    }
+    if (!(planned?.opensOnSite ?? true)) {
+      return RewardRefusal.placesOpen;
     }
     if (team == null || team.answered < RoundRules.rewardMinStations) {
       return RewardRefusal.tooFewStations;
@@ -160,7 +200,11 @@ final class _Member {
   String? name;
   _Team? team;
   bool isLead = false;
+  bool isHost = false;
   DateTime lastSeen;
+
+  /// Bis zu dieser Neuigkeit hat sie alles weggetippt.
+  int newsRead = 0;
 
   // Nur in einer geplanten Runde: das vorgesehene Team, wann sie zuletzt
   // geöffnet wurde und was die Leitung von Hand abgehakt hat.
@@ -174,13 +218,23 @@ final class _Member {
   bool hasAnswered = false;
   bool joinedLate = false;
   bool endedRound = false;
+  bool leftFinale = false;
   bool isPaid = false;
 
-  /// Warum es keinen Bonus gibt, festgehalten beim Ende. Wer danach ein Konto
-  /// anlegt, bekommt nachträglich nichts.
+  /// Warum es keinen Bonus gibt, festgehalten am Ende des Spiels. Wer danach
+  /// ein Konto anlegt, bekommt nachträglich nichts.
   RewardRefusal? refusal;
 
   bool get isPresent => leftAt == null;
+
+  void makeHost() => isHost = isLead = true;
+
+  /// Spielt ab jetzt für [next]. Was dieses Team schon gelesen hat, muss sie
+  /// nicht noch einmal lesen, den Rest schon.
+  void join(_Team? next) {
+    team = next;
+    newsRead = max(newsRead, next?.newsRead ?? 0);
+  }
 }
 
 final class _Team {
@@ -191,7 +245,32 @@ final class _Team {
   /// In der Reihenfolge dieses Teams.
   final List<_Run> runs;
 
-  int get done => runs.where((_Run r) => r.state.isSettled).length;
+  final List<PointsAdjustment> adjustments = <PointsAdjustment>[];
+  bool isExcluded = false;
+
+  /// So weit hat irgendein Handy des Teams die Neuigkeiten gelesen.
+  int newsRead = 0;
+
+  void hasRead(int upTo) => newsRead = max(newsRead, upTo);
+
+  Iterable<_Run> get _counting =>
+      runs.where((_Run r) => r.state != StationState.closed);
+
+  int get total => _counting.length;
+
+  int get done => _counting.where((_Run r) => r.state.isSettled).length;
+
+  /// Ohne Tempo. Erst zählen, dann bei 0 enden (S29). Was die Schätzungen
+  /// bringen, weiß vor dem Ende niemand.
+  int points({int estimates = 0}) => max(
+    0,
+    estimates +
+        runs.fold<int>(0, (int sum, _Run run) => sum + run.points) +
+        adjustments.fold<int>(
+          0,
+          (int sum, PointsAdjustment a) => sum + a.points,
+        ),
+  );
 
   /// Die Station, die dran ist, oder `null`, wenn das Team fertig ist.
   _Run? get current {
@@ -203,10 +282,11 @@ final class _Team {
     return null;
   }
 
-  _Run? after(_Run run) {
-    final int next = runs.indexOf(run) + 1;
-    return next < runs.length ? runs[next] : null;
-  }
+  /// Die nächste nach [run], die es noch gibt.
+  _Run? after(_Run run) => runs
+      .skip(runs.indexOf(run) + 1)
+      .where((_Run r) => r.state != StationState.closed)
+      .firstOrNull;
 
   _Run? runOf(int station) {
     for (final _Run run in runs) {
@@ -217,8 +297,11 @@ final class _Team {
     return null;
   }
 
-  TeamRun get asRun => TeamRun(
+  TeamRun asRun({int estimates = 0}) => TeamRun(
     no: no,
+    estimates: estimates,
+    isExcluded: isExcluded,
+    adjustments: List<PointsAdjustment>.unmodifiable(adjustments),
     stations: <StationRun>[
       for (final _Run run in runs)
         StationRun(
@@ -227,6 +310,8 @@ final class _Team {
           points: run.points,
           isReported: run.isReported,
           settledAt: run.settledAt,
+          wasAnswered: run.wasAnswered,
+          isOwn: run.puzzle.isOwn,
         ),
     ],
   );
@@ -247,6 +332,19 @@ final class _Run {
   DateTime? settledAt;
   bool isReported = false;
   int points = 0;
+
+  /// Der Tipp an einer Schätzstation.
+  PlanNumber? guess;
+
+  /// War sie beantwortet, bevor sie zuging? Dann zählt sie für die Coins.
+  bool wasAnswered = false;
+
+  /// Zu, für niemanden mehr Punkte.
+  void shut() {
+    wasAnswered = state == StationState.right || state == StationState.wrong;
+    state = StationState.closed;
+    points = 0;
+  }
 
   void settle(StationState end, _Member by, DateTime at) {
     state = end;

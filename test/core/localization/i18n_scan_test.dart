@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings_supplement.dart';
 import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/app_sources.dart';
 import '../../support/dart_string_literals.dart';
 
 /// i18n-Scan über `lib/` (P20).
@@ -29,7 +28,7 @@ void main() {
   final de = _keysOf(AppLanguage.de);
   final en = _keysOf(AppLanguage.en);
   final namespaces = {...de, ...en}.map((k) => k.split('.').first).toSet();
-  final sources = _sources();
+  final sources = appSources();
 
   bool resolves(Set<String> keys, String key) =>
       keys.contains(key) ||
@@ -285,15 +284,3 @@ Set<String> _keysOf(AppLanguage language) => <String>{
   ...?generatedTextListsByLanguage[language.code]?.keys,
   ...supplementTextsFor(language).keys,
 };
-
-/// Alle Dart-Dateien unter `lib/` außer der Lokalisierung selbst, nach Pfad.
-Map<String, String> _sources() {
-  final result = <String, String>{};
-  for (final file in Directory('lib').listSync(recursive: true)) {
-    if (file is! File || !file.path.endsWith('.dart')) continue;
-    final path = file.path.replaceAll(r'\', '/');
-    if (path.startsWith('lib/core/localization/')) continue;
-    result[path] = file.readAsStringSync();
-  }
-  return result;
-}
