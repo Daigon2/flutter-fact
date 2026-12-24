@@ -5,6 +5,8 @@
 /// eigene Frage an einem Fakt (`nv1-rallye-faelle.md` 2.6).
 library;
 
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/plan_occasion.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -55,6 +57,7 @@ final class RallyPlan extends _Content {
     required this.start,
     this.finish,
     this.title = '',
+    this.occasion,
     this.audience = RallyAudience.adults,
     this.duration = PlanDuration.ninety,
     this.stations = const <PlanStation>[],
@@ -76,6 +79,9 @@ final class RallyPlan extends _Content {
   /// Der Titel.
   final String title;
 
+  /// Der Anlass, `null`, wenn ihn niemand gesagt hat.
+  final PlanOccasion? occasion;
+
   /// Für wen.
   final RallyAudience audience;
 
@@ -88,6 +94,29 @@ final class RallyPlan extends _Content {
   /// Womit die nächste Runde vorbelegt ist.
   final PlanSettings settings;
 
+  /// Derselbe Plan, wo nicht anders angegeben.
+  RallyPlan copyWith({
+    CityId? cityId,
+    OwnPlace? start,
+    String? title,
+    PlanOccasion? occasion,
+    RallyAudience? audience,
+    PlanDuration? duration,
+    List<PlanStation>? stations,
+    PlanSettings? settings,
+  }) => RallyPlan(
+    cityId: cityId ?? this.cityId,
+    languageCode: languageCode,
+    start: start ?? this.start,
+    finish: finish,
+    title: title ?? this.title,
+    occasion: occasion ?? this.occasion,
+    audience: audience ?? this.audience,
+    duration: duration ?? this.duration,
+    stations: stations ?? this.stations,
+    settings: settings ?? this.settings,
+  );
+
   @override
   List<Object?> get _parts => <Object?>[
     cityId,
@@ -95,6 +124,7 @@ final class RallyPlan extends _Content {
     start,
     finish,
     title,
+    occasion,
     audience,
     duration,
     stations,
@@ -111,6 +141,9 @@ final class PlanSettings extends _Content {
     this.limit,
     this.speed = SpeedBonus.low,
     this.opensOnSite = true,
+    this.people,
+    this.appointment,
+    this.naming = RoundNaming.teams,
   });
 
   /// Wie viele Teams.
@@ -125,8 +158,41 @@ final class PlanSettings extends _Content {
   /// Öffnen sich die Fragen erst vor Ort?
   final bool opensOnSite;
 
+  /// Wie viele Leute etwa kommen, `null`, wenn niemand gefragt hat.
+  final int? people;
+
+  /// Wann, `null` heißt: steht noch nicht fest.
+  final RoundAppointment? appointment;
+
+  /// Wer ein Handy braucht.
+  final RoundNaming naming;
+
+  /// Dieselben, wo nicht anders angegeben.
+  PlanSettings copyWith({
+    int? teamCount,
+    int? people,
+    RoundAppointment? Function()? appointment,
+    RoundNaming? naming,
+  }) => PlanSettings(
+    teamCount: teamCount ?? this.teamCount,
+    limit: limit,
+    speed: speed,
+    opensOnSite: opensOnSite,
+    people: people ?? this.people,
+    appointment: appointment == null ? this.appointment : appointment(),
+    naming: naming ?? this.naming,
+  );
+
   @override
-  List<Object?> get _parts => <Object?>[teamCount, limit, speed, opensOnSite];
+  List<Object?> get _parts => <Object?>[
+    teamCount,
+    limit,
+    speed,
+    opensOnSite,
+    people,
+    appointment,
+    naming,
+  ];
 }
 
 /// Eine Station im Plan. Ihre Nummer ist ihr Platz in der Liste, ab 1.
