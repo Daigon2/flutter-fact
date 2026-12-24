@@ -95,7 +95,7 @@ void main() {
   testWidgets('der Knopf oben führt zurück', (WidgetTester tester) async {
     await pumpImprint(tester);
 
-    await tester.tap(find.bySemanticsLabel('‹ Profil'));
+    await tester.tap(find.bySemanticsLabel('Profil'));
     await tester.pump();
 
     expect(closed, 1);

@@ -27,6 +27,7 @@ class StepFlow extends StatefulWidget {
     required this.onClose,
     this.mapTop = 0,
     this.first = FlowPage.wish,
+    this.stepCount = 3,
     this.above,
     this.onHeight,
     super.key,
@@ -35,6 +36,7 @@ class StepFlow extends StatefulWidget {
   final VoidCallback onClose;
   final double mapTop;
   final FlowPage first;
+  final int stepCount;
   final Widget? above;
   final ValueChanged<double>? onHeight;
 
@@ -59,7 +61,7 @@ class StepFlowState extends State<StepFlow> {
   Widget build(BuildContext context) => StepSheet(
     page: page.index,
     step: page.step,
-    stepCount: 3,
+    stepCount: widget.stepCount,
     kind: page.kind,
     mapTop: widget.mapTop,
     above: widget.above,

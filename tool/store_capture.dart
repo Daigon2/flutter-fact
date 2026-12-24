@@ -179,11 +179,7 @@ Future<void> _capture(WidgetTester tester, StoreImage image) async {
           if (map != null) RawImage(image: map, fit: BoxFit.fill),
           ProviderScope(
             overrides: <Override>[
-              ...mockupOverrides(
-                scene,
-                language,
-                mapStandpoint: isPhone ? null : tabletMapStandpoint,
-              ),
+              ...mockupOverrides(scene, language),
               mapHostProvider.overrideWithValue(RecordingMapHost()),
               avatarFigureBuilderProvider.overrideWithValue(
                 (_) => const SizedBox.shrink(),

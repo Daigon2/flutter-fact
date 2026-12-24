@@ -237,6 +237,8 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
         },
         child: Focus(
           autofocus: true,
+          // Nur für die Pfeiltasten, kein Halt für Tab.
+          skipTraversal: true,
           child: Semantics(
             scopesRoute: true,
             namesRoute: true,

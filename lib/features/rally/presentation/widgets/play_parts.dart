@@ -77,6 +77,11 @@ abstract final class RoundPageKeys {
 String memberName(AppStrings strings, RoundSnapshot round, MemberId? id) =>
     round.memberOf(id)?.name ?? strings.text('common.coPlayer');
 
+/// Kam die Antwort [by] von jemand anderem im Team? Bei einem Handy je Team
+/// nie: Ist ein neues eingesprungen, spielte trotzdem dasselbe Team (E-876).
+bool isFromMate(RoundSnapshot round, MemberId? by) =>
+    by != round.me.id && !(round.planned?.isTeamPhones ?? false);
+
 /// Die wievielte Station des eigenen Teams das ist, ab 1. Teams laufen
 /// dieselben Stationen in verschiedener Reihenfolge.
 int placeInRoute(RoundSnapshot round, RoundStation station) =>

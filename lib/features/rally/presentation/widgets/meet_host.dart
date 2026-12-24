@@ -112,6 +112,8 @@ class _MeetHostState extends ConsumerState<MeetHost> {
   bool _isMarking = false;
 
   RoundSnapshot get _round => widget.round;
+
+  DateTime get _now => widget.open.clock?.now ?? _round.serverNow;
   PlannedRound get _planned => widget.round.planned!;
   AppStrings get _strings => ref.read(appStringsProvider);
   bool get _isBusy =>
@@ -276,7 +278,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
   @override
   Widget build(BuildContext context) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final DateTime now = widget.open.clock?.now ?? _round.serverNow;
+    final DateTime now = _now;
     if (_round.state == RoundState.running) {
       return LeadRunView(
         round: _round,
@@ -312,24 +314,27 @@ class _MeetHostState extends ConsumerState<MeetHost> {
       child: Stack(
         children: <Widget>[
           Positioned.fill(
-            child: ExcludeSemantics(
+            child: ExcludeFocus(
               excluding: edit != null,
-              child: RoundPageFrame(
-                key: ValueKey<_Step>(step),
-                title: strings.text('rally.meet.home.title'),
-                backLabel: strings.text(
-                  step == _Step.home ? 'rally.play.back' : 'common.back',
+              child: ExcludeSemantics(
+                excluding: edit != null,
+                child: RoundPageFrame(
+                  key: ValueKey<_Step>(step),
+                  title: strings.text('rally.meet.home.title'),
+                  backLabel: strings.text(
+                    step == _Step.home ? 'rally.play.back' : 'common.back',
+                  ),
+                  onBack: step == _Step.home ? widget.onClose : _back,
+                  children: <Widget>[
+                    ...widget.notices,
+                    ...switch (step) {
+                      _Step.home => _home(strings, now),
+                      _Step.missing => _missing(strings),
+                      _Step.teams => _teams(strings),
+                      _Step.phones => _phones(strings),
+                    },
+                  ],
                 ),
-                onBack: step == _Step.home ? widget.onClose : _back,
-                children: <Widget>[
-                  ...widget.notices,
-                  ...switch (step) {
-                    _Step.home => _home(strings, now),
-                    _Step.missing => _missing(strings),
-                    _Step.teams => _teams(strings),
-                    _Step.phones => _phones(strings),
-                  },
-                ],
               ),
             ),
           ),
@@ -342,7 +347,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
                 key: ValueKey<MeetEdit>(edit),
                 edit: edit,
                 round: _round,
-                today: _planned.todayAt(now),
+                cityTime: () => _planned.cityTimeAt(_now),
                 failure: widget.open.failure,
                 isBusy: _isBusy,
                 mover: _mover,

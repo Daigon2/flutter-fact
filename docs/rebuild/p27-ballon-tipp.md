@@ -256,6 +256,6 @@ zeigen“, und nah dran gibt es keinen Pfeil mehr, wie in der Quelle.
   der Karte, wenn `nfbCardIn` nach 400 ms endet, und sie blendete neu ein.
 - **Wischen über einen `Listener`** statt eines Wisch-Erkenners, wie
   `touchstart`/`touchend` der Quelle; er konkurriert nicht mit dem Tipp.
-- **Nur die helle Pille**, `mapDark` wird in der Quelle nie wahr.
+- **Pille hell oder dunkel** wie die Karte, seit P145 (E-877).
 - **Die Karte baut sich mit jeder Ortung neu**, nicht mehr nur, wenn eine
   Karte steht: Pille und nächster Fakt hängen an der Ortung.

@@ -13,6 +13,7 @@ import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
@@ -143,7 +144,7 @@ class _LibraryMoreCitiesState extends ConsumerState<LibraryMoreCities> {
       key: LibraryMoreCities.cityKey(volume.cityKey),
       button: true,
       container: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: open == null ? null : () => open(volume),
         child: Container(

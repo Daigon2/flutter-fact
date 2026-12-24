@@ -113,6 +113,29 @@ final class InMemoryRallyWorld implements PlanWorld {
       phone(person, languageCode: languageCode);
 
   @override
+  Future<List<String>> reportedTexts() async => <String>[
+    for (final RallyReport report in server.reports) ?report.text,
+  ];
+
+  @override
+  Future<TestStation> estimateOfFact() async {
+    final TestStation station = (await stations(1)).single;
+    final RallyPuzzle old = _puzzles[station.puzzleId]!;
+    server.addPuzzles(<RallyPuzzle>[
+      RallyPuzzle(
+        puzzleId: old.puzzleId,
+        versionId: old.versionId,
+        factId: old.factId,
+        cityId: old.cityId,
+        point: old.point,
+        grading: PuzzleGrading.estimate,
+        texts: old.texts,
+      ),
+    ]);
+    return station;
+  }
+
+  @override
   Future<void> revisePuzzleOf(
     TestStation station, {
     required String question,

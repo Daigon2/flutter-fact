@@ -89,7 +89,10 @@ mixin LeadSheets<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       child: Stack(
         children: <Widget>[
           Positioned.fill(
-            child: ExcludeSemantics(excluding: task != null, child: page),
+            child: ExcludeFocus(
+              excluding: task != null,
+              child: ExcludeSemantics(excluding: task != null, child: page),
+            ),
           ),
           if (task != null) ...<Widget>[
             const Positioned.fill(

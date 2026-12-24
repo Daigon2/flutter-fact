@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/row_arrow.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,7 +69,6 @@ class LibraryContinueRow extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
                       child: Row(
-                        spacing: 10,
                         children: <Widget>[
                           Expanded(
                             child: Column(
@@ -98,14 +98,8 @@ class LibraryContinueRow extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          ExcludeSemantics(
-                            child: Text(
-                              '›',
-                              style: TextStyle(
-                                fontSize: 20,
-                                color: colors.ink2,
-                              ),
-                            ),
+                          RowArrow(
+                            style: TextStyle(fontSize: 20, color: colors.ink2),
                           ),
                         ],
                       ),

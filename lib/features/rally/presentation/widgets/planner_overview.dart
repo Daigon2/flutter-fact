@@ -10,11 +10,15 @@ import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/step_answer.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
+import 'package:fact_app/features/rally/application/open_appointment.dart';
 import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/rally_planner.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/plan_route.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
@@ -97,6 +101,15 @@ class PlannerOverview extends ConsumerWidget {
           onSignIn: onSignIn,
           onClosed: onClosed,
         ),
+        if (_isArranged(ref))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: RoundNotice(
+              symbol: BookSymbols.calendar,
+              title: strings.text('rally.plan.arranged.title'),
+              text: strings.text('rally.plan.arranged'),
+            ),
+          ),
         if (_plan.stations.isNotEmpty)
           QuestionNote(planSummary(route, strings)),
         for (final PlanIssue issue in check.issues)
@@ -104,14 +117,13 @@ class PlannerOverview extends ConsumerWidget {
             _IssueRow(
               key: issueKey(issue),
               text: text,
-              fix: strings.text('rally.plan.issue.fix'),
+              fix: strings.text(
+                issue.kind == PlanIssueKind.noEstimate
+                    ? 'rally.plan.issue.write'
+                    : 'rally.plan.issue.fix',
+              ),
               isError: issue.kind.level == PlanIssueLevel.error,
-              onTap: () {
-                final PlannerStep step = issueStep(issue);
-                step == PlannerStep.station
-                    ? planner.showStation(issue.station!)
-                    : planner.edit(step);
-              },
+              onTap: () => _solve(issue, planner),
             ),
         if (canUndo)
           Padding(
@@ -125,7 +137,11 @@ class PlannerOverview extends ConsumerWidget {
           ),
         for (final (PlannerStep step, String label, String value)
             in <(PlannerStep, String, String)>[
-              (PlannerStep.stations, 'stations', '${_plan.stations.length}'),
+              (
+                PlannerStep.stations,
+                'stations',
+                stationsRowText(_plan, strings),
+              ),
               (PlannerStep.place, 'place', placeText(_plan.start, strings)),
               (
                 PlannerStep.when,
@@ -189,6 +205,32 @@ class PlannerOverview extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Gibt es zu diesem Plan schon eine Verabredung? Die behält ihre Fragen.
+  bool _isArranged(WidgetRef ref) {
+    final PlanId? id = entry.draft.base?.id;
+    return id != null &&
+        (ref.watch(appointmentsProvider).value ?? const <RoundSnapshot>[]).any(
+          (RoundSnapshot round) =>
+              round.state == RoundState.open && round.planned?.plan == id,
+        );
+  }
+
+  /// Dorthin, wo sich [issue] beheben lässt.
+  void _solve(PlanIssue issue, RallyPlannerNotifier planner) {
+    final PlannerStep step = issueStep(issue);
+    switch (issue.station) {
+      case null when issue.kind == PlanIssueKind.noEstimate:
+        planner.writeEstimate();
+      case null:
+        planner.edit(step);
+      case final int no:
+        planner.showStation(no);
+        if (step != PlannerStep.station) {
+          planner.write(step);
+        }
+    }
   }
 
   String _people(PlanSettings settings) {
@@ -297,7 +339,7 @@ class _IssueRow extends StatelessWidget {
       container: true,
       button: true,
       onTap: onTap,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: onTap,
@@ -307,7 +349,7 @@ class _IssueRow extends StatelessWidget {
           text: text,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text(
+            child: WholeWordText(
               fix,
               style: TextStyle(
                 fontSize: 13,

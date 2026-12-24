@@ -200,6 +200,15 @@ class FakeSubmissionPhotoRepository implements SubmissionPhotoRepository {
   /// Lässt das Entfernen scheitern.
   SubmissionFailureKind? failRemove;
 
+  /// Lässt das Zurückziehen scheitern.
+  SubmissionFailureKind? failWithdraw;
+
+  /// Hält das Zurückziehen an.
+  Future<void>? holdWithdraw;
+
+  /// Das nächste Zurückziehen kommt an, nur die Antwort nicht.
+  bool losesWithdrawAnswer = false;
+
   /// Alle vergebenen Plätze sind verfallen.
   void expireAll() => _expired.addAll(_places.keys);
 
@@ -247,6 +256,15 @@ class FakeSubmissionPhotoRepository implements SubmissionPhotoRepository {
     _mayLose(PhotoStep.put);
     _places[operation] = PhotoStep.confirm;
     photos[submissionId] = sha256;
+    states = <String, SubmissionPhoto>{
+      ...states,
+      submissionId: (
+        id: 'p$reserved',
+        state: SubmissionPhotoState.uploaded,
+        reason: null,
+        isReplaced: false,
+      ),
+    };
     _mayLose(PhotoStep.confirm);
   }
 
@@ -267,6 +285,29 @@ class FakeSubmissionPhotoRepository implements SubmissionPhotoRepository {
       throw SubmissionFailure(kind);
     }
     photos.remove(submissionId);
+  }
+
+  @override
+  Future<void> withdraw(String account, {required String photoId}) async {
+    calls.add('withdraw $photoId');
+    await holdWithdraw;
+    if (_stories.isOffline) {
+      throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+    }
+    if (failWithdraw case final SubmissionFailureKind kind) {
+      throw SubmissionFailure(kind);
+    }
+    final Set<String> gone = <String>{
+      for (final MapEntry<String, SubmissionPhoto> entry in states.entries)
+        if (entry.value.id == photoId) entry.key,
+    };
+    photos.removeWhere((String story, _) => gone.contains(story));
+    states = <String, SubmissionPhoto>{...states}
+      ..removeWhere((String story, _) => gone.contains(story));
+    if (losesWithdrawAnswer) {
+      losesWithdrawAnswer = false;
+      throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+    }
   }
 
   @override

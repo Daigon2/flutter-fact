@@ -248,6 +248,131 @@ final FutureProviderFamily<Uint8List?, String> creatorPhotoBytesProvider =
           : ref.watch(photoFilesProvider).read(account, file);
     });
 
+/// Was gerade zurückgezogen wird und was schon weg ist, je Kennung.
+typedef PhotoRemovals = ({Set<String> running, Set<String> gone});
+
+/// Was beim Entfernen eines eigenen Fotos herauskam (E-816).
+enum PhotoRemoval {
+  /// Es ist weg.
+  done,
+
+  /// Es blieb, oder die Antwort fehlt.
+  failed,
+
+  /// Dasselbe Foto geht gerade noch einmal zur Redaktion.
+  sending,
+
+  /// Inzwischen ist niemand oder jemand anderes angemeldet. Ob es noch ankam,
+  /// weiß die App dann nicht.
+  account,
+}
+
+/// Sagt der Anzeige der Geschichten, dass ein Foto weg ist. `lib/app/` setzt sie
+/// aus `facts` ein.
+final creatorPhotoGoneProvider = Provider<void Function(String photoId)>(
+  (ref) => (String photoId) {},
+);
+
+/// Das Entfernen eingereichter Fotos.
+final creatorPhotoRemovalsProvider =
+    NotifierProvider<CreatorPhotoRemovals, PhotoRemovals>(
+      CreatorPhotoRemovals.new,
+    );
+
+/// Besitzer von [creatorPhotoRemovalsProvider].
+///
+/// Ohne Netz merkt sich die App nichts vor: das Foto wäre weiter für alle zu
+/// sehen, und wer es loswerden will, muss das wissen.
+class CreatorPhotoRemovals extends Notifier<PhotoRemovals> {
+  static const PhotoRemovals _none = (running: <String>{}, gone: <String>{});
+
+  @override
+  PhotoRemovals build() {
+    ref.watch(creatorAccountProvider);
+    return _none;
+  }
+
+  /// Entfernt das Foto [photoId] von [account], dem Konto, das gefragt wurde.
+  /// Wer das ruft, hat vorher gefragt. `null` bei einem zweiten Tipp: die
+  /// Antwort bekommt der erste.
+  Future<PhotoRemoval?> remove(String account, String photoId) async {
+    if (!_isFor(account)) {
+      return PhotoRemoval.account;
+    }
+    if (state.running.contains(photoId) || state.gone.contains(photoId)) {
+      return null;
+    }
+    state = (running: <String>{...state.running, photoId}, gone: state.gone);
+    PhotoRemoval result = PhotoRemoval.failed;
+    try {
+      if (await _dropFromDraft(account, photoId)) {
+        await ref
+            .read(submissionPhotoRepositoryProvider)
+            .withdraw(account, photoId: photoId);
+        result = PhotoRemoval.done;
+      } else {
+        result = PhotoRemoval.sending;
+      }
+    } on SubmissionFailure catch (failure) {
+      if (failure.kind == SubmissionFailureKind.account) {
+        result = PhotoRemoval.account;
+      }
+    } finally {
+      if (ref.mounted) {
+        _settle(account, photoId, isGone: result == PhotoRemoval.done);
+      }
+    }
+    return result;
+  }
+
+  void _settle(String account, String photoId, {required bool isGone}) {
+    if (_isFor(account)) {
+      state = (
+        running: state.running.difference(<String>{photoId}),
+        gone: isGone ? <String>{...state.gone, photoId} : state.gone,
+      );
+    }
+    if (isGone) {
+      ref.read(creatorPhotoGoneProvider)(photoId);
+    }
+    // Auch nach einem Fehler: vielleicht kam es an, nur die Antwort nicht.
+    ref.invalidate(_photosOfProvider(account));
+  }
+
+  /// Nimmt das Foto auch vom Entwurf, falls es dort noch liegt. So weit kommt
+  /// es, wenn die Antwort auf das Abschicken fehlte; der nächste Versuch brächte
+  /// es sonst zurück. `false`, solange genau dieser läuft.
+  ///
+  /// Vor dem Server: wird die App dazwischen beendet, entfernt der nächste
+  /// Versuch es dort ([SubmissionAttempt.mayHavePhoto]).
+  Future<bool> _dropFromDraft(String account, String photoId) async {
+    String? storyOf(StoryDraft draft) => draft.photo?.sending?.submissionId;
+    final String? story = storyOf(ref.read(creatorDraftProvider));
+    if (story == null) {
+      return true;
+    }
+    final Map<String, SubmissionPhoto> mine = await ref
+        .read(submissionPhotoRepositoryProvider)
+        .mine(account);
+    if (!ref.mounted || !_isFor(account) || mine[story]?.id != photoId) {
+      return true;
+    }
+    if (ref.read(creatorSubmitProvider) == CreatorSubmitStatus.sending) {
+      return false;
+    }
+    await ref
+        .read(creatorDraftProvider.notifier)
+        .edit(
+          (StoryDraft draft) => storyOf(draft) == story
+              ? draft.copyWith(clearPhoto: true)
+              : draft,
+        );
+    return true;
+  }
+
+  bool _isFor(String account) => ref.read(creatorAccountProvider) == account;
+}
+
 final FutureProviderFamily<Map<String, SubmissionPhoto>, String>
 _photosOfProvider = FutureProvider.autoDispose
     .family<Map<String, SubmissionPhoto>, String>((
@@ -275,8 +400,13 @@ _photosOfProvider = FutureProvider.autoDispose
 final myStoryPhotosProvider =
     Provider.autoDispose<Map<String, SubmissionPhoto>>((ref) {
       final String? account = ref.watch(creatorAccountProvider);
-      return account == null || !ref.watch(creatorPhotosAreOnProvider)
-          ? const <String, SubmissionPhoto>{}
-          : ref.watch(_photosOfProvider(account)).value ??
-                const <String, SubmissionPhoto>{};
+      if (account == null || !ref.watch(creatorPhotosAreOnProvider)) {
+        return const <String, SubmissionPhoto>{};
+      }
+      final Set<String> gone = ref.watch(
+        creatorPhotoRemovalsProvider.select((PhotoRemovals now) => now.gone),
+      );
+      return <String, SubmissionPhoto>{
+        ...?ref.watch(_photosOfProvider(account)).value,
+      }..removeWhere((_, SubmissionPhoto photo) => gone.contains(photo.id));
     });

@@ -26,6 +26,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     FlowPage first = FlowPage.wish,
+    int stepCount = 3,
     Size size = const Size(390, 844),
     double textScale = 1,
     double mapTop = 104,
@@ -51,6 +52,7 @@ void main() {
       children: <Widget>[
         StepFlow(
           first: first,
+          stepCount: stepCount,
           mapTop: mapTop,
           above: above,
           onHeight: onHeight,
@@ -103,6 +105,13 @@ void main() {
         tester.getSemantics(find.text('Wo geht’s los?')),
         isSemantics(isHeader: true),
       );
+    });
+
+    testWidgets('E-876: eine einzelne Frage wird nicht gezählt', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, stepCount: 1);
+      expect(find.bySemanticsLabel(RegExp('^Frage ')), findsNothing);
     });
 
     testWidgets('auch auf Englisch', (WidgetTester tester) async {

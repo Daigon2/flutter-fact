@@ -130,7 +130,7 @@ class MapTopRightColumn extends StatelessWidget {
       label: label,
       onTap: label == null ? null : onTap,
       excludeSemantics: label != null,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: held,

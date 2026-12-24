@@ -7,20 +7,17 @@
 /// klappt die Karte auf; was dann dort steht, entscheidet der Aufrufer
 /// (`fact_collect_overlay.dart`).
 ///
-/// ## Abweichungen von der Quelle
-///
-/// * **Nur die helle Fassung.** Die dunkle (`mapDark`) gibt es im Neubau
-///   nicht, `mapDark` wird in der Quelle nie wahr (siehe
-///   `MapTopChrome.isDark`).
+/// Auf der dunklen Karte ist sie dunkel, `mapDark` in der Quelle (E-877).
 library;
 
 import 'dart:ui' as ui;
 
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 /// Die Pille selbst. Liest keinen Provider, wie [FactTeaserCard].
 class FactNextPill extends StatelessWidget {
@@ -48,11 +45,17 @@ class FactNextPill extends StatelessWidget {
   /// Dauer von `nfbPillIn`, `0.26s` (`:5972`).
   static const Duration popIn = Duration(milliseconds: 260);
 
-  /// `rgba(255,253,249,0.96)`, die helle Fläche (`:5966`).
-  static const Color background = Color.fromRGBO(255, 253, 249, 0.96);
+  /// Fläche und Schrift auf der hellen Karte, `:5966-5968`.
+  static const ({Color ground, Color ink}) light = (
+    ground: Color.fromRGBO(255, 253, 249, 0.96),
+    ink: Color(0xFF1A1208),
+  );
 
-  /// `#1A1208`, Schrift und Pfeil (`:5968`).
-  static const Color foreground = Color(0xFF1A1208);
+  /// Dasselbe auf der dunklen.
+  static const ({Color ground, Color ink}) dark = (
+    ground: Color.fromRGBO(28, 24, 20, 0.92),
+    ink: Color(0xFFFDF5E8),
+  );
 
   /// `0 6px 18px rgba(0,0,0,0.22)`, `:5969`.
   static const BoxShadow shadow = BoxShadow(
@@ -86,13 +89,15 @@ class FactNextPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const BorderRadius radius = BorderRadius.all(Radius.circular(999));
+    final ({Color ground, Color ink}) tone =
+        Theme.of(context).brightness == Brightness.dark ? dark : light;
     final Widget pill = Semantics(
       container: true,
       onTap: onTap,
       button: true,
       label: semanticLabel,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: DecoratedBox(
@@ -110,7 +115,7 @@ class FactNextPill extends StatelessWidget {
                 // `padding: '6px 12px 6px 7px'`, `:5964`.
                 padding: const EdgeInsets.fromLTRB(7, 6, 12, 6),
                 decoration: BoxDecoration(
-                  color: background,
+                  color: tone.ground,
                   borderRadius: radius,
                   // `border: 1.5px solid ${cs.color}`, `:5967`.
                   border: Border.all(color: style.color, width: 1.5),
@@ -132,14 +137,14 @@ class FactNextPill extends StatelessWidget {
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 13 * 0.04,
-                          color: foreground,
+                          color: tone.ink,
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const CustomPaint(
-                      size: Size(14, 14),
-                      painter: _ChevronUpPainter(),
+                    CustomPaint(
+                      size: const Size(14, 14),
+                      painter: _ChevronUpPainter(tone.ink),
                     ),
                   ],
                 ),
@@ -203,7 +208,9 @@ class FactNextPill extends StatelessWidget {
 
 /// `<path d="M3 9l4-4 4 4"/>` in einem 14er-Feld, Strich 2, runde Enden.
 class _ChevronUpPainter extends CustomPainter {
-  const _ChevronUpPainter();
+  const _ChevronUpPainter(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -215,7 +222,7 @@ class _ChevronUpPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = FactNextPill.foreground
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2 * s
         ..strokeCap = StrokeCap.round
@@ -224,5 +231,6 @@ class _ChevronUpPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ChevronUpPainter oldDelegate) => false;
+  bool shouldRepaint(_ChevronUpPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

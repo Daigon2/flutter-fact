@@ -6,22 +6,28 @@ library;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
+import 'package:fact_app/features/rally/domain/entities/round_reveal.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/station_step.dart';
+import 'package:fact_app/features/rally/presentation/own_question_text.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
+import 'package:fact_app/features/rally/presentation/widgets/station_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Richtig oder falsch, Punkte, Erklärung und der Fakt.
 ///
-/// Die Lösung steht bei einer falschen Antwort nirgends (E-440, J165).
+/// Die Lösung eines FACT-Rätsels steht bei einer falschen Antwort nirgends
+/// (E-440, J165), die einer eigenen Frage erst nach dem Ende.
 class StationResultCard extends ConsumerWidget {
   /// Erzeugt die Karte.
   const StationResultCard({
     required this.round,
     required this.station,
-    required this.fact,
     required this.onNext,
+    this.fact,
+    this.onReport,
     super.key,
   });
 
@@ -31,8 +37,11 @@ class StationResultCard extends ConsumerWidget {
   /// Die erledigte Station.
   final RoundStation station;
 
-  /// Der Fakt dazu.
-  final Widget fact;
+  /// Der Fakt dazu, `null` an einem eigenen Ort.
+  final Widget? fact;
+
+  /// Meldet, was die Leitung geschrieben hat.
+  final ValueChanged<RoundStation>? onReport;
 
   /// Geht weiter.
   final VoidCallback onNext;
@@ -45,7 +54,18 @@ class StationResultCard extends ConsumerWidget {
     final bool isSkipped = station.state == StationState.skipped;
     final RoundQuestion? question = station.question;
     final TeamAnswer? answer = station.answers.lastOrNull;
-    final String? explanation = station.explanation;
+    final OwnQuestion? own = round.planned?.summary
+        .where((StationSummary each) => each.no == station.no)
+        .firstOrNull
+        ?.own;
+    final String explanation = station.explanation ?? own?.explanation ?? '';
+    final String? about = explanation.isNotEmpty
+        ? explanation
+        : !(question?.isOwn ?? false)
+        ? strings.text('rally.answer.inFact')
+        : isRight || own != null
+        ? null
+        : strings.text('rally.own.later');
     final Color color = isRight ? colors.catGeo : colors.ink3;
     return PlayCard(
       accent: color,
@@ -115,7 +135,7 @@ class StationResultCard extends ConsumerWidget {
         ),
         const SizedBox(height: 14),
         if (answer != null) ...<Widget>[
-          if (answer.by != round.me.id) ...<Widget>[
+          if (isFromMate(round, answer.by)) ...<Widget>[
             PlayText(
               strings.text(
                 'rally.play.r.byMate',
@@ -140,19 +160,27 @@ class StationResultCard extends ConsumerWidget {
           PlayText(strings.text('rally.answer.lapsed')),
           const SizedBox(height: 12),
         ],
-        PlayText(
-          explanation != null && explanation.isNotEmpty
-              ? explanation
-              : strings.text('rally.answer.inFact'),
-        ),
-        const SizedBox(height: 14),
-        fact,
+        if (own != null && !isRight)
+          if (solutionLine(own, strings) case final String line) ...<Widget>[
+            PlayText(line, isStrong: true),
+            const SizedBox(height: 12),
+          ],
+        if (about != null) ...<Widget>[
+          PlayText(about),
+          const SizedBox(height: 14),
+        ],
+        if (station.note case final String note) ...<Widget>[
+          StationNote(note, strings: strings),
+          const SizedBox(height: 14),
+        ],
+        ?fact,
         const SizedBox(height: 16),
         PlayMainButton(
           nextLabelOf(strings, round),
           key: RoundPageKeys.next,
           onPressed: onNext,
         ),
+        OwnTextsFooter(station: station, strings: strings, onReport: onReport),
       ],
     );
   }

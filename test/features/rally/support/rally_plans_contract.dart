@@ -6,6 +6,8 @@ import 'dart:async';
 
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
+import 'package:fact_app/features/rally/domain/entities/round_action.dart';
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/plan_replacements.dart';
@@ -15,7 +17,9 @@ import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'planned_game.dart';
 import 'plans.dart';
+import 'rally_game.dart';
 import 'rally_world.dart';
 
 /// Meldet alle Tests an. [world] liefert je Aufruf eine frische Welt.
@@ -447,6 +451,99 @@ void rallyPlansContract(FutureOr<PlanWorld> Function() world) {
     // Der Inhalt liegt noch auf dem Gerät und geht als neuer Plan hinaus.
     await create(titled('Weitergeschrieben'));
     expect((await plans.list()).single.plan.title, 'Weitergeschrieben');
+  });
+
+  group('T143, „Tour speichern“:', () {
+    late RallyGame g;
+
+    setUp(() => g = RallyGame(w));
+
+    Future<SavedPlan> save(RallyPlayer player, [String? operation]) async =>
+        (await w.plans(player.person)).createFromRound(
+          g.round,
+          operation ?? newOperationId(),
+          title: 'Runde am Samstag',
+          languageCode: 'de',
+        );
+
+    test(
+      'Wer mitgespielt hat, bekommt die Stationen als eigenen Plan',
+      () async {
+        final List<RallyPlayer> all = await g.running(2, teams: 2);
+        await all.last.playAll();
+        await all.first.playAll();
+        expect((await all.first.look()).state, RoundState.finished);
+
+        final String operation = newOperationId();
+        final SavedPlan saved = await save(all.last, operation);
+        expect(saved.plan.title, 'Runde am Samstag');
+        expect(saved.plan.languageCode, 'de');
+        expect(saved.plan.cityId, w.city);
+        expect(saved.plan.start.point, w.start);
+        expect(saved.plan.settings.teamCount, 2);
+        expect(saved.plan.stations, <PlanStation>[
+          for (final TestStation station in g.stations)
+            PlanStation(
+              place: FactPlace(station.factId),
+              question: FactQuestion(station.puzzleId),
+            ),
+        ]);
+        expect(errorsOf(saved), isEmpty);
+        expect((await save(all.last, operation)).id, saved.id);
+        expect(
+          await (await w.plans(all.last.person)).list(),
+          hasLength(1),
+          reason: 'Noch einmal gesendet ist keine zweite Kopie',
+        );
+        expect(await (await w.plans(all.first.person)).list(), isEmpty);
+      },
+    );
+
+    test(
+      'Auch wer früher ging, aber keine Fremden, kein Gast und nicht vor dem '
+      'Ende',
+      () async {
+        final List<RallyPlayer> all = await g.running(2, stationCount: 4);
+        await expectLater(save(all.first), throwsA(isA<AlreadyRunning>()));
+        await all.last.leave();
+        await all.first.act(const EndRound());
+        await save(all.last);
+
+        final RallyPlayer stranger = await g.account('Fremd');
+        await expectLater(save(stranger), throwsA(isA<RoundNotFound>()));
+        if (w.whyNot(RallyAbility.guests) == null) {
+          await expectLater(
+            save(await g.guest('Gast')),
+            throwsA(isA<AccountRequired>()),
+          );
+        }
+      },
+    );
+
+    test('Bei 50 Plänen ist Schluss (T103)', () async {
+      final List<RallyPlayer> all = await g.running(2);
+      await all.first.act(const EndRound());
+      final RallyPlans own = await w.plans(all.first.person);
+      for (int i = 0; i < PlanRules.maxPlans; i++) {
+        await own.create(titled('Plan $i'), newOperationId());
+      }
+      await expectLater(save(all.first), throwsA(isA<PlanLimit>()));
+    });
+
+    test('Eine geplante Rallye gehört ihrer Leitung', () async {
+      final PlannedGame planned = PlannedGame(w);
+      final RallyPlayer tom = await planned.account('Tom');
+      final List<RallyPlayer> teams = await planned.teamsOut(
+        tom,
+        await planned.plan(tom),
+      );
+      await tom.closeRally();
+      g.round = planned.round;
+      await expectLater(
+        save(teams.first),
+        throwsA(isA<RoundRequestRejected>()),
+      );
+    });
   });
 
   test('T178: ein Gast bekommt überall dieselbe Antwort', () async {

@@ -749,7 +749,8 @@ Der Server vergleicht so (wie `rosterMatch`, mit zwei Änderungen):
 **Termin.** Gespeichert werden Datum und Uhrzeit so, wie sie auf der Uhr in der Stadt stehen, dazu die Zeitzone der Stadt.
 Es wird nie in UTC umgerechnet, also rutscht nichts über Mitternacht und auch nicht bei der Zeitumstellung (E-399).
 
-- Das Datum darf heute oder später sein. Gestartet werden kann trotzdem jederzeit, auch früher.
+- Das Datum darf heute oder später sein, für heute zählt auch die Uhrzeit in der Stadt (E-869). Wer die Seite lange offen
+  lässt, kommt mit einer vergangenen Uhrzeit nicht weiter. Gestartet werden kann trotzdem jederzeit, auch früher.
 - „Dein nächstes Event“ nimmt den nächsten Tag, darin die früheste Uhrzeit, Verabredungen ohne Uhrzeit danach. Der Tag
   ist der Kalendertag der Stadt. Steht das Handy in einer anderen Zone, ergänzt die Karte „Ortszeit München“.
 - Wir schicken keine Erinnerung und keine Nachricht, wenn sich der Termin ändert. Der geteilte Text enthält deshalb
@@ -865,6 +866,19 @@ geläutet. Jetzt: hervorgehoben ab 20 Minuten, mit dem Satz „Vielleicht steckt
 
 Ersatz für eine rote Station (T101) schlägt `replacementsFor` vor: die drei nächsten Fakten mit tauglichem Rätsel, die noch nicht im
 Plan stehen und keiner anderen Station näher als 30 m kommen.
+
+#### 2.6b Beim Bauen von R15 entschieden
+
+| Lage | Was passiert | Warum |
+|---|---|---|
+| Antwort auf eine eigene Textfrage | Artikel, Akzente, „ue“ für „ü“ und ab 5 Zeichen ein Vertipper zählen nicht, bei Ziffern schon | Die Redaktion sammelt Schreibweisen, wer eine Rallye plant, tippt eine (J330) |
+| Nachricht an die Spieler | nach jeder Erledigung, auch falsch, ausgelassen oder nur besucht. Nicht bei einer geschlossenen Station | Sie führt oft weiter. Wer danebenlag, braucht sie genauso (J331) |
+| Station ohne Frage | mit der Ankunft erledigt, Zustand `visited`, 0 Punkte. Zählt nicht als ausgelassen | Sonst kostete Lesen den Tempo-Bonus |
+| Lösung eigener Fragen | nach dem Ende für alle in „Die Antworten“ | Darüber redet man danach. Bei FACT bleibt sie verborgen (J332) |
+| Reihenfolge der Auswahl | einmal je Runde gemischt, die Kennungen danach vergeben | Im Planer steht die richtige zuerst |
+| „Fragen erst vor Ort öffnen“ ist aus | Antwort und Hinweis ohne Ankunft, der Reihe nach | Teams, die nicht laufen können, sollen auch spielen |
+| `ReportStation` | der ganze eigene Wortlaut der Station, vom Server genommen. Erst nach dem Start, auch nach dem Ende, zusammen mit den Namen fünf am Tag | Das Handy könnte einen erfundenen Text melden |
+| Tour speichern | Reihenfolge der Runde, auch für jemanden, der früher ging | Den Weg ist er trotzdem gegangen (J334) |
 
 ### 2.7 Coins und Ergebnis in der geplanten Rallye
 
@@ -989,7 +1003,7 @@ Handlungen der Leitung warten mit Absicht nicht: „Station schließen“ zehn M
 | `PlanLimit`, `RoundLimit` | `54000 plan limit`, `54000 open round limit` | was man löschen oder absagen kann |
 | `NotOnGuestList` | `22023 not on guest list` | „Dieser Name steht nicht auf der Liste oder ist schon vergeben. Frag die Spielleitung.“ |
 | `TeamTaken` | `55000 team taken` | nur Teamhandy: „Dieses Team hat schon ein Handy“. Schweigt es seit drei Minuten, fragt die App, ob dieses übernehmen soll |
-| `AppointmentPast` | `22023 appointment in the past` | „Dieser Tag ist am Treffpunkt schon vorbei. Wähl einen anderen.“ |
+| `AppointmentPast` | `22023 appointment in the past` | „Dieser Termin ist am Treffpunkt schon vorbei. Wähl einen späteren.“ |
 | `LeadLimit`, `LeadNeedsAccount` | `54000`, `42501` | Satz, Knopf verschwindet |
 | `EntryLimit` | `54000 entry limit` | „Mehr davon geht in dieser Rallye nicht.“ |
 | `TextNotAllowed` | `22023 text not allowed` | bittet um andere Worte, das Getippte bleibt stehen |
@@ -1011,7 +1025,7 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T100 | `route_cases.json` | Fairness für 2 bis 8 Teams | Werte aus 2.5, genau 1,25 ist fair | D | R13 |
 | T101 | Plan mit archiviertem Fakt, geändertem Rätsel | öffnen | rot mit Ersatz, neue Fassung ohne Meldung | V | R13 |
 | T102 | zwei Geräte, derselbe Plan | beide speichern | `PlanConflict`, keine Änderung verloren | V | R13 |
-| T103 | 50 Pläne | anlegen, duplizieren, Tour speichern | `PlanLimit` | V | R13, „Tour speichern“ mit T143 in R14 |
+| T103 | 50 Pläne | anlegen, duplizieren, Tour speichern | `PlanLimit` | V | R13, „Tour speichern“ in R15 |
 | T104 | fremder Plan | lesen, speichern, löschen, Runde anlegen | `PlanNotFound` | V | R13, „Runde anlegen“ in R16 |
 | T105 | Start und Ziel gleich, 1 km, 3 km auseinander; vier Zielgruppen, fünf Dauern | vorschlagen | Anzahl nach 2.1, Zeit höchstens Dauer plus 10 %, bei 3 km ohne Zickzack | reine Funktion in `domain/plan_suggester.dart` | R14 |
 | T106 | Änderung, App sofort beendet | neu öffnen | Änderung da und wird gesendet | P | R14 |
@@ -1051,7 +1065,7 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T140 | Team unterwegs mit Reihe ohne Netz | Leitung löst auf, Reihe kommt an | `tooLate`, Satz auf dem Handy | V, P | R18 |
 | T141 | Person geht in der Auflösung | Coins | zahlt; auch nachdem die Runde gelöscht ist | V | R18, R19 |
 | T142 | Coins: nur eigene Fragen, Leitung ohne Team, Fragen überall offen | | `too_few_stations`, `not_playing`, `places_open` | V | R18, R19 |
-| T143 | Schnellstart beendet | „Tour speichern“ als Gast, Konto, Fremde | Anmeldung, Plan, `RoundNotFound`; bei geplanter Runde kein Knopf | V, S | R14, offen: wartet auf R18 |
+| T143 | Schnellstart beendet | „Tour speichern“ als Gast, Konto, Fremde | Anmeldung, Plan, `RoundNotFound`; bei geplanter Runde kein Knopf | V, S | R15 |
 | T144 | Teamhandy | zwei Handys wählen dasselbe Team | `TeamTaken`; nirgends ein Personenname | V, S | R16, J141 |
 | T145 | 60 Mitspieler, 8 Teams | Team 3 antwortet | eigene Handys lesen sofort, andere höchstens alle 5 s | P | R19 |
 | T146 | Leitung löscht ihr Konto, mit und ohne Nachfolge | | Verabredung geht weiter, wird abgesagt | V | R19 |
