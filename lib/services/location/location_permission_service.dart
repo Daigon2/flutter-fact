@@ -18,6 +18,10 @@ enum DeviceLocationAccess {
   /// Freigegeben.
   granted,
 
+  /// Freigegeben, aber nur ungefähr: das System nennt die Lage auf ein paar
+  /// Kilometer genau. Damit lässt sich nichts sammeln (P121, E-676).
+  approximate,
+
   /// Noch offen: eine Systemabfrage würde einen Dialog zeigen.
   askable,
 
@@ -41,8 +45,13 @@ abstract interface class LocationPermissionService {
   /// Liest den Zugriff, ohne eine Systemabfrage auszulösen.
   Future<DeviceLocationAccess> checkAccess();
 
+  /// Meldet sich, wenn die Ortung des Geräts an- oder ausgeschaltet wird. Wie
+  /// es danach steht, sagt [checkAccess].
+  Stream<void> serviceChanges();
+
   /// Löst die Systemabfrage aus, wenn sie noch offen ist, und liefert das
-  /// Ergebnis.
+  /// Ergebnis. Ist nur der ungefähre Standort erlaubt, fragt sie nach dem
+  /// genauen.
   Future<DeviceLocationAccess> requestAccess();
 
   /// Öffnet die Einstellungen, die zu [reason] passen: bei [DeviceLocationAccess.serviceOff]
@@ -65,6 +74,9 @@ final class _GrantedLocationPermissionService
 
   @override
   DeviceLocationAccess? get knownAccess => DeviceLocationAccess.granted;
+
+  @override
+  Stream<void> serviceChanges() => const Stream<void>.empty();
 
   @override
   Future<DeviceLocationAccess> checkAccess() async =>

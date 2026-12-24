@@ -34,7 +34,9 @@ RoundPosition _positionOf(Ref ref) {
   switch (ref.watch(locationAccessProvider)) {
     case LocationPhase.checking || LocationPhase.requesting:
       return const PositionSearching();
-    case LocationPhase.primeCard || LocationPhase.later:
+    case LocationPhase.primeCard ||
+        LocationPhase.approximate ||
+        LocationPhase.later:
       return const PositionMissing(canAsk: true);
     // Der letzte Fund kann noch dastehen. Er gilt nicht mehr: Die Freigabe
     // ist weg, und wo die Gruppe jetzt steht, weiß niemand.
@@ -70,9 +72,7 @@ AsyncValue<RoundRoutePlanner> _plannerOf(Ref ref) {
 
 /// „Standort erlauben“ auf der Seite der Runde: dieselbe Frage wie auf der
 /// Karte, auch wenn dort schon „Später“ gewählt war.
-void askForRoundLocation(WidgetRef ref) {
-  final LocationAccessNotifier access = ref.read(
-    locationAccessProvider.notifier,
-  )..showCard();
-  reportDetached(access.allow(), origin: 'rally.setup.allow_location');
-}
+void askForRoundLocation(WidgetRef ref) => reportDetached(
+  ref.read(locationAccessProvider.notifier).turnOn(),
+  origin: 'rally.setup.allow_location',
+);

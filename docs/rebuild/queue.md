@@ -386,7 +386,8 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   `validate_puzzle` weist bekannte Lösungsmarker ab. Migration mit pgTAP.
 - [x] **P77 Messalter statt Geräteuhr beim Sammeln** (D13, P49). Erledigt am 22.12.2026: Android liefert keine monotone Fixzeit, also bleibt `p_measured_at`; unplausibles Alter heißt einmal neu messen, nie senden (`p77-messalter.md`, E-234 bis E-237).
 - [x] **P78 entfällt** (J75, 21.12.2026): keine Ausnahme „nur Deutsch“, jeder Fakt in jeder Sprache der App.
-- [?] **P79 Neuer Löschweg über die Admin-API** (D10). Wartet auf Dairens Vertrag.
+- [ ] **P79 Neuer Löschweg über die Admin-API** (D10). Sperrt beide Stores. Wird seit 24.12.2026
+  nach den Empfehlungen aus P105 als Vorschlag gebaut und kommt als Entwurf zu Dairen.
 
 ## Go-live in den Stores (Janek, 21.12.2026)
 
@@ -512,10 +513,11 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `20261223110000_base_data.sql`, Werkzeug `tool/import_pipeline_facts.dart`. Lokal liefen
   alle 50 fertigen Münchner Fakten und 77 Rätsel bis in die Lesesicht. Offen: J126, J128,
   J129, D38, D39.
-- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Tester 1 bis 5 von 6
-  sind durch (Gesamtnoten 3, 3, 4, 3 und 2, als Redaktion aber 6, siehe P141). Die 4 kommt von großer Schrift und Vorlesehilfe. Die
-  Funde von Tester 1 bis 5 sind behoben, Tester 6 läuft. Offen: die Bildschirme zum Erzählen
-  bei 200 und 300 Prozent Schrift, sie stehen noch nicht in `main_screens_large_text_test.dart`. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
+- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Alle sechs Tester
+  sind durch (Gesamtnoten 3, 3, 4, 3, 2 und 3, für die Redaktion eine 6, siehe P141, und für die
+  Reife zum Einreichen eine 5). Kein Tester sah einen Absturz, der Spaß bekam überall eine 2. Die 4 kommt von großer Schrift und Vorlesehilfe. Die
+  Funde von Tester 1 bis 5 sind behoben, die von Tester 6 in Arbeit. Danach der Nachtest mit 33
+  Abläufen auf einem neuen Bau. Die Anleitung für das echte Handy: `docs/operations/handytest.md`. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,

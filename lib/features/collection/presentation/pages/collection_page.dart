@@ -54,6 +54,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -409,6 +410,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage>
               if (volumes == null) _loadFailed(colors),
               LibraryShelfView(
                 volumes: shelf.onShelf,
+                isKnown: volumes != null,
                 moreVolumes: shelf.more,
                 onOpenVolume: (LibraryVolume volume) => setState(() {
                   _openCityKey.value = volume.cityKey;
@@ -439,7 +441,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            strings.text('library.loadFailed'),
+            ref.watch(failedTextProvider('library.loadFailed')),
             style: FactTypography.bodyText.copyWith(
               fontSize: 14,
               height: 1.45,

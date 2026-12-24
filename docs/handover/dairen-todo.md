@@ -15,7 +15,7 @@ In this order. Everything below this section is detail and background.
 | 1 | Janek's account needs the role `admin` in `private.user_roles`, once Janek has signed up in the app. One role is enough, every editor and moderator check also accepts `admin`. Janek can run the statement in the SQL editor; you only step in if that access is missing | without it no facts can go live | Must before T0, 6 |
 | 2 | Mail: Janek enters the SMTP values (sender name "FACT") if the dashboard access allows it. Yours: site URL, redirect `com.factguide.app://passwort-neu`, and paste the two mail templates | without it no tester gets a confirmation mail | Must before T0, 5 |
 | 3 | Nightly encrypted `pg_dump` plus one restore drill, before the first real content | the only backup without the Pro plan | Must before T0, 3 |
-| 4 | Say yes or no to the deletion contract, four questions in section 10 of `docs/rebuild/p105-vertrag-konto-loeschen.md` | both stores require deletion in the app; Claude builds SQL, function and app side after your yes | Must before store, 1 |
+| 4 | Say yes or no to the deletion contract, four questions in section 10 of `docs/rebuild/p105-vertrag-konto-loeschen.md` | both stores require deletion in the app; Claude builds SQL, function and app side as a draft PR, following the recommendations, so you can review the finished thing | Must before store, 1 |
 | 5 | GitHub: protected environment `release` and its secrets, as soon as Janek hands you the values | needed for the first store build | Must before store, 2 |
 | 6 | Choose macOS access and run a first iOS build | the iOS app has never been built, first builds nearly always need fixes | Must before store, 3 |
 | 7 | Set `ORS_API_KEY`, deploy `walking-route` and `place-search` | until then the app shows the straight line instead of the footpath | Should, 2 |
@@ -39,6 +39,7 @@ Can wait until after launch: D36 (P106) and D37.
 **Four short ones from the final test (24.12.2026),** all in part 2 of
 `docs/rebuild/p121-geschichten-danach.md`. Part 1 there describes the migration
 `20261223115000_story_followup.sql`: the editors can list open submissions, and there are limits per day.
+It is live since 24.12.2026 (database was empty, dump taken before). The six drafts contain it already.
 
 - **D70:** undo a decision, `reopen_submission` and `restore_fact`. Recommendation: both, with a
   reason and an audit entry.

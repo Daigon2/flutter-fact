@@ -286,6 +286,8 @@ void main() {
         'profil.deleteUnknownBody',
         // Seit J173 kurz auf der Karte, der lange Text hinter einem Link.
         'map.locPrime.short',
+        'map.gps.approximate',
+        'map.gps.serviceOff',
         'map.locPrime.detailsLink',
         'map.locPrime.details',
         'tour.journal.body',
@@ -355,6 +357,8 @@ void main() {
         // Laden ohne Netz (E-141). Die PWA nennt den Fakt dann „nicht
         // gefunden“ und zeigt im Reisebuch ein leeres Regal.
         'fact.loadFailed',
+        'failed.offline',
+        'failed.ourSide',
         'library.loadFailed',
         // Geschichte des Tages (P22). Die PWA las alles aus dem Bündel und
         // kannte weder Ladefehler noch Leere. Wortlaut wartet auf J41.

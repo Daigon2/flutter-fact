@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/localization/number_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -130,7 +131,7 @@ class DailyPage extends ConsumerWidget {
           ),
           DailyPhase.failed => plain(
             _Message(
-              text: strings.text('daily.loadFailed'),
+              text: ref.watch(failedTextProvider('daily.loadFailed')),
               action: TextButton(
                 key: retryLoadKey,
                 onPressed: session.reload,
@@ -684,7 +685,7 @@ class _CardViewState extends ConsumerState<_CardView>
                 ),
               if (state.actionFailure != null && !state.busy)
                 _Message(
-                  text: strings.text('daily.sendFailed'),
+                  text: ref.watch(failedTextProvider('daily.sendFailed')),
                   action: TextButton(
                     key: DailyPage.retryActionKey,
                     onPressed: widget.session.retry,
