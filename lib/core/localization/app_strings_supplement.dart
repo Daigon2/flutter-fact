@@ -809,6 +809,16 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das E-Mail-Programm ließ sich nicht öffnen. Schreib uns bitte an {address}.',
     'profil.deleteMailSubject': 'Konto löschen',
     'profil.deleteMailBody': 'Bitte löscht mein FACT-Konto.\n\nMein Username: ',
+    // Was beim Abmelden verloren geht, weil es nur am Gerät liegt (P121,
+    // E-634). Vorläufig, Frage J200.
+    'profil.signOutLoses':
+        'Das liegt nur auf diesem Handy und wird beim Abmelden gelöscht:',
+    'profil.signOutLoses.streak.one': 'deine Lese-Serie ({n} Tag)',
+    'profil.signOutLoses.streak.other': 'deine Lese-Serie ({n} Tage)',
+    'profil.signOutLoses.hunt': 'deine offene Schnitzeljagd',
+    'profil.signOutLoses.trip.one': 'deine Reiseliste ({n} Stadt)',
+    'profil.signOutLoses.trip.other': 'deine Reiseliste ({n} Städte)',
+    'profil.signOutLoses.draft': 'die Geschichte, die du gerade schreibst',
     // P90: Mindestalter 16 bei der Registrierung (J69). Die PWA fragt das
     // Alter nicht ab (E-242). Vorläufig, Frage J82.
     'signup.ageConfirm': 'Ich bin mindestens 16 Jahre alt.',
@@ -2091,6 +2101,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "Couldn't open your email app. Please write to us at {address}.",
     'profil.deleteMailSubject': 'Delete account',
     'profil.deleteMailBody': 'Please delete my FACT account.\n\nMy username: ',
+    'profil.signOutLoses':
+        'This is stored only on this phone and will be deleted when you sign out:',
+    'profil.signOutLoses.streak.one': 'your reading streak ({n} day)',
+    'profil.signOutLoses.streak.other': 'your reading streak ({n} days)',
+    'profil.signOutLoses.hunt': 'your unfinished scavenger hunt',
+    'profil.signOutLoses.trip.one': 'your trip list ({n} city)',
+    'profil.signOutLoses.trip.other': 'your trip list ({n} cities)',
+    'profil.signOutLoses.draft': 'the story you’re writing',
     'signup.ageConfirm': 'I am at least 16 years old.',
     'signup.errConfirmAge':
         'Please confirm that you are at least 16 years old.',

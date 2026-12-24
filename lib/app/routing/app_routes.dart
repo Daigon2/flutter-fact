@@ -44,6 +44,7 @@ import 'dart:async';
 
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/account/account_sign_out.dart';
+import 'package:fact_app/app/account/sign_out_note.dart';
 import 'package:fact_app/app/app_version.dart';
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_host.dart';
@@ -889,9 +890,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             ref.read(accountSignOutProvider.notifier).signOut(),
             origin: 'app.account.sign_out',
           ),
-          signOutNote: ref.watch(roundIsActiveProvider)
-              ? ref.watch(appStringsProvider).text('round.signOut')
-              : null,
+          signOutNote: ref.watch(signOutNoteProvider),
           // P73: bis Dairens neuer Löschweg live ist (D10), beantragt man
           // das Löschen per E-Mail. Der Schalter steht an einer Stelle.
           inAppDeletion: ref.watch(inAppAccountDeletionProvider),

@@ -578,6 +578,14 @@ void main() {
         'profil.deleteByMailOpenFailed',
         'profil.deleteMailSubject',
         'profil.deleteMailBody',
+        // Was beim Abmelden verloren geht (P121, E-634).
+        'profil.signOutLoses',
+        'profil.signOutLoses.streak.one',
+        'profil.signOutLoses.streak.other',
+        'profil.signOutLoses.hunt',
+        'profil.signOutLoses.trip.one',
+        'profil.signOutLoses.trip.other',
+        'profil.signOutLoses.draft',
         // P90: Mindestalter 16, die PWA fragt es nicht ab (E-242, J82).
         'signup.ageConfirm',
         'signup.errConfirmAge',
