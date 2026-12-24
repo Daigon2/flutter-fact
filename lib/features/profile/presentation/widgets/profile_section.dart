@@ -3,6 +3,7 @@ import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/material.dart';
 
@@ -82,7 +83,7 @@ class _ProfileSectionState extends State<ProfileSection> {
             container: true,
             excludeSemantics: true,
             onTap: _toggle,
-            child: GestureDetector(
+            child: TapArea(
               behavior: HitTestBehavior.opaque,
               onTap: _toggle,
               child: ConstrainedBox(

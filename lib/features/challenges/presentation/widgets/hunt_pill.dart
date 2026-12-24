@@ -35,6 +35,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/card_with_action.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/rolling_area.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/hunt_navigation_aids.dart';
@@ -309,7 +310,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
       container: true,
       button: true,
       expanded: _expanded,
-      child: GestureDetector(
+      child: TapArea(
         key: HuntPill.rowKey,
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _expanded = !_expanded),

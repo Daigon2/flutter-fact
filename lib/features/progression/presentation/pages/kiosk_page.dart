@@ -16,6 +16,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -745,7 +746,7 @@ class _PillButton extends StatelessWidget {
       enabled: onTap != null,
       excludeSemantics: true,
       label: semanticLabel ?? label,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(

@@ -14,6 +14,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
@@ -149,7 +150,7 @@ class _SavedRow extends ConsumerWidget {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: TapArea(
         key: LibrarySavedSection.rowKey(fact.id.value),
         behavior: HitTestBehavior.opaque,
         onTap: () => onOpen(fact, isCollected: isCollected),

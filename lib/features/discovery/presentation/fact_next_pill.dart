@@ -18,6 +18,7 @@ import 'dart:ui' as ui;
 
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:flutter/widgets.dart';
@@ -92,7 +93,7 @@ class FactNextPill extends StatelessWidget {
       button: true,
       label: semanticLabel,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: DecoratedBox(

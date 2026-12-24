@@ -314,24 +314,27 @@ class _MeetHostState extends ConsumerState<MeetHost> {
       child: Stack(
         children: <Widget>[
           Positioned.fill(
-            child: ExcludeSemantics(
+            child: ExcludeFocus(
               excluding: edit != null,
-              child: RoundPageFrame(
-                key: ValueKey<_Step>(step),
-                title: strings.text('rally.meet.home.title'),
-                backLabel: strings.text(
-                  step == _Step.home ? 'rally.play.back' : 'common.back',
+              child: ExcludeSemantics(
+                excluding: edit != null,
+                child: RoundPageFrame(
+                  key: ValueKey<_Step>(step),
+                  title: strings.text('rally.meet.home.title'),
+                  backLabel: strings.text(
+                    step == _Step.home ? 'rally.play.back' : 'common.back',
+                  ),
+                  onBack: step == _Step.home ? widget.onClose : _back,
+                  children: <Widget>[
+                    ...widget.notices,
+                    ...switch (step) {
+                      _Step.home => _home(strings, now),
+                      _Step.missing => _missing(strings),
+                      _Step.teams => _teams(strings),
+                      _Step.phones => _phones(strings),
+                    },
+                  ],
                 ),
-                onBack: step == _Step.home ? widget.onClose : _back,
-                children: <Widget>[
-                  ...widget.notices,
-                  ...switch (step) {
-                    _Step.home => _home(strings, now),
-                    _Step.missing => _missing(strings),
-                    _Step.teams => _teams(strings),
-                    _Step.phones => _phones(strings),
-                  },
-                ],
               ),
             ),
           ),

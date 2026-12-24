@@ -11,6 +11,7 @@ import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/presentation/library_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:flutter/material.dart';
@@ -232,7 +233,7 @@ class LibraryHeaderCard extends ConsumerWidget {
     ),
     excludeSemantics: true,
     onTap: onRankTap,
-    child: GestureDetector(
+    child: TapArea(
       key: rankKey,
       onTap: onRankTap,
       child: Container(

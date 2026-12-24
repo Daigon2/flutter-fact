@@ -14,6 +14,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/application/level_symbol.dart';
@@ -239,7 +240,7 @@ class _CloseButton extends StatelessWidget {
       label: label,
       onTap: () => context.pop(),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         // `context.pop()` und nicht `Navigator.pop`: ADR-004.
         onTap: () => context.pop(),

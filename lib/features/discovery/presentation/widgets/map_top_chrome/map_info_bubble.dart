@@ -398,7 +398,7 @@ class _MapInfoAction extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onPressed,
         child: Container(

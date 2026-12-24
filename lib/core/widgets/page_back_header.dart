@@ -1,6 +1,7 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:flutter/material.dart';
 
 /// Die Kopfzeile einer Leseseite: Zurück-Knopf und Titel, im Aufbau wie die
@@ -46,7 +47,7 @@ class PageBackHeader extends StatelessWidget {
               excludeSemantics: true,
               label: backLabel,
               onTap: onClose,
-              child: GestureDetector(
+              child: TapArea(
                 behavior: HitTestBehavior.opaque,
                 onTap: onClose,
                 child: ConstrainedBox(

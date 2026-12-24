@@ -13,6 +13,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
@@ -440,7 +441,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       child: Semantics(
         button: true,
         selected: selected,
-        child: GestureDetector(
+        child: TapArea(
           key: ChallengeSetupView.difficultyKey(difficulty),
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _difficulty = difficulty),
@@ -664,7 +665,7 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
       child: Semantics(
         button: true,
         selected: selected,
-        child: GestureDetector(
+        child: TapArea(
           key: ChallengeSetupView.durationKey(duration),
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _duration = duration),

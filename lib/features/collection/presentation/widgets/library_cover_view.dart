@@ -34,6 +34,7 @@ import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/library_illustrations.dart';
@@ -502,7 +503,7 @@ class LibraryCoverView extends ConsumerWidget {
     label: strings.text('wallet.backToLibrary'),
     excludeSemantics: true,
     onTap: onBack,
-    child: GestureDetector(
+    child: TapArea(
       key: backKey,
       behavior: HitTestBehavior.opaque,
       onTap: onBack,
@@ -616,7 +617,7 @@ class LibraryCoverView extends ConsumerWidget {
       label: label,
       excludeSemantics: true,
       onTap: onOpenChapters,
-      child: GestureDetector(
+      child: TapArea(
         key: chaptersKey,
         behavior: HitTestBehavior.opaque,
         onTap: onOpenChapters,
@@ -655,7 +656,7 @@ class LibraryCoverView extends ConsumerWidget {
       label: '$kicker: $title',
       excludeSemantics: true,
       onTap: onContinue,
-      child: GestureDetector(
+      child: TapArea(
         key: continueKey,
         behavior: HitTestBehavior.opaque,
         onTap: onContinue,

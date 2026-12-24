@@ -299,6 +299,7 @@ class _Pill extends StatelessWidget {
       selected: isSelected,
       container: true,
       onTap: onTap,
+      // Für die Tastatur steht darin schon das `InkWell`.
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
