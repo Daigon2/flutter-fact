@@ -15,8 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Eine Geschichte, wie die Fakt-Seite sie nach der Freigabe zeigt (P107).
 ///
 /// Dieselbe Kapsel, derselbe Titel, derselbe Absatz, dieselben Quellen. Im Kopf
-/// steht der Ballon statt eines Bildes: welche Stadt es wird und ob ein Foto
-/// dazukommt, entscheidet sich erst mit der Freigabe (J172). Was die Seite dazu an Knöpfen hat
+/// steht das eigene Foto (P127) oder der Ballon: welche Stadt es wird,
+/// entscheidet sich erst mit der Freigabe (J172). Was die Seite dazu an Knöpfen hat
 /// (Vorlesen, Merken, Sammeln), gehört nicht in eine Vorschau.
 class FactStoryPreview extends ConsumerWidget {
   /// Erzeugt sie.
@@ -27,6 +27,7 @@ class FactStoryPreview extends ConsumerWidget {
     required this.categoryId,
     this.author,
     this.balloon,
+    this.picture,
     super.key,
   });
 
@@ -49,6 +50,10 @@ class FactStoryPreview extends ConsumerWidget {
   /// Bild hat; ohne ihn wäre dort nur der Verlauf.
   final Widget? balloon;
 
+  /// Das eigene Foto. Es füllt den Kopf wie das Bild eines Fakts, und der Ballon
+  /// macht ihm Platz.
+  final Widget? picture;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
@@ -70,10 +75,11 @@ class FactStoryPreview extends ConsumerWidget {
               tint: look?.color,
               palette: palette,
               height: FactPage.heroMinHeight,
+              image: picture,
             ),
           ),
         ),
-        if (balloon case final Widget balloon)
+        if (balloon case final Widget balloon when picture == null)
           Positioned(
             top: MediaQuery.paddingOf(context).top,
             left: 0,

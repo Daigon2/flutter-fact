@@ -18,6 +18,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
+import 'package:fact_app/features/creator/application/creator_photo_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
@@ -91,6 +92,10 @@ class FactApp extends ConsumerWidget {
 
     // P126: die eigene Runde mit Freunden, nur mit dem Schalter `rally`.
     ref.listen<void>(rallyBackgroundProvider, (_, _) {});
+
+    // P127: räumt Fotos ohne Entwurf weg und holt eines zurück, bei dem Android
+    // die App während der Kamera beendet hat.
+    ref.listen<Future<void>>(creatorPhotoStartProvider, (_, _) {});
 
     // P40: löscht die Daten eines Kontos am Gerät, sobald es nicht mehr
     // angemeldet ist.

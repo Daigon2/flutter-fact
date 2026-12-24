@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/features/creator/application/creator_photo_providers.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
@@ -14,6 +15,8 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.d
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_finish.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_name.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_photo_crop.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_where.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_write.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
@@ -21,6 +24,8 @@ import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
+import 'package:fact_app/services/photos/photo_preparer.dart';
+import 'package:fact_app/services/photos/photo_source.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -198,8 +203,12 @@ class _EntranceState extends ConsumerState<_Entrance> {
           story,
           note: note,
           newId: ref.read(creatorOperationIdProvider),
+          // Vielleicht hängt dort ein Foto von einem anderen Handy.
+          mayHavePhoto: ref.read(creatorPhotosAreOnProvider),
         );
     }
+    // Ein Foto, das noch beim Zuschneiden ist, gehörte zur alten.
+    ref.read(creatorPhotoDeskProvider.notifier).cancel();
     unawaited(ref.read(creatorDraftProvider.notifier).replace(draft));
     setState(() => _now = _Arrival.open);
   }
@@ -332,6 +341,23 @@ class _FlowState extends ConsumerState<_Flow> {
         setState(() => _sent = (category: _category, status: now));
       }
     });
+    // Mit einem anderen Foto, oder ohne, gilt der alte Fehler nicht mehr.
+    ref.listenManual(
+      creatorDraftProvider.select((StoryDraft draft) => draft.photo?.file),
+      (_, _) => setState(() => _failure = null),
+    );
+    // Auch eines, das schon vor dem Öffnen der Seite scheiterte.
+    ref.listenManual(
+      creatorPhotoDeskProvider.select((PhotoDesk desk) => desk.trouble),
+      (_, PhotoTrouble? trouble) {
+        if (trouble != null) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => unawaited(_tellTrouble(trouble)),
+          );
+        }
+      },
+      fireImmediately: true,
+    );
     // Ab hier geladen, damit Schalter und Münzen in der Vorschau schon dastehen.
     ref.listenManual(storyTermsProvider, (_, _) {});
     _category = _categoryOf(draft);
@@ -339,6 +365,14 @@ class _FlowState extends ConsumerState<_Flow> {
   }
 
   late final StreamSubscription<MapCameraView> _settled;
+
+  Future<void> _tellTrouble(PhotoTrouble trouble) async {
+    if (!mounted) {
+      return;
+    }
+    ref.read(creatorPhotoDeskProvider.notifier).acknowledge();
+    await showPhotoTrouble(context, ref, trouble);
+  }
 
   /// Eine Stelle von der Hauptkarte bringt keinen Namen mit. Sobald diese Karte
   /// steht, weiß sie ihn. Beim Schritt „Wo?“ fragt `CreatorWhere` selbst.
@@ -488,6 +522,22 @@ class _FlowState extends ConsumerState<_Flow> {
       return;
     }
     setState(() => _failure = failure);
+    if (failure != null && failure.isAboutPhoto) {
+      await showPhotoFailure(
+        context,
+        ref,
+        failure,
+        onSendWithout: () => unawaited(_sendWithoutPhoto(showsName: showsName)),
+        onLater: widget.page.onClose,
+      );
+    }
+  }
+
+  Future<void> _sendWithoutPhoto({required bool showsName}) async {
+    await dropPhoto(ref);
+    if (mounted) {
+      await _send(showsName: showsName);
+    }
   }
 
   @override
@@ -496,11 +546,16 @@ class _FlowState extends ConsumerState<_Flow> {
       creatorDraftProvider.select((StoryDraft draft) => draft.step),
     );
     final ({FactCategory? category, CreatorSubmitStatus status})? sent = _sent;
+    final OpenPhoto? photo = ref.watch(
+      creatorPhotoDeskProvider.select((PhotoDesk desk) => desk.open),
+    );
     return PopScope(
       // Beim Ort entscheidet `CreatorWhere`, dort kann noch die Suche offen sein.
-      canPop: sent != null || step == StoryStep.place,
+      canPop: sent != null || (step == StoryStep.place && photo == null),
       onPopInvokedWithResult: (bool didPop, _) {
-        if (!didPop && step != StoryStep.place) {
+        if (!didPop && photo != null) {
+          ref.read(creatorPhotoDeskProvider.notifier).cancel();
+        } else if (!didPop && step != StoryStep.place) {
           _back(step);
         }
       },
@@ -518,9 +573,17 @@ class _FlowState extends ConsumerState<_Flow> {
                   duration: creatorMotion(context, 220),
                   switchInCurve: creatorCurve,
                   child: KeyedSubtree(
-                    key: ValueKey<Object>(sent == null ? step : 'sent'),
+                    key: ValueKey<Object>(
+                      sent != null
+                          ? 'sent'
+                          : photo == null
+                          ? step
+                          : 'photo',
+                    ),
                     child: sent == null
-                        ? _step(step)
+                        ? photo == null
+                              ? _step(step)
+                              : CreatorPhotoCrop(photo: photo)
                         : CreatorSent(
                             category: sent.category,
                             status: sent.status,

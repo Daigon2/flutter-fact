@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/features/creator/application/creator_photo_providers.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/place_search_providers.dart';
 import 'package:fact_app/features/creator/application/story_name_providers.dart';
@@ -14,6 +16,7 @@ import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/pages/creator_page.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -30,12 +33,14 @@ import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../support/fake_location.dart';
+import '../fake_photos.dart';
 import '../fake_submission_repository.dart';
 
 /// Der Creator auf einem erfundenen Telefon (P107): Karte, Suche, Ortung und
@@ -47,6 +52,17 @@ class CreatorHarness {
       FakeLocationPermissionService();
   final InMemoryCreatorDraftStore store = InMemoryCreatorDraftStore();
   final FakePlaceSearch search = FakePlaceSearch();
+
+  /// Fotos (P127): `null` heißt Schalter aus, wie ab Werk. Siehe [withPhotos].
+  FakePhotoPreparer? preparer;
+  final FakePhotoSource camera = FakePhotoSource();
+  final FakePhotoFiles files = FakePhotoFiles();
+  late final FakeSubmissionPhotoRepository photos =
+      FakeSubmissionPhotoRepository(server);
+
+  /// Schaltet Fotos ein. [picture] ist das Bild, das Kamera und Auswahl liefern.
+  void withPhotos(ui.Image picture, {int width = 1600, int height = 1200}) =>
+      preparer = FakePhotoPreparer(picture, width: width, height: height);
 
   /// Der Satz unter dem Suchfeld, der den Suchdienst nennt (P109).
   String searchCredit = photonCreditKey;
@@ -191,6 +207,15 @@ class CreatorHarness {
           creatorAccountProvider.overrideWith((ref) => who),
           creatorEntryProvider.overrideWith(() => _FirstEntry(entry)),
           creatorClockProvider.overrideWithValue(() => now),
+          creatorPhotosAreOnProvider.overrideWithValue(preparer != null),
+          submissionPhotoRepositoryProvider.overrideWithValue(photos),
+          photoFilesProvider.overrideWithValue(files),
+          photoSourceProvider.overrideWithValue(camera),
+          if (preparer case final FakePhotoPreparer preparer)
+            photoPreparerProvider.overrideWithValue(preparer),
+          creatorPhotoSettingsProvider.overrideWithValue(
+            () async => events.add('settings'),
+          ),
           if (host != null) mapHostProvider.overrideWithValue(host),
           submissionRepositoryProvider.overrideWithValue(server),
           creatorUsernameProvider.overrideWithValue(username),
@@ -243,6 +268,10 @@ class CreatorHarness {
       body: draft.body.trim(),
       source: draft.source.trim(),
       categoryId: draft.categoryId,
+      picture: switch (draft.photo?.file) {
+        final String file when preparer != null => CreatorPhotoPicture(file),
+        _ => null,
+      },
       balloon: CreatorBalloon(
         headSize: 84,
         category: switch (draft.categoryId) {
