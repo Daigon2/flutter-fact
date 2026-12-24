@@ -309,7 +309,7 @@ Iterable<PlanIssue> _ofStations(RallyPlan plan, StationFacts facts) sync* {
           final PlanIssueKind? problem = _problemOf(puzzle);
           if (problem != null) {
             yield issue(problem);
-          } else if (_soundsLikeEntry(puzzle!.question, puzzle.hint ?? '')) {
+          } else if (mayNeedEntry(puzzle!)) {
             yield issue(PlanIssueKind.mayNeedEntry);
           }
         }
@@ -469,6 +469,10 @@ bool _isAnswerTooLong(String text) => _isLonger(text, PlanRules.maxAnswer);
 
 bool _isTooLarge(PlanNumber? number) =>
     number != null && number.thousandths.abs() > PlanRules.maxThousandths;
+
+/// Klingt [puzzle] nach Eintritt oder einem Aufstieg?
+bool mayNeedEntry(StationPuzzle puzzle) =>
+    _soundsLikeEntry(puzzle.question, puzzle.hint ?? '');
 
 bool _soundsLikeEntry(String question, String hint) =>
     question.contains(_entry) || hint.contains(_entry);

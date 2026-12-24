@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -261,14 +263,16 @@ void main() {
                 find.descendant(of: line, matching: find.byType(RichText)),
               );
               expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+              // № und Zahl haben verschiedene Schriften und damit nicht
+              // dieselbe Oberkante.
+              final List<TextBox> boxes = paragraph.getBoxesForSelection(
+                TextSelection(baseOffset: 0, extentOffset: text.length),
+              );
               expect(
-                paragraph
-                    .getBoxesForSelection(
-                      TextSelection(baseOffset: 0, extentOffset: text.length),
-                    )
-                    .map((TextBox box) => box.top)
-                    .toSet(),
-                hasLength(1),
+                boxes.map((TextBox box) => box.top).reduce(math.max),
+                lessThan(
+                  boxes.map((TextBox box) => box.bottom).reduce(math.min),
+                ),
                 reason: '$text bricht nicht um',
               );
               expect(

@@ -56,6 +56,50 @@ void main() {
     expect(seen, const Size(640, 800));
   });
 
+  group('der Schutzrand einer Kamera am Bildschirmrand (E-873)', () {
+    Future<EdgeInsets> insideWith(WidgetTester tester, Size size) async {
+      tester.view.padding = const FakeViewPadding(left: 53, top: 24);
+      tester.view.viewPadding = const FakeViewPadding(left: 53, top: 24);
+      addTearDown(tester.view.reset);
+      late EdgeInsets inside;
+      await pump(
+        tester,
+        size,
+        Builder(
+          builder: (BuildContext context) {
+            inside = MediaQuery.paddingOf(context);
+            expect(MediaQuery.viewPaddingOf(context), inside);
+            return const SizedBox.expand();
+          },
+        ),
+      );
+      return inside;
+    }
+
+    testWidgets('rückt eine Spalte weit weg davon nicht zur Seite', (
+      tester,
+    ) async {
+      expect(
+        await insideWith(tester, const Size(1280, 800)),
+        const EdgeInsets.only(top: 24),
+      );
+    });
+
+    testWidgets('bleibt, wo die Seite bis an den Rand reicht', (tester) async {
+      expect(
+        await insideWith(tester, const Size(600, 400)),
+        const EdgeInsets.only(left: 53, top: 24),
+      );
+    });
+
+    testWidgets('zählt nur, soweit er in die Spalte ragt', (tester) async {
+      expect(
+        await insideWith(tester, const Size(720, 400)),
+        const EdgeInsets.only(left: 13, top: 24),
+      );
+    });
+  });
+
   testWidgets('Drehen behält den Zustand', (tester) async {
     await pump(
       tester,

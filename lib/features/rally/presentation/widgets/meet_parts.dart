@@ -31,10 +31,10 @@ String joinedNames(AppStrings strings, List<String> names) => names.length < 2
         },
       );
 
-/// Wie die Leitung heißt, mitten im Satz.
+/// Wie die Leitung heißt, mitten im Satz. Leiten mehrere, ist es die erste.
 String leadName(AppStrings strings, RoundSnapshot round) {
   for (final RoundMember member in round.present) {
-    if (member.isLead) {
+    if (member.isHost) {
       return member.name ?? strings.text('rally.meet.guest.host');
     }
   }
@@ -106,6 +106,9 @@ class TeamFlag extends StatelessWidget {
     Color(0xFF4A5160),
   ];
 
+  /// Die Farbe von Team [no].
+  static Color colorOf(int no) => _colors[(no - 1) % _colors.length];
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Container(
@@ -113,7 +116,7 @@ class TeamFlag extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: _colors[(no - 1) % _colors.length],
+        color: colorOf(no),
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
       child: Text(
@@ -175,6 +178,8 @@ class AppointmentCard extends StatelessWidget {
         children: <Widget>[
           if (round.state == RoundState.running)
             RoundKicker(strings.text('rally.meet.home.running'))
+          else if (round.state == RoundState.revealing)
+            RoundKicker(strings.text('rally.reveal.own.title'))
           else if (days != null)
             RoundKicker(dayWord(strings, days)),
           Semantics(

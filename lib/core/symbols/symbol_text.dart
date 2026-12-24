@@ -30,7 +30,8 @@ InlineSpan coinSpan({required double fontSize}) => WidgetSpan(
   ),
 );
 
-/// Ein Text mit einem Zeichen davor, das mit ihm umbricht und wächst.
+/// Ein Text mit einem Zeichen davor oder dahinter, das mit ihm umbricht und
+/// wächst.
 ///
 /// Vorgelesen wird nur [text]. Wie bei `WholeWordText` bricht kein Wort.
 class SymbolText extends StatelessWidget {
@@ -43,7 +44,17 @@ class SymbolText extends StatelessWidget {
     this.colors,
     this.textAlign,
     super.key,
-  });
+  }) : isAfter = false;
+
+  /// Mit dem Zeichen hinter dem Text, wie dem Pfeil auf einem Knopf.
+  const SymbolText.after(
+    this.text, {
+    required AppSymbol this.symbol,
+    required this.style,
+    this.colors,
+    this.textAlign,
+    super.key,
+  }) : isAfter = true;
 
   /// Mit der Münze statt eines Zeichens.
   const SymbolText.coin(
@@ -52,13 +63,17 @@ class SymbolText extends StatelessWidget {
     this.textAlign,
     super.key,
   }) : symbol = null,
-       colors = null;
+       colors = null,
+       isAfter = false;
 
   /// Der Text.
   final String text;
 
   /// Das Zeichen, `null` für die Münze.
   final AppSymbol? symbol;
+
+  /// Ob es hinter dem Text steht.
+  final bool isAfter;
 
   /// Der Stil. Er braucht Größe und Farbe.
   final TextStyle style;
@@ -73,21 +88,22 @@ class SymbolText extends StatelessWidget {
   Widget build(BuildContext context) => KeepWordsWhole(
     child: Text.rich(
       TextSpan(
-        children: <InlineSpan>[
-          if (symbol case final AppSymbol symbol)
-            symbolSpan(
-              symbol,
-              fontSize: style.fontSize!,
-              colors: colors ?? SymbolColors.ink(style.color!),
-            )
-          else
-            coinSpan(fontSize: style.fontSize!),
-          TextSpan(text: ' $text'),
-        ],
+        children: isAfter
+            ? <InlineSpan>[TextSpan(text: '$text '), _symbol]
+            : <InlineSpan>[_symbol, TextSpan(text: ' $text')],
       ),
       style: style,
       textAlign: textAlign,
       semanticsLabel: text,
     ),
   );
+
+  InlineSpan get _symbol => switch (symbol) {
+    final AppSymbol symbol => symbolSpan(
+      symbol,
+      fontSize: style.fontSize!,
+      colors: colors ?? SymbolColors.ink(style.color!),
+    ),
+    null => coinSpan(fontSize: style.fontSize!),
+  };
 }

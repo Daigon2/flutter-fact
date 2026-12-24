@@ -148,7 +148,11 @@ class QuestionCard extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         PlayText(
-          strings.text('rally.play.q.teamRule'),
+          strings.text(
+            question?.isEstimate ?? false
+                ? 'rally.guess.rule'
+                : 'rally.play.q.teamRule',
+          ),
           textAlign: TextAlign.center,
         ),
         if (hintNeedsNet) ...<Widget>[

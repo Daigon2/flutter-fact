@@ -176,6 +176,29 @@ once they are on, so they need more thought.
   - **D105:** one bonus per team, paid to the account whose phone holds the team when the round ends. Recommendation: yes.
   - **D106:** delete the guest list in the closing transaction instead of after 30 days, also when a round is cancelled.
     Recommendation: yes. The app already tells people that the list is gone after the rally.
+- **D107 to D109 (rally, leading a round underway, not in draft #121 yet, nothing is live):** full text in
+  `docs/rebuild/nv1-rallye.md`, 5.8.
+  - **D107:** one append-only table `app.rally_news` for messages, extensions, closed stations and corrections, with
+    `news_read` on members and teams. Recommendation: yes.
+  - **D108:** corrections and closed stations change the score only through the server's own calculation, and `extend`
+    carries its number so two leads cannot extend twice at once. Recommendation: yes.
+  - **D109:** up to three leads (account required, creator protected), and immediate deletion that pays open coins first,
+    with a receipt that outlives the round. Recommendation: yes.
+- **D110 to D112 (rally, the finale, not in draft #121 yet, nothing is live):** full text in
+  `docs/rebuild/nv1-rallye.md`, 5.9.
+  - **D110:** the server calculates the steps of the finale and sends only the current one. The round stores a counter
+    (`reveal_step`), later values, guesses and places never leave the server early. Recommendation: yes.
+  - **D111:** the decision who gets coins is fixed when the finale starts, in the same transaction. Recommendation: yes.
+  - **D112:** members may turn the pages after 30 minutes without a lead, and end the rally once everything is shown.
+    Recommendation: yes.
+- **D113 to D115 (rally, the planner, not in draft #121 yet, nothing is live):** full text in
+  `docs/rebuild/nv1-rallye.md`, 5.10.
+  - **D113:** add `occasion`, `people`, `naming`, `starts_on` and `starts_at` to `app.rally_plans`, all nullable.
+    Recommendation: yes, otherwise the app asks the same questions twice.
+  - **D114:** `rally_save_plan` accepts incomplete plans and past dates and refuses only limits, `rally_open_planned`
+    stays strict. Recommendation: yes.
+  - **D115:** autosave sends the whole plan about a second after the last change. Rate limit of roughly 30 calls a
+    minute per account. Recommendation: yes.
 
 That makes seven drafts. **Suggested order:** #130 (account deletion, needed for version 1), #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).

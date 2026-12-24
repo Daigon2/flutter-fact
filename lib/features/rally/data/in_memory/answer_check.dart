@@ -1,6 +1,8 @@
 /// Antworten lesen wie der Server (`20261216110000_puzzle_answers.sql`).
 library;
 
+import 'package:fact_app/features/rally/domain/typed_number.dart';
+
 const List<String> _germanNumbers = <String>[
   'null',
   'eins',
@@ -83,13 +85,6 @@ final RegExp _punctuation = RegExp('[.,;:!?\'’‘ʼ´`"„“”«»‚‹›]
 final RegExp _space = RegExp(r'\s+');
 final RegExp _noLetter = RegExp(r'[^\p{L}]', unicode: true);
 final RegExp _shortNumber = RegExp(r'^[0-9]{1,2}$');
-final RegExp _plainNumber = RegExp(r'^[+-]?[0-9]+([.,][0-9]+)?$');
-final RegExp _germanThousands = RegExp(
-  r'^[+-]?[0-9]{1,3}(\.[0-9]{3})+(,[0-9]+)?$',
-);
-final RegExp _englishThousands = RegExp(
-  r'^[+-]?[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$',
-);
 
 /// Groß- und Kleinschreibung, Satzzeichen und Leerraum zählen nicht, Zahlwörter
 /// bis zwanzig und Ja und Nein sind in beiden Sprachen dasselbe.
@@ -128,15 +123,5 @@ num? readNumber(String text, String languageCode) {
     final String word = normalizeAnswer(raw);
     return _shortNumber.hasMatch(word) ? num.parse(word) : null;
   }
-  final bool english = languageCode == 'en';
-  if ((english ? _englishThousands : _germanThousands).hasMatch(raw)) {
-    return num.parse(
-      english
-          ? raw.replaceAll(',', '')
-          : raw.replaceAll('.', '').replaceAll(',', '.'),
-    );
-  }
-  return _plainNumber.hasMatch(raw)
-      ? num.parse(raw.replaceAll(',', '.'))
-      : null;
+  return readDigits(raw, languageCode);
 }

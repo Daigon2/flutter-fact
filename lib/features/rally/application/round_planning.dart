@@ -7,6 +7,7 @@ import 'package:fact_app/features/rally/application/open_appointment.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
 import 'package:fact_app/features/rally/application/round_sending.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
@@ -18,20 +19,25 @@ import 'package:fact_app/features/rally/domain/value_objects/name_folding.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Die eigenen Pläne, aus denen sich eine Runde machen lässt, der jüngste
-/// zuerst. Ohne Konto oder Server: keine.
-final FutureProvider<List<SavedPlan>> playablePlansProvider =
+/// Alle eigenen Pläne, auch unfertige, der jüngste zuerst. Ohne Konto: keine.
+final FutureProvider<List<SavedPlan>> allPlansProvider =
     FutureProvider<List<SavedPlan>>((Ref ref) async {
-      final RallyPlans plans = ref.watch(rallyPlansProvider);
       try {
-        return <SavedPlan>[
-          for (final SavedPlan saved in await plans.list())
-            if (RallyPlanCheck(saved.plan, saved.factOf).isPlayable) saved,
-        ];
+        return await ref.watch(rallyPlansProvider).list();
       } on AccountRequired {
         return const <SavedPlan>[];
       }
     }, retry: (_, _) => null);
+
+/// Die eigenen Pläne, aus denen sich eine Runde machen lässt.
+final FutureProvider<List<SavedPlan>> playablePlansProvider =
+    FutureProvider<List<SavedPlan>>(
+      (Ref ref) async => <SavedPlan>[
+        for (final SavedPlan saved in await ref.watch(allPlansProvider.future))
+          if (RallyPlanCheck(saved.plan, saved.factOf).isPlayable) saved,
+      ],
+      retry: (_, _) => null,
+    );
 
 /// Was an einem neuen Namen für die Gästeliste nicht geht.
 enum GuestProblem {
@@ -165,9 +171,20 @@ class RoundPlanningNotifier extends Notifier<RoundPlanning> {
     return const RoundPlanning();
   }
 
-  /// Aus welchem Plan. Sein Titel ist der Vorschlag für die Runde.
-  void choosePlan(SavedPlan plan) =>
-      state = state._with(plan: plan, title: plan.plan.title);
+  /// Aus welchem Plan. Sein Titel ist der Vorschlag für die Runde. Was der
+  /// Planer schon gefragt hat, gilt gleich mit (R14).
+  void choosePlan(SavedPlan plan) {
+    final PlanSettings settings = plan.plan.settings;
+    state = settings.people == null
+        ? state._with(plan: plan, title: plan.plan.title)
+        : state._with(
+            plan: plan,
+            title: plan.plan.title,
+            naming: settings.naming,
+            appointment: () => settings.appointment,
+            pickedTeams: settings.teamCount,
+          );
+  }
 
   /// Wer ein Handy braucht.
   void chooseNaming(RoundNaming naming) => state = state._with(naming: naming);
@@ -228,7 +245,7 @@ class RoundPlanningNotifier extends Notifier<RoundPlanning> {
         state = state._with(failure: failure);
         if (failure is PlanConflict || failure is PlanNotFound) {
           // Ein anderes Gerät hat den Plan geändert.
-          ref.invalidate(playablePlansProvider);
+          ref.invalidate(allPlansProvider);
         }
       }
       return null;

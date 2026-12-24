@@ -5900,7 +5900,7 @@ eine Fundstelle.
 | E-475 | **Der Prototyp verspricht Gästen in einer Runde Coins, die sie nie bekommen.** | 2 | eigener Text (P126) |
 | E-476 | **Das Ergebnis sagt nicht, warum es keinen Abschlussbonus gab.** | 3 | behoben: Der Endstand nennt der eigenen Gruppe den Grund; der Entwurf PR 121 liest `speed_refused` |
 | E-478 | **Der rote Knopf brach bei sehr großer Schrift mitten im Wort.** | 2 | behoben (P126) |
-| E-479 | **Bei größter Schrift auf 320 px bricht „Mein Profil“ im Wort**, und die Leiste einer Runde liegt über einem Teil der Kartenrechte. | 3 | offen |
+| E-479 | **Bei größter Schrift auf 320 px brach „Mein Profil“ im Wort**, und die Leiste einer Runde lag über einem Teil der Kartenrechte. Beides seit P121 und E-752 bis E-754 behoben, am 24.12.2026 nachgeprüft. | 3 | behoben |
 | E-480 | **`PrimaryButton` blendet sich gesperrt nicht selbst ab**, das war Sache des Aufrufers. Seit P133 ist er gesperrt von selbst grau und flach, 15 eigene Abblendungen sind weg. | 3 | behoben |
 | E-481, E-482 | **Zwei Regeln im Plan des Rundgangs waren falsch:** Ein vom Server abgelehnter Stopp kann nicht wieder aufgehen, und eine geplante Rückfrage konnte nie erscheinen. | 2 | Plan berichtigt |
 | E-483 | **Stopps, die es nicht mehr gibt, fielen still aus dem Vorschlag.** | 2 | behoben (P125) |
@@ -6086,9 +6086,9 @@ eine Fundstelle.
 | E-812 | **Ein schon freigegebenes Foto an einer neuen Fassung steht nicht in der Liste.** Die Redaktion gibt die Fassung frei, ohne es zu sehen. | 3 | offen, D100 |
 | E-816 | **Das eigene Foto lässt sich nach dem Erscheinen nirgends entfernen.** `remove_submission_photo` gibt es im Entwurf, einen Knopf nicht. | 2 | offen, vor dem Einschalten bauen (D103) |
 | E-817 | **`report_submission_photo` meldet vier Fälle mit demselben Code 22023.** Die App unterscheidet sie am englischen Satz. | 3 | umgangen, D102 |
-| E-818 | **Wer als Gast eine Geschichte meldet, bekommt nur „Anmelden“,** beim Foto auch die Support-Adresse. | 4 | offen |
+| E-818 | **Wer als Gast eine Geschichte meldet, bekam nur „Anmelden“.** Jetzt wie beim Foto mit Support-Adresse und Mail, die Nummer steht im Betreff. | 4 | behoben |
 | E-821 | **Dieselbe Kategorie hatte je nach Seite ein anderes Zeichen.** Karte, Kopfbild, Startseite, Einführung und Reisebuch führten eigene Tabellen. Jetzt kommt alles aus `FactCategory`. | 3 | behoben (P140, Teil 1) |
-| E-822 | **Die Store-Bilder zeigen noch Emojis und das alte Kirchenblau** (`tool/store_bilder/szene.js`). Neu erzeugen, wenn alle vier Teile fertig sind. | 3 | offen (P140) |
+| E-822 | **Die Store-Bilder zeigten noch Emojis und das alte Kirchenblau.** Neu erzeugt, die Zeichen kommen jetzt bei jedem Lauf aus der App (`tool/store_bilder/zeichen.dart`). Dazu Reihen für Tablets mit 7 und 10 Zoll. | 3 | behoben (P140) |
 | E-823 | **Die Emojis der Geschichte gehörten zu keinem der vier Teile** (Vorlesen, Standort, Hingehen, Freischalten, Damals und heute). | 3 | behoben (P140, Teil 2) |
 | E-824 | **Der Haken am gesammelten Ballon war ein Schriftzeichen, das in den Schriften der App fehlt.** Jetzt ist er gezeichnet. | 3 | behoben (P140, Teil 1) |
 | E-826 | **Der Tempo-Bonus der Rallye kannte nur zwei Plätze.** Mit dem dritten Team im Ziel wäre das Ergebnis abgestürzt. Jetzt 50, 30, 20, ab dem vierten 10. | 2 | behoben (P126, R16) |
@@ -6099,15 +6099,48 @@ eine Fundstelle.
 | E-838 | **Bei großer Schrift bestand der Knopf „Tipps“ in der Jagdpille nur aus dem Emoji,** ohne das Wort für die Sprachausgabe. Ein eigener Test dafür fehlt. | 3 | behoben (P140, Teil 2) |
 | E-839 | **Gold, Bernstein und die gefaltete Karte lagen auf hellen Kacheln unter 3 zu 1.** Alle drei sind dunkler, der Kontrasttest misst sie auf allen drei Gründen. | 4 | behoben (P140, Teil 4) |
 | E-840 | **An der Rallye-Station fehlte neben „Sammeln geht nur vor Ort“ das Zeichen.** Jetzt steht dort die Nadel, mit Test. | 4 | behoben (P140, Teil 4) |
-| E-841 | **Den Schriften der App fehlen `✓` und `▾`, `№` gibt es nur in Nunito SemiBold.** Der Buchrücken setzt „№ 1“ in JetBrains Mono, im Testbild steht dort ein Kästchen. Auf dem Gerät müsste eine Systemschrift einspringen, ungeprüft. | 4 | offen |
-| E-842 | **`trophy_catalog.dart` trägt noch Emojis, kein Bildschirm benutzt es.** Löschen oder beim Einbau umstellen. | 4 | offen |
+| E-841 | **`✓ ✗ → ♥ ♡ ▾ ▲` fehlen in allen Schriften der App, `№` in neun von zehn.** Jetzt gezeichnet (`text_symbols.dart`), `№` aus Nunito SemiBold. `font_characters_test.dart` prüft die Texte gegen die Schriften. | 4 | behoben |
+| E-842 | **Den Trophäenkatalog zeigte kein Bildschirm.** Gelöscht samt Daten, Generatorblock und Tests. | 4 | behoben |
 | E-845 | **Android-Tablets waren auf Hochkant gesperrt,** über eine Ausnahme, die mit targetSdk 37 endet. | 3 | behoben (P143) |
 | E-846 | **Dialoge und zwei Blätter hatten keine Höchstbreite** und zogen sich über das ganze Tablet. | 3 | behoben (P143) |
 | E-847 | **Beim Drehen rechnete der Kartennachweis mit neuer Breite und alter Lage der Pille.** Der Abstand wurde negativ, im Debug-Build brach der Aufbau ab. | 3 | behoben (P143) |
 | E-848 | **Das Namensschild in der Geschichten-Vorschau warf bei reduzierter Bewegung einen Fehler, sobald sich die Breite änderte.** | 3 | behoben (P143) |
-| E-849 | **Kurze Meldungen unten gehen auf Tablets über die volle Breite.** Nur Optik. | 4 | offen |
-| E-853 | **Die Emojis der Startorte und die Texte `tour.start.here` und `tour.start.other` zeigt seit P133 kein Bildschirm mehr.** Das Feld ist aus Generator und Datei entfernt. Die zwei Schlüssel können weg, sobald die Texte aufgeräumt werden. | 4 | Feld behoben, Schlüssel offen |
-| E-854 | **Beim Beitritt als Gast ist die Lücke zwischen zwei Hinweisen etwa doppelt so groß wie sonst.** Schon vor P140 so, Ursache nicht untersucht. | 4 | offen |
+| E-849 | **Kurze Meldungen unten gingen auf Tablets über die volle Breite.** Jetzt 520 breit und mittig (`AppWindowTheme`), Handys unverändert. | 4 | behoben |
+| E-853 | **Handgepflegte Texte, die niemand mehr zeigt.** Sechs Schlüssel entfernt, `unused_texts_test.dart` hält neue draußen. In den erzeugten Dateien bleiben die aus der PWA. | 4 | behoben |
+| E-854 | **Beim Beitritt als Gast war die Lücke zwischen zwei Hinweisen doppelt so groß.** Ein leerer Platzhalter für J141 zählte als Zeile. | 4 | behoben |
+| E-857 | **Der Plan gab der Leitung unterwegs Antworten und Punkte, gegen J245.** Ihr Stand enthält beides nicht mehr. | 2 | behoben (P126, R17) |
+| E-858 | **War das letzte Team fertig, endete die Rallye sofort,** eine Korrektur der Leitung kam zu spät. Jetzt steht das Finale dazwischen, bis zum ersten aufgedeckten Platz lässt sich korrigieren. | 2 | behoben (P126, R18) |
+| E-859 | **Nach einer verlorenen Antwort hätte die App eine Korrektur doppelt gebucht.** `RoundAction.addsUp` behält jetzt die Kennung. | 1 | behoben (P126, R17) |
+| E-860 | **Gehen, Absetzen und Mitspielerliste kannten nur eine Leitung** und hätten Vertretungen ihr Team genommen. Jetzt `isHost` und `isLead`. | 2 | behoben (P126, R17) |
+| E-861 | **Ohne eigenes Netz hätte die Leitung nach 20 Minuten alle Teams für still gehalten.** Gemessen wird mit der Serverzeit des letzten Stands. | 2 | behoben (P126, R17) |
+| E-862 | **Eine geschlossene Station zählte in Karte, Fortschritt und Ergebnis noch mit.** | 2 | behoben (P126, R17) |
+| E-863 | **Wer nur leitete, sah im Ergebnis „0 Punkte“ und eine leere Stationskarte.** | 3 | behoben (P126, R17) |
+| E-864 | **Rückfragen der Rallye brachen bei Schrift 3,0 mitten im Wort um.** | 3 | behoben (P126, R17) |
+| E-865 | **Die acht Bilder ohne Text und die Feature-Grafik in `docs/store/screenshots/google-play/` zeigen noch Emojis und das alte Kirchenblau.** Sie fallen weg, sobald die neue Reihe eingereicht wird (J310). | 3 | offen |
+| E-866 | **Die Karte in den Store-Bildern ist eine bereinigte ältere Aufnahme,** auf dem Handy steht die Figur höher als heute. Vor dem Einreichen neu aufnehmen und `tool/store_bilder/karten.py` nachziehen. Auf dem Tablet-Bild „Jeden Morgen“ verdecken die Türme außerdem zwei Knöpfe. | 3 | offen |
+| E-869 | **Eine Rallye lässt sich für heute auf eine vergangene Uhrzeit legen.** Um 19:25 Uhr waren 10:00 bis 18:00 wählbar, `meet_questions.dart` und `in_memory_planned.dart` prüfen nur den Tag. | 3 | in Arbeit (P145) |
+| E-870 | **Die Karte meldet „Schnitzeljagd geschafft!“ auch bei 0 von 3 gelösten Rätseln.** Das Ergebnis sagt „Schnitzeljagd beendet“ (J312). | 4 | in Arbeit (P145) |
+| E-871 | **Im Kiosk bleibt der Reiter „Profil“ am Handy nach dem Antippen rechts abgeschnitten.** Die Reihe rollt nicht mit. | 4 | in Arbeit (P145) |
+| E-872 | **Nach dem Drehen ins Querformat stand die Figur manchmal unter der Tab-Leiste.** Bei 3 von 18 Drehungen, eine einzige Nachfrage nach 300 ms reichte nicht. Rest von E-682. Jetzt wird bis 4 Sekunden lang viermal gefragt, 22 Drehungen am Emulator ohne Fehler. | 3 | behoben (P145), am echten Tablet zu prüfen |
+| E-873 | **Quer rückten Seiten auf Tablets mit Kamera am Rand nach rechts,** und der Streifen daneben rollte nicht. Der Schutzrand galt in der Spalte weiter. | 3 | behoben (P145) |
+| E-874 | **Mit der Tab-Taste ist die App kaum bedienbar.** Auf der Startseite erreicht sie nichts, bei der Anmeldung nur die Felder, und die Auswahl ist nicht zu sehen. Vermutlich, weil viele Knöpfe reine `GestureDetector` sind. | 3 | in Arbeit (P145) |
+| E-875 | **Wo auf der Karte die Figur steht, ist das Mausrad auch in anderen Tabs tot.** Dort liegt die WebView der Figur noch sichtbar im Fenster, Finger gehen. | 4 | in Arbeit (P145) |
+| E-876 | **Rallye, Kleinigkeiten.** „Zurück“ ohne „‹“ auf zwei Seiten, „Frage 1 von 1“ bei Einzelfragen, „Mitspieler“ statt des Teamnamens, Farben von Löwen und Füchsen fast gleich, leere Karte ohne Netz ohne Hinweis. | 4 | in Arbeit (P145) |
+| E-877 | **Karte und Reisebuch, Kleinigkeiten.** Tageskreis und Pille verdecken Ballons, Pille bleibt im Dunkeln weiß, Zahl auf Haufen blass, „+1000“ ohne Punkt, Einband „Tinte“ im Dunkeln kaum zu sehen. | 4 | in Arbeit (P145) |
+| E-878 | **Der Dialog „Wirklich abmelden?“ steht quer nicht ganz mittig und sagt am Tablet „auf diesem Handy“.** | 4 | in Arbeit (P145) |
+| E-881 | **Der Buchstabe `č` (Sečovlje bei Piran) fehlt in neun von zehn Schriftdateien.** Das Gerät hilft mit seiner Schrift aus. Betrifft jede Stadt mit slawischen Namen, Abhilfe wären Schriftdateien mit mehr Zeichen. | 4 | offen |
+| E-882 | **`rally.meet.failed` zeigt kein Bildschirm.** Ausnahme in `unused_texts_test.dart`. Anzeigen oder löschen. | 4 | offen |
+| E-883 | **Wer als Gast einen Kommentar oder eine Person melden will, bekommt weiter nur „Anmelden“.** Ob Gäste beide Stellen erreichen, ist nicht geprüft. | 4 | offen |
+| E-889 | **Der gespielte Server rechnete den Bonus fürs Ankommen immer mit „niedrig“,** egal was im Plan stand. | 2 | behoben (P126, R18) |
+| E-890 | **Die Regel T135 sah für die ganze Siegerehrung einen Schritt vor.** Ein Tippen hätte alles verraten, jetzt kommt jeder Platz einzeln. | 2 | behoben (P126, R18) |
+| E-891 | **Korrekturen waren in der ganzen Auflösung erlaubt.** Ein Team hätte einen schon gezeigten Platz verlieren können. | 2 | behoben (P126, R18) |
+| E-892 | **Ein Doppeltipp auf „Nächster Platz“ hätte zwei Plätze auf einmal gezeigt.** | 2 | behoben (P126, R18) |
+| E-893 | **Der rote Hauptknopf im Spiel war 44 statt 48 Punkte hoch.** | 3 | behoben (P126, R18) |
+| E-894 | **Bei 320 × 568 und Schrift 3,0 brachen Teamname und Textknöpfe der Rallye mitten im Wort um.** | 3 | behoben (P126, R18) |
+| E-895 | **Im Probebetrieb spielten die Teams nicht, wenn jedes Team ein Handy hat.** Die gespielte Person hielt ihr eigenes Handy für einen Menschen. | 3 | behoben (P126, R18) |
+| E-897 | **Eine Rallye aus dem Planer hätte zwei Entwürfe bekommen,** weil sie eine Kennung vom Handy und eine vom Server hat. Beide meinen jetzt denselben. | 2 | behoben (P126, R14) |
+| E-898 | **Ohne Netz hätte der Planer „keine Geschichten“ gemeldet,** weil die gewählte Stadt dann unbekannt ist. Jetzt gilt die Stadt der Geschichten im Umkreis von 20 km. | 2 | behoben (P126, R14) |
+| E-899 | **Auf Englisch stand im Planer „3 teams in all of 4“,** der Text war für eine andere Stelle geschrieben. | 3 | behoben (P126, R14) |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |

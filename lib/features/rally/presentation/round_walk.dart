@@ -68,14 +68,17 @@ final class RoundWalk {
     final RoundStation? at = find(_at);
     if (_result == null && at != null && !_left.contains(at.no)) {
       switch (at.state) {
-        case StationState.right || StationState.wrong:
+        case StationState.right || StationState.wrong || StationState.guessed:
           _result = at.no;
         case StationState.skipped when !_skipped.contains(at.no):
           _teamMovedOn = true;
         default:
       }
     }
-    if (find(_result) case final RoundStation station) {
+    // Was die Leitung geschlossen hat, zählt nicht mehr. Ein Ergebnis dazu
+    // wäre falsch.
+    if (find(_result) case final RoundStation station
+        when station.state != StationState.closed) {
       return ReadingResult(station);
     }
     for (final RoundStation station in round.stations) {
@@ -127,6 +130,7 @@ final class RoundWalk {
             if (stepOf(round, station, waiting) case final StationStep step
                 when station.state == StationState.right ||
                     station.state == StationState.wrong ||
+                    station.state == StationState.guessed ||
                     step == StationStep.open ||
                     step == StationStep.secondTry)
               AtStation(station, step),

@@ -7,6 +7,7 @@ import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -172,13 +173,22 @@ class FactPuzzleSection extends ConsumerWidget {
     // Bei großer Schrift nähme „Gelöst!“ dem Namen daneben den Platz (E-620).
     final bool solvedBelow =
         solved && MediaQuery.textScalerOf(context).scale(10) > 14;
-    final Widget state = WholeWordText(
-      solved ? strings.text('puzzle.solved') : '›',
-      style: FactTypography.heading.copyWith(
-        fontSize: solved ? 13 : 22,
-        color: solved ? colors.ink2 : colors.redText,
-      ),
-    );
+    final Widget state = solved
+        ? SymbolText(
+            strings.text('puzzle.solved'),
+            symbol: TextSymbols.check,
+            style: FactTypography.heading.copyWith(
+              fontSize: 13,
+              color: colors.ink2,
+            ),
+          )
+        : WholeWordText(
+            '›',
+            style: FactTypography.heading.copyWith(
+              fontSize: 22,
+              color: colors.redText,
+            ),
+          );
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(

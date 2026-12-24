@@ -11,6 +11,7 @@ import 'package:fact_app/app/routing/restored_pages.dart';
 import 'package:fact_app/app/shell/story_voice_guard.dart';
 import 'package:fact_app/app/theme/app_reduced_motion.dart';
 import 'package:fact_app/app/theme/app_text_scale.dart';
+import 'package:fact_app/app/theme/app_window_theme.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
@@ -168,9 +169,11 @@ class FactApp extends ConsumerWidget {
               child: AppReducedMotion(
                 child: AppTextScale(
                   size: textSize,
-                  child: hold == null
-                      ? scoped
-                      : LaunchVeil(hold: hold, child: scoped),
+                  child: AppWindowTheme(
+                    child: hold == null
+                        ? scoped
+                        : LaunchVeil(hold: hold, child: scoped),
+                  ),
                 ),
               ),
             );
