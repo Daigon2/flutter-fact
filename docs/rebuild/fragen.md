@@ -1218,6 +1218,10 @@ Regeln gelten für ihn genauso.
   gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
 - **J299 Im Kiosk zeigt jede Ware sich selbst in ihrer Farbe. Passt das?** **Empfehlung, so gebaut:** ja.
 
+### J328 Name des Fotografen auf Store-Bild 5 (E-915)
+**Empfehlung, so gebaut:** ja, klein am Rand wie der Kartennachweis. Die Lizenz verlangt den Namen, und
+jedes Store-Bild kann einzeln gezeigt werden.
+
 ### J320 bis J324 Der Planer der Rallye (P126, R14)
 - **J320 Zeigt der Planer Titel von Geschichten?** **Empfehlung, so gebaut:** nie, nur Ort, Anreißer
   und Kategorie. Ob jemand nur leitet, fragt erst die Verabredung, und ein Titel verrät manchmal die

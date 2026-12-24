@@ -6117,7 +6117,7 @@ eine Fundstelle.
 | E-863 | **Wer nur leitete, sah im Ergebnis „0 Punkte“ und eine leere Stationskarte.** | 3 | behoben (P126, R17) |
 | E-864 | **Rückfragen der Rallye brachen bei Schrift 3,0 mitten im Wort um.** | 3 | behoben (P126, R17) |
 | E-865 | **Die acht Bilder ohne Text und die Feature-Grafik in `docs/store/screenshots/google-play/` zeigen noch Emojis und das alte Kirchenblau.** Sie fallen weg, sobald die neue Reihe eingereicht wird (J310). | 3 | offen |
-| E-866 | **Die Karte in den Store-Bildern ist eine bereinigte ältere Aufnahme,** auf dem Handy steht die Figur höher als heute. Vor dem Einreichen neu aufnehmen und `tool/store_bilder/karten.py` nachziehen. Auf dem Tablet-Bild „Jeden Morgen“ verdecken die Türme außerdem zwei Knöpfe. | 3 | offen |
+| E-866 | **Die Karte in den Store-Bildern war eine bereinigte ältere Aufnahme.** Am 24.12.2026 mit der heutigen Karte neu gebaut, die Türme geben auf „Jeden Morgen“ die Knöpfe frei. Dabei fiel auf, dass Bild 1 Karte ohne Nachweis zeigte, der steht jetzt da. Für Apple fehlen noch Aufnahmen vom iPhone. | 4 | behoben |
 | E-869 | **Eine Rallye lässt sich für heute auf eine vergangene Uhrzeit legen.** Um 19:25 Uhr waren 10:00 bis 18:00 wählbar, `meet_questions.dart` und `in_memory_planned.dart` prüfen nur den Tag. | 3 | in Arbeit (P145) |
 | E-870 | **Die Karte meldet „Schnitzeljagd geschafft!“ auch bei 0 von 3 gelösten Rätseln.** Das Ergebnis sagt „Schnitzeljagd beendet“ (J312). | 4 | in Arbeit (P145) |
 | E-871 | **Im Kiosk bleibt der Reiter „Profil“ am Handy nach dem Antippen rechts abgeschnitten.** Die Reihe rollt nicht mit. | 4 | in Arbeit (P145) |
@@ -6141,6 +6141,8 @@ eine Fundstelle.
 | E-897 | **Eine Rallye aus dem Planer hätte zwei Entwürfe bekommen,** weil sie eine Kennung vom Handy und eine vom Server hat. Beide meinen jetzt denselben. | 2 | behoben (P126, R14) |
 | E-898 | **Ohne Netz hätte der Planer „keine Geschichten“ gemeldet,** weil die gewählte Stadt dann unbekannt ist. Jetzt gilt die Stadt der Geschichten im Umkreis von 20 km. | 2 | behoben (P126, R14) |
 | E-899 | **Auf Englisch stand im Planer „3 teams in all of 4“,** der Text war für eine andere Stelle geschrieben. | 3 | behoben (P126, R14) |
+| E-915 | **Store-Bild 5 zeigte ein fremdes Foto ohne den Namen des Fotografen.** Jetzt steht unten am Rand der Nachweis (J328), Text aus `city_pictures.dart`. Urheber und Lizenz des Hintergrundfotos der dunklen Reihe fehlen weiter, sie bleibt gesperrt. | 2 | behoben |
+| E-916 | **Im Reisebuch klebt am Handy der Pfeil „›“ am langen Titel der „Geschichte des Tages“** und sitzt über der Textmitte. | 4 | offen |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
