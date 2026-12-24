@@ -31,6 +31,7 @@ import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_way_target_pin.dart';
 import 'package:fact_app/features/discovery/presentation/location_status_layer.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
+import 'package:fact_app/features/discovery/presentation/map_credit.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
@@ -379,8 +380,11 @@ void main() {
       final Size screen =
           tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(rect.left, MapAttribution.sideInset);
-      expect(rect.bottom, screen.height - barHeight - MapAttribution.bottomGap);
-      expect(find.text('© OpenStreetMap · © OpenMapTiles'), findsOneWidget);
+      expect(rect.bottom, screen.height - barHeight - MapCredit.gap);
+      expect(
+        find.text('©\u00A0OpenStreetMap · ©\u00A0OpenMapTiles'),
+        findsOneWidget,
+      );
       // Ein Tipp trifft ihn und nicht eine Ebene darüber.
       final Finder chipFinder = find.descendant(
         of: attribution,
@@ -555,8 +559,11 @@ void main() {
           (widget) => widget is MapTopChrome,
         );
         final int overlayIndex = stack.children.indexWhere(
-          (widget) =>
-              widget is Positioned && widget.child == huntOverlayStandIn,
+          (widget) => switch (widget) {
+            Positioned(child: AnchorTarget(:final Widget child)) =>
+              child == huntOverlayStandIn,
+            _ => false,
+          },
         );
         expect(overlayIndex, greaterThan(mapIndex));
         expect(overlayIndex, lessThan(chromeIndex));

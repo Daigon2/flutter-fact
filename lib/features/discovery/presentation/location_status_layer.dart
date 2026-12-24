@@ -13,11 +13,13 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
+import 'package:fact_app/features/discovery/presentation/map_credit.dart';
 import 'package:fact_app/features/discovery/presentation/map_stories_missing.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,9 +119,10 @@ class LocationStatusLayer extends ConsumerWidget {
             height: fitsStrip ? mapCardFreeStrip - 16 : null,
             left: 14,
             right: isLarge ? 74 : 14,
+            // Bis zum Kartennachweis hinunter.
             bottom: fitsStrip
                 ? null
-                : LocationPrimeCard.bottomOffsetFor(safe.bottom),
+                : safe.bottom + MapCredit.maxHeight + 2 * MapCredit.gap,
             child: Align(
               alignment: Alignment.topCenter,
               child: AnchorTarget(
@@ -179,9 +182,10 @@ class LocationPrimeLayer extends ConsumerWidget {
         Positioned(
           left: 10,
           right: 10,
-          // Höchstens bis unter die Uhr, dann rollt der Text darin.
-          top: safe.top + 8,
-          bottom: LocationPrimeCard.bottomOffsetFor(safe.bottom),
+          // Höchstens bis unter die Uhr und den Kartennachweis, dann rollt der
+          // Text darin.
+          top: safe.top + MapAttribution.infoSize + 2 * MapCredit.gap,
+          bottom: mapCardBottom(safe.bottom),
           child: Align(
             alignment: Alignment.bottomCenter,
             child: AnchorTarget(

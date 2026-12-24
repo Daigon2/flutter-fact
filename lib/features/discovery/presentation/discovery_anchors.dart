@@ -90,10 +90,27 @@ abstract final class DiscoveryAnchors {
   static const AnchorId compass = AnchorId('compass');
 
   /// Was unten auf der Karte steht: Pille, Karte oder Hinweis. An dieser und
-  /// den nächsten beiden Kennungen misst der Kreis der Tagesgeschichte seinen
-  /// Platz (P134). Das Tutorial fragt sie nicht ab, sie fehlen also in
-  /// [values], und sie sind nur da, solange etwas zu sehen ist.
+  /// den nächsten Kennungen messen der Kreis der Tagesgeschichte (P134) und der
+  /// Kartennachweis (E-754) ihren Platz, siehe `map_neighbours.dart`. Das
+  /// Tutorial fragt sie nicht ab, sie fehlen also in [values], und sie sind nur
+  /// da, solange etwas zu sehen ist.
   static const AnchorId bottomCard = AnchorId('bottom-card');
+
+  /// Die Pille der Schnitzeljagd oder der Runde mit Freunden, siehe
+  /// [bottomCard]. Angemeldet auch leer, dann ist sie null hoch.
+  static const AnchorId gameCard = AnchorId('game-card');
+
+  /// Karte oder Blatt eines laufenden Rundgangs, siehe [bottomCard].
+  static const AnchorId tourCard = AnchorId('tour-card');
+
+  /// Der Kreis der Tagesgeschichte, siehe [bottomCard].
+  static const AnchorId dailyCircle = AnchorId('daily-circle');
+
+  /// Der Name der Stadt oben, siehe [bottomCard].
+  static const AnchorId city = AnchorId('city');
+
+  /// Der sichtbare Kartennachweis, Text oder „i“, siehe [bottomCard].
+  static const AnchorId mapCredit = AnchorId('map-credit');
 
   /// Die Standort-Anzeige oben, siehe [bottomCard].
   static const AnchorId locationStatus = AnchorId('location-status');
