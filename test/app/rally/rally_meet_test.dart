@@ -153,6 +153,14 @@ void main() {
     expect(news.whereType<PointsAdjusted>(), hasLength(1));
     expect(news.whereType<StationWasClosed>(), hasLength(1));
     expect(find.byType(RoundNewsCard), findsOneWidget);
+
+    // Ungelesen sagt es auch die Karte im Spielen-Tab, gelesen nicht mehr.
+    await app.go(const ChallengesRoute().location);
+    expect(find.text('Neues von der Spielleitung'), findsWidgets);
+    await app.go(const RallyRoundRoute().location);
+    await app.tap(find.byKey(RoundNewsCard.readKey));
+    await app.go(const ChallengesRoute().location);
+    expect(find.text('Neues von der Spielleitung'), findsNothing);
     trial.dispose();
     await app.close();
   });

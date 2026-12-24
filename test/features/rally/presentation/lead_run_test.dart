@@ -237,7 +237,7 @@ void main() {
       expect(find.text('Noch niemand war da'), findsNWidgets(2));
       await tapRound(tester, find.byKey(LeadRunSheet.stationKey(done.no)));
       expect(find.text('${done.place} schließen?'), findsOneWidget);
-      expect(find.textContaining('auch bei Löwen'), findsOneWidget);
+      expect(find.textContaining('auch für Löwen'), findsOneWidget);
       expect((await sight()).stations.any((s) => s.isClosed), isFalse);
       await tapRound(tester, find.byKey(confirmRoundKey));
       expect((await sight()).station(done.no)!.isClosed, isTrue);

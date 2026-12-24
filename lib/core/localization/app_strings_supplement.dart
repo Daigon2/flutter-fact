@@ -1839,7 +1839,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.lead.close.closed': 'Schon geschlossen',
     'rally.lead.close.ask': '{place} schließen?',
     'rally.lead.close.askPoints':
-        'Punkte von dort fallen weg, auch bei {teams}.',
+        'Punkte von dort fallen weg, auch für {teams}.',
     'rally.lead.close.askEnd':
         'Danach hat kein Team mehr etwas vor sich, und die Rallye ist zu Ende.',
     'rally.lead.close.askFinal': 'Zurück geht es nicht.',
