@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:fact_app/app/onboarding/widgets/tutorial_geometry.dart';
 import 'package:fact_app/app/onboarding/widgets/tutorial_palette.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 
 /// Die Kurve der Quelle für Spot und Blase, `cubic-bezier(.2,.8,.2,1)`.
@@ -253,25 +255,25 @@ class _DemoBalloon extends StatelessWidget {
               height: 34,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: TutorialPalette.demoBalloon,
+                color: Color(FactCategory.hist.colorArgb),
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0x59FFFFFF), width: 2),
-                boxShadow: const <BoxShadow>[
+                boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: TutorialPalette.demoBalloonDark,
-                    offset: Offset(0, 2),
+                    color: Color(FactCategory.hist.darkColorArgb),
+                    offset: const Offset(0, 2),
                   ),
-                  BoxShadow(
+                  const BoxShadow(
                     color: Color(0x73000000),
                     offset: Offset(0, 3),
                     blurRadius: 12,
                   ),
                 ],
               ),
-              child: const Text(
-                '🏛️',
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(fontSize: 18, height: 1),
+              child: SymbolIcon(
+                FactCategory.hist.symbol,
+                size: 34 * symbolInBalloon,
+                colors: SymbolColors.argb(FactCategory.hist.symbolArgb),
               ),
             ),
             Container(

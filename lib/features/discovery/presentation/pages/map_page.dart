@@ -1394,6 +1394,13 @@ class _MapPageState extends ConsumerState<MapPage> {
       MediaQuery.paddingOf(context).bottom,
     );
 
+    final Size screen = MediaQuery.sizeOf(context);
+    final ({double left, double right}) huntSides = mapCardSides(
+      screenWidth: screen.width,
+      screenHeight: screen.height,
+      inset: 12,
+    );
+
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -1489,11 +1496,11 @@ class _MapPageState extends ConsumerState<MapPage> {
         // wenn während einer Jagd gesammelt wird.
         if (widget.huntOverlay case final Widget pill)
           Positioned(
-            left: 12,
+            left: huntSides.left,
             right: MapTopChrome.cardRightInset(
               context,
               bottomOffset: huntBottom,
-              inset: 12,
+              inset: huntSides.right,
             ),
             bottom: huntBottom,
             child: AnchorTarget(

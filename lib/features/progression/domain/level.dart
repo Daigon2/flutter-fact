@@ -1,8 +1,9 @@
 /// Das Level zu einer XP-Zahl.
 ///
 /// Die Schwellen sind `FACT_LEVELS` aus `storage.jsx:335-346`, die Rechnung
-/// `getLevelInfo` aus `storage.jsx:394-402`. Namen und Symbole stehen seit
-/// P35 in [levelTiers], gebraucht von der Level-Blase und „Dein Weg“.
+/// `getLevelInfo` aus `storage.jsx:394-402`. Die Namen stehen seit P35 in
+/// [levelTiers], gebraucht von der Level-Blase und „Dein Weg“. Das Zeichen
+/// einer Stufe liefert `application/level_symbol.dart`.
 final class LevelInfo {
   /// Erzeugt eine Auskunft.
   const LevelInfo({required this.level, required this.percent});
@@ -69,7 +70,7 @@ LevelInfo levelForXp(int xp) {
 /// Zahl aus der Migration; ändert sich die Regel, fällt er.
 const int xpPerStory = 10;
 
-/// Ein Level mit Schwelle, Namen und Symbol, `FACT_LEVELS` aus
+/// Ein Level mit Schwelle und Namen, `FACT_LEVELS` aus
 /// `storage.jsx:335-346`.
 ///
 /// Die Namen sind Daten der Quelle und keine i18n-Schlüssel, deshalb tragen
@@ -82,7 +83,6 @@ final class LevelTier {
     required this.xp,
     required this.nameDe,
     required this.nameEn,
-    required this.icon,
   });
 
   /// Die Levelnummer ab 1.
@@ -96,84 +96,21 @@ final class LevelTier {
 
   /// Der Name auf Englisch.
   final String nameEn;
-
-  /// Das Symbol, ein Emoji.
-  final String icon;
 }
 
 /// Die zehn Level in der Reihenfolge der Quelle. Die Schwellen sind dieselben
 /// wie in [levelThresholds]; ein Test hält beide gleich.
 const List<LevelTier> levelTiers = <LevelTier>[
-  LevelTier(
-    level: 1,
-    xp: 0,
-    nameDe: 'Tagestourist',
-    nameEn: 'Day Tourist',
-    icon: '🎒',
-  ),
-  LevelTier(
-    level: 2,
-    xp: 50,
-    nameDe: 'Neugieriger',
-    nameEn: 'Curious',
-    icon: '🗺',
-  ),
-  LevelTier(
-    level: 3,
-    xp: 120,
-    nameDe: 'Entdecker',
-    nameEn: 'Explorer',
-    icon: '🔍',
-  ),
-  LevelTier(
-    level: 4,
-    xp: 220,
-    nameDe: 'Stadtspürer',
-    nameEn: 'City Sleuth',
-    icon: '📖',
-  ),
-  LevelTier(
-    level: 5,
-    xp: 350,
-    nameDe: 'Einheimischer',
-    nameEn: 'Local',
-    icon: '🏘',
-  ),
-  LevelTier(
-    level: 6,
-    xp: 520,
-    nameDe: 'Insider',
-    nameEn: 'Insider',
-    icon: '🗣',
-  ),
-  LevelTier(
-    level: 7,
-    xp: 750,
-    nameDe: 'Stadtkenner',
-    nameEn: 'City Expert',
-    icon: '🎓',
-  ),
-  LevelTier(
-    level: 8,
-    xp: 1050,
-    nameDe: 'Chronist',
-    nameEn: 'Chronicler',
-    icon: '📜',
-  ),
-  LevelTier(
-    level: 9,
-    xp: 1450,
-    nameDe: 'Botschafter',
-    nameEn: 'Ambassador',
-    icon: '🌍',
-  ),
-  LevelTier(
-    level: 10,
-    xp: 2000,
-    nameDe: 'Legende',
-    nameEn: 'Legend',
-    icon: '🏛',
-  ),
+  LevelTier(level: 1, xp: 0, nameDe: 'Tagestourist', nameEn: 'Day Tourist'),
+  LevelTier(level: 2, xp: 50, nameDe: 'Neugieriger', nameEn: 'Curious'),
+  LevelTier(level: 3, xp: 120, nameDe: 'Entdecker', nameEn: 'Explorer'),
+  LevelTier(level: 4, xp: 220, nameDe: 'Stadtspürer', nameEn: 'City Sleuth'),
+  LevelTier(level: 5, xp: 350, nameDe: 'Einheimischer', nameEn: 'Local'),
+  LevelTier(level: 6, xp: 520, nameDe: 'Insider', nameEn: 'Insider'),
+  LevelTier(level: 7, xp: 750, nameDe: 'Stadtkenner', nameEn: 'City Expert'),
+  LevelTier(level: 8, xp: 1050, nameDe: 'Chronist', nameEn: 'Chronicler'),
+  LevelTier(level: 9, xp: 1450, nameDe: 'Botschafter', nameEn: 'Ambassador'),
+  LevelTier(level: 10, xp: 2000, nameDe: 'Legende', nameEn: 'Legend'),
 ];
 
 /// Das Level mit der Nummer [level], 1 bis [levelTiers] `.length`.

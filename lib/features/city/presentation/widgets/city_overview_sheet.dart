@@ -2,9 +2,12 @@ import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
@@ -56,6 +59,7 @@ Future<CityOverviewChoice?> showCityOverviewSheet(BuildContext context) {
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
     constraints: BoxConstraints(
+      maxWidth: PageColumn.reading,
       maxHeight: MediaQuery.sizeOf(context).height * 0.78,
     ),
     builder: (BuildContext context) => const CityOverviewSheet(),
@@ -298,13 +302,7 @@ class _CloseButton extends StatelessWidget {
       onTap: () => context.pop(),
       child: SizedBox.square(
         dimension: 44,
-        child: Center(
-          child: Text(
-            '✕',
-            style: TextStyle(fontSize: 18, color: colors.ink),
-            textScaler: TextScaler.noScaling,
-          ),
-        ),
+        child: Center(child: Icon(Icons.close, size: 22, color: colors.ink)),
       ),
     ),
   );
@@ -344,10 +342,10 @@ class _IntroButton extends StatelessWidget {
         child: Row(
           spacing: 10,
           children: <Widget>[
-            const Text(
-              '📖',
-              style: TextStyle(fontSize: 22),
-              textScaler: TextScaler.noScaling,
+            SymbolIcon(
+              AppSymbols.book,
+              size: 30,
+              colors: SymbolColors.ink(Colors.white),
             ),
             Expanded(
               child: WholeWordText(

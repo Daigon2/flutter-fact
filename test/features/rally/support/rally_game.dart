@@ -14,7 +14,7 @@ import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'rally_world.dart';
 
 /// Eine Welt und die Runde, um die es gerade geht.
-final class RallyGame {
+base class RallyGame {
   /// Spielt in [world].
   RallyGame(this.world);
 

@@ -1,6 +1,8 @@
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -222,6 +224,11 @@ class _HuntPuzzlePageState extends ConsumerState<HuntPuzzlePage> {
       userLocationProvider.select((UserLocationState state) => state.fix),
     );
     final FactTapDecision decision = _decide(stop);
+    final bool needsLocation =
+        !decision.collects &&
+        !decision.gpsTooInaccurate &&
+        !decision.tooFast &&
+        decision.distanceInMeters == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -236,21 +243,27 @@ class _HuntPuzzlePageState extends ConsumerState<HuntPuzzlePage> {
             style: body.copyWith(fontWeight: FontWeight.w700),
           )
         else ...<Widget>[
-          Text(
-            strings.text(
-              decision.collects
-                  ? 'hunt.station.factHere'
-                  : decision.gpsTooInaccurate
-                  ? 'map.teaser.gpsTooInaccurate'
-                  : decision.tooFast
-                  ? 'map.tooFast'
-                  : decision.distanceInMeters == null
-                  ? 'fact.gpsRequired'
-                  : 'tour.hint.walkCloser',
+          if (needsLocation)
+            SymbolText(
+              strings.text('fact.gpsRequired'),
+              symbol: AppSymbols.pin,
+              textAlign: TextAlign.center,
+              style: body,
+            )
+          else
+            Text(
+              strings.text(
+                decision.collects
+                    ? 'hunt.station.factHere'
+                    : decision.gpsTooInaccurate
+                    ? 'map.teaser.gpsTooInaccurate'
+                    : decision.tooFast
+                    ? 'map.tooFast'
+                    : 'tour.hint.walkCloser',
+              ),
+              textAlign: TextAlign.center,
+              style: body,
             ),
-            textAlign: TextAlign.center,
-            style: body,
-          ),
           const SizedBox(height: 8),
           OutlinedButton(
             key: HuntPuzzlePage.collectKey,

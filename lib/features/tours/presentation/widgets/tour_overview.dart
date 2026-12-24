@@ -6,6 +6,8 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -454,7 +456,7 @@ class _StopRowState extends ConsumerState<_StopRow> {
           Row(
             spacing: 4,
             children: <Widget>[
-              Icon(Icons.star_rounded, size: 16, color: colors.ink2),
+              InkSymbol(BookSymbols.star, size: 18, color: colors.ink2),
               Expanded(
                 child: WholeWordText(
                   highlight,

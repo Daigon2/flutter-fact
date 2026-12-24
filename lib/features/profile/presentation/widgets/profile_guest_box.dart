@@ -1,4 +1,6 @@
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
@@ -49,13 +51,7 @@ class ProfileGuestBox extends StatelessWidget {
         ),
         child: Column(
           children: <Widget>[
-            const ExcludeSemantics(
-              child: Text(
-                '🗺️',
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(fontSize: 36),
-              ),
-            ),
+            const TonedSymbol(AppSymbols.foldedMap, size: 46),
             const SizedBox(height: 6),
             WholeWordText(
               strings.text('profil.guestSigninTitle'),

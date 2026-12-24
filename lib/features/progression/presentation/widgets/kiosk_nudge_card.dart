@@ -1,5 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/card_with_action.dart';
@@ -97,13 +99,7 @@ class KioskNudgeCard extends ConsumerWidget {
               if (MediaQuery.textScalerOf(context).scale(1) < 1.6)
                 const Padding(
                   padding: EdgeInsets.only(top: 4, right: 12),
-                  child: ExcludeSemantics(
-                    child: Text(
-                      '🛍️',
-                      textScaler: TextScaler.noScaling,
-                      style: TextStyle(fontSize: 28),
-                    ),
-                  ),
+                  child: TonedSymbol(AppSymbols.shop, size: 36),
                 ),
               Expanded(
                 child: Padding(
