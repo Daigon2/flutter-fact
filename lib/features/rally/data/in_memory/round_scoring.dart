@@ -5,13 +5,15 @@
 /// steht in der Datenbank, `scoring_cases.json` hält beide zusammen.
 library;
 
+import 'dart:math';
+
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/station_order.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 
-/// Tempo-Bonus für Platz 1 und 2.
-const List<int> _speedBonus = <int>[50, 30];
+/// Tempo-Bonus je Platz. Dahinter bekommt jeder den letzten Wert (S26).
+const List<int> _speedBonus = <int>[50, 30, 20, 10];
 
 /// Schneller geht niemand zu Fuß über die ganze Runde.
 const double _maxPaceKmh = 8;
@@ -179,12 +181,15 @@ SpeedRefusal? _refusal(
 Map<int, int> _speed(List<TeamRun> finishers) => <int, int>{
   for (final TeamRun team in finishers)
     team.no:
-        _speedBonus[finishers
-            .where(
-              (TeamRun other) =>
-                  other._finishedAt()!.isBefore(team._finishedAt()!),
-            )
-            .length],
+        _speedBonus[min(
+          _speedBonus.length - 1,
+          finishers
+              .where(
+                (TeamRun other) =>
+                    other._finishedAt()!.isBefore(team._finishedAt()!),
+              )
+              .length,
+        )],
 };
 
 /// Luftlinie vom Start über alle besuchten Stationen, mal Umweg. Ausgelassene

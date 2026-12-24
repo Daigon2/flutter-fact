@@ -21,7 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// er nicht da.
 class RallyTrialStrip extends ConsumerStatefulWidget {
   /// Erzeugt den Streifen.
-  const RallyTrialStrip({required this.child, super.key});
+  const RallyTrialStrip({required this.child, this.code, super.key});
 
   /// Auf- und zuklappen.
   static const Key toggleKey = Key('rally-trial-toggle');
@@ -32,8 +32,14 @@ class RallyTrialStrip extends ConsumerStatefulWidget {
   /// Eine Einladung bekommen.
   static const Key inviteKey = Key('rally-trial-invite');
 
+  /// Eine Einladung zu einer Verabredung bekommen.
+  static const Key meetingKey = Key('rally-trial-meeting');
+
   /// Die Seite.
   final Widget child;
+
+  /// Der Code der Runde auf dieser Seite. Ohne Angabe der eigenen.
+  final RoundCode? code;
 
   @override
   ConsumerState<RallyTrialStrip> createState() => _RallyTrialStripState();
@@ -65,6 +71,15 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
         );
     final RoundCode? code = route == null ? null : await trial.beInvited(route);
     _say(code == null ? 'round.trial.noRoute' : 'round.trial.invited', code);
+  }
+
+  Future<void> _beInvitedToMeeting(RallyTrial trial) async {
+    final AppStrings strings = ref.read(appStringsProvider);
+    final RoundCode? code = await trial.beInvitedToMeeting(
+      languageCode: strings.language.code,
+      title: strings.text('rally.meet.trial.plan'),
+    );
+    _say(code == null ? 'round.trial.nobody' : 'round.trial.invited', code);
   }
 
   void _say(String? key, [RoundCode? code]) {
@@ -104,10 +119,8 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
   Widget _strip(RallyTrial trial) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final RoundSnapshot? round = ref.watch(currentRoundProvider).snapshot;
-    final RoundCode? code = switch (round?.state) {
-      RoundState.open || RoundState.running => round?.code,
-      RoundState.finished || RoundState.cancelled || null => null,
-    };
+    final RoundCode? code =
+        widget.code ?? ((round?.isActive ?? false) ? round?.code : null);
     const Color ground = Color(0xFF1F2A44);
     const Color ink = Color(0xFFFFFFFF);
     Widget button(Key key, String label, Future<void> Function() act) =>
@@ -159,12 +172,18 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
                             'round.trial.addMate',
                             () => _add(trial, code),
                           )
-                        else
+                        else ...<Widget>[
                           button(
                             RallyTrialStrip.inviteKey,
                             'round.trial.invite',
                             () => _beInvited(trial),
                           ),
+                          button(
+                            RallyTrialStrip.meetingKey,
+                            'rally.meet.trial.invite',
+                            () => _beInvitedToMeeting(trial),
+                          ),
+                        ],
                         if (_said case final String said)
                           Semantics(
                             liveRegion: true,

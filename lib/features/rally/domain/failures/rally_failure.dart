@@ -1,3 +1,5 @@
+import 'package:fact_app/features/rally/domain/rally_plan_check.dart';
+import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 
 /// Warum ein Aufruf der Runde nicht durchging (`nv1-rallye-faelle.md` 1.9).
@@ -20,8 +22,11 @@ final class RoundNotFound extends RallyFailure {
 
 /// `54000 round full`.
 final class RoundFull extends RallyFailure {
-  /// Erzeugt den Fehler.
-  const RoundFull();
+  /// Mehr als [most] passen nicht hinein.
+  const RoundFull([this.most = RoundRules.maxPeople]);
+
+  /// Wie viele Plätze es gibt.
+  final int most;
 }
 
 /// `55000 round half over`. Neue kommen nicht mehr dazu.
@@ -66,11 +71,14 @@ final class NameNotAllowed extends RallyFailure {
 
 /// `55000 team empty`. Für so viele Teams sind zu wenige da.
 final class TeamEmpty extends RallyFailure {
-  /// Es fehlen [missing] Personen.
-  const TeamEmpty(this.missing);
+  /// Es fehlen [missing] Personen oder Teamhandys.
+  const TeamEmpty(this.missing, {this.teams = const <int>[]});
 
   /// Wie viele fehlen.
   final int missing;
+
+  /// Welche Teams leer stehen, nur in einer geplanten Runde.
+  final List<int> teams;
 }
 
 /// `22023 station not eligible`. Ohne diese Fassungen neu bauen.
@@ -156,6 +164,45 @@ final class PlanConflict extends RallyFailure {
 final class PlanLimit extends RallyFailure {
   /// Erzeugt den Fehler.
   const PlanLimit();
+}
+
+/// `22023 plan not playable`. Aus diesem Plan lässt sich keine Runde machen.
+final class PlanHasErrors extends RallyFailure {
+  /// Mit den Meldungen [issues], nur Fehler.
+  const PlanHasErrors(this.issues);
+
+  /// Was fehlt, je Station.
+  final List<PlanIssue> issues;
+}
+
+/// `54000 open round limit`. Erst eine Verabredung absagen.
+final class RoundLimit extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const RoundLimit();
+}
+
+/// `22023 appointment in the past`. In der Stadt ist der Tag schon vorbei. Das
+/// Handy kann das anders sehen, wenn es weit weg ist.
+final class AppointmentPast extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const AppointmentPast();
+}
+
+/// `22023 not on guest list`. Der Name fehlt oder ist vergeben, welches von
+/// beiden verrät der Server nicht. Zählt wie ein falscher Code.
+final class NotOnGuestList extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const NotOnGuestList();
+}
+
+/// `55000 team taken`. Für dieses Team spielt schon ein anderes Handy.
+final class TeamTaken extends RallyFailure {
+  /// Erzeugt den Fehler.
+  const TeamTaken({this.isSilent = false});
+
+  /// Meldet sich das andere nicht mehr? Dann darf dieses übernehmen
+  /// (`ChooseTeam.takeOver`).
+  final bool isSilent;
 }
 
 /// `22023 operation_id payload conflict`. Ein Programmfehler der App.

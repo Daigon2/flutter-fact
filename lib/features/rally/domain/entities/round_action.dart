@@ -1,6 +1,7 @@
 /// Alles, was jemand in einer Runde tun kann.
 library;
 
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 
 /// Woher das Team weiß, dass es da ist.
@@ -36,10 +37,14 @@ sealed class RoundAction {
 /// Losgehen.
 final class StartRound extends RoundAction {
   /// Erzeugt die Aktion.
-  const StartRound();
+  const StartRound({this.withoutEmpty = false});
+
+  /// Lässt Teams weg, für die niemand da ist, statt [TeamEmpty] zu melden. Nur
+  /// in einer geplanten Runde, und zwei müssen bleiben.
+  final bool withoutEmpty;
 
   @override
-  Object get _content => ();
+  Object get _content => (withoutEmpty,);
 }
 
 /// Eine Aktion an einer Station.
@@ -178,7 +183,8 @@ final class RemoveMember extends RoundAction {
   Object get _content => (member,);
 }
 
-/// Jemanden ins andere Team setzen, solange er noch nicht geantwortet hat.
+/// Jemanden ins andere Team setzen, solange er noch nicht geantwortet hat. In
+/// einer geplanten Runde geht das auch vor dem Start.
 final class MoveMember extends RoundAction {
   /// Erzeugt die Aktion.
   const MoveMember(this.member, this.team);
@@ -186,8 +192,9 @@ final class MoveMember extends RoundAction {
   /// Wen.
   final MemberId member;
 
-  /// Wohin.
-  final int team;
+  /// Wohin. `null` nimmt das Team weg: vor dem Start, oder um ein Teamhandy zu
+  /// trennen, damit ein anderes übernehmen kann.
+  final int? team;
 
   @override
   Object get _content => (member, team);
@@ -209,6 +216,129 @@ final class CancelRound extends RoundAction {
 
   @override
   Object get _content => ();
+}
+
+/// Etwas, das es nur in einer geplanten Runde gibt (Stufe 2).
+sealed class PlannedAction extends RoundAction {
+  const PlannedAction();
+}
+
+/// „Ich bin da“, beim Öffnen einer Verabredung. Läuft die Runde schon, gibt es
+/// damit ein Team, außer bei einem Handy je Team: Das wählt man.
+final class EnterRound extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const EnterRound();
+
+  @override
+  Object get _content => ();
+}
+
+/// Das eigene Team wählen oder mit `null` wieder freigeben.
+final class ChooseTeam extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const ChooseTeam(this.team, {this.takeOver = false});
+
+  /// Welches.
+  final int? team;
+
+  /// Übernimmt das Team von einem Handy, das sich nicht mehr meldet.
+  final bool takeOver;
+
+  @override
+  Object get _content => (team, takeOver);
+}
+
+/// Die Einstellungen ändern, nur vor dem Start.
+final class ChangeSettings extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const ChangeSettings(this.settings);
+
+  /// Alle, auch die unveränderten.
+  final RoundSettings settings;
+
+  @override
+  Object get _content => (settings,);
+}
+
+/// Die Gästeliste ersetzen. Wer auf der alten schon stand, behält sein Team.
+final class SetGuests extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const SetGuests(this.names);
+
+  /// Die Namen, keiner doppelt.
+  final List<String> names;
+
+  // Eine Liste im Record vergliche nur, ob es dieselbe ist.
+  @override
+  Object get _content => (names.join('\n'),);
+}
+
+/// Einen Namen der Liste als da oder fehlend abhaken. Nur bei einem Handy je
+/// Team, sonst siehe [MarkMember].
+final class MarkGuest extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const MarkGuest(this.name, {required this.isThere});
+
+  /// Wen.
+  final String name;
+
+  /// Da?
+  final bool isThere;
+
+  @override
+  Object get _content => (name, isThere);
+}
+
+/// Einen Namen der Liste in ein Team setzen, mit `null` in keins.
+final class PlaceGuest extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const PlaceGuest(this.name, this.team);
+
+  /// Wen.
+  final String name;
+
+  /// Wohin.
+  final int? team;
+
+  @override
+  Object get _content => (name, team);
+}
+
+/// Jemanden mit eigenem Handy als da oder fehlend setzen. Öffnet die Person die
+/// Runde danach, ist sie wieder da.
+final class MarkMember extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const MarkMember(this.member, {required this.isThere});
+
+  /// Wen.
+  final MemberId member;
+
+  /// Da?
+  final bool isThere;
+
+  @override
+  Object get _content => (member, isThere);
+}
+
+/// Alle, die da sind, neu auf die Teams verteilen.
+final class DrawTeams extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const DrawTeams();
+
+  @override
+  Object get _content => ();
+}
+
+/// Ob die Spielleitung beim Start ein Team bekommt. Nur mit eigenen Handys.
+final class SetLeadPlays extends PlannedAction {
+  /// Erzeugt die Aktion.
+  const SetLeadPlays({required this.plays});
+
+  /// Spielt sie mit?
+  final bool plays;
+
+  @override
+  Object get _content => (plays,);
 }
 
 /// Beenden, nur nach dem Start. Führt zum Ergebnis.

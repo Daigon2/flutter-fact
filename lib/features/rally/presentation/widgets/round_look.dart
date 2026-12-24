@@ -201,17 +201,21 @@ enum RoundTone {
 class RoundNotice extends StatelessWidget {
   /// Erzeugt den Hinweis.
   const RoundNotice({
-    required this.icon,
     required this.text,
+    this.icon,
+    this.symbol,
     this.title,
     this.tone = RoundTone.calm,
     this.isLive = false,
     this.child,
     super.key,
-  });
+  }) : assert(icon == null || symbol == null, 'Nur eins von beiden');
 
   /// Ein Emoji. Der Vorleser übergeht es.
-  final String icon;
+  final String? icon;
+
+  /// Ein gezeichnetes Zeichen statt [icon], für alles Neue.
+  final IconData? symbol;
 
   /// Die Zeile darüber.
   final String? title;
@@ -251,7 +255,9 @@ class RoundNotice extends StatelessWidget {
       ),
     );
     final Widget sign = ExcludeSemantics(
-      child: Text(icon, style: const TextStyle(fontSize: 18)),
+      child: symbol == null
+          ? Text(icon ?? '', style: const TextStyle(fontSize: 18))
+          : Icon(symbol, size: 22, color: colors.ink2),
     );
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -266,7 +272,7 @@ class RoundNotice extends StatelessWidget {
           spacing: 10,
           children: <Widget>[
             // Bei großer Schrift nähme das Sinnbild dem Text die halbe Breite.
-            if (isLarge)
+            if (isLarge || icon == null && symbol == null)
               words
             else
               Row(

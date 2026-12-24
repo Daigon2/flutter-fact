@@ -49,6 +49,7 @@ void main() {
       placeNear: (RoundPoint _) => knowsPlaces ? 'Hofgarten' : null,
       onClose: () => events.add('close'),
       onShowRound: () => events.add('round'),
+      onShowAppointment: (_) => events.add('appointment'),
       onSignIn: () => events.add('signIn'),
       initialCode: code,
       nameSuggestion: 'Ben',

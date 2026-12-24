@@ -22,7 +22,7 @@ enum RoundEntry {
 final Provider<RoundEntry> roundEntryProvider = Provider<RoundEntry>((Ref ref) {
   final CurrentRound current = ref.watch(currentRoundProvider);
   final RoundSnapshot? round = current.snapshot;
-  if (round == null) {
+  if (round == null || round.isAppointment) {
     return RoundEntry.none;
   }
   return switch (round.state) {
