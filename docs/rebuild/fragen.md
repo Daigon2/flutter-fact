@@ -949,6 +949,8 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   antippen. **Empfehlung:** ja.
 - **J223 `fun_fact` ist als Name gesperrt,** weil „fact“ als eigenes Wort zählt. **Empfehlung:** so
   lassen.
+- **J235 Wann warnt der Rallye-Planer, dass das Zeitlimit nicht reicht?** **Empfehlung, so gebaut:**
+  wenn das langsamste Team seine letzte Station nicht mehr schafft.
 - **J226 Text, wenn das Konto schon geschlossen, aber noch nicht ganz gelöscht ist (P79)?** Er steht
   im Entwurf PR #130. **Empfehlung:** so lassen.
 - **J227 Mit dem Konto verschwinden auch alle Sperren gegen diese Person.** Wer sie blockiert
