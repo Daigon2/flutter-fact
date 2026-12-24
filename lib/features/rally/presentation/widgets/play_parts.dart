@@ -51,6 +51,12 @@ abstract final class RoundPageKeys {
   /// „Runde beenden“.
   static const Key end = Key('rally-end');
 
+  /// „Rallye leiten“, wenn die Leitung selbst mitspielt.
+  static const Key lead = Key('rally-lead');
+
+  /// „Rallye löschen“ unter dem Ergebnis.
+  static const Key erase = Key('rally-erase');
+
   /// „Fertig“ unter dem Ergebnis.
   static const Key done = Key('rally-done');
 
@@ -74,7 +80,8 @@ String memberName(AppStrings strings, RoundSnapshot round, MemberId? id) =>
 /// Die wievielte Station des eigenen Teams das ist, ab 1. Teams laufen
 /// dieselben Stationen in verschiedener Reihenfolge.
 int placeInRoute(RoundSnapshot round, RoundStation station) =>
-    1 + round.stations.indexWhere((RoundStation s) => s.no == station.no);
+    1 +
+    round.countingStations.indexWhere((RoundStation s) => s.no == station.no);
 
 /// [point] für die Rechnungen der Karte.
 MapPosition positionOf(RoundPoint point) =>
@@ -359,7 +366,7 @@ class PlayLink extends StatelessWidget {
         ),
         disabledForegroundColor: colors.ink3Text,
       ),
-      child: Text(
+      child: WholeWordText(
         label,
         textAlign: TextAlign.center,
         style: FactTypography.heading.copyWith(fontSize: 14),
@@ -385,7 +392,12 @@ class PlayMainButton extends StatelessWidget {
       return Padding(
         // Platz für den Schatten des Knopfs.
         padding: const EdgeInsets.only(bottom: 6),
-        child: PrimaryButton(label: label, onPressed: onPressed),
+        child: PrimaryButton(
+          label: label,
+          // Mit weniger wäre er nur 44 hoch.
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          onPressed: onPressed,
+        ),
       );
     }
     final FactColors colors = context.factColors;
@@ -432,14 +444,17 @@ Future<bool> askToConfirm(
     context: context,
     builder: (BuildContext context) => AlertDialog(
       scrollable: true,
-      title: Text(title),
-      content: Text(body),
+      title: KeepWordsWhole(child: Text(title)),
+      content: KeepWordsWhole(child: Text(body)),
       actions: <Widget>[
-        TextButton(onPressed: () => context.pop(false), child: Text(cancel)),
+        TextButton(
+          onPressed: () => context.pop(false),
+          child: KeepWordsWhole(child: Text(cancel)),
+        ),
         TextButton(
           key: RoundPageKeys.confirm,
           onPressed: () => context.pop(true),
-          child: Text(confirm),
+          child: KeepWordsWhole(child: Text(confirm)),
         ),
       ],
     ),

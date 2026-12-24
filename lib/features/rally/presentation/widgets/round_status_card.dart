@@ -42,7 +42,7 @@ class RoundStatusCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    final int done = round.stations
+    final int done = round.countingStations
         .where((RoundStation station) => station.state.isSettled)
         .length;
     final int? team = round.teamCount > 1 ? round.myTeam : null;

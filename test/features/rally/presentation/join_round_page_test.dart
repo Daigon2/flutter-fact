@@ -230,6 +230,12 @@ void main() {
     expect(find.text('Deine Schnitzeljagd wartet so lange.'), findsOneWidget);
     expect(findSymbol(AppSymbols.backpack), findsOneWidget);
     expect(findSymbol(AppSymbols.target), findsOneWidget);
+    // Dieselbe Lücke wie überall auf der Seite (E-854).
+    final Finder notices = find.byType(RoundNotice);
+    expect(
+      tester.getRect(notices.last).top - tester.getRect(notices.first).bottom,
+      18,
+    );
     await takeName(tester);
     await tapRound(tester, find.byKey(JoinRoundPage.joinKey));
     expect(events, <String>['round']);

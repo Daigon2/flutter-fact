@@ -1176,6 +1176,21 @@ Regeln gelten für ihn genauso.
 ### J290 Bleiben die Länderflaggen an den Stadtkugeln Emojis (P140)?
 **Empfehlung, so gelassen:** ja. Eine Flagge steht für ein Land und ist kein Symbol.
 
+### J311 bis J313 Kleinigkeiten aus dem Test am Emulator (P145)
+- **J311 Zeichen der Kategorie auch beim Einrichten des Rundgangs?** Dort stehen farbige Punkte,
+  unterwegs die Zeichen. **Empfehlung:** überall Zeichen, Punkte nur bei der Themenwahl.
+- **J312 Wie heißt das Ende einer Jagd ohne gelöstes Rätsel?** **Empfehlung:** „Schnitzeljagd
+  beendet“, und „geschafft!“ erst ab einem gelösten Rätsel.
+- **J313 Glasleiste schimmert unter roten Karten leicht rosa, so lassen?** **Empfehlung:** ja, sie
+  bleibt gut lesbar.
+
+### J309 und J310 Neue Store-Bilder (E-822)
+- **J309 Das vierte Tablet-Bild heißt „Jeden Morgen eine neue Geschichte.“ Passt der Titel?**
+  **Empfehlung, so gebaut:** ja, der Satz steht so ähnlich schon in der App.
+- **J310 Ersetzen die fünf hellen Bilder die acht alten ohne Text?** Google nimmt höchstens acht je
+  Sprache. **Empfehlung:** ja, sobald J98 (Städte im Regal) entschieden und die Karte neu
+  aufgenommen ist. Die Feature-Grafik dann gleich mit.
+
 ### J303 und J304 Zeichen in Rundgang und Rallye (P140, Teil 4)
 - **J303 Tragen alle Startorte des Rundgangs dieselbe Nadel?** **Empfehlung, so gebaut:** ja. Die Liste
   bleibt ruhig, der Name sagt, was es ist, und neue Städte brauchen keine Zuordnung.
@@ -1202,6 +1217,37 @@ Regeln gelten für ihn genauso.
 - **J298 Die zehn Level sind eine wachsende Stadt, vom Zelt bis zur Burg. Passt das?** **Empfehlung, so
   gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
 - **J299 Im Kiosk zeigt jede Ware sich selbst in ihrer Farbe. Passt das?** **Empfehlung, so gebaut:** ja.
+
+### J320 bis J324 Der Planer der Rallye (P126, R14)
+- **J320 Zeigt der Planer Titel von Geschichten?** **Empfehlung, so gebaut:** nie, nur Ort, Anreißer
+  und Kategorie. Ob jemand nur leitet, fragt erst die Verabredung, und ein Titel verrät manchmal die
+  Lösung.
+- **J321 „Klasse oder Kinder“ ist ein Anlass, die Regeln kennen zwei Tempos.** **Empfehlung, so
+  gebaut:** Kindertempo für beide, lieber etwas zu viel Zeit.
+- **J322 Wer Treffpunkt oder Dauer ändert, bekommt einen neuen Weg, eigene Änderungen daran sind
+  weg.** **Empfehlung, so gebaut:** sofort, mit „Rückgängig“ statt einer Rückfrage.
+- **J323 Soll die Rallye an einem anderen Ort enden können?** **Empfehlung:** erst, wenn es jemand
+  vermisst. Der Plan könnte es schon.
+- **J324 „Rallye planen“ steht immer unter „Spielen“, auch ohne Konto.** **Empfehlung, so gebaut:** ja,
+  erst „Speichern“ verlangt ein Konto.
+
+### J316 bis J318 Das Finale der Rallye (P126, R18)
+- **J316 Wie viele Schritte hat das Finale?** **Empfehlung, so gebaut:** je Schätzfrage erst die Tipps,
+  dann der richtige Wert, danach jeder Platz einzeln. Wer es eilig hat, tippt „Direkt zum Ergebnis“.
+- **J317 Bis wann darf die Leitung im Finale noch Punkte ändern?** **Empfehlung, so gebaut:** bis der
+  erste Platz aufgedeckt ist. Sonst verliert ein Team einen Platz, den alle schon gesehen haben.
+- **J318 Wer darf die Rallye abschließen, wenn das Siegerteam zu sehen ist?** **Empfehlung, so
+  gebaut:** jede Person. Zu verraten gibt es dann nichts mehr.
+
+### J305 bis J308 Rallye unterwegs leiten (P126, R17)
+- **J305 Darf die Leitung, die selbst nicht mitspielt, mit ihrem Handy für ein Team einspringen?**
+  **Empfehlung, so gebaut:** ja. Seit J245 sieht sie keine Antworten mehr und hat keinen Vorteil.
+- **J306 Was wird aus nicht abgeholten Coins, wenn die Leitung die Rallye löscht?** **Empfehlung, so
+  gebaut:** sie werden vorher gutgeschrieben. Sonst nimmt eine Person den anderen etwas weg.
+- **J307 Wer erfährt unterwegs von geänderten Punkten?** **Empfehlung, so gebaut:** das betroffene Team
+  sofort mit Grund, alle anderen in der Auswertung.
+- **J308 Was darf, wer mitleitet?** **Empfehlung, so gebaut:** alles, auch die Gästeliste sehen. Nur die
+  erste Leitung lässt sich nicht absetzen. Höchstens drei leiten zusammen.
 
 ### J292 bis J294 Die verabredete Rallye (P126, R16)
 - **J292 Wer bekommt die Coins, wenn ein Ersatzhandy einspringt?** **Empfehlung, so gebaut:** das Konto

@@ -108,6 +108,22 @@ final class AnswerNotReadable extends ActionNotice {
   int get hashCode => station.hashCode;
 }
 
+/// Die Leitung hat [station] geschlossen, bevor die Antwort ankam.
+final class StationWasShut extends ActionNotice {
+  /// Erzeugt den Hinweis.
+  const StationWasShut(this.station);
+
+  /// Die Station.
+  final int station;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StationWasShut && other.station == station;
+
+  @override
+  int get hashCode => station.hashCode;
+}
+
 /// Eine Antwort kam nach dem Ende.
 final class AnswerTooLate extends ActionNotice {
   /// Erzeugt den Hinweis.
@@ -246,6 +262,11 @@ class RoundActionsNotifier extends Notifier<RoundActions> {
       throw const RallyOffline();
     }
     final (RoundId, RoundAction) key = (round, action);
+    // Seit etwas anderes hinausging, meint derselbe Druck etwas Neues: aus der
+    // Wertung, zurück, wieder heraus. Nur was sich summiert, bleibt.
+    _unanswered.removeWhere(
+      ((RoundId, RoundAction) each, _) => each != key && !each.$2.addsUp,
+    );
     try {
       final RoundReply reply = await _send(
         action,
@@ -432,6 +453,8 @@ class RoundActionsNotifier extends Notifier<RoundActions> {
         return null;
       case TooLate():
         return const AnswerTooLate();
+      case StationClosed():
+        return StationWasShut(action.station);
       case Superseded(:final MemberId? by):
         final bool wasAnswered =
             by != null &&

@@ -292,5 +292,116 @@
         {"answers": 600, "speed": 50, "rank": 1}
       ]
     }
-  ]
+  ],
+  "estimates": [
+    {"no": "S20", "title": "vier Teams, jedes anders weit weg", "value": 99,
+      "guesses": [95, 101, 120, 99], "expected": [50, 70, 30, 100]},
+    {"no": "S21", "title": "zwei teilen Platz 1, danach kommt Platz 3", "value": 99,
+      "guesses": [97, 101, 110], "expected": [100, 100, 50]},
+    {"no": "S22", "title": "ab Platz 4 immer 30", "value": 100,
+      "guesses": [101, 102, 103, 104, 105], "expected": [100, 70, 50, 30, 30]},
+    {"no": "S23", "title": "nur ein Team tippt, und weit daneben", "value": 100,
+      "guesses": [999999, null], "expected": [100, 0]},
+    {"no": "S25", "title": "gleich weit weg, auch hinter dem Komma", "value": 0.3,
+      "guesses": [0.2, 0.4], "expected": [100, 100]},
+    {"no": "S27", "title": "das beste Team ist ausgeschlossen, die anderen rücken auf", "value": 100,
+      "guesses": [101, 105, 120], "excluded": [1], "expected": [0, 100, 70]}
+  ],
+  "planned": {
+    "stationCount": 6, "legMeters": 150,
+    "teams": [
+      {"stations": [
+        {"at": "06:40", "do": "right"},
+        {"at": "13:20", "do": "right"},
+        {"at": "20:00", "do": "right"},
+        {"at": "26:40", "do": "right"},
+        {"at": "33:20", "do": "right"},
+        {"at": "40:00", "do": "right"}
+      ]},
+      {"stations": [
+        {"at": "07:30", "do": "right"},
+        {"at": "15:00", "do": "right"},
+        {"at": "22:30", "do": "right"},
+        {"at": "30:00", "do": "wrong"},
+        {"at": "37:30", "do": "right"},
+        {"at": "45:00", "do": "right"}
+      ]},
+      {"stations": [
+        {"at": "08:20", "do": "right"},
+        {"at": "16:40", "do": "wrong"},
+        {"at": "25:00", "do": "right"},
+        {"at": "33:20", "do": "wrong"},
+        {"at": "41:40", "do": "right"},
+        {"at": "50:00", "do": "right"}
+      ]}
+    ],
+    "cases": [
+      {
+        "no": "S24", "title": "drei Teams, 6, 5 und 4 richtig",
+        "lead": [],
+        "expected": [
+          {"answers": 600, "speed": 50, "total": 650, "rank": 1},
+          {"answers": 500, "speed": 30, "total": 530, "rank": 2},
+          {"answers": 400, "speed": 20, "total": 420, "rank": 3}
+        ]
+      },
+      {
+        "no": "S24a", "title": "150 Abzug kosten Platz 1",
+        "lead": [{"do": "adjust", "team": 1, "points": -150}],
+        "expected": [
+          {"answers": 600, "speed": 50, "total": 500, "rank": 2},
+          {"answers": 500, "speed": 30, "total": 530, "rank": 1},
+          {"answers": 400, "speed": 20, "total": 420, "rank": 3}
+        ]
+      },
+      {
+        "no": "S24b", "title": "außer Wertung: kein Platz, kein Bonus, die anderen rücken auf",
+        "lead": [{"do": "exclude", "team": 1}],
+        "expected": [
+          {"answers": 600, "speed": 0, "total": 600, "rank": null},
+          {"answers": 500, "speed": 50, "total": 550, "rank": 1},
+          {"answers": 400, "speed": 30, "total": 430, "rank": 2}
+        ]
+      },
+      {
+        "no": "S24c", "title": "zurückgeholt ist wie nie herausgenommen",
+        "lead": [{"do": "exclude", "team": 1}, {"do": "readmit", "team": 1}],
+        "expected": [
+          {"answers": 600, "speed": 50, "total": 650, "rank": 1},
+          {"answers": 500, "speed": 30, "total": 530, "rank": 2},
+          {"answers": 400, "speed": 20, "total": 420, "rank": 3}
+        ]
+      },
+      {
+        "no": "S28", "title": "Station 6 geschlossen: Punkte von dort fallen weg, der Bonus bleibt",
+        "lead": [{"do": "close", "station": 6}],
+        "expected": [
+          {"answers": 500, "speed": 50, "total": 550, "rank": 1},
+          {"answers": 500, "speed": 30, "total": 530, "rank": 2},
+          {"answers": 400, "speed": 20, "total": 420, "rank": 3}
+        ]
+      },
+      {
+        "no": "S29", "title": "nie unter 0",
+        "lead": [{"do": "adjust", "team": 3, "points": -500}],
+        "expected": [
+          {"answers": 600, "speed": 50, "total": 650, "rank": 1},
+          {"answers": 500, "speed": 30, "total": 530, "rank": 2},
+          {"answers": 400, "speed": 20, "total": 0, "rank": 3}
+        ]
+      },
+      {
+        "no": "S29a", "title": "100 zurück ergeben 20, nicht 100",
+        "lead": [
+          {"do": "adjust", "team": 3, "points": -500},
+          {"do": "adjust", "team": 3, "points": 100}
+        ],
+        "expected": [
+          {"answers": 600, "speed": 50, "total": 650, "rank": 1},
+          {"answers": 500, "speed": 30, "total": 530, "rank": 2},
+          {"answers": 400, "speed": 20, "total": 20, "rank": 3}
+        ]
+      }
+    ]
+  }
 }

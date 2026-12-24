@@ -27,6 +27,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../fake_auth_repository.dart';
 import 'message_in_view.dart';
 
@@ -202,7 +203,7 @@ void main() {
         'PASSWORT',
         '••••••••',
         'ZEIGEN',
-        'Anmelden →',
+        'Anmelden $symbolPlace',
         // Fußzeile.
         'Noch kein Konto?',
         'Konto erstellen',
@@ -222,7 +223,7 @@ void main() {
         'name@example.com',
         'PASSWORD',
         'SHOW',
-        'Sign in →',
+        'Sign in $symbolPlace',
         'No account yet?',
         'Create account',
       ]) {
@@ -296,7 +297,7 @@ void main() {
 
       expect(auth.passwordResetRequests, <String>['jan@example.de']);
       expect(
-        find.text('✓ Passwort-Link an jan@example.de gesendet.'),
+        findSymbolText('Passwort-Link an jan@example.de gesendet.'),
         findsOneWidget,
       );
       expect(auth.signInCount, 0);
@@ -374,7 +375,9 @@ void main() {
       await fillCredentials(tester, email: ' jan@example.de ');
       await tapText(
         tester,
-        language == AppLanguage.de ? 'Anmelden →' : 'Sign in →',
+        language == AppLanguage.de
+            ? 'Anmelden $symbolPlace'
+            : 'Sign in $symbolPlace',
       );
     }
 
@@ -391,7 +394,7 @@ void main() {
 
       auth.failure = const AuthInvalidCredentials();
       await fillCredentials(tester);
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(find.byType(AuthErrorBox), findsOneWidget);
       expect(find.text(button), findsNothing);
@@ -413,7 +416,7 @@ void main() {
       expect(auth.confirmationMails, <String>['jan@example.de']);
       expect(
         find.text(
-          '✓ Wenn dein Konto noch nicht bestätigt ist, kommt gleich eine neue '
+          '$symbolPlace Wenn dein Konto noch nicht bestätigt ist, kommt gleich eine neue '
           'Mail an jan@example.de. Schau auch im Spam nach.',
         ),
         findsOneWidget,
@@ -509,7 +512,7 @@ void main() {
       expect(find.byType(AuthNoticeBox), findsOneWidget);
 
       await tester.enterText(inputOf(0), 'zweite@example.de');
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(find.byType(AuthNoticeBox), findsNothing);
       // Andere Adresse, eigene Sperre.
@@ -526,7 +529,7 @@ void main() {
       expect(find.text('Send again in 60 s'), findsOneWidget);
       expect(
         find.text(
-          '✓ If your account isn’t confirmed yet, a new email is on its way to '
+          '$symbolPlace If your account isn’t confirmed yet, a new email is on its way to '
           'jan@example.de. Check your spam folder too.',
         ),
         findsOneWidget,
@@ -563,7 +566,7 @@ void main() {
     ) async {
       await pumpLogin(tester);
 
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(find.text('E-Mail und Passwort erforderlich.'), findsOneWidget);
       expect(auth.signInCount, 0);
@@ -662,7 +665,7 @@ void main() {
     testWidgets('nach „Anmelden“', (tester) async {
       await pumpShort(tester);
 
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
       expectInView(tester, find.byType(AuthErrorBox));
     });
 
@@ -683,7 +686,7 @@ void main() {
       await fillCredentials(tester);
       expect(firstLaunch.hasLaunched(), isFalse);
 
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(auth.signInCount, 1);
       expect(firstLaunch.hasLaunched(), isTrue);
@@ -710,7 +713,7 @@ void main() {
         password: 'geheimes Wort ',
       );
 
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(auth.lastEmail, 'anmeldung@example.de');
       expect(auth.lastPassword, 'geheimes Wort ');
@@ -741,7 +744,7 @@ void main() {
       expect(find.byType(LoginPage), findsOneWidget);
 
       await fillCredentials(tester);
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(find.byType(LoginPage), findsNothing);
       expect(find.byType(MapPage), findsOneWidget);
@@ -754,7 +757,7 @@ void main() {
       await pumpLogin(tester);
       await fillCredentials(tester, password: 'falsch');
 
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(find.text('E-Mail oder Passwort falsch.'), findsOneWidget);
       expect(find.byType(LoginPage), findsOneWidget);
@@ -768,7 +771,7 @@ void main() {
       await pumpLogin(tester);
       await fillCredentials(tester);
 
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(find.text('Bitte zuerst E-Mail bestätigen.'), findsOneWidget);
     });
@@ -781,7 +784,7 @@ void main() {
       await pumpLogin(tester);
       await fillCredentials(tester);
 
-      await tapText(tester, 'Anmelden →');
+      await tapText(tester, 'Anmelden $symbolPlace');
 
       expect(
         find.text(
@@ -798,12 +801,12 @@ void main() {
       await pumpLogin(tester);
       await fillCredentials(tester);
 
-      await tester.tap(find.text('Anmelden →'));
+      await tester.tap(findTextWithSymbolAfter('Anmelden'));
       await tester.pump();
 
       // Beschriftung gewechselt, Knopf gesperrt.
       expect(find.text('Lädt…'), findsOneWidget);
-      expect(find.text('Anmelden →'), findsNothing);
+      expect(findTextWithSymbolAfter('Anmelden'), findsNothing);
       await tester.tap(find.text('Lädt…'));
       await tester.pump();
       expect(auth.signInCount, 1);
@@ -827,7 +830,7 @@ void main() {
       auth.gate = Completer<void>();
       await pumpLogin(tester);
       await fillCredentials(tester);
-      await tester.tap(find.text('Anmelden →'));
+      await tester.tap(findTextWithSymbolAfter('Anmelden'));
       await tester.pump();
 
       await tapText(tester, 'Konto erstellen');

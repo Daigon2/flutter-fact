@@ -26,7 +26,9 @@ final Provider<RoundEntry> roundEntryProvider = Provider<RoundEntry>((Ref ref) {
     return RoundEntry.none;
   }
   return switch (round.state) {
-    RoundState.open || RoundState.running => RoundEntry.page,
+    RoundState.open ||
+    RoundState.running ||
+    RoundState.revealing => RoundEntry.page,
     RoundState.cancelled => RoundEntry.card,
     RoundState.finished =>
       current.clock!.now.difference(round.closedAt!) < RoundRules.resultOpensFor

@@ -2877,7 +2877,10 @@ void main() {
         gate: FactCollectGate.collectable,
       );
 
-      expect(find.text('✓ Fakt sammeln · +37 Coins · +7 XP'), findsOneWidget);
+      expect(
+        findSymbolText('Fakt sammeln · +37 Coins · +7 XP'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('englisch', (tester) async {
@@ -2889,7 +2892,10 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('✓ Collect story · +37 coins · +7 XP'), findsOneWidget);
+      expect(
+        findSymbolText('Collect story · +37 coins · +7 XP'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('ein Tipp sammelt genau einmal', (tester) async {
@@ -3420,7 +3426,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('✓ Fakt sammeln'));
+      await tester.tap(findSymbolText('Fakt sammeln'));
       expect(collects, 1);
     });
 
@@ -3438,7 +3444,7 @@ void main() {
         language: AppLanguage.en,
         size: const Size(320, 700),
       );
-      expect(find.text('✓ Collect story'), findsOneWidget);
+      expect(findSymbolText('Collect story'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

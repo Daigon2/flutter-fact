@@ -67,8 +67,38 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       now:
           'Noch nichts gemerkt. Tippe in einer Geschichte auf das Lesezeichen, dann findest du sie hier wieder.',
     ),
-    'tour.start.here': (was: '📍 Mein Standort', now: 'Mein Standort'),
-    'tour.start.other': (was: '🚩 Anderer Ort', now: 'Anderer Ort'),
+    // E-841: Haken und Pfeil stehen gezeichnet neben dem Text.
+    'cityintro.cta': (was: "Los geht's →", now: "Los geht's"),
+    'daily.collected': (
+      was: 'Hast du schon vor Ort gesammelt ✓',
+      now: 'Hast du schon vor Ort gesammelt',
+    ),
+    'daily.intro.saved': (
+      was: 'Auf deiner Reiseliste ✓',
+      now: 'Auf deiner Reiseliste',
+    ),
+    'fact.collect': (
+      was: '✓ Fakt sammeln · +{coins} Coins · +{xp} XP',
+      now: 'Fakt sammeln · +{coins} Coins · +{xp} XP',
+    ),
+    'onboarding.loginBtn': (was: 'Anmelden →', now: 'Anmelden'),
+    'profil.signInOrCreate': (
+      was: 'Anmelden / Konto erstellen →',
+      now: 'Anmelden / Konto erstellen',
+    ),
+    'puzzle.seeResults': (
+      was: 'Ergebnisse ansehen →',
+      now: 'Ergebnisse ansehen',
+    ),
+    'puzzle.solved': (was: '✓ Gelöst!', now: 'Gelöst!'),
+    'puzzle.toNextStation': (
+      was: 'Zur nächsten Station →',
+      now: 'Zur nächsten Station',
+    ),
+    'splash.createAccountCta': (
+      was: 'Jetzt registrieren →',
+      now: 'Jetzt registrieren',
+    ),
   },
   AppLanguage.en: <String, ({String was, String now})>{
     'audio.dialog.activate': (was: 'Activate', now: 'Turn on'),
@@ -91,7 +121,6 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'You will hear the rest once you are there.',
       now: 'You’ll hear the rest once you’re there.',
     ),
-    'auth.defaultName': (was: 'Traveler', now: 'Traveller'),
     'auth.error.invalidEmail': (
       was: "That e-mail address doesn't look valid.",
       now: 'That email address doesn’t look valid.',
@@ -163,7 +192,7 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     'creator.submitting': (was: 'Sending …', now: 'Sending…'),
     'daily.collected': (
       was: 'You already collected this one on site ✓',
-      now: 'You’ve already collected this one in person ✓',
+      now: 'You’ve already collected this one in person',
     ),
     'daily.fmt.truefalse': (was: 'True or not?', now: 'True or false?'),
     'daily.intro.save': (
@@ -188,7 +217,7 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     ),
     'fact.collect': (
       was: '✓ Collect fact · +{coins} coins · +{xp} XP',
-      now: '✓ Collect story · +{coins} coins · +{xp} XP',
+      now: 'Collect story · +{coins} coins · +{xp} XP',
     ),
     'fact.discovered': (was: 'Fact collected!', now: 'Story collected!'),
     'fact.gpsRequired': (
@@ -359,7 +388,6 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: "You're moving too fast right now. Collecting only works on foot.",
       now: 'You’re moving too fast right now. You can only collect on foot.',
     ),
-    'map.tourMin': (was: 'Min', now: 'min'),
     'medal.cityExpert': (was: '{city} Expert', now: '{city} expert'),
     'medal.cityNext': (was: 'next level at {pct}%', now: 'next tier at {pct}%'),
     'medal.intro': (
@@ -417,7 +445,7 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       now: '−1 (Tapped by mistake? Undo)',
     ),
     'puzzle.tip': (was: 'Tip', now: 'Hint'),
-    'puzzle.toNextStation': (was: 'Next station →', now: 'Next stop →'),
+    'puzzle.toNextStation': (was: 'Next station →', now: 'Next stop'),
     'puzzle.type.detail': (was: 'Hidden Detail', now: 'Hidden detail'),
     'puzzle.type.detektiv': (was: 'Counting Sleuth', now: 'Detective count'),
     'puzzle.type.foto': (was: 'Photo Proof', now: 'Photo proof'),
@@ -515,12 +543,6 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'Get within 50 m to collect this fact here.',
       now: 'Get within 50 m to collect this story here.',
     ),
-    'tour.start.here': (was: '📍 Where I am', now: 'Where I am'),
-    'tour.start.other': (was: '🚩 Somewhere else', now: 'Somewhere else'),
-    'tour.themeLabel': (
-      was: 'What fits today?',
-      now: 'What are you in the mood for?',
-    ),
     'tour.v3.you.body': (
       was:
           'The figure marks where you are right now. Start walking and it walks with you.',
@@ -534,5 +556,16 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       now: 'Your rank: number {n}. Go to the leaderboard in your profile',
     ),
     'wallet.shelfEmpty': (was: 'Next city …', now: 'Next city…'),
+    // E-841: Haken und Pfeil stehen gezeichnet neben dem Text.
+    'cityintro.cta': (was: "Let's go →", now: "Let's go"),
+    'daily.intro.saved': (was: 'On your trip list ✓', now: 'On your trip list'),
+    'onboarding.loginBtn': (was: 'Sign in →', now: 'Sign in'),
+    'profil.signInOrCreate': (
+      was: 'Sign in / Create account →',
+      now: 'Sign in / Create account',
+    ),
+    'puzzle.seeResults': (was: 'See results →', now: 'See results'),
+    'puzzle.solved': (was: '✓ Solved!', now: 'Solved!'),
+    'splash.createAccountCta': (was: 'Create account →', now: 'Create account'),
   },
 };

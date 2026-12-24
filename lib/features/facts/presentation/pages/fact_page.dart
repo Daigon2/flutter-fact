@@ -14,6 +14,7 @@ import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -910,6 +911,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                       'xp': '${widget.collectReward.xp}',
                     },
                   ),
+            symbol: TextSymbols.check,
             onPressed: () => _collect(fact.id),
             padding: const EdgeInsets.all(16),
             fontSize: 17,

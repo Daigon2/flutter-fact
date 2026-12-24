@@ -1,9 +1,6 @@
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 
 /// Welcher Bildschirm zu einem Stand gehört. Zu jedem Stand genau einer.
-///
-/// Bewusst `sealed`: Kommt mit Stufe 2 die Auflösung dazu, bricht der Bau an
-/// jeder Stelle, die sie noch nicht zeichnet.
 sealed class RoundView {
   const RoundView();
 
@@ -12,6 +9,8 @@ sealed class RoundView {
     switch (round.state) {
       case RoundState.open:
         return const WaitingRoomView();
+      case RoundState.revealing:
+        return const RevealingView();
       case RoundState.finished:
         return const ResultView();
       case RoundState.cancelled:
@@ -74,6 +73,12 @@ final class LastAnswersView extends RoundView {
 final class NoTeamView extends RoundView {
   /// Erzeugt die Ansicht.
   const NoTeamView();
+}
+
+/// Die Leitung löst auf, siehe `RoundReveal`.
+final class RevealingView extends RoundView {
+  /// Erzeugt die Ansicht.
+  const RevealingView();
 }
 
 /// Das Ergebnis.

@@ -565,10 +565,12 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Sperren des Bildschirms endet (J15).
 - [x] **P140 Symbole statt Emojis** (E11). **Fassung D von Janek freigegeben am 24.12.2026**: alles selbst
   gezeichnet, hell und leicht, Fingerabdruck bei „Dunkel & Kriminell“. **Alle vier Teile fertig**, Anleitung in
-  `p140-symbole.md`. Offen: Store-Bilder neu erzeugen (E-822), einmal am Handy ansehen. 224 Stellen zeigen ein Emoji als Symbol, auf dem
+  `p140-symbole.md`. Store-Bilder neu erzeugt (E-822). Offen: einmal am Handy ansehen. 224 Stellen zeigen ein Emoji als Symbol, auf dem
   iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß.
   Gebaut wird in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.
+- [ ] **P145 Test am Emulator**: Symbole, Tablets und verabredete Rallye angesehen am 24.12.2026.
+  E-872 und E-873 behoben, E-869 bis E-871 und E-874 bis E-878 in Arbeit, dazu J311 und J312.
 - [x] **P143 Tablets** (J218, E-682, E-727, E-728), `p143-tablets.md`. Janek, 24.12.2026: nicht
   ausschließen, sondern anpassen. Größere Schrift, Seiten als Spalte, Karte unten quer neben der Figur,
   Drehen ohne Verlust. Offen: ein echtes Tablet vor dem Start (Liste dort), iPad-Fassung (J300),
@@ -600,8 +602,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Entwurf bei Dairen (PR 121, nie selbst mergen; D42 bis D45, D51, D55 bis D57). Vor dem
   Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Stufe 2: R13 fertig (Pläne und
   ihre Prüfungen, ohne Bildschirme). **Skizze freigegeben (Janek, 24.12.2026)**,
-  Regeln in J240 bis J246. R16 (Einladen, Teams, Start) fertig, im Probebetrieb spielbar. R17 (unterwegs leiten) in
-  Arbeit, dann R18 (Finale), R14 und R15 (Planer).
+  Regeln in J240 bis J246. R16 (Einladen, Teams, Start) fertig, im Probebetrieb spielbar. R17 (unterwegs leiten)
+  und R18 (Finale) fertig, R14 (Planer) fertig, R15 (eigene Fragen, „Tour speichern“) in Arbeit.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
   `nv1-fotos-faelle.md`. F4 bis F8, F11 (Foto in der Redaktion) und F14 (Foto in der Geschichte, melden) fertig, hinter dem
   Schalter. Vor dem Einschalten: eigenes Foto entfernen (E-816), F13 (Texte). Server als Entwurf bei Dairen (PR 124 und
