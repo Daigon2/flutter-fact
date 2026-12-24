@@ -27,6 +27,14 @@ import 'package:fact_app/features/city/presentation/widgets/city_intro_story.dar
 import 'package:fact_app/features/city/presentation/widgets/city_overview_sheet.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_book_spine.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
+import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/application/story_name_providers.dart';
+import 'package:fact_app/features/creator/domain/story_draft.dart';
+import 'package:fact_app/features/creator/domain/story_place.dart';
+import 'package:fact_app/features/creator/domain/story_terms.dart';
+import 'package:fact_app/features/creator/domain/submission_repository.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_finish.dart';
+import 'package:fact_app/features/creator/presentation/widgets/my_stories_section.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
@@ -71,6 +79,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../features/creator/fake_submission_repository.dart';
 import '../features/rally/support/in_memory_rally_world.dart';
 import '../features/rally/support/rally_game.dart';
 import '../store_screenshots/store_fixture.dart';
@@ -118,16 +127,38 @@ enum MainScreen {
   medals,
   ranking,
   levels,
-  imprint;
+  imprint,
+  creatorGuest,
+  creatorAsking,
+  creatorPlace,
+  creatorWrite,
+  creatorTitle,
+  creatorPreview,
+  creatorSent,
+  myStories,
+  myStory;
 
   bool get _isGuest =>
-      this == splash || this == login || this == signup || this == kioskGuest;
+      this == splash ||
+      this == login ||
+      this == signup ||
+      this == kioskGuest ||
+      this == creatorGuest;
 
   bool get _hasHunt =>
       this == mapHunt ||
       this == mapHuntHint ||
       this == mapHuntDone ||
       this == huntPause;
+
+  /// Wie weit der Entwurf im Creator ist.
+  StoryStep? get _storyStep => switch (this) {
+    creatorPlace => StoryStep.place,
+    creatorWrite || creatorAsking => StoryStep.write,
+    creatorTitle => StoryStep.title,
+    creatorPreview || creatorSent => StoryStep.preview,
+    _ => null,
+  };
 
   /// Ob die Karte zu sehen ist, ohne etwas darüber.
   bool get isMap => name.startsWith('map');
@@ -216,6 +247,14 @@ Future<ProviderContainer> showMainScreen(
         ownRoundProvider.overrideWithValue(await _openRound()),
         groupRoundRunningProvider.overrideWithValue(true),
       ],
+      creatorAccountProvider.overrideWithValue(
+        screen._isGuest ? null : storeAccount,
+      ),
+      creatorUsernameProvider.overrideWithValue(
+        const AsyncData<String?>('anna_9'),
+      ),
+      submissionRepositoryProvider.overrideWithValue(_submissions()),
+      creatorDraftStoreProvider.overrideWithValue(_drafts(screen)),
       kioskNudgeOnMapProvider.overrideWithValue(screen == MainScreen.mapNudge),
       mapDailyInviteProvider.overrideWithValue(
         screen == MainScreen.mapDaily ||
@@ -429,6 +468,30 @@ Future<void> _open(
       unawaited(showLevelPathSheet(root()));
     case MainScreen.imprint:
       await go(const ImprintRoute().location);
+    case MainScreen.creatorAsking:
+      container
+          .read(creatorEntryProvider.notifier)
+          .set(const CreatorRevisionEntry('s2'));
+      await go(const CreatorRoute().location);
+    case MainScreen.creatorGuest ||
+        MainScreen.creatorPlace ||
+        MainScreen.creatorWrite ||
+        MainScreen.creatorTitle ||
+        MainScreen.creatorPreview:
+      await go(const CreatorRoute().location);
+    case MainScreen.creatorSent:
+      await go(const CreatorRoute().location);
+      await tap(find.byKey(CreatorPreview.sendKey));
+      await tester.pump(const Duration(seconds: 3));
+    case MainScreen.myStories:
+      await go(const CollectionRoute().location);
+      await tester.scrollUntilVisible(
+        find.byType(MyStoriesSection),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+    case MainScreen.myStory:
+      await go(const MyStoryRoute(submissionId: 's2').location);
   }
 }
 
@@ -501,6 +564,65 @@ class ProjectingMapHost extends RecordingMapHost {
             size.height / 2 - (at.latitude - _center.latitude) * 111000 / 0.6,
       ),
   ]);
+}
+
+const String _storyBody =
+    'Im Hof hinter der Nummer 9 stand jahrelang ein Klavier. Jeden Abend hat '
+    'jemand darauf gespielt, immer dasselbe Lied.';
+
+InMemoryCreatorDraftStore _drafts(MainScreen screen) {
+  final InMemoryCreatorDraftStore store = InMemoryCreatorDraftStore();
+  if (screen._storyStep case final StoryStep step) {
+    unawaited(
+      store.write(
+        storeAccount,
+        StoryDraft(
+          step: step,
+          title: 'Das Klavier im Hof',
+          body: _storyBody,
+          categoryId: 'myth',
+          source: 'Erzählt von meiner Nachbarin',
+          place: StoryPlace(
+            latitude: StoreStandpoint.oldTown.latitude,
+            longitude: StoreStandpoint.oldTown.longitude,
+            name: 'Klenzestraße',
+          ),
+        ).toJson(),
+      ),
+    );
+  }
+  return store;
+}
+
+FakeSubmissionRepository _submissions() {
+  final FakeSubmissionRepository server = FakeSubmissionRepository()
+    ..termsAnswer = const StoryTerms(canShowName: true, approvalCoins: 37)
+    ..list = <MySubmission>[
+      for (final (String id, SubmissionState state)
+          in const <(String, SubmissionState)>[
+            ('s1', SubmissionState.submitted),
+            ('s2', SubmissionState.rejected),
+            ('s3', SubmissionState.approved),
+          ])
+        MySubmission(
+          id: id,
+          state: state,
+          title: 'Das Klavier im Hof',
+          categoryId: 'myth',
+          isReadable: true,
+          createdAt: storeNow,
+        ),
+    ];
+  server.stories['s2'] = const MyStory(
+    id: 's2',
+    state: SubmissionState.rejected,
+    title: 'Das Klavier im Hof',
+    body: _storyBody,
+    languageCode: 'de',
+    categoryId: 'myth',
+    reviewNote: 'Wann war das ungefähr? Ein Jahrzehnt genügt.',
+  );
+  return server;
 }
 
 const String _hint =
