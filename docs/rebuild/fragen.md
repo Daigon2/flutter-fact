@@ -910,6 +910,17 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   **Empfehlung:** A sofort, C nach dem Start.
 - **J204 Zum Start etwa fünf Geschichten zurückhalten** und jede Woche neue bringen?
   **Empfehlung:** ja.
+- **J213 Wie soll die Redaktion arbeiten (P141)?** A: in der App, eine Geschichte nach der
+  anderen. B: Liste in der App, je Geschichte eine lange Seite. C: zwei Spalten am Computer.
+  **Empfehlung:** A. C später dazu, wenn an vielen Abenden mehr als zehn Geschichten warten.
+- **J214 Abends nur entscheiden und später am Stück übersetzen?** Bis dahin steht die Geschichte
+  nicht auf der Karte. **Empfehlung:** ja.
+- **J215 Soll eine KI die Übersetzung vorschlagen?** **Empfehlung:** ohne anfangen, mit Kopieren
+  in die eigene Übersetzer-App. Bei etwa zehn Geschichten in der Woche neu entscheiden.
+- **J216 Zehn Sekunden „Rückgängig“ nach jeder Entscheidung?** Danach ist sie endgültig.
+  **Empfehlung:** ja.
+- **J217 Ein endgültiges Nein neben „Verbessern lassen“?** Heute bekommt auch Werbung „Überarbeite
+  sie und schick sie wieder ab“. **Empfehlung:** ja, braucht eine kleine Änderung am Server.
 - **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
   gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
   **Empfehlung:** C, kein neues Paket nötig.
