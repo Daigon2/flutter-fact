@@ -23,7 +23,7 @@ const double tourHighlightReachInMeters = 60;
 /// Spart bei 5.000 Geschichten fast alle Entfernungen.
 const double _reachInDegrees = 0.001;
 
-/// Die Orte der Liste in allen Städten, auch die noch nicht bestätigten.
+/// Die Orte der Liste in allen Städten, auch die abgelehnten.
 final Provider<List<TourHighlightRecord>> tourHighlightRecordsProvider =
     Provider<List<TourHighlightRecord>>(
       (ref) => <TourHighlightRecord>[
@@ -49,7 +49,7 @@ Set<FactId> tourHighlightsIn(
 ) {
   final List<MapPosition> places = <MapPosition>[
     for (final TourHighlightRecord place in records)
-      if (place.isConfirmed ?? false)
+      if (place.isConfirmed)
         MapPosition(latitude: place.latitude, longitude: place.longitude),
   ];
   return places.isEmpty
@@ -67,15 +67,15 @@ bool _isNear(MapPosition at, List<MapPosition> places) => places.any(
       place.distanceInMetersTo(at) <= tourHighlightReachInMeters,
 );
 
-/// Ob es das Feld „Highlights“ gibt: Die Stadt hat noch genug davon für einen
-/// Rundgang.
+/// Ob es das Feld „Highlights“ gibt: Die Stadt hat noch mindestens eines.
+///
+/// Mehr braucht es nicht, auch nicht drei für einen Rundgang: Der Planer füllt
+/// mit anderen Geschichten auf. Ein Dorf mit einem Highlight soll keine zwei
+/// dazuerfinden müssen (E-833).
 final Provider<bool> tourOffersHighlightsProvider = Provider<bool>((ref) {
   final Set<FactId> highlights = ref.watch(tourHighlightIdsProvider);
   return highlights.isNotEmpty &&
       ref
-              .watch(tourCityStoriesProvider)
-              .where((Fact fact) => highlights.contains(fact.id))
-              .take(tourMinStops)
-              .length ==
-          tourMinStops;
+          .watch(tourCityStoriesProvider)
+          .any((Fact fact) => highlights.contains(fact.id));
 });

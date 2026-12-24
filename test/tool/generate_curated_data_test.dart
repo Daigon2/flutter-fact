@@ -47,7 +47,7 @@ window.TOUR_STARTS = {
   const validHighlights = '''
 window.TOUR_HIGHLIGHTS = {
   München: [
-    { name: 'Frauenkirche', wikidata: 'Q1', lat: 48.1386, lng: 11.5735, languages: 40, confirmed: null },
+    { name: 'Frauenkirche', wikidata: 'Q1', lat: 48.1386, lng: 11.5735, languages: 40, confirmed: false },
   ],
 };
 ''';
@@ -323,7 +323,7 @@ window.HUNT_HOTSPOTS = {
       int id, {
       String? wikidata,
       int languages = 8,
-      String confirmed = 'null',
+      String confirmed = 'true',
     }) =>
         "{ name: 'Ort $id', wikidata: '${wikidata ?? 'Q$id'}', lat: 48.13, "
         'lng: 11.57, languages: $languages, confirmed: $confirmed },';
@@ -341,15 +341,11 @@ window.HUNT_HOTSPOTS = {
 
     test('jede Zeile kommt mit Ort, Kennung, Sprachen und Antwort an', () {
       writeHighlights(
-        city(<String>[
-          place(1, languages: 77, confirmed: 'true'),
-          place(2, confirmed: 'false'),
-          place(3),
-        ]),
+        city(<String>[place(1, languages: 77), place(2, confirmed: 'false')]),
       );
       final result = run(<String>[]);
       expect(result.exitCode, 0, reason: result.stderr);
-      expect(result.stdout, contains('1 bestätigt, 1 abgelehnt, 1 offen'));
+      expect(result.stdout, contains('1 bestätigt, 1 abgelehnt'));
       final String written = File(
         '${project.path}/$highlights',
       ).readAsStringSync();
@@ -362,7 +358,6 @@ window.HUNT_HOTSPOTS = {
           contains('languages: 77'),
           contains('isConfirmed: true'),
           contains('isConfirmed: false'),
-          contains('isConfirmed: null'),
           contains('aus\n// tool/highlights.js'),
         ]),
       );
@@ -371,25 +366,33 @@ window.HUNT_HOTSPOTS = {
     test('--check meldet Janeks Antwort, bis neu erzeugt ist', () {
       expect(run(<String>[]).exitCode, 0);
       expect(run(<String>['--check']).exitCode, 0);
-      writeHighlights(validHighlights.replaceFirst('null', 'true'));
+      writeHighlights(validHighlights.replaceFirst('false', 'true'));
       final check = run(<String>['--check']);
       expect(check.exitCode, isNot(0));
       expect(check.stderr, contains(highlights));
     });
 
-    test('unter acht Sprachen bricht ab, acht sind genug', () {
-      expectRejected(city(<String>[place(1, languages: 7)]), '7 Sprachen');
-      writeHighlights(city(<String>[place(1)]));
+    test('eine Stadt darf keinen, zwei, drei oder sechzig Orte haben', () {
+      for (final int count in <int>[0, 2, 3, 60]) {
+        writeHighlights(
+          city(<String>[for (int i = 1; i <= count; i++) place(i)]),
+        );
+        final result = run(<String>['--only', 'highlights.js']);
+        expect(result.exitCode, 0, reason: '$count: ${result.stderr}');
+        expect(result.stdout, contains('$count bestätigt'));
+      }
+    });
+
+    test('auch ein Ort ohne Wikipedia-Artikel ist erlaubt', () {
+      writeHighlights(city(<String>[place(1, languages: 0)]));
       expect(run(<String>['--only', 'highlights.js']).exitCode, 0);
     });
 
-    test('mehr als zwanzig je Stadt brechen ab, zwanzig nicht', () {
+    test('ein unentschiedener Ort bricht ab', () {
       expectRejected(
-        city(<String>[for (int i = 1; i <= 21; i++) place(i)]),
-        '21 Orte',
+        city(<String>[place(1, confirmed: 'null')]),
+        'noch nicht entschieden',
       );
-      writeHighlights(city(<String>[for (int i = 1; i <= 20; i++) place(i)]));
-      expect(run(<String>['--only', 'highlights.js']).exitCode, 0);
     });
 
     test('eine Kennung zweimal, eine krumme Kennung, eine fehlende Antwort und '
@@ -397,7 +400,7 @@ window.HUNT_HOTSPOTS = {
       expectRejected(city(<String>[place(1), place(1)]), 'Q1');
       expectRejected(city(<String>[place(1, wikidata: 'P31')]), 'P31');
       expectRejected(
-        city(<String>[place(1).replaceFirst(', confirmed: null', '')]),
+        city(<String>[place(1).replaceFirst(', confirmed: true', '')]),
         'unvollständiger Eintrag',
       );
       expectRejected(city(<String>[place(1)], name: 'Muenchen'), 'Muenchen');
