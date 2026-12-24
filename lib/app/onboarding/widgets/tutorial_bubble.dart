@@ -2,6 +2,8 @@ import 'package:fact_app/app/onboarding/widgets/tutorial_geometry.dart';
 import 'package:fact_app/app/onboarding/widgets/tutorial_palette.dart';
 import 'package:fact_app/app/onboarding/widgets/tutorial_spotlight.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/card_with_action.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
 
 /// Wie lange die Blase einblendet, `.38s` (`screen-tour.jsx:360`).
@@ -116,9 +118,10 @@ class TutorialBubble extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: const BorderRadius.all(Radius.circular(20)),
-              child: SingleChildScrollView(
+              child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-                child: _content(),
+                // „Weiter“ bleibt stehen, der Text darüber rollt (E-620).
+                child: CardWithAction(content: _content(), action: _controls()),
               ),
             ),
           ),
@@ -169,6 +172,7 @@ class TutorialBubble extends StatelessWidget {
     // Ein Tipp auf die Blase bleibt in der Blase.
     bubble = GestureDetector(
       behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
       onTap: () {},
       child: bubble,
     );
@@ -198,7 +202,7 @@ class TutorialBubble extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
+        WholeWordText(
           stepLabel.toUpperCase(),
           style: FactTypography.mono.copyWith(
             fontSize: 11,
@@ -210,7 +214,7 @@ class TutorialBubble extends StatelessWidget {
         const SizedBox(height: 6),
         Semantics(
           header: true,
-          child: Text(
+          child: WholeWordText(
             title,
             style: const TextStyle(
               fontFamily: FactFont.display,
@@ -223,7 +227,7 @@ class TutorialBubble extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
+        WholeWordText(
           body,
           style: const TextStyle(
             fontFamily: FactFont.body,
@@ -233,47 +237,53 @@ class TutorialBubble extends StatelessWidget {
             color: TutorialPalette.body,
           ),
         ),
-        const SizedBox(height: 14),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          runSpacing: 8,
-          children: <Widget>[
-            _Dots(
-              count: stepCount,
-              current: stepIndex,
-              reduceMotion: reduceMotion,
-            ),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 4,
-              runSpacing: 4,
-              children: <Widget>[
-                if (!isLast)
-                  TextButton(
-                    key: skipKey,
-                    onPressed: onSkip,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(44, 44),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      foregroundColor: TutorialPalette.skip,
-                      textStyle: const TextStyle(
-                        fontFamily: FactFont.body,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
-                    child: Text(skipLabel),
-                  ),
-                _NextButton(label: nextLabel, onPressed: onNext),
-              ],
-            ),
-          ],
-        ),
       ],
+    );
+  }
+
+  /// Punkte, „Überspringen“ und „Weiter“.
+  Widget _controls() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: 8,
+        children: <Widget>[
+          _Dots(
+            count: stepCount,
+            current: stepIndex,
+            reduceMotion: reduceMotion,
+          ),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
+            children: <Widget>[
+              if (!isLast)
+                TextButton(
+                  key: skipKey,
+                  onPressed: onSkip,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(44, 44),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    foregroundColor: TutorialPalette.skip,
+                    textStyle: const TextStyle(
+                      fontFamily: FactFont.body,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  child: KeepWordsWhole(child: Text(skipLabel)),
+                ),
+              _NextButton(label: nextLabel, onPressed: onNext),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

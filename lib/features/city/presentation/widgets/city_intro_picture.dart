@@ -84,6 +84,9 @@ class CityIntroCloseButton extends StatelessWidget {
     super.key,
   });
 
+  /// Unsichtbarer Rand um das Rund: zu treffen sind 48 Punkte (P121, E-621).
+  static const double tapInset = 2;
+
   /// Text für Bildschirmleser.
   final String label;
 
@@ -100,18 +103,21 @@ class CityIntroCloseButton extends StatelessWidget {
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: const SizedBox.square(
-        dimension: 44,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Color(0x8C0E0B09),
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Text(
-              '✕',
-              style: TextStyle(fontSize: 18, color: Colors.white),
-              textScaler: TextScaler.noScaling,
+      child: const Padding(
+        padding: EdgeInsets.all(tapInset),
+        child: SizedBox.square(
+          dimension: 44,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color(0x8C0E0B09),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text(
+                '✕',
+                style: TextStyle(fontSize: 18, color: Colors.white),
+                textScaler: TextScaler.noScaling,
+              ),
             ),
           ),
         ),

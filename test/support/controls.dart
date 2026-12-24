@@ -144,30 +144,42 @@ bool _hitsAt(WidgetTester tester, Control control, Offset point) {
 }
 
 /// Fährt jede Liste des Bildschirms einmal durch und ruft [visit] an jeder
-/// Stelle auf.
+/// Stelle auf. Was dabei erst auftaucht, etwa Reiter, die zur Seite rollen,
+/// kommt gleich dort mit an die Reihe.
 Future<void> scrollThroughEverything(
   WidgetTester tester,
   void Function() visit,
 ) async {
-  visit();
   final Set<ScrollPosition> done = <ScrollPosition>{};
-  while (true) {
-    final ScrollPosition? next = <ScrollPosition>[
-      for (final Element element in find.byType(Scrollable).evaluate())
-        ((element as StatefulElement).state as ScrollableState).position,
-    ].where((ScrollPosition at) => !done.contains(at)).firstOrNull;
-    if (next == null) return;
-    done.add(next);
+  late final Future<void> Function() driveNew;
+
+  Future<void> drive(ScrollPosition at) async {
     // Halbe Bildhöhen: was am Rand liegt, steht im nächsten Schritt mittig.
-    while (next.hasContentDimensions &&
-        next.pixels < next.maxScrollExtent - 0.5) {
-      final double step = (next.viewportDimension / 2).clamp(
-        40,
-        double.infinity,
-      );
-      next.jumpTo((next.pixels + step).clamp(0, next.maxScrollExtent));
+    while (at.hasContentDimensions && at.pixels < at.maxScrollExtent - 0.5) {
+      final double step = (at.viewportDimension / 2).clamp(40, double.infinity);
+      at.jumpTo((at.pixels + step).clamp(0, at.maxScrollExtent));
       await tester.pump();
       visit();
+      await driveNew();
+    }
+    if (at.hasContentDimensions) {
+      at.jumpTo(at.minScrollExtent);
+      await tester.pump();
     }
   }
+
+  driveNew = () async {
+    while (true) {
+      final ScrollPosition? next = <ScrollPosition>[
+        for (final Element element in find.byType(Scrollable).evaluate())
+          ((element as StatefulElement).state as ScrollableState).position,
+      ].where((ScrollPosition at) => !done.contains(at)).firstOrNull;
+      if (next == null) return;
+      done.add(next);
+      await drive(next);
+    }
+  };
+
+  visit();
+  await driveNew();
 }

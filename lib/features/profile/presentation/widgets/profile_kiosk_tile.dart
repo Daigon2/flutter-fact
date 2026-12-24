@@ -85,7 +85,7 @@ class ProfileKioskTile extends StatelessWidget {
                   };
                   final Widget? balance = coins == null
                       ? null
-                      : Text('🪙 $amount', style: coinStyle);
+                      : WholeWordText('🪙 $amount', style: coinStyle);
                   // Bei großer Schrift auf einem schmalen Telefon bliebe neben
                   // dem Kontostand so wenig Platz, dass „Kiosk“ mitten im Wort
                   // bräche. Dann steht er unter dem Text.
@@ -116,9 +116,9 @@ class ProfileKioskTile extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(title, style: titleStyle),
+                            WholeWordText(title, style: titleStyle),
                             const SizedBox(height: 3),
-                            Text(sub, style: subStyle),
+                            WholeWordText(sub, style: subStyle),
                             if (!isBeside && balance != null) ...<Widget>[
                               const SizedBox(height: 6),
                               balance,

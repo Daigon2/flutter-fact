@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
@@ -161,7 +162,7 @@ void main() {
     expect(find.text('Medaillen'), findsOneWidget);
     expect(find.byKey(MedalSection.countKey), findsOneWidget);
     expect(
-      tester.widget<Text>(find.byKey(MedalSection.countKey)).data,
+      tester.widget<WholeWordText>(find.byKey(MedalSection.countKey)).text,
       // P121, Fund 7: der Sammler und zweimal Stadtkenner, von zwei Medaillen
       // und zwei angefangenen Städten. Köln ohne Fund zählt nicht mit.
       '3 / 4',

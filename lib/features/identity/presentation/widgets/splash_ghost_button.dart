@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/widgets.dart';
 
@@ -73,7 +74,7 @@ class SplashGhostButton extends StatelessWidget {
                 ),
               ),
             ),
-            child: Text(
+            child: WholeWordText(
               label,
               textAlign: TextAlign.center,
               style: FactTypography.heading.copyWith(

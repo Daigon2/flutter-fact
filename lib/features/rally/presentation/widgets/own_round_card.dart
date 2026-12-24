@@ -120,61 +120,62 @@ class OwnRoundPill extends ConsumerWidget {
     final _Words words = _wordsOf(round, ref.watch(appStringsProvider));
     final FactColors colors = context.factColors;
     const Color white = Color(0xFFFFFFFF);
-    return Semantics(
-      button: true,
-      container: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: colors.red.withValues(alpha: 0.4),
-              offset: const Offset(0, 6),
-              blurRadius: 20,
-            ),
-          ],
-        ),
-        child: Material(
-          color: colors.redFill,
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
-          child: InkWell(
-            key: openKey,
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
             borderRadius: const BorderRadius.all(Radius.circular(18)),
-            onTap: onOpen,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: mapCardMaxHeight(
-                  screenHeight: MediaQuery.sizeOf(context).height,
-                  bottomOffset:
-                      math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
-                ),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: colors.red.withValues(alpha: 0.4),
+                offset: const Offset(0, 6),
+                blurRadius: 20,
               ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+            ],
+          ),
+          child: Material(
+            color: colors.redFill,
+            borderRadius: const BorderRadius.all(Radius.circular(18)),
+            child: InkWell(
+              key: openKey,
+              borderRadius: const BorderRadius.all(Radius.circular(18)),
+              onTap: onOpen,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: mapCardMaxHeight(
+                    screenHeight: MediaQuery.sizeOf(context).height,
+                    bottomOffset:
+                        math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 2,
-                  children: <Widget>[
-                    WholeWordText(
-                      words.title,
-                      style: FactTypography.emphasis.copyWith(
-                        fontSize: 16,
-                        height: 1.2,
-                        color: white,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 2,
+                    children: <Widget>[
+                      WholeWordText(
+                        words.title,
+                        style: FactTypography.emphasis.copyWith(
+                          fontSize: 16,
+                          height: 1.2,
+                          color: white,
+                        ),
                       ),
-                    ),
-                    WholeWordText(
-                      '${words.action} ›',
-                      style: FactTypography.bodyEmphasis.copyWith(
-                        fontSize: 14,
-                        color: white,
+                      WholeWordText(
+                        '${words.action} ›',
+                        style: FactTypography.bodyEmphasis.copyWith(
+                          fontSize: 14,
+                          color: white,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

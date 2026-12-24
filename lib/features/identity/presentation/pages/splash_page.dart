@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/fact_catalog_stats.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
@@ -517,7 +518,7 @@ class _Pitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return WholeWordText(
       text,
       textAlign: TextAlign.center,
       style: FactTypography.heading.copyWith(
@@ -538,7 +539,7 @@ class _GuestHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return WholeWordText(
       text,
       textAlign: TextAlign.center,
       style: FactTypography.bodyText.copyWith(

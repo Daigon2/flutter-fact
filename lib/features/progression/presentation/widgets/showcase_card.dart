@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/medal_flair_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:fact_app/features/progression/domain/medal_showcase.dart';
@@ -57,6 +58,46 @@ class ShowcaseCard extends ConsumerWidget {
     final List<MedalProgress> chosen =
         current?.showcase.shownFrom(board) ?? const <MedalProgress>[];
 
+    final Widget title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: WholeWordText(
+            strings.text('showcase.title'),
+            style: FactTypography.emphasis.copyWith(
+              fontSize: 16,
+              color: colors.ink,
+            ),
+          ),
+        ),
+        WholeWordText(
+          strings.text(earned.isEmpty ? 'showcase.empty' : 'showcase.sub'),
+          style: FactTypography.bodyText.copyWith(
+            fontSize: 13,
+            height: 1.4,
+            color: colors.ink2,
+          ),
+        ),
+      ],
+    );
+    final Widget? edit = earned.isEmpty
+        ? null
+        : OutlinedButton(
+            key: editKey,
+            onPressed: current == null
+                ? null
+                : () =>
+                      unawaited(_showPicker(context, account, earned, strings)),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(48, 44),
+              foregroundColor: colors.ink,
+              side: BorderSide(color: colors.border2, width: 1.5),
+              textStyle: FactTypography.emphasis.copyWith(fontSize: 13),
+            ),
+            child: KeepWordsWhole(child: Text(strings.text('showcase.edit'))),
+          );
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -69,55 +110,14 @@ class ShowcaseCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: <Widget>[
-          Row(
-            spacing: 12,
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: <Widget>[
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        strings.text('showcase.title'),
-                        style: FactTypography.emphasis.copyWith(
-                          fontSize: 16,
-                          color: colors.ink,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      strings.text(
-                        earned.isEmpty ? 'showcase.empty' : 'showcase.sub',
-                      ),
-                      style: FactTypography.bodyText.copyWith(
-                        fontSize: 13,
-                        height: 1.4,
-                        color: colors.ink2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (earned.isNotEmpty)
-                OutlinedButton(
-                  key: editKey,
-                  onPressed: current == null
-                      ? null
-                      : () => unawaited(
-                          _showPicker(context, account, earned, strings),
-                        ),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 44),
-                    foregroundColor: colors.ink,
-                    side: BorderSide(color: colors.border2, width: 1.5),
-                    textStyle: FactTypography.emphasis.copyWith(fontSize: 13),
-                  ),
-                  child: Text(strings.text('showcase.edit')),
-                ),
-            ],
-          ),
+          if (_isLarge(context)) ...<Widget>[title, ?edit] else
+            Row(
+              spacing: 12,
+              children: <Widget>[
+                Expanded(child: title),
+                ?edit,
+              ],
+            ),
           Row(
             spacing: 12,
             children: <Widget>[
@@ -132,7 +132,7 @@ class ShowcaseCard extends ConsumerWidget {
           if (current?.failed ?? false)
             Semantics(
               liveRegion: true,
-              child: Text(
+              child: WholeWordText(
                 strings.text('showcase.saveFailed'),
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 13,
@@ -145,6 +145,9 @@ class ShowcaseCard extends ConsumerWidget {
     );
   }
 }
+
+bool _isLarge(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 14;
 
 class _Slot extends StatelessWidget {
   const _Slot({required this.medal, required this.strings});
@@ -162,7 +165,7 @@ class _Slot extends StatelessWidget {
         spacing: 4,
         children: <Widget>[
           MedalBadge(medal: medal, size: 48),
-          Text(
+          WholeWordText(
             name,
             textAlign: TextAlign.center,
             style: FactTypography.bodyText.copyWith(
@@ -211,6 +214,8 @@ Future<void> _showPicker(
   AppStrings strings,
 ) => showModalBottomSheet<void>(
   context: context,
+  // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
   isScrollControlled: true,
   backgroundColor: context.factColors.surface2,
   shape: const RoundedRectangleBorder(
@@ -231,7 +236,7 @@ Future<void> _showPicker(
             children: <Widget>[
               Semantics(
                 header: true,
-                child: Text(
+                child: WholeWordText(
                   strings.text('showcase.pickTitle'),
                   style: FactTypography.emphasis.copyWith(
                     fontSize: 19,
@@ -241,7 +246,7 @@ Future<void> _showPicker(
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
+                child: WholeWordText(
                   strings.text('showcase.pickHint'),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 14,
@@ -265,7 +270,7 @@ Future<void> _showPicker(
                   ),
                 ),
               if (state?.failed ?? false)
-                Text(
+                WholeWordText(
                   strings.text('showcase.saveFailed'),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 13,
@@ -350,14 +355,14 @@ class _PickRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
+                        WholeWordText(
                           name,
                           style: FactTypography.heading.copyWith(
                             fontSize: 15,
                             color: colors.ink,
                           ),
                         ),
-                        Text(
+                        WholeWordText(
                           tier,
                           style: FactTypography.bodyText.copyWith(
                             fontSize: 13,

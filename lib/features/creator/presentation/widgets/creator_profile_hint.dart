@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
 import 'package:flutter/material.dart';
@@ -71,7 +72,7 @@ class CreatorProfileHint extends ConsumerWidget {
                         size: 18,
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      WholeWordText(
                         strings.text('creator.hint.body'),
                         style: creatorText(colors),
                       ),

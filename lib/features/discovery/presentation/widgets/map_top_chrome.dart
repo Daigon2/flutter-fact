@@ -373,7 +373,11 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                 ),
               ),
             Positioned(
-              top: MapTopChrome.cityTop,
+              // Beide Spalten beginnen am Rand der Tippfläche der Münzen, die
+              // über der Pille liegt (P121, E-621).
+              top:
+                  MapTopChrome.topRightColumnTop -
+                  MapTopRightColumn.tapTopInset,
               left: sideInset,
               right: sideInset,
               child: Row(
@@ -392,7 +396,13 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                       // Mindestabstand zur rechten Spalte. Kein Wert der Quelle:
                       // dort stehen beide Kästen absolut und dürfen sich
                       // überlagern.
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(
+                        top:
+                            MapTopChrome.cityTop -
+                            MapTopChrome.topRightColumnTop +
+                            MapTopRightColumn.tapTopInset,
+                        right: 8,
+                      ),
                       child: MapCityPill(
                         palette: palette,
                         name: cityName,
@@ -404,45 +414,38 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                       ),
                     ),
                   ),
-                  Padding(
-                    // Die Stadt-Pille beginnt bei 54, die rechte Spalte bei 60.
-                    padding: const EdgeInsets.only(
-                      top:
-                          MapTopChrome.topRightColumnTop - MapTopChrome.cityTop,
-                    ),
-                    child: MapTopRightColumn(
-                      palette: palette,
-                      coins: switch (coins) {
-                        final int n => strings.number(n),
-                        null => null,
-                      },
-                      level: level,
-                      levelPercent: levelPercent,
-                      compassSymbol: compassSymbol,
-                      bearingDegrees: bearingDegrees,
-                      isCompassDead: isCompassDead,
-                      onCompassTap: onCompassTap,
-                      compassTooltip: strings.text(compassSymbol.labelKey),
-                      coinsLabel: coins == null
-                          ? strings.text('map.coinsUnknownAria')
-                          : strings.text(
-                              'map.coinsAria',
-                              params: <String, String>{
-                                'n': strings.number(coins),
-                              },
-                            ),
-                      levelLabel: level == null
-                          ? strings.text('map.levelUnknownAria')
-                          : strings.text(
-                              'map.levelAria',
-                              params: <String, String>{'n': '$level'},
-                            ),
-                      onCoinsTap: () => _toggle(_MapInfoTopic.coins),
-                      onLevelTap: () => _toggle(_MapInfoTopic.level),
-                      coinsLink: _coinsLink,
-                      levelLink: _levelLink,
-                      tapGroup: _tapGroup,
-                    ),
+                  MapTopRightColumn(
+                    palette: palette,
+                    coins: switch (coins) {
+                      final int n => strings.number(n),
+                      null => null,
+                    },
+                    level: level,
+                    levelPercent: levelPercent,
+                    compassSymbol: compassSymbol,
+                    bearingDegrees: bearingDegrees,
+                    isCompassDead: isCompassDead,
+                    onCompassTap: onCompassTap,
+                    compassTooltip: strings.text(compassSymbol.labelKey),
+                    coinsLabel: coins == null
+                        ? strings.text('map.coinsUnknownAria')
+                        : strings.text(
+                            'map.coinsAria',
+                            params: <String, String>{
+                              'n': strings.number(coins),
+                            },
+                          ),
+                    levelLabel: level == null
+                        ? strings.text('map.levelUnknownAria')
+                        : strings.text(
+                            'map.levelAria',
+                            params: <String, String>{'n': '$level'},
+                          ),
+                    onCoinsTap: () => _toggle(_MapInfoTopic.coins),
+                    onLevelTap: () => _toggle(_MapInfoTopic.level),
+                    coinsLink: _coinsLink,
+                    levelLink: _levelLink,
+                    tapGroup: _tapGroup,
                   ),
                 ],
               ),

@@ -10,6 +10,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_setting_row.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
@@ -172,7 +173,7 @@ class ProfileAudioSettings extends ConsumerWidget {
     DropdownMenuItem<String> item(String id, String label) =>
         DropdownMenuItem<String>(
           value: id,
-          child: Text(label, overflow: TextOverflow.ellipsis, style: style),
+          child: ClampedText(label, style: style),
         );
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 220),
@@ -181,6 +182,10 @@ class ProfileAudioSettings extends ConsumerWidget {
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
+          // Bei großer Schrift bricht ein langer Name um (P121, E-620).
+          itemHeight: MediaQuery.textScalerOf(context).scale(10) > 14
+              ? null
+              : kMinInteractiveDimension,
           style: style,
           dropdownColor: colors.surface2,
           iconEnabledColor: colors.ink2,

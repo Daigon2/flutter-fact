@@ -42,6 +42,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:flutter/widgets.dart';
 
@@ -469,25 +470,28 @@ class FactTeaserCard extends StatelessWidget {
   /// paar Wörter (E-349).
   Widget _body(BuildContext context) {
     final bool whole = wholeLine || _hasLargeText(context);
+    // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
+    final TextStyle lineStyle = FactTypography.emphasis.copyWith(
+      fontSize: 14,
+      height: 1.25,
+      letterSpacing: 14 * -0.005,
+      color: const Color(0xFFFFFFFF),
+      shadows: const <Shadow>[FactTeaserPalette.lineShadow],
+    );
     return Row(
       children: <Widget>[
         _balloonHead(),
         const SizedBox(width: bodyGap),
         Expanded(
-          child: Text(
-            line,
-            // `WebkitLineClamp: 2`.
-            maxLines: whole ? null : 2,
-            overflow: whole ? null : TextOverflow.ellipsis,
-            // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
-            style: FactTypography.emphasis.copyWith(
-              fontSize: 14,
-              height: 1.25,
-              letterSpacing: 14 * -0.005,
-              color: const Color(0xFFFFFFFF),
-              shadows: const <Shadow>[FactTeaserPalette.lineShadow],
-            ),
-          ),
+          child: whole
+              ? WholeWordText(line, style: lineStyle)
+              : Text(
+                  line,
+                  // `WebkitLineClamp: 2`.
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: lineStyle,
+                ),
         ),
       ],
     );
@@ -527,7 +531,7 @@ class FactTeaserCard extends StatelessWidget {
   Widget _wayLength(String length) => Padding(
     // Bündig mit der Zeile neben dem Ballonkopf.
     padding: const EdgeInsets.only(top: 4, left: headSize + bodyGap),
-    child: Text(
+    child: WholeWordText(
       length,
       style: FactTypography.emphasis.copyWith(
         fontSize: 13,
@@ -555,7 +559,7 @@ class FactTeaserCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Flexible(
-            child: Text(
+            child: WholeWordText(
               factTeaserUpperCase(cta),
               // `JetBrains Mono, 11, 700, letterSpacing .18em`.
               style: FactTypography.mono.copyWith(

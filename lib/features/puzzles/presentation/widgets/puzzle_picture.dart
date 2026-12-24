@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/picture_credit_labels.dart';
 import 'package:fact_app/core/widgets/picture_zoom.dart';
@@ -302,7 +303,7 @@ class _PuzzlePictureState extends ConsumerState<PuzzlePicture>
         children: <Widget>[
           Semantics(
             liveRegion: true,
-            child: Text(
+            child: WholeWordText(
               strings.text('puzzle.picture.failed'),
               textAlign: TextAlign.center,
               style: FactTypography.bodyText.copyWith(

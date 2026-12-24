@@ -39,6 +39,16 @@ void main() {
     });
   });
 
+  testWidgets('ein Vorleser hört Zahl und Wort zusammen (P121, E-621)', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await pump(tester, const FactCatalogStats(factCount: 60, cityCount: 2));
+    expect(find.semantics.byLabel('60+\nFAKTEN'), findsOne);
+    expect(find.semantics.byLabel('2\nSTÄDTE'), findsOne);
+    handle.dispose();
+  });
+
   group('Ladezustand und leere Daten', () {
     testWidgets('ohne Zahlen, also beim Laden oder nach Fehlschlag, nichts', (
       tester,

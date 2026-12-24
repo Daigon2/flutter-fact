@@ -11,6 +11,7 @@ import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
@@ -777,13 +778,15 @@ void main() {
     Finder settingLabels() => find.descendant(
       of: find.byType(ProfileSettingRow),
       matching: find.byWidgetPredicate(
-        (Widget w) => w is Text && w.key == ProfileSettingRow.labelKey,
+        (Widget w) => w is WholeWordText && w.key == ProfileSettingRow.labelKey,
       ),
     );
 
     List<String> order(WidgetTester tester) => <String>[
-      for (final Text label in tester.widgetList<Text>(settingLabels()))
-        label.data!,
+      for (final WholeWordText label in tester.widgetList<WholeWordText>(
+        settingLabels(),
+      ))
+        label.text,
     ];
 
     testWidgets('mit Konto, in dieser Reihenfolge', (tester) async {

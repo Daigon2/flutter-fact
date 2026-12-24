@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
@@ -81,7 +82,7 @@ class FactPuzzleSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
+          WholeWordText(
             '🧩 ${strings.text('puzzle.section.title')}',
             style: FactTypography.heading.copyWith(
               fontSize: 17,
@@ -90,7 +91,7 @@ class FactPuzzleSection extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           if (failed) ...<Widget>[
-            Text(strings.text('puzzle.loadFailed'), style: body),
+            WholeWordText(strings.text('puzzle.loadFailed'), style: body),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
@@ -104,7 +105,10 @@ class FactPuzzleSection extends ConsumerWidget {
           ] else if (!signedIn)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(strings.text('puzzle.signInHint'), style: body),
+              child: WholeWordText(
+                strings.text('puzzle.signInHint'),
+                style: body,
+              ),
             ),
           for (final (int index, Puzzle puzzle) in puzzles.indexed)
             _row(context, ref, strings, puzzle, index + 1),
@@ -136,6 +140,16 @@ class FactPuzzleSection extends ConsumerWidget {
       strings,
     );
     final String? difficulty = _difficultyKeys[puzzle.difficulty];
+    // Bei großer Schrift nähme „Gelöst!“ dem Namen daneben den Platz (E-620).
+    final bool solvedBelow =
+        solved && MediaQuery.textScalerOf(context).scale(10) > 14;
+    final Widget state = WholeWordText(
+      solved ? strings.text('puzzle.solved') : '›',
+      style: FactTypography.heading.copyWith(
+        fontSize: solved ? 13 : 22,
+        color: solved ? colors.ink2 : colors.redText,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
@@ -156,14 +170,14 @@ class FactPuzzleSection extends ConsumerWidget {
             ),
             child: Row(
               children: <Widget>[
-                Text(look.icon, style: const TextStyle(fontSize: 22)),
+                WholeWordText(look.icon, style: const TextStyle(fontSize: 22)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(
+                      WholeWordText(
                         look.label,
                         style: FactTypography.heading.copyWith(
                           fontSize: 15,
@@ -171,24 +185,18 @@ class FactPuzzleSection extends ConsumerWidget {
                         ),
                       ),
                       if (difficulty != null)
-                        Text(
+                        WholeWordText(
                           strings.text(difficulty),
                           style: FactTypography.bodyText.copyWith(
                             fontSize: 13,
                             color: colors.ink2,
                           ),
                         ),
+                      if (solvedBelow) state,
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  solved ? strings.text('puzzle.solved') : '›',
-                  style: FactTypography.heading.copyWith(
-                    fontSize: solved ? 13 : 22,
-                    color: solved ? colors.ink2 : colors.redText,
-                  ),
-                ),
+                if (!solvedBelow) ...<Widget>[const SizedBox(width: 8), state],
               ],
             ),
           ),

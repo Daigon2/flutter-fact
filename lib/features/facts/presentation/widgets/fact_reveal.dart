@@ -255,7 +255,7 @@ class _FactRevealState extends ConsumerState<FactReveal>
             ),
             borderRadius: const BorderRadius.all(Radius.circular(20)),
           ),
-          child: Text(
+          child: WholeWordText(
             '📍 ${place.toUpperCase()}',
             textAlign: TextAlign.center,
             style: FactTypography.mono.copyWith(
@@ -267,7 +267,7 @@ class _FactRevealState extends ConsumerState<FactReveal>
         ),
       _emblem(),
       const SizedBox(height: 24),
-      Text(
+      WholeWordText(
         widget.categoryName.toUpperCase(),
         textAlign: TextAlign.center,
         style: FactTypography.heading.copyWith(
@@ -307,7 +307,7 @@ class _FactRevealState extends ConsumerState<FactReveal>
       ),
       const SizedBox(height: 20),
       if (snippet.isNotEmpty)
-        Text(
+        WholeWordText(
           snippet,
           textAlign: TextAlign.center,
           style: FactTypography.bodyText.copyWith(
@@ -423,10 +423,10 @@ class _FactRevealState extends ConsumerState<FactReveal>
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           ExcludeSemantics(
-            child: Text(icon, style: const TextStyle(fontSize: 22)),
+            child: WholeWordText(icon, style: const TextStyle(fontSize: 22)),
           ),
           const SizedBox(height: 4),
-          Text(
+          WholeWordText(
             value,
             style: FactTypography.emphasis.copyWith(
               fontSize: 22,
@@ -435,7 +435,7 @@ class _FactRevealState extends ConsumerState<FactReveal>
             ),
           ),
           const SizedBox(height: 3),
-          Text(
+          WholeWordText(
             label,
             style: FactTypography.mono.copyWith(
               fontSize: 11,

@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
@@ -103,7 +104,7 @@ class FactStoryPreview extends ConsumerWidget {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: look == null
-                        ? Text(
+                        ? WholeWordText(
                             strings.text('creator.look.openCategory'),
                             style: FactTypography.bodyText.copyWith(
                               fontSize: 13,
@@ -128,7 +129,7 @@ class FactStoryPreview extends ConsumerWidget {
                       palette: palette,
                     ),
                   const SizedBox(height: 14),
-                  Text(body, style: factParagraphStyle(palette)),
+                  WholeWordText(body, style: factParagraphStyle(palette)),
                   const SizedBox(height: 10),
                   if (sources.isNotEmpty)
                     FactSourcesCard(

@@ -1282,6 +1282,28 @@ void main() {
       expect(scaled(tester), 20);
     });
 
+    testWidgets('nach dem Tipp steht der Knopf noch da, wo man hinsieht (P121, '
+        'E-622)', (WidgetTester tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpApp(tester);
+      await openProfile(tester);
+      await tester.scrollUntilVisible(
+        find.text('Groß'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      final double before = tester.getCenter(find.text('Groß')).dy;
+
+      await tapText(tester, 'Groß');
+      await tester.pumpAndSettle();
+      expect(
+        tester.getCenter(find.text('Groß')).dy,
+        moreOrLessEquals(before, epsilon: 60),
+      );
+    });
+
     testWidgets('kommt zur Einstellung des Systems dazu', (
       WidgetTester tester,
     ) async {

@@ -88,8 +88,8 @@ class CityIntroInvite extends ConsumerWidget {
                 ),
               ),
               Positioned(
-                top: 10,
-                right: 10,
+                top: 10 - CityIntroCloseButton.tapInset,
+                right: 10 - CityIntroCloseButton.tapInset,
                 child: CityIntroCloseButton(
                   key: closeKey,
                   label: strings.text('common.close'),

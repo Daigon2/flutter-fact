@@ -145,7 +145,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   // Kickerzeile, `:2819-2821`.
-                  Text(
+                  WholeWordText(
                     strings.text('challenge.activeHunt').toUpperCase(),
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 12,
@@ -171,7 +171,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   ),
                   const SizedBox(height: 4),
                   // Unterzeile, `:2827-2829`.
-                  Text(
+                  WholeWordText(
                     subline,
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 14,
@@ -197,7 +197,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   ),
                   const SizedBox(height: 24),
                   // Abschnittslabel, `:2837-2839`.
-                  Text(
+                  WholeWordText(
                     strings.text('hunt.stat.stations').toUpperCase(),
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 12,
@@ -282,7 +282,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        Text(
+                        WholeWordText(
                           strings.text('hunt.abort.confirm'),
                           textAlign: TextAlign.center,
                           style: FactTypography.bodyText.copyWith(
@@ -314,7 +314,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               constraints: const BoxConstraints(minHeight: 44),
                               alignment: Alignment.center,
-                              child: Text(
+                              child: WholeWordText(
                                 strings.text('hunt.abort.no'),
                                 textAlign: TextAlign.center,
                                 style: FactTypography.bodyText.copyWith(
@@ -502,9 +502,13 @@ class _HuntStatTile extends StatelessWidget {
         ),
         child: Column(
           children: <Widget>[
-            Text(value, textAlign: TextAlign.center, style: _valueStyle),
+            WholeWordText(
+              value,
+              textAlign: TextAlign.center,
+              style: _valueStyle,
+            ),
             const SizedBox(height: 2),
-            Text(
+            WholeWordText(
               label.toUpperCase(),
               textAlign: TextAlign.center,
               style: _labelStyle,

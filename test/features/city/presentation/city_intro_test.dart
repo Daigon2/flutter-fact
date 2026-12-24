@@ -136,6 +136,11 @@ void main() {
       expect((opened, dismissed), (1, 0));
 
       await tester.tap(find.text('Nicht jetzt'));
+      // P121, E-621: 48 statt 44, das sichtbare Rund bleibt gleich groß.
+      expect(
+        tester.getSize(find.byKey(CityIntroInvite.closeKey)),
+        const Size.square(48),
+      );
       await tester.tap(find.byKey(CityIntroInvite.closeKey));
       // Neben die Karte.
       await tester.tapAt(const Offset(195, 20));
@@ -491,6 +496,11 @@ void main() {
 
     testWidgets('✕, Zurück-Taste und Escape schließen', (tester) async {
       await pumpIntro(tester);
+      // P121, E-621: 48 statt 44, das sichtbare Rund bleibt gleich groß.
+      expect(
+        tester.getSize(find.byKey(CityIntroStory.closeKey)),
+        const Size.square(48),
+      );
       await tester.tap(find.byKey(CityIntroStory.closeKey));
       await tester.pumpAndSettle();
       expect(closed, isTrue);

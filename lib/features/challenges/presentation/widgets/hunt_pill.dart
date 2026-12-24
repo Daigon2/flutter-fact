@@ -275,7 +275,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     final List<Widget> way = <Widget>[
       if (bearing != null) HuntDirectionArrow(bearingDegrees: bearing),
       if (distance != null)
-        Text(
+        WholeWordText(
           distanceText(distance, strings.language),
           style: FactTypography.mono.copyWith(
             fontSize: 12,
@@ -363,7 +363,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                       horizontal: 10,
                       vertical: 6,
                     ),
-                    child: Text(
+                    child: WholeWordText(
                       // Bei großer Schrift bliebe sonst kein Platz für den Satz.
                       isLarge ? '💡' : '💡 ${strings.text('hunt.pill.hints')}',
                       style: FactTypography.emphasis.copyWith(
@@ -403,7 +403,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                   ExcludeSemantics(
                     child: Padding(
                       padding: const EdgeInsets.only(top: 1),
-                      child: Text(
+                      child: WholeWordText(
                         '1',
                         style: FactTypography.mono.copyWith(
                           fontSize: 12,
@@ -414,7 +414,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                     ),
                   ),
                   Expanded(
-                    child: Text(
+                    child: WholeWordText(
                       _stationHint(run, strings),
                       style: FactTypography.bodyText.copyWith(
                         fontSize: 14,

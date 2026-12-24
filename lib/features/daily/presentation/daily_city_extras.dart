@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/presentation/daily_header.dart';
@@ -79,7 +80,7 @@ class DailyStoryCityActions extends ConsumerWidget {
         if (collected)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(
+            child: WholeWordText(
               strings.text('daily.collected'),
               key: collectedKey,
               style: FactTypography.bodyEmphasis.copyWith(
@@ -238,7 +239,7 @@ class DailySectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,
-    child: Text(
+    child: WholeWordText(
       text.toUpperCase(),
       style: FactTypography.emphasis.copyWith(
         fontSize: 11,
@@ -414,7 +415,7 @@ class DailyCityStrip extends ConsumerWidget {
                           ),
                         ),
                         Text(cities[choice.cityId]!.nameIn(language)),
-                        Text(
+                        WholeWordText(
                           '${choice.count}',
                           style: FactTypography.mono.copyWith(
                             fontSize: 11,

@@ -81,7 +81,7 @@ List<String> _silentButtons(File file) {
 }
 
 bool _isSilent(Map<String, String> arguments) =>
-    arguments['excludeSemantics'] == 'true' &&
+    (arguments['excludeSemantics'] ?? 'false') != 'false' &&
     !arguments.containsKey('onTap') &&
     RegExp(r'\bon(Tap|Pressed):').hasMatch(arguments['child'] ?? '');
 

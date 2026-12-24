@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
@@ -371,6 +372,16 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     AsyncValue<SignupStatus> submission,
   ) {
     final submitting = submission.isLoading;
+    final Widget login = AuthSwitchLine(
+      question: strings.text('signup.alreadyMember'),
+      action: strings.text('auth.signIn'),
+      onPressed: _openLogin,
+    );
+    // Nach dem Anlegen ist „Anmelden“ der nächste Schritt. Bei großer Schrift
+    // läge es fünf Bildschirme weiter unten (P121, E-622).
+    final bool loginFirst =
+        MediaQuery.textScalerOf(context).scale(10) > 14 &&
+        submission.value == SignupStatus.emailConfirmationPending;
     final List<City> cities = ref.watch(citiesProvider).value ?? const <City>[];
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -397,6 +408,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                 AuthNoticeBox(message: strings.text('signup.confirmEmailHint')),
                 // P117, J112.
                 ConfirmationMailResend(address: _submitted),
+                if (loginFirst) ...<Widget>[
+                  login,
+                  const SizedBox(height: SignupPage.switchTopSpacing),
+                ],
               ],
             ),
           UsernameField(
@@ -501,11 +516,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           ),
           AuthOAuthSection(strings: strings),
           const SizedBox(height: SignupPage.switchTopSpacing),
-          AuthSwitchLine(
-            question: strings.text('signup.alreadyMember'),
-            action: strings.text('auth.signIn'),
-            onPressed: _openLogin,
-          ),
+          if (!loginFirst) login,
         ],
       ),
     );
@@ -516,7 +527,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     return SplashPressable(
       onPressed: _togglePasswordVisibility,
       child: AuthField.trailingTapArea(
-        Text(
+        WholeWordText(
           strings
               .text(_passwordVisible ? 'login.pwHide' : 'login.pwShow')
               .toUpperCase(),
