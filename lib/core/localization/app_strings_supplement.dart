@@ -308,6 +308,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.head.photoOf': 'Foto aus {city}',
     // Nur für Bildschirmleser.
     'fact.head.pictureLabel': 'Bild: {what}',
+    // Das freigegebene Nutzerfoto (P127, F14).
+    'fact.head.photoBy': 'Foto von {name}',
+    'fact.head.communityPhoto': 'Foto aus der Community',
 
     // ── Rätsel-Sheet, `puzzle-sheet.jsx` ───────────────────────────────
     //
@@ -1001,6 +1004,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.impersonation': 'Gibt sich als jemand anderes aus',
     'moderation.reason.incorrect': 'Das stimmt nicht',
     'moderation.reason.other': 'Etwas anderes',
+    // Ein Foto melden (P127, F14).
+    'moderation.reportPhoto': 'Foto melden',
+    'moderation.reportPhotoIntro':
+        'Was stimmt mit dem Foto nicht? Wir sehen uns jede Meldung an.',
+    'moderation.reason.depicts_me': 'Ich bin darauf zu sehen',
+    'moderation.reason.my_photo': 'Das ist mein Foto',
+    'moderation.reason.wrongPlace': 'Zeigt nicht diesen Ort',
+    'moderation.photoHidden':
+        'Danke für deine Meldung. Das Foto ist jetzt ausgeblendet, und wir sehen es uns an.',
+    'moderation.photoGone': 'Das Foto ist nicht mehr zu sehen.',
+    'moderation.photoGuest':
+        'Zum Melden brauchst du ein Konto. Ohne Konto schreib uns eine Mail:\n{address}',
+    'moderation.photoMail': 'Mail schreiben',
+    'moderation.photoMailSubject': 'Foto melden ({id})',
     'moderation.detailsLabel': 'Was sollen wir noch wissen? (freiwillig)',
     'moderation.send': 'Melden',
     'moderation.reported': 'Danke für deine Meldung. Wir sehen sie uns an.',
@@ -2227,6 +2244,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.head.viewOver': 'View over {city}',
     'fact.head.photoOf': 'Photo of {city}',
     'fact.head.pictureLabel': 'Picture: {what}',
+    'fact.head.photoBy': 'Photo by {name}',
+    'fact.head.communityPhoto': 'Photo from the community',
     'puzzle.section.title': 'Puzzles for this place',
     'puzzle.signInHint':
         'With an account you can solve puzzles and earn coins.',
@@ -2762,6 +2781,19 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.impersonation': 'Pretends to be someone else',
     'moderation.reason.incorrect': 'This isn’t true',
     'moderation.reason.other': 'Something else',
+    'moderation.reportPhoto': 'Report photo',
+    'moderation.reportPhotoIntro':
+        'What’s wrong with the photo? We look at every report.',
+    'moderation.reason.depicts_me': 'I’m in this photo',
+    'moderation.reason.my_photo': 'This is my photo',
+    'moderation.reason.wrongPlace': 'Doesn’t show this place',
+    'moderation.photoHidden':
+        'Thanks for reporting. The photo is hidden now, and we’ll take a look.',
+    'moderation.photoGone': 'The photo is no longer available.',
+    'moderation.photoGuest':
+        'You need an account to report this. Without one, send us an email:\n{address}',
+    'moderation.photoMail': 'Write an email',
+    'moderation.photoMailSubject': 'Report photo ({id})',
     'moderation.detailsLabel': 'Anything else we should know? (optional)',
     'moderation.send': 'Report',
     'moderation.reported': "Thanks for reporting. We'll take a look.",

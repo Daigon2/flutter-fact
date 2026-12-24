@@ -8,6 +8,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
@@ -40,6 +41,34 @@ final class FactCityPicture {
   final PictureCredit credit;
 }
 
+/// Das Nutzerfoto im Kopf einer Geschichte (P127, F14).
+///
+/// Es liegt über dem Kopf, der sonst dastünde, und ändert dessen Höhe nicht:
+/// der Platz für Zeile und Fähnchen ist von Anfang an da, auch bei großer
+/// Schrift. Ohne [image] steht noch alles wie ohne Foto.
+@immutable
+final class FactHeadPhoto {
+  /// Erzeugt es.
+  const FactHeadPhoto({
+    required this.line,
+    this.image,
+    this.label,
+    this.report,
+  });
+
+  /// Das Foto, `null` bis es da ist.
+  final ui.Image? image;
+
+  /// Von wem es ist. Vorher, was vermutlich dastehen wird: das hält den Platz.
+  final String line;
+
+  /// Die Zeile samt Bildbeschreibung für Bildschirmleser.
+  final String? label;
+
+  /// Der Knopf zum Melden, höchstens [FactStoryHead.reportSize] groß.
+  final Widget? report;
+}
+
 /// Maße, Farben und Kennungen der beiden Köpfe.
 abstract final class FactStoryHead {
   /// Das Stadtbild.
@@ -56,6 +85,18 @@ abstract final class FactStoryHead {
 
   /// Die Zeile zum Stadtbild.
   static const Key captionKey = Key('fact-head-caption');
+
+  /// Das Nutzerfoto.
+  static const Key photoKey = Key('fact-head-photo');
+
+  /// Die Zeile dazu.
+  static const Key photoLineKey = Key('fact-head-photo-line');
+
+  /// Der Platz für den Knopf zum Melden auf dem Foto.
+  static const double reportSize = 48;
+
+  /// So lange blendet das Foto ein.
+  static const Duration photoFade = Duration(milliseconds: 300);
 
   /// Die Fläche hinter der Uhr, sobald der Text dort ankommt.
   static const Key statusCoverKey = Key('fact-status-cover');
@@ -112,6 +153,11 @@ const List<Shadow> _shadows = <Shadow>[
   Shadow(color: Color(0x80000000), blurRadius: 4),
 ];
 
+/// Die Zeile unter dem Ort.
+final TextStyle _lineStyle = FactTypography.bodyText
+    .merge(_onPicture)
+    .copyWith(fontSize: 14, height: 1.4, shadows: _shadows);
+
 class _Place extends StatelessWidget {
   const _Place(this.text, {this.textAlign});
 
@@ -129,6 +175,100 @@ class _Place extends StatelessWidget {
   );
 }
 
+/// Zeigt [other], bis das Foto da ist, dann [own]. Beide halten ihren Platz von
+/// Anfang an, damit nichts springt.
+class _UntilPhoto extends StatelessWidget {
+  const _UntilPhoto({
+    required this.photo,
+    required this.other,
+    required this.own,
+    this.alignment = AlignmentDirectional.topStart,
+  });
+
+  final FactHeadPhoto photo;
+  final Widget other;
+  final Widget own;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) => IndexedStack(
+    index: photo.image == null ? 0 : 1,
+    alignment: alignment,
+    children: <Widget>[other, own],
+  );
+}
+
+class _PhotoLine extends StatelessWidget {
+  const _PhotoLine(this.photo, {this.textAlign});
+
+  final FactHeadPhoto photo;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    key: FactStoryHead.photoLineKey,
+    container: true,
+    excludeSemantics: true,
+    label: photo.label ?? photo.line,
+    child: WholeWordText(photo.line, textAlign: textAlign, style: _lineStyle),
+  );
+}
+
+/// Das Foto selbst, mittig beschnitten wie in der Vorschau beim Schreiben.
+class _PhotoLayer extends StatelessWidget {
+  const _PhotoLayer(this.image);
+
+  final ui.Image image;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween<double>(begin: 0, end: 1),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : FactStoryHead.photoFade,
+    curve: Curves.easeOut,
+    builder: (_, double opacity, Widget? child) =>
+        Opacity(opacity: opacity, child: child),
+    child: RawImage(
+      key: FactStoryHead.photoKey,
+      image: image,
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
+    ),
+  );
+}
+
+/// Leicht abgedunkelt, oben etwas mehr: dort stehen Uhr und Akku. Nur
+/// darübergelegt, das Bild selbst bleibt unverändert (P95).
+class _Veil extends StatelessWidget {
+  const _Veil();
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: <Widget>[
+      const ColoredBox(color: Color(0x1F000000)),
+      Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: double.infinity,
+          height:
+              MediaQuery.paddingOf(context).top + FactStoryHead.buttonRowHeight,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[Color(0x80000000), Color(0x00000000)],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 /// Der Kopf mit dem Bild der Stadt.
 class FactCityHead extends StatelessWidget {
   /// Erzeugt ihn.
@@ -141,6 +281,7 @@ class FactCityHead extends StatelessWidget {
     required this.onBroken,
     required this.onOpenLink,
     required this.buttons,
+    this.photo,
     super.key,
   });
 
@@ -168,34 +309,48 @@ class FactCityHead extends StatelessWidget {
   /// Zurück, Merken und Teilen, jeder mit seinem Platz.
   final List<Widget> buttons;
 
+  /// Das Nutzerfoto, `null` wenn es an dieser Geschichte keines geben kann.
+  final FactHeadPhoto? photo;
+
   @override
   Widget build(BuildContext context) {
+    final FactHeadPhoto? photo = this.photo;
     final double top = MediaQuery.paddingOf(context).top;
     // Bei großer Schrift ist neben dem Nachweis kein Platz mehr.
     final bool stacked = MediaQuery.textScalerOf(context).scale(10) > 14;
-    final Widget credit = PictureCreditBadge(
+    final Widget cityCredit = PictureCreditBadge(
       credit: picture.credit,
       onOpenLink: onOpenLink,
       // Gestapelt darf er ganz dastehen, die Lizenz soll nicht wegfallen.
       maxLines: stacked ? null : 2,
+    );
+    final Widget credit = photo == null
+        ? cityCredit
+        : _UntilPhoto(
+            photo: photo,
+            alignment: AlignmentDirectional.bottomEnd,
+            other: cityCredit,
+            own: SizedBox.square(
+              dimension: FactStoryHead.reportSize,
+              child: photo.report,
+            ),
+          );
+    final Widget caption = Semantics(
+      key: FactStoryHead.captionKey,
+      container: true,
+      excludeSemantics: true,
+      label: captionLabel,
+      child: WholeWordText(picture.caption, style: _lineStyle),
     );
     final Widget words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (place.isNotEmpty) _Place(place),
-        Semantics(
-          key: FactStoryHead.captionKey,
-          container: true,
-          excludeSemantics: true,
-          label: captionLabel,
-          child: WholeWordText(
-            picture.caption,
-            style: FactTypography.bodyText
-                .merge(_onPicture)
-                .copyWith(fontSize: 14, height: 1.4, shadows: _shadows),
-          ),
-        ),
+        if (photo == null)
+          caption
+        else
+          _UntilPhoto(photo: photo, other: caption, own: _PhotoLine(photo)),
       ],
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -208,7 +363,7 @@ class FactCityHead extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: -FactStoryHead.hang,
-            child: _backdrop(top),
+            child: _backdrop(),
           ),
           Container(
             constraints: BoxConstraints(
@@ -261,7 +416,7 @@ class FactCityHead extends StatelessWidget {
     );
   }
 
-  Widget _backdrop(double top) => ClipRect(
+  Widget _backdrop() => ClipRect(
     child: Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -288,25 +443,8 @@ class FactCityHead extends StatelessWidget {
             },
           ),
         ),
-        // Leicht abgedunkelt, oben etwas mehr: dort stehen Uhr und Akku.
-        // Nur darübergelegt, das Bild selbst bleibt unverändert (P95).
-        const ColoredBox(color: Color(0x1F000000)),
-        Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            width: double.infinity,
-            height: top + FactStoryHead.buttonRowHeight,
-            child: const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[Color(0x80000000), Color(0x00000000)],
-                ),
-              ),
-            ),
-          ),
-        ),
+        if (photo?.image case final ui.Image image) _PhotoLayer(image),
+        const _Veil(),
       ],
     ),
   );
@@ -354,6 +492,7 @@ class FactFlatHead extends StatelessWidget {
     required this.look,
     required this.place,
     required this.buttons,
+    this.photo,
     super.key,
   });
 
@@ -366,46 +505,101 @@ class FactFlatHead extends StatelessWidget {
   /// Zurück, Merken und Teilen, jeder mit seinem Platz.
   final List<Widget> buttons;
 
+  /// Das Nutzerfoto, `null` wenn es an dieser Geschichte keines geben kann.
+  final FactHeadPhoto? photo;
+
+  /// Unter der Schrift: die halbe Münze und etwas Luft.
+  static const double _below = FactStoryHead.coinSize / 2 + 10;
+
   @override
-  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle.light,
-    child: Stack(
-      key: FactStoryHead.flatKey,
-      clipBehavior: Clip.none,
-      children: <Widget>[
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: -FactStoryHead.hang,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: flatHeadColorsOf(look.color, look.darkColor),
+  Widget build(BuildContext context) {
+    final FactHeadPhoto? photo = this.photo;
+    final Widget words = place.isEmpty
+        ? const SizedBox(width: double.infinity)
+        : Center(
+            heightFactor: 1,
+            child: _Place(place, textAlign: TextAlign.center),
+          );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Stack(
+        key: FactStoryHead.flatKey,
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: -FactStoryHead.hang,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: flatHeadColorsOf(look.color, look.darkColor),
+                ),
               ),
             ),
           ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            MediaQuery.paddingOf(context).top + FactStoryHead.buttonRowHeight,
-            20,
-            FactStoryHead.coinSize / 2 + 10,
-          ),
-          child: place.isEmpty
-              ? const SizedBox(width: double.infinity)
-              : Center(
-                  heightFactor: 1,
-                  child: _Place(place, textAlign: TextAlign.center),
+          if (photo?.image case final ui.Image image)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: -FactStoryHead.hang,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[_PhotoLayer(image), const _Veil()],
+              ),
+            ),
+          Padding(
+            padding: EdgeInsets.only(
+              top:
+                  MediaQuery.paddingOf(context).top +
+                  FactStoryHead.buttonRowHeight,
+            ),
+            child: CustomPaint(
+              painter: photo?.image == null ? null : const _TextScrim(),
+              child: Padding(
+                // Mit Foto liegt rechts neben der Münze das Fähnchen.
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  0,
+                  20,
+                  photo == null
+                      ? _below
+                      : math.max(_below, FactStoryHead.reportSize),
                 ),
-        ),
-        ...buttons,
-      ],
-    ),
-  );
+                child: photo == null
+                    ? words
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          words,
+                          _UntilPhoto(
+                            photo: photo,
+                            alignment: Alignment.topCenter,
+                            other: const SizedBox.shrink(),
+                            own: _PhotoLine(photo, textAlign: TextAlign.center),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+          if (photo != null && photo.image != null)
+            Positioned(
+              right: 12,
+              bottom: 0,
+              width: FactStoryHead.reportSize,
+              height: FactStoryHead.reportSize,
+              child: photo.report ?? const SizedBox.shrink(),
+            ),
+          ...buttons,
+        ],
+      ),
+    );
+  }
 }
 
 /// Die goldene Münze mit dem Zeichen der Kategorie.

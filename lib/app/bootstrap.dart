@@ -16,6 +16,7 @@ import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/licenses/bundled_licenses.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
+import 'package:fact_app/app/moderation/story_photos.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -845,5 +846,6 @@ List<Override> productionOverrides({
     storyDecidedProvider.overrideWith(storyDecidedOf),
     // P127: eigene Fotos, hinter dem Schalter `creator-photo`.
     ...creatorPhotoOverrides(),
+    ...storyPhotoOverrides(),
   ];
 }

@@ -433,6 +433,7 @@ der genannten Nahtstelle. „Ohne Server“ heißt: Fake hinter dem Port, Schalt
 | F11 | Prüfansicht der Redaktion mit Foto | Funktionsvertrag und Ansicht, Tests E1 bis E6 | F9 |
 | F12 | Einspielwerkzeug für Bilder | Kommandozeile mit erfundenen Dateien: jede Lücke aus E-412 wird mit Grund abgelehnt, Tests W1 bis W10 | F9, F10 |
 | F13 | Texte für Stores, Datenschutz, Bedingungen, Apple-Datenliste | Prüfliste und bestehende Tests der Rechtstexte, X1 bis X3 | J150 |
+| F14 | Freigegebenes Foto im Kopf der Geschichte, Foto melden | Fakt-Seite mit Fake hinter `UserPhotoRepository`, Meldeblatt, Tests A1 bis A9 und E5 | F9, F11 |
 
 Reihenfolge: F1 bis F5 sofort, F6 bis F8 nach dem Ja zu J149, F9 und F10 als Vorschlag an Dairen parallel. Keines der
 Fotopakete geht an, bevor F9, F11 und F13 fertig sind.
@@ -520,9 +521,45 @@ Foto, als eigene Entscheidung mit eigener Kennung. So kann eine Geschichte kurz 
 im Kopf der Anfrage, eine Adresse mit Zugangsteil gibt es nicht. Fehler nennen weder Pfad noch Token. Am Gerät
 liegen nur Urteil und Beschreibungen, sie gehen beim Abmelden weg.
 
-**Offen:** E5 (Gast tippt „Melden“) gehört zur Fakt-Seite, und die zeigt noch gar kein Nutzerfoto (E-810). Die Liste nennt
+**Offen:** E5 (Gast tippt „Melden“) kam mit F14, siehe unten. Die Liste nennt
 keine Geschichte (E-811, D99). Kennt das Gerät sie nicht, steht dort nur „Foto zu einer Geschichte“, und ob der Ort stimmt,
 lässt sich nicht prüfen. Ein schon freigegebenes Foto an einer neuen Fassung steht nicht in der Liste (E-812, D100).
+
+### Stand von F14 (24.12.2026)
+
+Gebaut und getestet hinter `creator-photo`, gegen Nachbauten des Vertrags auf `vorschlag/p127-fotos`, noch nie gegen einen
+echten Server. Damit ist E-810 behoben.
+
+**Was man sieht.** Eine Geschichte aus der Community mit freigegebenem Foto zeigt es im Kopf, mit „Foto von anna_9“ oder ohne
+Zustimmung „Foto aus der Community“. Die Reihenfolge: Bild der Redaktion, Nutzerfoto, Stadtbild, Farbband. Das Foto legt
+sich über den Kopf, der schon dasteht, in dessen Höhe. Zeile und Fähnchen haben ihren Platz von Anfang an, auch bei Schrift
+3,0. Bildschirmleser hören dazu die Beschreibung in der Sprache der App.
+
+**Foto melden.** Das Fähnchen auf dem Foto öffnet dasselbe Blatt wie „Geschichte melden“, mit „Ich bin darauf zu sehen“ und
+„Das ist mein Foto“ an erster Stelle. „Das stimmt nicht“ heißt hier „Zeigt nicht diesen Ort“. Gäste bekommen „Anmelden“ und
+die Support-Adresse, samt Mail mit der Kennung des Fotos im Betreff (E5). An der eigenen Geschichte steht kein Fähnchen.
+
+| Fall | Was geschieht |
+|---|---|
+| Dringende Meldung (`hidden: true`) | Das Foto ist sofort weg, auch wenn jemand das Blatt vorher wegwischt. Die Geschichte bleibt, nichts rutscht |
+| Antwort auf eine dringende Meldung geht verloren | Der zweite Versuch bekommt 22023 „published photo required“. Die App nimmt das Foto weg und sagt, dass es nicht mehr zu sehen ist |
+| Jemand anderes meldet oder die Redaktion entfernt es, während ich lese | Das Foto bleibt stehen, bis ich die Seite neu öffne oder nach mehr als fünf Minuten in die App zurückkomme |
+| Zwischenspeicher zeigt ein entferntes Foto weiter | Es gibt keinen: weder Datei noch Bildspeicher von Flutter. Jedes Öffnen fragt den Server |
+| Teilen | Unverändert Titel und Link, nie ein Bild |
+| Geschichte des Tages, Reisebuch | Kennen das Nutzerfoto nicht. Ein Test hält fest, wer es benutzen darf |
+| Offline gelesen, Datei weg oder kaputt | Das bisherige Bild, keine Meldung. Kommt das Netz zurück, kommt auch das Foto |
+| Langsames Netz | Erst das Stadtbild. Name und Fähnchen kommen zusammen mit dem Foto, nicht vorher |
+| Kontowechsel | Die Antwort gilt je Konto. Das neue Konto sieht erst wieder ein Foto, wenn der Server es ihm gibt (Blockieren) |
+| Person blockiert | Die App fragt neu, der Server liefert nichts mehr |
+| Hochkant-Foto | Mittiger Ausschnitt wie in der Vorschau beim Schreiben. Ganz ansehen geht nicht (J288) |
+| Sehr große Schrift | Der Kopf wächst von Anfang an, Fähnchen, Münze und Schrift liegen nie aufeinander |
+| Bild der Redaktion lädt nicht | Das Nutzerfoto springt ein, sonst das Stadtbild |
+| Server ohne die Funktion (`PGRST202`, `42883`, 404) | Kein Foto, keine Meldung. Gefragt wird bis zum nächsten Start nicht mehr |
+| Adressen | Der Zugang steht im Kopf der Anfrage. Fehler nennen weder Pfad noch Kennung, protokolliert wird nichts |
+| Schalter aus | Keine Anfrage, kein Adapter, derselbe Kopf wie vorher |
+
+**Offen:** Das eigene Foto lässt sich nach dem Erscheinen nirgends entfernen (E-816), obwohl der Vertrag es kann. 22023 hat beim
+Melden mehrere Bedeutungen, die App unterscheidet sie am Wortlaut (E-817, D102). Dazu die Prüfung am echten Handy.
 
 ### Stand von F4 und F5 (23.12.2026)
 

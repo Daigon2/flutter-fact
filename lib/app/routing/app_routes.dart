@@ -57,6 +57,7 @@ import 'package:fact_app/app/editorial/editorial_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
+import 'package:fact_app/app/moderation/story_photos.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -616,6 +617,15 @@ class _FactDetail extends StatelessWidget {
           tourNote: tourNoteFor(ref, factId),
           // J172: der Kopf einer Geschichte ohne eigenes Bild.
           cityPicture: (Fact fact) => factCityPictureOf(fact, strings),
+          // P127: das Fähnchen auf einem Nutzerfoto.
+          photoReport: (Fact fact, String photoId) => storyPhotoReport(
+            fact,
+            photoId,
+            account: account,
+            onSignIn: () => unawaited(
+              const LoginRoute(returnToOrigin: true).push<void>(context),
+            ),
+          ),
           // F2: ohne den Schalter gibt es weder Knopf noch Frage.
           thenAndNow:
               ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
