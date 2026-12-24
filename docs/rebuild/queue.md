@@ -565,7 +565,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Sperren des Bildschirms endet (J15).
 - [x] **P140 Symbole statt Emojis** (E11). **Fassung D von Janek freigegeben am 24.12.2026**: alles selbst
   gezeichnet, hell und leicht, Fingerabdruck bei „Dunkel & Kriminell“. **Alle vier Teile fertig**, Anleitung in
-  `p140-symbole.md`. Offen: Store-Bilder neu erzeugen (E-822), einmal am Handy ansehen. 224 Stellen zeigen ein Emoji als Symbol, auf dem
+  `p140-symbole.md`. Store-Bilder neu erzeugt (E-822). Offen: einmal am Handy ansehen. 224 Stellen zeigen ein Emoji als Symbol, auf dem
   iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß.
   Gebaut wird in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.

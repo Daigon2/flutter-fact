@@ -1176,6 +1176,13 @@ Regeln gelten für ihn genauso.
 ### J290 Bleiben die Länderflaggen an den Stadtkugeln Emojis (P140)?
 **Empfehlung, so gelassen:** ja. Eine Flagge steht für ein Land und ist kein Symbol.
 
+### J309 und J310 Neue Store-Bilder (E-822)
+- **J309 Das vierte Tablet-Bild heißt „Jeden Morgen eine neue Geschichte.“ Passt der Titel?**
+  **Empfehlung, so gebaut:** ja, der Satz steht so ähnlich schon in der App.
+- **J310 Ersetzen die fünf hellen Bilder die acht alten ohne Text?** Google nimmt höchstens acht je
+  Sprache. **Empfehlung:** ja, sobald J98 (Städte im Regal) entschieden und die Karte neu
+  aufgenommen ist. Die Feature-Grafik dann gleich mit.
+
 ### J303 und J304 Zeichen in Rundgang und Rallye (P140, Teil 4)
 - **J303 Tragen alle Startorte des Rundgangs dieselbe Nadel?** **Empfehlung, so gebaut:** ja. Die Liste
   bleibt ruhig, der Name sagt, was es ist, und neue Städte brauchen keine Zuordnung.
