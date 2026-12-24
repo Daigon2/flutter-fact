@@ -18,7 +18,51 @@ void main() {
     ]..sort();
     expect(silent, _known);
   });
+
+  // E-619: ohne eigenen Kasten verschmilzt der Zustand mit dem Text daneben.
+  // Eine ganze Geschichte des Tages war so ein einziger Schalter.
+  test('was ein Knopf, Link oder Schalter ist, steht für sich', () {
+    final List<String> merging = <String>[
+      for (final FileSystemEntity file in Directory(
+        'lib',
+      ).listSync(recursive: true))
+        if (file is File && file.path.endsWith('.dart'))
+          ..._mergingStates(file),
+    ]..sort();
+    expect(merging, _knownMerging);
+  });
 }
+
+/// Ein Link **im** Text eines Material-Knopfs: der Knopf ist schon ein Kasten
+/// und nimmt den Link in sich auf. Dazu der Ballon aus [_known].
+const List<String> _knownMerging = <String>[
+  'lib/core/widgets/picture_credit.dart',
+  'lib/features/discovery/presentation/map_daily_balloon.dart',
+  'lib/features/profile/presentation/pages/profile_page.dart',
+];
+
+const Set<String> _states = <String>{
+  'button',
+  'link',
+  'toggled',
+  'checked',
+  'selected',
+  'expanded',
+};
+
+List<String> _mergingStates(File file) {
+  final String source = file.readAsStringSync();
+  return <String>[
+    for (final Match match in _start.allMatches(source))
+      if (_argumentsAt(source, match.end) case final Map<String, String> given
+          when given.keys.any(_states.contains) &&
+              given['container'] != 'true' &&
+              !_merged.hasMatch(source.substring(0, match.start)))
+        file.path.replaceAll(r'\', '/'),
+  ];
+}
+
+final RegExp _merged = RegExp(r'MergeSemantics\(\s*child: $');
 
 /// Der goldene Ballon der Tagesgeschichte wird mit P134 neu gebaut.
 const List<String> _known = <String>[

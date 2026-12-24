@@ -561,6 +561,7 @@ class _CityExpertsState extends State<_CityExperts> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Semantics(
+              container: true,
               expanded: _open,
               child: InkWell(
                 key: MedalSection.citiesToggleKey,
@@ -643,6 +644,7 @@ class _CityExpertsState extends State<_CityExperts> {
                 _CityRow(city: city, board: board, strings: strings),
               if (untouched.isNotEmpty) ...<Widget>[
                 Semantics(
+                  container: true,
                   expanded: _moreOpen,
                   child: Material(
                     color: colors.surface3,

@@ -406,6 +406,7 @@ class _Picked extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
+      container: true,
       inMutuallyExclusiveGroup: true,
       checked: isSelected,
       child: GestureDetector(
@@ -508,6 +509,7 @@ class _Capsule extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
+      container: true,
       inMutuallyExclusiveGroup: true,
       checked: isSelected,
       child: Material(

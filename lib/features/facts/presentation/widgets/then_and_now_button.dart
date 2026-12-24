@@ -44,11 +44,12 @@ class ThenAndNowButton extends ConsumerWidget {
           borderRadius: corners,
           side: BorderSide(color: palette.border),
         ),
-        child: InkWell(
-          borderRadius: corners,
-          onTap: onOpen,
-          child: Semantics(
-            button: true,
+        child: Semantics(
+          container: true,
+          button: true,
+          child: InkWell(
+            borderRadius: corners,
+            onTap: onOpen,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(

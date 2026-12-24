@@ -553,12 +553,13 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// Schatten `0 3px 0` statt zweien und ohne Drück-Animation. Wer den
   /// gemeinsamen Knopf einsetzt, zeigt einen anderen Knopf, als die PWA zeigt.
   Widget _startButton(AppStrings strings, FactColors colors) {
-    return GestureDetector(
-      key: HuntStartPointView.startKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: () => widget.onPick(widget.options[_selected].point),
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: HuntStartPointView.startKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => widget.onPick(widget.options[_selected].point),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.red,
@@ -595,12 +596,13 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
   /// `common.back` aus den erzeugten Tabellen, nicht ein neuer Schlüssel: der
   /// Wert ist dort „Zurück" und „Back", also genau der Text der Quelle.
   Widget _backButton(AppStrings strings, bool isDark) {
-    return GestureDetector(
-      key: HuntStartPointView.backKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onBack,
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: HuntStartPointView.backKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onBack,
         child: Container(
           // `padding: 10`, `minHeight: 44`.
           padding: const EdgeInsets.all(10),

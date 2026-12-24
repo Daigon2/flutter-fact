@@ -302,13 +302,14 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                           },
                         ),
                         const SizedBox(height: 8),
-                        GestureDetector(
-                          key: HuntPauseView.cancelAbortKey,
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () =>
-                              setState(() => _showAbortConfirm = false),
-                          child: Semantics(
-                            button: true,
+                        Semantics(
+                          container: true,
+                          button: true,
+                          child: GestureDetector(
+                            key: HuntPauseView.cancelAbortKey,
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () =>
+                                setState(() => _showAbortConfirm = false),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               constraints: const BoxConstraints(minHeight: 44),
@@ -343,12 +344,13 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
     required FactColors colors,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      key: key,
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.red,
@@ -382,12 +384,13 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
     required FactColors colors,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      key: key,
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(color: colors.red, width: 1),

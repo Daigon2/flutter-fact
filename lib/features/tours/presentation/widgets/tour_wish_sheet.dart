@@ -159,6 +159,7 @@ class _TourWishSheetState extends ConsumerState<TourWishSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Semantics(
+          container: true,
           button: true,
           expanded: _showsTopics,
           child: InkWell(
