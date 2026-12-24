@@ -201,13 +201,9 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
 
   /// Die bekannten Orte, deren Name den Text enthält.
   List<TourStartSpot> _spots(String language) {
-    final String typed = _text.text.trim().toLowerCase();
     return ref
         .watch(tourSpotsProvider)
-        .where(
-          (TourStartSpot spot) =>
-              spot.nameIn(language).toLowerCase().contains(typed),
-        )
+        .where((TourStartSpot spot) => spot.isNamedLike(_text.text, language))
         .take(TourStartSearch.most)
         .toList();
   }

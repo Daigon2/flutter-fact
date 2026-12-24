@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/chip_label.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart'
     show creatorCategoryIds;
@@ -736,7 +737,7 @@ class EditorialChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return ChoiceChip(
-      label: EditorialChipLabel(label),
+      label: ChipLabel(label),
       selected: isChosen,
       onSelected: (_) => onChosen(),
       showCheckmark: false,

@@ -1,11 +1,12 @@
 /// Was an gesetztem Text schiefgeht, ohne dass Flutter etwas meldet (P123):
-/// ein Umbruch mitten im Wort, zu kleine Schrift, zwei Texte übereinander.
+/// ein Umbruch mitten im Wort, zu kleine Schrift, zwei Texte übereinander,
+/// abgeschnittene Beschriftungen.
 ///
 /// Aussagekräftig nur mit den echten Schriften, siehe `app_fonts.dart`.
 library;
 
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Alle gezeichneten Absätze mit Buchstaben oder Ziffern.
@@ -39,6 +40,27 @@ List<String> wordsBrokenApart() {
   }
   return broken;
 }
+
+/// Was auf einem Chip oder in einem Textfeld steht und nicht ganz zu sehen ist
+/// (E-770). Beide halten ihre Beschriftung von Haus aus auf einer Zeile: Der
+/// Chip blendet den Rest aus, das Feld kürzt ihn mit „…“.
+List<String> labelsCutOff() => <String>[
+  for (final Element element
+      in find
+          .descendant(
+            of: find.byWidgetPredicate(
+              (Widget widget) => widget is RawChip || widget is InputDecorator,
+            ),
+            matching: find.byType(RichText),
+          )
+          .evaluate())
+    if (element.renderObject case final RenderParagraph paragraph)
+      if (paragraph.didExceedMaxLines ||
+          !paragraph.softWrap &&
+              paragraph.getMaxIntrinsicWidth(double.infinity) >
+                  paragraph.size.width + 0.5)
+        paragraph.text.toPlainText(),
+];
 
 /// Die Texte unter [minimum] Pixeln, ohne die Schriftgröße des Geräts.
 List<String> textsSmallerThan(double minimum) {

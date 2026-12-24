@@ -810,6 +810,7 @@ void main() {
         'rally.round.retry',
         'rally.round.none',
         'rally.sync.offline',
+        'rally.sync.off',
         'rally.sync.refreshing',
         'rally.sync.update',
         'rally.time.left',
@@ -873,6 +874,10 @@ void main() {
         'rally.end.timeUp',
         'rally.end.byLead',
         'rally.end.stats.answered',
+        'rally.speed.notFinished',
+        'rally.speed.skipped',
+        'rally.speed.tooManyReported',
+        'rally.speed.tooFast',
         'rally.cancelled.title',
         'rally.cancelled.byLead',
         'rally.cancelled.expired',
@@ -881,6 +886,7 @@ void main() {
         'rally.reward.paid',
         'rally.reward.claiming',
         'rally.reward.waiting',
+        'rally.reward.later',
         'rally.reward.none',
         'rally.reward.left',
         'rally.reward.alone',
@@ -1503,7 +1509,7 @@ void main() {
     const Map<String, (String, String)> decided = <String, (String, String)>{
       'tour.journal.body': (
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
-        "Your travel book keeps every story you've collected.",
+        'Your travel book keeps every story you’ve collected.',
       ),
       'challenge.hero.descSolo': (
         'Entschlüssele Hinweise, löse Rätsel direkt vor Ort und sammle dabei Fakten.',
@@ -1512,7 +1518,7 @@ void main() {
       'tour.hunt.title': ('Schnitzeljagd', 'Scavenger hunt'),
       'challenge.hotspot.noCityHere': (
         'Hier gibt es FACT noch nicht. Schieb die Karte in eine unserer Städte und starte dort.',
-        "FACT isn't here yet. Move the map to one of our cities and start there.",
+        'FACT isn’t here yet. Move the map to one of our cities and start there.',
       ),
     };
 

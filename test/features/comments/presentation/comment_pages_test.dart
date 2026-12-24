@@ -15,6 +15,7 @@ import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
 import '../../../support/keyboard.dart';
 import '../../../support/text_layout.dart';
+import '../../../support/unbroken_words.dart';
 import '../fake_comment_server.dart';
 import 'comment_harness.dart';
 
@@ -437,13 +438,21 @@ void main() {
               );
               expect(tester.takeException(), isNull);
               expect(textsSmallerThan(11), isEmpty);
+              expect(labelsCutOff(), isEmpty);
               await expectMeetsGuidelines(tester);
+            }
+            for (final CommentQueue queue in CommentQueue.values) {
+              expectNoBrokenWords(
+                tester,
+                within: find.byKey(CommentReviewScreen.queueKey(queue)),
+              );
             }
             await tapOn(
               tester,
               decisionButton(server.rows.last.id, CommentDecision.reject),
             );
             expect(tester.takeException(), isNull);
+            expect(labelsCutOff(), isEmpty);
             await expectMeetsGuidelines(tester);
           });
         }

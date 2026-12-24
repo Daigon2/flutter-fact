@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/keyboard_scroll_padding.dart';
+import 'package:fact_app/core/widgets/labelled_field.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
@@ -356,21 +357,23 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
               strings: strings,
             ),
             const SizedBox(height: 8),
-            TextField(
-              key: ModerationActions.detailsFieldKey,
-              controller: _details,
-              onChanged: (_) => setState(() {}),
-              minLines: 2,
-              maxLines: 4,
-              scrollPadding: keyboardScrollPadding(context),
-              style: FactTypography.bodyText.copyWith(color: colors.ink),
-              decoration: InputDecoration(
-                labelText: strings.text('moderation.detailsLabel'),
-                border: const OutlineInputBorder(),
-                counterText: '$_length/$reportDetailsMaxLength',
-                counterStyle: FactTypography.bodyText.copyWith(
-                  fontSize: 12.5,
-                  color: _isTooLong ? colors.redText : colors.ink2,
+            LabelledField(
+              label: strings.text('moderation.detailsLabel'),
+              field: TextField(
+                key: ModerationActions.detailsFieldKey,
+                controller: _details,
+                onChanged: (_) => setState(() {}),
+                minLines: 2,
+                maxLines: 4,
+                scrollPadding: keyboardScrollPadding(context),
+                style: FactTypography.bodyText.copyWith(color: colors.ink),
+                decoration: InputDecoration(
+                  border: const OutlineInputBorder(),
+                  counterText: '$_length/$reportDetailsMaxLength',
+                  counterStyle: FactTypography.bodyText.copyWith(
+                    fontSize: 12.5,
+                    color: _isTooLong ? colors.redText : colors.ink2,
+                  ),
                 ),
               ),
             ),

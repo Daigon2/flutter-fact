@@ -1,5 +1,8 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/app_strings_corrections.dart';
+import 'package:fact_app/core/localization/app_strings_supplement.dart';
+import 'package:fact_app/core/localization/generated/app_strings_index.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Verhalten des Nachschlagens: Sprachwahl, Fallback, fehlender Schlüssel,
@@ -29,6 +32,44 @@ void main() {
 
     test('language nennt die gewählte Sprache', () {
       expect(AppStrings.of(AppLanguage.en).language, AppLanguage.en);
+    });
+  });
+
+  group('Apostrophe (E-738)', () {
+    for (final AppLanguage language in AppLanguage.values) {
+      test('jeder Text zeigt nur ’, ${language.code}', () {
+        final AppStrings strings = AppStrings.of(language);
+        final Map<String, String> tables = <String, String>{
+          ...supplementTextsFor(language),
+          ...generatedTextsByLanguage[language.code]!,
+        };
+        final Map<String, String> params = <String, String>{
+          for (final String text in <String>[
+            ...tables.values,
+            ...?correctedTextsByLanguage[language]?.values.map((t) => t.now),
+          ])
+            for (final RegExpMatch match in RegExp(
+              r'\{(\w+)\}',
+            ).allMatches(text))
+              match[1]!: '1',
+        };
+        expect(<String>[
+          for (final String key in tables.keys)
+            if (strings.text(key, params: params).contains("'")) key,
+          for (final String key in strings.textListKeys)
+            if (strings.textList(key).join().contains("'")) key,
+        ], isEmpty);
+      });
+    }
+
+    test('was eine Person geschrieben hat, bleibt, wie es ist', () {
+      expect(
+        AppStrings.of(AppLanguage.en).text(
+          'ranking.cardOpenAria',
+          params: <String, String>{'name': "O'Hara"},
+        ),
+        'Open O\'Hara’s player card',
+      );
     });
   });
 

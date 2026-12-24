@@ -1536,6 +1536,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.round.none': 'Du bist gerade in keiner Runde.',
     'rally.sync.offline':
         'Keine Verbindung. Spielt ruhig weiter, eure Antworten gehen später hinaus.',
+    'rally.sync.off':
+        'Runden mit Freunden gehen gerade nicht. Schau später noch mal vorbei.',
     'rally.sync.refreshing': 'wird aktualisiert',
     'rally.sync.update':
         'Bitte aktualisiere FACT, damit du weiterspielen kannst.',
@@ -1623,6 +1625,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.end.timeUp': 'Die Zeit war um.',
     'rally.end.byLead': 'Die Runde wurde vorzeitig beendet.',
     'rally.end.stats.answered': 'Beantwortet',
+    'rally.speed.notFinished':
+        'Den Zielbonus gibt es erst, wenn alle Stationen erledigt sind.',
+    'rally.speed.skipped':
+        'Für den Zielbonus dürft ihr höchstens eine Station auslassen.',
+    'rally.speed.tooManyReported':
+        'Kein Zielbonus, weil ihr mehr als die Hälfte der Stationen mit „Wir sind da“ geöffnet habt.',
+    'rally.speed.tooFast':
+        'So schnell ist zu Fuß niemand, darum gab es keinen Zielbonus.',
     'rally.cancelled.title': 'Diese Runde findet nicht statt',
     'rally.cancelled.byLead': 'Sie wurde abgesagt.',
     'rally.cancelled.expired': 'Sie wurde nicht rechtzeitig gestartet.',
@@ -1633,6 +1643,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Der Bonus für eure Runde wird gerade gutgeschrieben.',
     'rally.reward.waiting':
         'Der Bonus für eure Runde kommt auf dein Konto, sobald du Netz hast.',
+    'rally.reward.later':
+        'Den Bonus für eure Runde bekommst du, wenn du FACT später wieder öffnest.',
     'rally.reward.none': 'Diesmal keine Coins',
     'rally.reward.left': 'Du bist vor dem Ende gegangen.',
     'rally.reward.alone':
@@ -3267,6 +3279,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.round.none': 'You’re not in a round right now.',
     'rally.sync.offline':
         'No connection. Keep playing, your answers will be sent later.',
+    'rally.sync.off':
+        'Rounds with friends aren’t available right now. Check back later.',
     'rally.sync.refreshing': 'updating',
     'rally.sync.update': 'Please update FACT to keep playing.',
     'rally.time.left': '{n} min left',
@@ -3351,6 +3365,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.end.timeUp': 'Time ran out.',
     'rally.end.byLead': 'The round was ended early.',
     'rally.end.stats.answered': 'Answered',
+    'rally.speed.notFinished':
+        'You only get the finish bonus once every stop is done.',
+    'rally.speed.skipped':
+        'You can skip one stop at most if you want the finish bonus.',
+    'rally.speed.tooManyReported':
+        'No finish bonus, because you opened more than half of the stops with “We’re here”.',
+    'rally.speed.tooFast':
+        'Nobody walks that fast, so there was no finish bonus.',
     'rally.cancelled.title': 'This round isn’t happening',
     'rally.cancelled.byLead': 'It was cancelled.',
     'rally.cancelled.expired': 'Nobody started it in time.',
@@ -3360,6 +3382,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.reward.claiming': 'The bonus for your round is being added.',
     'rally.reward.waiting':
         'The bonus for your round will be added once you’re online.',
+    'rally.reward.later':
+        'You’ll get the bonus for your round when you open FACT again later.',
     'rally.reward.none': 'No coins this time',
     'rally.reward.left': 'You left before the end.',
     'rally.reward.alone':
