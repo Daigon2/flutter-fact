@@ -17,15 +17,19 @@ import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/rally/data/in_memory/in_memory_rally_server.dart';
 import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/round_route.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
+import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -110,6 +114,63 @@ RallyPuzzleText _textOf(
   );
 }
 
+/// Ein fertiger Plan aus [puzzles], solange es keinen Planer gibt (R14): in der
+/// Stadt mit den meisten Rätseln von Ort zu Ort, immer zum nächsten. `null`
+/// ohne genug Orte.
+RallyPlan? trialPlanOf(
+  Iterable<RallyPuzzle> puzzles, {
+  required String languageCode,
+  required String title,
+}) {
+  final Map<CityId, List<RallyPuzzle>> cities = <CityId, List<RallyPuzzle>>{};
+  final Set<int> facts = <int>{};
+  for (final RallyPuzzle puzzle in puzzles) {
+    if (puzzle.isEligible(<String>[languageCode]) && facts.add(puzzle.factId)) {
+      (cities[puzzle.cityId] ??= <RallyPuzzle>[]).add(puzzle);
+    }
+  }
+  if (cities.isEmpty) {
+    return null;
+  }
+  final List<RallyPuzzle> left = cities.values.reduce(
+    (List<RallyPuzzle> a, List<RallyPuzzle> b) => b.length > a.length ? b : a,
+  );
+  if (left.length < _trialStations) {
+    return null;
+  }
+  // In die Mitte der Liste, dort liegen nach Kennung meist bekannte Orte.
+  final List<RallyPuzzle> route = <RallyPuzzle>[
+    left.removeAt(left.length ~/ 2),
+  ];
+  while (route.length < _trialStations) {
+    final RoundPoint here = route.last.point;
+    final RallyPuzzle next = left.reduce(
+      (RallyPuzzle a, RallyPuzzle b) =>
+          here.metersTo(b.point) < here.metersTo(a.point) ? b : a,
+    );
+    left.remove(next);
+    route.add(next);
+  }
+  return RallyPlan(
+    cityId: route.first.cityId,
+    languageCode: languageCode,
+    title: title,
+    start: OwnPlace(
+      route.first.point,
+      name: route.first.texts[languageCode]!.place,
+    ),
+    stations: <PlanStation>[
+      for (final RallyPuzzle puzzle in route)
+        PlanStation(
+          place: FactPlace(puzzle.factId),
+          question: FactQuestion(puzzle.puzzleId),
+        ),
+    ],
+  );
+}
+
+const int _trialStations = 5;
+
 /// Der gespielte Server und wer außer der Person am Handy mitspielt.
 final class RallyTrial {
   /// Erzeugt den Probebetrieb. [pace] ist die Zeit, die eine gespielte Person
@@ -128,9 +189,36 @@ final class RallyTrial {
   final InMemoryRallyServer _server;
   final Map<String?, RallyPerson> _people = <String?, RallyPerson>{};
   final List<_TrialMate> _mates = <_TrialMate>[];
+  final Set<RallyPerson> _hasPlan = <RallyPerson>{};
+  List<RallyPuzzle> _puzzles = const <RallyPuzzle>[];
 
   /// Das Handy für [account], ohne Konto das eines Gastes.
   RallyRounds phoneOf(String? account, {required String languageCode}) =>
+      _phoneOf(account, languageCode);
+
+  /// Die Pläne von [account]. Der erste heißt [title] und liegt schon bereit.
+  RallyPlans plansOf(
+    String? account, {
+    required String languageCode,
+    required String title,
+  }) {
+    final InMemoryRallyPhone phone = _phoneOf(account, languageCode);
+    final RallyPlan? example = trialPlanOf(
+      _puzzles,
+      languageCode: languageCode,
+      title: title,
+    );
+    if (account != null && example != null && _hasPlan.add(phone.person)) {
+      // Der Aufruf kommt vor dem ersten `list` an, sie laufen der Reihe nach.
+      reportDetached(
+        phone.create(example, newOperationId()),
+        origin: 'rally.trial.plan',
+      );
+    }
+    return phone;
+  }
+
+  InMemoryRallyPhone _phoneOf(String? account, String languageCode) =>
       _server.phone(
         _people.putIfAbsent(
           account,
@@ -140,8 +228,10 @@ final class RallyTrial {
       );
 
   /// Nimmt die Rätsel aus [facts] auf.
-  void learn(Iterable<Fact> facts) =>
-      _server.addPuzzles(trialPuzzlesOf(facts, languages: _server.languages));
+  void learn(Iterable<Fact> facts) {
+    _puzzles = trialPuzzlesOf(facts, languages: _server.languages).toList();
+    _server.addPuzzles(_puzzles);
+  }
 
   /// Lässt die nächste gespielte Person mit [code] beitreten. `false`, wenn
   /// niemand mehr da ist oder die Runde sie nicht nimmt.
@@ -186,6 +276,51 @@ final class RallyTrial {
     }
   }
 
+  /// Lässt eine gespielte Person eine Verabredung für heute leiten. Sie hat
+  /// schon gelost, spielt selbst für das erste Team und startet, sobald das
+  /// andere ein Handy hat.
+  Future<RoundCode?> beInvitedToMeeting({
+    required String languageCode,
+    required String title,
+  }) async {
+    final RallyPlan? example = trialPlanOf(
+      _puzzles,
+      languageCode: languageCode,
+      title: title,
+    );
+    final _TrialMate? mate = example == null ? null : _nextMate();
+    if (mate == null) {
+      return null;
+    }
+    try {
+      final SavedPlan plan = await mate.phone.create(
+        example!,
+        newOperationId(),
+      );
+      final RoundSnapshot round = await mate.phone.openPlanned(
+        PlannedRoundRequest(
+          plan: plan.id,
+          planVersion: plan.version,
+          settings: RoundSettings(
+            title: title,
+            teamCount: 2,
+            appointment: RoundAppointment(DateTime.now()),
+          ),
+          guests: const <String>['Mia', 'Ben', 'Lea', 'Tom', 'Ida', 'Emil'],
+          name: mate.name,
+        ),
+        newOperationId(),
+      );
+      await mate.phone.act(round.id, const DrawTeams(), newOperationId());
+      await mate.phone.act(round.id, const ChooseTeam(1), newOperationId());
+      mate.follow(round);
+      return round.code;
+    } on RallyFailure {
+      _mates.remove(mate);
+      return null;
+    }
+  }
+
   /// Wer in keiner Runde mehr ist, darf wieder mitspielen.
   _TrialMate? _nextMate() {
     _mates.removeWhere((_TrialMate mate) => mate.isDone);
@@ -221,7 +356,7 @@ final class _TrialMate {
   _TrialMate(this.name, this.phone, this._pace);
 
   final String name;
-  final RallyRounds phone;
+  final InMemoryRallyPhone phone;
   final Duration _pace;
 
   StreamSubscription<RoundUpdate>? _watching;
@@ -266,7 +401,32 @@ final class _TrialMate {
     }
   }
 
+  /// Vor dem Start: ein Team nehmen, das noch keiner hat, oder als Leitung
+  /// starten, sobald alle bereit sind.
+  static RoundAction? _meetingAction(
+    RoundSnapshot round,
+    PlannedRound planned,
+  ) {
+    final List<int> free = <int>[
+      for (int no = 1; no <= round.teamCount; no++)
+        if (round.phoneOf(no) == null) no,
+    ];
+    if (round.me.isLead) {
+      return free.isEmpty ? const StartRound() : null;
+    }
+    return round.state == RoundState.open &&
+            planned.canChooseTeam &&
+            round.me.team == null &&
+            free.isNotEmpty
+        ? ChooseTeam(free.first)
+        : null;
+  }
+
   RoundAction? _actionIn(RoundSnapshot round) {
+    if (round.planned case final PlannedRound planned
+        when round.isAppointment) {
+      return _meetingAction(round, planned);
+    }
     if (round.state == RoundState.open) {
       return round.me.isLead && round.present.length > 1
           ? const StartRound()

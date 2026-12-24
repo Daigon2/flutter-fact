@@ -51,6 +51,7 @@ class RoundPage extends ConsumerStatefulWidget {
     required this.fact,
     required this.waitingRoom,
     required this.onCreateAccount,
+    this.onPickTeam,
     this.onReport,
     super.key,
   });
@@ -79,6 +80,9 @@ class RoundPage extends ConsumerStatefulWidget {
   /// Der Warteraum, eine ganze Seite. Er zeigt auch, was aus einer Runde wurde,
   /// die nicht gestartet ist.
   final WidgetBuilder waitingRoom;
+
+  /// Führt ein Teamhandy, das ein anderes abgelöst hat, zur Auswahl des Teams.
+  final ValueChanged<RoundId>? onPickTeam;
 
   /// Meldet eine Person. `null`: Es gibt keinen Weg dorthin.
   final ValueChanged<RoundMember>? onReport;
@@ -314,6 +318,22 @@ class _RoundPageState extends ConsumerState<RoundPage> {
             ],
           ],
         ),
+        _ when view is NoTeamView && (round.planned?.isTeamPhones ?? false) =>
+          PlayCard(
+            children: <Widget>[
+              PlayTitle(strings.text('rally.meet.late.replaced')),
+              const SizedBox(height: 8),
+              PlayText(strings.text('rally.meet.late.replacedBody')),
+              if (widget.onPickTeam case final ValueChanged<RoundId> pick)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: PlayMainButton(
+                    strings.text('rally.meet.late.pick'),
+                    onPressed: () => pick(round.id),
+                  ),
+                ),
+            ],
+          ),
         _ when view is NoTeamView => PlayCard(
           children: <Widget>[
             PlayTitle(strings.text('rally.play.noTeam.title')),

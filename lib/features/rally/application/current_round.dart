@@ -224,9 +224,7 @@ class CurrentRoundNotifier extends Notifier<CurrentRound> {
         : state._synced(RoundSync.live);
 
     final RoundSnapshot now = state.snapshot!;
-    final bool isActive =
-        now.state == RoundState.open || now.state == RoundState.running;
-    if (!isActive || !ref.read(appForegroundProvider)) {
+    if (!now.isActive || !ref.read(appForegroundProvider)) {
       _stop();
     } else if (_watched != now.id) {
       _stop();

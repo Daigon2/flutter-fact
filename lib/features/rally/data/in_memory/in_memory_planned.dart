@@ -17,6 +17,10 @@ final class _Planned {
 
   bool get isTeamPhones => settings.naming == RoundNaming.teams;
 
+  /// J293.
+  bool get hidesNames =>
+      audience == RallyAudience.school || audience == RallyAudience.kids;
+
   /// Sind Namen schon auf Teams verteilt?
   bool get isDrawn => guests.any((_Guest g) => g.seat != null);
 
@@ -679,15 +683,13 @@ extension on InMemoryRallyServer {
   PlannedRound _plannedOf(_Round round, _Planned planned, _Member me) {
     final int? place = round.placeOf(me);
     final bool seesTeam =
-        planned.isTeamPhones &&
-        place != null &&
-        planned.audience != RallyAudience.school &&
-        planned.audience != RallyAudience.kids;
+        planned.isTeamPhones && place != null && !planned.hidesNames;
     return PlannedRound(
       settings: planned.settings,
       place: planned.place,
       cityOffset: _cityOffset,
       leadPlays: planned.leadPlays,
+      hidesNames: planned.hidesNames,
       canChooseTeam: switch (round.state) {
         RoundState.open =>
           planned.isTeamPhones

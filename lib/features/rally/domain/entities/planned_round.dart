@@ -194,6 +194,7 @@ final class PlannedRound {
     this.guests = const <RoundGuest>[],
     this.canChooseTeam = false,
     this.leadPlays = false,
+    this.hidesNames = false,
   });
 
   /// Die Einstellungen.
@@ -217,6 +218,9 @@ final class PlannedRound {
   /// Bekommt die Spielleitung beim Start ein Team? Nur mit eigenen Handys, bei
   /// einem Handy je Team wählt sie sich eins oder keins.
   final bool leadPlays;
+
+  /// Sieht nur die Leitung die Namen? So ist es bei Kindern und Klassen (J293).
+  final bool hidesNames;
 
   /// Wer ein Handy braucht.
   RoundNaming get naming => settings.naming;

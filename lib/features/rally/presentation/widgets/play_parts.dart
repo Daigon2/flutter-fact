@@ -61,8 +61,8 @@ abstract final class RoundPageKeys {
 
 /// Das Zeichen und der Name von Team [no] (J164).
 ({String emoji, String name}) teamLabel(AppStrings strings, int no) => (
-  emoji: no == 1 ? '🦁' : '🦊',
-  name: strings.text(no == 1 ? 'rally.team.1' : 'rally.team.2'),
+  emoji: const <String>['🦁', '🦊', '🦉', '🐻', '🦔', '🦦', '🦅', '🦡'][no - 1],
+  name: strings.text('rally.team.$no'),
 );
 
 /// Der Name von [id], „Mitspieler“ ohne einen.

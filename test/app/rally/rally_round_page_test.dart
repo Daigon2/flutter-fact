@@ -103,6 +103,7 @@ void main() {
             onOpenFact: opened.add,
             waitingRoom: (_) => const SizedBox(),
             onCreateAccount: () {},
+            onPickTeam: (_) {},
           ),
         ),
       ],

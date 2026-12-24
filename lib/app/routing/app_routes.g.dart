@@ -15,6 +15,8 @@ List<RouteBase> get $appRoutes => [
   $huntStoryRoute,
   $rallyNewRoute,
   $rallyJoinRoute,
+  $rallyPlanRoute,
+  $rallyMeetRoute,
   $rallyRoundRoute,
   $dailyRoute,
   $creatorRoute,
@@ -522,6 +524,63 @@ mixin $RallyJoinRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/rally/join');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $rallyPlanRoute => GoRouteData.$route(
+  path: '/rally/plan',
+  hasOverriddenOnExit: false,
+  factory: $RallyPlanRoute._fromState,
+);
+
+mixin $RallyPlanRoute on GoRouteData {
+  static RallyPlanRoute _fromState(GoRouterState state) =>
+      const RallyPlanRoute();
+
+  @override
+  String get location => GoRouteData.$location('/rally/plan');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $rallyMeetRoute => GoRouteData.$route(
+  path: '/rally/meet/:id',
+  hasOverriddenOnExit: false,
+  factory: $RallyMeetRoute._fromState,
+);
+
+mixin $RallyMeetRoute on GoRouteData {
+  static RallyMeetRoute _fromState(GoRouterState state) =>
+      RallyMeetRoute(id: state.pathParameters['id']!);
+
+  RallyMeetRoute get _self => this as RallyMeetRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/rally/meet/${Uri.encodeComponent(_self.id)}');
 
   @override
   void go(BuildContext context) => context.go(location);
