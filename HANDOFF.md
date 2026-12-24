@@ -112,7 +112,8 @@ den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 
 ### 24.12.2026, Nachtest, und das Einrichten Frage für Frage beginnt (P121, P133)
 
-32 von 33 Abläufen sind nachgetestet, vier Reste behoben (E-721 bis E-724). Janek hat die Skizze
+Der Nachtest ist durch (33 Abläufe, Note 2 bis 3), E-721 bis E-724 sind behoben und am Emulator
+bestätigt. **Am echten Handy prüfen:** ein Absturz im Hintergrund (E-736). Janek hat die Skizze
 für P133 und P134 freigegeben; S1 (Planer) und S2 (Blatt) sind gebaut, S3 (Rundgang) ist in Arbeit.
 **Überraschend:** Ein `Scaffold` verschweigt seinem Rumpf die Tastatur, und mehrere `PopScope` in
 einer Route feuern alle. Die Zahl der Wikipedia-Sprachen misst Bekanntheit, nicht ob sich ein

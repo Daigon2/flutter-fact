@@ -26,6 +26,20 @@ import '../../../support/accessibility.dart';
 /// P69, E-120: lehnt der Server ein Sammeln ab, sagt die App es in einem
 /// Satz, statt es nur ins Protokoll zu schreiben.
 void main() {
+  test('jeder Hinweis nennt die Coins (P121, E-737)', () {
+    for (final Map<String, String> texts in AppLanguage.values.map(
+      supplementTextsFor,
+    )) {
+      final Iterable<String> notices = texts.keys.where(
+        (String key) => key.startsWith('collect.notice.'),
+      );
+      expect(notices, hasLength(8));
+      for (final String key in notices) {
+        expect(texts[key]!.toLowerCase(), contains('coins'), reason: key);
+      }
+    }
+  });
+
   group('collectNoticeKey', () {
     final Map<CollectFailure, String> expected = <CollectFailure, String>{
       // Vom Server und aus der Vorprüfung: derselbe Satz, weil sich eine alte

@@ -6037,6 +6037,16 @@ eine Fundstelle.
 | E-725 | **Acht bekannte Geschichten, siebenmal dieselbe Jagd über 30 Minuten.** Kein Fehler: An 12 von 60 Startpunkten der Altstadt passen vier neue Stationen nur auf ein bis sechs Arten in die Zeit. Wer die Jagd spielt, bekommt danach eine andere (E-557). Breiter würfeln half kaum (23 auf 20 von 100 bei 60 Minuten) und ist nicht drin. | 3 | so gewollt (J247) |
 | E-726 | **Räumt Android die App mitten im Rätsel ab, ist die halbe Antwort weg.** Das Rätsel selbst ist wieder offen, Tipps und Versuche stimmen. | 3 | offen, nach v1 |
 | E-727 | **Nach dem Drehen auf Tabletgröße war die Figur einmal ein schwarzes Rechteck**, bis zum Neustart. Am Emulator nachgestellt, kein echtes Tablet. | 3 | offen (J218) |
+| E-728 | **Auf dem Tablet im Querformat verdeckt die rote Karte die Figur.** Rest von E-682. | 3 | offen (J218) |
+| E-730 | **„Anmelden“ stand nach dem Registrieren auch bei normaler Schrift unter dem ganzen Formular.** E-622 half nur bei großer Schrift. | 3 | behoben (P121) |
+| E-731 | **Im Kopf einer freigegebenen Nutzergeschichte fehlt der Ortsname**, obwohl er mitgeschickt wurde. Der Server übernimmt ihn nur, wenn die Redaktion ihn als `place` mitgibt. | 3 | offen, P141 belegt das Feld vor |
+| E-732 | **Der Store-Text versprach vier Dinge, die nicht stimmen.** Knopf und Anfang sind korrigiert. Lenin, Alte Pinakothek und „Unser Team liest jede Einreichung“ stehen als Prüfstellen im Dokument. | 2 | teils behoben (P121), Rest P141 und J127 |
+| E-733 | **Bei großer Schrift rutscht das Info-Zeichen der Karte halb hinter die Leiste**, im Dunkeln ist es kaum zu sehen. | 3 | offen, nach P133 S3 |
+| E-734 | **„Spielen“ noch einmal angetippt setzt die Auswahl der Jagd zurück.** | 3 | offen, P133 S4 ersetzt die Seite |
+| E-735 | **Langsames Schieben der Karte öffnete zweimal von sechs „Hier weiß ich was“.** Vielleicht liegt es nur am Emulator. | 3 | offen, am Handy ansehen |
+| E-736 | **Einmal stürzte die App im Hintergrund ab**, in Androids Browser-Baustein, der die Figur zeichnet (`SIGILL` in `libwebviewchromium.so`). Sieben Wiederholungen liefen sauber, der Rechner hatte kaum Speicher frei. Verloren ging nichts. | 1 | offen, am echten Handy prüfen |
+| E-737 | **Der Hinweis „Server hat ihn nicht bestätigt“ verschwieg, dass Coins fehlen können.** | 3 | behoben (P121) |
+| E-738 | **Die englischen Texte mischen gerade und geschwungene Apostrophe**, manchmal im selben Satz. | 3 | offen |
 | E-785 | **Reichte die Zeit nicht, nannte der Rundgang eine zu lange.** Er probierte nur 60, 90, 120, 180 und 240 Minuten; im Beispiel P7 genügen 40. | 3 | behoben (P133 S1) |
 | E-786 | **Kleine Städte haben kaum Highlights.** Ab acht Wikipedia-Sprachen bleiben in Passau 1, in Piran 2 und in Göttingen 3 empfohlene Orte. | 3 | offen (J262) |
 | E-790 | **Wurde der rote Knopf unter dem Finger gesperrt, blieb er eingedrückt** und warf eine Ausnahme. | 3 | behoben (P133 S2) |

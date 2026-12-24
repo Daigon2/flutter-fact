@@ -855,7 +855,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'collect.notice.network':
         'Für diesen Fund gab es keine Coins, weil keine Verbindung zum Server zustande kam.',
     'collect.notice.unconfirmed':
-        'Dein Fund ist gespeichert, aber der Server hat ihn nicht bestätigt.',
+        'Dein Fund ist gespeichert, aber der Server hat ihn nicht bestätigt. Vielleicht fehlen dir dafür die Coins.',
     'collect.notice.alreadyCollected':
         'Diesen Fakt hast du schon einmal gesammelt. Coins gibt es dafür nur beim ersten Mal.',
     // P72: die Datenschutzerklärung geht nicht auf, etwa weil kein Browser
@@ -2214,7 +2214,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'collect.notice.network':
         "No coins for this find, as the app couldn't reach the server.",
     'collect.notice.unconfirmed':
-        "Your find is saved, but the server didn't confirm it.",
+        "Your find is saved, but the server didn't confirm it. You may not get coins for it.",
     'collect.notice.alreadyCollected':
         "You've collected this story before. You only get coins the first time.",
     'legal.privacyOpenFailed':
