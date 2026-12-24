@@ -160,8 +160,9 @@ class FactPage extends ConsumerStatefulWidget {
   /// `minHeight: 52` des Sammelknopfs, `:878`.
   static const double collectButtonMinHeight = 52;
 
-  /// `minHeight: 44` für Vorlesen und Mehr/Weniger, `:553`, `:589`.
-  static const double minTapHeight = 44;
+  /// Vorlesen und Mehr/Weniger. Die Quelle hat 44 (`:553`, `:589`); Android
+  /// verlangt 48, und seit E-566 sind beide für Vorleser eigene Knöpfe.
+  static const double minTapHeight = 48;
 
   /// `top: 54` der Navigationszeile, `:302`, gezählt ab der sicheren Fläche.
   static const double navigationRowTop = 54;
