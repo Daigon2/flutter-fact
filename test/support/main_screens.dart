@@ -6,6 +6,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
@@ -28,8 +29,12 @@ import 'package:fact_app/features/collection/presentation/widgets/library_book_s
 import 'package:fact_app/features/collection/presentation/widgets/library_cover_view.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
+import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/presentation/fact_next_pill.dart';
+import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
+import 'package:fact_app/features/discovery/presentation/map_daily_card.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_section.dart';
@@ -38,8 +43,10 @@ import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/domain/level_rewards.dart';
 import 'package:fact_app/features/progression/domain/repositories/kiosk_repository.dart';
 import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
+import 'package:fact_app/features/progression/presentation/widgets/kiosk_nudge_card.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_path_sheet.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/presentation/widgets/own_round_card.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
 import 'package:fact_app/features/settings/domain/appearance.dart';
@@ -48,6 +55,7 @@ import 'package:fact_app/features/settings/presentation/widgets/audio_activation
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
+import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -137,6 +145,7 @@ Future<ProviderContainer> showMainScreen(
   TextSize textSize = TextSize.normal,
   AppLanguage language = AppLanguage.de,
   ThemeChoice theme = ThemeChoice.light,
+  WayRoute? wayRoute,
 }) async {
   holdPlatformViews(tester);
   tester.view
@@ -176,6 +185,8 @@ Future<ProviderContainer> showMainScreen(
         tourClockProvider.overrideWithValue(() => storeNow),
       ],
       mapHostProvider.overrideWithValue(map),
+      if (wayRoute != null)
+        wayRouteProvider.overrideWithBuild((_, _) => wayRoute),
       // Die Figur ist sonst ein WebView.
       avatarFigureBuilderProvider.overrideWithValue(
         (_) => const Icon(Icons.person, size: 60),
@@ -201,8 +212,10 @@ Future<ProviderContainer> showMainScreen(
               : _hunt(),
         ),
       ),
-      if (screen == MainScreen.mapRound)
+      if (screen == MainScreen.mapRound) ...<Override>[
         ownRoundProvider.overrideWithValue(await _openRound()),
+        groupRoundRunningProvider.overrideWithValue(true),
+      ],
       kioskNudgeOnMapProvider.overrideWithValue(screen == MainScreen.mapNudge),
       mapDailyInviteProvider.overrideWithValue(
         screen == MainScreen.mapDaily ||
@@ -235,6 +248,35 @@ Future<void> leaveMainScreen(
   await tester.pump(const Duration(seconds: 11));
 }
 
+/// Was unten auf der Karte steht: Karte zum Ballon, Pille, Tour, Hinweis.
+List<Rect> bottomCardRects(WidgetTester tester) => <Rect>[
+  for (final Element element
+      in find
+          .byWidgetPredicate(
+            (Widget widget) =>
+                widget is FactTeaserCard ||
+                widget is FactNextPill ||
+                widget is MapDailyCard ||
+                widget is KioskNudgeCard ||
+                widget is HuntPill ||
+                widget is OwnRoundPill ||
+                widget is LocationPrimeCard,
+          )
+          .evaluate()
+          .followedBy(
+            // Der Rahmen dieser Karte ist so hoch wie der Bildschirm.
+            find
+                .descendant(
+                  of: find.byType(TourWalkCard),
+                  matching: find.byType(DecoratedBox),
+                )
+                .evaluate()
+                .take(1),
+          ))
+    if (element.renderObject case final RenderBox box when !box.size.isEmpty)
+      box.localToGlobal(Offset.zero) & box.size,
+];
+
 /// Die Schritte bis zum Zustand, den [screen] meint.
 Future<void> _open(
   WidgetTester tester,
@@ -252,7 +294,12 @@ Future<void> _open(
   Future<void> tap(Finder finder) async {
     await tester.ensureVisible(finder.first);
     await tester.pump();
-    await tester.tap(finder.first, warnIfMissed: false);
+    // Oben links: was höher ist als seine Liste, hat keine sichtbare Mitte.
+    final Rect rect = tester.getRect(finder.first);
+    await tester.tapAt(
+      rect.topLeft +
+          Offset(math.min(24, rect.width / 2), math.min(24, rect.height / 2)),
+    );
     await _settle(tester);
   }
 

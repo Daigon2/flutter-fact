@@ -9,6 +9,7 @@ import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_look.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,9 +86,9 @@ class TourWalkCard extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(sideInset, 0, sideInset, bottom),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: math.max(
-            160,
-            media.size.height - bottom - media.padding.top - 12,
+          maxHeight: mapCardMaxHeight(
+            screenHeight: media.size.height,
+            bottomOffset: bottom,
           ),
         ),
         child: DecoratedBox(

@@ -2,6 +2,8 @@
 /// Pille auf der Stadtkarte.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -9,6 +11,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -138,29 +141,41 @@ class OwnRoundPill extends ConsumerWidget {
             key: openKey,
             borderRadius: const BorderRadius.all(Radius.circular(18)),
             onTap: onOpen,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                spacing: 2,
-                children: <Widget>[
-                  WholeWordText(
-                    words.title,
-                    style: FactTypography.emphasis.copyWith(
-                      fontSize: 16,
-                      height: 1.2,
-                      color: white,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: mapCardMaxHeight(
+                  screenHeight: MediaQuery.sizeOf(context).height,
+                  bottomOffset:
+                      math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
+                ),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 2,
+                  children: <Widget>[
+                    WholeWordText(
+                      words.title,
+                      style: FactTypography.emphasis.copyWith(
+                        fontSize: 16,
+                        height: 1.2,
+                        color: white,
+                      ),
                     ),
-                  ),
-                  WholeWordText(
-                    '${words.action} ›',
-                    style: FactTypography.bodyEmphasis.copyWith(
-                      fontSize: 14,
-                      color: white,
+                    WholeWordText(
+                      '${words.action} ›',
+                      style: FactTypography.bodyEmphasis.copyWith(
+                        fontSize: 14,
+                        color: white,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
