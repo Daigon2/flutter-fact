@@ -54,18 +54,21 @@ class _ScoreSheet extends ConsumerWidget {
           PlayTitle(strings.text('rally.quick.score.title'), size: 22),
           const SizedBox(height: 8),
           for (final RoundTeam team in round.teams)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: PlayText(
-                <String>[
-                  if (round.teams.length > 1) teamLabel(strings, team.no).emoji,
-                  if (round.teams.length > 1)
-                    '${teamLabel(strings, team.no).name}:',
-                  strings.plural('rally.quick.score.points', team.points),
-                ].join(' '),
-                isStrong: team.no == round.myTeam,
+            // Die Punkte der anderen kommen geplant erst im Finale (J245).
+            if (team.points case final int points)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: PlayText(
+                  <String>[
+                    if (round.teams.length > 1)
+                      teamLabel(strings, team.no).emoji,
+                    if (round.teams.length > 1)
+                      '${teamLabel(strings, team.no).name}:',
+                    strings.plural('rally.quick.score.points', points),
+                  ].join(' '),
+                  isStrong: team.no == round.myTeam,
+                ),
               ),
-            ),
           StationList(
             round: round,
             onOpen: (RoundStation station) => context.pop(station.no),

@@ -510,6 +510,17 @@ class _RoundPageState extends ConsumerState<RoundPage> {
         'rally.notice.notReadable',
         params: number(station),
       ),
+      StationWasShut(:final int station) => strings.text(
+        'rally.notice.closed',
+        params: <String, String>{
+          'place':
+              round?.stations
+                  .where((RoundStation each) => each.no == station)
+                  .firstOrNull
+                  ?.place ??
+              '',
+        },
+      ),
       AnswerTooLate() => strings.text('rally.notice.tooLate'),
       ActionsLost() => strings.text('rally.notice.lost'),
     };

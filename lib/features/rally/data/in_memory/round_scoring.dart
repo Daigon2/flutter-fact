@@ -7,6 +7,7 @@ library;
 
 import 'dart:math';
 
+import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/station_order.dart';
@@ -44,6 +45,7 @@ final class StationRun {
     required this.points,
     required this.isReported,
     required this.settledAt,
+    this.wasAnswered = false,
   });
 
   /// Wo sie liegt.
@@ -61,6 +63,12 @@ final class StationRun {
   /// Wann sie erledigt war.
   final DateTime? settledAt;
 
+  /// War sie beantwortet, bevor die Leitung sie schloss?
+  final bool wasAnswered;
+
+  /// Von der Leitung geschlossen. Für Punkte, Bonus und Weg gibt es sie nicht.
+  bool get isClosed => state == StationState.closed;
+
   /// Beantwortet, also erledigt und nicht ausgelassen.
   bool get isAnswered =>
       state == StationState.right || state == StationState.wrong;
@@ -69,7 +77,12 @@ final class StationRun {
 /// Eine Mannschaft mit ihren Stationen in ihrer Reihenfolge.
 final class TeamRun {
   /// Erzeugt ein Team.
-  const TeamRun({required this.no, required this.stations});
+  const TeamRun({
+    required this.no,
+    required this.stations,
+    this.isExcluded = false,
+    this.adjustments = const <PointsAdjustment>[],
+  });
 
   /// Die Nummer.
   final int no;
@@ -77,14 +90,27 @@ final class TeamRun {
   /// Die Stationen.
   final List<StationRun> stations;
 
-  /// Wie viele beantwortet sind.
-  int get answered => stations.where((StationRun s) => s.isAnswered).length;
+  /// Spielt es außer Wertung?
+  final bool isExcluded;
+
+  /// Was die Leitung gegeben und abgezogen hat.
+  final List<PointsAdjustment> adjustments;
+
+  Iterable<StationRun> get _forReward =>
+      stations.where((StationRun s) => s.isAnswered || s.wasAnswered);
+
+  /// Wie viele beantwortet sind, auch danach geschlossene. Daran hängen Coins.
+  int get answered => _forReward.length;
 
   /// Mehr als die Hälfte der beantworteten nur gemeldet?
   bool get isMostlyReported =>
-      stations.where((StationRun s) => s.isAnswered && s.isReported).length *
-          2 >
-      answered;
+      _forReward.where((StationRun s) => s.isReported).length * 2 > answered;
+
+  int get _adjusted =>
+      adjustments.fold(0, (int sum, PointsAdjustment a) => sum + a.points);
+
+  Iterable<StationRun> get _counting =>
+      stations.where((StationRun s) => !s.isClosed);
 
   int get _points =>
       stations.fold(0, (int sum, StationRun s) => sum + s.points);
@@ -93,8 +119,9 @@ final class TeamRun {
   DateTime? get _lastScoredAt =>
       _latest(stations.where((StationRun s) => s.points > 0));
 
-  DateTime? _finishedAt() => stations.every((StationRun s) => s.state.isSettled)
-      ? _latest(stations)
+  DateTime? _finishedAt() =>
+      _counting.every((StationRun s) => s.state.isSettled)
+      ? _latest(_counting)
       : null;
 
   static DateTime? _latest(Iterable<StationRun> stations) => stations
@@ -106,7 +133,8 @@ final class TeamRun {
       );
 }
 
-/// Die Rangliste, bester zuerst. Mit einem Team ohne Platz und ohne Bonus.
+/// Die Rangliste, bester zuerst. Mit einem Team ohne Platz und ohne Bonus. Teams
+/// außer Wertung stehen am Schluss, die anderen rücken auf (S24b).
 List<RoundRank> rankTeams({
   required RoundPoint startPoint,
   required DateTime startedAt,
@@ -116,16 +144,24 @@ List<RoundRank> rankTeams({
   final Map<int, SpeedRefusal?> refused = <int, SpeedRefusal?>{
     if (teams.length > 1)
       for (final TeamRun team in teams)
-        team.no: _refusal(startPoint, startedAt, team),
+        if (!team.isExcluded) team.no: _refusal(startPoint, startedAt, team),
   };
   final Map<int, int> speed = _speed(<TeamRun>[
     for (final TeamRun team in teams)
       if (refused.containsKey(team.no) && refused[team.no] == null) team,
   ]);
-  int total(TeamRun team) => team._points + (speed[team.no] ?? 0);
+  RankPoints pointsOf(TeamRun team) => RankPoints(
+    answers: team._points,
+    speed: speed[team.no] ?? 0,
+    adjustment: team._adjusted,
+  );
+  int total(TeamRun team) => pointsOf(team).total;
 
   // Ein Team ohne eine einzige punktende Station liegt bei Gleichstand hinten.
   int compare(TeamRun a, TeamRun b) {
+    if (a.isExcluded != b.isExcluded) {
+      return a.isExcluded ? 1 : -1;
+    }
     final int byPoints = total(b).compareTo(total(a));
     if (byPoints != 0) {
       return byPoints;
@@ -147,11 +183,13 @@ List<RoundRank> rankTeams({
     for (final TeamRun team in sorted)
       RoundRank(
         team: team.no,
-        points: RankPoints(answers: team._points, speed: speed[team.no] ?? 0),
-        rank: teams.length < 2
+        points: pointsOf(team),
+        rank: teams.length < 2 || team.isExcluded
             ? null
             : 1 + sorted.where((TeamRun t) => compare(t, team) < 0).length,
         speedRefused: refused[team.no],
+        isExcluded: team.isExcluded,
+        adjustments: team.adjustments,
       ),
   ];
 }
@@ -166,7 +204,8 @@ SpeedRefusal? _refusal(
   if (at == null) {
     return SpeedRefusal.notFinished;
   }
-  if (team.stations.length - team.answered > _freeSkips) {
+  if (team._counting.where((StationRun s) => !s.isAnswered).length >
+      _freeSkips) {
     return SpeedRefusal.skipped;
   }
   if (team.isMostlyReported) {

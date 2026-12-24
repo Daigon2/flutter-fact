@@ -5,7 +5,10 @@
 /// Antwort eines anderen Teams.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
@@ -102,7 +105,8 @@ final class RoundSnapshot {
   /// Ein Team oder zwei, geplant bis zu acht.
   final int teamCount;
 
-  /// Wie viele Stationen es gibt, auch bevor man sie sieht.
+  /// Wie viele Stationen es gibt, auch bevor man sie sieht. Geschlossene
+  /// zählen nicht.
   final int stationCount;
 
   /// Wann der Warteraum aufging.
@@ -246,7 +250,8 @@ final class RoundMember {
     required this.isPresent,
     required this.lastSeen,
     this.isThere = true,
-  });
+    bool? isHost,
+  }) : isHost = isHost ?? isLead;
 
   /// Ihre Kennung in dieser Runde.
   final MemberId id;
@@ -261,6 +266,10 @@ final class RoundMember {
 
   /// Darf sie die Runde leiten?
   final bool isLead;
+
+  /// Ist sie die erste Leitung? Sie hat die Runde angelegt oder geerbt, und
+  /// niemand setzt sie ab. Im Schnellstart gibt es nur sie.
+  final bool isHost;
 
   /// Ist es die Person an diesem Handy?
   final bool isMe;
@@ -290,14 +299,16 @@ final class RoundTeam {
   /// Die Nummer, ab 1.
   final int no;
 
-  /// Erledigte Stationen.
+  /// Erledigte Stationen, ohne geschlossene.
   final int done;
 
-  /// Alle Stationen.
+  /// Alle Stationen, ohne geschlossene.
   final int total;
 
-  /// Punkte aus Stationen, ohne Tempo.
-  final int points;
+  /// Punkte aus Stationen und Korrekturen, ohne Tempo. In einer geplanten Runde
+  /// bis zum Ende nur beim eigenen Team, sonst leer, auch für die Leitung
+  /// (J245).
+  final int? points;
 
   /// Hat das Team alles erledigt?
   bool get isFinished => done >= total;
@@ -321,12 +332,16 @@ enum StationState {
   wrong,
 
   /// Ausgelassen.
-  skipped;
+  skipped,
+
+  /// Von der Leitung geschlossen. Zählt für niemanden, auch wenn das Team sie
+  /// schon beantwortet hatte.
+  closed;
 
   /// Ist sie für dieses Team erledigt?
   bool get isSettled => switch (this) {
     ahead || open || secondTry => false,
-    right || wrong || skipped => true,
+    right || wrong || skipped || closed => true,
   };
 }
 
@@ -444,6 +459,8 @@ final class RoundRank {
     required this.points,
     this.rank,
     this.speedRefused,
+    this.isExcluded = false,
+    this.adjustments = const <PointsAdjustment>[],
   });
 
   /// Das Team.
@@ -453,8 +470,14 @@ final class RoundRank {
   final RankPoints points;
 
   /// Der Platz, zwei Teams können sich einen teilen. Leer, wenn es nur ein
-  /// Team gibt.
+  /// Team gibt, und außer Wertung.
   final int? rank;
+
+  /// Hat die Leitung es aus der Wertung genommen? Dann steht es am Schluss.
+  final bool isExcluded;
+
+  /// Was die Leitung gegeben und abgezogen hat, mit Grund. Das lesen alle.
+  final List<PointsAdjustment> adjustments;
 
   /// Warum es keinen Tempo-Bonus gab. Leer mit Bonus, wenn es nur ein Team
   /// gibt und wenn der Server einen Grund nennt, den diese App nicht kennt.
@@ -500,8 +523,9 @@ final class RankPoints {
   /// Von der Leitung gegeben oder abgezogen.
   final int adjustment;
 
-  /// Alles zusammen.
-  int get total => answers + speed + estimates + adjustment;
+  /// Alles zusammen, nie unter 0. Erst zählen, dann enden: Sonst stimmte eine
+  /// Rücknahme nicht (S29).
+  int get total => math.max(0, answers + speed + estimates + adjustment);
 }
 
 /// Was die Runde dieser Person bringt. Den Betrag nennt der Server.

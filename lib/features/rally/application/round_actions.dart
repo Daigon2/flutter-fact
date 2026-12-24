@@ -108,6 +108,22 @@ final class AnswerNotReadable extends ActionNotice {
   int get hashCode => station.hashCode;
 }
 
+/// Die Leitung hat [station] geschlossen, bevor die Antwort ankam.
+final class StationWasShut extends ActionNotice {
+  /// Erzeugt den Hinweis.
+  const StationWasShut(this.station);
+
+  /// Die Station.
+  final int station;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StationWasShut && other.station == station;
+
+  @override
+  int get hashCode => station.hashCode;
+}
+
 /// Eine Antwort kam nach dem Ende.
 final class AnswerTooLate extends ActionNotice {
   /// Erzeugt den Hinweis.
@@ -432,6 +448,8 @@ class RoundActionsNotifier extends Notifier<RoundActions> {
         return null;
       case TooLate():
         return const AnswerTooLate();
+      case StationClosed():
+        return StationWasShut(action.station);
       case Superseded(:final MemberId? by):
         final bool wasAnswered =
             by != null &&
