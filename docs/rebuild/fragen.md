@@ -1176,6 +1176,14 @@ Regeln gelten für ihn genauso.
 ### J290 Bleiben die Länderflaggen an den Stadtkugeln Emojis (P140)?
 **Empfehlung, so gelassen:** ja. Eine Flagge steht für ein Land und ist kein Symbol.
 
+### J292 bis J294 Die verabredete Rallye (P126, R16)
+- **J292 Wer bekommt die Coins, wenn ein Ersatzhandy einspringt?** **Empfehlung, so gebaut:** das Konto
+  auf dem Handy, das am Ende spielt, eins je Team.
+- **J293 Wer sieht bei Kindern und Schulklassen die Namen?** **Empfehlung, so gebaut:** nur die
+  Spielleitung.
+- **J294 Wer darf starten, wenn die Spielleitung ausfällt?** **Empfehlung, so gebaut:** nur sie selbst,
+  mit ihrem Konto auch von einem anderen Handy. Eine Vertretung kommt mit R17.
+
 ### J268 Was sagt der Rundgang, wenn der echte Weg deutlich länger dauert als gewünscht?
 **Lage (P142):** Ab 15 Prozent und zehn Minuten mehr steht da: „Zu Fuß dauert das etwa … Minuten
 länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“

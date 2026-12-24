@@ -6091,6 +6091,8 @@ eine Fundstelle.
 | E-822 | **Die Store-Bilder zeigen noch Emojis und das alte Kirchenblau** (`tool/store_bilder/szene.js`). Neu erzeugen, wenn alle vier Teile fertig sind. | 3 | offen (P140) |
 | E-823 | **Die Emojis der Geschichte gehörten zu keinem der vier Teile** (Vorlesen, Standort, Hingehen, Freischalten, Damals und heute). | 3 | offen (P140, Teil 2) |
 | E-824 | **Der Haken am gesammelten Ballon war ein Schriftzeichen, das in den Schriften der App fehlt.** Jetzt ist er gezeichnet. | 3 | behoben (P140, Teil 1) |
+| E-826 | **Der Tempo-Bonus der Rallye kannte nur zwei Plätze.** Mit dem dritten Team im Ziel wäre das Ergebnis abgestürzt. Jetzt 50, 30, 20, ab dem vierten 10. | 2 | behoben (P126, R16) |
+| E-827 | **Ein Handy je Team schloss Gästeliste und Los aus** (Fälle 2.4). Seit J241 ist es die Vorgabe, also verteilt die Leitung die Namen, und die Handys bleiben namenlos. | 1 | behoben (P126, R16) |
 | E-833 | **Das Feld „Highlights“ erschien erst ab drei Orten in einer Stadt,** obwohl der Planer ohnehin auffüllt. | 3 | behoben (P133) |
 | E-834 | **Die App weiß nicht, dass ein Haus geschlossen ist.** Neue Pinakothek voraussichtlich bis 2029, Goethes Wohnhaus seit November 2026. Von außen lohnen sich beide. | 4 | offen |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
