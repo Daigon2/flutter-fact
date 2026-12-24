@@ -372,7 +372,7 @@ class _MapDailyCircleState extends ConsumerState<MapDailyCircle> {
       case null:
         return null;
       case MapDailyBubble.intro:
-        return strings.text('daily.balloon.intro');
+        return strings.text('daily.circle.intro');
       case MapDailyBubble.today:
         final String? city = invite.hidesCity
             ? strings.text('daily.mystery')

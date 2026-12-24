@@ -47,7 +47,7 @@ void main() {
     day: day,
   );
   final AppStrings de = AppStrings.of(AppLanguage.de);
-  final String intro = de.text('daily.balloon.intro');
+  final String intro = de.text('daily.circle.intro');
 
   final Finder circle = find.byKey(MapDailyCircle.circleKey);
   Rect rim(WidgetTester tester) =>

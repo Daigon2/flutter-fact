@@ -136,7 +136,7 @@ bool showsDailyCircle(MapDailyInvite invite, {required bool huntActive}) =>
 
 /// Was der Kreis über sich sagt (P56, `daily-story.jsx:350-360`).
 enum MapDailyBubble {
-  /// „Jeden Morgen schwebt hier eine neue Geschichte. Tipp drauf!“, einmal
+  /// „Jeden Morgen steht hier eine neue Geschichte. Tipp drauf!“, einmal
   /// je Gerät, 6,5 s.
   intro(Duration(milliseconds: 6500)),
 

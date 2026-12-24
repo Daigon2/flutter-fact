@@ -1118,6 +1118,7 @@ void main() {
         'moderation.blocks.playerScopeWithComments',
         'moderation.blocks.liftPlayerBodyWithComments',
         'comments.name.hint',
+        'daily.circle.intro',
         'daily.circle.label',
         'daily.circle.months',
       });

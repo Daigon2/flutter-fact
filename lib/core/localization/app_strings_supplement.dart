@@ -1685,6 +1685,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // P133: der Kopf von `StepSheet`, für die Vorlesehilfe.
     'steps.progress': 'Frage {n} von {total}',
     // P134: der goldene Kreis auf der Karte.
+    'daily.circle.intro':
+        'Jeden Morgen steht hier eine neue Geschichte. Tipp drauf!',
     'daily.circle.label': 'Geschichte des Tages, {day}. {month}',
     'daily.circle.months':
         'Januar Februar März April Mai Juni Juli August September Oktober November Dezember',
@@ -3035,6 +3037,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.homeAnnounce': 'You\'re back at the start',
     'walk.huntAsk': 'You can\'t do a hunt and a tour at the same time.',
     'steps.progress': 'Question {n} of {total}',
+    'daily.circle.intro': "There's a new story here every morning. Tap it!",
     'daily.circle.label': 'Story of the day, {month} {day}',
     'daily.circle.months':
         'January February March April May June July August September October November December',
