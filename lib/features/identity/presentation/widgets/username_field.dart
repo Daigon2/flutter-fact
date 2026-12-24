@@ -1,3 +1,6 @@
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -47,6 +50,7 @@ class UsernameField extends StatelessWidget {
     required this.hint,
     required this.checkingBadge,
     required this.takenBadge,
+    required this.availableLabel,
     this.notAllowedBadge,
     this.problem,
     super.key,
@@ -110,11 +114,8 @@ class UsernameField extends StatelessWidget {
   /// den Hexwert hin, statt `tok.red` zu benutzen.
   static const Color errorColor = Color(0xFFE8380D);
 
-  /// Die Glyphe für [UsernameStatus.ok], in der Quelle hartcodiert.
-  static const String okGlyph = '✓';
-
-  /// Die Glyphe für [UsernameStatus.invalid], in der Quelle hartcodiert.
-  static const String invalidGlyph = '✗';
+  /// Kantenlänge von Haken und Kreuz bei normaler Schrift.
+  static const double badgeSymbolSize = 18;
 
   /// Der Text des Feldes. Gehört dem Aufrufer.
   final TextEditingController controller;
@@ -139,6 +140,9 @@ class UsernameField extends StatelessWidget {
 
   /// `username.taken`.
   final String takenBadge;
+
+  /// `username.available`, für den Vorleser. Zu sehen ist nur der Haken.
+  final String availableLabel;
 
   /// `username.notAllowed` (P84). Ohne Text steht das Kreuz von
   /// [UsernameStatus.invalid].
@@ -181,15 +185,26 @@ class UsernameField extends StatelessWidget {
     };
   }
 
-  /// Der Text des Abzeichens, oder `null` bei [UsernameStatus.idle].
+  /// Der Text des Abzeichens, `null`, wo keines oder ein Zeichen steht.
   String? badgeTextFor(UsernameStatus status) {
     return switch (status) {
-      UsernameStatus.idle => null,
       UsernameStatus.checking => checkingBadge,
       UsernameStatus.taken => takenBadge,
-      UsernameStatus.invalid => invalidGlyph,
-      UsernameStatus.notAllowed => notAllowedBadge ?? invalidGlyph,
-      UsernameStatus.ok => okGlyph,
+      UsernameStatus.notAllowed => notAllowedBadge,
+      UsernameStatus.idle ||
+      UsernameStatus.invalid ||
+      UsernameStatus.ok => null,
+    };
+  }
+
+  /// Das Zeichen, wo [badgeTextFor] keinen Text hat.
+  AppSymbol? badgeSymbolFor(UsernameStatus status) {
+    return switch (status) {
+      UsernameStatus.ok => TextSymbols.check,
+      UsernameStatus.invalid => TextSymbols.cross,
+      UsernameStatus.notAllowed when notAllowedBadge == null =>
+        TextSymbols.cross,
+      _ => null,
     };
   }
 
@@ -270,7 +285,32 @@ class UsernameField extends StatelessWidget {
                 ),
               ),
               if (badgeTextFor(status) case final String badge)
-                _badge(badge, colors),
+                _badge(
+                  Text(
+                    badge,
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FactTypography.bodyText.copyWith(
+                      fontSize: badgeFontSize,
+                      color: badgeColorFor(status, colors),
+                    ),
+                  ),
+                )
+              else if (badgeSymbolFor(status) case final AppSymbol symbol)
+                _badge(
+                  Semantics(
+                    // Was am Namen nicht stimmt, sagt [problem].
+                    label: status == UsernameStatus.ok ? availableLabel : null,
+                    child: SymbolIcon(
+                      symbol,
+                      size: MediaQuery.textScalerOf(
+                        context,
+                      ).scale(badgeSymbolSize),
+                      colors: SymbolColors.ink(badgeColorFor(status, colors)),
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: hintTopSpacing),
@@ -300,26 +340,14 @@ class UsernameField extends StatelessWidget {
   /// **am Anfang** abgeschnitten. Rechts ausgerichtet und mit Auslassungspunkten
   /// bleibt der Anfang lesbar. Bei Systemschriftgröße 1.0 ist das Ergebnis
   /// identisch zur Quelle.
-  Widget _badge(String badge, FactColors colors) {
+  Widget _badge(Widget badge) {
     return Positioned(
       left: contentPadding.left,
       right: badgeInset,
       top: 0,
       bottom: 0,
       child: IgnorePointer(
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: Text(
-            badge,
-            textAlign: TextAlign.right,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: FactTypography.bodyText.copyWith(
-              fontSize: badgeFontSize,
-              color: badgeColorFor(status, colors),
-            ),
-          ),
-        ),
+        child: Align(alignment: Alignment.centerRight, child: badge),
       ),
     );
   }

@@ -271,7 +271,7 @@ void plannedRoundContract(FutureOr<PlanWorld> Function() world) {
         expect((await paul.look()).me.team, 1);
         expect((await lea.look()).me.team, 2);
         expect((await ben.look()).me.team, 2);
-        await tom.act(const EndRound());
+        await tom.closeRally();
         g = PlannedGame(await world());
         tom = await g.account('Tom');
       }
@@ -446,7 +446,7 @@ void plannedRoundContract(FutureOr<PlanWorld> Function() world) {
       }
       await first.playAll();
       await second.playAll();
-      expect((await first.look()).state, RoundState.finished);
+      expect((await first.look()).state, RoundState.revealing);
     });
 
     test('streichen, losen, zurückholen. Jedes Handy sieht nur die Namen '
@@ -572,6 +572,7 @@ void plannedRoundContract(FutureOr<PlanWorld> Function() world) {
       await other.playAll();
       expect((await other.look()).state, RoundState.running);
       await spare.playAll();
+      await tom.act(const EndRound());
       final RoundSnapshot done = await spare.look();
       expect(done.state, RoundState.finished);
       expect(done.reward, isA<RewardWaiting>());
@@ -589,9 +590,8 @@ void plannedRoundContract(FutureOr<PlanWorld> Function() world) {
       await tom.act(MoveMember(seen.phoneOf(2)!.id, null));
       await one.playAll();
       expect((await one.look()).state, RoundState.running);
-      await tom.act(const EndRound());
-      expect((await one.look()).state, RoundState.finished);
-      expect((await tom.look()).reward, isNull, reason: 'ohne Team keine');
+      await tom.act(const StartReveal());
+      expect((await one.look()).state, RoundState.revealing);
     });
 
     test('umstellen geht nur, solange noch niemand beigetreten ist', () async {

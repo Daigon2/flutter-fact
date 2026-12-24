@@ -1,7 +1,7 @@
 # Rallye und alles, was man zusammen spielt: Analyse und Vorschlag
 
 Stand 24.12.2026. **Gebaut sind R1 bis R7, R13 und R16** hinter dem Schalter `rally`, dazu R8, R10 und der Server von R11 als Vorschlag an Dairen
-(`p126-vorschlag-rallye.md`, Einzelheiten in 6.11). Eingespielt ist davon nichts. Wie man auf R2 aufbaut, steht in
+(`p126-vorschlag-rallye.md`, Einzelheiten in 6.20). Eingespielt ist davon nichts. Wie man auf R2 aufbaut, steht in
 6.6, das Spiel und das Ergebnis in 6.7, die Einbindung in die App und der Probebetrieb in 6.8, die Pläne in 6.9, die geplante Runde in 6.10. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
 Migrationen vom 17. und 18.10., die Entwürfe vom 03.06., 05.06. und 17.10. und das Schema in `supabase/migrations`.
 Umfasst Schritt 40 aus `steps.md` (Gruppe, Koop, Teams), die Rallye mit Spielleitung, den Schnellstart mit Freunden
@@ -396,7 +396,7 @@ erreichte Punkte fallen weg.
 | richtig beim ersten Mal | 100 |
 | mit Hinweis | mal 0,75 |
 | beim zweiten Mal | mal 0,5 |
-| Schätzung | nach Rang 100, 70, 50, ab Platz 4 je 30. **Ausgeschlossene Teams zählen nicht mit** |
+| Schätzung | nach Rang 100, 70, 50, ab Platz 4 je 30. **Ausgeschlossene Teams zählen nicht mit.** Wer seinen Tipp abgibt, erfährt die Punkte erst im Finale |
 | Tempo | niedrig 50/30/20/10, hoch 150/100/60/30, aus |
 
 Tempo gibt es **nur, wenn alle Stationen beantwortet oder erlaubt übersprungen sind**. Eigene Stationen bringen wie
@@ -412,8 +412,9 @@ Beispiele stehen in `nv1-rallye-faelle.md` 1.5 und 2.5.
 | Titel, Stadt, Zahl der Leute | ja | ja | ja |
 | Namen | nein | ja | ja |
 | Gästeliste | nein, auch nicht nach Eingabe des eigenen Namens | nein | ja |
-| Punkte und Station anderer Teams | nein | ja, nur als Zahl | ja |
-| Antworten anderer Teams | nein | geplante Rallye: in der Auflösung. Schnellstart: nur richtig oder falsch | wer nicht mitspielt: ja. Sonst wie Mitspieler |
+| Wie weit die anderen Teams sind | nein | Schnellstart: ja. Geplante Rallye: im Finale | ja |
+| Punkte anderer Teams | nein | Schnellstart: ja, nur als Zahl. Geplante Rallye: im Finale | erst im Finale (J245) |
+| Antworten anderer Teams | nein | geplante Rallye: in der Auflösung. Schnellstart: nur richtig oder falsch | wie Mitspieler, auch wer nicht mitspielt (J245) |
 | Lösung | nein | nach richtiger Antwort des eigenen Teams (E-440), Schätzwerte in der Auflösung | FACT-Rätsel wie Mitspieler; eigene Fragen, wer nicht mitspielt |
 | Position | nein | nein | nein |
 
@@ -442,7 +443,7 @@ nach 20 Minuten hervorgehoben. Eine Karte mit Punkten von Personen brauchen wir 
 | App beendet, Handy neu gestartet, anderes Handy | Die App fragt den Server nach der eigenen Runde. Auf dem Gerät liegen nur Aktionen, die noch nicht gesendet sind |
 | Handy des Gastgebers aus, Schnellstart | Nichts hängt daran. Zeitende und Ergebnis rechnet der Server, starten darf nach 3 Minuten Stille jede Person, auch ein Gast |
 | Warteraum vergessen | verfällt 3 Stunden nach dem Anlegen |
-| Leitung der geplanten Rallye fällt aus | Bis zu zwei weitere Leitungen, aus den Mitspielern ernannt, ohne eigenen Link. Sind alle 30 Minuten still, darf in der Auflösung jede Person weiterdrücken |
+| Leitung der geplanten Rallye fällt aus | Bis zu zwei weitere Leitungen, aus den Mitspielern ernannt, ohne eigenen Link (6.11). Sind alle 30 Minuten still, darf in der Auflösung jede Person weiterdrücken (6.12) |
 | Runde ohne Zeitlimit | endet spätestens 12 Stunden nach dem Start |
 | Netz weg vor der Station | Weg, Karte und Fragetext sind schon geladen |
 | Netz weg beim Antworten | Ankünfte und Antworten warten als Reihe, jede mit ihrer Vorgangskennung. Das Team geht weiter, das Ergebnis kommt nach. Bis 60 Sekunden nach dem Ende nimmt der Server sie noch |
@@ -664,6 +665,149 @@ caller having a team. It moves to `rally_current` once the caller has a team, an
 **Finishing.** While a team that still has open stations has no phone, the round stays open, even if all others are done. It ends through
 the lead, the time limit or twelve hours after the start.
 
+### 5.8 Leading on the way, proposal for the server (R17, for R19)
+
+The fake server is `lib/features/rally/data/in_memory/in_memory_leading.dart`, the contract is
+`test/features/rally/support/planned_lead_contract.dart`. Scoring examples are in `test/features/rally/fixtures/scoring_cases.json`,
+section `planned`. Nothing here is live, no migration exists.
+
+**What has to be stored.**
+
+| Where | What | Why |
+|---|---|---|
+| new `app.rally_news` | `round_id`, `no` (1, 2, 3 per round, primary key with `round_id`), `at`, `by_member`, `kind` `message/extended/closed/points/scoring`, `phrase`, `body` up to 160 characters, `station`, `team`, `points`, `reason` up to 80 characters, `is_excluded`, `ends_at` | one append-only log. Corrections are its `points` rows, so the sum per team comes from here. Undo is a new row with the opposite sign |
+| `rally_members.news_read` | highest `no` this person has read, default 0 | survives a closed app |
+| `rally_teams.news_read`, `rally_teams.is_excluded` | highest `no` anybody on the team has read | the lead sees "read by 2 of 3 teams"; the value must not go back when a replacement phone joins |
+| `rally_rounds.extensions` | 0 to 2 | each one adds 15 minutes to `limit_min` and `ends_at` |
+| `rally_stations.closed_at` | null while open | a closed station counts for nobody |
+| `rally_members.is_lead` | up to three per round, the one who created the round stays | deputies (J244) |
+
+`number` in `extend` and `no` in `news` are what makes a repeated call harmless even with a new `p_operation`.
+
+**Calls.** `rally_lead(p_round, p_action, p_args, p_operation)` gets these actions, `rally_read_news(p_round, p_no, p_operation)` is new.
+Order of checks: lead, state, content, limits. All of them return the caller's own snapshot.
+
+| Action | State | Rule |
+|---|---|---|
+| `message` with `phrase` or `text` | running | 50 per round, text goes through the word check. `54000 entry limit`, `22023 text not allowed` |
+| `extend` with `number` | running | only `extensions + 1`, at most 2, only with a time limit. A `number` already done returns the current state |
+| `close_station` | running | takes the points of that station from every team, moves on everybody who was heading there. Twice is harmless. If no team has an open station left, the round finishes in the same transaction |
+| `adjust` with `team`, `points`, `reason` | running | 1 to 500 either way, reason required, 100 per round. Sum the entries first, then stop the total at 0. After the finish `55000 result is final` |
+| `exclude` with `team`, `is_excluded` | running | the team keeps playing and keeps its coins, gets no rank, and drops out of the speed bonus |
+| `appoint`, `dismiss` | open, running | needs an account (`42501 lead needs account`), three leads at most (`54000 lead limit`), the first lead cannot be dismissed, moved out or removed |
+| `erase` | finished, cancelled | pays uncollected coins first, then deletes the round with all names (J306). Repeating it with the same `p_operation` still answers, every other call gets `P0002 round not found` |
+
+An answer that arrives after its station was closed returns the outcome `station_closed`, not an error. That also holds for the queue of a
+phone that was offline.
+
+**Who reads what while the round is running.** Everybody gets the unread rows of `rally_news` with a higher `no` than their own
+`news_read`, without their own entries. `points` and `scoring` only go to the team concerned and to the leads (J307). A lead also gets,
+for every team: open station numbers in their order, last sign of life of its phones, exclusion and the entries. **No points, no answers,
+no position,** not even in a field the app would not show (J245). After the finish everybody reads the entries with their reasons.
+
+**Signs of life.** `rally_get_round` stays the heartbeat. The lead's screen compares `last_seen` with the server's `now` from the same
+snapshot, so a lead without a network does not see every team as silent.
+
+### 5.9 The finale, proposal for the server (R18, for R19)
+
+The fake server is `lib/features/rally/data/in_memory/in_memory_reveal.dart`, the contract is
+`test/features/rally/support/planned_reveal_contract.dart`. The database has to pass the same contract. Scoring examples S20 to S27 are in
+`test/features/rally/fixtures/scoring_cases.json`, section `estimates`. Nothing here is live, no migration exists.
+
+**A state between playing and the result.** `running → revealing → finished`. A planned round never goes from `running` to `finished`
+directly. Quick rounds have no estimates and no lead, they keep doing exactly that.
+
+| To | When | Stored |
+|---|---|---|
+| `revealing` | every team is done, `ends_at` plus 60 seconds, or a lead calls `start_reveal` | `reveal_started_at`, `reveal_step = 0`, `closed_because`. The code dies here, `closed_at` stays null |
+| `finished` | `end_round`, everybody has left, or twelve hours after the start | `closed_at`, final ranks. `closed_because` keeps the reason why playing stopped |
+
+`rally_settle` handles both time limits. If nobody has opened the app since, it may have to do both steps in one call.
+
+**What has to be stored.**
+
+| Where | What | Why |
+|---|---|---|
+| `rally_rounds.reveal_started_at`, `reveal_step` | null and 0 while playing | the step is a plain counter, what it shows is calculated |
+| `rally_team_stations.guess_thousandths` | `bigint`, up to 10^12 either way | whole thousandths, so ties are exact (S25). The `guessed` state of a station carries no points |
+| copy of the plan in the round | question and real value of own estimates | the plan may change before Saturday |
+| `rally_round_results` | one row per account, written when the reveal starts | the verdict on coins and its date must not depend on when the lead presses the last button |
+
+**Calls.** All take `p_operation` and return the caller's own snapshot.
+
+| Call | Who | Rule |
+|---|---|---|
+| `rally_lead(..., 'start_reveal')` | lead | only while running. While revealing or later it returns the current state |
+| `rally_reveal_next(p_round, p_from, p_operation)` | lead, see below | moves on only if `p_from` equals `reveal_step` under the row lock and there is another step. Otherwise nothing happens and the fresh state comes back. That is what stops two leads from skipping a step |
+| `rally_end(p_round, p_operation)` | lead, see below | allowed at any step. On a finished round it returns the current state |
+| `adjust`, `exclude` from 5.8 | lead | also while revealing, until the first place is shown. After that `55000 result is final` |
+
+*See below:* any member may call `rally_reveal_next` and `rally_end` once no lead has given a sign of life for 30 minutes. As soon as
+everything is on screen, any member may call `rally_end`. In all other cases `42501 lead required`. Before the reveal both answer
+`55000 round not started`.
+
+**The steps,** calculated from the round, always in this order:
+
+1. The opening step.
+2. For every open estimate station in plan order: the guesses, then the value with the points. If nobody guessed, only the value. A closed
+   station has no step.
+3. The places from last to first. Teams that share a place are shown together. Excluded teams appear without a place in the first of these
+   steps. If every team is excluded, there is exactly one step.
+
+A correction may change the number of place steps, but at that point none of them has been shown yet, so the counter stays valid.
+
+**Who reads what while revealing.** Everybody gets the same step, in their own language, and nothing beyond it. That means:
+
+- `value` is null until its step. Other teams' guesses are null until theirs. A team always sees its own guess.
+- `hidden` is only a number. The snapshot must not contain the teams behind it, and no total of another team either.
+- `summary` (how many teams solved each station, estimates with guesses) and the ranking exist only when the round is finished. FACT
+  solutions stay out of both, a team that did not solve the puzzle can still try it alone (E-440).
+
+**Late phones.** Station actions that arrive while revealing return the outcome `too_late`, not an error, so the queue empties itself. All
+other playing actions fail with `55000 round is over`. Whoever leaves while revealing keeps coins and may read the result until it is deleted.
+
+**Heartbeat.** While revealing, a lead's new `last_seen` counts as a change for everybody watching, although `version` stays the same.
+Without it the other phones would offer the button after 30 minutes although the lead is there.
+
+**Coins.** As in 4.6, judged when the reveal starts. Two new refusals for `rally_claim_reward`: `not_playing` for a lead without a team,
+`places_open` when questions could be opened anywhere (`opens_on_site = false`). Estimates and own questions do not count towards the three
+stations.
+
+**Bonus for speed.** The fake server used to ignore `speed` from the plan (E-889). The calculation has to read it: `off`, `low` or `high`.
+
+### 5.10 The planner, proposal for the server (R14, for R19)
+
+The app side is built. It uses the port `RallyPlans` and nothing else, so the calls stay the five from 5.3. The fake server is
+`lib/features/rally/data/in_memory/in_memory_plans.dart`. Nothing here is live, no migration exists.
+
+**Four more values on `app.rally_plans`,** all nullable, because a plan made before the planner or outside it does not have them:
+
+| Column | Values | Why |
+|---|---|---|
+| `occasion` | `birthday`, `company`, `bachelor_party`, `kids`, `just_so` | the first question. `audience` alone cannot tell a birthday from a company party, both are `adults` |
+| `people` | 2 to 60 | the size the teams were suggested for. It is a guess by the planner, never a limit on who may join |
+| `naming` | `teams`, `people` | who needs a phone. Null means `teams` |
+| `starts_on`, `starts_at` | date and wall clock of the city, both nullable | the appointment is asked in the planner, not a second time in `rally_open_planned` |
+
+`team_count` is already among the last settings of the round. `rally_open_planned` still takes its own `p_settings`; the app fills them from
+the plan. The plan itself does not change when a round is opened from it (6.9).
+
+**Rules the app relies on**
+
+- A plan can be incomplete: without a title, without stations, with a date that has passed. Only limits are refused (6.9).
+  `starts_on` in the past is therefore no error in `rally_save_plan`, but still is in `rally_open_planned`.
+- `rally_save_plan` is called about a second after the last change, for as long as somebody is editing. One call carries the whole plan.
+  A rate limit has to allow roughly 30 calls a minute for one account.
+- A guest keeps drafts on the phone. After signing in they are created with `rally_save_plan` and a fresh `p_operation`, possibly several in
+  a row.
+- `40001` means another device was faster. The app reads the plan again and asks which version counts. "Keep mine as a copy" is a normal
+  create, so at 50 plans it can end in `54000 plan limit`, and the draft then stays on the phone (T176).
+- `rally_list_plans` returns the facts of today with every plan. The planner needs their position even for an archived fact, otherwise the
+  route on the map has a hole (T175).
+
+**What the planner does not send:** the search text, the position of the phone, the number of stories nearby. The meeting place goes along
+as `start` with the name the person chose.
+
 ## 6. App-Design
 
 ### 6.1 Wohin
@@ -864,7 +1008,7 @@ sperren (kleinere Kennung zuerst), sonst blockieren sich zwei Leute, die gegenl�
   dabei“ (`wasRemoved`).
 - `map` und `attribution` wie beim Creator, `placeNear` und `cityName` aus Fakten und Städten, `nameSuggestion` aus dem Profil,
   `hasHuntWaiting` aus der Jagd, `onReport` über das Meldeblatt und danach `ReportMember`.
-- Noch leer: `linkOf` und `pictureOf` (J144), `RoundAgeNotice` (J141).
+- Noch leer: `linkOf` und `pictureOf` (J144). Für die Frage nach dem Alter (J141) steht nur ein Kommentar in `join_round_page.dart`.
 - `currentRoundProvider` behält nach einer Absage den Stand, bis `DismissResult` durch ist, und nach einer Entfernung
   `wasRemoved`, bis `acknowledgeRemoval()` kommt.
 
@@ -945,8 +1089,8 @@ Netz bekommt, sieht die Pille und die Karte unter „Spielen“ und wird nicht u
   Ein Test hält beide Texte zusammen.
 - **E-478** Der große Knopf der App brach bei größter Schrift im Wort. Behoben an der Quelle (`WholeWordText`), dazu in Jagd-Pille,
   laufender Jagd, Meldeblatt und der Rückfrage zum Abmelden.
-- **E-479** Noch offen: Der Kopf des Profils („Mein Profil“) bricht bei dreifacher Schrift auf 320 dp mitten im Wort, und auf der Karte
-  verdeckt eine Pille dort einen Teil des Kartennachweises. Beides gab es schon vor der Rallye.
+- **E-479** Behoben, beides außerhalb der Rallye: „Mein Profil“ bleibt seit P121 bei größter Schrift ganz, und der Kartennachweis
+  liegt seit E-752 bis E-754 frei über der Pille. `main_screens_large_text_test.dart` und `map_attribution_free_test.dart` prüfen es.
 
 ### 6.9 Pläne (R13)
 
@@ -964,11 +1108,10 @@ Nur Logik, keine Seite. In der App ist nichts davon zu sehen. Alles liegt in `li
 | `station_order.dart` | in welcher Reihenfolge ein Team läuft. Die Attrappe nutzt dieselbe Funktion, auch in Stufe 1 |
 
 **Für R14.** Der Port hat noch keinen Provider: Ohne Seite fragt ihn niemand, und `production_connections_test.dart` verlangt für jeden
-einen Anschluss. R14 legt `rallyPlansProvider` an und schließt ihn in `rally_composition.dart` neben `rallyRoundsProvider` an.
+einen Anschluss. `rallyPlansProvider` steht seit R16 in `rally_composition.dart` neben `rallyRoundsProvider`.
 `InMemoryRallyPhone` ist beides, der Probebetrieb kann also dasselbe Handy nehmen. Kopieren ist `create` mit demselben Inhalt. Eine
 Kennung gehört zu einem Speichern: Ändert sich der Inhalt, solange eines unterwegs ist, wartet der neue bis zur Antwort und bekommt
-eine neue Kennung. Lädt die Person ihre Pläne und sind es `PlanRules.maxPlans`, sagt die App es vor dem Bauen. Texte für Meldungen
-und für `PlanNotFound`, `PlanConflict` und `PlanLimit` fehlen noch, bis dahin zeigt `roundFailureText` den allgemeinen Satz.
+eine neue Kennung. Lädt die Person ihre Pläne und sind es `PlanRules.maxPlans`, sagt die App es vor dem Bauen. So gebaut, siehe 6.13.
 
 **Für R15.** „1,5“ und „1.5“ in `PlanNumber` lesen.
 
@@ -1045,15 +1188,15 @@ Code und einer Einladung, in der Tag, Uhrzeit und Treffpunkt stehen. Am Treffpun
 
 **Pläne in der App.** `rallyPlansProvider` ist angelegt und in `rally_composition.dart` angeschlossen. Ohne Server gibt es keine Pläne und
 damit keine Karte. Im Probebetrieb liegt ein Beispielplan bereit (`trialPlanOf`: fünf nahe Rätsel in der Stadt mit den meisten), Mitspieler
-nehmen sich freie Teams, und „Zu einer Verabredung einladen lassen“ zeigt die Seite der Gäste. R14 ersetzt nur den Beispielplan.
+nehmen sich freie Teams, und „Zu einer Verabredung einladen lassen“ zeigt die Seite der Gäste. Der Beispielplan steht
+seit R14 neben den eigenen (6.13).
 
 **Noch nicht drin.**
 
-- Unterwegs kann die Leitung ohne Team den Fortschritt sehen, ein Handy trennen und beenden. Spielt sie selbst mit, sieht sie nur den
-  Code für ein Ersatzhandy. Nachrichten, Verlängern, Vertretung und Korrekturen bringt R17 (J243, J244), das Finale R18 (J245).
+- Leiten unterwegs steht in 6.11, das Finale bringt R18 (J245).
 - `onlyGuests` („Nur Namen von der Liste“) kann der Server, einen Schalter gibt es nicht. Bei einem Handy je Team ergibt er keinen Sinn.
-- Das Zeitlimit kommt aus dem Plan und lässt sich in der Runde nicht ändern. `speed` und `opensOnSite` des Plans wertet noch niemand aus.
-- Eigene Orte und Fragen lehnt die Attrappe beim Anlegen ab, bis R15 sie spielen kann.
+- Das Zeitlimit kommt aus dem Plan und lässt sich in der Runde nicht ändern. `speed` zählt seit R18, `opensOnSite` bisher nur bei den Coins.
+- Eigene Orte und Fragen lehnt die Attrappe beim Anlegen ab, bis R15 sie spielen kann. Schätzfragen gehen seit R18.
 
 **Zeichen.** Seit P140 Teil 4 stehen hier eigene Zeichen (`outing_symbols.dart`, `book_symbols.dart`), Material-Icons nur noch dort, wo man
 etwas bedient: Kalender, Gästeliste, Handy, zwei Fahnen für die Teams, Würfel, Hand und Stift für die Einteilung, ein Kalender mit
@@ -1068,7 +1211,227 @@ Teams haben noch ihr farbiges Kürzel (`TeamFlag`), dort gehört das gezeichnete
   Kindergeburtstag. Seit J241 ist es die Vorgabe für alle, und zwölf Erwachsene hätten ihre Teams auf Papier auslosen müssen. *Lösung:*
   Die Namen stehen auf der Liste der Leitung und werden dort verteilt, die Handys bleiben namenlos.
 
-### 6.11 Was die Datenbank anders macht als Abschnitt 5 (R8, R10, R11)
+### 6.11 Unterwegs leiten (R17)
+
+**Was die Spielleitung sieht.** Oben die Restzeit, darunter drei Knöpfe: Nachricht, Station schließen, Zeit. Meldet sich ein Team 20
+Minuten nicht oder wird die Zeit knapp, steht das als Karte darüber, mit einem Knopf zur passenden Antwort. Dann kommen die Teams mit
+Fortschritt, nächster Station und letztem Zeichen. Alles Seltene liegt hinter „Mehr“: Ersatzhandy, noch jemanden dazuholen, wer mitleitet,
+beenden. Punkte ändern, außer Wertung und Handy trennen hängen am Team, das man antippt.
+
+Wer mitspielt, bleibt im Spiel und kommt über „Rallye leiten“ dorthin und mit „Zum Spiel“ zurück. Wer nur leitet, sieht die Ansicht direkt
+auf der Seite der Verabredung.
+
+**Was die Teams sehen.** Eine Karte oben im Spiel, bis jemand „Gelesen“ tippt. Mehrere Neuigkeiten stehen in einer Karte, von mehreren
+Verlängerungen nur die letzte. Ist die Karte gerade nicht im Bild, sagt es eine kurze Zeile unten. War die App zu, steht alles beim nächsten
+Öffnen da, und die Karte der Rallye im Spielen-Tab heißt so lange „Neues von der Spielleitung“.
+
+**Randfälle**, durchgespielt:
+
+| Lage | Was passiert |
+|---|---|
+| Nachricht kommt, während das Handy kein Netz hat | Der Server hält sie bereit, bis sie gelesen ist. „Gelesen“ gilt auf dem Handy sofort und geht mit dem nächsten Netz hinaus |
+| Senden ohne Netz oder mit verlorener Antwort | Die Leitung sieht den Fehler und tippt noch einmal. Dieselbe Aktion trägt dieselbe Kennung und zählt nur einmal, auch bei Punkten (T132) |
+| Zwei Leitungen verlängern gleichzeitig | Beide schicken „die erste Verlängerung“. Es gibt 15 Minuten dazu, nicht 30 |
+| Station geht zu, ein Team ist auf dem Weg dorthin | Es sieht sofort die nächste und den Grund. Wer dort schon Punkte hatte, verliert sie, das steht in der Rückfrage |
+| Eine Antwort für die geschlossene Station wartet noch in der Reihe | Sie zählt nicht, das Team liest „Eure Antwort zählt dort nicht mehr“, die Reihe geht weiter |
+| Die geschlossene Station war die letzte offene | Die Rückfrage sagt vorher, dass die Rallye damit zu Ende ist |
+| Team ist 20 Minuten still | Hervorgehoben, ab genau 20:00. Ist es fertig, nicht: Dann darf das Handy in die Tasche |
+| Die Leitung selbst hat kein Netz | Gemessen wird mit der Serverzeit des letzten Stands. Sonst wären nach 20 Minuten alle Teams „still“ (E-861) |
+| Mehr Abzug als Punkte | Das Team steht bei 0, eine spätere Gutschrift rechnet von der wahren Summe weiter (S29) |
+| Team außer Wertung | Es spielt weiter, bekommt seine Coins und steht im Ergebnis ohne Platz. Zurücknehmen stellt alles wieder her |
+| Spielleitung fällt aus | Wer mitleitet, kann alles. Geht die erste Leitung, übernimmt jemand, der schon mitleitet, sonst wie in 2.8 |
+| Jemand wird abgesetzt, während die Ansicht offen ist | Er landet im Spiel oder bei der Verabredung. Tippt er im selben Moment noch etwas, lehnt der Server es ab und die App sagt, warum |
+| Handy eines Teams ohne Namen soll mitleiten | Bei einem Handy je Team steht dort „Handy von Team Füchse“, gefragt wird „Mit diesem Handy mitleiten?“ |
+| Leitung ohne Team, einem Team fehlt ein Handy | Sie darf mit ihrem einspringen (J305) |
+| Löschen nach dem Ende | Für alle weg, Namen eingeschlossen. Nicht abgeholte Coins sind vorher gebucht (J306) |
+
+**Reicht die Zeit?** `forecastFor` rechnet den Weg über die offenen Stationen mit dem Tempo der Zielgruppe und die Zeit an jeder Station. Wo
+ein Team gerade ist, weiß die App nicht, der Weg zur nächsten Station fehlt also. Die Schätzung ist eher zu kurz, deshalb heißt es „nach Plan“.
+
+| Datei | Aufgabe |
+|---|---|
+| `domain/entities/round_lead.dart` | Neuigkeiten, Korrektur, die Sicht der Leitung |
+| `domain/lead_forecast.dart` | Schätzung der Restzeit |
+| `data/in_memory/in_memory_leading.dart` | der gespielte Server dazu, siehe 5.8 |
+| `application/news_reading.dart` | was hier gelesen ist, auch ohne Netz |
+| `presentation/widgets/lead_run_view.dart`, `lead_run_sheet.dart`, `lead_questions.dart` | die Ansicht, das Blatt mit den Fragen, die längeren Fragen |
+| `presentation/widgets/round_news_card.dart` | die Karte der Teams |
+
+`meet_host.dart` ist aufgeteilt: Start am Treffpunkt in `meet_host_start.dart`, die Verabredung in `meet_host_home.dart`, das Blatt in
+`meet_host_sheet.dart`.
+
+**Probebetrieb.** Läuft eine geplante Rallye, die man leitet, hat der Streifen zwei Knöpfe mehr: 20 Minuten vorspulen und einem gespielten
+Team das Netz nehmen. Die Gespielten lesen Nachrichten. Lässt man sich einladen, leitet Mia und macht Nachricht, Verlängerung, Korrektur und
+Schließen einmal vor. Der Beispielplan hat dafür 60 Minuten Zeitlimit.
+
+**Noch nicht drin.** Ein vorgeschlagener Grund für eine Korrektur wird als Text gespeichert und erscheint überall in der Sprache der Leitung.
+Die vier fertigen Nachrichten zeigt dagegen jedes Handy in seiner eigenen.
+
+**Funde**
+
+- **E-857, Schwere 2, behoben in den Regeln.** `nv1-rallye-faelle.md` 2.3 und T126 gaben der Leitung ohne Team sofort alle Antworten, 4.5
+  auch die Punkte. J245 sagt das Gegenteil. *Lösung:* Ihr Stand enthält beides nicht.
+- **E-858, Schwere 2, behoben in R18.** Ohne Auflösung stand das Ergebnis in dem Moment fest, in dem das letzte Team fertig war. Eine
+  Korrektur für dieses Team kam dann zu spät. *Lösung:* das Finale (6.12).
+- **E-859, Schwere 1, behoben. Verlorene Antwort hätte Punkte doppelt gebucht.** `RoundSending` vergaß die Kennung einer Aktion, sobald eine
+  andere dazwischenkam. *Lösung:* Was sich summiert (`RoundAction.addsUp`), behält seine Kennung, bis eine Antwort da ist.
+- **E-860, Schwere 2, behoben. Mit mehreren Leitungen stimmte „die Leitung“ nicht mehr.** Gehen, Absetzen, Mitspielerliste und Namen fragten
+  nach der einzigen Leitung und hätten Vertretungen ihr Team genommen. *Lösung:* `isHost` für die erste, `isLead` für alle.
+- **E-861, Schwere 2, behoben.** Ohne Netz hätte die Leitung nach 20 Minuten jedes Team für still gehalten.
+- **E-862, Schwere 2, behoben.** Eine geschlossene Station zählte in der Karte der Runde, im „3 von 8“ und im Ergebnis noch mit.
+- **E-863, Schwere 3, behoben (R16).** Wer nur geleitet hatte, sah im Ergebnis „0 Punkte“ und eine leere Karte mit Stationen.
+- **E-864, Schwere 3, behoben (R12, R16).** Rückfragen brachen bei 320 × 568 und Schrift 3,0 mitten im Wort um („Abbrech/en“).
+
+### 6.12 Das Finale (R18)
+
+**Was man sieht.** Sind alle fertig, steht auf jedem Handy „Gleich wird aufgelöst“. Die Leitung hat unten einen großen Knopf, der sagt, was
+als Nächstes kommt, und blättert für alle.
+
+1. **Schätzfrage.** Die Tipps stehen als Fähnchen auf einem Zahlenstrahl. Beim nächsten Tippen fährt ein goldener Strich an die richtige
+   Stelle, darunter ordnen sich die Teams nach Abstand, mit ihren Punkten.
+2. **Siegerehrung.** Vom letzten Platz nach vorn, mit jedem Tippen einer. Was noch fehlt, ist ein gestrichelter Rahmen mit „Noch geheim“.
+3. **Das Siegerteam**, groß mit seinem Tier und den Namen, wenn das Handy sie sehen darf.
+
+Danach kommt das Ergebnis: Coins und warum es welche gibt oder nicht, der Endstand mit allen Korrekturen und ihrem Grund, dann „Die
+Antworten“ mit jeder Station. Bei Schätzfragen steht der echte Wert und wer am nächsten dran war. Bei FACT-Rätseln steht, wie viele Teams
+sie wussten. Die Lösung eines FACT-Rätsels bekommt nur, wer sie gefunden hat (E-440).
+
+**Bewegung.** Nur der Strich fährt, und ein neuer Platz kommt sanft herein. Mit reduzierter Bewegung steht beides sofort da. Die Vorlesehilfe
+sagt jeden neuen Platz an, auf den Handys der Teams auch, ohne dass jemand tippt.
+
+**Randfälle**, durchgespielt:
+
+| Lage | Was passiert |
+|---|---|
+| Leitung ist 30 Minuten still | Jedes Handy bekommt den Knopf zum Blättern und den Satz, warum. Meldet sie sich wieder, blättert sie |
+| Alles liegt offen, die Leitung geht einfach weg | Jede Person darf abschließen (J318). Sonst bliebe das Finale bis zu zwölf Stunden offen |
+| Niemand blättert | Zwölf Stunden nach dem Start ist die Rallye von selbst beendet, das Ergebnis steht da |
+| Zwei Leitungen tippen gleichzeitig | Es geht einen Schritt weiter, die zweite sieht den neuen Stand |
+| Eine Person tippt doppelt | Der Knopf nimmt nach jedem Schritt 0,7 Sekunden lang nichts an. Zurück geht es nicht, also darf nichts durchrutschen |
+| Handy ohne Netz oder App zu | Beim nächsten Öffnen steht es beim Schritt, den alle sehen. Die Karte unter „Spielen“ heißt so lange „Eure Rallye wird aufgelöst“ |
+| Antworten hängen noch in einem Handy ohne Netz | Sie kommen zu spät und zählen nicht. Die Rückfrage nennt vorher die Teams, die unterwegs oder länger nicht verbunden sind |
+| Jemand geht mitten im Finale | Behält Coins und findet das Ergebnis später. Geht die letzte Leitung, übernimmt jemand mit Konto. Gehen alle, ist die Rallye beendet |
+| Schätzstation geschlossen | Kein Schritt, keine Punkte, auch nicht für schon abgegebene Tipps |
+| Niemand hat getippt | Gleich der echte Wert, mit „Hier hat kein Team getippt“ |
+| Nur ein Team hat getippt | 100 Punkte, wie S23 |
+| Gleichstand | Teams auf demselben Platz kommen zusammen dran. Teilen sich zwei den ersten, stehen beide groß als Siegerteams da |
+| Alle auf Platz 1 | Ein einziger Schritt, alles offen |
+| Nur ein Team in der Wertung | Ein Schritt mit dem Siegerteam, die anderen ohne Platz darunter |
+| Alle außer Wertung | Ein Schritt ohne Siegerteam, dann das Ergebnis |
+| Leitung will nach dem ersten Platz noch Punkte ändern | Geht nicht mehr (J317), der Knopf ist weg |
+| Die Leitung hat es eilig | „Direkt zum Ergebnis“, mit Rückfrage |
+
+**Schätzen unterwegs.** Ein Feld für eine Zahl, „Eure Zahl“. Die App versteht 1.500 und 1,5 je nach Sprache und lehnt ab, was keine Zahl ist.
+Es gibt genau einen Tipp und keinen Hinweis. Danach steht da: „Euer Tipp steht. Wie nah ihr dran seid, zeigt das Finale.“
+
+**Coins.** Vor dem Start sagt die App, dass sie bekommt, wer mit seinem Konto spielt. Danach steht im Ergebnis, was gebucht wurde, oder der
+Grund: nur geleitet, zu wenige FACT-Rätsel, Fragen überall offen, heute schon bekommen, Gast.
+
+| Datei | Aufgabe |
+|---|---|
+| `domain/entities/round_reveal.dart` | die Schritte, Schätzergebnis, Zusammenfassung je Station |
+| `domain/typed_number.dart` | liest eine getippte Zahl nach der Sprache |
+| `data/in_memory/in_memory_reveal.dart` | der gespielte Server dazu, siehe 5.9 |
+| `presentation/widgets/reveal_page.dart` | die Seite, für Leitung und Teams dieselbe |
+| `presentation/widgets/reveal_start.dart`, `reveal_estimate.dart`, `reveal_places.dart` | die drei Arten von Schritten |
+| `presentation/widgets/reveal_parts.dart` | Zeilen mit Platz und Punkten, das Siegerteam. Das Ergebnis benutzt sie auch |
+| `presentation/widgets/guess_card.dart` | Feld und Karte an der Station |
+| `presentation/widgets/round_answers.dart` | „Die Antworten“ im Ergebnis |
+| `presentation/widgets/lead_sheets.dart` | Fragen und Senden, gemeinsam für unterwegs und Finale |
+
+**Probebetrieb.** Der Beispielplan hat an der zweiten Station eine Schätzfrage, die Gespielten tippen 6500, 9100 und 12000. Als Leitung blättert
+man selbst. Lässt man sich einladen, blättert Mia alle 12 Sekunden. Nimmt man ihr mit dem Streifen das Netz und spult zweimal vor, darf man
+selbst blättern.
+
+**Noch nicht drin.** Schätzfragen lassen sich erst mit R15 anlegen. „Fragen erst vor Ort öffnen: aus“ kennt der gespielte Server bei den Coins,
+antworten ohne Ankunft kommt mit R14 oder R15. Ein Tipp nimmt nur Ziffern, „eine Million“ in Worten nicht.
+
+**Funde**
+
+- **E-889, Schwere 2, behoben (R16).** Der gespielte Server rechnete den Bonus fürs Ankommen immer mit „niedrig“, auch wenn im Plan „hoch“ oder
+  „aus“ stand.
+- **E-890, Schwere 2, behoben (Regeln).** T135 zählte nur einen Schritt für die ganze Siegerehrung. Dann ist mit einem Tippen alles
+  verraten. *Lösung:* ein Schritt je Platz, je Schätzfrage zwei (J316).
+- **E-891, Schwere 2, behoben (Regeln).** Korrekturen waren in der ganzen Auflösung erlaubt. Ein Team, das gerade gefeiert hat, hätte seinen
+  Platz verlieren können. *Lösung:* bis zum ersten aufgedeckten Platz (J317).
+- **E-892, Schwere 2, behoben.** Ein Doppeltipp auf „Nächster Platz“ hätte zwei Plätze auf einmal gezeigt, denn der zweite nennt schon den neuen
+  Schritt. *Lösung:* 0,7 Sekunden Pause nach jedem Schritt.
+- **E-893, Schwere 3, behoben (R5).** Der große rote Knopf im Spiel war 44 statt 48 Punkte hoch.
+- **E-894, Schwere 3, behoben (R5, R6).** Bei 320 × 568 und Schrift 3,0 brachen Teamname im Ergebnis und Textknöpfe mitten im Wort um.
+- **E-895, Schwere 3, behoben (R17).** Im Probebetrieb spielten die Teams nicht, wenn jedes Team ein Handy hat: Die gespielte Person hielt ihr
+  eigenes namenloses Handy für einen Menschen und wartete auf ihn.
+
+### 6.13 Eine Rallye planen (R14)
+
+**Was man sieht.** Oben die Karte, unten eine Frage, genau wie beim Rundgang: Anlass, Leute, Treffpunkt, Termin, Dauer. Vor dem Treffpunkt
+liegen alle Geschichten der Stadt als Punkte da. Bei der Dauer steht der Weg schon auf der Karte und wächst beim Ziehen am Regler. Danach
+kommt die Übersicht: eine Zeile je Antwort, jede führt zu ihrer Frage und wieder zurück. Stationen lassen sich tauschen, entfernen,
+dazunehmen und umsortieren, per Knopf, über die Nummer auf der Karte oder mit eigenen Befehlen der Vorlesehilfe. „Rückgängig“ nimmt Schritt
+für Schritt zurück.
+
+„Gäste einladen“ führt zur Verabredung (6.10). Sie fragt nur noch nach Gästen und Namen, nach dem Termin nur, wenn er vorbei ist.
+
+**Wie der Vorschlag entsteht** (`plan_suggester.dart`). Der Anlass bestimmt die Zielgruppe und damit Tempo und Abstand, die Dauer die Anzahl.
+Gesucht wird ein Rundweg um den Treffpunkt mit gleichmäßigen Wegen und ohne zwei Stationen am selben Fleck, höchstens zehn Prozent über der
+Dauer. Etwa vier Leute je Team, zwei bis acht Teams. Dieselbe Eingabe ergibt immer denselben Weg.
+
+**Randfälle**, durchgespielt:
+
+| Lage | Was passiert |
+|---|---|
+| Rund um den Treffpunkt gibt es weniger als drei Stationen | Der Ort wird nicht genommen. Ein Satz sagt, wie viele es sind, die Frage bleibt offen |
+| Eine Stadt ganz ohne Geschichten | Satz mit „Woanders“ darunter, nie eine leere Karte mit „Weiter“ (T108) |
+| Der Treffpunkt liegt in einer anderen Stadt | Der Plan gehört ab dann zu ihr, die Stationen auch |
+| Kein Netz | Fragen gehen, solange die Geschichten geladen sind. Der Entwurf liegt am Gerät und geht später von selbst hinaus |
+| Kein Netz beim Öffnen eines Plans | Es gilt, was die Liste noch weiß |
+| Kein Standort | Der Planer braucht keinen. Die Karte beginnt in der Stadt |
+| App mitten in den Fragen beendet | Unter „Spielen“, „Rallye planen“ steht der Entwurf ganz oben und geht bei der offenen Frage weiter (T106) |
+| Als Gast | Alles geht, auch das Behalten. Erst „Speichern“ verlangt ein Konto, danach steht alles noch da |
+| Eine Geschichte ist weg | Hinweis mit „Ändern“, „Gäste einladen“ ist so lange gesperrt (T175) |
+| Auf zwei Geräten geändert | „Diese als Kopie behalten“ oder „Die andere nehmen“. Bei 50 Plänen bleibt die Kopie auf dem Handy (T176) |
+| Auf einem anderen Gerät gelöscht | „Als neue Rallye speichern“ oder „Auch hier löschen“ |
+| Zwei oder drei Leute | „Gleich losspielen“ führt zur schnellen Runde |
+| Anlass, Treffpunkt oder Dauer in der Übersicht geändert | Der Weg entsteht neu. Eigene Änderungen daran sind weg, „Rückgängig“ holt sie zurück |
+
+| Datei | Aufgabe |
+|---|---|
+| `domain/plan_occasion.dart`, `plan_suggester.dart`, `plan_editing.dart` | Anlass, Vorschlag, Umbauen |
+| `domain/entities/plan_draft.dart`, `data/key_value_plan_draft_store.dart` | der Entwurf und wo er liegt, je Konto getrennt |
+| `application/plan_drafts.dart` | Entwürfe, automatisches Speichern, Konflikt, Anmelden |
+| `application/rally_planner.dart` | Schritt, Antworten, Rückgängig |
+| `application/plan_facts.dart` | was der Planer über Geschichten weiß. Der Titel ist nicht dabei (J260) |
+| `presentation/pages/rally_planner_page.dart`, `rally_plans_page.dart` | `/rally/plans/:id` und `/rally/plans` |
+| `presentation/widgets/planner_*.dart`, `presentation/plan_texts.dart` | Fragen, Übersicht, Stationen, Sätze zu den Prüfungen |
+| `lib/app/rally/rally_planner_map.dart`, `rally_planner_screens.dart`, `rally_planning_connections.dart` | Karte, Ortssuche und Fahne des Rundgangs, bekannte Orte der Stadt |
+
+Aus dem Rundgang kommen Suche, Fahne und wachsende Linie (`TourStartSearch`, `TourPinAction`, `TourGrowingLine`). Zeile und Zahlenfrage des
+Blatts liegen jetzt in `core/widgets/step_answer.dart` und `step_number.dart`.
+
+**Für R15.** Eine eigene Frage hängt an `PlanStation.question`, der Planer lässt sie beim Umsortieren und Tauschen in Ruhe. Einhängen:
+`StationView` bekommt die Zeile „Eigene Frage stellen“ über „Anderen Ort nehmen“, `PlannerStep` einen Schritt je Frage, `planIssueText` die
+Sätze zu eigenen Fragen (sie fehlen dort noch und bleiben bis dahin stumm), `PlannerOverview` die Zeile „Schätzfrage“. Der Untertitel
+„Für alle, die mitfeiern“ wird dann wieder „Mit Fragen über das Geburtstagskind, wenn du magst“.
+
+**Probebetrieb.** Der fertige Beispielplan steht in der Liste neben den eigenen. Pläne leben dort nur im Speicher: Nach einem Neustart sind
+gespeicherte weg, Entwürfe nicht.
+
+**Noch nicht drin.**
+
+- „Tour speichern“ nach einer schnellen Runde (T143). Der Knopf gehört in `round_result.dart`, an dem R18 gerade baut, und der Port kennt den
+  Weg von einer Runde zu einem Plan noch nicht.
+- Ein Ziel an einem anderen Ort kann der Plan, der Planer fragt nicht danach (J323).
+- Pausen und Einkehr gibt es nicht, der Hinweis bei langen Wegen sagt nur, dass man eine einplanen soll.
+
+**Funde**
+
+- **E-897, Schwere 2, behoben. Eine Rallye aus dem Planer hätte zwei Entwürfe bekommen.** Neu angelegt hat ein Plan nur seine Kennung vom
+  Handy, der Server gibt eine zweite. Nach „Die andere nehmen“ standen beide da. *Lösung:* Beide Kennungen meinen denselben Entwurf.
+- **E-898, Schwere 2, behoben. Ohne Netz hätte der Planer gemeint, die Stadt habe keine Geschichten.** Er fragte nach der gewählten Stadt,
+  und die ist ohne Netz unbekannt. *Lösung:* Dann gilt die Stadt der Geschichten im Umkreis von 20 Kilometern.
+- **E-899, Schwere 3, behoben.** Im Englischen hätte unter „How many are coming?“ gestanden: „3 teams in all of 4“. Der Text war für eine
+  andere Stelle geschrieben.
+
+### 6.20 Was die Datenbank anders macht als Abschnitt 5 (R8, R10, R11)
 
 Der Vorschlag steht in `supabase/migrations/20261223130000_rally.sql`, der Begleittext in `p126-vorschlag-rallye.md`. Der Vertrag aus R2
 läuft gegen beide Server, die Datenbank hängt in `test/server_contract/rally_server_contract.dart`. Übersprungen wird dort nur S16, weil
@@ -1130,15 +1493,15 @@ Spielen-Tab erst mit Stufe 2.
 | Nr. | Liefert | Naht | Hängt an |
 |---|---|---|---|
 | R13 [ohne], **gebaut** | `RallyPlans` mit Attrappe, `PlanRules`, Prüfungen, Fairness der Wege, Ersatz für rote Stationen (6.9) | reine Funktionen, Port, T99 bis T104, T172 bis T175, T177, T178 | R2 |
-| R14 [ohne] | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche, „Tour speichern“ | Seiten mit Fake, T105 bis T108, T143, T176 | R13, R3 |
+| R14 [ohne], **gebaut** bis auf „Tour speichern“ | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche (6.13), „Tour speichern“ | Seiten mit Fake, T105 bis T108, T175, T176; offen T143 | R13, R3 |
 | R15 [ohne] | Eigene Fragen, Stationen ohne Frage, Nachrichten | Vertrag, Editor und Spiel, T109 bis T114 | R14, R5 |
 | R16 [ohne], **gebaut** | Runde anlegen, Termin, Gästeliste, Teams, Anwesenheit, Teamhandy (6.10) | Vertrag, Seite, T115 bis T125, T144 | R13, R4 |
-| R17 [ohne] | Leitungsansicht ohne Karte der Personen, weitere Leitung, Korrekturen, Station schließen | Vertrag: Leitung handelt, Team sieht es; T126 bis T134, T148 | R16 |
-| R18 [ohne] | Finale mit Auflösung, Schätzfragen, Coins der geplanten Runde | Vertrag, `RoundView`, Seite, T135 bis T142 | R15, R17 |
+| R17 [ohne], **gebaut** | Leitungsansicht ohne Karte der Personen, weitere Leitung, Korrekturen, Station schließen (6.11) | Vertrag: Leitung handelt, Team sieht es; T126 bis T134, T148 | R16 |
+| R18 [ohne], **gebaut** | Finale mit Auflösung, Schätzfragen, Coins der geplanten Runde (6.12) | Vertrag, `RoundView`, Seite, T135 bis T142 | R17 |
 | R19 [Dairen] | Datenbank und Adapter für R13 bis R18 | die Verträge gegen die lokale Datenbank, T145, T146 | R8, R10 |
 
-Nach R13 können R14 und R16 nebeneinander gebaut werden. R14 braucht die Ortssuche aus `creator/domain/place_search.dart`,
-die vorher nach `services/` umzieht.
+Nach R13 können R14 und R16 nebeneinander gebaut werden. Die Ortssuche nimmt R14 aus
+dem Rundgang, zusammengesetzt in `lib/app`. Sie muss dafür nicht nach `services/` umziehen.
 
 ### Stufe 3, Bibliothek
 
@@ -1252,6 +1615,31 @@ kurz vor Schluss das Handy zu tauschen.
 anderen Handy. Eine Vertretung kommt mit R17. 2. Nach drei Minuten Stille jede Person, wie im Schnellstart. **Empfehlung: 1.** So wird
 gebaut. Bei 2 könnte jemand die Rallye am Abend vorher starten, weil die Leitung schläft.
 
+**J305 Darf die Leitung ohne Team unterwegs mit ihrem Handy für ein Team einspringen?** 1. Ja. 2. Nein, wie es T127 wollte.
+**Empfehlung: 1.** So wird gebaut. Das Verbot stammt aus der Zeit, als sie alle Antworten sah. Das tut sie seit J245 nicht mehr, und ihr
+Handy ist oft das einzige, das noch Akku hat.
+
+**J306 Was wird aus nicht abgeholten Coins, wenn die Leitung die Rallye löscht?** 1. Der Server schreibt sie vorher gut. 2. Sie verfallen.
+3. Löschen geht erst, wenn alle abgeholt haben. **Empfehlung: 1.** So wird gebaut. Niemand verliert etwas, weil jemand anders aufräumt.
+
+**J307 Wer erfährt unterwegs von einer Korrektur?** 1. Nur das betroffene Team, sofort und mit Grund, alle anderen in der Auswertung.
+2. Alle sofort. 3. Alle erst am Ende. **Empfehlung: 1.** So wird gebaut. Bei 2 rechnen die anderen mit, obwohl Punkte bis zum Finale geheim
+sind, bei 3 fühlt sich das Team am Ende überrumpelt.
+
+**J308 Was darf, wer mitleitet?** 1. Alles, auch die Gästeliste sehen. Nur absetzen oder entfernen lässt sich die erste Leitung nicht.
+2. Nur Nachrichten und Ersatzhandy. **Empfehlung: 1.** So wird gebaut. Fällt die erste Leitung aus, muss die Vertretung den ganzen Rest
+können. Die Rückfrage beim Ernennen sagt, was die Person dann sieht und darf.
+
+**J316 Wie viele Schritte hat das Finale?** 1. Je Schätzfrage zwei (erst die Tipps, dann der echte Wert), dann jeder Platz einzeln von
+hinten nach vorn. 2. Je Schätzfrage einer, alle Plätze auf einmal. **Empfehlung: 1.** So wird gebaut, nach deiner Skizze. Bei acht Teams sind
+das mehr Tipper, dafür ist es ein Moment. Wer es eilig hat, tippt „Direkt zum Ergebnis“.
+
+**J317 Bis wann darf die Leitung im Finale Punkte ändern?** 1. Bis der erste Platz aufgedeckt ist. 2. Bis zum Schluss. **Empfehlung: 1.** So
+wird gebaut. Bei 2 könnte ein Team seinen Platz wieder verlieren, nachdem alle ihn gesehen haben.
+
+**J318 Wer darf abschließen, wenn das Siegerteam schon zu sehen ist?** 1. Jede Person. 2. Nur die Leitung. **Empfehlung: 1.** So wird gebaut.
+Zu verraten gibt es nichts mehr, und niemand muss auf ein Handy warten, das schon in der Tasche steckt.
+
 ### An Dairen
 
 **D104 Extra columns and calls for planned rounds (5.7)?** `audience` and `lead_plays` on `rally_rounds`, `p_guests` and `p_name` on
@@ -1265,6 +1653,30 @@ the seat at the end instead of `joined_at`.
 **D106 Delete the guest list in the closing transaction instead of after 30 days?** 5.5 keeps it for 30 days with the round. Nobody needs
 it after the finish, and it holds first names of people who never used the app. **Recommendation: delete it when the round is finished,
 cancelled, or the lead changes.** Team phones then show a team without names in the result.
+
+**D107 One append-only table `app.rally_news` for messages, extensions, closed stations and corrections (5.8)?** With `news_read` on
+members and on teams. **Recommendation: yes.** One log gives every phone the same order, the unread part is a single comparison, and points
+are summed from the same rows.
+
+**D108 Do corrections and closed stations change the score only through the server's own calculation?** The app sends the entry, the server
+sums and ranks. `extend` carries its number so that two leads cannot add 30 minutes. **Recommendation: yes.** The examples in
+`scoring_cases.json` run against the database as well.
+
+**D109 Up to three leads, and immediate deletion that pays open coins first?** `is_lead` on the member, account required, the creator is
+protected. `erase` pays, then deletes in one transaction; the receipt has to outlive the round so that a repeated call is answered.
+**Recommendation: yes** (J306). The result row per account stays, as in 5.5.
+
+**D110 Does the server calculate the steps of the finale and send only the current one (5.9)?** The round stores a counter, `reveal_step`.
+Values, guesses and places of later steps never leave the server. **Recommendation: yes.** Otherwise anybody reading the traffic knows the
+winner while the others are still guessing.
+
+**D111 Fix the coin verdict when the reveal starts, not when the round finishes?** `rally_round_results` gets one row per account in the
+same transaction that sets `revealing`, with the city's date at that moment. Rank and final points follow at the finish. **Recommendation:
+yes.** Whoever leaves early, or plays past midnight, gets the same result as everybody else.
+
+**D112 May members turn the pages when the leads are gone?** After 30 minutes without a sign of life from any lead every member may call
+`rally_reveal_next` and `rally_end`, and `rally_end` as soon as everything is shown. **Recommendation: yes** (J318). The check needs
+`last_seen` of all leads inside the row lock. The twelve-hour limit stays as the last way out.
 
 
 **D80 Dürfen unfertige Pläne in der Datenbank stehen?** Die Tabelle in 5.2 verlangt einen Titel von 1 bis 60 Zeichen und 1 bis 30

@@ -1,0 +1,75 @@
+import 'package:fact_app/app/theme/app_window_theme.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Kurze Meldungen auf Tablets (E-849).
+void main() {
+  Future<Rect> notice(
+    WidgetTester tester,
+    Size size, {
+    bool wrapped = true,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        theme: FactTheme.light(),
+        builder: (BuildContext context, Widget? child) =>
+            wrapped ? AppWindowTheme(child: child!) : child!,
+        home: const Scaffold(),
+      ),
+    );
+    ScaffoldMessenger.of(
+      tester.element(find.byType(Scaffold)),
+    ).showSnackBar(const SnackBar(content: Text('Gemerkt')));
+    await tester.pumpAndSettle();
+    return tester.getRect(
+      find
+          .descendant(
+            of: find.byType(SnackBar),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+  }
+
+  for (final Size size in const <Size>[
+    Size(600, 960),
+    Size(800, 1280),
+    Size(1280, 800),
+  ]) {
+    testWidgets('schmal und mittig auf $size', (WidgetTester tester) async {
+      final Rect rect = await notice(tester, size);
+      expect(rect.width, 520);
+      expect(rect.center.dx, size.width / 2);
+      expect(rect.bottom, lessThan(size.height));
+    });
+  }
+
+  for (final Size size in const <Size>[
+    Size(320, 568),
+    Size(390, 844),
+    Size(844, 390),
+    Size(507, 1024),
+  ]) {
+    testWidgets('auf $size wie bisher', (WidgetTester tester) async {
+      final Rect rect = await notice(tester, size);
+      expect(rect.width, size.width);
+      expect(rect, await notice(tester, size, wrapped: false));
+    });
+  }
+
+  testWidgets('beim Teilen des Bildschirms bleibt der Zustand', (
+    WidgetTester tester,
+  ) async {
+    await notice(tester, const Size(800, 1280));
+    final State before = tester.state(find.byType(Scaffold));
+    tester.view.physicalSize = const Size(400, 1280);
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(Scaffold)), same(before));
+  });
+}

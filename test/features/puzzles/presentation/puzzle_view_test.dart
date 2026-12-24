@@ -990,12 +990,12 @@ void main() {
       )..setDraft('16');
       await notifier.submit(_text);
       await tester.pump();
-      expect(find.text(strings.text('puzzle.solved')), findsOneWidget);
+      expect(findSymbolText(strings.text('puzzle.solved')), findsOneWidget);
 
       account = 'ben';
       container.invalidate(progressionAccountProvider);
       await tester.pump();
-      expect(find.text(strings.text('puzzle.solved')), findsNothing);
+      expect(findSymbolText(strings.text('puzzle.solved')), findsNothing);
     });
   });
 

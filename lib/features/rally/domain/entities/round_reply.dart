@@ -48,6 +48,16 @@ final class TooLate extends RoundOutcome {
   String toString() => 'TooLate';
 }
 
+/// Die Leitung hat die Station geschlossen. Sie zählt für niemanden, also auch
+/// diese Aktion nicht.
+final class StationClosed extends RoundOutcome {
+  /// Erzeugt den Ausgang.
+  const StationClosed();
+
+  @override
+  String toString() => 'StationClosed';
+}
+
 /// Die Antwort auf eine Aktion.
 final class RoundReply {
   /// Erzeugt eine Antwort.

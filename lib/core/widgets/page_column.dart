@@ -39,6 +39,7 @@ class PageColumn extends StatelessWidget {
     final Size size = media.size;
     final double side = sideRoom(size.width, maxWidth: maxWidth);
     final double width = side < _smallestMargin ? size.width : maxWidth;
+    final double margin = math.max(0, (size.width - width) / 2);
     final Color page = Theme.of(context).scaffoldBackgroundColor;
     return _Centered(
       width: width,
@@ -47,11 +48,24 @@ class PageColumn extends StatelessWidget {
         page,
       ),
       child: MediaQuery(
-        data: media.copyWith(size: Size(width, size.height)),
+        data: media.copyWith(
+          size: Size(width, size.height),
+          padding: _inside(media.padding, margin),
+          viewPadding: _inside(media.viewPadding, margin),
+        ),
         child: child,
       ),
     );
   }
+
+  /// Was von [edge] in die Spalte ragt, wenn daneben [margin] frei ist.
+  ///
+  /// Eine Kamera am linken Bildschirmrand rückte sonst quer die ganze Seite
+  /// aus der Mitte, und der Streifen daneben rollte nicht (P145, E-873).
+  static EdgeInsets _inside(EdgeInsets edge, double margin) => edge.copyWith(
+    left: math.max(0, edge.left - margin),
+    right: math.max(0, edge.right - margin),
+  );
 }
 
 /// Hängt [PageColumn] hinten an eine Seite, damit der Routenbaum lesbar bleibt.

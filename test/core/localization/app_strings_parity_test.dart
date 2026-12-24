@@ -200,7 +200,7 @@ void main() {
 
   group('Werte kommen aus der PWA, nicht aus dem alten Port', () {
     test('driftende Beispiele aus dem Parity-Spec tragen den PWA-Wortlaut', () {
-      expect(de.text('splash.createAccountCta'), 'Jetzt registrieren →');
+      expect(de.text('splash.createAccountCta'), 'Jetzt registrieren');
       expect(de.text('login.heroTitle'), 'Wieder da?');
       expect(de.text('signup.agbTerms'), 'Nutzungsbedingungen');
     });

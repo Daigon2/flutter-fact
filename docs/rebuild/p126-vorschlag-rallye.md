@@ -20,9 +20,9 @@ your yes. The app is finished behind the switch `rally`. Rules and cases: `nv1-r
 After the migration everything is **off**, and guests have a second switch:
 `update private.rally_settings set enabled=true;` and later `guests_allowed=true`.
 
-Not covered yet: rounds planned for a date (stage 2, R16 on `main`). The app side is built and tested against a
-simulated server, the adapter answers "none" for them. What the database would need is in `nv1-rallye.md` 5.7
-(D104 to D106) and comes as its own proposal.
+Not covered yet: rounds planned for a date (stage 2, R14 and R16 to R18 on `main`). The app side is built and tested against a
+simulated server, the adapter answers "none" for them. What the database would need is in `nv1-rallye.md` 5.7 to 5.10
+(D104 to D115) and comes as its own proposal.
 
 ## Decisions for you
 

@@ -41,9 +41,12 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
+import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
+import 'package:fact_app/features/rally/data/key_value_plan_draft_store.dart';
 import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
@@ -108,7 +111,14 @@ final class RallyApp {
         newFeaturesProvider.overrideWithValue(<NewFeature>{
           if (isOn) NewFeature.rally,
         }),
-        ...rallyOverrides(rounds ?? (_) => player.phone),
+        ...switch (player.phone) {
+          // Ohne Probebetrieb liegen auch die Pläne beim gespielten Server.
+          final RallyPlans plans when trial == null => rallyOverrides(
+            rounds ?? (_) => player.phone,
+            (_) => plans,
+          ),
+          _ => rallyOverrides(rounds ?? (_) => player.phone),
+        },
         rallyTrialProvider.overrideWithValue(trial),
         rallyAccountProvider.overrideWith(
           (ref) => ref.watch(authSessionProvider).userId,
@@ -116,6 +126,10 @@ final class RallyApp {
         roundQueueStoreProvider.overrideWith(
           (Ref ref, String? account) =>
               KeyValueRoundQueueStore(this.storage, account: account),
+        ),
+        planDraftStoreProvider.overrideWith(
+          (Ref ref, String? account) =>
+              KeyValuePlanDraftStore(this.storage, account: account),
         ),
         huntRunProvider.overrideWith(() => SeededHuntRunNotifier(hunt)),
         authRepositoryProvider.overrideWithValue(auth),

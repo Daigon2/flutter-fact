@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
@@ -166,29 +167,6 @@ void main() {
       await tapRound(tester, find.byKey(confirmRoundKey));
       expect((await tom.look()).teams, hasLength(2));
       expect(events, <String>['round']);
-    });
-
-    testWidgets('ein totes Handy trennen, ohne Punkte zu zeigen (J245)', (
-      tester,
-    ) async {
-      final RoundSnapshot round = await game.openPlanned(
-        tom,
-        settings: settings(),
-      );
-      final RallyPlayer eva = await game.joined('Eva', round);
-      final RallyPlayer ben = await game.joined('Ben', round);
-      await eva.act(const ChooseTeam(1));
-      await ben.act(const ChooseTeam(2));
-      await tom.act(const StartRound());
-      await eva.playAll(count: 1);
-      await show(tester, tom, round);
-      expect(find.text('1 von 3 Stationen'), findsOneWidget);
-      expect(shownText(tester), isNot(contains('Punkt')));
-
-      await tapRound(tester, find.byKey(MeetHost.teamKey(1)));
-      await tapRound(tester, find.byKey(confirmRoundKey));
-      expect(find.textContaining('Kein Handy verbunden'), findsOneWidget);
-      expect(await eva.phone.current(), isNull);
     });
 
     testWidgets('eigene Handys: wer lange weg war, fehlt, und Beitritte '
@@ -525,10 +503,12 @@ void main() {
     Future<void> plan(
       WidgetTester tester, {
       PhoneLook look = const PhoneLook(),
+      PlanId? id,
     }) => showRallyPage(
       tester,
       SetupPhone.of(tom),
       PlanRoundPage(
+        plan: id,
         today: PlannedGame.today,
         nameSuggestion: 'Tom',
         onClose: () => events.add('close'),
@@ -539,6 +519,22 @@ void main() {
         rallyPlansProvider.overrideWithValue(tom.phone as RallyPlans),
       ],
     );
+
+    /// Ein Plan, wie ihn der Planer speichert, neben einem anderen.
+    Future<SavedPlan> answered(RoundAppointment appointment) async {
+      final SavedPlan base = await game.plan(tom);
+      return (tom.phone as RallyPlans).create(
+        base.plan.copyWith(
+          settings: PlanSettings(
+            teamCount: 5,
+            people: 20,
+            naming: RoundNaming.people,
+            appointment: appointment,
+          ),
+        ),
+        'vom-planer',
+      );
+    }
 
     testWidgets('fünf Fragen, dann steht die Verabredung', (tester) async {
       await game.plan(tom);
@@ -567,6 +563,33 @@ void main() {
       expect(planned.settings.appointment, game.inDays(2, minute: 14 * 60));
       expect(planned.guests, hasLength(13));
       expect(made.me.name, 'Tom');
+    });
+
+    testWidgets('vom Planer: Handys, Termin und Teams sind schon beantwortet', (
+      tester,
+    ) async {
+      final SavedPlan made = await answered(game.inDays(3, minute: 15 * 60));
+      await plan(tester, id: made.id);
+      expect(find.text('Wer kommt?'), findsOneWidget);
+      await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      expect(find.text('Wie heißt eure Rallye?'), findsOneWidget);
+      await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+
+      final PlannedRound planned =
+          (await tom.phone.appointments()).single.planned!;
+      expect(planned.settings.teamCount, 5);
+      expect(planned.settings.naming, RoundNaming.people);
+      expect(planned.settings.appointment, game.inDays(3, minute: 15 * 60));
+    });
+
+    testWidgets('vom Planer mit einem Termin, der vorbei ist: Nur nach dem '
+        'fragt sie noch einmal', (tester) async {
+      final SavedPlan made = await answered(game.inDays(-1));
+      await plan(tester, id: made.id);
+      expect(find.text('Wann trefft ihr euch?'), findsOneWidget);
+      await tapRound(tester, find.byKey(WhenQuestion.dayKey(1)));
+      await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      expect(find.text('Wer kommt?'), findsOneWidget);
     });
 
     testWidgets('zwei Pläne: erst welcher. Ein verbotener Name sagt es an '

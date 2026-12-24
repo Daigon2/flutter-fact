@@ -15,7 +15,7 @@ Komplexität es verlangt.
 | `facts` | Fakt-Inhalt, Kategorien, Medienreferenzen, Akte-Ansicht | ob ein Nutzer gesammelt hat |
 | `discovery` | Karte, Umgebungssuche, Filter, Cluster, Entdecken-Modus | Fakt-Inhalt, Sammel-Regeln |
 | `collection` | ob und wann gesammelt wurde, Sammel-Berechtigung, Verlauf | Fakt-Text, Belohnungshöhe |
-| `progression` | XP, Level, Coins, Trophäen, Streak, Belohnungs-Ledger, Leaderboard | Sammel-Entscheidung |
+| `progression` | XP, Level, Coins, Medaillen, Streak, Belohnungs-Ledger, Leaderboard | Sammel-Entscheidung |
 | `challenges` | Schnitzeljagd solo, Gruppe, Team, Sessions, Lobby, Ergebnisse | Rätsel-Mechanik, Fakt-Inhalt |
 | `tours` | Tour-Definition, Stopps, Route, Tour-Session, Fortschritt | Rätsel-Mechanik, Kartenrendering |
 | `profile` | Anzeigename, Avatar, Reisepass-Ansicht, Lesemodelle | XP- und Coin-Regeln |
