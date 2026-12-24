@@ -466,7 +466,7 @@ class _Header extends ConsumerWidget {
               child: Semantics(
                 container: true,
                 liveRegion: true,
-                label: step == null
+                label: step == null || sheet.stepCount == 1
                     ? null
                     : strings.text(
                         'steps.progress',
