@@ -381,6 +381,20 @@ void main() {
     expect(signIns, 1);
     expect(find.text(hint), findsNothing);
   });
+
+  // Die Kommentare unter einer Geschichte liest auch ein Gast.
+  testWidgets('E-883: ein Gast meldet einen Kommentar per Mail', (
+    tester,
+  ) async {
+    await pump(tester, target: const CommentTarget('k-7'), signedIn: false);
+    await tester.tap(find.byKey(ModerationActions.reportButtonKey));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('support@fact-guide.com'), findsOneWidget);
+    await tester.tap(find.byKey(ModerationActions.mailKey));
+    await tester.pumpAndSettle();
+    expect(opened.single.path, 'support@fact-guide.com');
+    expect(opened.single.queryParameters['subject'], 'Kommentar melden (k-7)');
+  });
 }
 
 final class _Opener implements LinkOpener {

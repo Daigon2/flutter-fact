@@ -337,6 +337,8 @@ void main() {
         'moderation.photoGuest',
         'moderation.photoMail',
         'moderation.photoMailSubject',
+        // Ein Gast meldet einen Kommentar (P145, E-883).
+        'moderation.commentMailSubject',
         // Kein Fakt zu den gewählten Themen (P51).
         'challenge.genre.noMatch',
         // Nichts Offenes oder nichts in der Sprache, Stand unbekannt (P52).

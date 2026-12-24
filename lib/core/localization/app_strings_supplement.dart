@@ -1017,6 +1017,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Zum Melden brauchst du ein Konto. Ohne Konto schreib uns eine Mail:\n{address}',
     'moderation.photoMail': 'Mail schreiben',
     'moderation.photoMailSubject': 'Foto melden ({id})',
+    // P145, E-883.
+    'moderation.commentMailSubject': 'Kommentar melden ({id})',
     'moderation.detailsLabel': 'Was sollen wir noch wissen? (freiwillig)',
     'moderation.send': 'Melden',
     'moderation.reported': 'Danke für deine Meldung. Wir sehen sie uns an.',
@@ -3299,6 +3301,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'You need an account to report this. Without one, send us an email:\n{address}',
     'moderation.photoMail': 'Write an email',
     'moderation.photoMailSubject': 'Report photo ({id})',
+    'moderation.commentMailSubject': 'Report comment ({id})',
     'moderation.detailsLabel': 'Anything else we should know? (optional)',
     'moderation.send': 'Report',
     'moderation.reported': "Thanks for reporting. We'll take a look.",
