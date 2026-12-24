@@ -8,7 +8,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -166,7 +166,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
       children: <Widget>[
         if (own.wasRemoved)
           RoundNotice(
-            symbol: PlaySymbols.hand,
+            symbol: OutingSymbols.hand,
             title: strings.text('rally.play.removed.title'),
             text: strings.text('round.room.removed.body'),
             child: RoundQuietButton(
@@ -206,7 +206,7 @@ class _RallyPlayTabState extends ConsumerState<RallyPlayTab> {
           ),
         RoundQuietButton(
           key: RallyPlayTab.joinKey,
-          symbol: PlaySymbols.key,
+          symbol: OutingSymbols.key,
           label: strings.text('rally.play.join.title'),
           onPressed: widget.onJoinRound,
         ),

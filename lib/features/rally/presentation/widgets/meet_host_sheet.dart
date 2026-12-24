@@ -6,7 +6,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
@@ -46,8 +46,8 @@ enum MeetEdit {
 
 /// Das Zeichen zu jeder Art, die Leute einzuteilen.
 AppSymbol splitSymbol(TeamAssignment how) => switch (how) {
-  TeamAssignment.draw => PlaySymbols.dice,
-  TeamAssignment.choose => PlaySymbols.hand,
+  TeamAssignment.draw => OutingSymbols.dice,
+  TeamAssignment.choose => OutingSymbols.hand,
   TeamAssignment.fixed => BookSymbols.pencil,
 };
 

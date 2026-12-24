@@ -2,7 +2,7 @@ import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:flutter/material.dart';
 
@@ -143,17 +143,17 @@ const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   BookSymbols.star: _gold,
   AppSymbols.pin: _red,
   AppSymbols.target: _red,
-  PlaySymbols.position: _blue,
-  PlaySymbols.phone: _blue,
-  PlaySymbols.key: _gold,
-  PlaySymbols.hand: _leather,
-  PlaySymbols.hourglass: _leather,
-  PlaySymbols.offline: (0xFF6B573A, 0xFFF2532A, null),
-  PlaySymbols.warning: (0xFFD67200, 0xFFFFD257, null),
-  PlaySymbols.scales: (0xFF6D78F0, 0xFFBCC2FB, null),
-  PlaySymbols.flags: (0xFFE8380D, 0xFFF5B83D, null),
-  PlaySymbols.dice: (0xFF9B5CF0, 0xFFE3D1FD, null),
-  PlaySymbols.calendarOver: (0xFF8A7656, 0xFFE9DDC6, null),
+  OutingSymbols.position: _blue,
+  OutingSymbols.phone: _blue,
+  OutingSymbols.key: _gold,
+  OutingSymbols.hand: _leather,
+  OutingSymbols.hourglass: _leather,
+  OutingSymbols.offline: (0xFF6B573A, 0xFFF2532A, null),
+  OutingSymbols.warning: (0xFFD67200, 0xFFFFD257, null),
+  OutingSymbols.scales: (0xFF6D78F0, 0xFFBCC2FB, null),
+  OutingSymbols.flags: (0xFFE8380D, 0xFFF5B83D, null),
+  OutingSymbols.dice: (0xFF9B5CF0, 0xFFE3D1FD, null),
+  OutingSymbols.calendarOver: (0xFFE8380D, 0xFFF9CFC3, null),
 };
 
 /// Braun geht auf dunklem Grund unter. Dort wird nur der Hauptton heller.

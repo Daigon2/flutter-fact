@@ -3,7 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -185,7 +185,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
       ),
       if (form.isOwnRound) ...<Widget>[
         RoundNotice(
-          symbol: PlaySymbols.hand,
+          symbol: OutingSymbols.hand,
           tone: RoundTone.gold,
           isLive: true,
           text: strings.text('round.join.own'),
@@ -207,7 +207,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
       else if (failure != null) ...<Widget>[
         RoundNotice(
           symbol: failure is RallyOffline
-              ? PlaySymbols.offline
+              ? OutingSymbols.offline
               : BookSymbols.magnifier,
           tone: RoundTone.warning,
           isLive: true,
@@ -287,7 +287,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
         ),
       if (isMeeting && !preview.isRunning)
         RoundNotice(
-          symbol: form.needsName ? BookSymbols.calendar : PlaySymbols.phone,
+          symbol: form.needsName ? BookSymbols.calendar : OutingSymbols.phone,
           tone: RoundTone.gold,
           text: strings.text(
             form.needsName ? 'rally.meet.join.people' : 'rally.meet.join.phone',
@@ -296,8 +296,8 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
       if (failure != null && failure is! NameNotAllowed && !isFull)
         RoundNotice(
           symbol: failure is RallyOffline
-              ? PlaySymbols.offline
-              : PlaySymbols.warning,
+              ? OutingSymbols.offline
+              : OutingSymbols.warning,
           tone: RoundTone.warning,
           isLive: true,
           text: failure is RallyOffline
@@ -356,7 +356,7 @@ class _JoinRoundPageState extends ConsumerState<JoinRoundPage> {
           ),
         if (isElsewhere) ...<Widget>[
           RoundNotice(
-            symbol: PlaySymbols.hand,
+            symbol: OutingSymbols.hand,
             tone: RoundTone.gold,
             text: strings.text('round.join.other'),
           ),

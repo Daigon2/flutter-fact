@@ -2,6 +2,10 @@ import 'package:fact_app/app/rally/rally_play_tab.dart';
 import 'package:fact_app/app/rally/rally_trial.dart';
 import 'package:fact_app/app/rally/rally_trial_strip.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
@@ -18,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../features/rally/support/in_memory_rally_world.dart';
 import '../../features/rally/support/planned_game.dart';
 import '../../features/rally/support/rally_game.dart';
+import '../../support/symbols.dart';
 import 'rally_app.dart';
 
 /// Die Verabredung in der ganzen App (R16), mit und ohne Probebetrieb.
@@ -50,6 +55,19 @@ void main() {
     );
     await app.show();
     await app.go(const ChallengesRoute().location);
+    // Die Karten im Spielen-Tab sehen alle gleich aus.
+    for (final (Key key, AppSymbol symbol) in <(Key, AppSymbol)>[
+      (RallyPlayTab.soloKey, AppSymbols.compass),
+      (RallyPlayTab.friendsKey, AppSymbols.team),
+      (RallyPlayTab.planKey, BookSymbols.calendar),
+      (RallyPlayTab.joinKey, OutingSymbols.key),
+    ]) {
+      expect(
+        find.descendant(of: find.byKey(key), matching: findSymbol(symbol)),
+        findsOneWidget,
+        reason: symbol.name,
+      );
+    }
     await app.tap(find.byKey(RallyPlayTab.planKey));
     expect(app.path, const RallyPlanRoute().location);
     expect(find.text('Lauras Geburtstag'), findsOneWidget);

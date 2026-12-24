@@ -6,7 +6,7 @@ import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
@@ -32,7 +32,7 @@ void main() {
   const List<AppSymbol> all = <AppSymbol>[
     ...AppSymbols.all,
     ...BookSymbols.all,
-    ...PlaySymbols.all,
+    ...OutingSymbols.all,
   ];
   test('jedes Zeichen hat einen eigenen Namen', () {
     final Set<String> names = <String>{
@@ -42,7 +42,7 @@ void main() {
     expect(AppSymbols.all, hasLength(39));
     expect(BookSymbols.all, hasLength(46));
     expect(BookSymbols.levels, hasLength(10));
-    expect(PlaySymbols.all, hasLength(13));
+    expect(OutingSymbols.all, hasLength(13));
   });
 
   for (final AppSymbol symbol in all) {
@@ -174,7 +174,7 @@ void main() {
           .extension<FactColors>()!
           .surface
           .computeLuminance();
-      for (final AppSymbol symbol in PlaySymbols.all) {
+      for (final AppSymbol symbol in OutingSymbols.all) {
         final double ink = symbolTones(
           symbol,
           isDark: isDark,
@@ -196,7 +196,7 @@ void main() {
           child: Row(
             children: <Widget>[
               TonedSymbol(AppSymbols.coin, size: 24),
-              InkSymbol(PlaySymbols.phone),
+              InkSymbol(OutingSymbols.phone),
             ],
           ),
         ),

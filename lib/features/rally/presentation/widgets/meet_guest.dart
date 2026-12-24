@@ -6,7 +6,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/rally/application/open_appointment.dart';
@@ -335,7 +335,7 @@ class _MeetGuestState extends ConsumerState<MeetGuest> {
       // Dazu kommt die Rückfrage.
       null || TeamTaken(isSilent: true) => null,
       AlreadyInRound() => RoundNotice(
-        symbol: PlaySymbols.hand,
+        symbol: OutingSymbols.hand,
         tone: RoundTone.gold,
         isLive: true,
         text: strings.text('rally.meet.fail.elsewhere'),
@@ -345,7 +345,7 @@ class _MeetGuestState extends ConsumerState<MeetGuest> {
         ),
       ),
       _ => RoundNotice(
-        symbol: PlaySymbols.warning,
+        symbol: OutingSymbols.warning,
         tone: RoundTone.warning,
         isLive: true,
         text: failure is TeamTaken && _isRunning

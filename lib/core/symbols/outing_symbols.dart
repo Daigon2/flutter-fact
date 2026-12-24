@@ -7,7 +7,7 @@ library;
 import 'package:fact_app/core/symbols/app_symbol.dart';
 
 /// Die Zeichen, benannt nach dem Motiv.
-abstract final class PlaySymbols {
+abstract final class OutingSymbols {
   /// Der eigene Standort.
   static const AppSymbol position = AppSymbol('position', <SymbolPart>[
     SymbolPart(
@@ -83,14 +83,19 @@ abstract final class PlaySymbols {
 
   /// Zugang: Code und Konto.
   static const AppSymbol key = AppSymbol('key', <SymbolPart>[
-    SymbolPart(
-      SymbolTone.light,
-      'M3.7 8.2A4.5 4.5 0 1 1 12.7 8.2A4.5 4.5 0 1 1 3.7 8.2Z',
-    ),
     SymbolPart.line(
       SymbolTone.main,
-      'M3.7 8.2A4.5 4.5 0 1 1 12.7 8.2A4.5 4.5 0 1 1 3.7 8.2ZM11.5 11.5L20.2 20.2M16.2 16.2L18.9 13.5',
-      2.6,
+      'M12.4 11.6L4.4 19.6M7.6 16.4L10.2 19M4.9 19.1L6.9 21.1',
+      2.8,
+    ),
+    // Voller Griff mit kleinem Loch, sonst liest man es als Lupe.
+    SymbolPart(
+      SymbolTone.main,
+      'M9.4 8.8A5.8 5.8 0 1 1 21 8.8A5.8 5.8 0 1 1 9.4 8.8ZM15.3 7.1A1.7 1.7 0 1 0 18.7 7.1A1.7 1.7 0 1 0 15.3 7.1Z',
+    ),
+    SymbolPart(
+      SymbolTone.light,
+      'M15.3 7.1A1.7 1.7 0 1 1 18.7 7.1A1.7 1.7 0 1 1 15.3 7.1Z',
     ),
   ]);
 

@@ -81,11 +81,20 @@ Audio-Guide.
 - Zwischen Münze und Zahl kann eine Zeile brechen, auch mit geschütztem Leerzeichen. Deshalb beginnt
   der Preis bei gesperrten Waren und im Kaufblatt eine eigene Zeile.
 
-**Teil 4, Rundgang und Rallye**
+**Teil 4, Rundgang und Rallye: erledigt**
 
-- Startorte: `tour_starts.g.dart`, gezeigt in `tour_start_options.dart`, Texte `tour.start.here` und
-  `tour.start.other`
-- Rallye: `rally/presentation/pages/`, `app/rally/rally_play_tab.dart`
+Start des Rundgangs, Highlights, Spielen-Tab, Schnellstart, Beitritt, Warteraum, Verabredung (für
+Leitung und Gäste), Rallye zusammenstellen, die Karte am Weg zur Station.
+
+- Neue Zeichen: `outing_symbols.dart`, 13 Stück. Stern, Lupe, Kalender und Stift kommen aus
+  `book_symbols.dart`.
+- Bunt (`TonedSymbol`) auf Karten und in Hinweisen, ruhig in einer Farbe (`InkSymbol`, folgt dem
+  `IconTheme` der Zeile) in Listen und Auswahlen. In Hinweisen fällt das Zeichen ab Schrift 2,0 weg.
+- Startorte tragen alle dieselbe Nadel (J303). Das Feld `emoji` der Quelle übernimmt
+  `tool/generate_curated_data.dart` nicht mehr.
+- „Gegeneinander“ zeigt zwei Fahnen statt der gekreuzten Schwerter (J304).
+- Material-Icons bleiben, wo sie bedienen: Zurück, Schließen, Teilen, Pfeile, Haken, Datum und
+  Uhrzeit in der Eingabe.
 
 **Bleibt vorerst Emoji (J189):** Sticker im Kiosk, Herz, Plätze 1 bis 3, Mannschaften der Rallye. Die
 Flaggen an den Stadtkugeln der Karte (`map_city_orbs.dart`) sind Frage J290.

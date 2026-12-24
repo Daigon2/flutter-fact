@@ -2,7 +2,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -162,7 +162,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
                     ),
                     RoundOption(
                       key: QuickStartPage.teamsKey(2),
-                      symbol: PlaySymbols.flags,
+                      symbol: OutingSymbols.flags,
                       title: strings.text('rally.quick.versus'),
                       text: strings.text('rally.quick.versusDesc'),
                       isSelected: form.teamCount == 2,
@@ -274,7 +274,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
       switch (position) {
         case PositionSearching():
           return TicketStatus(
-            symbol: PlaySymbols.position,
+            symbol: OutingSymbols.position,
             text: strings.text('rally.quick.start.waiting'),
             actions: <Widget>[pick],
           );
@@ -302,7 +302,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
       }
     }
     return TicketStatus(
-      symbol: planner.hasError ? PlaySymbols.offline : AppSymbols.compass,
+      symbol: planner.hasError ? OutingSymbols.offline : AppSymbols.compass,
       text: strings.text(
         planner.hasError && !planner.isLoading
             ? 'round.setup.start.loadFailed'
@@ -319,7 +319,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
         spacing: 12,
         children: <Widget>[
           RoundNotice(
-            symbol: PlaySymbols.key,
+            symbol: OutingSymbols.key,
             tone: RoundTone.gold,
             text: strings.text('round.setup.needsAccount'),
           ),
@@ -340,7 +340,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
       children: <Widget>[
         if (failure != null && failure is! NameNotAllowed)
           RoundNotice(
-            symbol: PlaySymbols.warning,
+            symbol: OutingSymbols.warning,
             tone: RoundTone.warning,
             isLive: true,
             text: roundFailureText(context, failure, strings),

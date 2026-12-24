@@ -10,7 +10,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -130,7 +130,7 @@ class TourStartQuestion extends ConsumerWidget {
     final TourFix? fix = ref.watch(tourFreshFixProvider(TourFix.freshFor));
     if (fix == null && access != TourLocationAccess.granted) {
       return StepChoice(
-        leading: const InkSymbol(PlaySymbols.position),
+        leading: const InkSymbol(OutingSymbols.position),
         title: strings.text('walk.start.share'),
         detail: access == TourLocationAccess.off
             ? strings.text('walk.start.off')
@@ -139,7 +139,7 @@ class TourStartQuestion extends ConsumerWidget {
       );
     }
     return StepChoice(
-      leading: const InkSymbol(PlaySymbols.position),
+      leading: const InkSymbol(OutingSymbols.position),
       title: strings.text('walk.start.here'),
       detail: fix == null
           ? '${strings.text('walk.searching')} …'
@@ -272,7 +272,7 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
     return <Widget>[
       for (final FoundPlace place in found.places.take(room))
         StepChoice(
-          leading: const InkSymbol(PlaySymbols.house),
+          leading: const InkSymbol(OutingSymbols.house),
           title: place.name,
           detail: place.detail.isEmpty ? null : place.detail,
           onTap: () => _take(place),

@@ -6,7 +6,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/labelled_field.dart';
@@ -143,7 +143,7 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
         children: <Widget>[
           if (plans.error case final RallyFailure failure)
             RoundNotice(
-              symbol: PlaySymbols.offline,
+              symbol: OutingSymbols.offline,
               tone: RoundTone.warning,
               isLive: true,
               text: roundFailureText(context, failure, strings),
@@ -426,7 +426,7 @@ class _SoFar extends StatelessWidget {
                   if (ask.index > _Ask.phones.index)
                     _line(
                       colors,
-                      PlaySymbols.phone,
+                      OutingSymbols.phone,
                       strings.text(
                         form.naming == RoundNaming.teams
                             ? 'rally.meet.phones.team'
@@ -442,7 +442,7 @@ class _SoFar extends StatelessWidget {
                   if (ask.index > _Ask.guests.index)
                     _line(
                       colors,
-                      PlaySymbols.guestList,
+                      OutingSymbols.guestList,
                       form.guests.isEmpty
                           ? strings.text('rally.meet.guests.none')
                           : strings.plural(
@@ -453,7 +453,7 @@ class _SoFar extends StatelessWidget {
                   if (ask.index > _Ask.teams.index)
                     _line(
                       colors,
-                      PlaySymbols.flags,
+                      OutingSymbols.flags,
                       strings.plural('rally.meet.teams.count', form.teamCount),
                     ),
                 ],

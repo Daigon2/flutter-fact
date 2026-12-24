@@ -4,7 +4,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
-import 'package:fact_app/core/symbols/play_symbols.dart';
+import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/open_appointment.dart';
@@ -178,7 +178,7 @@ class _MeetPageState extends ConsumerState<MeetPage> {
           open.sync == RoundSync.refreshing) {
         return <Widget>[
           RoundNotice(
-            symbol: PlaySymbols.hourglass,
+            symbol: OutingSymbols.hourglass,
             isLive: true,
             text: strings.text('round.sending'),
           ),
@@ -191,7 +191,7 @@ class _MeetPageState extends ConsumerState<MeetPage> {
     }
     return <Widget>[
       RoundNotice(
-        symbol: PlaySymbols.calendarOver,
+        symbol: OutingSymbols.calendarOver,
         isLive: true,
         title: isCancelled ? strings.text('round.room.cancelled.title') : null,
         text: strings.text(
@@ -234,16 +234,16 @@ class _MeetPageState extends ConsumerState<MeetPage> {
     return switch (open.sync) {
       RoundSync.offline => <Widget>[
         notice(
-          PlaySymbols.offline,
+          OutingSymbols.offline,
           'round.room.offline.body',
           titleKey: 'round.room.offline.title',
         ),
       ],
       RoundSync.switchedOff => <Widget>[
-        notice(PlaySymbols.hourglass, 'rally.sync.off'),
+        notice(OutingSymbols.hourglass, 'rally.sync.off'),
       ],
       RoundSync.updateRequired => <Widget>[
-        notice(PlaySymbols.phone, 'round.fail.update', canRetry: false),
+        notice(OutingSymbols.phone, 'round.fail.update', canRetry: false),
       ],
       RoundSync.live ||
       RoundSync.asking ||
