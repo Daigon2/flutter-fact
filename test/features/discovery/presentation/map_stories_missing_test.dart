@@ -6,6 +6,7 @@ import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/presentation/location_status_layer.dart';
 import 'package:fact_app/features/discovery/presentation/map_stories_missing.dart';
@@ -79,7 +80,11 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          theme: ThemeData(brightness: brightness),
+          theme: FactTheme.light(),
+          darkTheme: FactTheme.dark(),
+          themeMode: brightness == Brightness.dark
+              ? ThemeMode.dark
+              : ThemeMode.light,
           builder: (BuildContext context, Widget? child) => MediaQuery(
             data: MediaQuery.of(
               context,
@@ -93,7 +98,14 @@ void main() {
               return child!;
             },
             child: const RepaintBoundary(
-              child: Scaffold(body: LocationStatusLayer()),
+              child: Scaffold(
+                body: Stack(
+                  children: <Widget>[
+                    LocationStatusLayer(),
+                    LocationPrimeLayer(),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

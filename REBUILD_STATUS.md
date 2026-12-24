@@ -5973,6 +5973,7 @@ eine Fundstelle.
 | E-603 | **Der Rückweg hätte den Standort genauer verraten als der Hinweg.** Der Start geht auf etwa zehn Meter gerundet an den Wegedienst, Ziele auf einen. Endet ein Rundgang am Start, wäre der genaue Punkt doch hinausgegangen. | 2 | behoben im Vorschlag P125 |
 | E-604 | **Ein Startpunkt, den nur der Server kennt, heißt nach einem Neustart „Punkt auf der Karte“.** `tourStartName` kennt nur die mitgelieferten. Tritt erst auf, wenn es Startpunkte auf dem Server gibt. | 3 | offen, P133 |
 | E-605 | **Archiviert die Redaktion alle Startpunkte einer Stadt, kommt die mitgelieferte Liste zurück.** Die App kann „leer“ nicht von „noch nicht gepflegt“ unterscheiden. | 3 | so gewollt, steht im Text für Dairen |
+| E-630 | **Ließ sich eine gespeicherte Jagd nicht fortsetzen, brach das Aufräumen in Testversionen ab**, und Beobachter hielten sie weiter für laufend. `ref.invalidate` lehnt einen Provider ab, der vom eigenen abhängt; jetzt über den Container. Im fertigen Build läuft diese Prüfung nicht. | 3 | behoben (P121) |
 
 ## Wie Tests hier blind werden
 

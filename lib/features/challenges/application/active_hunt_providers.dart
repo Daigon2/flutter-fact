@@ -282,7 +282,9 @@ class HuntRunNotifier extends Notifier<HuntRun?> {
     if (run == null) {
       await store.clearActiveHunt();
       if (ref.mounted) {
-        ref.invalidate(activeHuntProvider);
+        // Über den Container: [activeHuntProvider] hängt an diesem hier, und
+        // `ref.invalidate` hält das für einen Kreis (E-630).
+        ref.container.invalidate(activeHuntProvider);
       }
       return;
     }
