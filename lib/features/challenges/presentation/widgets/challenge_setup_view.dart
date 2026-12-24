@@ -244,18 +244,13 @@ class _ChallengeSetupViewState extends ConsumerState<ChallengeSetupView> {
             ),
           ),
         ),
-      // `marginTop: 8` und `opacity: 0.4` im gesperrten Zustand, `:1981-1982`.
-      // Die Deckkraft sitzt in der Quelle am Aufrufer und nicht in `.btn`,
-      // deshalb auch hier.
+      // `marginTop: 8`, `:1981`.
       Padding(
         padding: const EdgeInsets.only(top: 8),
-        child: Opacity(
-          opacity: ready ? 1 : 0.4,
-          child: PrimaryButton(
-            key: ChallengeSetupView.startKey,
-            label: strings.text('challenge.solo.start'),
-            onPressed: ready ? _confirm : null,
-          ),
+        child: PrimaryButton(
+          key: ChallengeSetupView.startKey,
+          label: strings.text('challenge.solo.start'),
+          onPressed: ready ? _confirm : null,
         ),
       ),
     ]);

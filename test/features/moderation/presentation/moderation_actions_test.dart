@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/moderation/presentation/moderation_actions.dart';
@@ -174,26 +175,18 @@ void main() {
   });
 
   // P115, am Emulator gesehen: der Knopf war voll rot und tat nichts.
-  testWidgets('ohne Grund sieht „Melden“ gesperrt aus', (tester) async {
+  testWidgets('ohne Grund ist „Melden“ gesperrt', (tester) async {
     await pump(tester, target: const StoryTarget(42));
     await tester.tap(find.byKey(ModerationActions.reportButtonKey));
     await tester.pumpAndSettle();
 
-    double opacity() => tester
-        .widget<Opacity>(
-          find
-              .ancestor(
-                of: find.byKey(ModerationActions.sendButtonKey),
-                matching: find.byType(Opacity),
-              )
-              .first,
-        )
-        .opacity;
-    expect(opacity(), lessThan(0.6));
+    PrimaryButton button() =>
+        tester.widget(find.byKey(ModerationActions.sendButtonKey));
+    expect(button().onPressed, isNull);
 
     await tester.tap(find.byType(RadioListTile<ReportReason>).first);
     await tester.pump();
-    expect(opacity(), 1);
+    expect(button().onPressed, isNotNull);
   });
 
   testWidgets('schon gemeldet sagt das', (tester) async {

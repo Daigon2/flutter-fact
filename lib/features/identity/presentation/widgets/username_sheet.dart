@@ -143,14 +143,10 @@ class _UsernameSheetState extends ConsumerState<UsernameSheet> {
                   ),
                 ),
               ),
-            // `PrimaryButton` sperrt nur, blass macht ihn der Aufrufer.
-            Opacity(
-              opacity: canSave ? 1 : 0.45,
-              child: PrimaryButton(
-                key: UsernameSheet.saveKey,
-                label: strings.text('comments.name.save'),
-                onPressed: canSave ? () => unawaited(_save()) : null,
-              ),
+            PrimaryButton(
+              key: UsernameSheet.saveKey,
+              label: strings.text('comments.name.save'),
+              onPressed: canSave ? () => unawaited(_save()) : null,
             ),
             TextButton(
               onPressed: isSaving ? null : () => context.pop(false),
