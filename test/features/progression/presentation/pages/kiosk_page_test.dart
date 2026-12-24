@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
@@ -21,6 +22,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../fake_kiosk_repository.dart';
 
 /// Der Stand des Servers: das Guthaben, das der Kiosk-Fake nach einem Kauf
@@ -136,7 +138,7 @@ void main() {
     );
     expect(built.last, <String, String>{'head': 'head_cap_blue'});
     // Ohne 3D steht hier das Symbol; mit ihr nicht.
-    expect(find.text('👦'), findsNothing);
+    expect(findSymbol(BookSymbols.figureMale), findsNothing);
 
     await tester.tap(find.text('T-Shirt'));
     await tester.pumpAndSettle();
@@ -172,7 +174,7 @@ void main() {
       ],
     );
     await pump(tester, language: AppLanguage.en, coins: 2000);
-    expect(find.text('🪙 2,000'), findsOneWidget);
+    expect(findSymbolText('2,000'), findsOneWidget);
     expect(find.textContaining('1,500 coins'), findsOneWidget);
     await tapButton(tester, 'shirt', 'shirt_gold');
     expect(find.textContaining('for 1,500 coins?'), findsOneWidget);
@@ -329,7 +331,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('🪙 1.000'), findsNothing);
+    expect(findSymbolText('1.000'), findsNothing);
     expect(find.text('T-Shirt'), findsOneWidget);
     await tester.tap(find.text('T-Shirt'));
     await tester.pumpAndSettle();
@@ -348,7 +350,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    expect(find.text('🪙 1.000'), findsOneWidget);
+    expect(findSymbolText('1.000'), findsOneWidget);
     await tester.tap(find.text('T-Shirt'));
     await tester.pumpAndSettle();
 
@@ -365,7 +367,7 @@ void main() {
     expect(kiosk.buys.single.shownPrice, 100);
     expect(find.text('SO SIEHT ES AUS'), findsNothing);
     expect(find.text('✓ T-Shirt Marineblau gehört jetzt dir'), findsOneWidget);
-    expect(find.text('🪙 900'), findsOneWidget);
+    expect(findSymbolText('900'), findsOneWidget);
     expect(kiosk.calls, contains('equip:$anna:shirt:id-shirt_navy'));
     expect(find.text('✓ Ausgewählt'), findsOneWidget);
   });
@@ -511,7 +513,7 @@ void main() {
   testWidgets('E-330: ist der Münzstand unbekannt, rechnet das Blatt keinen '
       'Fehlbetrag aus', (tester) async {
     await pump(tester, coins: 120, progressOffline: true);
-    expect(find.text('🪙 0'), findsNothing);
+    expect(findSymbolText('0'), findsNothing);
     await tester.tap(find.text('T-Shirt'));
     await tester.pumpAndSettle();
     await tapButton(tester, 'shirt', 'shirt_gold');
@@ -528,7 +530,7 @@ void main() {
     await tester.tap(find.text('Mantel'));
     await tester.pumpAndSettle();
     expect(
-      find.text('🔒 Ab Level 5 · Einheimischer · 🪙 2.500'),
+      findSymbolText('Ab Level 5 · Einheimischer\n$symbolPlace 2.500'),
       findsOneWidget,
     );
     await tapButton(tester, 'coat', 'coat_explorer');

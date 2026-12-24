@@ -4,6 +4,7 @@ import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../fake_medal_repository.dart';
 
 /// Die Medaillen in Profil und Reisebuch, `ProfMedalBoard` in
@@ -301,7 +303,7 @@ void main() {
     );
     expect(find.text('Göttingen'), findsOneWidget);
     expect(find.text('Platin · 10 von 10'), findsOneWidget);
-    expect(find.text('🏅 Stadtsiegel'), findsOneWidget);
+    expect(findSymbolText('Stadtsiegel'), findsOneWidget);
     expect(
       find.text('Bronze · 12 von 100 · nächste Stufe ab 25 %'),
       findsOneWidget,
@@ -456,6 +458,6 @@ void main() {
 
     expect(find.text('Neue Medaille'), findsOneWidget);
     expect(find.text('1 / 2'), findsNWidgets(1));
-    expect(find.text('🏅'), findsOneWidget);
+    expect(findSymbol(AppSymbols.medal), findsOneWidget);
   });
 }

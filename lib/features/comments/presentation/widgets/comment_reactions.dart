@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/comments/application/comment_providers.dart';
@@ -116,8 +118,12 @@ class _CommentReactionsState extends ConsumerState<CommentReactions> {
     final FactLike like = ref.watch(factLikeProvider(key));
     return _Reaction(
       key: CommentReactions.likeKey,
-      sign: like.isLiked ? '❤️' : '🤍',
-      signSize: 24,
+      // Das Herz bleibt ein Emoji (J189).
+      sign: Text(
+        like.isLiked ? '❤️' : '🤍',
+        textScaler: TextScaler.noScaling,
+        style: const TextStyle(fontSize: 24, height: 1),
+      ),
       // Die Zahl erst ab eins: eine Null unter einer Geschichte sagt nur, dass
       // sie niemand mochte.
       label: like.count > 0 ? '${like.count}' : null,
@@ -136,8 +142,7 @@ class _CommentReactionsState extends ConsumerState<CommentReactions> {
         : strings.plural('fact.commentCount', thread.commentCount);
     return _Reaction(
       key: CommentReactions.countKey,
-      sign: '💬',
-      signSize: 20,
+      sign: const TonedSymbol(AppSymbols.speechBubble, size: 26),
       label: label,
       semanticLabel: label,
       onTap: widget.onJump,
@@ -149,7 +154,6 @@ class _CommentReactionsState extends ConsumerState<CommentReactions> {
 class _Reaction extends StatelessWidget {
   const _Reaction({
     required this.sign,
-    required this.signSize,
     required this.label,
     required this.semanticLabel,
     required this.onTap,
@@ -157,8 +161,7 @@ class _Reaction extends StatelessWidget {
     super.key,
   });
 
-  final String sign;
-  final double signSize;
+  final Widget sign;
   final String? label;
   final String semanticLabel;
   final VoidCallback onTap;
@@ -183,11 +186,7 @@ class _Reaction extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Text(
-              sign,
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(fontSize: signSize, height: 1),
-            ),
+            sign,
             if (label case final String label) ...<Widget>[
               const SizedBox(width: 6),
               Flexible(

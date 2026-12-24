@@ -1,4 +1,9 @@
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_coin.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +25,7 @@ final class ProfileLevelFacts {
   });
 
   /// Das Symbol des Levels.
-  final String icon;
+  final AppSymbol icon;
 
   /// Der Name in der App-Sprache.
   final String name;
@@ -179,8 +184,8 @@ class ProfilePassport extends StatelessWidget {
   /// Ob ein Konto angemeldet ist.
   final bool isSignedIn;
 
-  /// Die Figur als Zeichen, `👦` oder `👧`.
-  final String figure;
+  /// Der Kopf der gewählten Figur.
+  final AppSymbol figure;
 
   /// Öffnet „Dein Weg“. Das Blatt gehört `progression`, die Route reicht das
   /// Ziel herein.
@@ -304,11 +309,7 @@ class ProfilePassport extends StatelessWidget {
           colors: <Color>[Color(0xFF2A3548), Color(0xFF1B2230)],
         ),
       ),
-      child: Text(
-        figure,
-        textScaler: TextScaler.noScaling,
-        style: const TextStyle(fontSize: 32),
-      ),
+      child: TonedSymbol(figure, size: 46, isDark: true),
     );
     return Row(
       children: <Widget>[
@@ -438,10 +439,10 @@ class ProfilePassport extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: const Color(0xFFD4A017), width: 2),
                 ),
-                child: const Text(
-                  '🏅',
-                  textScaler: TextScaler.noScaling,
-                  style: TextStyle(fontSize: 14),
+                child: const TonedSymbol(
+                  AppSymbols.medal,
+                  size: 17,
+                  isDark: true,
                 ),
               ),
             ),
@@ -455,11 +456,11 @@ class ProfilePassport extends StatelessWidget {
   /// untereinander, statt mitten im Wort zu brechen.
   Widget _numbers() => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints constraints) {
-      final List<(String, int?, String)> all = <(String, int?, String)>[
-        ('📖', facts.facts, 'profil.facts'),
-        ('📝', facts.created, 'profil.created'),
-        ('🏅', facts.medals, 'profil.medals'),
-        ('🪙', facts.coins, 'profil.coins'),
+      final List<(Widget, int?, String)> all = <(Widget, int?, String)>[
+        (_sign(AppSymbols.book), facts.facts, 'profil.facts'),
+        (_sign(BookSymbols.pencil), facts.created, 'profil.created'),
+        (_sign(AppSymbols.medal), facts.medals, 'profil.medals'),
+        (const AppCoin(size: 18), facts.coins, 'profil.coins'),
       ];
       final double widest = <double>[
         for (final (_, int? value, String key) in all) ...<double>[
@@ -479,7 +480,7 @@ class ProfilePassport extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                for (final (String icon, int? value, String key)
+                for (final (Widget icon, int? value, String key)
                     in all.skip(row).take(columns))
                   Expanded(child: _number(icon, value, key)),
               ],
@@ -488,6 +489,9 @@ class ProfilePassport extends StatelessWidget {
       );
     },
   );
+
+  static Widget _sign(AppSymbol symbol) =>
+      TonedSymbol(symbol, size: 22, isDark: true);
 
   static final TextStyle _valueStyle = FactTypography.displayTitle.copyWith(
     fontSize: 20,
@@ -509,9 +513,9 @@ class ProfilePassport extends StatelessWidget {
   String _numberText(int? value) => value == null ? '–' : strings.number(value);
 
   /// Zahl und Bedeutung als eine Ansage, „Fakten: 12“, statt drei einzelner
-  /// Teile mit einem Emoji vorneweg. Mit Doppelpunkt, weil „1 Fakten“ falsch
+  /// Teile. Mit Doppelpunkt, weil „1 Fakten“ falsch
   /// ist und die Beschriftung keine Einzahl kennt.
-  Widget _number(String icon, int? value, String labelKey) {
+  Widget _number(Widget icon, int? value, String labelKey) {
     final String label = strings.text(labelKey);
     return Semantics(
       container: true,
@@ -519,12 +523,8 @@ class ProfilePassport extends StatelessWidget {
       excludeSemantics: true,
       child: Column(
         children: <Widget>[
-          Text(
-            icon,
-            textScaler: TextScaler.noScaling,
-            style: const TextStyle(fontSize: 16),
-          ),
-          const SizedBox(height: 2),
+          SizedBox(height: 22, child: Center(child: icon)),
+          const SizedBox(height: 4),
           ClampedText(
             _numberText(value),
             style: labelKey == 'profil.coins'
@@ -584,11 +584,7 @@ class ProfilePassport extends StatelessWidget {
                 spacing: 8,
                 children: <Widget>[
                   if (level != null)
-                    Text(
-                      level.icon,
-                      textScaler: TextScaler.noScaling,
-                      style: const TextStyle(fontSize: 20),
-                    ),
+                    TonedSymbol(level.icon, size: 30, isDark: true),
                   Expanded(
                     child: Wrap(
                       alignment: WrapAlignment.spaceBetween,

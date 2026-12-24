@@ -27,6 +27,10 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
@@ -349,8 +353,17 @@ class LibraryCoverView extends ConsumerWidget {
                         width: 3,
                       ),
                     ),
-                    child: Text(
-                      '\u{1F3C5} ${label.toUpperCase()}',
+                    child: Text.rich(
+                      TextSpan(
+                        children: <InlineSpan>[
+                          symbolSpan(
+                            AppSymbols.medal,
+                            fontSize: 15,
+                            colors: SymbolColors.ink(const Color(0xFFFFE066)),
+                          ),
+                          TextSpan(text: ' ${label.toUpperCase()}'),
+                        ],
+                      ),
                       maxLines: 1,
                       style: FactTypography.heading.copyWith(
                         fontWeight: FontWeight.w900,
@@ -618,8 +631,9 @@ class LibraryCoverView extends ConsumerWidget {
               BoxShadow(color: Color(0x40000000), offset: Offset(0, 3)),
             ],
           ),
-          child: LibraryWholeWordText(
-            '📖 $label',
+          child: SymbolText(
+            label,
+            symbol: AppSymbols.book,
             textAlign: TextAlign.center,
             style: FactTypography.heading.copyWith(
               fontWeight: FontWeight.w900,
@@ -710,8 +724,9 @@ class LibraryCoverView extends ConsumerWidget {
           borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
       ),
-      child: LibraryWholeWordText(
-        '✨ ${strings.text('wallet.replayIntro')}',
+      child: SymbolText(
+        strings.text('wallet.replayIntro'),
+        symbol: BookSymbols.sparkle,
         textAlign: TextAlign.center,
         style: FactTypography.heading.copyWith(
           fontWeight: FontWeight.w800,

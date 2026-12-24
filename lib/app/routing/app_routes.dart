@@ -86,6 +86,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
@@ -1682,8 +1683,8 @@ class KioskRoute extends GoRouteData with $KioskRoute {
           const LoginRoute(returnToOrigin: true).push<void>(context),
         ),
         figure: switch (ref.watch(shownFigureProvider)) {
-          FigureChoice.male => '👦',
-          FigureChoice.female => '👧',
+          FigureChoice.male => BookSymbols.figureMale,
+          FigureChoice.female => BookSymbols.figureFemale,
         },
         // P44c: die 3D-Figur der Karte, angezogen mit dem, was der Kiosk
         // zeigt oder anprobiert. Über `avatarFigureBuilderProvider`, damit ein
