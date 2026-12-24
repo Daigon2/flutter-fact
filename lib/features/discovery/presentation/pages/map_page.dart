@@ -37,7 +37,6 @@ import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/bearing_smoothing.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
-import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
@@ -1468,8 +1467,7 @@ class _MapPageState extends ConsumerState<MapPage> {
         // liegen und ihn nicht verdecken.
         Positioned(
           left: MapAttribution.sideInset,
-          // Rechts daneben liegt der Knopf der Kartenbibliothek (E-248).
-          right: mapCreditButtonInset + mapCreditButtonSize,
+          right: MapAttribution.sideInset,
           bottom:
               MediaQuery.paddingOf(context).bottom + MapAttribution.bottomGap,
           child: Align(

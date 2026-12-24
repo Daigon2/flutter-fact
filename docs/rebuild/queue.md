@@ -539,11 +539,16 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
     (nach R12), S8 Highlight-Feld (nach Dairen).
   - **S1 und S2 sind gebaut** (24.12.2026). Der Planer kann Highlights, zeigt aber keine, bis
     Janek die Orte bestätigt (J261, Liste `highlights-vorschlag.md`). Bestätigen erst, wenn S3 das
-    Feld zeigt. Das Blatt `StepSheet` hat noch keinen Aufrufer, S3 schließt es an.
+    Feld zeigt.
+  - **S3 ist gebaut** (24.12.2026, hinter `walking-tour`) und am Emulator angesehen. **Vor S4 geht
+    Janek den Rundgang am Handy durch.**
   - Offen: J240 bis J246 und J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
 - [ ] **P134 Geschichte des Tages als Kreis** (E12), in derselben Skizze freigegeben. Plan:
   `p134-tageskreis.md`. Ein Paket, unabhängig von P133. Berührt `map_page.dart` wie S3, deshalb
   nicht gleichzeitig bauen.
+- [ ] **P142 Echter Fußweg im Rundgang** (Janek, 24.12.2026), in Arbeit. Beim Ziehen am Regler bleibt
+  die Schätzung aus der Luftlinie; steht der Vorschlag, holt die App einmal den Weg über alle Stopps,
+  samt Start und Rückweg (J161 = b). Ohne Dienst bleibt die Schätzung.
 - [?] **P135 Rundgang zum Hören** (Janek, 23.12.2026), nach dem Start. Die Fakten sind zum
   Lesen gebaut, vorgelesen dauern sie 30 bis 40 Sekunden. Zum Hören bräuchte ein Platz
   einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu

@@ -6041,15 +6041,30 @@ eine Fundstelle.
 | E-730 | **„Anmelden“ stand nach dem Registrieren auch bei normaler Schrift unter dem ganzen Formular.** E-622 half nur bei großer Schrift. | 3 | behoben (P121) |
 | E-731 | **Im Kopf einer freigegebenen Nutzergeschichte fehlt der Ortsname**, obwohl er mitgeschickt wurde. Der Server übernimmt ihn nur, wenn die Redaktion ihn als `place` mitgibt. | 3 | offen, P141 belegt das Feld vor |
 | E-732 | **Der Store-Text versprach vier Dinge, die nicht stimmen.** Knopf und Anfang sind korrigiert. Lenin, Alte Pinakothek und „Unser Team liest jede Einreichung“ stehen als Prüfstellen im Dokument. | 2 | teils behoben (P121), Rest P141 und J127 |
-| E-733 | **Bei großer Schrift rutscht das Info-Zeichen der Karte halb hinter die Leiste**, im Dunkeln ist es kaum zu sehen. | 3 | offen, nach P133 S3 |
+| E-733 | **Bei großer Schrift rutscht das Info-Zeichen der Karte halb hinter die Leiste**, im Dunkeln ist es kaum zu sehen. | 3 | behoben mit E-753 |
 | E-734 | **„Spielen“ noch einmal angetippt setzt die Auswahl der Jagd zurück.** | 3 | offen, P133 S4 ersetzt die Seite |
 | E-735 | **Langsames Schieben der Karte öffnete zweimal von sechs „Hier weiß ich was“.** Vielleicht liegt es nur am Emulator. | 3 | offen, am Handy ansehen |
 | E-736 | **Einmal stürzte die App im Hintergrund ab**, in Androids Browser-Baustein, der die Figur zeichnet (`SIGILL` in `libwebviewchromium.so`). Sieben Wiederholungen liefen sauber, der Rechner hatte kaum Speicher frei. Verloren ging nichts. | 1 | offen, am echten Handy prüfen |
 | E-737 | **Der Hinweis „Server hat ihn nicht bestätigt“ verschwieg, dass Coins fehlen können.** | 3 | behoben (P121) |
 | E-738 | **Die englischen Texte mischen gerade und geschwungene Apostrophe**, manchmal im selben Satz. | 3 | offen |
+| E-739 | **Wer Googles Frage nach genauerem Standort ablehnte, wurde nie gefunden.** Das Paket meldet dann „Ortung aus“, obwohl GPS lief, und die App suchte endlos. Jetzt hört sie ohne Google weiter. | 1 | behoben, am Emulator gesehen |
+| E-750 | **Die Karte kippte sich beim Planen nach jedem Zoom von selbst**, und Stopps lagen unter dem Blatt. Im Rundgang bleibt sie jetzt flach. | 2 | behoben (P133 S3) |
+| E-751 | **Startorte ohne Entfernung standen zu hoch in ihrer Zeile.** | 3 | behoben (P133 S3) |
+| E-752 | **Die Karte zum Zeigen eines Orts sah aus wie eine fremde Karte.** Janek, 24.12.: Es gelten überall die Farben der Hauptkarte, nur die Straßen bleiben schmaler und die Namen sichtbar. | 2 | behoben |
+| E-753 | **Der Kartennachweis stand groß und dauerhaft auf jeder Karte.** Er zeigt jetzt fünf Sekunden „© OpenStreetMap · © OpenMapTiles“ und wird dann ein kleines „i“. Nur im Datenschutz genügt nicht, sagen die Regeln der OSM Foundation. Das „i“ der Bibliothek liegt außerhalb des Bildes; auf iOS ungeprüft. | 3 | behoben, iPhone ansehen |
 | E-785 | **Reichte die Zeit nicht, nannte der Rundgang eine zu lange.** Er probierte nur 60, 90, 120, 180 und 240 Minuten; im Beispiel P7 genügen 40. | 3 | behoben (P133 S1) |
 | E-786 | **Kleine Städte haben kaum Highlights.** Ab acht Wikipedia-Sprachen bleiben in Passau 1, in Piran 2 und in Göttingen 3 empfohlene Orte. | 3 | offen (J262) |
 | E-790 | **Wurde der rote Knopf unter dem Finger gesperrt, blieb er eingedrückt** und warf eine Ausnahme. | 3 | behoben (P133 S2) |
+| E-795 | **240 Minuten fanden nichts, wo 90 genügten.** Der Mindestabstand wuchs mit der Zeit. Er sinkt jetzt stufenweise bis 35 m, notfalls gilt der Rundgang der nächstkürzeren Zeit (J265). | 2 | behoben (P133 S3) |
+| E-796 | **Die Fahne am Start hatte eine Lücke.** | 3 | behoben (P133 S3) |
+| E-797 | **Auf 375 × 640 lag der südlichste Stopp unter dem Blatt.** | 3 | behoben (P133 S3) |
+| E-798 | **Bei Schrift 3,0 auf 320 füllte die Frage das ganze Blatt.** | 3 | behoben (P133 S3) |
+| E-799 | **Die letzte Auswahl im Rundgang ging verloren.** Die Vorauswahl lief schon beim Aufbau der Karte, auch bei geschlossenem Blatt und ohne Stadt. | 2 | behoben (P133 S3) |
+| E-800 | **Die Karte mit der Fahne lag unsichtbar über „Entdecken / Rundgang“** und fing die Tipps. | 2 | behoben (P133 S3) |
+| E-801 | **Mit Vorlesehilfe ließ sich die Fahne nicht setzen.** Jetzt gibt es vier Richtungen zum Verschieben. | 2 | behoben (P133 S3) |
+| E-802 | **Jede Ortung schickte bis zu 5.000 Punkte neu an die Karte.** Der eigene Standort hat jetzt eine eigene Ebene. | 2 | behoben (P133 S3) |
+| E-803 | **Den Zeitregler nur zu berühren holte gestrichene Stopps zurück.** | 2 | behoben (P133 S3) |
+| E-804 | **Blatthöhe, „Schon gesammelt“ und eine offene Rückfrage gingen verloren.** | 3 | behoben (P133 S3) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
 | E-713 | **Mit einem alten Anmeldeschlüssel ließe sich nach dem Löschen noch eine Datei hochladen,** wenn die Regel des Speichers nicht `is_registered()` prüft. | 2 | Regel vorgeschlagen (D79) |
 | E-714 | **Im Entwurf der Rallye galt ein geschlossenes Konto als Gast.** | 2 | behoben im Entwurf (PR #121) |

@@ -144,15 +144,7 @@ class _MapSpotSurfaceState extends State<MapSpotSurface> {
       rotateGesturesEnabled: false,
       tiltGesturesEnabled: false,
       compassEnabled: false,
-      // E-248: unter der Suchleiste, siehe `map_credit_button.dart`.
-      attributionButtonPosition: AttributionButtonPosition.topRight,
-      attributionButtonMargins: Point<double>(
-        mapCreditButtonInset,
-        MediaQuery.paddingOf(context).top +
-            mapSpotCreditButtonTop(
-              MediaQuery.textScalerOf(context).scale(mapSpotFieldTextSize),
-            ),
-      ),
+      attributionButtonMargins: mapCreditButtonAway,
       minMaxZoomPreference: const MinMaxZoomPreference(null, factMapMaxZoom),
     );
   }

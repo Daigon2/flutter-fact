@@ -383,12 +383,7 @@ class _MapSurfaceState extends ConsumerState<MapSurface> {
             // (`screen-map.jsx:3145-3190`). Der native läge darunter und wäre
             // ein zweiter Knopf für dieselbe Sache.
             compassEnabled: false,
-            // E-248: über der Tab-Leiste, deren Höhe als unteres Padding
-            // ankommt, und rechts neben dem Text des Nachweises.
-            attributionButtonMargins: Point<double>(
-              mapCreditButtonInset,
-              MediaQuery.paddingOf(context).bottom + mapCreditButtonBottomGap,
-            ),
+            attributionButtonMargins: mapCreditButtonAway,
             minMaxZoomPreference: const MinMaxZoomPreference(
               null,
               factMapMaxZoom,
