@@ -39,7 +39,8 @@ Can wait until after launch: D36 (P106) and D37.
 **Four short ones from the final test (24.12.2026),** all in part 2 of
 `docs/rebuild/p121-geschichten-danach.md`. Part 1 there describes the migration
 `20261223115000_story_followup.sql`: the editors can list open submissions, and there are limits per day.
-It is live since 24.12.2026 (database was empty, dump taken before). The six drafts contain it already.
+It is live since 24.12.2026 (database was empty, dump taken before). The drafts contain it already.
+`20261223116000_reserved_names.sql` (24.12.2026) only adds eight blocked user names, such as `redaktion` and `fact`.
 
 - **D70:** undo a decision, `reopen_submission` and `restore_fact`. Recommendation: both, with a
   reason and an audit entry.

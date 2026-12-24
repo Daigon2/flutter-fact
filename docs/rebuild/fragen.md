@@ -945,6 +945,10 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J219 Darf die Ortung in Reisebuch und Profil nach zwei Minuten ruhen?** Nicht bei Audio,
   Rundgang, Rallye, Schnitzeljagd oder gekaufter Spur. **Empfehlung:** ja, aber erst nach einer
   Messung am echten Handy, wie viel Akku es spart und wie lange die Ortung danach braucht.
+- **J222 „Passwort ändern“ im Profil?** Heute muss man sich dafür abmelden und „Vergessen?“
+  antippen. **Empfehlung:** ja.
+- **J223 `fun_fact` ist als Name gesperrt,** weil „fact“ als eigenes Wort zählt. **Empfehlung:** so
+  lassen.
 - **J226 Text, wenn das Konto schon geschlossen, aber noch nicht ganz gelöscht ist (P79)?** Er steht
   im Entwurf PR #130. **Empfehlung:** so lassen.
 - **J227 Mit dem Konto verschwinden auch alle Sperren gegen diese Person.** Wer sie blockiert

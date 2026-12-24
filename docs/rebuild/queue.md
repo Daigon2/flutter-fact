@@ -517,7 +517,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Alle sechs Tester
   sind durch (Gesamtnoten 3, 3, 4, 3, 2 und 3, für die Redaktion eine 6, siehe P141, und für die
   Reife zum Einreichen eine 5). Kein Tester sah einen Absturz, der Spaß bekam überall eine 2. Die 4 kommt von großer Schrift und Vorlesehilfe. Die
-  Funde von Tester 1 bis 5 sind behoben, die von Tester 6 in Arbeit. Danach der Nachtest mit 33
+  Funde aller sechs sind behoben. Als Nächstes der Nachtest mit 33
   Abläufen auf einem neuen Bau. Die Anleitung für das echte Handy: `docs/operations/handytest.md`. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
