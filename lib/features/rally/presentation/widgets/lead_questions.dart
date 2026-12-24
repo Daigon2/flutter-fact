@@ -23,6 +23,7 @@ import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
+import 'package:fact_app/features/rally/presentation/widgets/planner_field.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_news_card.dart';
 import 'package:flutter/material.dart';
@@ -62,12 +63,7 @@ class OwnWordsField extends StatelessWidget {
       controller: controller,
       maxLines: 4,
       isSentence: true,
-      formatters: <TextInputFormatter>[
-        TextInputFormatter.withFunction(
-          (TextEditingValue before, TextEditingValue after) =>
-              after.text.runes.length > maxLength ? before : after,
-        ),
-      ],
+      formatters: <TextInputFormatter>[runeLimit(maxLength)],
       onChanged: (_) => onChanged(),
     ),
   );

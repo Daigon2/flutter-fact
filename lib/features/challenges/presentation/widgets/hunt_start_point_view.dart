@@ -8,6 +8,7 @@ import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/challenges/application/hunt_start_options.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
@@ -321,7 +322,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
                 const SizedBox(height: HuntStartPointView.emptyBackButtonGap),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: GestureDetector(
+                  child: TapArea(
                     key: HuntStartPointView.backKey,
                     behavior: HitTestBehavior.opaque,
                     onTap: widget.onBack,
@@ -401,7 +402,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
       child: Semantics(
         button: true,
         selected: selected,
-        child: GestureDetector(
+        child: TapArea(
           key: HuntStartPointView.optionKey(index),
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _picked = index),
@@ -564,7 +565,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: TapArea(
         key: HuntStartPointView.startKey,
         behavior: HitTestBehavior.opaque,
         onTap: () => widget.onPick(widget.options[_selected].point),
@@ -607,7 +608,7 @@ class _HuntStartPointViewState extends ConsumerState<HuntStartPointView> {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: TapArea(
         key: HuntStartPointView.backKey,
         behavior: HitTestBehavior.opaque,
         onTap: widget.onBack,

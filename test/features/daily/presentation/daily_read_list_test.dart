@@ -76,6 +76,16 @@ void main() {
     expect(find.byKey(DailyReadList.listKey), findsNothing);
   });
 
+  testWidgets('E-916: der Pfeil klebt nicht am Titel', (tester) async {
+    server.historyResult['de'] = <DailyEntry>[entry('a')];
+    await pumpList(tester);
+    expect(
+      tester.getRect(find.text('›')).left -
+          tester.getRect(find.text('Titel a')).right,
+      greaterThanOrEqualTo(8),
+    );
+  });
+
   testWidgets('Kopf mit Zahl, drei Einträge, dann „Alle 4 zeigen“ und zurück', (
     tester,
   ) async {

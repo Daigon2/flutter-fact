@@ -8,6 +8,7 @@ library;
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -165,11 +166,7 @@ class GpsStatusPill extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: tap,
-        child: box,
-      ),
+      child: TapArea(behavior: HitTestBehavior.opaque, onTap: tap, child: box),
     );
   }
 }
@@ -439,7 +436,7 @@ class _CardButton extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(

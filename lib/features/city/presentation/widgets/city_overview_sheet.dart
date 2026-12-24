@@ -8,6 +8,7 @@ import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/page_column.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
@@ -297,7 +298,7 @@ class _CloseButton extends StatelessWidget {
     label: label,
     excludeSemantics: true,
     onTap: () => context.pop(),
-    child: GestureDetector(
+    child: TapArea(
       behavior: HitTestBehavior.opaque,
       onTap: () => context.pop(),
       child: SizedBox.square(
@@ -322,7 +323,7 @@ class _IntroButton extends StatelessWidget {
     label: label,
     excludeSemantics: true,
     onTap: onTap,
-    child: GestureDetector(
+    child: TapArea(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
@@ -403,7 +404,7 @@ class _CityRow extends StatelessWidget {
       label: <String>[name, ?here, ?stories].join(', '),
       excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(

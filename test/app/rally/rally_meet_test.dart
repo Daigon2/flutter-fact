@@ -264,7 +264,7 @@ void main() {
     await app.tapText('rally.meet.home.open');
     await app.tap(find.byKey(RevealPage.nextKey));
     expect(app.text('rally.trial.estimate'), findsOneWidget);
-    expect(find.text('6500'), findsWidgets);
+    expect(find.text('6491'), findsWidgets);
     await app.tap(find.byKey(RevealPage.nextKey));
     expect(find.text('8430'), findsOneWidget);
     for (int i = 0; i < 3; i++) {

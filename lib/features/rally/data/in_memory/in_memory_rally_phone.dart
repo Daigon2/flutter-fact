@@ -172,6 +172,25 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
       _call(() => _server._deletePlan(person, id, operationId));
 
   @override
+  Future<SavedPlan> createFromRound(
+    RoundId round,
+    String operationId, {
+    required String title,
+    required String languageCode,
+  }) => _call(
+    () => _server._savedPlan(
+      _server._createPlanFromRound(
+        person,
+        round,
+        operationId,
+        title: title,
+        languageCode: languageCode,
+      ),
+      this.languageCode,
+    ),
+  );
+
+  @override
   Stream<RoundUpdate> watch(RoundId id) {
     final _Watcher watcher = _Watcher(this, id);
     return watcher.stream;
@@ -266,24 +285,40 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
   );
 
   RoundStation _stationOf(_Run run, int estimatePoints) {
-    final RallyPuzzleText text = run.puzzle.textIn(languageCode);
+    final RoundStop stop = run.stop;
+    final StopQuestion? question = stop.question;
+    final String? hint = stop.estimate == null
+        ? question?.hintIn(languageCode)
+        : null;
+    final bool isSettled =
+        run.state.isSettled && run.state != StationState.closed;
     return RoundStation(
       no: run.no,
-      place: text.place,
-      point: run.puzzle.point,
+      place: stop.placeIn(languageCode),
+      point: stop.point,
       state: run.state,
-      factId: run.puzzle.factId,
-      question: RoundQuestion(
-        text: text.question,
-        type: run.puzzle.type,
-        choices: List<RoundChoice>.unmodifiable(text.choices),
-        hasHint: text.hint != null,
-        hint: run.hintBy == null ? null : text.hint,
-        isEstimate: run.puzzle.estimate != null,
-      ),
+      factId: stop.factId,
+      question: question == null
+          ? null
+          : RoundQuestion(
+              text: question.wordingIn(languageCode),
+              type: question.type,
+              choices: List<RoundChoice>.unmodifiable(
+                question.choicesIn(languageCode),
+              ),
+              hasHint: hint != null,
+              hint: run.hintBy == null ? null : hint,
+              isEstimate: stop.estimate != null,
+              isOwn: stop.own != null,
+            ),
       answers: List<TeamAnswer>.unmodifiable(run.answers),
       points: run.points + estimatePoints,
-      explanation: run.state == StationState.right ? text.explanation : null,
+      explanation: run.state == StationState.right
+          ? question?.explanationIn(languageCode)
+          : null,
+      text: stop.text,
+      note: isSettled && stop.note.isNotEmpty ? stop.note : null,
+      writtenIn: stop.wording.isEmpty ? null : stop.languageCode,
     );
   }
 }

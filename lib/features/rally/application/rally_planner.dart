@@ -28,6 +28,8 @@ import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+part 'rally_planner_stations.dart';
+
 /// Was das Blatt zeigt.
 enum PlannerStep {
   /// „Was ist der Anlass?“
@@ -71,6 +73,33 @@ enum PlannerStep {
 
   /// Eine weitere aussuchen.
   add,
+
+  /// Selbst auf die Karte zeigen.
+  spot,
+
+  /// Wie dieser Ort heißt.
+  spotName,
+
+  /// „Was willst du wissen?“
+  own,
+
+  /// „Wie antworten die Teams?“
+  answer,
+
+  /// „Was ist richtig?“
+  solution,
+
+  /// Hinweis und Auflösung zur eigenen Frage.
+  tip,
+
+  /// Ein Text für die Teams.
+  words,
+
+  /// Eine Nachricht für danach.
+  note,
+
+  /// So sehen es die Teams.
+  preview,
 
   /// Gespeichert, und wie es weitergeht.
   done,
@@ -147,7 +176,7 @@ rallyPlannerProvider =
     );
 
 /// Führt [rallyPlannerProvider].
-class RallyPlannerNotifier extends Notifier<RallyPlanner> {
+class RallyPlannerNotifier extends Notifier<RallyPlanner> with _StationEditing {
   @override
   RallyPlanner build() => const RallyPlanner(key: '', isLoading: true);
 
@@ -157,7 +186,11 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
 
   PlanDraft get _draft => _drafts.entryOf(state.key)!.draft;
 
+  @override
   RallyPlan get _plan => _draft.plan;
+
+  @override
+  StationFacts get _factsOfPlan => factsFor(_draft, _facts);
 
   /// Öffnet den Entwurf oder Plan [key], ohne Angabe einen neuen.
   Future<void> open([String? key]) async {
@@ -328,17 +361,13 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
         refused: (place: named, stations: stations.length),
       );
     } else if (state.isEditing) {
-      _change(wish.copyWith(stations: stations), isUndoable: true);
+      _change(_keepingOwn(wish, stations), isUndoable: true);
       _go(PlannerStep.overview);
     } else {
       _change(wish, hasStart: true);
       _go(PlannerStep.when);
     }
   }
-
-  static String _cut(String name) => name.runes.length <= PlanRules.maxPlaceName
-      ? name
-      : String.fromCharCodes(name.runes.take(PlanRules.maxPlaceName));
 
   /// Wann, `null` heißt: steht noch nicht fest.
   void chooseAppointment(RoundAppointment? appointment) => _change(
@@ -408,7 +437,17 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
       PlannerStep.phones ||
       PlannerStep.stations => PlannerStep.overview,
       PlannerStep.station || PlannerStep.add => PlannerStep.stations,
-      PlannerStep.swap => PlannerStep.station,
+      PlannerStep.spot when state.station == null => PlannerStep.add,
+      PlannerStep.spot => PlannerStep.swap,
+      PlannerStep.answer => PlannerStep.own,
+      PlannerStep.solution => PlannerStep.answer,
+      PlannerStep.swap ||
+      PlannerStep.spotName ||
+      PlannerStep.own ||
+      PlannerStep.tip ||
+      PlannerStep.words ||
+      PlannerStep.note ||
+      PlannerStep.preview => PlannerStep.station,
     };
     if (before == null) {
       return false;
@@ -416,7 +455,12 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
     if (state.isEditing) {
       _rememberEdit();
     }
-    _go(before, station: before == PlannerStep.station ? state.station : null);
+    _go(
+      before,
+      station: before == PlannerStep.stations || before == PlannerStep.overview
+          ? null
+          : state.station,
+    );
     return true;
   }
 
@@ -442,56 +486,22 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
     }
   }
 
-  /// Zu einem Nebenweg derselben Frage.
-  void show(PlannerStep step) =>
-      state = state._to(step, station: state.station);
-
-  /// Zu Station [no].
-  void showStation(int no) =>
-      state = state._to(PlannerStep.station, station: no);
-
-  /// Station [no] eine Stelle früher oder später.
-  void moveStation(int no, {required bool isEarlier}) {
-    final int to = isEarlier ? no - 1 : no + 1;
-    if (to >= 1 && to <= _plan.stations.length) {
-      _change(_plan.withStationMoved(no, to), isUndoable: true);
-      state = state._to(
-        state.step,
-        station: state.station == no ? to : state.station,
-      );
-    }
-  }
-
-  /// Nimmt Station [no] heraus.
-  void removeStation(int no) {
-    _change(_plan.withoutStation(no), isUndoable: true);
-    _go(PlannerStep.stations);
-  }
-
-  /// Station [no] liegt jetzt bei [fact].
-  void swapStation(int no, StationFact fact) {
-    _change(_plan.withStationAt(no, fact), isUndoable: true);
-    state = state._to(PlannerStep.station, station: no);
-  }
-
-  /// Nimmt [fact] dazu, wo es am wenigsten Umweg macht.
-  void addStation(StationFact fact) {
-    final (RallyPlan next, int no) = _plan.withStationAdded(
-      fact,
-      factsFor(_draft, _facts),
-    );
-    _change(next, isUndoable: true);
-    state = state._to(PlannerStep.station, station: no);
-  }
-
   /// Nimmt die letzte Änderung zurück.
   void undo() {
     final List<RallyPlan> past = state.past;
     if (past.isNotEmpty) {
+      final List<PlanStation> shown = _plan.stations;
       _drafts.change(state.key, past.last);
+      // Die Station, die gerade offen ist, gibt es vielleicht nicht mehr.
+      final int? open = state.station;
+      final bool isStillThere =
+          open == null ||
+          open <= past.last.stations.length &&
+              past.last.stations.length == shown.length &&
+              past.last.stations[open - 1].place == shown[open - 1].place;
       state = state._to(
-        // Die Station, die gerade offen ist, gibt es vielleicht nicht mehr.
-        state.step == PlannerStep.station ? PlannerStep.stations : state.step,
+        isStillThere ? state.step : PlannerStep.stations,
+        station: isStillThere ? open : null,
         past: past.sublist(0, past.length - 1),
       );
     }
@@ -549,11 +559,18 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
       facts.inCity(city),
     );
     _change(
-      wish.copyWith(cityId: city, stations: stations),
+      _keepingOwn(wish.copyWith(cityId: city), stations),
       isUndoable: isUndoable,
     );
   }
 
+  /// Der Regler schlägt viele Male neu vor. Alles Eigene kommt jedes Mal aus
+  /// dem Plan davor, sonst wanderte eine Frage beim Ziehen immer weiter.
+  RallyPlan _keepingOwn(RallyPlan wish, List<PlanStation> suggested) => wish
+      .copyWith(stations: (_beforeEdit ?? _plan).stations)
+      .withSuggested(suggested, _factsOfPlan);
+
+  @override
   void _change(RallyPlan next, {bool isUndoable = false, bool? hasStart}) {
     final RallyPlan before = _plan;
     if (next == before && hasStart == null) {
@@ -569,6 +586,7 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
     }
   }
 
+  @override
   void _go(PlannerStep step, {int? station}) => state = state._to(
     step,
     station: station,

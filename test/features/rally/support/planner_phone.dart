@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
+import 'package:fact_app/features/rally/application/open_appointment.dart';
 import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/plan_facts.dart';
 import 'package:fact_app/features/rally/application/rally_planner.dart';
@@ -16,6 +17,7 @@ import 'package:fact_app/features/rally/application/round_setup_providers.dart';
 import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
 import 'package:fact_app/features/rally/data/key_value_plan_draft_store.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/plan_occasion.dart';
 import 'package:fact_app/features/rally/domain/rally_plans.dart';
@@ -122,6 +124,9 @@ final class PlannerPhone {
     OwnPlace(metersOff(9000, 0), name: 'Tierpark'),
   ];
 
+  /// Was schon verabredet ist.
+  List<RoundSnapshot> appointments = <RoundSnapshot>[];
+
   /// Handy und Server kennen ab jetzt genau [facts].
   void learn(List<PlanFact> facts) {
     this.facts = AsyncData<PlanFacts>(PlanFacts(facts));
@@ -152,6 +157,7 @@ final class PlannerPhone {
   List<Override> get overrides => <Override>[
     rallyRoundsProvider.overrideWith((_) => throw UnimplementedError()),
     rallyPlansProvider.overrideWith((_) => net),
+    appointmentsProvider.overrideWith((_) => appointments),
     rallyAccountProvider.overrideWith((_) => account),
     roundAccountProvider.overrideWith((_) => account),
     planDraftStoreProvider.overrideWith(

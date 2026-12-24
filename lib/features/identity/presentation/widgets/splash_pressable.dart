@@ -1,3 +1,4 @@
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:flutter/widgets.dart';
 
 /// Ein antippbarer Bereich mit Knopf-Semantik, ohne eigenes Aussehen.
@@ -56,7 +57,7 @@ class SplashPressable extends StatelessWidget {
       onTap: semanticLabel == null ? null : onPressed,
       // `aria-label` überschreibt den Inhalt, statt ihn zu ergänzen.
       excludeSemantics: semanticLabel != null,
-      child: GestureDetector(
+      child: TapArea(
         // Ohne das ist der durchsichtige Innenabstand des Knopfes nicht
         // antippbar.
         behavior: HitTestBehavior.opaque,

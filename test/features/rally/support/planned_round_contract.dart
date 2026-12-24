@@ -760,6 +760,30 @@ void plannedRoundContract(FutureOr<PlanWorld> Function() world) {
       await tom.act(ChangeSettings(renamed.at(null)));
     });
 
+    test('E-869: heute zählt auch die Uhrzeit, in der Stadt und nicht in '
+        'UTC', () async {
+      // Alle Welten beginnen um 15 Uhr in der Stadt, das ist 14 Uhr UTC.
+      final SavedPlan plan = await g.plan(tom);
+      expect(plan.cityOffset, const Duration(hours: 1));
+      for (final int minute in <int>[10 * 60, 14 * 60 + 30, 15 * 60]) {
+        await expectLater(
+          g.openPlan(tom, plan, phones.at(g.inDays(0, minute: minute))),
+          throwsA(isA<AppointmentPast>()),
+          reason: '$minute',
+        );
+      }
+      await g.openPlan(tom, plan, phones.at(g.inDays(0, minute: 16 * 60)));
+
+      // Beim Ändern gilt dasselbe, und der eigene Termin darf verstreichen.
+      await expectLater(
+        tom.act(ChangeSettings(phones.at(g.inDays(0, minute: 14 * 60)))),
+        throwsA(isA<AppointmentPast>()),
+      );
+      await g.pass(const Duration(hours: 2));
+      final RoundSettings kept = (await tom.appointment()).planned!.settings;
+      await tom.act(ChangeSettings(kept.copyWith(title: 'Neu')));
+    });
+
     test('dreißig Tage danach ist die Runde abgesagt', () async {
       await g.openPlanned(tom, settings: phones.at(g.inDays(5)));
       await g.pass(const Duration(days: 34));

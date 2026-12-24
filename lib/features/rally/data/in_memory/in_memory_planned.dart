@@ -8,12 +8,14 @@ final class _Planned {
     required this.place,
     required this.speed,
     required this.opensOnSite,
+    required this.plan,
   });
 
   final RallyAudience audience;
   final String place;
   final SpeedBonus speed;
   final bool opensOnSite;
+  final PlanId plan;
   final List<_Guest> guests = <_Guest>[];
 
   RoundSettings settings;
@@ -95,8 +97,6 @@ extension on InMemoryRallyServer {
     ).difference(now);
   }
 
-  DateTime get _cityToday => RoundAppointment(_cityTime(now)).day;
-
   /// Bekäme [member] beim Start ein Team? Wer woanders spielt, nicht (T116).
   bool _isThere(_Round round, _Member member) {
     if (round.planned == null || round.state != RoundState.open) {
@@ -146,7 +146,7 @@ extension on InMemoryRallyServer {
     if (_leads(person) >= PlanRules.maxAppointments) {
       throw const RoundLimit();
     }
-    final List<RallyPuzzle> stations = _playable(plan.content);
+    final List<RoundStop> stations = _playable(plan.content);
     final RoundSettings settings = _checkedSettings(request.settings);
     final List<String> guests = _checkedGuests(request.guests);
     final String name = _checkedName(request.name);
@@ -166,6 +166,7 @@ extension on InMemoryRallyServer {
         place: plan.content.start.name,
         speed: plan.content.settings.speed,
         opensOnSite: plan.content.settings.opensOnSite,
+        plan: plan.id,
       )..guests.addAll(guests.map(_Guest.new)),
     );
     final _Member member = _Member(
@@ -190,9 +191,9 @@ extension on InMemoryRallyServer {
       )
       .length;
 
-  /// Die Rätsel des Plans in ihrer jüngsten Fassung, wie die Runde sie
-  /// einfriert.
-  List<RallyPuzzle> _playable(RallyPlan plan) {
+  /// Die Stationen des Plans, wie die Runde sie einfriert: Rätsel in ihrer
+  /// jüngsten Fassung, eigene Fragen als Kopie.
+  List<RoundStop> _playable(RallyPlan plan) {
     final RallyPlanCheck check = RallyPlanCheck(
       plan,
       (int id) => _stationFact(id, languages.first),
@@ -203,48 +204,41 @@ extension on InMemoryRallyServer {
           if (issue.kind.level == PlanIssueLevel.error) issue,
       ]);
     }
-    return <RallyPuzzle>[
+    return <RoundStop>[
       for (final PlanStation station in plan.stations)
-        switch (station) {
-          PlanStation(
-            place: FactPlace(),
-            question: FactQuestion(:final String puzzleId),
-          ) =>
-            _puzzles.values.lastWhere(
-              (RallyPuzzle p) => p.puzzleId == puzzleId,
-            ),
-          PlanStation(
-            place: FactPlace(:final int factId),
-            question: OwnQuestion(
-              :final String question,
-              solution: EstimateSolution(:final PlanNumber value),
-            ),
-          ) =>
-            _ownEstimate(factId, question, value),
-          // Eigene Orte und Fragen lernt die Attrappe mit dem Editor (R15).
-          _ => throw const RoundRequestRejected('own station'),
-        },
+        _stopOf(station, plan.languageCode),
     ];
   }
 
-  /// Eigene Texte haben eine Sprache, der Ort heißt in jeder anders.
-  RallyPuzzle _ownEstimate(int factId, String question, PlanNumber value) {
-    final RallyPuzzle there = _puzzles.values.lastWhere(
-      (RallyPuzzle p) => p.factId == factId,
-    );
-    return RallyPuzzle.ownEstimate(
-      estimate: value,
-      factId: factId,
-      cityId: there.cityId,
-      point: there.point,
-      texts: <String, RallyPuzzleText>{
-        for (final String language in languages)
-          language: RallyPuzzleText(
-            place: _stationFact(factId, language)!.place,
-            question: question,
-            explanation: '',
-          ),
+  RoundStop _stopOf(PlanStation station, String languageCode) {
+    final PlanPlace place = station.place;
+    return RoundStop(
+      factId: place is FactPlace ? place.factId : null,
+      point: switch (place) {
+        FactPlace(:final int factId) => _stationFact(
+          factId,
+          languageCode,
+        )!.point,
+        OwnPlace(:final RoundPoint point) => point,
       },
+      places: switch (place) {
+        // Ein Ort von FACT heißt in jeder Sprache anders.
+        FactPlace(:final int factId) => <String, String>{
+          for (final String language in languages)
+            language: _stationFact(factId, language)!.place,
+        },
+        OwnPlace(:final String name) => <String, String>{languageCode: name},
+      },
+      question: switch (station.question) {
+        null => null,
+        FactQuestion(:final String puzzleId) => FactStopQuestion(
+          _puzzles.values.lastWhere((RallyPuzzle p) => p.puzzleId == puzzleId),
+        ),
+        final OwnQuestion own => OwnStopQuestion(own, _random),
+      },
+      text: station.text,
+      note: station.playerNote,
+      languageCode: languageCode,
     );
   }
 
@@ -269,7 +263,7 @@ extension on InMemoryRallyServer {
     final RoundAppointment? on = settings.appointment;
     if (on != null &&
         on != round?.planned!.settings.appointment &&
-        on.daysFrom(_cityToday) < 0) {
+        on.isPast(_cityTime(now))) {
       throw const AppointmentPast();
     }
     return settings.copyWith(title: RoundName.clean(settings.title));
@@ -748,6 +742,8 @@ extension on InMemoryRallyServer {
       cityOffset: _cityOffset,
       leadPlays: planned.leadPlays,
       hidesNames: planned.hidesNames,
+      opensOnSite: planned.opensOnSite,
+      plan: me.isHost ? planned.plan : null,
       news: _newsFor(round, me, languageCode),
       lead: _sightOf(round, me, languageCode),
       canChooseTeam: switch (round.state) {

@@ -54,6 +54,7 @@ import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/application/library_categories.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
@@ -952,7 +953,7 @@ class _BackPill extends StatelessWidget {
     label: semanticsLabel,
     excludeSemantics: true,
     onTap: onTap,
-    child: GestureDetector(
+    child: TapArea(
       key: LibraryReaderView.backKey,
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -1006,7 +1007,7 @@ class _ListenButton extends StatelessWidget {
     label: label,
     excludeSemantics: true,
     onTap: onTap,
-    child: GestureDetector(
+    child: TapArea(
       key: LibraryReaderView.listenKey,
       behavior: HitTestBehavior.opaque,
       onTap: onTap,

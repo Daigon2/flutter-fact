@@ -1,11 +1,13 @@
 /// Das Nutzerfoto an einer Geschichte (P127, F14), hinter dem Schalter
 /// [NewFeature.creatorPhoto].
 ///
-/// Das Foto gehört `facts`, das Melden `moderation`. Nur `lib/app/` darf beide
-/// sehen.
+/// Das Foto gehört `facts`, das Melden `moderation`, das Entfernen `creator`.
+/// Nur `lib/app/` darf alle drei sehen.
 library;
 
 import 'package:fact_app/app/new_features/new_features.dart';
+import 'package:fact_app/features/creator/application/creator_photo_providers.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_photo_remove.dart';
 import 'package:fact_app/features/facts/application/user_photo_providers.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_user_photo_repository.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -31,15 +33,18 @@ List<Override> storyPhotoOverrides() => <Override>[
         (String photoId) =>
             ref.read(hiddenUserPhotosProvider.notifier).hide(photoId),
   ),
+  creatorPhotoGoneProvider.overrideWith(
+    (ref) => ref.read(hiddenUserPhotosProvider.notifier).hide,
+  ),
 ];
 
-/// Der Knopf auf dem Foto. Am eigenen steht keiner: der Server lehnt die
-/// Meldung ab.
-Widget? storyPhotoReport(
+/// Der Knopf auf dem Foto: an einem fremden zum Melden, am eigenen zum Entfernen
+/// (E-816). Ein eigenes zu melden lehnt der Server ab.
+Widget storyPhotoAction(
   Fact fact,
   String photoId, {
   required String? account,
   required VoidCallback onSignIn,
 }) => fact.isOwnStoryOf(account)
-    ? null
+    ? RemoveStoryPhotoIcon(photoId)
     : PhotoReportButton(photoId: photoId, onSignIn: onSignIn);

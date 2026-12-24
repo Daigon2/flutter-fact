@@ -34,7 +34,7 @@ class CityPictureCreditsPage extends ConsumerWidget {
           children: <Widget>[
             PageBackHeader(
               title: strings.text('cityintro.credit.pageTitle'),
-              backLabel: '‹ ${strings.text('tab.profil')}',
+              backLabel: strings.text('tab.profil'),
               onClose: onClose,
             ),
             Expanded(

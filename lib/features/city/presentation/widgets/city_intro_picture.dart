@@ -1,3 +1,4 @@
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/city/application/city_pictures.dart';
 import 'package:fact_app/features/city/domain/entities/city_intro.dart';
 import 'package:fact_app/features/city/domain/entities/city_picture.dart';
@@ -100,7 +101,7 @@ class CityIntroCloseButton extends StatelessWidget {
     label: label,
     excludeSemantics: true,
     onTap: onTap,
-    child: GestureDetector(
+    child: TapArea(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: const Padding(

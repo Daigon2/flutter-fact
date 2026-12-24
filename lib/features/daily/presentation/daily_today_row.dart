@@ -9,6 +9,7 @@ import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/row_arrow.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
@@ -137,8 +138,7 @@ class DailyTodayRow extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Text(
-                  '›',
+                RowArrow(
                   style: FactTypography.displayTitle.copyWith(
                     fontSize: 20,
                     color: colors.ink3Text,

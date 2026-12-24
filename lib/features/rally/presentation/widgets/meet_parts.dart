@@ -3,6 +3,7 @@ library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/chip_label.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -94,20 +95,31 @@ class TeamFlag extends StatelessWidget {
   /// Kantenlänge.
   final double size;
 
-  // Weiß darauf hat überall mindestens 4,5 zu 1.
+  // Weiß darauf hat überall mindestens 4,5 zu 1, und keine zwei sehen bei
+  // einer Farbschwäche gleich aus. Misst `team_look_test.dart` (E-876).
   static const List<Color> _colors = <Color>[
     Color(0xFFB45309),
-    Color(0xFFC2320C),
-    Color(0xFF6D4AAE),
+    Color(0xFFAD1500),
+    Color(0xFF7653B6),
     Color(0xFF7A4B2A),
-    Color(0xFF3F6B2E),
-    Color(0xFF0F6C7A),
-    Color(0xFF2456A6),
+    Color(0xFF4B7C46),
+    Color(0xFF076E7E),
+    Color(0xFF214E97),
     Color(0xFF4A5160),
   ];
 
   /// Die Farbe von Team [no].
   static Color colorOf(int no) => _colors[(no - 1) % _colors.length];
+
+  /// Dieselbe Farbe für einen Balken ohne Schrift, im Dunkeln heller.
+  static Color lineOf(BuildContext context, int no) {
+    final FactColors colors = context.factColors;
+    return readableInkOn(
+      colorOf(no),
+      grounds: <Color>[colors.surface2, colors.surface, colors.bg],
+      minimum: readableLargeTextContrast,
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(

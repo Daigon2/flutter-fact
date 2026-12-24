@@ -107,12 +107,27 @@ String stationStateText(
     StationState.guessed when round.state == RoundState.finished => points(),
     StationState.guessed => strings.text('rally.score.guessed'),
     StationState.wrong => strings.text('rally.score.wrong'),
+    StationState.visited => strings.text('rally.score.visited'),
     StationState.skipped => strings.text('rally.score.skipped'),
     StationState.closed => strings.text('rally.score.closed'),
     _ when isWaiting => strings.text('rally.score.waiting'),
     _ => strings.text('rally.score.open'),
   };
 }
+
+/// Gibt es an [station] etwas nachzulesen: eine Antwort, einen Text oder eine
+/// Nachricht?
+bool hasStationResult(RoundStation station) => switch (station.state) {
+  StationState.ahead ||
+  StationState.open ||
+  StationState.secondTry ||
+  StationState.closed => false,
+  StationState.visited => station.text.isNotEmpty || station.note != null,
+  StationState.right ||
+  StationState.wrong ||
+  StationState.guessed ||
+  StationState.skipped => station.answers.isNotEmpty || station.note != null,
+};
 
 /// Die Stationen des Teams mit Stand. Erledigte öffnen ihr Ergebnis.
 class StationList extends ConsumerWidget {
@@ -142,12 +157,7 @@ class StationList extends ConsumerWidget {
         for (final RoundStation station in round.stations)
           MergeSemantics(
             child: InkWell(
-              onTap:
-                  station.answers.isEmpty ||
-                      !station.state.isSettled ||
-                      station.state == StationState.closed
-                  ? null
-                  : () => onOpen(station),
+              onTap: hasStationResult(station) ? () => onOpen(station) : null,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
