@@ -366,6 +366,17 @@ class _RoundPageState extends ConsumerState<RoundPage> {
           onShowStart: () => widget.onOpenMaps(round.startPoint),
         ),
       },
+      if (round.state == RoundState.running &&
+          round.me.isLead &&
+          round.code != null &&
+          (round.planned?.isTeamPhones ?? false))
+        // Bis die Leitung ihre eigene Ansicht hat (R17).
+        PlayText(
+          strings.text(
+            'rally.meet.run.spareCode',
+            params: <String, String>{'code': round.code!.value},
+          ),
+        ),
       if (round.state == RoundState.running)
         Wrap(
           alignment: WrapAlignment.center,

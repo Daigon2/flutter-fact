@@ -81,6 +81,14 @@ void main() {
     expect(app.path, const RallyRoundRoute().location);
     expect(app.round!.teams, hasLength(4));
     expect(app.round!.me.team, 1);
+    // Fällt irgendwo ein Handy aus, hat die Leitung den Code zur Hand.
+    expect(
+      find.textContaining(
+        'Mit dem Code ${app.round!.code!.value} springt',
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
     trial.dispose();
     await app.close();
   });

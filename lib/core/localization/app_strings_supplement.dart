@@ -1571,6 +1571,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Vornamen reichen. Damit lost FACT die Teams aus. Die Liste siehst nur du, und nach der Rallye ist sie weg.',
     'rally.meet.guests.bodyOwn':
         'Vornamen reichen. So siehst du, wer schon beigetreten ist. Die Liste siehst nur du, und nach der Rallye ist sie weg.',
+    'rally.meet.guests.placeholder': 'Mia',
     'rally.meet.guests.field': 'Namen, mit Komma getrennt',
     'rally.meet.guests.add': 'Hinzufügen',
     'rally.meet.guests.count.one': 'Ein Name auf der Liste',
@@ -1715,6 +1716,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.run.progress': '{done} von {total} Stationen',
     'rally.meet.run.finished': 'Im Ziel',
     'rally.meet.run.noPhone': 'Kein Handy verbunden',
+    'rally.meet.run.spareCode':
+        'Bei einem Team ist das Handy leer? Mit dem Code {code} springt ein anderes ein.',
     'rally.meet.run.spare':
         'Handy leer? Ein anderes tritt mit diesem Code bei und wählt das Team.',
     'rally.meet.guest.hello': 'Du bist dabei, {name}',
@@ -3552,6 +3555,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'First names are enough. FACT uses them to draw the teams. Only you can see the list, and it’s gone after the rally.',
     'rally.meet.guests.bodyOwn':
         'First names are enough. They show you who has joined. Only you can see the list, and it’s gone after the rally.',
+    'rally.meet.guests.placeholder': 'Emma',
     'rally.meet.guests.field': 'Names, separated by commas',
     'rally.meet.guests.add': 'Add',
     'rally.meet.guests.count.one': 'One name on the list',
@@ -3694,6 +3698,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.run.progress': '{done} of {total} stops',
     'rally.meet.run.finished': 'Finished',
     'rally.meet.run.noPhone': 'No phone connected',
+    'rally.meet.run.spareCode':
+        'A team’s phone is out of battery? Another one can take over with the code {code}.',
     'rally.meet.run.spare':
         'Phone out of battery? Join with this code on another one and pick the team.',
     'rally.meet.guest.hello': 'You’re in, {name}',

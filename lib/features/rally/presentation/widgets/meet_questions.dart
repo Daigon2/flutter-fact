@@ -363,7 +363,7 @@ class GuestsQuestionState extends State<GuestsQuestion> {
             key: GuestsQuestion.fieldKey,
             controller: _name,
             focusNode: _focus,
-            hint: 'Mia',
+            hint: strings.text('rally.meet.guests.placeholder'),
             maxLines: 4,
             hasProblem: _problem != null,
             onChanged: (_) {
