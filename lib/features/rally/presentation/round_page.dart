@@ -5,6 +5,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math';
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -18,12 +19,15 @@ import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/round_clock.dart';
+import 'package:fact_app/features/rally/domain/round_invite.dart';
 import 'package:fact_app/features/rally/domain/round_view.dart';
 import 'package:fact_app/features/rally/domain/station_step.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/round_walk.dart';
+import 'package:fact_app/features/rally/presentation/widgets/lead_run_view.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/question_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_news_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_result.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_status_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
@@ -109,6 +113,12 @@ class _RoundPageState extends ConsumerState<RoundPage> {
   Timer? _timeUp;
   RoundClock? _timeUpBy;
 
+  /// Die Leitung spielt mit und hat gerade ihre eigene Ansicht offen.
+  bool _isLeading = false;
+
+  /// Bis zu dieser Neuigkeit hat die Seite sich schon gemeldet.
+  int? _heard;
+
   /// Zuletzt stand der Warteraum da. Dann erklärt er auch, warum es ihn nicht
   /// mehr gibt.
   bool _wasWaiting = false;
@@ -133,6 +143,8 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       _walk = RoundWalk();
       _located.clear();
       _draftOf = null;
+      _isLeading = false;
+      _heard = null;
     }
     _wasWaiting = switch (round?.state) {
       RoundState.open => true,
@@ -141,6 +153,21 @@ class _RoundPageState extends ConsumerState<RoundPage> {
     };
     if (_wasWaiting) {
       return widget.waitingRoom(context);
+    }
+    if (_isLeading &&
+        round != null &&
+        round.state == RoundState.running &&
+        round.me.isLead) {
+      return LeadRunView(
+        round: round,
+        clock: current.clock!,
+        isLive: current.sync == RoundSync.live,
+        notices: _syncNotices(current, strings),
+        backLabel: strings.text('rally.lead.back'),
+        invite: round.code == null ? null : RoundInvite(round.code!),
+        onRun: _perform,
+        onClose: () => setState(() => _isLeading = false),
+      );
     }
     final List<Widget> content = round == null
         ? _withoutRound(current, strings)
@@ -247,6 +274,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       _say(strings.text('rally.play.toast.mateMoved'));
     }
     _arriveIfNear(round, view, step);
+    _hearNews(round, strings);
     final List<Widget> notices = _notices(round, strings);
 
     if (step is! ReadingResult &&
@@ -259,6 +287,9 @@ class _RoundPageState extends ConsumerState<RoundPage> {
           onShowStation: (int station) => setState(() => _walk.show(station)),
           onCreateAccount: widget.onCreateAccount,
           onReport: widget.onReport,
+          onErase: round.planned != null && round.me.isLead && !_isBusy
+              ? _erase
+              : null,
           onDone: () {
             reportDetached(
               _actions.closeResult(),
@@ -278,6 +309,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
     };
     final bool isOver = view is! OnTheWayView && view is! QuestionView;
     return <Widget>[
+      ...RoundNewsCard.of(ref, round),
       RoundStatusCard(
         round: round,
         clock: clock,
@@ -285,12 +317,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
         onShowScore: _showScore,
       ),
       ...notices,
-      if (current.sync == RoundSync.updateRequired)
-        PlayNotice(strings.text('rally.sync.update'))
-      else if (current.sync == RoundSync.switchedOff)
-        _retryNotice(strings, 'rally.sync.off')
-      else if (current.sync == RoundSync.offline && !isOver)
-        PlayNotice(strings.text('rally.sync.offline')),
+      ..._syncNotices(current, strings, isOver: isOver),
       if (view is! LastAnswersView && view is! ResultView)
         for (final AtStation late in _walk.late(round, waiting))
           _lateNotice(round, late, strings),
@@ -368,14 +395,11 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       },
       if (round.state == RoundState.running &&
           round.me.isLead &&
-          round.code != null &&
-          (round.planned?.isTeamPhones ?? false))
-        // Bis die Leitung ihre eigene Ansicht hat (R17).
-        PlayText(
-          strings.text(
-            'rally.meet.run.spareCode',
-            params: <String, String>{'code': round.code!.value},
-          ),
+          round.planned != null)
+        PlayOutlineButton(
+          strings.text('rally.lead.open'),
+          key: RoundPageKeys.lead,
+          onPressed: () => setState(() => _isLeading = true),
         ),
       if (round.state == RoundState.running)
         Wrap(
@@ -386,7 +410,8 @@ class _RoundPageState extends ConsumerState<RoundPage> {
               key: RoundPageKeys.leave,
               onPressed: _isBusy ? null : () => _leave(round),
             ),
-            if (round.me.isLead)
+            // Geplant steht das in der Ansicht der Leitung.
+            if (round.me.isLead && round.planned == null)
               PlayLink(
                 strings.text('rally.end.button'),
                 key: RoundPageKeys.end,
@@ -396,6 +421,20 @@ class _RoundPageState extends ConsumerState<RoundPage> {
         ),
     ];
   }
+
+  /// Was mit der Verbindung nicht stimmt.
+  List<Widget> _syncNotices(
+    CurrentRound current,
+    AppStrings strings, {
+    bool isOver = false,
+  }) => <Widget>[
+    if (current.sync == RoundSync.updateRequired)
+      PlayNotice(strings.text('rally.sync.update'))
+    else if (current.sync == RoundSync.switchedOff)
+      _retryNotice(strings, 'rally.sync.off')
+    else if (current.sync == RoundSync.offline && !isOver)
+      PlayNotice(strings.text('rally.sync.offline')),
+  ];
 
   Widget _question(
     RoundSnapshot round,
@@ -488,7 +527,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
   ) {
     Map<String, String> number(int no) => <String, String>{
       'n':
-          '${round == null ? no : 1 + round.stations.indexWhere((RoundStation each) => each.no == no)}',
+          '${round == null ? no : 1 + round.countingStations.indexWhere((RoundStation each) => each.no == no)}',
     };
     return switch (notice) {
       MateWasFaster(:final MemberId by) when by == round?.me.id => strings.text(
@@ -524,6 +563,16 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       AnswerTooLate() => strings.text('rally.notice.tooLate'),
       ActionsLost() => strings.text('rally.notice.lost'),
     };
+  }
+
+  /// Wer weiter unten liest, erfährt so, dass oben etwas Neues steht. Beim
+  /// Öffnen der Seite sieht man es ohnehin.
+  void _hearNews(RoundSnapshot round, AppStrings strings) {
+    final int newest = round.planned?.news.lastOrNull?.no ?? 0;
+    if (_heard case final int heard when newest > heard) {
+      _say(strings.text('rally.news.arrived'));
+    }
+    _heard = max(newest, _heard ?? 0);
   }
 
   /// Zeichnet neu, sobald die Zeit um ist. Der Stand allein sagt es nicht. Mit
@@ -718,6 +767,26 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       final RallyFailure? failure = await _perform(const EndRound());
       if (failure != null) {
         _sayNow(failureText(strings, failure));
+      }
+    }
+  }
+
+  /// Löscht die geplante Rallye auf allen Handys.
+  Future<void> _erase() async {
+    final AppStrings strings = _strings;
+    if (await askToConfirm(
+          context,
+          title: strings.text('rally.lead.erase.title'),
+          body: strings.text('rally.lead.erase.body'),
+          confirm: strings.text('rally.lead.erase.yes'),
+          cancel: strings.text('rally.ui.cancel'),
+        ) &&
+        mounted) {
+      final RallyFailure? failure = await _perform(const EraseRound());
+      if (mounted) {
+        failure == null
+            ? widget.onClose()
+            : _sayNow(failureText(strings, failure));
       }
     }
   }

@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/open_appointment.dart';
 import 'package:fact_app/features/rally/application/round_sending.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
@@ -16,6 +17,8 @@ import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/round_invite.dart';
 import 'package:fact_app/features/rally/presentation/round_failure_text.dart';
+import 'package:fact_app/features/rally/presentation/widgets/lead_questions.dart';
+import 'package:fact_app/features/rally/presentation/widgets/lead_run_view.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_host_sheet.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_code_card.dart';
@@ -26,7 +29,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 part 'meet_host_home.dart';
-part 'meet_host_run.dart';
 part 'meet_host_start.dart';
 
 /// Wo die Leitung gerade ist. Vor dem Treffen reicht die erste Seite.
@@ -55,7 +57,7 @@ class MeetHost extends ConsumerStatefulWidget {
   /// „Neu auslosen“.
   static const Key againKey = Key('meet-draw-again');
 
-  /// „Rallye absagen“ oder „Runde beenden“.
+  /// „Rallye absagen“.
   static const Key endKey = Key('meet-end');
 
   /// Eine Zeile auf „Deine Rallye“.
@@ -114,7 +116,7 @@ class _MeetHostState extends ConsumerState<MeetHost> {
   /// Mit eigenen Handys: alle, die spielen wollen.
   List<RoundMember> get _players => <RoundMember>[
     for (final RoundMember member in _round.present)
-      if (!member.isLead || _planned.leadPlays) member,
+      if (!member.isHost || _planned.leadPlays) member,
   ];
 
   /// Alle, die ein Team brauchen, als Namen zum Antippen.
@@ -249,36 +251,40 @@ class _MeetHostState extends ConsumerState<MeetHost> {
   }
 
   Future<void> _end() async {
-    final bool isRunning = _round.state == RoundState.running;
     final bool isSure = await confirmRound(
       context,
-      title: _strings.text(
-        isRunning ? 'rally.end.title' : 'rally.meet.cancelTitle',
-      ),
-      body: _strings.text(
-        isRunning ? 'rally.end.body' : 'rally.meet.cancelBody',
-      ),
-      confirm: _strings.text(
-        isRunning ? 'rally.end.confirm' : 'rally.meet.cancel',
-      ),
-      cancel: _strings.text(isRunning ? 'rally.end.cancel' : 'rally.ui.cancel'),
+      title: _strings.text('rally.meet.cancelTitle'),
+      body: _strings.text('rally.meet.cancelBody'),
+      confirm: _strings.text('rally.meet.cancel'),
+      cancel: _strings.text('rally.ui.cancel'),
     );
-    if (!isSure) {
-      return;
+    if (isSure) {
+      await widget.onEnd(const CancelRound());
     }
-    // Nach dem Ende kommt das Ergebnis, nach einer Absage nichts mehr.
-    isRunning
-        ? await _run(const EndRound())
-        : await widget.onEnd(const CancelRound());
   }
+
+  Future<RallyFailure?> _leadOn(RoundAction action) async => await _run(action)
+      ? null
+      : ref.read(openAppointmentProvider).failure ?? const RallyUnavailable();
 
   @override
   Widget build(BuildContext context) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final DateTime now = widget.open.clock?.now ?? _round.serverNow;
-    final bool isRunning = _round.state == RoundState.running;
-    final _Step step = isRunning ? _Step.home : _step;
-    final MeetEdit? edit = isRunning ? null : _edit;
+    if (_round.state == RoundState.running) {
+      return LeadRunView(
+        round: _round,
+        clock: widget.open.clock!,
+        isLive: widget.open.sync == RoundSync.live,
+        notices: widget.notices,
+        backLabel: strings.text('rally.play.back'),
+        invite: widget.invite,
+        onRun: _leadOn,
+        onClose: widget.onClose,
+      );
+    }
+    final _Step step = _step;
+    final MeetEdit? edit = _edit;
     return PopScope<Object?>(
       canPop: step == _Step.home,
       onPopInvokedWithResult: (bool didPop, _) {
@@ -302,7 +308,6 @@ class _MeetHostState extends ConsumerState<MeetHost> {
                 children: <Widget>[
                   ...widget.notices,
                   ...switch (step) {
-                    _ when isRunning => _running(strings, now),
                     _Step.home => _home(strings, now),
                     _Step.missing => _missing(strings),
                     _Step.teams => _teams(strings),

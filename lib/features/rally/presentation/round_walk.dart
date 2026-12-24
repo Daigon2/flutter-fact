@@ -75,7 +75,10 @@ final class RoundWalk {
         default:
       }
     }
-    if (find(_result) case final RoundStation station) {
+    // Was die Leitung geschlossen hat, zählt nicht mehr. Ein Ergebnis dazu
+    // wäre falsch.
+    if (find(_result) case final RoundStation station
+        when station.state != StationState.closed) {
       return ReadingResult(station);
     }
     for (final RoundStation station in round.stations) {

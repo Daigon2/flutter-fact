@@ -107,6 +107,12 @@ extension _Home on _MeetHostState {
               TeamAssignment.fixed => 'rally.meet.split.fixed',
             }),
           ),
+        row(
+          MeetEdit.leads,
+          Icons.supervisor_account_outlined,
+          'rally.lead.leads.row',
+          leadsText(strings, _round),
+        ),
       ]),
       if (!_planned.isTeamPhones && joined > 0)
         RoundPeople(
@@ -164,7 +170,9 @@ extension _Home on _MeetHostState {
       builder: (BuildContext context) => AlertDialog(
         scrollable: true,
         title: Text(roundNameOf(member, _strings)),
-        content: Text(_strings.text('round.room.removeInfo')),
+        content: member.isHost
+            ? null
+            : Text(_strings.text('round.room.removeInfo')),
         actions: <Widget>[
           TextButton(
             onPressed: () => context.pop(),
@@ -175,11 +183,13 @@ extension _Home on _MeetHostState {
               onPressed: () => context.pop(() => onReport(member)),
               child: Text(_strings.text('round.room.report')),
             ),
-          TextButton(
-            onPressed: () =>
-                context.pop(() => _do(_run(RemoveMember(member.id)), 'remove')),
-            child: Text(_strings.text('round.room.remove')),
-          ),
+          if (!member.isHost)
+            TextButton(
+              onPressed: () => context.pop(
+                () => _do(_run(RemoveMember(member.id)), 'remove'),
+              ),
+              child: Text(_strings.text('round.room.remove')),
+            ),
         ],
       ),
     );

@@ -69,6 +69,8 @@ class _ScoreSheet extends ConsumerWidget {
                   isStrong: team.no == round.myTeam,
                 ),
               ),
+          if (round.teams.any((RoundTeam team) => team.points == null))
+            PlayText(strings.text('rally.score.others')),
           StationList(
             round: round,
             onOpen: (RoundStation station) => context.pop(station.no),
@@ -120,7 +122,10 @@ class StationList extends ConsumerWidget {
         for (final RoundStation station in round.stations)
           MergeSemantics(
             child: InkWell(
-              onTap: station.answers.isEmpty || !station.state.isSettled
+              onTap:
+                  station.answers.isEmpty ||
+                      !station.state.isSettled ||
+                      station.state == StationState.closed
                   ? null
                   : () => onOpen(station),
               child: ConstrainedBox(
@@ -147,6 +152,9 @@ class StationList extends ConsumerWidget {
                         StationState.wrong => strings.text('rally.score.wrong'),
                         StationState.skipped => strings.text(
                           'rally.score.skipped',
+                        ),
+                        StationState.closed => strings.text(
+                          'rally.score.closed',
                         ),
                         _ when waiting.contains(station.no) => strings.text(
                           'rally.score.waiting',

@@ -77,6 +77,29 @@ abstract final class PlaySymbols {
     SymbolPart.line(SymbolTone.light, 'M12.2 7.6V12.4L15.4 14.4', 2.4),
   ]);
 
+  /// Uhr: Restzeit, mehr Zeit.
+  static const AppSymbol clock = AppSymbol('clock', <SymbolPart>[
+    SymbolPart(
+      SymbolTone.main,
+      'M2.4 12A9.6 9.6 0 1 1 21.6 12A9.6 9.6 0 1 1 2.4 12Z',
+    ),
+    SymbolPart(
+      SymbolTone.light,
+      'M5.2 12A6.8 6.8 0 1 1 18.8 12A6.8 6.8 0 1 1 5.2 12Z',
+    ),
+    SymbolPart.line(SymbolTone.main, 'M12 7.8V12.2L15 14', 2.2),
+  ]);
+
+  /// Handy: Ersatzhandy, Handy eines Teams.
+  static const AppSymbol phone = AppSymbol('phone', <SymbolPart>[
+    SymbolPart(
+      SymbolTone.main,
+      'M8 2.2H16A2.4 2.4 0 0 1 18.4 4.6V19.4A2.4 2.4 0 0 1 16 21.8H8A2.4 2.4 0 0 1 5.6 19.4V4.6A2.4 2.4 0 0 1 8 2.2Z',
+    ),
+    SymbolPart(SymbolTone.light, 'M7.8 5.2H16.2V17H7.8Z'),
+    SymbolPart.line(SymbolTone.light, 'M11 19.4H13', 1.4),
+  ]);
+
   /// Markierte Stelle im Bild: Finde die Stelle.
   static const AppSymbol spot = AppSymbol('spot', <SymbolPart>[
     SymbolPart.line(
@@ -214,6 +237,8 @@ abstract final class PlaySymbols {
     ear,
     tapFinger,
     clockBack,
+    clock,
+    phone,
     spot,
     finishFlag,
     hill,

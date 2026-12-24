@@ -120,6 +120,8 @@ const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   PlaySymbols.ear: _amber,
   PlaySymbols.tapFinger: _blue,
   PlaySymbols.clockBack: (0xFF6D78F0, 0xFFBCC2FB, null),
+  PlaySymbols.clock: (0xFF6D78F0, 0xFFE4E6FD, null),
+  PlaySymbols.phone: _blue,
   PlaySymbols.spot: (0xFF16914A, 0xFF8FDDAE, null),
   PlaySymbols.hill: (0xFF16914A, 0xFFF5C93C, null),
   PlaySymbols.mountains: _amber,

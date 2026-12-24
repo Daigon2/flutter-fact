@@ -78,6 +78,7 @@ void main() {
       StationState.right: 'Weg 3',
       StationState.wrong: 'Weg 3',
       StationState.skipped: 'Weg 3',
+      StationState.closed: 'Weg 3',
     };
     for (final StationState second in StationState.values) {
       expect(

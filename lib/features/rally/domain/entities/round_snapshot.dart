@@ -179,6 +179,13 @@ final class RoundSnapshot {
   /// jemand keins hat, etwa eine Leitung, die nicht mitspielt.
   int? get myTeam => me.team;
 
+  /// Die Stationen, die zählen, in der Reihenfolge des Teams. Was die Leitung
+  /// geschlossen hat, zählt nirgends mit.
+  List<RoundStation> get countingStations => <RoundStation>[
+    for (final RoundStation station in stations)
+      if (station.state != StationState.closed) station,
+  ];
+
   /// Die erste nicht erledigte Station, oder `null`, wenn es keine gibt.
   RoundStation? get currentStation {
     for (final RoundStation station in stations) {
