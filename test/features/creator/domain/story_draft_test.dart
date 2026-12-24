@@ -109,10 +109,23 @@ void main() {
     });
 
     test('über 64 KB ist zu lang, die Grenze des Servers', () {
-      final StoryDraft huge = ready().copyWith(body: 'ä' * 33000);
+      final StoryDraft huge = ready().copyWith(source: 'ä' * 33000);
       expect(huge.problemIn(languageCode: 'de'), StoryDraftProblem.tooLong);
-      final StoryDraft fits = ready().copyWith(body: 'ä' * 32000);
+      final StoryDraft fits = ready().copyWith(source: 'ä' * 32000);
       expect(fits.problemIn(languageCode: 'de'), isNull);
+    });
+
+    test('der Text darf 10000 Zeichen haben, wie auf dem Server (P121)', () {
+      for (final (int length, StoryDraftProblem? problem)
+          in <(int, StoryDraftProblem?)>[
+            (creatorMaxBody, null),
+            (creatorMaxBody + 1, StoryDraftProblem.tooLong),
+          ]) {
+        expect(
+          ready().copyWith(body: 'ä' * length).problemIn(languageCode: 'de'),
+          problem,
+        );
+      }
     });
   });
 

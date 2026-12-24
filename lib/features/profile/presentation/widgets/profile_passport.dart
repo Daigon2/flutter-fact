@@ -461,7 +461,7 @@ class ProfilePassport extends StatelessWidget {
     builder: (BuildContext context, BoxConstraints constraints) {
       final List<(String, int?, String)> all = <(String, int?, String)>[
         ('📖', facts.facts, 'profil.facts'),
-        ('📸', facts.created, 'profil.created'),
+        ('📝', facts.created, 'profil.created'),
         ('🏅', facts.medals, 'profil.medals'),
         ('🪙', facts.coins, 'profil.coins'),
       ];

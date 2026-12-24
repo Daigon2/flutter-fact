@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:fact_app/features/creator/data/supabase_submission_repository.dart';
+import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/story_terms.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
@@ -167,6 +168,9 @@ void main() {
       expect(await kindFor('22023'), SubmissionFailureKind.invalid);
       expect(await kindFor('40001'), SubmissionFailureKind.conflict);
       expect(await kindFor('XX000'), SubmissionFailureKind.unavailable);
+      // P121: Mindestlänge und Tageslimit.
+      expect(await kindFor('23514'), SubmissionFailureKind.tooShort);
+      expect(await kindFor('54000'), SubmissionFailureKind.limitReached);
     });
 
     test('ohne Konto, mit anderem Konto: keine Anfrage', () async {
@@ -560,6 +564,102 @@ void main() {
     });
   });
 
+  group('heruntergenommen und erschienen (P121)', () {
+    test('die Liste nennt Zeitpunkt und Grund, der Zustand bleibt', () async {
+      Map<String, Object?> item(String id, Object? takenDown) =>
+          <String, Object?>{
+            'id': id,
+            'state': 'approved',
+            'version': 3,
+            'created_at': '2026-12-19T10:00:00+00:00',
+            'title': 'T',
+            'latitude': 48.1,
+            'longitude': 11.5,
+            'taken_down': takenDown,
+          };
+      final List<MySubmission> rows = await (await repository(
+        onRpc: (r) => reply(r, <String, Object?>{
+          'items': <Object?>[
+            item(sub, <String, Object?>{
+              'at': '2026-12-23T10:00:00+00:00',
+              'reason': ' Das Haus ist privat. ',
+            }),
+            item(sub2, null),
+            item(anna, <String, Object?>{'at': 5, 'reason': null}),
+            item(bert, 'x'),
+          ],
+          'next_cursor': null,
+        }),
+      )).mine(anna);
+      expect(rows.map((MySubmission s) => s.state).toSet(), <SubmissionState>{
+        SubmissionState.approved,
+      });
+      expect(rows[0].takenDown, (
+        at: DateTime.utc(2026, 12, 23, 10),
+        reason: 'Das Haus ist privat.',
+      ));
+      expect(rows[1].isPublished, isTrue);
+      // Unlesbar im Einzelnen, aber gesagt ist: sie ist weg.
+      expect(rows[2].takenDown, (at: null, reason: null));
+      expect(rows[3].takenDown, isNull);
+    });
+
+    test('die Geschichte bringt die Fassung ihrer Sprache mit', () async {
+      Future<MyStory> story(Object? published) async => (await repository(
+        onRpc: (r) => reply(r, <String, Object?>{
+          'id': sub,
+          'state': 'approved',
+          'draft_payload': <String, Object?>{
+            'texts': <Object?>[
+              <String, Object?>{
+                'language_code': 'en',
+                'title': 'Pianno',
+                'body': 'It stood here.',
+              },
+            ],
+          },
+          'taken_down': <String, Object?>{'at': null, 'reason': 'Private.'},
+          'published': published,
+        }),
+      )).story(anna, sub);
+      final MyStory read = await story(<String, Object?>{
+        'category_id': 'nat',
+        'texts': <Object?>[
+          <String, Object?>{'language_code': 'de', 'title': 'D', 'body': 'D'},
+          <String, Object?>{
+            'language_code': 'en',
+            'title': 'Piano',
+            'body': 'It stood here.',
+            'source_display': 'Grandma',
+          },
+        ],
+      });
+      expect(read.takenDown?.reason, 'Private.');
+      expect(read.published, (
+        title: 'Piano',
+        body: 'It stood here.',
+        source: 'Grandma',
+        categoryId: 'geo',
+      ));
+      expect(read.isEdited, isTrue);
+      expect(read.asPublished.title, 'Piano');
+      for (final Object? unreadable in <Object?>[
+        null,
+        'x',
+        <String, Object?>{'texts': 'x'},
+        <String, Object?>{
+          'texts': <Object?>[
+            <String, Object?>{'language_code': 'en', 'title': 'Piano'},
+          ],
+        },
+      ]) {
+        final MyStory old = await story(unreadable);
+        expect(old.published, isNull, reason: '$unreadable');
+        expect(old.asPublished.title, 'Pianno');
+      }
+    });
+  });
+
   group('Name und Münzen (P111)', () {
     Future<StoryTerms> termsOf(Object? answer) async =>
         (await repository(onRpc: (r) => reply(r, answer))).terms(anna);
@@ -573,6 +673,11 @@ void main() {
       expect(body(calls.single), isEmpty);
       expect(terms.canShowName, isTrue);
       expect(terms.approvalCoins, 37);
+      expect(terms.takesPlaceName, isFalse, reason: 'ein Server vor P121');
+      expect(
+        (await termsOf(<String, Object?>{'place_name': true})).takesPlaceName,
+        isTrue,
+      );
     });
 
     test('was fehlt oder keinen Sinn ergibt, verspricht nichts', () async {
@@ -802,6 +907,30 @@ void main() {
         contains("jsonb_build_object('id',n.id,'state',n.state)"),
       );
       expect(revisions, contains("errcode='23505'"));
+    });
+
+    test('was nach dem Abschicken geschieht (P121)', () {
+      final String followup = File(
+        'supabase/migrations/20261223115000_story_followup.sql',
+      ).readAsStringSync();
+      expect("'taken_down',case when".allMatches(followup), hasLength(2));
+      expect(followup, contains("'at',coalesce(a.occurred_at,f.updated_at)"));
+      expect(followup, contains("'published',case when s.state='approved'"));
+      expect(followup, contains("'source_display',t.source_display"));
+      expect(followup, contains("'author_name',true,'place_name',true"));
+      expect(followup, contains("errcode='54000'"));
+      // Die Regel der ersten Fassung ist die der App.
+      expect(
+        followup,
+        contains(
+          'configure_submission_rules(10,$creatorMinBody,$creatorMaxBody,'
+          '$creatorMaxTitle,30000,0,',
+        ),
+      );
+      expect(
+        followup,
+        contains("p_payload->>'place_name')>$creatorMaxPlaceName"),
+      );
     });
 
     test('Name und Münzen (P111)', () {

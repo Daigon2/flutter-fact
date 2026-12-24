@@ -1047,9 +1047,9 @@ ProfilePassportFacts _passportFacts(WidgetRef ref) {
               ),
     facts: ref.watch(collectedFactsProvider).length,
     coins: coins,
-    // P123: eigene Geschichten, wie „Meine Geschichten“ sie zählt. Ein Gast
-    // hat keine; ohne Netz ist die Zahl unbekannt.
-    created: account == null ? 0 : ref.watch(myStoriesProvider)?.length,
+    // P123, E-664: eigene Geschichten, die auf der Karte stehen. Ein Gast hat
+    // keine; ohne Netz ist die Zahl unbekannt.
+    created: account == null ? 0 : publishedCount(ref.watch(myStoriesProvider)),
     medals: ref.watch(earnedMedalCountProvider),
     level: passportLevel(ref),
     streakDays: ref.watch(readingStreakProvider),
@@ -1491,7 +1491,7 @@ class MyStoryRoute extends GoRouteData with $MyStoryRoute {
             source: story.source,
             categoryId: story.categoryId,
             // Wie auf der Karte: blass, solange nur du sie siehst.
-            isPale: story.state != SubmissionState.approved,
+            isPale: !story.isPublished,
           ),
           onClose: () => context.canPop()
               ? context.pop()

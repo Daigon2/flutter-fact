@@ -540,6 +540,7 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       languageCode: languageCode,
       cityId: cityId,
       showsName: showsName,
+      namesPlace: ref.read(storyTermsProvider).takesPlaceName,
       drafts: ref.read(creatorDraftProvider.notifier),
       server: ref.read(submissionRepositoryProvider),
       newId: ref.read(creatorOperationIdProvider),
@@ -561,6 +562,8 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       return null;
     } on SubmissionFailure catch (failure) {
       if (failure.kind == SubmissionFailureKind.invalid ||
+          failure.kind == SubmissionFailureKind.tooShort ||
+          failure.kind == SubmissionFailureKind.limitReached ||
           failure.kind == SubmissionFailureKind.superseded) {
         // Abgelehnt, also sicher nicht eingereicht: Änderungen gehen wieder.
         // Schon beim ersten Speichern abgelehnt heißt, der Server hat nichts;
@@ -595,7 +598,7 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
   /// freigeben könnte sie dann niemand (E-279). War sie an diesem Ort schon
   /// einmal unterwegs, gilt, was damals hinausging.
   Future<bool> _knowsCity(StoryDraft draft) async =>
-      draft.attempt?.cityAt(draft.place!) != null ||
+      draft.attempt?.sentAt(draft.place!) != null ||
       ref.read(creatorCitiesKnownProvider) ||
       await ref.read(creatorCitiesLoadProvider)();
 
@@ -619,6 +622,7 @@ class _Sending {
     required this.languageCode,
     required this.cityId,
     required this.showsName,
+    required this.namesPlace,
     required this.drafts,
     required this.server,
     required this.newId,
@@ -631,6 +635,9 @@ class _Sending {
   final String languageCode;
   final String? cityId;
   final bool showsName;
+
+  /// Ob der Server den Namen der Stelle annimmt (P121).
+  final bool namesPlace;
   final CreatorDraft drafts;
   final SubmissionRepository server;
   final String Function() newId;
@@ -643,6 +650,7 @@ class _Sending {
       languageCode: languageCode,
       cityId: cityId,
       canShowName: showsName,
+      canNamePlace: namesPlace,
     ),
   );
 
@@ -859,6 +867,11 @@ final myStoriesProvider = Provider<List<MySubmission>?>((ref) {
   ];
 });
 
+/// Wie viele davon heute auf der Karte stehen, für „Erstellt“ im Pass (E-664).
+/// `null`, solange niemand die Geschichten kennt.
+int? publishedCount(List<MySubmission>? stories) =>
+    stories?.where((MySubmission story) => story.isPublished).length;
+
 /// Lädt „Meine Geschichten“ neu, wenn das Reisebuch aufgeht (E-333).
 final myStoriesRefreshProvider = Provider<MyStoriesRefresh>(MyStoriesRefresh._);
 
@@ -908,6 +921,7 @@ class MyStoriesRefresh {
     for (final MySubmission known in stories) {
       if (known.id == story.id &&
           known.state == story.state &&
+          known.takenDown == story.takenDown &&
           known.revisedBy == story.revisedBy) {
         return;
       }

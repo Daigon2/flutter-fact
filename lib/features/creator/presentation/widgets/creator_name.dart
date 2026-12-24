@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -57,6 +58,9 @@ class CreatorName extends ConsumerWidget {
 
   /// „Ansehen“.
   static const Key nextKey = Key('creator-next');
+
+  /// Eine Sprache der Geschichte.
+  static Key languageKey(String code) => Key('creator-language-$code');
 
   /// Ein Ballon aus dem Strauß.
   static Key categoryKey(String id) => Key('creator-category-$id');
@@ -117,6 +121,14 @@ class CreatorName extends ConsumerWidget {
                     strings.text('creator.name.sourceShown'),
                     style: creatorText(colors, 13),
                   ),
+                  const SizedBox(height: 26),
+                  _Language(
+                    selected:
+                        draft.languageCode ??
+                        ref.watch(appLanguageProvider).code,
+                    onTap: (String code) =>
+                        onEdit((StoryDraft d) => d.inLanguage(code)),
+                  ),
                   const SizedBox(height: 34),
                   Semantics(
                     header: true,
@@ -160,9 +172,14 @@ class CreatorName extends ConsumerWidget {
                   Expanded(
                     child: hasTitle
                         ? const SizedBox.shrink()
-                        : Text(
-                            strings.text('creator.name.missing'),
-                            style: creatorText(colors),
+                        // Wie beim Schreiben: neben der Tastatur ist für mehr
+                        // kein Platz (E-666).
+                        : MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: creatorHeadingMaxScale,
+                            child: Text(
+                              strings.text('creator.name.missing'),
+                              style: creatorText(colors),
+                            ),
                           ),
                   ),
                   const SizedBox(width: 12),
@@ -275,6 +292,75 @@ class CreatorName extends ConsumerWidget {
       ),
     ),
   );
+}
+
+/// In welcher Sprache die Geschichte steht (P121, E-663). Vorgewählt ist die der
+/// App; geraten wird nichts.
+class _Language extends ConsumerWidget {
+  const _Language({required this.selected, required this.onTap});
+
+  final String selected;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final FactColors colors = context.factColors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          strings.text('creator.name.language'),
+          style: creatorQuestion(colors),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: <Widget>[
+            for (final AppLanguage language in AppLanguage.values)
+              Semantics(
+                key: CreatorName.languageKey(language.code),
+                inMutuallyExclusiveGroup: true,
+                checked: language.code == selected,
+                child: Material(
+                  color: language.code == selected
+                      ? colors.ink
+                      : colors.surface3,
+                  shape: const StadiumBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => onTap(language.code),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 6,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: Text(
+                            strings.text('lang.${language.code}'),
+                            style: FactTypography.heading.copyWith(
+                              fontSize: 14,
+                              color: language.code == selected
+                                  ? colors.bg
+                                  : colors.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// Der Fuß mit dem Knopf, darüber höchstens ein Satz.

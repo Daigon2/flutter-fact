@@ -1,6 +1,8 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/features/creator/application/creator_providers.dart';
+import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +25,9 @@ class CreatorProfileHint extends ConsumerWidget {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
     final bool isLarge = hasCreatorLargeText(context);
+    // Ein angefangener Entwurf macht sich hier bemerkbar (P121, E-662).
+    final StoryDraft draft = ref.watch(creatorDraftProvider);
+    final String title = draft.title.trim();
     return Semantics(
       container: true,
       button: true,
@@ -67,12 +72,23 @@ class CreatorProfileHint extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       CreatorHeadline(
-                        strings.text('creator.hint.title'),
+                        strings.text(
+                          draft.hasStory
+                              ? 'creator.hint.draftTitle'
+                              : 'creator.hint.title',
+                        ),
                         size: 18,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        strings.text('creator.hint.body'),
+                        !draft.hasStory
+                            ? strings.text('creator.hint.body')
+                            : title.isEmpty
+                            ? strings.text('creator.hint.draftUntitled')
+                            : strings.text(
+                                'creator.hint.draft',
+                                params: <String, String>{'title': title},
+                              ),
                         style: creatorText(colors),
                       ),
                     ],

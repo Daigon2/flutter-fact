@@ -190,6 +190,11 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
           _ => null,
         },
         showsAuthorName: detail['show_author_name'] == true,
+        takenDown: _takedownOf(detail),
+        published: _publishedOf(
+          detail['published'],
+          languageCode: _text(text['language_code']),
+        ),
       );
     } on Object {
       throw const SubmissionFailure(
@@ -219,6 +224,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         final num coins when coins > 0 => coins.toInt(),
         _ => 0,
       },
+      takesPlaceName: answer['place_name'] == true,
     );
   }
 
@@ -253,6 +259,49 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
     final String? id = _text(raw['id']);
     final SubmissionState? state = SubmissionState.ofName(raw['state']);
     return id == null || state == null ? null : (id: id, state: state);
+  }
+
+  /// Fehlt vor P121 und solange sie auf der Karte steht. Ein unlesbarer
+  /// Zeitpunkt nimmt die Aussage nicht zurück.
+  static StoryTakedown? _takedownOf(Map<String, Object?> row) {
+    final Object? raw = row['taken_down'];
+    if (raw is! Map<String, Object?>) {
+      return null;
+    }
+    final Object? at = raw['at'];
+    return (
+      at: at is String ? DateTime.tryParse(at)?.toUtc() : null,
+      reason: _text(raw['reason']),
+    );
+  }
+
+  /// Die erschienene Fassung in [languageCode]. `null` heißt, die App zeigt die
+  /// eingereichte: ein Server vor P121, oder die Sprache fehlt.
+  static PublishedStory? _publishedOf(
+    Object? raw, {
+    required String? languageCode,
+  }) {
+    if (raw is! Map<String, Object?>) {
+      return null;
+    }
+    final Object? texts = raw['texts'];
+    for (final Object? text
+        in texts is List<Object?> ? texts : const <Object?>[]) {
+      if (text is Map<String, Object?> &&
+          text['language_code'] == languageCode) {
+        final String? title = _text(text['title']);
+        final String? body = _text(text['body']);
+        return title == null || body == null
+            ? null
+            : (
+                title: title,
+                body: body,
+                source: _text(text['source_display']) ?? '',
+                categoryId: storyCategoryOf(_text(raw['category_id'])),
+              );
+      }
+    }
+    return null;
   }
 
   static String? _text(Object? raw) =>
@@ -366,6 +415,7 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
     place: StoryPlace.fromJson(item),
     isReadable: item.containsKey('latitude'),
     revisedBy: _successorOf(item),
+    takenDown: _takedownOf(item),
   );
 
   Future<SubmissionReceipt> _command(
@@ -407,6 +457,8 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         '22023' => SubmissionFailureKind.invalid,
         '40001' => SubmissionFailureKind.conflict,
         '23505' => SubmissionFailureKind.superseded,
+        '23514' => SubmissionFailureKind.tooShort,
+        '54000' => SubmissionFailureKind.limitReached,
         _ => SubmissionFailureKind.unavailable,
       }, '${error.code}');
     } on Exception catch (error) {

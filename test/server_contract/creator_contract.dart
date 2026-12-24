@@ -12,6 +12,7 @@ import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import 'support/device.dart';
 import 'support/world.dart';
@@ -38,7 +39,11 @@ void creatorContract(World Function() world) {
       languageCode: 'de',
       categoryId: 'hist',
       source: 'Stadtarchiv',
-      place: StoryPlace.picked(latitude: 51.5341234, longitude: 9.9357891),
+      place: const StoryPlace(
+        latitude: 51.534123,
+        longitude: 9.935789,
+        name: 'Grüne Gasse',
+      ),
       showsAuthorName: true,
     );
   });
@@ -48,6 +53,42 @@ void creatorContract(World Function() world) {
       languageCode: 'de',
       cityId: world().city.id.value,
       canShowName: true,
+      canNamePlace: true,
+    ),
+  );
+
+  /// Die offene Einreichung [id], wie die Redaktion sie sieht. Blättert durch
+  /// alle Seiten.
+  Future<Map<String, Object?>?> waitingFor(String id) async {
+    Map<String, Object?> cursor = const <String, Object?>{};
+    while (true) {
+      final Map<String, Object?> page = await world().editor.client
+          .rpc<Map<String, Object?>>(
+            'list_open_submissions',
+            params: <String, Object?>{'p_limit': 2, ...cursor},
+          );
+      for (final Object? item in page['items']! as List<Object?>) {
+        if ((item! as Map<String, Object?>)['id'] == id) {
+          return item as Map<String, Object?>;
+        }
+      }
+      final Map<String, Object?>? next =
+          page['next_cursor'] as Map<String, Object?>?;
+      if (next == null) {
+        return null;
+      }
+      cursor = <String, Object?>{
+        'p_after_submitted_at': next['submitted_at'],
+        'p_after_id': next['id'],
+      };
+    }
+  }
+
+  Matcher serverSays(String code) => throwsA(
+    isA<PostgrestException>().having(
+      (PostgrestException e) => e.code,
+      'code',
+      code,
     ),
   );
 
@@ -98,6 +139,7 @@ void creatorContract(World Function() world) {
     final terms = await frida.submissions.terms(frida.id);
     expect(terms.canShowName, isTrue);
     expect(terms.approvalCoins, 50);
+    expect(terms.takesPlaceName, isTrue);
   });
 
   test('speichern, noch einmal senden, ändern und einreichen', () async {
@@ -200,6 +242,22 @@ void creatorContract(World Function() world) {
     );
 
     final SubmissionReceipt third = await submit(await save(revised));
+    // P121: das sieht die Redaktion, und nur sie.
+    final Map<String, Object?> open = (await waitingFor(third.submissionId))!;
+    expect(open['version'], third.version);
+    expect(open['is_mine'], isFalse);
+    expect(open['author_name'], world().usernameOf('frida'));
+    expect(((open['city']! as Map<String, Object?>))['within_reach'], isTrue);
+    expect(
+      ((open['revises']! as Map<String, Object?>))['reason'],
+      'Bitte die Jahreszahl belegen.',
+    );
+    for (final Device other in <Device>[frida, gustav, world().guest]) {
+      await expectLater(
+        other.client.rpc<Object?>('list_open_submissions'),
+        serverSays('42501'),
+      );
+    }
     final Map<String, Object?> approved = await world().editor.command(
       'approve_new_fact_submission',
       <String, Object?>{
@@ -225,6 +283,16 @@ void creatorContract(World Function() world) {
     expect(story.state, SubmissionState.approved);
     expect(story.factId, factId);
     expect(story.reviewNote, isNull);
+    expect(await waitingFor(third.submissionId), isNull);
+    // Sie liest die erschienene Fassung, und ihre Quelle steht daran.
+    expect(story.isPublished, isTrue);
+    expect(story.published, (
+      title: draft.title,
+      body: draft.body,
+      source: 'Stadtarchiv',
+      categoryId: 'hist',
+    ));
+    expect(story.isEdited, isFalse);
   });
 
   test('die Freigabe bringt 50 Münzen, und nur der Autorin', () async {
@@ -238,6 +306,7 @@ void creatorContract(World Function() world) {
     expect(mine.isUserCreated, isTrue);
     expect(mine.authorName, world().usernameOf('frida'));
     expect(mine.contentFor('en').title, 'The door in the courtyard');
+    expect(mine.contentFor('en').source, 'Stadtarchiv');
     for (final Device other in <Device>[gustav, world().guest]) {
       final Fact fact = (await seenBy(other))!;
       expect(fact.isMine, isFalse);
@@ -285,6 +354,28 @@ void creatorContract(World Function() world) {
     await expectLater(
       gustav.moderation.report(const StoryTarget(999999999), ReportReason.spam),
       _moderationFails(ModerationFailureKind.targetGone),
+    );
+  });
+
+  test('„Das stimmt nicht“ nimmt der Server für eine Geschichte an und für '
+      'nichts anderes (P121)', () async {
+    expect(
+      await frida.moderation.report(
+        StoryTarget(world().facts.first.id.value),
+        ReportReason.incorrect,
+      ),
+      ReportOutcome.reported,
+    );
+    final RankedPlayer someone = (await gustav.leaderboard.own(
+      gustav.id,
+      filter: LeaderboardFilter.initial,
+    ))!;
+    await expectLater(
+      frida.moderation.report(
+        PlayerTarget(someone.handle),
+        ReportReason.incorrect,
+      ),
+      throwsA(isA<ModerationFailure>()),
     );
   });
 
@@ -358,6 +449,18 @@ void creatorContract(World Function() world) {
       'p_reason': 'Serververtrag',
     });
 
+    // P121: die Autorin sieht es und liest den Grund.
+    final MySubmission gone = (await frida.submissions.mine(
+      frida.id,
+    )).singleWhere((MySubmission s) => s.takenDown != null);
+    expect(gone.state, SubmissionState.approved);
+    expect(gone.isPublished, isFalse);
+    expect(gone.takenDown!.reason, 'Serververtrag');
+    expect(gone.takenDown!.at, isNotNull);
+    final MyStory story = await frida.submissions.story(frida.id, gone.id);
+    expect(story.takenDown, gone.takenDown);
+    expect(story.published!.title, draft.title);
+
     expect(await seenBy(gustav), isNull);
     expect(await gustav.collection.collectedFactIds(gustav.id), <int>[factId]);
     expect(await gustav.saved.savedFactIds(gustav.id), <int>[factId]);
@@ -398,6 +501,91 @@ void creatorContract(World Function() world) {
       for (int i = 0; i < count; i++) 'Nummer $i',
     });
   });
+
+  test('zu kurz bleibt Entwurf, und die App erfährt warum (P121)', () async {
+    final SubmissionReceipt saved = await save(
+      draft.copyWith(title: 'Kurz', body: '  Zu wenig.  '),
+    );
+    await expectLater(submit(saved), refused(SubmissionFailureKind.tooShort));
+    expect((await listed(saved.submissionId)).state, SubmissionState.draft);
+  });
+
+  test(
+    'von zwölf gleichzeitig abgeschickten gehen zehn durch (P121)',
+    () async {
+      final Device ida = await world().person('ida');
+      final List<SubmissionReceipt> saved =
+          await Future.wait(<Future<SubmissionReceipt>>[
+            for (int i = 0; i < 12; i++)
+              ida.submissions.save(
+                ida.id,
+                submissionId: null,
+                expectedVersion: 0,
+                payload: payloadOf(draft.copyWith(title: 'Ida $i')),
+                operation: newOperationId(),
+              ),
+          ]);
+      final List<Object> answers = await Future.wait(<Future<Object>>[
+        for (final SubmissionReceipt one in saved)
+          ida.submissions
+              .submit(
+                ida.id,
+                submissionId: one.submissionId,
+                expectedVersion: one.version,
+                operation: newOperationId(),
+              )
+              .then<Object>((SubmissionReceipt r) => r.state)
+              .onError<SubmissionFailure>((f, _) => f.kind),
+      ]);
+      expect(
+        answers.where((a) => a == SubmissionState.submitted),
+        hasLength(10),
+      );
+      expect(
+        answers.where((a) => a == SubmissionFailureKind.limitReached),
+        hasLength(2),
+      );
+    },
+  );
+
+  test(
+    'eine Stadt, die zu weit weg liegt, lehnt die Freigabe ab (P121)',
+    () async {
+      final SubmissionReceipt sent = await submit(
+        await save(
+          draft.copyWith(
+            title: 'Weit weg',
+            place: const StoryPlace(latitude: 48.137, longitude: 11.575),
+          ),
+        ),
+      );
+      final Map<String, Object?> city =
+          (await waitingFor(sent.submissionId))!['city']!
+              as Map<String, Object?>;
+      expect(city['within_reach'], isFalse);
+      await expectLater(
+        world().editor.command('approve_new_fact_submission', <String, Object?>{
+          'p_id': sent.submissionId,
+          'p_expected_version': sent.version,
+          'p_quality_score': 2,
+          'p_translations': <Object?>[
+            <String, Object?>{
+              'language_code': 'en',
+              'title': 'Far away',
+              'body': 'Behind the green door was a print shop until 1912.',
+            },
+          ],
+          'p_corrections': null,
+          'p_reason': 'Belegt',
+        }),
+        serverSays('22023'),
+      );
+      expect(
+        (await listed(sent.submissionId)).state,
+        SubmissionState.submitted,
+      );
+    },
+  );
 
   test('was der Server nicht annimmt, heißt ungültig', () async {
     await expectLater(
