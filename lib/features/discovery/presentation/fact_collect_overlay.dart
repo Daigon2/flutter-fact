@@ -67,6 +67,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -81,6 +82,7 @@ import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
+import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_auto_collect.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_images.dart';
 import 'package:fact_app/features/discovery/presentation/fact_balloon_overlay.dart';
@@ -148,7 +150,7 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
     required this.onOpenFact,
     this.nextDouble,
     this.userMarker,
-    this.dailyBalloon,
+    this.dailyCircle,
     this.ownStories,
     this.storyPrompt,
     this.nudge,
@@ -209,10 +211,9 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
   /// Ballons.
   final Widget? userMarker;
 
-  /// Der goldene Tagesballon (P54), über der Figur und unter Münzflug und
-  /// Karte unten. In der Quelle ist er ein Marker im Kartencontainer
-  /// (`z-index: 3`, `index.html:105`), Münzflug und Karte liegen darüber.
-  final Widget? dailyBalloon;
+  /// Die Geschichte des Tages als goldener Kreis (P134), über der Figur und
+  /// unter Münzflug und Karte unten.
+  final Widget? dailyCircle;
 
   /// Die eigenen, noch ungeprüften Geschichten (P107). Der Baustein zeichnet
   /// selbst nichts, er legt eine eigene Überlagerung in die Karte, unter die
@@ -424,6 +425,13 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // P125: der Rundgang.
     ref
       ..listenManual<TourTargets>(tourTargetsProvider, _onTourTargets)
+      ..listenManual<bool>(tourIsWalkingProvider, (_, bool isWalking) {
+        // Der Weg zurück hängt an keinem Stopp und ginge sonst nie weg.
+        if (!isWalking && (_teaser?.isForTour ?? false)) {
+          _onCardFactChange(null);
+          setState(() => _teaser = null);
+        }
+      })
       ..listenManual<TourStopRequest?>(tourStopRequestProvider, (
         TourStopRequest? previous,
         TourStopRequest? next,
@@ -904,34 +912,46 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
 
   /// Die Karte des Rundgangs bittet um Weg oder Sammeln.
   void _onTourStopRequest(TourStopRequest request) {
-    final MapOverlayPoint? point = _latestOverlay?.points
-        .where((MapOverlayPoint point) => point.id == '${request.factId}')
+    MapOverlayPoint? pointOf(int factId) => _latestOverlay?.points
+        .where((MapOverlayPoint point) => point.id == '$factId')
         .firstOrNull;
-    if (point == null) {
+    switch (request) {
+      case TourStopCollect(:final int factId):
+        if (pointOf(factId) case final MapOverlayPoint point) {
+          _handleTap(
+            factId: point.id,
+            factPosition: point.position,
+            style: factBalloonCategoryOf(point.styleId),
+          );
+        }
+      case TourStopWay(:final int factId):
+        if (pointOf(factId) case final MapOverlayPoint point) {
+          _toggleTourWay(
+            point.id,
+            point.position,
+            factBalloonCategoryOf(point.styleId),
+          );
+        }
+      case TourHomeWay(:final MapPosition start):
+        _toggleTourWay(tourHomeWayId, start, null);
+    }
+  }
+
+  void _toggleTourWay(String id, MapPosition to, FactCategoryStyle? style) {
+    if (ref.read(factWayProvider)?.factId == id) {
+      _onCardFactChange(null);
+      setState(() => _teaser = null);
       return;
     }
-    final FactCategoryStyle? style = factBalloonCategoryOf(point.styleId);
-    switch (request) {
-      case TourStopCollect():
-        _handleTap(
-          factId: point.id,
-          factPosition: point.position,
-          style: style,
-        );
-      case TourStopWay() when ref.read(factWayProvider)?.factId == point.id:
-        _onCardFactChange(null);
-        setState(() => _teaser = null);
-      case TourStopWay():
-        _onCardFactChange(point.id);
-        _startWay(
-          _FactTeaser(
-            factId: point.id,
-            position: point.position,
-            style: style ?? unknownFactCategoryStyle,
-            isForTour: true,
-          ),
-        );
-    }
+    _onCardFactChange(id);
+    _startWay(
+      _FactTeaser(
+        factId: id,
+        position: to,
+        style: style ?? unknownFactCategoryStyle,
+        isForTour: true,
+      ),
+    );
   }
 
   /// Ob die App im Vordergrund ist (P29, „nur wenn sichtbar“).
@@ -1105,9 +1125,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
               child: Stack(fit: StackFit.expand, children: <Widget>[marker]),
             ),
           ),
-        // P54: der Tagesballon neben der Figur, über ihr und unter Münzflug
-        // und Karte unten.
-        ?widget.dailyBalloon,
+        ?widget.dailyCircle,
         ?widget.storyPrompt,
         // P123: der goldene Ballon dreht sich, unter den Münzen. Ohne Ort auf
         // dem Bildschirm (Ursprung null) stünde er in der Ecke.
@@ -1191,7 +1209,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         left: FactTeaserCard.horizontalInset,
         right: _cardRightInset(safeBottom),
         bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
-        child: nudge,
+        child: AnchorTarget(
+          anchorId: DiscoveryAnchors.bottomCard,
+          child: nudge,
+        ),
       );
     }
     if (hasTour) {
@@ -1229,14 +1250,17 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       return Positioned(
         right: FactNextPill.rightInset,
         bottom: FactNextPill.bottomOffsetFor(safeBottom),
-        child: FactNextPill(
-          style: card.style,
-          distance: distanceLabel,
-          semanticLabel: strings.text(
-            'map.nfb.expand',
-            params: <String, String>{'d': distanceLabel},
+        child: AnchorTarget(
+          anchorId: DiscoveryAnchors.bottomCard,
+          child: FactNextPill(
+            style: card.style,
+            distance: distanceLabel,
+            semanticLabel: strings.text(
+              'map.nfb.expand',
+              params: <String, String>{'d': distanceLabel},
+            ),
+            onTap: _expandNext,
           ),
-          onTap: _expandNext,
         ),
       );
     }
@@ -1271,7 +1295,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       left: FactTeaserCard.horizontalInset,
       right: _cardRightInset(safeBottom),
       bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
-      child: child,
+      child: AnchorTarget(anchorId: DiscoveryAnchors.bottomCard, child: child),
     );
   }
 
@@ -1360,10 +1384,13 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       left: FactTeaserCard.horizontalInset,
       right: _cardRightInset(safeBottom),
       bottom: FactTeaserCard.bottomOffsetFor(safeBottom),
-      child: MapDailyCard(
-        invite: invite,
-        onOpen: open,
-        onHide: widget.onHideDailyToday,
+      child: AnchorTarget(
+        anchorId: DiscoveryAnchors.bottomCard,
+        child: MapDailyCard(
+          invite: invite,
+          onOpen: open,
+          onHide: widget.onHideDailyToday,
+        ),
       ),
     );
   }

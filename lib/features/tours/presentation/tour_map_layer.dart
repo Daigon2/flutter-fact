@@ -4,23 +4,88 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/presentation/tour_marker_images.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Die Kennung der Marken.
 const String tourStopsOverlayId = 'tours.stops';
 
-/// Die Kennung der Linie.
+/// Die Kennung der Linie beim Einrichten.
 const String tourRouteLineId = 'tours.route';
+
+/// Die Kennung der Linie unterwegs. Eine eigene, weil sie schon liegt, während
+/// die vom Einrichten noch weggeräumt wird.
+const String tourWalkLineId = 'tours.walk';
+
+/// Eine Linie des Rundgangs.
+MapRouteLine tourLine(String id, List<MapPosition> path) => MapRouteLine.styled(
+  id: id,
+  segments: <List<MapPosition>>[path],
+  strokes: <MapLineStroke>[
+    const MapLineStroke(name: 'edge', color: 0xFFFFFFFF, width: 9),
+    MapLineStroke(
+      name: 'line',
+      color: FactColors.light.red.toARGB32(),
+      width: 5,
+      dash: const <double>[1.4, 1.1],
+    ),
+  ],
+);
+
+/// Der echte Weg über alle Stopps, solange jemand unterwegs ist (P142).
+class TourWalkLine extends ConsumerStatefulWidget {
+  /// Erzeugt sie.
+  const TourWalkLine({required this.walk, super.key});
+
+  /// Welcher.
+  final TourWalk walk;
+
+  @override
+  ConsumerState<TourWalkLine> createState() => _TourWalkLineState();
+}
+
+class _TourWalkLineState extends ConsumerState<TourWalkLine> {
+  /// In [dispose] ist `ref` nicht mehr da.
+  late final MapHost _host = ref.read(mapHostProvider);
+
+  void _draw() =>
+      _host.setRouteLine(tourLine(tourWalkLineId, widget.walk.path));
+
+  @override
+  void initState() {
+    super.initState();
+    _draw();
+  }
+
+  @override
+  void didUpdateWidget(TourWalkLine old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.walk, widget.walk)) {
+      _draw();
+    }
+  }
+
+  @override
+  void dispose() {
+    _host.removeRouteLine(tourWalkLineId);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
 
 /// Eine Marke mit ihrem Ort. [id] ist die Nummer des Fakts, `start` ist die
 /// Fahne.

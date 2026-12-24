@@ -93,8 +93,8 @@ Weg nach dem Wechsel.
 Nicht kontobezogen, geprüft und bewusst ohne Zurücksetzen: Sprache,
 Schriftgröße, Audio-Modus, Kartenausrichtung, Standort-Erklärkarte,
 Tutorial und Neulingsmerkung, gesehene Stadt-Intros, die Daily-Schalter und
--Merker am Gerät (`fact_daily_balloon`, `fact_daily_sessions`,
-`fact_daily_hidden`, `fact_daily_last_active`, `fact_daily_intro_seen`,
+-Merker am Gerät (`fact_daily_balloon`,
+`fact_daily_hidden`, `fact_daily_intro_seen`,
 `fact_daily_bubble_day`), die Lösch-Merkung aus P14. Alle gehören dem Gerät,
 wie in `p40-anmeldung-profil.md` und `p22-daily.md` begründet. Das Profil
 zeigt außer Medaillen, Rangliste und Sichtbarkeit keine Kontodaten; ein

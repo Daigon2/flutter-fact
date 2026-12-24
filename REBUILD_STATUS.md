@@ -5941,7 +5941,7 @@ eine Fundstelle.
 | E-541 | **Das Titelbild bremste die Faktenliste um 4 ms je Bild**, bei 300 Bildern um 1,2 Sekunden. Jetzt sind es etwa 0,3 ms. | 2 | behoben im Vorschlag P128 |
 | E-542 | **Englische Nutzer hätten unter dem Titelbild deutschen Text gelesen, und der Alternativtext fehlte ganz.** Jetzt kommen alle Texte je Sprache an, der Lesemodus nutzt sie. | 1 | behoben im Vorschlag P128, im Kopf der Akte fehlt eine Zeile |
 | E-545 | **„Neue Fragen ab Montag“ hieß auf einem Handy mit Londoner Zeit „ab Sonntag“.** Hier waren die Tests grün, erst das CI (UTC) zeigte es. | 2 | behoben (P130) |
-| E-546 | **Ohne Standort gab es auf der Karte keinen Weg zur Geschichte des Tages**, dabei liest man sie zu Hause. | 1 | behoben (P121), der Ballon wird mit P134 zum festen Kreis |
+| E-546 | **Ohne Standort gab es auf der Karte keinen Weg zur Geschichte des Tages**, dabei liest man sie zu Hause. | 1 | behoben (P121), seit P134 ein fester Kreis |
 | E-547 | **Bei großer Schrift lag das Ziel von „Weg zeigen“ hinter der Karte unten.** Sie wird jetzt gemessen statt geschätzt. | 2 | behoben (P121) |
 | E-548 | **Die Fußgängerzone hatte keine Straßenränder, ausgerechnet in der Altstadt.** Unsere Regel für den Kartenstil blendet alle Wege aus, und die Kartendaten führen Fußgängerstraßen als Weg. Die PWA hat denselben Fehler. | 2 | behoben (P132). Rest: kurze goldene Stücke, wo zwei Platzflächen aneinanderstoßen |
 | E-549 | **Das Blatt des Rundgangs steht ohne Bewegung da,** während Fakt, Rätsel und Geschichte des Tages von unten kommen. | 3 | offen (P133) |
@@ -6052,6 +6052,9 @@ eine Fundstelle.
 | E-751 | **Startorte ohne Entfernung standen zu hoch in ihrer Zeile.** | 3 | behoben (P133 S3) |
 | E-752 | **Die Karte zum Zeigen eines Orts sah aus wie eine fremde Karte.** Janek, 24.12.: Es gelten überall die Farben der Hauptkarte, nur die Straßen bleiben schmaler und die Namen sichtbar. | 2 | behoben |
 | E-753 | **Der Kartennachweis stand groß und dauerhaft auf jeder Karte.** Er zeigt jetzt fünf Sekunden „© OpenStreetMap · © OpenMapTiles“ und wird dann ein kleines „i“. Nur im Datenschutz genügt nicht, sagen die Regeln der OSM Foundation. Das „i“ der Bibliothek liegt außerhalb des Bildes; auf iOS ungeprüft. | 3 | behoben, iPhone ansehen |
+| E-755 | **Die Stoppliste nennt je Stück die Luftlinie, die Summe darüber gilt für den echten Weg.** Der Server gibt keine Längen je Teilstück zurück (P142). | 3 | offen, J269 |
+| E-760 | **Auf 320 × 568 mit Schrift 3,0 lief die Karte zum Fakt 6 px über**, schon vor P134. Ihre Handlung wächst jetzt bis 2,3. | 3 | behoben (P134) |
+| E-761 | **Ein weißer Ring allein verschwindet auf hellen Straßen und Häusern.** Um den Tageskreis liegt deshalb eine feine dunkle Linie, geprüft gegen jede Farbe beider Kartenstile. | 3 | behoben (P134) |
 | E-785 | **Reichte die Zeit nicht, nannte der Rundgang eine zu lange.** Er probierte nur 60, 90, 120, 180 und 240 Minuten; im Beispiel P7 genügen 40. | 3 | behoben (P133 S1) |
 | E-786 | **Kleine Städte haben kaum Highlights.** Ab acht Wikipedia-Sprachen bleiben in Passau 1, in Piran 2 und in Göttingen 3 empfohlene Orte. | 3 | offen (J262) |
 | E-790 | **Wurde der rote Knopf unter dem Finger gesperrt, blieb er eingedrückt** und warf eine Ausnahme. | 3 | behoben (P133 S2) |

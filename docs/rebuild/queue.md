@@ -543,10 +543,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   - **S3 ist gebaut** (24.12.2026, hinter `walking-tour`) und am Emulator angesehen. **Vor S4 geht
     Janek den Rundgang am Handy durch.**
   - Offen: J240 bis J246 und J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
-- [ ] **P134 Geschichte des Tages als Kreis** (E12), in derselben Skizze freigegeben. Plan:
-  `p134-tageskreis.md`. Ein Paket, unabhängig von P133. Berührt `map_page.dart` wie S3, deshalb
-  nicht gleichzeitig bauen.
-- [ ] **P142 Echter Fußweg im Rundgang** (Janek, 24.12.2026), in Arbeit. Beim Ziehen am Regler bleibt
+- [x] **P134 Geschichte des Tages als Kreis** (E12). Plan: `p134-tageskreis.md`. Fester goldener
+  Kreis rechts unten, der Ballon mit seinen Regeln ist weg. Am Gerät noch ansehen.
+- [x] **P142 Echter Fußweg im Rundgang** (Janek, 24.12.2026), `p142-rundgang-fussweg.md`. Gebaut,
+  der Lauf mit dem echten Dienst wartet auf den richtigen Schlüssel. Beim Ziehen am Regler bleibt
   die Schätzung aus der Luftlinie; steht der Vorschlag, holt die App einmal den Weg über alle Stopps,
   samt Start und Rückweg (J161 = b). Ohne Dienst bleibt die Schätzung.
 - [?] **P135 Rundgang zum Hören** (Janek, 23.12.2026), nach dem Start. Die Fakten sind zum
@@ -554,16 +554,16 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu
   klären: wer diese Texte schreibt und prüft, was sie kosten, und dass der Ton heute beim
   Sperren des Bildschirms endet (J15).
-- [?] **P140 Symbole statt Emojis** (E11). 224 Stellen zeigen ein Emoji als Symbol, auf dem
-  iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß. Die
-  klickbare Skizze mit drei Varianten liegt Janek vor (J187 bis J189). Empfehlung: eigene
-  Zeichen für Karte, Kategorien und Medaillen, Material Icons für die Bedienung. Erst nach der
-  Auswahl bauen, in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
+- [?] **P140 Symbole statt Emojis** (E11). **Janek, 24.12.2026: alles selbst gezeichnet**, hell und
+  leicht wie Variante A, Lachgesicht, Faltkarte und Tor wie in B. Eine neue Fassung wird gezeichnet,
+  er sieht sie vor dem Einbau. 224 Stellen zeigen ein Emoji als Symbol, auf dem
+  iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß.
+  Gebaut wird in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.
-- [?] **P141 Seite für die Redaktion** (Fund von Tester 5, 24.12.2026). Eingereichte Geschichten
+- [ ] **P141 Seite für die Redaktion**, in Arbeit (Fund von Tester 5, 24.12.2026). Eingereichte Geschichten
   kann heute niemand in einer Oberfläche lesen, freigeben oder ablehnen, es gibt nur die
-  Funktionen am Server. **Vorher das Einreichen nicht für alle öffnen.** Die klickbare
-  Skizze mit drei Varianten liegt Janek vor (J213 bis J217), gebaut wird nach der Auswahl (E10).
+  Funktionen am Server. **Vorher das Einreichen nicht für alle öffnen.** Janek,
+  24.12.2026: in der App, eine Geschichte nach der anderen (J213 = A, J214 bis J217 nach Empfehlung).
   Empfehlung: in der App, eine Geschichte nach der anderen. Bauschritte: Zugriff und Regeln;
   Liste und Einstieg im Profil; Lesen und Zurückgeben; Ballon, Übersetzung und Freigeben;
   zehn Sekunden Rückgängig; Zwischenstand; Gemeldetes und Herunternehmen; Durchspielen am Gerät.
@@ -591,7 +591,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   liegt Janek seit 24.12.2026 vor (J240 bis J246). R14 erst nach P133, weil es dasselbe Blatt
   benutzt. Dann R14 und R16, R15 und R17, R18.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
-  `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 warten auf J149. Server als Entwurf bei Dairen (PR 124 und
+  `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 in Arbeit (J149 = ja). Server als Entwurf bei Dairen (PR 124 und
   125, nie selbst mergen; D46, D47, D59 bis D62).
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
 - [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle

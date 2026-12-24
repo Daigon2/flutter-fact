@@ -846,7 +846,7 @@ gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die s
 | Kommentare, Ortsfragen | J153 bis J157 | `nv1-kommentare-und-guide.md` |
 | Rest | J158, J15 neu | `nv1-restliste.md` |
 
-**Ohne Janeks Ja geht nicht weiter:** J149 (Pakete `image_picker`, `image`, `path_provider`),
+**Ohne Janeks Ja geht nicht weiter:** J149 (Pakete `image_picker`, `image`, `path_provider`, am 24.12.2026 mit Ja beantwortet),
 J144 (Paket `qr`, am 23.12.2026 mit Ja beantwortet), J155 (Kosten für die KI), J161 und J150 (Wortlaut für den Datenschutz).
 Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 
@@ -904,8 +904,8 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   ja, „Audio-Guide an“, und ein zweiter Tipp schaltet ihn aus.
 - **J197 „Spielen“ und „1/2“ im roten Kopf sind etwas blass** (4,2 zu 1 statt 4,5). **Empfehlung:**
   mit P133 dunkler machen.
-- **J198 Der goldene Ballon hat für Vorlesehilfen keine Aktion**, und seine Blase kann unter der
-  Standort-Anzeige liegen. **Empfehlung:** mit dem goldenen Kreis lösen (P134).
+- **J198 ist gelöst:** Der goldene Kreis (P134) ist für Vorlesehilfen ein Knopf, und seine Blase
+  wartet, bis die Standort-Anzeige weg ist.
 - **J199 Der Kartennachweis wächst ab 200 Prozent nur so weit, wie er Platz hat.**
   **Empfehlung:** so lassen.
 - **J200 Lese-Serie nach dem Abmelden behalten?** Heute wird sie gelöscht, und der Dialog sagt es.
@@ -929,17 +929,6 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   Redaktion bestätigt ihn bei der Freigabe.
 - **J211 Passen die neuen Texte rund um eigene Geschichten?** Sie stehen im Protokoll des PR.
   **Empfehlung:** ja.
-- **J213 Wie soll die Redaktion arbeiten (P141)?** A: in der App, eine Geschichte nach der
-  anderen. B: Liste in der App, je Geschichte eine lange Seite. C: zwei Spalten am Computer.
-  **Empfehlung:** A. C später dazu, wenn an vielen Abenden mehr als zehn Geschichten warten.
-- **J214 Abends nur entscheiden und später am Stück übersetzen?** Bis dahin steht die Geschichte
-  nicht auf der Karte. **Empfehlung:** ja.
-- **J215 Soll eine KI die Übersetzung vorschlagen?** **Empfehlung:** ohne anfangen, mit Kopieren
-  in die eigene Übersetzer-App. Bei etwa zehn Geschichten in der Woche neu entscheiden.
-- **J216 Zehn Sekunden „Rückgängig“ nach jeder Entscheidung?** Danach ist sie endgültig.
-  **Empfehlung:** ja.
-- **J217 Ein endgültiges Nein neben „Verbessern lassen“?** Heute bekommt auch Werbung „Überarbeite
-  sie und schick sie wieder ab“. **Empfehlung:** ja, braucht eine kleine Änderung am Server.
 - **J218 Tablets im Play Store vorerst ausschließen?** Die App läuft dort, aber mit winziger
   Schrift und gedehnten Seiten. **Empfehlung:** ja, das lässt sich jederzeit zurücknehmen.
 - **J219 Darf die Ortung in Reisebuch und Profil nach zwei Minuten ruhen?** Nicht bei Audio,
@@ -988,14 +977,6 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J260 Was zeigt „Station dazunehmen“ bei „Selbst planen“ (P133)?** Geschichten haben in der App
   keinen Ortsnamen, nur Titel und Anreißer, und der Titel verrät manchmal die Lösung.
   **Empfehlung:** Anreißer, Kategorie und Entfernung, den Titel nur bei „Ich leite nur“.
-- **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
-  gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
-  **Empfehlung:** C, kein neues Paket nötig.
-- **J188 Neue Motive?** Laterne statt Totenkopf bei „Dunkel & Kriminell“, weil dort auch der
-  9. November steht. Schüssel statt Bierkrug, weil es mehrere Städte gibt. Stadttor statt Tokyo
-  Tower bei „Architektur“. **Empfehlung:** ja.
-- **J189 Emojis bei Stickern, Herz und Podestplätzen behalten?** **Empfehlung:** vorerst ja,
-  Medaillen und Stufen aber zeichnen.
 
 ### J135 Zurückwischen auf dem iPhone bei Fakt, Rätsel und Geschichte des Tages
 **Lage (P123):** Die drei Seiten schieben sich jetzt wie im Prototyp von unten herein. Das Wischen
@@ -1196,7 +1177,30 @@ noch hier. Wenn du ihn behalten willst, kopiere ihn jetzt. Danach ist er weg.“
 Geschichten liegen, und „Drei Stopps bleiben mindestens.“ beim Streichen.
 **Empfehlung, so gebaut:** beide so lassen.
 
-### Beantwortet am 24.12.2026: J161, J265, J267
+### J268 Was sagt der Rundgang, wenn der echte Weg deutlich länger dauert als gewünscht?
+**Lage (P142):** Ab 15 Prozent und zehn Minuten mehr steht da: „Zu Fuß dauert das etwa … Minuten
+länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“
+**Empfehlung, so gebaut:** der Satz. Die App streicht nichts von selbst.
+
+### J269 Sollen auch die Entfernungen in der Stoppliste vom echten Weg kommen (E-755)?
+**Lage (P142):** Die Summe gilt für den echten Weg, die einzelnen Stücke sind noch Luftlinie.
+**Empfehlung:** ja, der Server gibt die Längen dann mit. Erst nach dem ersten Test mit dem
+echten Dienst.
+
+### Beantwortet am 24.12.2026: J149, J161, J187 bis J189, J213 bis J217, J265, J267, J271
+- **J149 (Janek):** Ja, die drei Pakete für Fotos dürfen hinein.
+- **J187 (Janek):** Alles selbst gezeichnet, damit es überall gleich aussieht. Hell und leicht wie
+  A, ohne dunkle Scheibe, nicht so groß wie B; Lachgesicht, Faltkarte und Tor wie in B. Er sieht
+  die neue Fassung vor dem Einbau.
+- **J188, J189 (nach Empfehlung):** Laterne statt Totenkopf, Schüssel statt Bierkrug, Stadttor statt
+  Tokyo Tower. Sticker, Herz und Podestplätze behalten vorerst ihr Emoji, Medaillen und Stufen nicht.
+- **J213 = A (Janek):** Redaktion in der App, eine Geschichte nach der anderen.
+- **J214 bis J217 (nach Empfehlung):** Erst entscheiden, später am Stück übersetzen. Ohne KI, mit
+  Kopieren und Einfügen. Zehn Sekunden „Rückgängig“ nach jeder Entscheidung. Ein endgültiges Nein
+  neben „Verbessern lassen“, sobald der Server es kennt.
+- **J271 (nach Empfehlung):** Die Blase am Tageskreis sagt „Jeden Morgen steht hier eine neue
+  Geschichte. Tipp drauf!“, denn der Kreis schwebt nicht mehr.
+- **Functions (Janek):** `walking-route` und `place-search` sind eingespielt.
 - **J161 = b (Janek):** Der ganze Rundgang samt Startpunkt und Rückweg darf über unseren Server an
   openrouteservice gehen. Der Datenschutztext bekommt dafür einen Satz mehr (P142).
 - **J265 (nach Empfehlung):** Der Mindestabstand der Stopps gibt nach, wenn viel Zeit übrig bleibt.

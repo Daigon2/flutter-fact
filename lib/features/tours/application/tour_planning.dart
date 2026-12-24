@@ -194,13 +194,15 @@ final Provider<Object> _basisProvider = Provider<Object>(
 ///
 /// Neben [TourPlanning], weil ein Wechsel des Kontos die Antworten verwirft,
 /// das Blatt aber offen lässt.
-final NotifierProvider<_SheetOpen, bool> _sheetOpenProvider =
-    NotifierProvider<_SheetOpen, bool>(_SheetOpen.new);
+final NotifierProvider<TourSheetOpen, bool> tourSheetOpenProvider =
+    NotifierProvider<TourSheetOpen, bool>(TourSheetOpen.new);
 
-class _SheetOpen extends Notifier<bool> {
+/// Siehe [tourSheetOpenProvider].
+class TourSheetOpen extends Notifier<bool> {
   @override
   bool build() => false;
 
+  /// Merkt sich, ob es offen ist.
   void set({required bool isOpen}) => state = isOpen;
 }
 
@@ -259,7 +261,7 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
   /// Das Blatt geht auf, bei der ersten Frage. Liegt schon ein Vorschlag da,
   /// gelten seine Antworten, und die Übersicht ist gleich zu sehen.
   void open() {
-    ref.read(_sheetOpenProvider.notifier).set(isOpen: true);
+    ref.read(tourSheetOpenProvider.notifier).set(isOpen: true);
     _pause?.cancel();
     _pause = null;
     if (_proposed case final TourPlan plan) {
@@ -271,7 +273,7 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
   }
 
   /// Das Blatt ist zu. Die Antworten bleiben, wie sie sind (F8).
-  void close() => ref.read(_sheetOpenProvider.notifier).set(isOpen: false);
+  void close() => ref.read(tourSheetOpenProvider.notifier).set(isOpen: false);
 
   void _showProposal(TourPlan plan) {
     _isFirstChoiceDue = false;
@@ -299,7 +301,7 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
   /// Nur bei offenem Blatt und in einer Stadt: Vorher stehen Ort und
   /// Geschichten noch nicht fest, und neben der Stadt gäbe es gar keine Felder.
   void _chooseFirst() {
-    if (!ref.read(_sheetOpenProvider) ||
+    if (!ref.read(tourSheetOpenProvider) ||
         ref.read(tourCityProvider) == null ||
         !ref.read(allFactsProvider).hasValue ||
         // Ein wiederhergestellter Vorschlag bringt seine Antworten mit.

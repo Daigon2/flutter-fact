@@ -190,7 +190,7 @@ S4: 149 m und 150 m Abstand, S5: unbekannte Stadt, jeweils Abbruch mit Grund (be
 | N5 | Rundgang läuft; Jagd läuft | Jagd gestartet, bejaht und verneint; Rundgang gesucht | erst gelöscht, dann geschrieben; nichts geändert; Umschalter fehlt (E-482) |
 | N6 | beide Stände liegen da | App geöffnet | Jagd läuft, Rundgang danach |
 | N7 | Weg wird gezeigt | Stopp erreicht, ausgelassen | Weg weg, keine neue Anfrage |
-| N8 | Rückweg | Karte offen | Luftlinie und Richtung, keine Anfrage, kein Knopf |
+| N8 | Rückweg | Karte offen; „Weg zeigen“ getippt; beendet | Luftlinie und Richtung, keine Anfrage; Fußweg zum gerundeten Start (P142); Weg weg |
 | N9 | Stopp in Reichweite | Sammeln vorgemerkt; vom Server abgelehnt | erreicht; erreicht wie der Fakt selbst (E-481) |
 | N10 | laufend | Tagesgeschichte, Begrüßung, Creator-Druck, eigene Geschichten | nichts davon auf der Karte, nach dem Ende wieder da |
 | N11 | laufend | Ballon eines Stopps getippt | Teaserkarte ohne Kaufhinweis |

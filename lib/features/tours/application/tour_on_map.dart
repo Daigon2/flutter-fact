@@ -5,6 +5,9 @@
 library;
 
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_plan.dart';
+import 'package:fact_app/features/tours/application/tour_planning.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,6 +73,29 @@ final Provider<TourTargets> tourTargetsProvider = Provider<TourTargets>((ref) {
     );
   }
   return (due: null, open: const <int>{});
+});
+
+/// Der echte Fußweg über alle Stopps, wenn er bekannt und gerade zu sehen ist
+/// (P142): in der Übersicht, bei den Stopps und unterwegs zum nächsten Stopp.
+/// Bei der Zeitfrage gilt die Schätzung.
+///
+/// Solange es ihn gibt, nennt die Karte seinen Dienst.
+final Provider<TourWalk?> tourWalkOnMapProvider = Provider<TourWalk?>((ref) {
+  switch (ref.watch(tourOnMapProvider)) {
+    case TourRunning(:final TourRun run) when run.phase == TourPhase.underway:
+      return ref.watch(tourWalksProvider).between(run.start, <int>[
+        for (final TourRunStop stop in run.stops) stop.factId,
+      ]);
+    case TourProposed(:final TourPlan plan)
+        when ref.watch(tourSheetOpenProvider):
+      final TourPlanning wish = ref.watch(tourPlanningProvider);
+      return wish.draft == null &&
+              (wish.step == TourStep.overview || wish.step == TourStep.stops)
+          ? ref.watch(tourWalksProvider).of(plan)
+          : null;
+    case _:
+      return null;
+  }
 });
 
 /// Was die Akte des Fakts zum Rundgang sagt.

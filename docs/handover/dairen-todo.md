@@ -18,7 +18,7 @@ In this order. Everything below this section is detail and background.
 | 4 | Review **draft PR #130, delete an account inside the app**, and answer D74 to D79. Start with `docs/rebuild/p79-vorschlag-konto-loeschen.md` in that PR | the only draft that version 1 needs: both stores require deletion in the app | Must before store, 1 |
 | 5 | GitHub: protected environment `release` and its secrets, as soon as Janek hands you the values | needed for the first store build | Must before store, 2 |
 | 6 | Choose macOS access and run a first iOS build | the iOS app has never been built, first builds nearly always need fixes | Must before store, 3 |
-| 7 | Deploy `walking-route` and `place-search`. The secret `ORS_API_KEY` is set (Janek, 24.12.2026, a new key) | until then the app shows the straight line instead of the footpath | Should, 2 |
+| 7 | Nothing to deploy: `walking-route` (with the field `stops`) and `place-search` are live since 24.12.2026. The value of `ORS_API_KEY` still has to be corrected, Janek does that | until then the app shows the straight line instead of the footpath | done, except the key |
 | 8 | Look over the migrations you have not reviewed, run the advisors, close PR #97 | they are live since 23.12.2026; fixes only as new files | "Update 23.12.2026" |
 
 Can wait until after launch: D36 (P106) and D37.
@@ -134,8 +134,8 @@ once they are on, so they need more thought.
   `docs/architecture/offline-and-sync.md` should then say "on the phone only". Recommendation: yes, after Janek's
   answer to J187 (P140): with drawn symbols the column `emoji` goes away before the merge.
 - **D41:** the new field `stops` in `walking-route`: a whole tour in one request, not up to twelve. The old question works as
-  before. Recommendation: accept the code, let the app use it only when the free quota (2,000 a day) gets tight, and only after
-  Janek has decided on the sentence in the privacy text (J161).
+  before. Janek decided on 24.12.2026 to use it (J161, P142): the code is in `main` and deployed, the draft #127 no longer needs
+  to carry it. Nothing to do.
 - **D66:** where should "this is a highlight of the city" live? The new design of the tour setup (P133) needs it, and it is in no proposal yet.
   Recommendation: a flag at the fact with its own editor command, in a small migration once the design is final.
   The design is final since 24.12.2026 (`p133-einrichten.md`, section 5). Until the field exists, the app ships a short list.
@@ -203,7 +203,7 @@ What the two of you agreed, so nobody has to ask again:
 
 | Name | Where it belongs | Who has the value |
 |---|---|---|
-| `ORS_API_KEY` | Supabase, Edge Function secrets | done, Janek set a new key on 24.12.2026 |
+| `ORS_API_KEY` | Supabase, Edge Function secrets | the name is there, the value is still wrong (24.12.2026), Janek enters the key again |
 | `SENTRY_DSN` | GitHub, protected environment `release` | Janek, once the Sentry project exists |
 | `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD` | GitHub, protected environment `release` | Janek creates the upload key |
 | SMTP host, port, user, password | Supabase, Authentication, SMTP settings | Janek, from the mail provider |
@@ -418,9 +418,9 @@ Functions. The first, large round runs before that on an emulator with a local S
    to do unless you object.
 2. **ORS account (P41).** Free plan, key only in the Edge Function environment,
    host `api.heigit.org`. The two functions `walking-route` and `place-search` are
-   built and in the repository. To switch them on:
-   1. Done on 24.12.2026: Janek set `ORS_API_KEY` with a new key.
-   2. `npx supabase@2.116.0 functions deploy walking-route place-search --project-ref ulnhwlynoecztcykbqtj`
+   deployed since 24.12.2026 (Janek approved it). Still open:
+   1. Janek enters the value of `ORS_API_KEY` again. No new deployment is needed.
+   2. After a change of the code: `npx supabase@2.116.0 functions deploy walking-route place-search --use-api --project-ref ulnhwlynoecztcykbqtj`
    3. In the app tap "Weg zeigen". The line above the map must say "zu Fuß" instead of
       "Luftlinie".
 

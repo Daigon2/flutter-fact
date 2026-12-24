@@ -104,6 +104,14 @@ final class TourPlan {
   /// Was jemand aus dieser Route entfernt hat.
   final Set<FactId> removed;
 
+  /// Der Rundweg als Folge gerader Stücke: Start, alle Stopps, Start.
+  late final List<MapPosition> ring =
+      List<MapPosition>.unmodifiable(<MapPosition>[
+        start.position,
+        for (final Fact stop in stops) tourStopPosition(stop),
+        start.position,
+      ]);
+
   /// Alle Teilstücke in Metern Luftlinie, auch hin und zurück.
   late final List<double> legsInMeters = _legs();
 
@@ -136,11 +144,6 @@ final class TourPlan {
     if (stops.isEmpty) {
       return const <double>[];
     }
-    final List<MapPosition> ring = <MapPosition>[
-      start.position,
-      for (final Fact stop in stops) tourStopPosition(stop),
-      start.position,
-    ];
     return <double>[
       for (int i = 1; i < ring.length; i++)
         ring[i - 1].distanceInMetersTo(ring[i]),

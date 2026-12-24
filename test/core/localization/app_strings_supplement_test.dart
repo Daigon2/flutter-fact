@@ -948,6 +948,8 @@ void main() {
         'walk.start.moveMap',
         'walk.note.proposal',
         'walk.note.meters',
+        'walk.note.onFoot',
+        'walk.note.longer',
         'walk.note.open',
         'walk.stopsGone',
         'walk.allCollected',
@@ -1116,6 +1118,9 @@ void main() {
         'moderation.blocks.playerScopeWithComments',
         'moderation.blocks.liftPlayerBodyWithComments',
         'comments.name.hint',
+        'daily.circle.intro',
+        'daily.circle.label',
+        'daily.circle.months',
       });
     });
 
@@ -1584,7 +1589,8 @@ void main() {
           'ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. '
           'Solange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er '
           'über unseren Server an den Dienst openrouteservice, der den Fußweg '
-          'berechnet. Eine Geschichte, die du selbst einreichst, speichern wir '
+          'berechnet. Planst du einen Rundgang, geht auch dessen Startpunkt '
+          'dorthin. Eine Geschichte, die du selbst einreichst, speichern wir '
           'mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle '
           'auf der Karte wählst.',
         );
@@ -1595,7 +1601,8 @@ void main() {
           'needs it. When you collect a story, we use it to check that you are '
           'really there. While you have FACT show you the way to a story, it '
           'goes through our server to openrouteservice, a service that works '
-          'out the walking route. A story you submit yourself is saved with '
+          'out the walking route. When you plan a tour, its starting point '
+          'goes there too. A story you submit yourself is saved with '
           'its place. That is your location unless you pick a different spot '
           'on the map.',
         );

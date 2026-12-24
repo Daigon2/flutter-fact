@@ -1,6 +1,7 @@
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/app/tours/tours_on_main_map.dart';
+import 'package:fact_app/core/anchors/anchor_scope.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -16,6 +17,7 @@ import 'package:fact_app/features/discovery/application/map_daily_providers.dart
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
+import 'package:fact_app/features/discovery/domain/map_daily_speech_store.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
@@ -80,6 +82,9 @@ class TourMapHarness {
 
   /// Was heute eingeladen wird.
   MapDailyInvite? daily;
+
+  /// Was der Kreis der Tagesgeschichte schon gesagt hat.
+  MapDailySpeechStore speech = InMemoryMapDailySpeechStore();
 
   /// Was die App noch neben die Karte legt.
   List<Widget> extras = const <Widget>[];
@@ -212,6 +217,8 @@ class TourMapHarness {
           if (server case final CollectFactService server)
             collectFactServiceProvider.overrideWithValue(server),
           mapDailyInviteProvider.overrideWith((ref) => daily),
+          mapDailySpeechStoreProvider.overrideWithValue(speech),
+          mapDailyClockProvider.overrideWithValue(() => now),
           allFactsProvider.overrideWith(
             (ref) async => <Fact>[
               for (final Fact fact in facts)
@@ -233,6 +240,8 @@ class TourMapHarness {
         ],
         child: MaterialApp(
           theme: FactTheme.light(),
+          // Wie in der App: darüber messen sich die Teile der Karte.
+          builder: (_, Widget? child) => AnchorScope(child: child!),
           home: Scaffold(
             extendBody: true,
             body: Stack(

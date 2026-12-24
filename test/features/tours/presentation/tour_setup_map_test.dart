@@ -6,6 +6,7 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/features/tours/presentation/tour_dots.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
@@ -22,6 +23,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
+import '../fake_tour_walks.dart';
 import '../tour_answers.dart';
 import '../tour_fixtures.dart';
 import 'tour_harness.dart';
@@ -398,6 +400,76 @@ void main() {
       expect(phone.container.read(tourPlanningProvider).focus, stop.id);
       expect(onScreen(tourStopPosition(stop)).dx, closeTo(195, 1));
       expectInFreeStrip(tester, tourStopPosition(stop));
+    });
+  });
+
+  group('der echte Weg (P142)', () {
+    late FakeTourWalks server;
+    late List<MapPosition> streets;
+    setUp(() {
+      phone
+        ..walks = server = FakeTourWalks()
+        ..facts = () async => <Fact>[
+          for (int i = 1; i <= 4; i++) factAt(i, north: i * 200),
+        ];
+      // Weit im Westen herum.
+      streets = <MapPosition>[
+        for (final (double north, double west) in const <(double, double)>[
+          (0, 700),
+          (400, 900),
+          (800, 700),
+        ])
+          tourStopPosition(factAt(1, north: north, east: -west)),
+      ];
+    });
+
+    List<MapPosition> line() =>
+        phone.map.lines[tourRouteLineId]!.segments.single;
+
+    for (final Size size in const <Size>[Size(390, 844), Size(375, 640)]) {
+      testWidgets('die Linie folgt ihm, und er liegt frei, ${size.height} '
+          'hoch', (tester) async {
+        await phone.pump(tester, size: size);
+        await go(tester, phone.planning.answerAll);
+        final TourPlan plan = (phone.state! as TourProposed).plan;
+        expect(line(), plan.ring);
+        await tester.pump(tourWalkPause);
+        server.calls.single.answer(streets);
+        await tester.pump();
+        // In einem Zug, die Linie wächst nicht noch einmal.
+        await tester.pump();
+        expect(line(), <MapPosition>[
+          plan.start.position,
+          ...streets,
+          plan.start.position,
+        ]);
+        await tester.pump(change);
+        for (final MapPosition at in <MapPosition>[...streets, ...plan.ring]) {
+          expectInFreeStrip(tester, at);
+        }
+        expect(lastTrip().keepsPitch, isTrue);
+        // Bei der Zeitfrage gilt wieder die Schätzung.
+        await go(tester, () => phone.planning.edit(TourStep.minutes));
+        expect(line(), plan.ring);
+        await go(tester, phone.planning.back);
+        expect(line(), hasLength(streets.length + 2));
+        expect(server.calls, hasLength(1));
+      });
+    }
+
+    testWidgets('liegt er schon im Bild, bleibt die Karte stehen', (
+      tester,
+    ) async {
+      await phone.pump(tester);
+      await go(tester, phone.planning.answerAll);
+      await tester.pump(tourWalkPause);
+      final int trips = phone.map.intents.length;
+      final List<MapPosition> ring = (phone.state! as TourProposed).plan.ring;
+      server.calls.single.answer(<MapPosition>[ring[1], ...ring]);
+      await tester.pump();
+      await tester.pump(change);
+      expect(line(), hasLength(ring.length + 3));
+      expect(phone.map.intents, hasLength(trips));
     });
   });
 

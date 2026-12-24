@@ -19,7 +19,7 @@ import 'package:fact_app/features/discovery/presentation/location_status_layer.d
 import 'package:fact_app/features/discovery/presentation/map_atmosphere.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/map_city_orbs.dart';
-import 'package:fact_app/features/discovery/presentation/map_daily_balloon.dart';
+import 'package:fact_app/features/discovery/presentation/map_daily_circle.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/map_walk_trail.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_beacon_providers.dart';
@@ -250,7 +250,7 @@ class MapPage extends ConsumerStatefulWidget {
   /// `city/presentation` (Regel 8). Ohne Ziel ist die Pille kein Knopf.
   final VoidCallback? onShowCities;
 
-  /// Öffnet die Geschichte des Tages, Ziel von Ballon und Karte unten (P54).
+  /// Öffnet die Geschichte des Tages, Ziel von Kreis und Karte unten (P54).
   ///
   /// Nullbar aus demselben Grund wie [onShowCities]: `/daily` gehört dem
   /// Feature `daily`, und dieses Feature sieht es nicht. Ohne Ziel gibt es
@@ -1439,11 +1439,11 @@ class _MapPageState extends ConsumerState<MapPage> {
               tapLabel: ref.watch(appStringsProvider).text('map.avatarTapAria'),
             ),
           ),
-          // P54: der Tagesballon. Er beobachtet Einladung, Ortung und Kamera
-          // selbst, dieser Bildschirm baut dafür nie neu.
-          dailyBalloon: switch (widget.onOpenDaily) {
+          // P134: Er beobachtet die Einladung selbst, dieser Bildschirm baut
+          // dafür nie neu.
+          dailyCircle: switch (widget.onOpenDaily) {
             final VoidCallback open when !ref.watch(mapHasTourProvider) =>
-              MapDailyBalloon(onOpen: open),
+              MapDailyCircle(onOpen: open),
             _ => null,
           },
           ownStories: widget.ownStories,

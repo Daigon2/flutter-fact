@@ -6,6 +6,8 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/services/links/legal_links.dart';
 import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
@@ -38,9 +40,9 @@ class MapAttribution extends ConsumerStatefulWidget {
   /// Das Kachelschema. Seine Lizenz verlangt die Nennung.
   static const String schemaCredit = '© OpenMapTiles';
 
-  /// Der Dienst hinter dem Fußweg (P41). Seine Bedingungen verlangen die
-  /// Nennung, sobald ein Weg von ihm zu sehen ist; OpenStreetMap als Quelle der
-  /// Daten steht ohnehin da.
+  /// Der Dienst hinter dem Fußweg zu einem Ziel (P41) und über einen ganzen
+  /// Rundgang (P142). Seine Bedingungen verlangen die Nennung, sobald ein Weg
+  /// von ihm zu sehen ist; OpenStreetMap als Quelle der Daten steht ohnehin da.
   static const String routeCredit = '© openrouteservice by HeiGIT';
 
   /// Abstand über der Tab-Leiste.
@@ -121,13 +123,25 @@ class _MapAttributionState extends ConsumerState<MapAttribution> {
   Widget build(BuildContext context) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    ref.listen(wayRouteProvider.select((WayRoute route) => route.kind), (
-      WayRouteKind? _,
-      WayRouteKind kind,
-    ) {
-      // Ein neuer Dienst ist zu sehen, also steht auch sein Name wieder da.
-      if (kind == WayRouteKind.onFoot) _show();
-    });
+    // Ein neuer Dienst ist zu sehen, also steht auch sein Name wieder da: beim
+    // Weg zu einem Ziel und beim Weg über einen ganzen Rundgang (P142).
+    ref
+      ..listen(wayRouteProvider.select((WayRoute route) => route.kind), (
+        WayRouteKind? _,
+        WayRouteKind kind,
+      ) {
+        if (kind == WayRouteKind.onFoot) _show();
+      })
+      ..listen(tourWalkOnMapProvider, (_, TourWalk? walk) {
+        if (walk != null) _show();
+      });
+    final bool showsWay = ref.watch(
+      wayRouteProvider.select(
+        (WayRoute route) => route.kind == WayRouteKind.onFoot,
+      ),
+    );
+    final bool showsRoute =
+        ref.watch(tourWalkOnMapProvider) != null || showsWay;
     // Wer sich die Karte vorlesen lässt, findet den Nachweis immer.
     if (!_isOpen && !MediaQuery.accessibleNavigationOf(context)) {
       return _InfoButton(
@@ -135,11 +149,6 @@ class _MapAttributionState extends ConsumerState<MapAttribution> {
         onTap: _show,
       );
     }
-    final bool showsRoute = ref.watch(
-      wayRouteProvider.select(
-        (WayRoute route) => route.kind == WayRouteKind.onFoot,
-      ),
-    );
     final String label =
         '${showsRoute ? '${MapAttribution.routeCredit} · ' : ''}'
         '${MapAttribution.dataCredit} · '

@@ -30,6 +30,12 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     ),
     // P133: kürzer, und so spricht auch jemand.
     'tour.genre.people.label': (was: 'Persönlichkeit', now: 'Menschen'),
+    // P134: aus dem Ballon neben der Figur ist ein Kreis mit festem Platz
+    // geworden.
+    'daily.settingSub': (
+      was: 'Goldener Ballon neben deiner Figur',
+      now: 'Goldener Kreis auf der Karte',
+    ),
   },
   AppLanguage.en: <String, ({String was, String now})>{
     'audio.dialog.activate': (was: 'Activate', now: 'Turn on'),
@@ -139,7 +145,7 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     ),
     'daily.settingSub': (
       was: 'Golden balloon next to your character',
-      now: 'Golden balloon next to your avatar',
+      now: 'Gold circle on the map',
     ),
     'fact.collect': (
       was: '✓ Collect fact · +{coins} coins · +{xp} XP',

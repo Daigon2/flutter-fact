@@ -4,9 +4,11 @@ library;
 
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/shell/planning_mode.dart';
+import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
+import 'package:fact_app/features/discovery/domain/walking_routes.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
@@ -28,6 +30,7 @@ import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/presentation/tour_overlay.dart';
 import 'package:fact_app/features/tours/presentation/tour_pin.dart';
 import 'package:fact_app/features/tours/presentation/tour_underway.dart';
+import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -112,9 +115,11 @@ class ToursOnMainMap extends ConsumerWidget {
     final TourStopRequestNotifier requests = ref.read(
       tourStopRequestProvider.notifier,
     );
+    final String? way = ref.watch(factWayProvider)?.factId;
     return TourMapLink(
       isCardOpen: ref.watch(factCardTargetProvider) != null,
-      wayTo: int.tryParse(ref.watch(factWayProvider)?.factId ?? ''),
+      wayTo: int.tryParse(way ?? ''),
+      isHomeWayShown: way == tourHomeWayId,
       wayLength: wayLengthText(
         ref.watch(wayRouteProvider),
         ref.watch(appStringsProvider),
@@ -122,6 +127,14 @@ class ToursOnMainMap extends ConsumerWidget {
       canCollect: (FactId id) => _canCollect(stops[id.value], fix),
       onWay: (FactId id) => requests.toggleWay(id.value),
       onCollect: (FactId id) => requests.collect(id.value),
+      // Der Start kann die eigene Haustür sein: Er geht so gerundet hinaus wie
+      // der eigene Standort.
+      onHomeWay: (MapPosition start) {
+        final WalkingPoint home = coarseWalkingPoint(walkingPointOf(start));
+        requests.toggleHomeWay(
+          MapPosition(latitude: home.latitude, longitude: home.longitude),
+        );
+      },
     );
   }
 
