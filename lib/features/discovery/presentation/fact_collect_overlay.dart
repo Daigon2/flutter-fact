@@ -1089,7 +1089,12 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         // P30: die Figur vor allen Pins und unter Münzflug und Karte, siehe
         // [FactCollectOverlay.userMarker].
         if (widget.userMarker case final Widget marker)
-          _YieldsTapsTo(layer: _balloonLayerKey, child: marker),
+          _YieldsTapsTo(
+            layer: _balloonLayerKey,
+            // Ein eigener Stapel: die Figur setzt ihre Lage mit `Positioned`,
+            // und das versteht nur ein Stapel direkt darüber (E-610).
+            child: Stack(fit: StackFit.expand, children: <Widget>[marker]),
+          ),
         // P54: der Tagesballon neben der Figur, über ihr und unter Münzflug
         // und Karte unten.
         ?widget.dailyBalloon,

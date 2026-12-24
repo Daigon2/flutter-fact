@@ -345,6 +345,9 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
             // Stadt-Pille, genau wie im Browser.
             if (showModeToggle)
               Positioned(
+                // Mit Schlüssel: kommt oder geht der Umschalter, behält die
+                // Zeile mit Stadt und Coins ihren Zustand (E-611).
+                key: const ValueKey<String>('map-chrome-toggle'),
                 top: MapTopChrome.modeToggleTop,
                 left: MapTopChrome.modeToggleSideBand,
                 right: MapTopChrome.modeToggleSideBand,
