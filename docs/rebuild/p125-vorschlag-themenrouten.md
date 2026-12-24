@@ -44,6 +44,8 @@ small migration later. A themed route is the wrong place for it, because the pla
 - **The slug is unique over all cities, not per city, and never changes.** A tour saved on a phone remembers only the slug of
   its start, and the built-in ones already look like `muc-marienplatz`.
 - **An emoji per start point**, optional. The built-in list has one each, the plan forgot it.
+  The owner is deciding right now whether drawn symbols replace the emojis in the app (P140, J187). If so, I take the column out before
+  you merge.
 - **Published content can be edited.** Saving makes it a draft again until somebody publishes it. Published facts are immutable because people
   collected them. Nobody collects a route. While a start is a draft, its routes are hidden too.
 - **A start with a published route cannot be archived** (`23514`). Otherwise the route would vanish without anybody noticing.
@@ -89,7 +91,8 @@ asked**, there was no key.
 
 ## Order, undo and a five-minute try-out
 
-The migration needs no other proposal. Whoever merges second adds the two views to the list in `00_katalog.test.sql`. Undo: drop the
+The migration needs no other proposal. Whoever merges second adds the two views to the list in `00_katalog.test.sql`. With P129f there
+is also a one-line conflict in `test/server_contract/server_contract.dart`: keep both lines. Undo: drop the
 two views, the functions and the five tables of the file. The app then falls back to its built-in list by itself.
 
 ```
