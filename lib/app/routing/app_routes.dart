@@ -81,6 +81,7 @@ import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/app/tours/tours_on_main_map.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
@@ -1036,13 +1037,9 @@ ProfilePassportFacts _passportFacts(WidgetRef ref) {
     usernameKnown: usernameKnown,
     note: !loadFailed
         ? null
-        : ref
-              .watch(appStringsProvider)
-              .text(
-                coins != null && usernameKnown
-                    ? 'standing.stale'
-                    : 'standing.unknown',
-              ),
+        : coins != null && usernameKnown
+        ? ref.watch(appStringsProvider).text('standing.stale')
+        : ref.watch(failedTextProvider('standing.unknown')),
     facts: ref.watch(collectedFactsProvider).length,
     coins: coins,
     // P123, E-664: eigene Geschichten, die auf der Karte stehen. Ein Gast hat

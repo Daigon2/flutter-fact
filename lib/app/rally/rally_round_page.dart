@@ -73,6 +73,7 @@ class RallyRoundPage extends ConsumerWidget {
           LocationPhase.requesting ||
           LocationPhase.active => PlayerLocationAccess.on,
           LocationPhase.primeCard ||
+          LocationPhase.approximate ||
           LocationPhase.later => PlayerLocationAccess.askable,
           LocationPhase.denied ||
           LocationPhase.serviceOff => PlayerLocationAccess.off,
@@ -122,24 +123,10 @@ class RallyRoundPage extends ConsumerWidget {
     );
   }
 
-  static void _turnLocationOn(WidgetRef ref) {
-    final LocationAccessNotifier access = ref.read(
-      locationAccessProvider.notifier,
-    );
-    switch (ref.read(locationAccessProvider)) {
-      case LocationPhase.primeCard:
-        reportDetached(access.allow(), origin: 'app.rally.location');
-      case LocationPhase.later:
-        // „Später“ galt der Karte. Hier fragt die Person selbst danach.
-        access.showCard();
-        reportDetached(access.allow(), origin: 'app.rally.location');
-      case LocationPhase.denied || LocationPhase.serviceOff:
-        reportDetached(access.openSettings(), origin: 'app.rally.location');
-      case LocationPhase.checking ||
-          LocationPhase.requesting ||
-          LocationPhase.active:
-    }
-  }
+  static void _turnLocationOn(WidgetRef ref) => reportDetached(
+    ref.read(locationAccessProvider.notifier).turnOn(),
+    origin: 'app.rally.location',
+  );
 }
 
 /// Zeigt den Weg nach [point] in der Karten-App. Klappt das nicht, sagt es ein

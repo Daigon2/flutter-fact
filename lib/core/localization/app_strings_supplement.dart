@@ -68,13 +68,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'collect.offlineHint':
         'Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es dafür nicht.',
     'fact.collectPlain': '✓ Fakt sammeln',
+    // Woran es lag, hinter jedem Text aus `failed_text.dart` (P121, E-681).
+    'failed.offline': 'Hast du gerade Netz?',
+    'failed.ourSide': 'Das liegt an uns, nicht an deinem Netz.',
     // Eine Zahl, die ohne Netz weder geladen noch gemerkt ist (P117, E-330).
     // Zu sehen ist ein Strich, vorgelesen wird dieser Satz.
     'standing.unknownAria': '{what}: noch nicht bekannt',
     'standing.stale':
         'Gerade nicht aktualisiert. Das ist der Stand vom letzten Mal.',
-    'standing.unknown':
-        'Dein Stand ließ sich nicht laden. Hast du gerade Netz?',
+    'standing.unknown': 'Dein Stand ließ sich nicht laden.',
     'map.coinsUnknownAria':
         'Coins: noch nicht bekannt. Tippen für eine Erklärung',
     'map.levelUnknownAria': 'Level noch nicht bekannt',
@@ -166,6 +168,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // der mit „Er bleibt auf deinem Gerät.“ endet. Das stimmt nicht (E-85):
     // `collect_fact` bekommt Breite und Länge.
     //
+    // P121, E-676 und E-677: jede Ursache mit ihrem eigenen Satz.
+    'map.gps.approximate':
+        'Zum Sammeln braucht FACT deinen genauen Standort. Tippe hier, um ihn zu erlauben.',
+    'map.gps.serviceOff':
+        'Der Standort an deinem Handy ist ausgeschaltet. Tippe hier, um ihn einzuschalten.',
     // J173: auf der Karte und in der Systemabfrage von iOS steht der kurze
     // Text, der lange hinter dem Link. Die drei Dateien in `ios/Runner/` tragen
     // `map.locPrime.short` wörtlich, `release_config_test.dart` prüft es.
@@ -195,8 +202,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Jede gesammelte Geschichte bringt {n} Punkte, Rätsel keine.',
     'ranking.weekNote':
         'Jeden Montag beginnt die Woche für alle wieder bei null.',
-    'ranking.failed':
-        'Die Rangliste lässt sich gerade nicht laden. Prüf deine Verbindung.',
+    'ranking.failed': 'Die Rangliste lässt sich gerade nicht laden.',
     'ranking.cardGone': 'Diese Person steht nicht mehr in der Rangliste.',
     // Schalter im Profil (P10b). Die PWA hat keinen, Wortlaut aus J22.
     'ranking.showMe': 'In der Rangliste zeigen',
@@ -229,8 +235,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.cityOrb.aria': '{city}, {stories}. Tippen, um hinzufliegen',
     'map.cities.empty':
         'Noch ist keine Stadt freigeschaltet. Schau bald wieder vorbei.',
-    'map.cities.failed':
-        'Die Städte lassen sich gerade nicht laden. Prüf deine Verbindung.',
+    'map.cities.failed': 'Die Städte lassen sich gerade nicht laden.',
     // P121, E-553: Hinweis auf der leeren Karte. Die PWA sagte dazu nichts.
     'map.stories.failed':
         'Die Geschichten laden gerade nicht. Sobald es wieder geht, kommen sie von selbst.',
@@ -353,8 +358,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.noReply':
         'Keine Antwort vom Server. Deine Eingabe bleibt stehen. Tipp noch '
         'einmal auf „{button}“, doppelt gezählt wird nichts.',
-    'puzzle.loadFailed':
-        'Die Rätsel ließen sich nicht laden. Hast du gerade Netz?',
+    'puzzle.loadFailed': 'Die Rätsel ließen sich nicht laden.',
     'puzzle.notInLanguage': 'Dieses Rätsel gibt es noch nicht auf Deutsch.',
     // Ersetzt `puzzle.showTip` der PWA („kostenlos“): seit J30 senkt ein Tipp
     // die Belohnung. Wortlaut entschieden in J78, der Betrag kommt aus
@@ -405,16 +409,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Archiviert. Auf der Karte steht diese Geschichte nicht mehr, in '
         'deinem Reisebuch bleibt sie.',
     // Die Akte, wenn der Fakt nicht am Gerät liegt und nicht kommt (E-141).
-    'fact.loadFailed':
-        'Dieser Fakt ließ sich nicht laden. Hast du gerade Netz?',
-    'library.loadFailed':
-        'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
+    'fact.loadFailed': 'Dieser Fakt ließ sich nicht laden.',
+    'library.loadFailed': 'Deine Geschichten ließen sich nicht laden.',
     // Geschichte des Tages (P22). Die PWA las alles aus dem Bündel und
     // kannte weder Ladefehler noch eine leere Liste.
-    'daily.loadFailed':
-        'Die Geschichten ließen sich nicht laden. Hast du gerade Netz?',
-    'daily.sendFailed':
-        'Deine Antwort ist noch nicht angekommen. Hast du gerade Netz?',
+    'daily.loadFailed': 'Die Geschichten ließen sich nicht laden.',
+    'daily.sendFailed': 'Deine Antwort ist noch nicht angekommen.',
     'daily.gone':
         'Die letzte Geschichte gibt es nicht mehr. Hier ist die nächste.',
     'daily.none': 'Gerade gibt es noch keine Geschichte. Bald kommt die erste.',
@@ -542,12 +542,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.nightowlNote':
         'Es zählt die Uhr der Stadt, in der du sammelst: von 22 Uhr bis '
         'Mitternacht.',
-    'medal.loadFailed':
-        'Die Medaillen ließen sich nicht laden. Hast du gerade Netz?',
+    'medal.loadFailed': 'Die Medaillen ließen sich nicht laden.',
     // P62: die Vitrine speichert auf dem Server und kann scheitern; die PWA
     // schreibt nur ins Gerät und kennt den Fall nicht.
-    'showcase.saveFailed':
-        'Die Vitrine ließ sich nicht speichern. Hast du gerade Netz?',
+    'showcase.saveFailed': 'Die Vitrine ließ sich nicht speichern.',
     // P66, P107: der Creator. Der Ablauf ist neu (Janek, 22.12.2026), die Texte
     // der PWA passen nicht mehr: sie versprechen Münzen (`creator.pendingTitle`),
     // verlangen eine Kategorie (`creator.errCategory`) und fragen alles auf
@@ -767,8 +765,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryRejected': 'Zurück an dich',
     'wallet.myStoryWithdrawn': 'Zurückgezogen',
     'wallet.myStoryTakenDown': 'Nicht mehr auf der Karte',
-    'wallet.myStoriesFailed':
-        'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
+    'wallet.myStoriesFailed': 'Deine Geschichten ließen sich nicht laden.',
     // P44b: der Kiosk kauft auf dem Server. Die PWA bucht im Gerät, kennt
     // weder Gäste ohne Kauf noch einen geänderten Preis, kein Netz oder eine
     // Ablehnung, und verspricht Wirkungen, die es im Neubau noch nicht gibt
@@ -784,9 +781,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'du nicht.',
     'kiosk.buyRejected': 'Das ging gerade nicht. Abgebucht wurde nichts.',
     'kiosk.retry': 'Noch einmal versuchen',
-    'kiosk.loadFailed': 'Der Kiosk ließ sich nicht laden. Hast du gerade Netz?',
-    'kiosk.equipFailed':
-        'Die Auswahl ließ sich nicht speichern. Hast du gerade Netz?',
+    'kiosk.loadFailed': 'Der Kiosk ließ sich nicht laden.',
+    'kiosk.equipFailed': 'Die Auswahl ließ sich nicht speichern.',
     'kiosk.cityFrom': 'Ab {n} Geschichten in {city}',
     'kiosk.item.shirt_navy': 'T-Shirt Marineblau',
     'kiosk.item.shirt_forest': 'T-Shirt Waldgrün',
@@ -1656,7 +1652,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'standing.unknownAria': '{what}: not known yet',
     'standing.stale':
         'Couldn’t refresh just now. These are your numbers from last time.',
-    'standing.unknown': 'We couldn’t load your numbers. Are you online?',
+    'failed.offline': 'Are you online?',
+    'failed.ourSide': 'That’s on our side, not your connection.',
+    'standing.unknown': 'We couldn’t load your numbers.',
     'map.coinsUnknownAria': 'Coins: not known yet. Tap for an explanation',
     'map.levelUnknownAria': 'Level not known yet',
     'map.coinsWithAccount':
@@ -1710,6 +1708,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'tour.hunt.title': 'Scavenger hunt',
     'tour.hunt.body':
         'Tap “{tabHunt}” at the bottom to start a scavenger hunt through the city.',
+    'map.gps.approximate':
+        'To collect stories, FACT needs your precise location. Tap here to allow it.',
+    'map.gps.serviceOff':
+        'Location is switched off on your phone. Tap here to turn it on.',
     'map.locPrime.short':
         'FACT shows you stories nearby and checks that you’re there when you collect one. For that, the app needs your location.',
     'map.locPrime.detailsLink': 'What happens with your location',
@@ -1724,8 +1726,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'ranking.pointsNote':
         'Every story you collect earns {n} points. Puzzles don’t earn any.',
     'ranking.weekNote': 'Every Monday the weekly list starts again from zero.',
-    'ranking.failed':
-        "We can't load the leaderboard right now. Check your connection.",
+    'ranking.failed': "We can't load the leaderboard right now.",
     'ranking.cardGone': 'This person is no longer on the leaderboard.',
     'ranking.showMe': 'Show me on the leaderboard',
     'profil.deleteLosses':
@@ -1748,8 +1749,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.cities.titleUnknown': 'Our cities',
     'map.cityOrb.aria': '{city}, {stories}. Tap to go there',
     'map.cities.empty': 'No city is live yet. Check back soon.',
-    'map.cities.failed':
-        "We can't load the cities right now. Check your connection.",
+    'map.cities.failed': "We can't load the cities right now.",
     'map.balloon.label': 'Story: {category}, {distance}, {state}',
     'map.balloon.collected': 'already collected',
     'map.balloon.open': 'not collected yet',
@@ -1824,7 +1824,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'type it in digits. This try doesn’t count.',
     'puzzle.noReply':
         'No reply from the server. We’ve kept what you entered. Tap “{button}” again. Nothing is counted twice.',
-    'puzzle.loadFailed': 'The puzzles couldn’t be loaded. Are you online?',
+    'puzzle.loadFailed': 'The puzzles couldn’t be loaded.',
     'puzzle.notInLanguage': 'This puzzle isn’t available in English yet.',
     'puzzle.hint.ask': 'Show a hint',
     'puzzle.hint.next': 'Show another hint',
@@ -1855,11 +1855,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'fact.archivedNote':
         'Archived. This story is no longer on the map, but it stays in your '
         'travel book.',
-    'fact.loadFailed': 'This story couldn’t be loaded. Are you online?',
-    'library.loadFailed': 'Your stories couldn’t be loaded. Are you online?',
-    'daily.loadFailed': 'The stories couldn’t be loaded. Are you online?',
+    'fact.loadFailed': 'This story couldn’t be loaded.',
+    'library.loadFailed': 'Your stories couldn’t be loaded.',
+    'daily.loadFailed': 'The stories couldn’t be loaded.',
     'daily.stats.cityOne': 'city explored',
-    'daily.sendFailed': 'Your answer hasn’t arrived yet. Are you online?',
+    'daily.sendFailed': 'Your answer hasn’t arrived yet.',
     'daily.gone': 'The last story is no longer available. Here’s the next one.',
     'daily.none': 'There’s no story yet. The first one is on its way.',
     'hunt.stopsUpTo.one': 'up to 1 stop',
@@ -1924,8 +1924,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.nightowlNote':
         'What counts is the local time in the city where you collect: from '
         '10 pm to midnight.',
-    'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
-    'showcase.saveFailed': 'Your showcase couldn’t be saved. Are you online?',
+    'medal.loadFailed': 'Your medals couldn’t be loaded.',
+    'showcase.saveFailed': 'Your showcase couldn’t be saved.',
     'creator.guest.title': 'Do you know a story?',
     'creator.guest.body':
         'Tell us what happened at a place. All you need is a free account.',
@@ -2119,8 +2119,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryRejected': 'Back to you',
     'wallet.myStoryWithdrawn': 'Withdrawn',
     'wallet.myStoryTakenDown': 'No longer on the map',
-    'wallet.myStoriesFailed':
-        'Your stories couldn’t be loaded. Are you online?',
+    'wallet.myStoriesFailed': 'Your stories couldn’t be loaded.',
     'kiosk.guestHint':
         'Buying needs an account. You can look at everything without one.',
     'kiosk.priceChanged':
@@ -2130,8 +2129,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'The purchase didn’t go through. Try again, you won’t pay twice.',
     'kiosk.buyRejected': 'That didn’t work. Nothing was charged.',
     'kiosk.retry': 'Try again',
-    'kiosk.loadFailed': 'The shop couldn’t be loaded. Are you online?',
-    'kiosk.equipFailed': 'Your choice couldn’t be saved. Are you online?',
+    'kiosk.loadFailed': 'The shop couldn’t be loaded.',
+    'kiosk.equipFailed': 'Your choice couldn’t be saved.',
     'kiosk.cityFrom': 'From {n} stories in {city}',
     'kiosk.item.shirt_navy': 'Navy T-shirt',
     'kiosk.item.shirt_forest': 'Forest T-shirt',

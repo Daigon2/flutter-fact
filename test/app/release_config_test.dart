@@ -62,6 +62,22 @@ void main() {
     });
   });
 
+  // E-682: Android 16 dreht die App auf Tablets sonst trotz der Sperre.
+  test('Android-Manifest: die Hochkant-Sperre gilt auch auf Tablets', () {
+    final String manifest = read('android/app/src/main/AndroidManifest.xml');
+    expect(manifest, contains('android:screenOrientation="portrait"'));
+    expect(
+      manifest,
+      matches(
+        RegExp(
+          r'<property\s+android:name="android\.window\.'
+          r'PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"\s+'
+          'android:value="true"',
+        ),
+      ),
+    );
+  });
+
   group('Android-Manifest, Absturzberichte (P88)', () {
     final String manifest = read('android/app/src/main/AndroidManifest.xml');
 
