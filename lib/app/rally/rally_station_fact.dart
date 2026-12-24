@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
@@ -72,6 +73,11 @@ class _RallyStationFactState extends ConsumerState<RallyStationFact> {
       userLocationProvider.select((UserLocationState state) => state.fix),
     );
     final FactTapDecision decision = _decide();
+    final bool needsLocation =
+        !decision.collects &&
+        !decision.gpsTooInaccurate &&
+        !decision.tooFast &&
+        decision.distanceInMeters == null;
     if (!_triedByItself &&
         !loaded.isLoading &&
         !isCollected &&
@@ -112,15 +118,16 @@ class _RallyStationFactState extends ConsumerState<RallyStationFact> {
           PlayText(strings.text('rally.fact.guest'))
         else ...<Widget>[
           PlayText(
+            symbol: needsLocation ? AppSymbols.pin : null,
             strings.text(
-              decision.collects
+              needsLocation
+                  ? 'fact.gpsRequired'
+                  : decision.collects
                   ? 'hunt.station.factHere'
                   : decision.gpsTooInaccurate
                   ? 'map.teaser.gpsTooInaccurate'
                   : decision.tooFast
                   ? 'map.tooFast'
-                  : decision.distanceInMeters == null
-                  ? 'fact.gpsRequired'
                   : 'tour.hint.walkCloser',
             ),
           ),

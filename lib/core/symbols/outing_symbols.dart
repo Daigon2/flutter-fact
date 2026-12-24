@@ -194,17 +194,6 @@ abstract final class OutingSymbols {
     ),
   ]);
 
-  /// Das Los.
-  static const AppSymbol dice = AppSymbol('dice', <SymbolPart>[
-    SymbolPart(
-      SymbolTone.main,
-      'M6.4 3H17.6A3.4 3.4 0 0 1 21 6.4V17.6A3.4 3.4 0 0 1 17.6 21H6.4A3.4 3.4 0 0 1 3 17.6V6.4A3.4 3.4 0 0 1 6.4 3Z$_pips',
-    ),
-    SymbolPart(SymbolTone.light, _pips),
-  ]);
-  static const String _pips =
-      'M6 7.9A1.9 1.9 0 1 1 9.8 7.9A1.9 1.9 0 1 1 6 7.9ZM14.2 7.9A1.9 1.9 0 1 1 18 7.9A1.9 1.9 0 1 1 14.2 7.9ZM10.1 12A1.9 1.9 0 1 1 13.9 12A1.9 1.9 0 1 1 10.1 12ZM6 16.1A1.9 1.9 0 1 1 9.8 16.1A1.9 1.9 0 1 1 6 16.1ZM14.2 16.1A1.9 1.9 0 1 1 18 16.1A1.9 1.9 0 1 1 14.2 16.1Z';
-
   /// Alle, für Tests und Übersichten.
   static const List<AppSymbol> all = <AppSymbol>[
     position,
@@ -219,6 +208,5 @@ abstract final class OutingSymbols {
     calendarOver,
     guestList,
     phone,
-    dice,
   ];
 }

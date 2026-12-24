@@ -3,6 +3,7 @@ import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/outing_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:flutter/material.dart';
 
@@ -99,17 +100,24 @@ const SymbolColors _levelOnDark = SymbolColors(
 const (int, int, int?) _figure = (0xFF4A2F22, 0xFFF4C9A3, 0xFFE3B558);
 const (int, int, int?) _red = (0xFFE8380D, 0xFFF7A48E, null);
 const (int, int, int?) _blue = (0xFF3B82F6, 0xFFA9C9FC, null);
-const (int, int, int?) _gold = (0xFFB98400, 0xFFFFD84D, null);
+const (int, int, int?) _gold = (0xFFAD7B00, 0xFFFFD84D, null);
 const (int, int, int?) _leather = (0xFFC76A0B, 0xFFF7BC6B, null);
+const (int, int, int?) _violet = (0xFF9B5CF0, 0xFFC9A6FA, null);
+const (int, int, int?) _amber = (0xFFCB6C00, 0xFFFAC66C, null);
 const (int, int, int?) _wood = (0xFF6B573A, 0xFFB9A788, null);
 
 /// Hauptton, heller Ton und, wo es ihn gibt, der dritte.
 const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   AppSymbols.headphones: (0xFF5C4A30, 0xFFF2532A, null),
-  AppSymbols.puzzlePiece: (0xFF9B5CF0, 0xFFC9A6FA, null),
-  AppSymbols.foldedMap: (0xFF00A892, 0xFF8FE3D8, null),
-  AppSymbols.trophy: (0xFFB98400, 0xFFF5C93C, null),
-  AppSymbols.medal: (0xFFB98400, 0xFFFFD84D, 0xFFF2532A),
+  AppSymbols.puzzlePiece: _violet,
+  AppSymbols.lightBulb: _gold,
+  AppSymbols.route: _wood,
+  AppSymbols.pin: _red,
+  AppSymbols.questionMark: _red,
+  AppSymbols.camera: (0xFFE23F8E, 0xFFF7ADD0, null),
+  AppSymbols.foldedMap: (0xFF0B8E84, 0xFF8FE3D8, null),
+  AppSymbols.trophy: (0xFFAD7B00, 0xFFF5C93C, null),
+  AppSymbols.medal: (0xFFAD7B00, 0xFFFFD84D, 0xFFF2532A),
   AppSymbols.flame: (0xFFF2532A, 0xFFFFD257, null),
   AppSymbols.shop: (0xFFE8380D, 0xFFF9B5A4, null),
   AppSymbols.city: _blue,
@@ -122,7 +130,7 @@ const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   AppSymbols.suitcase: _leather,
   AppSymbols.shoe: (0xFF16914A, 0xFF8FDDAE, null),
   AppSymbols.team: (0xFF6D78F0, 0xFFBCC2FB, null),
-  AppSymbols.sunrise: (0xFFD67200, 0xFFFAC66C, null),
+  AppSymbols.sunrise: _amber,
   AppSymbols.owl: (0xFF8A5A2B, 0xFFD9AE82, null),
   BookSymbols.magnifier: (0xFF6B573A, 0xFFA9C9FC, null),
   BookSymbols.globe: (0xFF2F74E0, 0xFFCFE0FD, null),
@@ -141,7 +149,6 @@ const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   BookSymbols.figureMale: _figure,
   BookSymbols.figureFemale: _figure,
   BookSymbols.star: _gold,
-  AppSymbols.pin: _red,
   AppSymbols.target: _red,
   OutingSymbols.position: _blue,
   OutingSymbols.phone: _blue,
@@ -149,11 +156,23 @@ const Map<AppSymbol, (int, int, int?)> _tones = <AppSymbol, (int, int, int?)>{
   OutingSymbols.hand: _leather,
   OutingSymbols.hourglass: _leather,
   OutingSymbols.offline: (0xFF6B573A, 0xFFF2532A, null),
-  OutingSymbols.warning: (0xFFD67200, 0xFFFFD257, null),
+  OutingSymbols.warning: (0xFFCB6C00, 0xFFFFD257, null),
   OutingSymbols.scales: (0xFF6D78F0, 0xFFBCC2FB, null),
   OutingSymbols.flags: (0xFFE8380D, 0xFFF5B83D, null),
-  OutingSymbols.dice: (0xFF9B5CF0, 0xFFE3D1FD, null),
   OutingSymbols.calendarOver: (0xFFE8380D, 0xFFF9CFC3, null),
+  PlaySymbols.tally: (0xFF5C4A30, 0xFFF2532A, null),
+  PlaySymbols.plaque: (0xFF826C4A, 0xFFF0E4CB, null),
+  PlaySymbols.abacus: (0xFF0B8E84, 0xFF7FD6CD, null),
+  PlaySymbols.ear: _amber,
+  PlaySymbols.tapFinger: _blue,
+  PlaySymbols.clockBack: (0xFF6D78F0, 0xFFBCC2FB, null),
+  PlaySymbols.spot: (0xFF16914A, 0xFF8FDDAE, null),
+  PlaySymbols.hill: (0xFF16914A, 0xFFF5C93C, null),
+  PlaySymbols.mountains: _amber,
+  PlaySymbols.summit: _red,
+  PlaySymbols.dice: _violet,
+  PlaySymbols.partyPopper: (0xFF9B5CF0, 0xFFF5C93C, 0xFFE23F8E),
+  PlaySymbols.thenAndNow: (0xFF6B573A, 0xFFE3C08B, 0xFFA9C9FC),
 };
 
 /// Braun geht auf dunklem Grund unter. Dort wird nur der Hauptton heller.

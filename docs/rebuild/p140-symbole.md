@@ -50,18 +50,27 @@ Das Reisebuch hatte eigene Kategoriezeichen (`§`, `△`, `☾`). Sie sind weg.
 `test/core/symbols/no_emoji_test.dart` hält die umgestellten Ordner frei. Jeder weitere Teil trägt
 seine Ordner dort ein.
 
+## Teil 2, erledigt
+
+Rätsel (Liste, Kopf, Tipps), Schnitzeljagd (Start, Themen, Pille auf der Karte, Ergebnis) und die
+Geschichte (Vorlesen, Ort, Entfernung, Freischalten, „Damals & Heute“). In den Texten
+`challenge.pills.*`, `puzzle.hint.buy` und `fact.gpsRequired` steht kein Emoji mehr, das Zeichen ist
+daneben gezeichnet. Die Flagge am Hinweis „nur auf Deutsch“ ist weg.
+
+15 neue Zeichen liegen in `play_symbols.dart`. Farben und Textzeilen kommen aus denselben Bausteinen
+wie in Teil 3 (`symbol_tones.dart`, `symbol_text.dart`). Lupe, Stern und Fußspur sind die aus
+`book_symbols.dart`.
+
+- Ein Rätsel nimmt nie das Zeichen einer Kategorie. Zählen ist eine Strichliste, die Inschrift eine
+  Steintafel mit römischer Zahl.
+- Die Stufen der Jagd sind eine Reihe: Hügel, zwei Berge, Gipfel mit Fahne (J296).
+- Ein Thema der Jagd trägt Zeichen und Farbe seiner ersten Kategorie, wie auf der Karte (J297).
+- Gold (`AD7B00`), Bernstein (`CB6C00`) und die Karte (`0B8E84`) sind etwas dunkler als in der Skizze.
+  Mit deren Werten lag der Hauptton auf den Kacheln unter 3 zu 1 (E-839). Der Test misst nach.
+- `find.text` mit dem nackten Text sieht einen `SymbolText` nicht, `findsNothing` ist dort also immer
+  grün. Im Test `findSymbolText` nehmen.
+
 ## Was noch ein Emoji zeigt
-
-**Teil 2, Rätsel und Jagd (samt Geschichte)**
-
-- Rätsel: `fact_puzzle_section.dart`, `puzzle_type_look.dart` (20 Arten), `puzzle_hint_panel.dart`,
-  Text `puzzle.hint.buy`
-- Jagd: `hunt_pill.dart`, `hunt_resumed_toast.dart`, `hunt_start_point_view.dart`,
-  `hunt_result_view.dart`, `challenge_setup_view.dart`, Texte `challenge.pills.*`
-- Themen der Jagd: `facts/application/fact_topic.dart`
-- Geschichte: Vorlesen, Pause, Standort und Hingehen in `fact_page.dart`, Ort, Münze und Stern in
-  `fact_reveal.dart`, `then_and_now_button.dart`, die Flagge am Hinweis „nur auf Deutsch“, Text
-  `fact.gpsRequired`. Diese Zeichen waren keinem Teil zugeordnet (E-823).
 
 **Teil 3, Reisebuch und Profil: erledigt**
 
@@ -86,8 +95,8 @@ Audio-Guide.
 Start des Rundgangs, Highlights, Spielen-Tab, Schnellstart, Beitritt, Warteraum, Verabredung (für
 Leitung und Gäste), Rallye zusammenstellen, die Karte am Weg zur Station.
 
-- Neue Zeichen: `outing_symbols.dart`, 13 Stück. Stern, Lupe, Kalender und Stift kommen aus
-  `book_symbols.dart`.
+- Neue Zeichen: `outing_symbols.dart`, 12 Stück. Stern, Lupe, Kalender und Stift kommen aus
+  `book_symbols.dart`, der Würfel aus `play_symbols.dart`.
 - Bunt (`TonedSymbol`) auf Karten und in Hinweisen, ruhig in einer Farbe (`InkSymbol`, folgt dem
   `IconTheme` der Zeile) in Listen und Auswahlen. In Hinweisen fällt das Zeichen ab Schrift 2,0 weg.
 - Startorte tragen alle dieselbe Nadel (J303). Das Feld `emoji` der Quelle übernimmt
@@ -110,12 +119,12 @@ Aus der Skizze, für hellen Grund: Hauptton, heller Ton, dritter Ton.
 |---|---|
 | `headphones` | `5C4A30` `F2532A` |
 | `puzzlePiece` | `9B5CF0` `C9A6FA` |
-| `lightBulb` | `B98400` `FFD84D` |
+| `lightBulb` | `AD7B00` `FFD84D` |
 | `target`, `bookmark`, `questionMark` | `E8380D` `F7A48E` |
 | `route`, `skip` | `6B573A` `B9A788` |
 | `pin` | `E8380D` `F7B3A2` |
-| `trophy` | `B98400` `F5C93C` |
-| `medal` | `B98400` `FFD84D` `F2532A` |
+| `trophy` | `AD7B00` `F5C93C` |
+| `medal` | `AD7B00` `FFD84D` `F2532A` |
 | `flame` | `F2532A` `FFD257` |
 | `shop` | `E8380D` `F9B5A4` |
 | `city`, `speechBubble`, `book` | `3B82F6` `A9C9FC` |
@@ -125,7 +134,7 @@ Aus der Skizze, für hellen Grund: Hauptton, heller Ton, dritter Ton.
 | `camera` | `E23F8E` `F7ADD0` |
 | `shoe` | `16914A` `8FDDAE` |
 | `team` | `6D78F0` `BCC2FB` |
-| `sunrise` | `D67200` `FAC66C` |
+| `sunrise` | `CB6C00` `FAC66C` |
 | `owl` | `8A5A2B` `D9AE82` |
 
 Dunkel ändert sich nur der Hauptton: `headphones`, `route`, `compass`, `skip` und `eye` nehmen

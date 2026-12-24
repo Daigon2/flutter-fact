@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -29,6 +30,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/symbols.dart';
 import '../../../support/text_contrast.dart';
 import '../../../support/text_layout.dart';
 import '../../../support/unbroken_words.dart';
@@ -564,13 +566,13 @@ void main() {
     const Map<AppLanguage, ({String first, String more, String cost})> wording =
         <AppLanguage, ({String first, String more, String cost})>{
           AppLanguage.de: (
-            first: '💡 Tipp anzeigen',
-            more: '💡 Noch einen Tipp anzeigen',
+            first: 'Tipp anzeigen',
+            more: 'Noch einen Tipp anzeigen',
             cost: 'Jeder Tipp senkt deine Belohnung um 3 Coins.',
           ),
           AppLanguage.en: (
-            first: '💡 Show a hint',
-            more: '💡 Show another hint',
+            first: 'Show a hint',
+            more: 'Show another hint',
             cost: 'Each hint lowers your reward by 3 coins.',
           ),
         };
@@ -612,7 +614,7 @@ void main() {
         await tester.pump();
 
         // Bevor jemand gefragt hat.
-        expect(find.text(entry.value.first), findsOneWidget);
+        expect(findSymbolText(entry.value.first), findsOneWidget);
         expect(find.text(entry.value.cost), findsOneWidget);
         expect(find.text(reward[entry.key]!), findsOneWidget);
 
@@ -620,7 +622,7 @@ void main() {
         await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
         await tester.pump();
         await tester.pump();
-        expect(find.text(entry.value.more), findsOneWidget);
+        expect(findSymbolText(entry.value.more), findsOneWidget);
         expect(find.text(entry.value.cost), findsOneWidget);
         expect(find.text(reward[entry.key]!), findsNothing);
 
@@ -704,7 +706,16 @@ void main() {
       await tester.pump();
 
       expect(repository.reveals, isEmpty);
-      expect(find.textContaining('🪙 5'), findsOneWidget);
+      final Finder buy = findSymbolText('Tipp anzeigen für 5 $symbolPlace');
+      expect(buy, findsOneWidget);
+      expect(
+        find.descendant(of: buy, matching: find.byType(AppCoin)),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Tipp anzeigen für 5 Coins'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(PuzzleHintPanel.buttonKey));
       await tester.pump();

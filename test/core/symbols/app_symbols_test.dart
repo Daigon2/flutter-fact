@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -7,10 +6,9 @@ import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/outing_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
-import 'package:fact_app/core/theme/app_theme.dart';
-import 'package:fact_app/core/theme/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,6 +31,7 @@ void main() {
     ...AppSymbols.all,
     ...BookSymbols.all,
     ...OutingSymbols.all,
+    ...PlaySymbols.all,
   ];
   test('jedes Zeichen hat einen eigenen Namen', () {
     final Set<String> names = <String>{
@@ -42,7 +41,8 @@ void main() {
     expect(AppSymbols.all, hasLength(39));
     expect(BookSymbols.all, hasLength(46));
     expect(BookSymbols.levels, hasLength(10));
-    expect(OutingSymbols.all, hasLength(13));
+    expect(OutingSymbols.all, hasLength(12));
+    expect(PlaySymbols.all, hasLength(15));
   });
 
   for (final AppSymbol symbol in all) {
@@ -163,28 +163,6 @@ void main() {
     );
     handle.dispose();
   });
-
-  for (final (String ground, ThemeData theme, bool isDark)
-      in <(String, ThemeData, bool)>[
-        ('hellem', FactTheme.light(), false),
-        ('dunklem', FactTheme.dark(), true),
-      ]) {
-    test('auf $ground Grund hebt sich jeder Hauptton der Rallye ab', () {
-      final double base = theme
-          .extension<FactColors>()!
-          .surface
-          .computeLuminance();
-      for (final AppSymbol symbol in OutingSymbols.all) {
-        final double ink = symbolTones(
-          symbol,
-          isDark: isDark,
-        ).main.computeLuminance();
-        final double ratio =
-            (math.max(ink, base) + 0.05) / (math.min(ink, base) + 0.05);
-        expect(ratio, greaterThanOrEqualTo(3), reason: symbol.name);
-      }
-    });
-  }
 
   testWidgets('bunt ist die Münze immer die eine, in Zeilen folgt das Zeichen '
       'der Zeile', (tester) async {

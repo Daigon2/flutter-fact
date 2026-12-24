@@ -34,6 +34,20 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     'challenge.easy': (was: 'Besucher', now: 'Leicht'),
     'challenge.medium': (was: 'Entdecker', now: 'Mittel'),
     'challenge.hard': (was: 'Urgestein', now: 'Schwer'),
+    // P140: das Zeichen steht gezeichnet daneben, nicht im Text.
+    'challenge.pills.photo': (
+      was: '🧩 Von Fakt zu Fakt',
+      now: 'Von Fakt zu Fakt',
+    ),
+    'challenge.pills.routes': (
+      was: '🕵️ Versteckte Spuren',
+      now: 'Versteckte Spuren',
+    ),
+    'challenge.pills.stops': (was: '🔐 Rätsel vor Ort', now: 'Rätsel vor Ort'),
+    'fact.gpsRequired': (
+      was: '📍 Sammeln geht nur vor Ort (Standort ist aus)',
+      now: 'Sammeln geht nur vor Ort (Standort ist aus)',
+    ),
     // P133: kürzer, und so spricht auch jemand.
     'tour.genre.people.label': (was: 'Persönlichkeit', now: 'Menschen'),
     // P134: aus dem Ballon neben der Figur ist ein Kreis mit festem Platz
@@ -115,14 +129,11 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'Scavenger hunt on location',
       now: 'Scavenger hunt where you are',
     ),
-    'challenge.pills.photo': (was: '🧩 Fact by Fact', now: '🧩 Story by story'),
-    'challenge.pills.routes': (
-      was: '🕵️ Hidden Trails',
-      now: '🕵️ Hidden corners',
-    ),
+    'challenge.pills.photo': (was: '🧩 Fact by Fact', now: 'Story by story'),
+    'challenge.pills.routes': (was: '🕵️ Hidden Trails', now: 'Hidden corners'),
     'challenge.pills.stops': (
       was: '🔐 On-Site Puzzles',
-      now: '🔐 Puzzles on the spot',
+      now: 'Puzzles on the spot',
     ),
     'challenge.route.zufall.desc': (
       was: 'Random route: the city decides',
@@ -182,7 +193,7 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     'fact.discovered': (was: 'Fact collected!', now: 'Story collected!'),
     'fact.gpsRequired': (
       was: '📍 Collect on site only (location is off)',
-      now: '📍 You can only collect once you’re there (location is off)',
+      now: 'You can only collect once you’re there (location is off)',
     ),
     'fact.inTravelBook': (
       was: "It's in your Travel Book now.",
