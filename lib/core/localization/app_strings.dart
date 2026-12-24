@@ -1,3 +1,4 @@
+import 'package:fact_app/core/localization/apostrophe.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings_corrections.dart';
 import 'package:fact_app/core/localization/app_strings_supplement.dart';
@@ -154,7 +155,8 @@ class AppStrings {
       );
       return key;
     }
-    return _interpolate(key, raw, params);
+    // Vor dem Einsetzen: Ein Name in [params] bleibt, wie er geschrieben ist.
+    return _interpolate(key, withCurlyApostrophes(raw), params);
   }
 
   /// Ein- oder Mehrzahl zu [key], wie `window.tn` der PWA
@@ -175,7 +177,7 @@ class AppStrings {
   /// Listenwert zu [key], etwa `creator.steps` oder `profil.levelTitles`.
   ///
   /// Die PWA hinterlegt für diese wenigen Schlüssel ein Array. Die
-  /// zurückgegebene Liste ist konstant und damit nicht veränderbar.
+  /// zurückgegebene Liste ist nicht veränderbar.
   List<String> textList(String key) {
     final raw = _lists[key] ?? _fallbackLists[key];
     if (raw == null) {
@@ -187,7 +189,7 @@ class AppStrings {
       );
       return const <String>[];
     }
-    return raw;
+    return List<String>.unmodifiable(raw.map(withCurlyApostrophes));
   }
 
   /// Ob [key] in der gewählten oder der Fallback-Sprache existiert.

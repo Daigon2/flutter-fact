@@ -1,6 +1,7 @@
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
+import 'package:fact_app/features/rally/data/in_memory/in_memory_rally_server.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
@@ -149,6 +150,84 @@ void main() {
     await tester.pump(RoundRules.retryOffline);
     await tester.pump();
     expect(phone.names, hasLength(1));
+  });
+
+  group('E-497: der Server schaltet die Rallye aus,', () {
+    late InMemoryRallyServer server;
+    late RallyPlayer a;
+    setUp(() async {
+      final InMemoryRallyWorld world = InMemoryRallyWorld();
+      server = world.server;
+      game = RallyGame(world);
+      a = (await game.openWith(1)).first;
+    });
+
+    /// Fragte die App von selbst weiter, stünde danach wieder `live` da.
+    Future<void> waitInVain(WidgetTester tester, _Phone phone) async {
+      expect(phone.now.sync, RoundSync.switchedOff);
+      server.isSwitchedOff = false;
+      await tester.pump(const Duration(hours: 1));
+      await tester.pump();
+      expect(phone.now.sync, RoundSync.switchedOff);
+    }
+
+    testWidgets('schon beim Start: still bis zum nächsten Öffnen', (
+      WidgetTester tester,
+    ) async {
+      server.isSwitchedOff = true;
+      final _Phone phone = _Phone(a);
+      await tester.pump();
+      await waitInVain(tester, phone);
+
+      phone
+        ..background()
+        ..foreground();
+      await tester.pump();
+      expect(phone.now.sync, RoundSync.live);
+      expect(phone.names, hasLength(1));
+    });
+
+    testWidgets('mitten in der Runde: der Stand bleibt, ein Tipp holt sie '
+        'zurück', (WidgetTester tester) async {
+      final _Phone phone = _Phone(a);
+      await tester.pump();
+      await tester.pump();
+      expect(phone.now.sync, RoundSync.live);
+      server.isSwitchedOff = true;
+      await tester.pump();
+      expect(phone.names, hasLength(1));
+      await waitInVain(tester, phone);
+
+      await phone.notifier.refresh();
+      expect(phone.now.sync, RoundSync.live);
+      expect(phone.names, hasLength(1));
+    });
+
+    testWidgets('die App erfährt es an einer Aktion', (
+      WidgetTester tester,
+    ) async {
+      final _Phone phone = _Phone(a);
+      await tester.pump();
+      await tester.pump();
+      a.fake.failNext(const RallySwitchedOff());
+      await expectLater(
+        phone.notifier.act(const StartRound(), 'op'),
+        throwsA(isA<RallySwitchedOff>()),
+      );
+      await waitInVain(tester, phone);
+    });
+
+    testWidgets('eine Störung ist etwas anderes: nach 15 Sekunden wieder da', (
+      WidgetTester tester,
+    ) async {
+      a.fake.failNext(const RallyUnavailable());
+      final _Phone phone = _Phone(a);
+      await tester.pump();
+      expect(phone.now.sync, RoundSync.offline);
+      await tester.pump(RoundRules.retryOffline);
+      await tester.pump();
+      expect(phone.names, hasLength(1));
+    });
   });
 
   testWidgets('eine zu alte App fragt nicht weiter', (

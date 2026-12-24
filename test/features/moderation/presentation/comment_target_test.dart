@@ -87,7 +87,12 @@ void main() {
       expect((target.wireType, target.wireId), ('comment', 'c1'));
       expect(ReportReason.forTarget(target), <ReportReason>[
         for (final ReportReason reason in ReportReason.values)
-          if (reason.wireName != 'incorrect') reason,
+          if (!<String>{
+            'incorrect',
+            'depicts_me',
+            'my_photo',
+          }.contains(reason.wireName))
+            reason,
       ]);
     },
   );

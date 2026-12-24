@@ -21,7 +21,10 @@ In this order. Everything below this section is detail and background.
 | 7 | Nothing to deploy: `walking-route` (with the field `stops`) and `place-search` are live since 24.12.2026. The value of `ORS_API_KEY` still has to be corrected, Janek does that | until then the app shows the straight line instead of the footpath | done, except the key |
 | 8 | Look over the migrations you have not reviewed, run the advisors, close PR #97 | they are live since 23.12.2026; fixes only as new files | "Update 23.12.2026" |
 
-Can wait until after launch: D36 (P106) and D37.
+Can wait until after launch: D36 (P106) and D37. Janek answered his part of D36: a city reaches 100 km, same country only (J95).
+
+**Good to know:** submitted stories will probably be checked by an AI agent later, not by people. No decision yet and
+nothing to build. The agent would sign in with its own account and the role `editor`, so `reviewer_id` keeps working.
 
 **Three questions, the first two best answered before the first facts go live (P122):**
 
@@ -41,6 +44,9 @@ Can wait until after launch: D36 (P106) and D37.
 `20261223115000_story_followup.sql`: the editors can list open submissions, and there are limits per day.
 It is live since 24.12.2026 (database was empty, dump taken before). The drafts contain it already.
 `20261223116000_reserved_names.sql` (24.12.2026) only adds eight blocked user names, such as `redaktion` and `fact`.
+`20261223117000_answer_quotes.sql` (24.12.2026) replaces one function, see D98.
+`20261223118000_kiosk_levels.sql` (24.12.2026) lowers the minimum level of three shop items, because nobody could reach them
+(Janek's decision J203). Prices stay.
 
 - **D70:** undo a decision, `reopen_submission` and `restore_fact`. Recommendation: both, with a
   reason and an audit entry.
@@ -145,10 +151,26 @@ once they are on, so they need more thought.
   and an action `decline`.
 - **D94:** editors may approve their own stories, including the coins. Recommendation: keep it while there are two of you, write
   it into the audit row, add a switch later. Drafts for D92 to D94: `docs/rebuild/p141-redaktion.md`.
+- **D95 (draft #125):** please keep `photo_to_check` granted to `authenticated`. The app asks it before every retry, because a
+  refused upload keeps the connection open (E-536).
+- **D96 (draft #125):** the server deletes photos of drafts that were never submitted after 30 days, the app counts on 28.
+  Please tell us before making that shorter.
+- **D97:** at the first iOS build, check the Swift channel `fact/photo_backup` and the privacy report for photos.
+- **D98 (done, for information):** `20261223117000_answer_quotes.sql` makes `private.puzzle_normalize` ignore apostrophes and
+  quotation marks. iPhones type ’ where the solution has ', and a right answer was refused.
+- **D99 (draft #125):** please add `title` (original language), `fact_id` (null before approval) and `is_mine` to
+  `list_submission_photos`. Today the editor cannot tell which place a reported photo should show. The app ignores unknown fields.
+- **D100 (draft #125):** `carry_submission_photo` also moves `published` photos to the revised submission, but the list does not
+  return them, so an editor approves the new version without seeing its photo. Proposal: return `published` photos while their
+  submission is `submitted`. The app needs a small change first, please tell us before shipping.
+- **D102 (draft #125):** `report_submission_photo` raises 22023 for four cases (photo gone, own photo, unknown reason, text
+  too long). The app tells them apart by the message. Proposal: a stable `detail` value for "photo gone".
+- **D103 (draft #125):** please confirm that `remove_submission_photo` works for the author after publication, and that
+  `get_story_photo` and the file stop being served at once. The app needs it for a "Remove photo" button.
 - **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
   Recommendation: yes, add 120 in the draft before the merge.
 
-That makes six drafts, and no more are planned. **Suggested order:** #124 (pictures), #119
+That makes seven drafts. **Suggested order:** #130 (account deletion, needed for version 1), #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).
 
 **Before each merge, check the time stamp of the migration.** `supabase db push` refuses a file

@@ -12,6 +12,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:fact_app/features/creator/domain/story_photo.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 
@@ -103,6 +104,7 @@ final class SubmissionAttempt {
     this.version,
     this.isSaved = false,
     this.isSubmitOpen = false,
+    this.mayHavePhoto = false,
   });
 
   /// Der Versuch für [payload]: [previous], wenn der Inhalt gleich ist, sonst
@@ -124,6 +126,7 @@ final class SubmissionAttempt {
       submitOperation: newId(),
       submissionId: keep ? previous.submissionId : null,
       version: keep ? previous.version : null,
+      mayHavePhoto: keep && previous.mayHavePhoto,
     );
   }
 
@@ -151,6 +154,11 @@ final class SubmissionAttempt {
   /// zuerst nach dem Stand.
   final bool isSubmitOpen;
 
+  /// Ob an [submissionId] auf dem Server ein Foto hängen kann (P127). Wer es
+  /// danach am Entwurf weglässt, muss es auch dort loswerden, sonst ginge es
+  /// ungewollt mit.
+  final bool mayHavePhoto;
+
   /// An derselben Einreichung mit [payload] weiter, mit frischen Kennungen und
   /// noch nicht gespeichert. Was mit den alten unterwegs war, kann die App damit
   /// nicht mehr für erledigt halten.
@@ -161,6 +169,7 @@ final class SubmissionAttempt {
         submitOperation: newId(),
         submissionId: submissionId,
         version: version,
+        mayHavePhoto: mayHavePhoto,
       );
 
   /// Der Versuch, nachdem der Server gespeichert hat.
@@ -174,6 +183,7 @@ final class SubmissionAttempt {
     submissionId: submissionId,
     version: version,
     isSaved: true,
+    mayHavePhoto: mayHavePhoto,
   );
 
   /// Derselbe Versuch, mit offenem oder geklärtem Einreichen.
@@ -185,7 +195,21 @@ final class SubmissionAttempt {
     version: version,
     isSaved: isSaved,
     isSubmitOpen: isOpen,
+    mayHavePhoto: mayHavePhoto,
   );
+
+  /// Derselbe Versuch, siehe [mayHavePhoto].
+  SubmissionAttempt withPhoto({required bool mayHavePhoto}) =>
+      SubmissionAttempt(
+        payload: payload,
+        saveOperation: saveOperation,
+        submitOperation: submitOperation,
+        submissionId: submissionId,
+        version: version,
+        isSaved: isSaved,
+        isSubmitOpen: isSubmitOpen,
+        mayHavePhoto: mayHavePhoto,
+      );
 
   /// Ob dieser Versuch schon mit [place] unterwegs war, und welche Stadt und
   /// welchen Namen er dafür nannte.
@@ -213,6 +237,7 @@ final class SubmissionAttempt {
     'version': version,
     'saved': isSaved,
     'submit_open': isSubmitOpen,
+    if (mayHavePhoto) 'photo': true,
   };
 
   /// Aus dem Gerätespeicher, `null` bei unlesbarem Inhalt.
@@ -242,6 +267,7 @@ final class SubmissionAttempt {
       version: version is int ? version : null,
       isSaved: isSaved,
       isSubmitOpen: id is String && raw['submit_open'] == true,
+      mayHavePhoto: id is String && raw['photo'] == true,
     );
   }
 
@@ -254,7 +280,8 @@ final class SubmissionAttempt {
       other.submissionId == submissionId &&
       other.version == version &&
       other.isSaved == isSaved &&
-      other.isSubmitOpen == isSubmitOpen;
+      other.isSubmitOpen == isSubmitOpen &&
+      other.mayHavePhoto == mayHavePhoto;
 
   @override
   int get hashCode => Object.hash(
@@ -265,6 +292,7 @@ final class SubmissionAttempt {
     version,
     isSaved,
     isSubmitOpen,
+    mayHavePhoto,
   );
 }
 
@@ -290,6 +318,7 @@ final class StoryDraft {
     this.attempt,
     this.revision,
     this.showsAuthorName = false,
+    this.photo,
   });
 
   /// Eine zurückgegebene Geschichte zum Überarbeiten. Die alte Einreichung ist
@@ -308,11 +337,13 @@ final class StoryDraft {
 
   /// Eine gespeicherte, aber nie abgeschickte Geschichte zum Weiterschreiben
   /// (P110). Gesendet wird dieselbe Einreichung, keine zweite daneben. [note] ist
-  /// der Hinweis zu der zurückgegebenen, die sie überarbeitet.
+  /// der Hinweis zu der zurückgegebenen, die sie überarbeitet. [mayHavePhoto]
+  /// steht bei [SubmissionAttempt.mayHavePhoto].
   factory StoryDraft.continuing(
     MyStory story, {
     required String Function() newId,
     String? note,
+    bool mayHavePhoto = false,
   }) {
     final StoryDraft draft = StoryDraft.revising(story);
     return StoryDraft(
@@ -336,6 +367,8 @@ final class StoryDraft {
           submissionId: story.id,
           version: version,
           isSaved: true,
+          // Vielleicht hängt dort eines von einem anderen Handy.
+          mayHavePhoto: mayHavePhoto,
         ),
         null => null,
       },
@@ -363,6 +396,7 @@ final class StoryDraft {
       attempt: SubmissionAttempt.fromJson(json['attempt']),
       revision: _revisionOf(json['revision']),
       showsAuthorName: json['show_author_name'] == true,
+      photo: StoryPhoto.fromJson(json['photo']),
     );
   }
 
@@ -423,12 +457,16 @@ final class StoryDraft {
   /// solange niemand den Schalter umgelegt hat.
   final bool showsAuthorName;
 
+  /// Das eigene Foto dazu, `null` ohne (P127).
+  final StoryPhoto? photo;
+
   /// Ob schon etwas geschrieben ist, das beim Verwerfen fehlen würde. Ein Ort
   /// allein ist mit einem Druck auf die Karte wieder da.
   bool get hasStory =>
       title.trim().isNotEmpty ||
       body.trim().isNotEmpty ||
-      source.trim().isNotEmpty;
+      source.trim().isNotEmpty ||
+      photo != null;
 
   /// Ob noch nichts eingegeben ist.
   bool get isEmpty =>
@@ -439,6 +477,7 @@ final class StoryDraft {
       place == null &&
       attempt == null &&
       revision == null &&
+      photo == null &&
       step == StoryStep.place;
 
   /// Länge des Textes ohne Rand, in Zeichen. Ein Emoji zählt einmal; die
@@ -559,6 +598,7 @@ final class StoryDraft {
     attempt: attempt,
     revision: _isCleared(title, body, source) ? null : revision,
     showsAuthorName: showsAuthorName && !_isCleared(title, body, source),
+    photo: photo,
   );
 
   /// Der Entwurf, als in [languageCode] geschrieben (P121, E-663). Wer die App
@@ -574,6 +614,7 @@ final class StoryDraft {
     attempt: attempt,
     revision: revision,
     showsAuthorName: showsAuthorName,
+    photo: photo,
   );
 
   /// Wer Titel, Text und Quelle geleert hat, schreibt danach etwas Neues: es
@@ -595,10 +636,11 @@ final class StoryDraft {
     place: place,
     revision: (id: story.id, note: story.reviewNote),
     showsAuthorName: showsAuthorName,
+    photo: photo,
   );
 
   /// Eine Kopie mit geänderten Feldern. [clearCategory] nimmt die Kategorie
-  /// zurück, [clearAttempt] den Versuch.
+  /// zurück, [clearAttempt] den Versuch, [clearPhoto] das Foto.
   StoryDraft copyWith({
     StoryStep? step,
     String? title,
@@ -610,6 +652,8 @@ final class StoryDraft {
     SubmissionAttempt? attempt,
     bool clearAttempt = false,
     bool? showsAuthorName,
+    StoryPhoto? photo,
+    bool clearPhoto = false,
   }) {
     final bool isCleared = _isCleared(
       title ?? this.title,
@@ -627,6 +671,7 @@ final class StoryDraft {
       attempt: clearAttempt ? null : (attempt ?? this.attempt),
       revision: isCleared ? null : revision,
       showsAuthorName: !isCleared && (showsAuthorName ?? this.showsAuthorName),
+      photo: clearPhoto ? null : (photo ?? this.photo),
     );
   }
 
@@ -648,6 +693,8 @@ final class StoryDraft {
       },
       null => null,
     },
+    // Ohne Foto genau der Eintrag von vor P127.
+    'photo': ?photo?.toJson(),
   };
 
   @override
@@ -662,7 +709,8 @@ final class StoryDraft {
       other.place == place &&
       other.attempt == attempt &&
       other.revision == revision &&
-      other.showsAuthorName == showsAuthorName;
+      other.showsAuthorName == showsAuthorName &&
+      other.photo == photo;
 
   @override
   int get hashCode => Object.hash(
@@ -676,6 +724,7 @@ final class StoryDraft {
     attempt,
     revision,
     showsAuthorName,
+    photo,
   );
 }
 

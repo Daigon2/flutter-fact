@@ -130,6 +130,15 @@ final class InMemoryRallyServer {
   Duration _moved = Duration.zero;
   int _lastId = 0;
 
+  /// Ist die Rallye ausgeschaltet? Dann sagt jeder Aufruf [RallySwitchedOff].
+  bool get isSwitchedOff => _isSwitchedOff;
+  bool _isSwitchedOff = false;
+
+  set isSwitchedOff(bool value) {
+    _isSwitchedOff = value;
+    _wakeAll();
+  }
+
   /// Wie spät es hier ist.
   DateTime get now => (_clock?.call().toUtc() ?? standingClock).add(_moved);
 

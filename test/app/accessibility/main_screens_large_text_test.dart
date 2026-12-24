@@ -13,10 +13,10 @@ import '../../support/text_layout.dart';
 
 /// Alle Hauptbildschirme bei großer Schrift (E-620, P121).
 ///
-/// Nichts läuft über, kein Wort wird zerteilt, kein Text liegt auf einem
-/// anderen, und jedes Bedienelement lässt sich treffen, notfalls nach dem
-/// Rollen. Dazu hat jedes einen Namen und tut etwas, wenn ein Vorleser es
-/// auslöst.
+/// Nichts läuft über, kein Wort wird zerteilt, keine Beschriftung in Chip oder
+/// Feld ist abgeschnitten, kein Text liegt auf einem anderen, und jedes
+/// Bedienelement lässt sich treffen, notfalls nach dem Rollen. Dazu hat jedes
+/// einen Namen und tut etwas, wenn ein Vorleser es auslöst.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -75,6 +75,7 @@ class _Findings {
   final MainScreen screen;
 
   final Set<String> broken = <String>{};
+  final Set<String> cutOff = <String>{};
   final Set<String> overlapping = <String>{};
   final Set<String> silent = <String>{};
   final Set<String> errors = <String>{};
@@ -86,6 +87,7 @@ class _Findings {
       errors.add('$error'.split('\n').first);
     }
     broken.addAll(wordsBrokenApart());
+    cutOff.addAll(labelsCutOff());
     overlapping.addAll(textsOverlapping(where: _counts));
     final Finder? front = _front;
     for (final Control control
@@ -131,6 +133,7 @@ class _Findings {
   List<String> get problems => <String>[
     for (final String error in errors) 'Fehler: $error',
     for (final String word in broken) 'zerteilt: $word',
+    for (final String label in cutOff) 'abgeschnitten: $label',
     for (final String pair in overlapping) 'übereinander: $pair',
     for (final MapEntry<String, String> control in _seen.entries)
       if (!_hit.contains(control.key)) 'nicht zu treffen: ${control.value}',

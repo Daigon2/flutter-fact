@@ -428,10 +428,21 @@ void main() {
         r"\('(\w+)','(\w+)','[^']*',(\d+),(null|\d+),(null|'\w+'),"
         r'(null|\d+)\)',
       );
+      // Drei Level hat P144 gesenkt: ('key',Level::smallint)
+      final Map<String, String> lowered = <String, String>{
+        for (final RegExpMatch m
+            in RegExp(r"\('(\w+)',(\d+)::smallint\)").allMatches(
+              File(
+                'supabase/migrations/20261223118000_kiosk_levels.sql',
+              ).readAsStringSync(),
+            ))
+          m[1]!: m[2]!,
+      };
+      expect(lowered, hasLength(3));
       final List<String> forSale = <String>[
         for (final RegExpMatch m in row.allMatches(kiosk))
           if (m[5] == 'null' && m[2] != 'sticker')
-            '${m[1]}|${m[2]}|${m[3]}|${m[4]}',
+            '${m[1]}|${m[2]}|${m[3]}|${lowered[m[1]] ?? m[4]}',
       ];
       expect(forSale, hasLength(28));
       expect(
@@ -454,6 +465,14 @@ void main() {
         sorted.map((i) => i.key),
       );
       expect(kiosk, contains('order by s.id,p.coins,i.key'));
+    });
+
+    test('P144: jedes Teil ist mit zwei Städten erreichbar', () {
+      // München und Göttingen zusammen bringen Level 6, siehe
+      // docs/rebuild/p121-vorschlag-coins-und-level.md.
+      for (final KioskItem item in bundledGuestKioskCatalog.items) {
+        expect(item.minLevel ?? 1, lessThanOrEqualTo(6), reason: item.key);
+      }
     });
 
     test('die Levelkurve der App ist private.levels', () {

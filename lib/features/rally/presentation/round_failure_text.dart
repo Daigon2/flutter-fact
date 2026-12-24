@@ -12,6 +12,7 @@ String roundFailureText(
   AppStrings strings,
 ) => switch (failure) {
   RallyOffline() => strings.text('round.fail.offline'),
+  RallySwitchedOff() => strings.text('rally.sync.off'),
   RallyUpdateRequired() => strings.text('round.fail.update'),
   AccountRequired() => strings.text('round.fail.account'),
   AlreadyInRound() => strings.text('round.fail.already'),

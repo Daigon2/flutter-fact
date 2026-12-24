@@ -116,6 +116,11 @@ independent business domain.
     `lib/services/crash_reporting/` (P88). One entry covers both. Nothing else
     reports to Sentry: a call past the service would bypass the filter that
     removes personal data.
+31. `image_picker`, `image` and `path_provider` may only be imported below
+    `lib/services/photos/` (P127). A picked photo still carries where it was
+    taken; only the service guarantees that nothing but freshly written pixels
+    leaves the phone. Features take photos through `PhotoSource`, crop them
+    through `PhotoPreparer` and store them through `PhotoFiles`.
 
 Rules 19 to 22 and rules 24 to 26 give a vendor SDK one home directory. They are not a ban, they
 are an assignment: the map SDK belongs to the map host, the geolocation SDK
@@ -213,6 +218,7 @@ feature -> map/data
 anything outside lib/map/presentation/avatar -> webview_flutter
 anything outside lib/map -> maplibre_gl
 anything outside lib/services/location -> geolocator (and geolocator_*)
+anything outside lib/services/photos -> image_picker, image, path_provider
 ```
 
 `tool/check_architecture.dart` enforces all of these. The layer of a file is

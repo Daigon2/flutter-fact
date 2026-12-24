@@ -18,6 +18,7 @@ import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/creator_place_text.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_name_card.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
@@ -105,6 +106,9 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
             SubmissionFailureKind.tooShort => 'creator.tooShort',
             SubmissionFailureKind.limitReached => 'creator.limitReached',
             SubmissionFailureKind.superseded => 'creator.superseded',
+            // Steht noch da, wenn jemand das Fenster dazu weggetippt hat.
+            _ when failure.isAboutPhoto => photoFailureKey(failure),
+            _ when draft.photo != null => 'creator.photo.send.offline',
             _ => 'creator.submitFailed',
           };
     _wasNamed = _wasNamed || draft.showsAuthorName;
@@ -131,12 +135,23 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (trouble != null) ...<Widget>[
-            Semantics(
-              liveRegion: true,
-              child: KeepWordsWhole(
-                child: Text(
-                  strings.text(trouble),
-                  style: creatorText(colors).copyWith(color: colors.redText),
+            // Bei großer Schrift auf einem kleinen Handy schöbe der Satz sonst
+            // „Abschicken“ aus dem Bild.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.3,
+              ),
+              child: SingleChildScrollView(
+                child: Semantics(
+                  liveRegion: true,
+                  child: KeepWordsWhole(
+                    child: Text(
+                      strings.text(trouble),
+                      style: creatorText(
+                        colors,
+                      ).copyWith(color: colors.redText),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -151,6 +166,12 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
                 ? () => widget.onSend(isNamed)
                 : null,
           ),
+          if (failure != null && draft.photo != null && !isSending)
+            CreatorQuietButton(
+              key: CreatorPhotoKeys.later,
+              label: strings.text('creator.photo.sendLater'),
+              onPressed: widget.onClose,
+            ),
         ],
       ),
     );
@@ -228,6 +249,10 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
             ),
           ),
         ),
+        if (ref.watch(creatorPhotosAreOnProvider)) ...<Widget>[
+          const SizedBox(height: 12),
+          CreatorPhotoCard(isEnabled: !isSending),
+        ],
         if (canName) ...<Widget>[
           const SizedBox(height: 12),
           StoryNameCard(

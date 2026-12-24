@@ -6,6 +6,10 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>FACT shows you stories nearby and checks that you’re there when you collect one. For that, the app needs your location.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>So you can take a photo for your story. FACT doesn’t send where you took it along with the photo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>So you can pick a photo for your story. FACT only sees the one you pick.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>So you can save the picture of the story of the day to your photos. FACT cannot see your photos.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

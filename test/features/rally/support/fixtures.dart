@@ -4,6 +4,8 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+
 Object? _read(String name) =>
     jsonDecode(File('test/features/rally/fixtures/$name').readAsStringSync());
 
@@ -101,7 +103,12 @@ enum StationDeed {
 typedef TeamStep = ({Duration at, StationDeed deed, bool reported});
 
 /// Eine erwartete Zeile der Rangliste.
-typedef ExpectedRank = ({int answers, int speed, int? rank});
+typedef ExpectedRank = ({
+  int answers,
+  int speed,
+  int? rank,
+  SpeedRefusal? refused,
+});
 
 /// Eine ganze Runde, S8 bis S19.
 final class RoundCase {
@@ -134,6 +141,10 @@ final class RoundCase {
             answers: row['answers']! as int,
             speed: row['speed']! as int,
             rank: row['rank'] as int?,
+            refused: switch (row['refused']) {
+              final String name => SpeedRefusal.values.byName(name),
+              _ => null,
+            },
           ),
       ];
 
