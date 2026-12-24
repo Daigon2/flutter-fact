@@ -262,6 +262,45 @@ void deletionContract(World Function() world) {
     expect(await count("app.user_blocks where blocker_id = '${vera.id}'"), '0');
   });
 
+  test(
+    'was nur geschlossen ist, löscht der stündliche Lauf',
+    () async {
+      final Device otto = await world().person('otto');
+      await world().stack.sql("select private.close_account('${otto.id}')");
+      Future<void> emptyVault() => world().stack.sql(
+        'with gone as (delete from vault.secrets '
+        "where name in ('project_url', 'publishable_key') returning name) "
+        'select count(*) from gone',
+      );
+      addTearDown(emptyVault);
+      await emptyVault();
+      // Aus der Datenbank heraus heißt die API kong, lokal wie in der CI.
+      await world().stack.sql(
+        "select vault.create_secret('http://kong:8000', 'project_url'), "
+        "vault.create_secret('${world().stack.publishableKey}', "
+        "'publishable_key')",
+      );
+
+      final Map<String, Object?> asked = (await world().stack.sql(
+        'select private.request_deletion_sweep() as answer',
+      )).single;
+      expect(asked['answer'], 'sent');
+
+      String gone = '0';
+      for (int attempt = 0; attempt < 15 && gone == '0'; attempt++) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        gone = await count(
+          "private.account_closures where user_id = '${otto.id}' "
+          'and login_deleted_at is not null',
+        );
+      }
+      expect(gone, '1');
+      expect(await count("auth.users where id = '${otto.id}'"), '0');
+      // Jede Abfrage startet die CLI, hier sind es gut zehn.
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
   test('Adresse und Name sind wieder frei', () async {
     expect(await world().guest.auth.checkUsernameTaken(username), isFalse);
     final Device again = Device(world().stack);

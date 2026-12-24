@@ -1,5 +1,5 @@
 -- Konto löschen (P79, Vertrag P105): schließen, leeren, Login weg. Gehört zu
--- 20261223180000_account_deletion.sql und fällt mit ihr weg.
+-- 20261223119000_account_deletion.sql und fällt mit ihr weg.
 --
 -- Zwei Konten mit je einer Zeile in jeder Tabelle, die auf ein Konto zeigt. Vor
 -- und nach jedem Schritt wird jede Zeile aus app, private, auth und storage
@@ -11,7 +11,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(107);
+select plan(114);
 
 create function pg_temp.login(p_user text, p_anonymous boolean default false) returns void language sql as $$
   select set_config('request.jwt.claims', case when p_user is null then '' else jsonb_build_object(
@@ -588,6 +588,27 @@ select throws_ok($$ delete from private.wallet_entries $$, '42501', null, 'die L
 reset role;
 select is_empty($$ select p.oid::regprocedure from pg_proc p where p.prosrc ~* 'insert\s+into\s+app\.profiles' and p.proname <> 'create_profile' $$,
   'Profile entstehen weiter nur aus einer Anmeldung, auch ohne den Fremdschlüssel');
+
+-- 13. Der stündliche Nachlauf ------------------------------------------------------------------------------
+select results_eq($$ select schedule, command, username, active from cron.job where jobname = 'delete-accounts' $$,
+  $$ values ('17 * * * *', 'select private.request_deletion_sweep()', 'postgres', true) $$, 'der Nachlauf steht im Zeitplan');
+create function pg_temp.keep(p_name text, p_value text) returns void language sql as $$
+  delete from vault.secrets where name = p_name;
+  select vault.create_secret(p_value, p_name) where p_value is not null;
+$$;
+select pg_temp.keep('project_url', null), pg_temp.keep('publishable_key', null);
+create temp view outbox as select method::text, url, headers, convert_from(body, 'UTF8')::jsonb as body, timeout_milliseconds from net.http_request_queue where url like '%p79.test%';
+select is(private.request_deletion_sweep(), 'not set up', 'ohne Adresse und Schlüssel tut er nichts');
+select pg_temp.keep('project_url', 'https://p79.test/');
+select is(private.request_deletion_sweep(), 'not set up', 'mit nur einem von beiden auch nicht');
+select is_empty('select * from outbox', 'und schickt nichts');
+select pg_temp.keep('publishable_key', 'sb_publishable_p79');
+select is(private.request_deletion_sweep(), 'sent', 'mit beidem ruft er die Function');
+select results_eq('select * from outbox', $$ values ('POST', 'https://p79.test/functions/v1/delete-account',
+  '{"apikey": "sb_publishable_p79", "content-type": "application/json"}'::jsonb, '{"action": "sweep"}'::jsonb, 60000) $$,
+  'mit dem öffentlichen Schlüssel und sonst keinem: die Warteschlange kann jede Datenbankrolle lesen');
+select is_empty($$ select r from unnest(array['anon', 'authenticated', 'service_role', 'fact_runtime']) r where has_function_privilege(r, 'private.request_deletion_sweep()', 'execute') $$,
+  'auslösen kann ihn nur, wer in der Datenbank arbeitet');
 
 select * from finish();
 rollback;

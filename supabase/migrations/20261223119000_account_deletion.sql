@@ -1,12 +1,12 @@
 begin;
 -- P79: ein Konto löschen, nach dem Vertrag aus P105 und Dairens Entscheidung D10.
--- Anleitung, offene Fragen und die Liste der Daten: docs/rebuild/p79-vorschlag-konto-loeschen.md.
+-- Entscheidungen, Einspielen und die Liste der Daten: docs/rebuild/p79-vorschlag-konto-loeschen.md.
 --
 -- 1. close_my_account schließt das eigene Konto. Ab da kann es nichts mehr, auch mit
 --    einem noch gültigen Token nicht, und Name und Platz in der Rangliste sind weg.
 -- 2. Die Edge Function delete-account löscht die Dateien, ruft erase_closed_account,
 --    löscht den Login über die Admin-API und ruft finish_account_erasure.
--- 3. Bricht das ab, holt es ein geplanter Lauf nach (list_open_erasures).
+-- 3. Bricht das ab, holt es ein stündlicher Lauf nach (Abschnitt 6, list_open_erasures).
 --
 -- Stehen bleibt eine leere Profilzeile. Veröffentlichte Geschichten und die Arbeit
 -- in der Redaktion zeigen weiter auf sie, zu einer Person führt sie nicht mehr.
@@ -15,8 +15,9 @@ begin;
 -- command_begin, append_only und guard_initial_username aus 20261021225158,
 -- 20261021225153 und 20261222120000 einspielen, die zehn Trigger aus Abschnitt 2 ohne
 -- Argument anlegen, den Fremdschlüssel profiles_id_fkey wieder anlegen, dann den
--- Trigger an auth.users, die neuen Funktionen, private.account_closures und
--- profiles.closed_at löschen. Danach gibt es für schon Gelöschte keinen Rückweg mehr.
+-- Trigger an auth.users, den Auftrag delete-accounts (cron.unschedule), die neuen
+-- Funktionen, private.account_closures und profiles.closed_at löschen. Danach gibt es für
+-- schon Gelöschte keinen Rückweg mehr.
 
 -- 1. Zustand ----------------------------------------------------------------------------
 alter table app.profiles add column closed_at timestamptz;
@@ -219,7 +220,7 @@ create function private.account_columns_kept() returns text[] language sql immut
   'private.audit_log.actor_id','private.user_roles.user_id','private.user_roles.granted_by',
   -- An der Quittung einer Freigabe hängen die Münzen einer anderen Person.
   'private.command_receipts.actor_id','private.reward_sources.command_actor',
-  -- Gehört zum offenen Vorschlag #121, wieder Arbeit in der Redaktion.
+  -- Gehört zur Rallye (20261223130000), wieder Arbeit in der Redaktion.
   'app.rally_member_reports.resolved_by'
  ]
 $$;
@@ -240,9 +241,9 @@ end $$;
 -- private.<name>(p_user uuid) mit, die nur seine eigenen Tabellen leert, prüft nicht, ob
 -- das Konto zu ist, und darf beliebig oft laufen. Ihr Name kommt in diese Liste. Sie läuft
 -- vor allem anderen, Einreichungen, Quittungen und Münzen stehen dann noch. Die vier
--- Namen gehören zu den offenen Vorschlägen #119, #125, #121 und #126; solange es eine
--- Funktion nicht gibt, wird sie übergangen. Gehört sie fact_runtime, braucht postgres das
--- Recht, sie auszuführen. Fehlt es, bricht das Leeren laut ab.
+-- Namen gehören zu Kommentaren, Fotos, Rallye und Ortsfragen, die nach dieser Datei kommen;
+-- solange es eine Funktion nicht gibt, wird sie übergangen. Gehört sie fact_runtime, gibt
+-- ihre Migration postgres das Recht, sie auszuführen. Fehlt es, bricht das Leeren laut ab.
 create function private.erase_feature_data(p_user uuid) returns void language plpgsql security invoker set search_path='' as $$
 declare step text;
 begin
@@ -250,16 +251,6 @@ begin
   if to_regprocedure(format('private.%I(uuid)',step)) is not null then execute format('select private.%I($1)',step) using p_user; end if;
  end loop;
 end $$;
-
-set local role fact_runtime;
-do $$
-declare step text;
-begin
- foreach step in array array['erase_account_comments','erase_photo_person','erase_account_place_questions'] loop
-  if to_regprocedure(format('private.%I(uuid)',step)) is not null then execute format('grant execute on function private.%I(uuid) to postgres',step); end if;
- end loop;
-end $$;
-set local role postgres;
 
 create function private.erase_closed_account(p_user uuid) returns void language plpgsql security definer set search_path='' as $$
 declare sources uuid[]; left_over text;
@@ -288,7 +279,7 @@ begin
  delete from app.progress_totals where user_id=p_user;
  delete from private.progress_entries where user_id=p_user;
  delete from private.wallet_entries where user_id=p_user;
- -- Vorschlag #121: ein bezahltes Ergebnis hängt an seiner Buchung und geht erst nach ihr.
+ -- Rallye: ein bezahltes Ergebnis hängt an seiner Buchung und geht erst nach ihr.
  if to_regclass('app.rally_round_results') is not null then execute 'delete from app.rally_round_results where user_id=$1' using p_user; end if;
  delete from private.reward_claims where user_id=p_user;
  sources:=array(select source_id from private.reward_cause_claims where user_id=p_user);
@@ -366,4 +357,26 @@ revoke execute on function public.close_my_account(uuid),public.erase_closed_acc
  public.list_open_erasures(),public.list_account_files(uuid) from public,anon,authenticated,service_role;
 grant execute on function public.close_my_account(uuid) to authenticated;
 grant execute on function public.erase_closed_account(uuid),public.finish_account_erasure(uuid),public.list_open_erasures(),public.list_account_files(uuid) to service_role;
+
+-- 6. Nachlauf ----------------------------------------------------------------------------
+-- Den Login und die Dateien löscht nur die Edge Function, deshalb ruft die Datenbank sie
+-- jede Stunde. Adresse und Schlüssel stehen im Vault (supabase/config.toml, [db.vault]).
+-- Der Schlüssel ist der öffentliche der App: pg_net legt jeden Aufruf lesbar in seine
+-- Warteschlange, und der Lauf fasst nur Konten an, die ihre Besitzer geschlossen haben.
+create extension if not exists pg_cron with schema pg_catalog;
+create extension if not exists pg_net with schema extensions;
+-- Antwortet mit einem Wort, weil man den Lauf damit auch von Hand auslöst und prüft: sent
+-- oder not set up. Lokal und in der CI ist der Vault leer, dann passiert nichts.
+create function private.request_deletion_sweep() returns text language plpgsql security invoker set search_path='' as $$
+declare v_address text; v_key text;
+begin
+ select decrypted_secret into v_address from vault.decrypted_secrets where name='project_url';
+ select decrypted_secret into v_key from vault.decrypted_secrets where name='publishable_key';
+ if coalesce(v_address,'')='' or coalesce(v_key,'')='' then return 'not set up'; end if;
+ perform net.http_post(url:=rtrim(v_address,'/')||'/functions/v1/delete-account',body:='{"action":"sweep"}'::jsonb,
+  headers:=jsonb_build_object('apikey',v_key,'content-type','application/json'),timeout_milliseconds:=60000);
+ return 'sent';
+end $$;
+revoke execute on function private.request_deletion_sweep() from public,anon,authenticated,service_role;
+select cron.schedule('delete-accounts','17 * * * *','select private.request_deletion_sweep()');
 commit;
