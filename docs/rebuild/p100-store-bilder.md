@@ -37,7 +37,7 @@ Bilder für Tablets.
 | `--only=01-karte` | nimmt nur Bilder neu auf, deren Pfad das enthält, zusammengesetzt wird immer alles |
 
 Der Rechner braucht Microsoft Edge und Python mit Pillow, für `--map` dazu
-`opencv-python` und Windows (dort kommt die Ersatzschrift für `✓` und `♡` her).
+`opencv-python` und Windows (dort kommt die Ersatzschrift für fehlende Zeichen her).
 Die Emoji-Schrift von früher entfällt.
 
 **Zeichen und Farben kommen aus der App.** `zeichen.dart` schreibt bei jedem Lauf

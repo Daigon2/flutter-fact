@@ -2,6 +2,7 @@ import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -100,8 +101,8 @@ class CityPicker extends StatelessWidget {
   /// Kantenlänge der Auswahlmarke, `width/height: 20`.
   static const double badgeSize = 20;
 
-  /// `fontSize: 11` in der Auswahlmarke.
-  static const double badgeFontSize = 11;
+  /// Kantenlänge des Hakens darin.
+  static const double badgeSymbolSize = 15;
 
   /// `fontSize: 14` des Stadtnamens.
   static const double nameFontSize = 14;
@@ -111,9 +112,6 @@ class CityPicker extends StatelessWidget {
 
   /// Das Löschen-Zeichen.
   static const String clearGlyph = '×';
-
-  /// Das Häkchen der Auswahlmarke.
-  static const String badgeGlyph = '✓';
 
   /// `linear-gradient(145deg,#E8380Dcc,#E8380D)` am ausgewählten Symbol.
   ///
@@ -415,20 +413,10 @@ class CityPicker extends StatelessWidget {
           BoxShadow(color: markShadowColor, offset: Offset(0, 2)),
         ],
       ),
-      // DM Sans und nicht Nunito: die Auswahlmarke setzt in der Quelle nur
-      // `fontWeight: 700` und erbt die Familie vom `body`, also DM Sans
-      // (`styles.css:116`). Geladen sind davon 400, 500 und 600
-      // (`pubspec.yaml`), die Engine nimmt für 700 den nächstliegenden Schnitt.
-      // Einen siebten Schnitt für eine Glyphe zu schneiden wäre der falsche
-      // Preis.
-      child: WholeWordText(
-        badgeGlyph,
-        style: FactTypography.bodyText.copyWith(
-          fontSize: badgeFontSize,
-          fontWeight: FontWeight.w700,
-          color: const Color(0xFFFFFFFF),
-          height: 1,
-        ),
+      child: const SymbolIcon(
+        TextSymbols.check,
+        size: badgeSymbolSize,
+        colors: SymbolColors(main: Colors.white, light: Colors.white),
       ),
     );
   }

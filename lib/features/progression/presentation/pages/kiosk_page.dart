@@ -11,6 +11,7 @@ import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -179,8 +180,13 @@ class _KioskPageState extends ConsumerState<KioskPage> {
                   ],
                   if (purchase.done case final KioskPurchase done)
                     _Status(
-                      text:
-                          '✓ ${strings.text('kiosk.bought', params: <String, String>{'name': _nameOf(strings, done.itemKey, '')})}',
+                      text: strings.text(
+                        'kiosk.bought',
+                        params: <String, String>{
+                          'name': _nameOf(strings, done.itemKey, ''),
+                        },
+                      ),
+                      isDone: true,
                       colors: colors,
                     ),
                   if (_equipFailed)
@@ -678,25 +684,32 @@ class _Notice extends StatelessWidget {
 
 /// Eine Statuszeile, die Bildschirmleser vorlesen.
 class _Status extends StatelessWidget {
-  const _Status({required this.text, required this.colors});
+  const _Status({
+    required this.text,
+    required this.colors,
+    this.isDone = false,
+  });
 
   final String text;
+
+  /// Mit Haken davor.
+  final bool isDone;
   final FactColors colors;
 
   @override
   Widget build(BuildContext context) {
+    final TextStyle style = FactTypography.heading.copyWith(
+      fontSize: 15,
+      color: colors.ink,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
         container: true,
         liveRegion: true,
-        child: WholeWordText(
-          text,
-          style: FactTypography.heading.copyWith(
-            fontSize: 15,
-            color: colors.ink,
-          ),
-        ),
+        child: isDone
+            ? SymbolText(text, symbol: TextSymbols.check, style: style)
+            : WholeWordText(text, style: style),
       ),
     );
   }
@@ -860,7 +873,7 @@ class _ItemRow extends StatelessWidget {
       buttonLabel = strings.text('kiosk.look');
       filled = false;
     } else if (worn) {
-      buttonLabel = '✓ ${strings.text('kiosk.equipped')}';
+      buttonLabel = strings.text('kiosk.equipped');
       filled = false;
     } else if (owned) {
       buttonLabel = strings.text('kiosk.equip');
@@ -939,8 +952,9 @@ class _ItemRow extends StatelessWidget {
                 color: colors.ink,
                 borderRadius: const BorderRadius.all(Radius.circular(10)),
               ),
-              child: WholeWordText(
+              child: SymbolText(
                 buttonLabel,
+                symbol: TextSymbols.check,
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 13,
                   color: colors.bg,

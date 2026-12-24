@@ -9,6 +9,7 @@ import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,6 +33,7 @@ void main() {
     ...BookSymbols.all,
     ...OutingSymbols.all,
     ...PlaySymbols.all,
+    ...TextSymbols.all,
   ];
   test('jedes Zeichen hat einen eigenen Namen', () {
     final Set<String> names = <String>{
@@ -43,6 +45,7 @@ void main() {
     expect(BookSymbols.levels, hasLength(10));
     expect(OutingSymbols.all, hasLength(13));
     expect(PlaySymbols.all, hasLength(15));
+    expect(TextSymbols.all, hasLength(7));
   });
 
   for (final AppSymbol symbol in all) {

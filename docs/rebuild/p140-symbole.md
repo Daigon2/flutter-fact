@@ -105,6 +105,20 @@ Leitung und Gäste), Rallye zusammenstellen, die Karte am Weg zur Station.
 - Material-Icons bleiben, wo sie bedienen: Zurück, Schließen, Teilen, Pfeile, Haken, Datum und
   Uhrzeit in der Eingabe.
 
+## Haken, Pfeil und Herz (E-841)
+
+`✓`, `✗`, `→`, `♥`, `♡`, `▾` und `▲` hat keine der zehn Schriftdateien. Als Text sprang die Schrift des
+Geräts ein. Sie sind jetzt gezeichnet:
+
+- `text_symbols.dart`, 7 einfarbige Zeichen. Ein Pfeil hinter dem Text: `SymbolText.after`, am Hauptknopf
+  `PrimaryButton(trailing: ...)`. Im Test `findTextWithSymbolAfter`.
+- In den Texten steht das Zeichen nicht mehr. Wo es allein etwas sagte (richtige Antwort, freier Name,
+  gelesene Geschichte), hört der Vorleser jetzt ein Wort dafür.
+- `№` gibt es nur in Nunito SemiBold, der Buchrücken nimmt sie dafür.
+- `test/core/symbols/font_characters_test.dart` vergleicht alle Texte der App in beiden Sprachen und die
+  Texte im Code mit den Zeichentabellen der Schriften. Ausnahmen stehen dort mit Grund: die Emojis aus
+  J189, die Pfeile im Probelauf der Rallye und das č in Orten wie Sečovlje (E-881).
+
 **Bleibt vorerst Emoji (J189):** Sticker im Kiosk, Herz, Plätze 1 bis 3, Mannschaften der Rallye. Die
 Flaggen an den Stadtkugeln der Karte (`map_city_orbs.dart`) sind Frage J290.
 

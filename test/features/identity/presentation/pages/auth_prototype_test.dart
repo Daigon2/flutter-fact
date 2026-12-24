@@ -1,6 +1,9 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -28,6 +31,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../fake_auth_repository.dart';
 
 /// Start, Anmeldung, Registrierung und „Neues Passwort“ gegen den
@@ -302,22 +306,22 @@ void main() {
       tester,
     ) async {
       await pump(tester, 'Registrierung', theme: theme);
-      for (final (String input, String badge) in <(String, String)>[
-        ('stadtfuchs_m', '✓'),
-        ('a!', '✗'),
+      for (final (String input, AppSymbol symbol) in <(String, AppSymbol)>[
+        ('stadtfuchs_m', TextSymbols.check),
+        ('a!', TextSymbols.cross),
       ]) {
         await tester.enterText(find.byType(TextField).first, input);
         await tester.pump(UsernameCheckNotifier.checkDelay);
         await tester.pump();
         final Color ink = tester
-            .widget<Text>(
+            .widget<SymbolIcon>(
               find.descendant(
                 of: find.byType(UsernameField),
-                matching: find.text(badge),
+                matching: findSymbol(symbol),
               ),
             )
-            .style!
-            .color!;
+            .colors
+            .main;
         final Color ground =
             (tester
                         .widget<AnimatedContainer>(
@@ -332,7 +336,7 @@ void main() {
         expect(
           contrastBetween(ink, ground),
           greaterThanOrEqualTo(4.5),
-          reason: badge,
+          reason: symbol.name,
         );
       }
     });

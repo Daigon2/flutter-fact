@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/number_text.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
@@ -20,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../services/share/fake_link_sharer.dart';
 import '../../../support/accessibility.dart';
+import '../../../support/symbols.dart';
 import '../fake_daily_repository.dart';
 
 void main() {
@@ -135,8 +137,8 @@ void main() {
         'über der Geschichte', (WidgetTester tester) async {
       await answer(tester, DailyFormat.odd, 'c2');
       expect(borderOf(tester, 'c2'), DailyPage.green);
-      expect(inChoice('c2', '✓ Erfunden'), findsOneWidget);
-      expect(find.text('✓ Richtig!'), findsOneWidget);
+      expect(inChoice('c2', '$symbolPlace Erfunden'), findsOneWidget);
+      expect(findSymbolText('Richtig!'), findsOneWidget);
     });
 
     testWidgets('danebengetippt: das Erfundene ist trotzdem grün, meine Wahl '
@@ -144,8 +146,17 @@ void main() {
       await answer(tester, DailyFormat.odd, 'c1');
       expect(borderOf(tester, 'c2'), DailyPage.green);
       expect(borderOf(tester, 'c1'), isNot(DailyPage.green));
-      expect(inChoice('c1', '✗ Dein Tipp'), findsOneWidget);
-      expect(find.text('✓ Richtig!'), findsNothing);
+      expect(inChoice('c1', '$symbolPlace Dein Tipp'), findsOneWidget);
+      // Der Vorleser hört, was Haken und Kreuz heißen.
+      expect(
+        find.bySemanticsLabel(RegExp('Dein Tipp: Nicht ganz')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Richtig: Erfunden')),
+        findsOneWidget,
+      );
+      expect(findSymbolText('Richtig!'), findsNothing);
       expect(find.text('Erfunden war: Ja'), findsOneWidget);
     });
 
@@ -156,7 +167,7 @@ void main() {
       expect(find.text('Richtig ist: Ja'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await answer(tester, DailyFormat.trueFalse, 'c2');
-      expect(find.text('✓ Richtig!'), findsOneWidget);
+      expect(findSymbolText('Richtig!'), findsOneWidget);
     });
 
     testWidgets('richtig geschätzt: die wahre Zahl steht trotzdem da', (
@@ -184,7 +195,7 @@ void main() {
       await tester.tap(find.text('Tipp abgeben'));
       await tester.pumpAndSettle();
       expect(
-        find.text('✓ Richtig! Du: 540 · Wirklich: 306 Stufen'),
+        findSymbolText('Richtig! Du: 540 · Wirklich: 306 Stufen'),
         findsOneWidget,
       );
     });
@@ -195,7 +206,7 @@ void main() {
       await pump(tester, page());
       await tester.tap(find.byKey(DailyPage.skipKey));
       await tester.pumpAndSettle();
-      expect(find.textContaining('✗'), findsNothing);
+      expect(findSymbol(TextSymbols.cross), findsNothing);
     });
   });
 
@@ -285,6 +296,29 @@ void main() {
     expect(find.text('Anreißer h'), findsOneWidget);
     await tester.tap(find.byKey(DailyTodayRow.rowKey));
     expect(closed, 1);
+  });
+
+  testWidgets('ist sie gelesen, sieht man den Haken und hört „Gelesen“ '
+      '(E-841)', (WidgetTester tester) async {
+    await pump(tester, page());
+    await tester.tap(find.byKey(DailyPage.choiceKey('c2')));
+    await tester.pump();
+    await tester.pump();
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(DailyPage)),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: FactTheme.light(),
+          home: Scaffold(body: DailyTodayRow(onOpen: () {})),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(findSymbol(TextSymbols.check), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(', Gelesen')), findsOneWidget);
   });
 
   testWidgets('ohne Geschichte für heute bleibt die Zeile weg', (

@@ -36,6 +36,7 @@ ist schon bis 300 % Schrift geprüft.
 | Buchdeckel | so breit wie ein Buch, das hochkant steht. Breiter schnitte er die Türme ab |
 | Buchseite | Spalte 640 |
 | Blätter, Dialoge | höchstens 640 und 480, in der Mitte |
+| Kurze Meldungen unten | 520, frei über der Tab-Leiste (`AppWindowTheme`, E-849). Handys wie bisher |
 | Rundgang einrichten | Blatt 640 über der Karte |
 | Geschichte schreiben | Karte beim Ort füllt alles, die übrigen Schritte Spalte 640 |
 | Start, Anmelden, Stadt-Intro | Hintergrund füllt alles, Inhalt 520 |

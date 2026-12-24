@@ -1,7 +1,8 @@
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
-import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/widgets.dart';
 
 /// Die positive Meldung über dem Formular,
@@ -53,10 +54,6 @@ class AuthNoticeBox extends StatelessWidget {
   /// `color: '#16A34A'`.
   static const Color textColor = Color(0xFF16A34A);
 
-  /// Das Zeichen vor dem Text, in der Quelle als `✓ ` hartcodiert. Kein
-  /// i18n-Schlüssel, keine Grafik.
-  static const String prefix = '✓ ';
-
   /// Der Text. Kommt aus `AppStrings`, nie vom Backend.
   final String message;
 
@@ -71,8 +68,9 @@ class AuthNoticeBox extends StatelessWidget {
           borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
           border: Border.fromBorderSide(BorderSide(color: borderColor)),
         ),
-        child: WholeWordText(
-          '$prefix$message',
+        child: SymbolText(
+          message,
+          symbol: TextSymbols.check,
           style: FactTypography.bodyText.copyWith(
             fontSize: fontSize,
             color: readableInkOn(

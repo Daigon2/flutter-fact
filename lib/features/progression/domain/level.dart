@@ -74,7 +74,7 @@ const int xpPerStory = 10;
 /// `storage.jsx:335-346`.
 ///
 /// Die Namen sind Daten der Quelle und keine i18n-Schlüssel, deshalb tragen
-/// sie beide Sprachen selbst, wie `Trophy.labelDe` und `labelEn`. Welche
+/// sie beide Sprachen selbst. Welche
 /// gezeigt wird, entscheidet die Oberfläche.
 final class LevelTier {
   /// Erzeugt ein Level.

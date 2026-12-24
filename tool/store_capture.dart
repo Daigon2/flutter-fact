@@ -83,9 +83,9 @@ void main() {
   }
 }
 
-/// Woher Zeichen kommen, die in den Schriften der App fehlen: `✓`, `№`, `→`
-/// und `♡`. Am Gerät springt dafür eine Systemschrift ein, im Testlauf
-/// stünden dort Kästchen.
+/// Woher Zeichen kommen, die in den Schriften der App fehlen, seit E-841 noch
+/// das č in Ortsnamen und die Emojis aus J189. Am Gerät springt dafür eine
+/// Systemschrift ein, im Testlauf stünden dort Kästchen.
 const List<String> _fallbackFamilies = <String>['StoreRoboto', 'StoreSymbols'];
 
 Future<void> _loadFallbackFonts() async {

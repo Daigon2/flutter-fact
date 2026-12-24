@@ -27,7 +27,7 @@ void main() {
         }
       }
     });
-    expect(switches.keys, <String>['♡ Stadt für meine Reise merken']);
+    expect(switches.keys, <String>['Stadt für meine Reise merken']);
     expect(switches.values.single.canBeTriggered, isTrue);
     await leaveMainScreen(tester, app);
   });

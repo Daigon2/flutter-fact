@@ -2,6 +2,9 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -745,6 +748,8 @@ class _Solved extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _Message(
+          // „Richtig!“ steht ohne Haken.
+          symbol: result == null ? TextSymbols.check : null,
           text: <String>[
             strings.text(
               result == null ? 'puzzle.solved' : 'puzzle.resultRight',
@@ -775,14 +780,21 @@ class _Solved extends ConsumerWidget {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.text, this.isError = false});
+  const _Message({required this.text, this.symbol, this.isError = false});
 
   final String text;
+  final AppSymbol? symbol;
   final bool isError;
 
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
+    final TextStyle style = FactTypography.bodyText.copyWith(
+      fontSize: 16,
+      height: 1.45,
+      fontWeight: FontWeight.w700,
+      color: colors.ink,
+    );
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -795,16 +807,19 @@ class _Message extends StatelessWidget {
               : const Color.fromRGBO(245, 197, 24, 0.16),
           borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
-        child: WholeWordText(
-          text,
-          textAlign: TextAlign.center,
-          style: FactTypography.bodyText.copyWith(
-            fontSize: 16,
-            height: 1.45,
-            fontWeight: FontWeight.w700,
-            color: colors.ink,
+        child: switch (symbol) {
+          final AppSymbol symbol => SymbolText(
+            text,
+            symbol: symbol,
+            textAlign: TextAlign.center,
+            style: style,
           ),
-        ),
+          null => WholeWordText(
+            text,
+            textAlign: TextAlign.center,
+            style: style,
+          ),
+        },
       ),
     );
   }

@@ -82,7 +82,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Sammeln ohne Netz (P117, J115), auf der Karte und in der Akte.
     'collect.offlineHint':
         'Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es dafür nicht.',
-    'fact.collectPlain': '✓ Fakt sammeln',
+    'fact.collectPlain': 'Fakt sammeln',
     // Woran es lag, hinter jedem Text aus `failed_text.dart` (P121, E-681).
     'failed.offline': 'Hast du gerade Netz?',
     'failed.ourSide': 'Das liegt an uns, nicht an deinem Netz.',
@@ -511,7 +511,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Eigener Schlüssel und nicht der aus `challenge.huntPause.`:
     // dieser steht für ein fehlendes Datum und nicht für eine
     // fehlende Dauer, und ein Test soll das benennen können.
-    'wallet.statSincePlaceholder': '—',
     // Der dritte Chip im Kopf der Kapitelliste war bis P63
     // `wallet.chaptersTotal` („~{total} gesamt“, ein Ternär aus einem
     // älteren Stand). Seit P63 steht dort `wallet.totalInCity` der PWA
@@ -2520,7 +2519,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'The server didn’t answer. Are you online? If so, try again.',
     'collect.offlineHint':
         'Without a connection, this goes into your travel book but doesn’t earn any coins.',
-    'fact.collectPlain': '✓ Collect story',
+    'fact.collectPlain': 'Collect story',
     'standing.unknownAria': '{what}: not known yet',
     'standing.stale':
         'Couldn’t refresh just now. These are your numbers from last time.',
@@ -2762,7 +2761,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.huntPause.difficulty.mittel': 'medium',
     'challenge.huntPause.difficulty.schwer': 'hard',
     'wallet.shelfVolumeLabel': 'Open {city}, {collected} of {total}',
-    'wallet.statSincePlaceholder': '—',
     'medal.name.collector': 'Story Collector',
     'medal.name.globetrotter': 'Globetrotter',
     'medal.name.riddler': 'Puzzle Fox',

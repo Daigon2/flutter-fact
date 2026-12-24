@@ -50,8 +50,8 @@ void main() {
       // sonst seit P123 die Schlüssel der PWA) und die
       // `wallet.`-Schlüssel des Reisebuchs: `shelfVolumeLabel`
       // (`screen-wallet.jsx:968`, ein hartcodiertes deutsches `aria-label`,
-      // das genau die Nutzer trifft, die es am wenigsten umgehen können),
-      // und `statSincePlaceholder` (`:551`). `coverBrand` ist mit P123 weg,
+      // das genau die Nutzer trifft, die es am wenigsten umgehen können).
+      // `statSincePlaceholder` ist mit E-853 weg, `coverBrand` mit P123,
       // das rote Schild gibt es auf dem Deckel nicht mehr. `chaptersTotal`
       // ist seit P63 durch `wallet.totalInCity` ersetzt.
       //
@@ -620,7 +620,6 @@ void main() {
         'challenge.huntPause.difficulty.mittel',
         'challenge.huntPause.difficulty.schwer',
         'wallet.shelfVolumeLabel',
-        'wallet.statSincePlaceholder',
         // Rätsel und Jagd gegen den Server (P21). Eigener Wortlaut.
         'puzzle.section.title',
         'puzzle.signInHint',
@@ -1766,7 +1765,6 @@ void main() {
       // Ausnahmeliste ohne Begründung wird beim ersten Fehlalarm um einen
       // Eintrag länger, und dann bewacht sie nichts mehr.
       const Map<String, String> gleichMitGrund = <String, String>{
-        'wallet.statSincePlaceholder': 'ein Gedankenstrich, sprachfrei',
         'medal.tier.bronze': 'Bronze heißt auf Englisch Bronze (medals.jsx)',
         'medal.tier.gold': 'Gold heißt auf Englisch Gold (medals.jsx)',
         'fact.shareText':
