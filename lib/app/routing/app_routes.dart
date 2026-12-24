@@ -437,7 +437,7 @@ class MapRoute extends GoRouteData with $MapRoute {
           ),
           // P42: das Städte-Blatt an der Stadt-Pille, derselbe Grund.
           onShowCities: () => unawaited(openCityOverview(context, ref)),
-          // P54: Ballon und Karte unten öffnen `/daily`, das Kreuz merkt den
+          // P54: Kreis und Karte unten öffnen `/daily`, das Kreuz merkt den
           // Tag. Beides gehört `daily`, derselbe Kompositions-Grund.
           onOpenDaily: () => unawaited(const DailyRoute().push<void>(context)),
           // P18: die Fakt-Seite nach dem Sammeln. `discovery` kennt die

@@ -9,7 +9,7 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_on_map.da
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/domain/walking_routes.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
-import 'package:fact_app/features/discovery/presentation/map_daily_balloon.dart';
+import 'package:fact_app/features/discovery/presentation/map_daily_circle.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
@@ -241,7 +241,7 @@ void main() {
       expect(asks(), !isQuiet);
       expect(shows(), !isQuiet);
       expect(
-        find.byType(MapDailyBalloon),
+        find.byType(MapDailyCircle),
         isQuiet ? findsNothing : findsOneWidget,
       );
       expect(settled(), !isQuiet && phone.container.read(mapSettledProvider));

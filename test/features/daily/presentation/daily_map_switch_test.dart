@@ -16,7 +16,7 @@ void main() {
   ) async {
     final SemanticsHandle handle = tester.ensureSemantics();
     final InMemoryDailyMapSettingsStore store = InMemoryDailyMapSettingsStore(
-      const DailyMapSettings(appStarts: 4),
+      const DailyMapSettings(),
     );
     await tester.pumpWidget(
       ProviderScope(
@@ -47,9 +47,8 @@ void main() {
     await tester.pump();
 
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
-    expect(store.read().balloonOn, isFalse);
+    expect(store.read().isOn, isFalse);
     // Die Zahl der Starts bleibt, nur der Schalter ändert sich.
-    expect(store.read().appStarts, 4);
     handle.dispose();
   });
 }

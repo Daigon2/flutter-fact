@@ -64,7 +64,6 @@ import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
 import 'package:fact_app/features/discovery/application/map_orientation_providers.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
-import 'package:fact_app/features/discovery/data/key_value_map_daily_activity_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_daily_speech_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/discovery/data/server_walking_routes.dart';
@@ -253,10 +252,6 @@ Future<void> bootstrap({
   // Neuling-Status beim ersten Lesen feststeht. Werfen kann das nicht: kein
   // Schreibvorgang von `KeyValueStore` wirft (`key_value_store.dart`).
   await markTourDevice(preferences, now: DateTime.now());
-
-  // P54: einmal je Start zählen, wie `fact_daily_sessions` der PWA beim
-  // Laden der Seite. Den Ballon sieht man erst ab dem zweiten Start.
-  await KeyValueDailyMapSettingsStore(preferences).countAppStart();
 
   runApp(
     ProviderScope(
@@ -793,15 +788,12 @@ List<Override> productionOverrides({
     dailyAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,
     ),
-    // P54: Ballon und Karte auf der Karte. Schalter, Starts und der
-    // ausgeblendete Tag liegen am Gerät, wie in der PWA. Die Einladung setzt
+    // P54: Kreis und Karte auf der Karte. Schalter und ausgeblendeter Tag
+    // liegen am Gerät, wie in der PWA. Die Einladung setzt
     // `lib/app/daily/` aus dem Feed zusammen; ohne diesen Override bliebe
     // die Karte still.
     dailyMapSettingsStoreProvider.overrideWithValue(
       KeyValueDailyMapSettingsStore(preferences),
-    ),
-    mapDailyActivityStoreProvider.overrideWithValue(
-      KeyValueMapDailyActivityStore(preferences),
     ),
     mapDailySpeechStoreProvider.overrideWithValue(
       KeyValueMapDailySpeechStore(preferences),

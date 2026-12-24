@@ -5,12 +5,14 @@
 /// `domain/location_status.dart`.
 library;
 
+import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
+import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/map_stories_missing.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
@@ -120,20 +122,23 @@ class LocationStatusLayer extends ConsumerWidget {
                 : LocationPrimeCard.bottomOffsetFor(safe.bottom),
             child: Align(
               alignment: Alignment.topCenter,
-              child: fitsStrip
-                  ? pillView
-                  // Bei großer Schrift höher als der Platz.
-                  : SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 10,
-                        children: <Widget>[
-                          ?pillView,
-                          if (storiesMissing)
-                            MapStoriesMissing(palette: palette),
-                        ],
+              child: AnchorTarget(
+                anchorId: DiscoveryAnchors.locationStatus,
+                child: fitsStrip
+                    ? pillView!
+                    // Bei großer Schrift höher als der Platz.
+                    : SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 10,
+                          children: <Widget>[
+                            ?pillView,
+                            if (storiesMissing)
+                              MapStoriesMissing(palette: palette),
+                          ],
+                        ),
                       ),
-                    ),
+              ),
             ),
           ),
       ],
@@ -179,31 +184,34 @@ class LocationPrimeLayer extends ConsumerWidget {
           bottom: LocationPrimeCard.bottomOffsetFor(safe.bottom),
           child: Align(
             alignment: Alignment.bottomCenter,
-            child: LocationPrimeCard(
-              title: strings.text('map.locPrime.title'),
-              body: strings.text('map.locPrime.short'),
-              detailsLabel: strings.text('map.locPrime.detailsLink'),
-              allowLabel: strings.text('map.locPrime.allow'),
-              laterLabel: strings.text('map.locPrime.later'),
-              palette: palette,
-              onDetails: () => reportDetached(
-                showLocationDetails(
-                  context,
-                  title: strings.text('map.locPrime.detailsLink'),
-                  paragraphs: strings
-                      .text('map.locPrime.details')
-                      .split('\n\n'),
-                  closeLabel: strings.text('common.close'),
+            child: AnchorTarget(
+              anchorId: DiscoveryAnchors.locationQuestion,
+              child: LocationPrimeCard(
+                title: strings.text('map.locPrime.title'),
+                body: strings.text('map.locPrime.short'),
+                detailsLabel: strings.text('map.locPrime.detailsLink'),
+                allowLabel: strings.text('map.locPrime.allow'),
+                laterLabel: strings.text('map.locPrime.later'),
+                palette: palette,
+                onDetails: () => reportDetached(
+                  showLocationDetails(
+                    context,
+                    title: strings.text('map.locPrime.detailsLink'),
+                    paragraphs: strings
+                        .text('map.locPrime.details')
+                        .split('\n\n'),
+                    closeLabel: strings.text('common.close'),
+                  ),
+                  origin: 'discovery.location_status.details',
                 ),
-                origin: 'discovery.location_status.details',
-              ),
-              onAllow: () => reportDetached(
-                access.allow(),
-                origin: 'discovery.location_status.allow',
-              ),
-              onLater: () => reportDetached(
-                access.later(),
-                origin: 'discovery.location_status.later',
+                onAllow: () => reportDetached(
+                  access.allow(),
+                  origin: 'discovery.location_status.allow',
+                ),
+                onLater: () => reportDetached(
+                  access.later(),
+                  origin: 'discovery.location_status.later',
+                ),
               ),
             ),
           ),
