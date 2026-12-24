@@ -569,6 +569,23 @@ const _crashSdkBans = <Ban>[
   ),
 ];
 
+/// Regel 31: Kamera, Mediathek und Bildbearbeitung kennt nur der Foto-Dienst
+/// (P127).
+///
+/// Dieselbe Bauart wie die Regeln 28 bis 30. Bei `image_picker` und
+/// `path_provider` tragen alle Pakete der Familie das Präfix, in
+/// `pubspec.lock` geprüft; `image` steht mit Schrägstrich, weil es sonst auch
+/// `image_picker` träfe. Die Grenze wiegt hier schwer: ein gewähltes Foto trägt
+/// noch den Aufnahmeort, und nur im Dienst ist sichergestellt, dass es so nicht
+/// hinausgeht.
+const _photoSdkBans = <Ban>[
+  Ban(
+    r'^package:(?:image_picker|image/|path_provider)',
+    'Regel 31: Fotos gehören dem Foto-Dienst unter $_photoHome. Der Rest der '
+        'App kennt nur die Verträge des Dienstes, nicht die Vendor-Pakete',
+  ),
+];
+
 /// Gate 7: ADR-005 verbietet ein zweites DI-System, projektweit.
 const _globalBans = <Ban>[
   Ban(r'^package:get_it', 'ADR-005: GetIt ist ausgeschlossen'),
@@ -677,6 +694,11 @@ final _layers = <LayerRule>[
     name: 'absturz-sdk',
     pathMatch: _ausserhalbCrashHome,
     bans: _crashSdkBans,
+  ),
+  LayerRule(
+    name: 'foto-sdk',
+    pathMatch: _ausserhalbPhotoHome,
+    bans: _photoSdkBans,
   ),
   // Gate 7 gilt projektweit, nicht nur im Produktionscode. Ein GetIt-Container
   // in einem Test, einem Integrationstest oder einem Werkzeugskript ist
@@ -807,6 +829,12 @@ const _shareHome = 'lib/services/share/';
 /// `lib/services/crash_reporting/crash_reporter.dart`.
 const _crashHome = 'lib/services/crash_reporting/';
 
+/// Der Foto-Dienst, der einzige Ort für `image_picker`, `image` und
+/// `path_provider`.
+///
+/// Siehe den Kopfkommentar von `lib/services/photos/photo_source.dart`.
+const _photoHome = 'lib/services/photos/';
+
 /// Alles unterhalb von `lib/`, außer [_mapHome] und außer jeder Domäne.
 ///
 /// Die erste Ausnahme ist der Zweck der Regel: der Host darf das SDK.
@@ -896,6 +924,13 @@ final _ausserhalbShareHome = RegExp(
 /// Wortgleich zu [_ausserhalbLinkHome] aufgebaut.
 final _ausserhalbCrashHome = RegExp(
   '^lib/(?!${_crashHome.substring('lib/'.length)})(?!(?:[^/]+/)*domain/)',
+);
+
+/// Alles unterhalb von `lib/`, außer [_photoHome] und außer jeder Domäne.
+///
+/// Wortgleich zu [_ausserhalbLinkHome] aufgebaut.
+final _ausserhalbPhotoHome = RegExp(
+  '^lib/(?!${_photoHome.substring('lib/'.length)})(?!(?:[^/]+/)*domain/)',
 );
 
 /// Alles unterhalb von `lib/`, außer [_avatarHome] und außer jeder Domäne.
