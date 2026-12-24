@@ -913,7 +913,47 @@ void main() {
       await tester.pump();
 
       expect(find.text('München DE'), findsNothing);
-      expect(find.text('Keine Stadt gefunden'), findsOneWidget);
+      // P121, E-562: wer seine Stadt nicht findet, erfährt, welche es gibt.
+      expect(
+        find.text(
+          'Diese Stadt ist noch nicht dabei. FACT gibt es bisher in München, '
+          'Passau, Regensburg, Rom. Du kannst das Feld auch leer lassen.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('auf Englisch mit den englischen Namen', (tester) async {
+      await pumpSignup(tester, language: AppLanguage.en);
+
+      await tester.enterText(cityQueryInput(), 'London');
+      await tester.pump();
+
+      expect(
+        find.text(
+          'That city isn’t included yet. So far, FACT is in Munich, '
+          'Passau, Regensburg, Rome. You can also leave this empty.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sind es viele Städte, steht dort die Zahl', (tester) async {
+      cities.list = <City>[
+        for (int i = 0; i < 12; i++) _city('stadt-$i', 'Stadt $i'),
+      ];
+      await pumpSignup(tester);
+
+      await tester.enterText(cityQueryInput(), 'Paris');
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Diese Stadt ist noch nicht dabei. FACT gibt es bisher in 12 '
+          'Städten. Du kannst das Feld auch leer lassen.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('das Löschen-Zeichen erscheint nur bei gefüllter Suche', (

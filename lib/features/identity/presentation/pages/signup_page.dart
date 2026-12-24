@@ -15,6 +15,7 @@ import 'package:fact_app/features/identity/presentation/notifiers/first_launch_p
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_suggestion.dart';
+import 'package:fact_app/features/identity/presentation/state/home_city_choices.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
@@ -286,6 +287,25 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     setState(() {});
   }
 
+  /// Was unter der Suche steht, wenn keine Stadt passt (P121, E-562): welche es
+  /// gibt, und dass es auch ohne geht. „Keine Stadt gefunden“ allein klang, als
+  /// kenne die App London nicht.
+  static String _noCityText(AppStrings strings, List<City> cities) =>
+      cities.length <= homeCityChoicesLimit
+      ? strings.text(
+          'signup.cityMissing',
+          params: <String, String>{
+            'cities': <String>[
+              for (final City city in cities)
+                city.nameIn(strings.language.code),
+            ].join(', '),
+          },
+        )
+      : strings.text(
+          'signup.cityMissingMany',
+          params: <String, String>{'n': strings.number(cities.length)},
+        );
+
   /// Ein Tap auf eine Stadt. Ein zweiter nimmt sie zurück, das Feld ist
   /// freiwillig.
   ///
@@ -435,7 +455,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               label: strings.text('signup.homeCity'),
               optionalSuffix: strings.text('signup.optional'),
               searchPlaceholder: strings.text('signup.citySearchPlaceholder'),
-              noMatchLabel: strings.text('onboarding.noCityFound'),
+              noMatchLabel: _noCityText(strings, cities),
             ),
           Padding(
             padding: const EdgeInsets.only(

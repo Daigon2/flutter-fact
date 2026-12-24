@@ -258,6 +258,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Erlaubt sind nur a bis z, Ziffern und der Unterstrich.',
     'username.problem.short': 'Mindestens 3 Zeichen.',
     'signup.errUsernameMissing': 'Bitte gib einen Benutzernamen ein.',
+    // Die Suche nach der Heimatstadt ging leer aus (P121, E-562).
+    'signup.cityMissing':
+        'Diese Stadt ist noch nicht dabei. FACT gibt es bisher in {cities}. Du kannst das Feld auch leer lassen.',
+    'signup.cityMissingMany':
+        'Diese Stadt ist noch nicht dabei. FACT gibt es bisher in {n} Städten. Du kannst das Feld auch leer lassen.',
     'signup.errUsernameChecking':
         'Der Benutzername wird noch geprüft. Versuch es gleich noch einmal.',
     'signup.errUsername':
@@ -1699,6 +1704,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Only a to z, digits and the underscore are allowed.',
     'username.problem.short': 'At least 3 characters.',
     'signup.errUsernameMissing': 'Please enter a username.',
+    'signup.cityMissing':
+        'That city isn’t included yet. So far, FACT is in {cities}. You can also leave this empty.',
+    'signup.cityMissingMany':
+        'That city isn’t included yet. So far, FACT is in {n} cities. You can also leave this empty.',
     'signup.errUsernameChecking':
         'We’re still checking that username. Please try again in a moment.',
     'signup.errUsername':
