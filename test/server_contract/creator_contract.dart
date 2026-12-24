@@ -357,25 +357,14 @@ void creatorContract(World Function() world) {
     );
   });
 
-  test('„Das stimmt nicht“ nimmt der Server für eine Geschichte an und für '
-      'nichts anderes (P121)', () async {
+  test('„Das stimmt nicht“ nimmt der Server für eine Geschichte an '
+      '(P121)', () async {
     expect(
       await frida.moderation.report(
         StoryTarget(world().facts.first.id.value),
         ReportReason.incorrect,
       ),
       ReportOutcome.reported,
-    );
-    final RankedPlayer someone = (await gustav.leaderboard.own(
-      gustav.id,
-      filter: LeaderboardFilter.initial,
-    ))!;
-    await expectLater(
-      frida.moderation.report(
-        PlayerTarget(someone.handle),
-        ReportReason.incorrect,
-      ),
-      throwsA(isA<ModerationFailure>()),
     );
   });
 
@@ -386,6 +375,11 @@ void creatorContract(World Function() world) {
       filter: LeaderboardFilter.initial,
     ))!;
     final PlayerTarget target = PlayerTarget(author.handle);
+    // „Das stimmt nicht“ gibt es für Personen nicht, auch nicht am Server.
+    await expectLater(
+      gustav.moderation.report(target, ReportReason.incorrect),
+      throwsA(isA<ModerationFailure>()),
+    );
     expect(
       await gustav.moderation.report(target, ReportReason.impersonation),
       ReportOutcome.reported,

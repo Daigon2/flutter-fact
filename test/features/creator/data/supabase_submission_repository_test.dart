@@ -517,6 +517,31 @@ void main() {
       expect(story.reviewNote, 'Wann war das?');
     });
 
+    test('der Name der Stelle überlebt das Überarbeiten (P121)', () async {
+      final MyStory story = await (await repository(
+        onRpc: (r) => reply(r, <String, Object?>{
+          'id': sub,
+          'state': 'rejected',
+          'review_note': 'Wann war das?',
+          'draft_payload': <String, Object?>{
+            'latitude': 48.1,
+            'longitude': 11.5,
+            'place_name': 'Klenzestraße',
+            'texts': <Object?>[
+              <String, Object?>{'title': 'T', 'body': 'B'},
+            ],
+          },
+        }),
+      )).story(anna, sub);
+      expect(story.place?.name, 'Klenzestraße');
+      expect(
+        StoryDraft.revising(
+          story,
+        ).payload(languageCode: 'de', canNamePlace: true)['place_name'],
+        'Klenzestraße',
+      );
+    });
+
     test('ein Entwurf bringt mit, was zum Weiterschreiben nötig ist', () async {
       Map<String, Object?> detail(String state) => <String, Object?>{
         'id': sub,

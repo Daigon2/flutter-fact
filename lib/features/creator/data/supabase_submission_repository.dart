@@ -172,7 +172,10 @@ class SupabaseSubmissionRepository implements SubmissionRepository {
         languageCode: _text(text['language_code']),
         categoryId: storyCategoryOf(_text(payload['category_id'])),
         source: _sourcesOf(payload['sources']),
-        place: StoryPlace.fromJson(payload),
+        place: StoryPlace.fromJson(<String, Object?>{
+          ...payload,
+          'name': _text(payload['place_name']),
+        }),
         reviewNote: state == SubmissionState.rejected
             ? _text(detail['review_note'])
             : null,
