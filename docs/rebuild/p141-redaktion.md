@@ -19,7 +19,7 @@ Gelesen in `supabase/migrations/`, zuletzt `20261223115000_story_followup.sql`, 
   zurückgezogen, kommt `40001`. Doppelt gesendet mit derselben Kennung gibt dieselbe Quittung.
 - Freigeben verlangt Deutsch und Englisch, eine Kategorie, eine Quelle und eine Stadt im Umkreis von
   30 km. Jedes gefüllte deutsche Feld muss auch englisch da sein.
-- `list_open_submissions` steckt in `20261223115000`. Solange die Datei nicht eingespielt ist, sagt die
+- `list_open_submissions` steckt in `20261223115000`, seit dem 23.12.2026 live. An einem Server ohne sie sagt die
   Seite „noch nicht freigeschaltet“, und im Profil steht nichts.
 
 ### Was fehlt

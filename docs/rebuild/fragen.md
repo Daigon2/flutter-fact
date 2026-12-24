@@ -1177,6 +1177,15 @@ noch hier. Wenn du ihn behalten willst, kopiere ihn jetzt. Danach ist er weg.“
 Geschichten liegen, und „Drei Stopps bleiben mindestens.“ beim Streichen.
 **Empfehlung, so gebaut:** beide so lassen.
 
+### J274 bis J277 Redaktion (P141)
+- **J274 Darf jemand die eigene Geschichte freigeben?** Der Server erlaubt es, samt Coins.
+  **Empfehlung, so gebaut:** ja, mit Warnung, solange ihr zu zweit seid.
+- **J275 Zum Übersetzen geht der Text in eine fremde Übersetzer-App.** **Empfehlung:** zulassen und
+  Geschichten mit Telefonnummern oder vollen Namen vorher zurückgeben. Die Seite weist darauf hin.
+- **J276 Mit Vorlesehilfe 30 statt 10 Sekunden zum Rückgängigmachen?** **Empfehlung, so gebaut:** ja.
+- **J277 Passen die sechs fertigen Sätze zum Zurückgeben?** **Empfehlung:** so lassen und nach den
+  ersten echten Geschichten nachschärfen.
+
 ### J268 Was sagt der Rundgang, wenn der echte Weg deutlich länger dauert als gewünscht?
 **Lage (P142):** Ab 15 Prozent und zehn Minuten mehr steht da: „Zu Fuß dauert das etwa … Minuten
 länger, als du wolltest. Nimm Stopps heraus, wenn es kürzer sein soll.“
