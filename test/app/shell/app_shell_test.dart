@@ -130,7 +130,7 @@ void main() {
       await pumpApp(tester, language: AppLanguage.en);
 
       expect(tabLabel('Map'), findsOneWidget);
-      expect(tabLabel('Travel Book'), findsOneWidget);
+      expect(tabLabel('Travel book'), findsOneWidget);
       expect(tabLabel('Play'), findsOneWidget);
       expect(tabLabel('Profile'), findsOneWidget);
       expect(tabLabel('Karte'), findsNothing);

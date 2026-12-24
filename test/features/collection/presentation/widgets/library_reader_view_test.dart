@@ -241,7 +241,7 @@ void main() {
       expect(find.text('Der Alte Peter'), findsOneWidget);
     });
 
-    testWidgets('die Initiale ist der erste Buchstabe in 64 Punkt', (
+    testWidgets('die Initiale ist der erste Buchstabe in 52 Punkt', (
       tester,
     ) async {
       await pumpReader(
@@ -254,22 +254,71 @@ void main() {
         ),
       );
 
-      final Text text = tester.widget<Text>(
-        find.byKey(LibraryReaderView.bodyKey),
+      final Text initial = tester.widget<Text>(
+        find.byKey(LibraryReaderView.initialKey),
       );
-      final TextSpan span = text.textSpan! as TextSpan;
-      final TextSpan initial = span.children!.first as TextSpan;
-      final TextSpan rest = span.children!.last as TextSpan;
 
-      expect(initial.text, 'E');
+      expect(initial.data, 'E');
       // Ausgeschrieben und nicht aus der Konstante gelesen: siehe den Kopf von
       // `library_reader_test.dart`.
-      expect(initial.style!.fontSize, 64);
+      expect(initial.style!.fontSize, 52);
       expect(
-        rest.text,
-        'in Turm stand hier seit dem zwölften Jahrhundert.',
+        find.text('in Turm stand hier seit dem zwölften Jahrhundert.'),
+        findsOneWidget,
         reason: 'Der Rest fängt nach dem ersten Zeichen an.',
       );
+    });
+
+    testWidgets('sie reicht über zwei Zeilen, der Rest läuft darunter weiter '
+        '(P121, Fund 25)', (tester) async {
+      const String body =
+          'Die Ecke des Neuen Rathauses zur Weinstraße heißt Wurmeck. Dort '
+          'oben hängt ein Lindwurm, ein Drache aus der Sage, der die Pest '
+          'über München ausgehaucht haben soll. Der Überlieferung nach '
+          'erledigte ihn ein Schuss aus einer der Kanonen.';
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpReader(tester, page: single(factWith(id: 1, body: body)));
+
+      final Finder initial = find.byKey(LibraryReaderView.initialKey);
+      final Finder beside = find.byKey(LibraryReaderView.besideInitialKey);
+      final Finder below = find.byKey(LibraryReaderView.belowInitialKey);
+      final RenderParagraph besideText = tester.renderObject<RenderParagraph>(
+        find.descendant(of: beside, matching: find.byType(RichText)),
+      );
+      final RenderParagraph initialText = tester.renderObject<RenderParagraph>(
+        find.descendant(of: initial, matching: find.byType(RichText)),
+      );
+
+      // Kein Wort geht verloren und keines steht doppelt.
+      expect(
+        'D${tester.widget<Text>(beside).data} '
+        '${tester.widget<Text>(below).data}',
+        body,
+      );
+      // Genau zwei Zeilen daneben, der Rest beginnt wieder am Rand.
+      expect(besideText.size.height, closeTo(2 * 16 * 1.65, 3));
+      expect(
+        tester.getTopLeft(below).dx,
+        lessThan(tester.getTopLeft(beside).dx - 20),
+      );
+      expect(
+        tester.getTopLeft(below).dy,
+        closeTo(tester.getBottomLeft(beside).dy, 1),
+      );
+      // Der Buchstabe steht auf der zweiten Zeile, nicht auf der ersten.
+      double baseline(RenderParagraph text) =>
+          text.localToGlobal(Offset.zero).dy +
+          text.getDryBaseline(text.constraints, TextBaseline.alphabetic)!;
+      expect(
+        baseline(initialText) - baseline(besideText),
+        closeTo(16 * 1.65, 1.5),
+      );
+      // Vorgelesen bleibt es ein Satz.
+      expect(
+        tester.getSemantics(find.byKey(LibraryReaderView.bodyKey)),
+        isSemantics(label: body),
+      );
+      semantics.dispose();
     });
 
     testWidgets('die Zitat-Hochziffern fallen aus dem Fließtext', (
@@ -287,14 +336,17 @@ void main() {
         ),
       );
 
-      final Text text = tester.widget<Text>(
-        find.byKey(LibraryReaderView.bodyKey),
+      expect(
+        find.text('er Turm wurde 1180 zum ersten Mal erwähnt.'),
+        findsOneWidget,
       );
-      final TextSpan span = text.textSpan! as TextSpan;
-      final TextSpan rest = span.children!.last as TextSpan;
-
-      expect(rest.text, 'er Turm wurde 1180 zum ersten Mal erwähnt.');
-      expect(rest.text, isNot(contains('[')));
+      expect(
+        find.descendant(
+          of: find.byKey(LibraryReaderView.bodyKey),
+          matching: find.textContaining('['),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('ein Fakt ohne Fließtext zeigt keinen ersten Absatz', (
@@ -458,7 +510,7 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('§ HISTORICAL'), findsOneWidget);
+      expect(find.text('§ HISTORY'), findsOneWidget);
     });
   });
 
@@ -505,7 +557,10 @@ void main() {
       ]) {
         expect(sizeOf(tester, find.text(text)), 16, reason: text);
       }
-      expect(sizeOf(tester, find.byKey(LibraryReaderView.bodyKey)), 16);
+      expect(
+        sizeOf(tester, find.byKey(LibraryReaderView.besideInitialKey)),
+        16,
+      );
       expect(sizeOf(tester, find.byKey(LibraryReaderView.titleKey)), 27);
       expect(sizeOf(tester, find.text('ZURÜCK')), 13);
       expect(sizeOf(tester, find.text('Vorherige')), 13);
@@ -518,9 +573,6 @@ void main() {
     ) async {
       await pumpReader(tester, page: middle(), brightness: Brightness.dark);
 
-      final Text body = tester.widget<Text>(
-        find.byKey(LibraryReaderView.bodyKey),
-      );
       expect(
         tester
             .widget<Text>(find.byKey(LibraryReaderView.titleKey))
@@ -529,7 +581,10 @@ void main() {
         const Color(0xFF3B82F6),
       );
       expect(
-        ((body.textSpan! as TextSpan).children!.first as TextSpan).style!.color,
+        tester
+            .widget<Text>(find.byKey(LibraryReaderView.initialKey))
+            .style!
+            .color,
         const Color(0xFF3B82F6),
       );
     });
@@ -1031,7 +1086,10 @@ void main() {
         const Color(0xFF1C1712),
       );
       expect(
-        tester.widget<Text>(find.byKey(LibraryReaderView.bodyKey)).style!.color,
+        tester
+            .widget<Text>(find.byKey(LibraryReaderView.besideInitialKey))
+            .style!
+            .color,
         const Color(0xFFC8B898),
       );
     });

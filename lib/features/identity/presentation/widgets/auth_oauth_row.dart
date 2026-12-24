@@ -1,4 +1,5 @@
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
 
 /// Die beiden Fremdanmeldungen, `02_Frontend/app/screen-auth.jsx:534-543`.
@@ -133,7 +134,7 @@ class AuthOAuthRow extends StatelessWidget {
               BoxShadow(color: shadowColor, offset: Offset(0, 2)),
             ],
           ),
-          child: Text(
+          child: WholeWordText(
             label,
             textAlign: TextAlign.center,
             style: FactTypography.heading.copyWith(

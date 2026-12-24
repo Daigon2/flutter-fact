@@ -215,30 +215,17 @@ final class MapCameraSituation {
   /// Ereignisses.
   ///
   /// **Woher die Presentation das weiß, ist ihre Sache und nicht die der
-  /// Domäne.** Zwei Wege stehen im Raum, und **keiner von beiden ist
-  /// gemessen**:
-  ///
-  /// 1. Zeigerereignisse eines `Listener` über der Karte, also Anfang und Ende
-  ///    der Berührung unabhängig vom Karten-SDK. Nah an der Quelle, kennt aber
-  ///    keine Geste, die ohne Berührung entsteht.
-  /// 2. Eine Kamerabewegung, die eintrifft, während der Host nicht steuert.
-  ///    Braucht kein zusätzliches Widget, meldet den Anfang aber erst, wenn
-  ///    sich die Kamera schon bewegt hat, und kennt gar kein Ende.
-  ///
-  /// Welcher Weg trägt, beantwortet der Host
-  /// (`MapCameraHost.handleCameraMove`). Der Vertrag hält nur
-  /// fest, **dass** der Host es zu beantworten hat.
+  /// Domäne.** Seit P121 kommt es von den Zeigerereignissen über der Karte
+  /// (`map/presentation/map_finger_watch.dart`), nah an der Quelle.
   ///
   /// Nicht zu verwechseln mit [lastUnexplainedMoveAt]: das ist ein Zeitpunkt
   /// in der Vergangenheit, dies ist ein Zustand mit Anfang und Ende.
   final bool userIsGesturing;
 
-  /// Wann zuletzt eine **unerklärte** Kamerabewegung eintraf, sonst `null`.
+  /// Wann der Nutzer die Karte zuletzt mit der Hand bewegt hat, sonst `null`.
   ///
-  /// Unerklärt heißt: sie kam an, obwohl der Host selbst nicht gesteuert hat.
-  /// `maplibre_gl 0.26.2` nennt dafür keine Ursache: `OnCameraMoveCallback`
-  /// ist `void Function(CameraPosition)`, es gibt kein `isGesture` und keinen
-  /// `onCameraMoveStarted`-Rückruf am Widget.
+  /// `maplibre_gl 0.26.2` nennt keine Ursache einer Bewegung. Der Host weiß es
+  /// von den Fingern auf der Karte (`MapCameraHost.handleCameraMove`).
   ///
   /// **Ein Zeitpunkt und kein `bool`, weil er etwas anderes misst als
   /// [userIsGesturing].** Hier steht, wann der Nutzer zuletzt eingegriffen
@@ -594,42 +581,9 @@ MapCameraVerdict _decideFollow(
 /// Kartenwidget: sie ist ohne Karte und ohne Flutter prüfbar, und ein Test
 /// darauf ist der einzige Schutz gegen dieselbe Verwechslung.
 ///
-/// [hostIsSteering] ist `true`, solange der Host die Bewegung selbst
-/// verursacht: während einer eigenen Animation **und** unmittelbar nachdem er
-/// eine sofortige Änderung gesetzt hat. Nur auf die Animation zu schauen wäre
-/// derselbe Fehler noch einmal, denn das Folgen der Blickrichtung arbeitet mit
-/// `setBearing`, also sofort und ohne Animation (`screen-map.jsx:2838`).
-///
-/// ## Wie lang „unmittelbar nachdem" ist, beantwortet der Host
-///
-/// Hier steht keine Zahl, sie gehört dem Host und nicht diesem Vertrag. Ein
-/// `setBearing` erzeugt eine Kamerarückmeldung, die erst einen oder mehrere
-/// Frames später eintrifft. Endet [hostIsSteering] zu früh, hält der Host
-/// seine eigene Drehung für die des Nutzers und rastet bei **jedem** Tick des
-/// Kompass-Folgens ein. Ein Fenster, das jeder eigene Aufruf verlängert,
-/// schließt sich dagegen gar nicht mehr, solange der Kompass schneller tickt,
-/// als es lang ist, und dann rastet **nie** etwas ein. Der Host beantwortet
-/// [hostIsSteering] deshalb nicht allein nach der Zeit, sondern zusätzlich
-/// daran, ob die eintreffende Blickrichtung zu seinem letzten eigenen Aufruf
-/// passt; die Zahl selbst steht als Schätzwert bei
-/// `MapCameraHost.steeringGrace`.
-///
-/// ## Bekannte Abweichung: Drehen während einer Animation
-///
-/// Dreht der Nutzer, **während** der Host animiert, setzt die Quelle
-/// `manualBearingRef = true`: der Wächter in `:1692` fragt `isEasing()` gar
-/// nicht, ihm genügt `e.originalEvent`. Diese Fassung gibt bei
-/// [hostIsSteering] bedingungslos `false` zurück, rastet also nicht ein.
-///
-/// Die Abweichung bleibt bewusst stehen, weil ihre Voraussetzung ungeprüft
-/// ist: ob eine Zwei-Finger-Drehung während einer laufenden `animateCamera`
-/// bei `maplibre_gl 0.26.2` überhaupt bis zur Kamera durchkommt, ist ohne
-/// Gerät nicht messbar. **Die Messung, die es klärt:** eine Animation über
-/// mehrere Sekunden starten, während sie läuft mit zwei Fingern drehen und
-/// beobachten, ob die Kamera der Geste folgt oder die Animation zu Ende läuft.
-/// Folgt sie der Geste, muss diese Funktion einen eigenen Eingang für
-/// „Drehung mit Originalereignis" bekommen; läuft die Animation durch, ist die
-/// Abweichung gegenstandslos.
+/// [hostIsSteering] ist `true`, wenn die Drehung nicht von der Hand kommen
+/// kann. Der Host liest das seit P121 an den Fingern auf der Karte ab und nicht
+/// mehr an der Zeit, siehe `MapCameraHost.handleCameraMove`.
 ///
 /// [deadZoneDegrees] hält Rundungszittern der Kamera von der Sperre fern und
 /// ist standardmäßig [MapCameraThresholds.manualBearingNoiseDegrees]. Das ist

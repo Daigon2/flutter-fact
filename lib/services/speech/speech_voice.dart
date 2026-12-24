@@ -209,6 +209,70 @@ List<SpeechVoice> selectableSpeechVoices(
   ];
 }
 
+/// Eine Stimme und wie sie in der Auswahl heißt.
+typedef NamedSpeechVoice = ({
+  SpeechVoice voice,
+
+  /// Der Name des Geräts, `null`, wenn er nur eine technische Kennung ist.
+  String? name,
+
+  /// Die Nummer einer Stimme ohne Namen, ab 1.
+  int? number,
+
+  /// Das Land aus der Sprachkennung, etwa `GB`.
+  String? region,
+});
+
+/// Namen für [voices] (P121, E-558).
+///
+/// Android nennt seine Stimmen `en-gb-x-gba-local`, und damit kann niemand
+/// etwas anfangen. Solche Stimmen bekommen eine Nummer. `…-local` und
+/// `…-network` sind dieselbe Stimme und tragen dieselbe, die vom Gerät zuerst.
+/// Sortiert wird nach der Kennung, weil Android die Liste jedes Mal in anderer
+/// Reihenfolge melden darf und „Stimme 2“ sonst morgen eine andere wäre.
+List<NamedSpeechVoice> namedSpeechVoices(Iterable<SpeechVoice> voices) {
+  final List<SpeechVoice> unnamed =
+      voices.where((SpeechVoice v) => _technical.hasMatch(v.name)).toList()
+        ..sort((SpeechVoice a, SpeechVoice b) {
+          final int byName = _baseName(a).compareTo(_baseName(b));
+          return byName != 0 ? byName : a.name.compareTo(b.name);
+        });
+  final List<String> bases = <String>{
+    for (final SpeechVoice voice in unnamed) _baseName(voice),
+  }.toList();
+  return <NamedSpeechVoice>[
+    for (final SpeechVoice voice in voices)
+      if (!_technical.hasMatch(voice.name))
+        (
+          voice: voice,
+          name: voice.name,
+          number: null,
+          region: _regionOf(voice),
+        ),
+    for (final SpeechVoice voice in unnamed)
+      (
+        voice: voice,
+        name: null,
+        number: bases.indexOf(_baseName(voice)) + 1,
+        region: _regionOf(voice),
+      ),
+  ];
+}
+
+/// `en-gb-x-gba-local`, `de-DE-language`.
+final RegExp _technical = RegExp(
+  r'^[a-z]{2,3}[-_][a-z]{2,3}[-_]',
+  caseSensitive: false,
+);
+
+String _baseName(SpeechVoice voice) =>
+    voice.name.toLowerCase().replaceFirst(RegExp(r'-(local|network)$'), '');
+
+String? _regionOf(SpeechVoice voice) {
+  final List<String> parts = _normalized(voice.locale).split('-');
+  return parts.length < 2 ? null : parts[1].toUpperCase();
+}
+
 /// Spaßstimmen, `ap:108`. Wortgrenzen, damit „Morgan“ nicht als „organ“ gilt.
 final RegExp _novelty = RegExp(
   r'\b(novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|'

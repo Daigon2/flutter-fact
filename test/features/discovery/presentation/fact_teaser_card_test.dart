@@ -1,5 +1,6 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,24 @@ void main() {
 
   setUpAll(loadAppFonts);
   setUp(calls.clear);
+
+  test('E-617: weiße Schrift ist auf jeder Stelle des Verlaufs lesbar', () {
+    const LinearGradient gradient = FactTeaserPalette.gradient;
+    for (int i = 0; i + 1 < gradient.colors.length; i++) {
+      for (int step = 0; step <= 10; step++) {
+        final Color ground = Color.lerp(
+          gradient.colors[i],
+          gradient.colors[i + 1],
+          step / 10,
+        )!;
+        expect(
+          contrastBetween(const Color(0xFFFFFFFF), ground),
+          greaterThanOrEqualTo(readableTextContrast),
+          reason: '$ground',
+        );
+      }
+    }
+  });
 
   Future<void> pumpCard(
     WidgetTester tester, {
@@ -377,6 +396,75 @@ void main() {
     });
   });
 
+  group('Die größte Höhe (E-547)', () {
+    const String line =
+        'Warum hängt am Rathaus ein Drache, der alle krank machte?';
+
+    Future<void> pumpCapped(
+      WidgetTester tester, {
+      required double scale,
+      double maxHeight = 204,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: Center(
+              child: SizedBox(
+                width: 300,
+                child: FactTeaserCard(
+                  style: factCategoryStylesByKey['hist']!,
+                  categoryName: 'Historisch',
+                  coins: 50,
+                  line: line,
+                  cta: 'Zurück zu mir',
+                  wayLength: '1,2 km Luftlinie',
+                  collapseLabel: 'Karte einklappen',
+                  maxHeight: maxHeight,
+                  onOpen: () => calls.add('open'),
+                  onCollapse: () => calls.add('collapse'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(FactTeaserCard.fadeIn);
+    }
+
+    testWidgets('bei Schrift 3 bleibt sie darunter, die Handlung steht da, '
+        'der Text lässt sich schieben und vorlesen', (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pumpCapped(tester, scale: 3);
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(FactTeaserCard)).height, 204);
+      final Finder action = find.text('ZURÜCK ZU MIR');
+      final Rect card = tester.getRect(find.byType(FactTeaserCard));
+      expect(tester.getRect(action).bottom, lessThan(card.bottom));
+      expect(tester.getRect(action).top, greaterThan(card.top));
+
+      expect(find.bySemanticsLabel(RegExp('Rathaus')), findsOneWidget);
+      expect(find.bySemanticsLabel('Karte einklappen'), findsOneWidget);
+      final SemanticsNode button = tester.getSemantics(action);
+      expect(button.label, contains('ZURÜCK ZU MIR'));
+      expect(button.flagsCollection.isButton, isTrue);
+      expect(button.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+
+      await tester.tap(action);
+      expect(calls, <String>['open']);
+      handle.dispose();
+    });
+
+    testWidgets('bei gewohnter Schrift ändert sie nichts', (tester) async {
+      await pumpCapped(tester, scale: 1);
+      expect(find.byType(Scrollable), findsNothing);
+      final double capped = tester.getSize(find.byType(FactTeaserCard)).height;
+      await pumpCapped(tester, scale: 1, maxHeight: double.infinity);
+      expect(tester.getSize(find.byType(FactTeaserCard)).height, capped);
+    });
+  });
+
   group('Die Einblendung', () {
     Widget cardWith(
       FactTeaserEntrance entrance, {
@@ -437,4 +525,45 @@ void main() {
       );
     });
   });
+
+  for (final double width in const <double>[320, 390]) {
+    for (final double scale in const <double>[1, 2.3]) {
+      testWidgets('E-617: bei $width und $scale liegt kein Text auf dem '
+          'Lichtfleck, und alle Schrift ist reinweiß', (
+        WidgetTester tester,
+      ) async {
+        tester.view
+          ..physicalSize = Size(width, 800)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await pumpCard(tester);
+
+        final Finder glow = find.byKey(FactTeaserCard.glowKey);
+        final Finder words = find.byType(RichText);
+        expect(words, findsAtLeastNWidgets(3));
+        for (final Element element in words.evaluate()) {
+          final RichText text = element.widget as RichText;
+          if (!RegExp(
+            r'\p{L}|\d',
+            unicode: true,
+          ).hasMatch(text.text.toPlainText())) {
+            continue;
+          }
+          expect(text.text.style!.color, const Color(0xFFFFFFFF));
+          if (glow.evaluate().isEmpty) continue;
+          final RenderBox box = element.renderObject! as RenderBox;
+          expect(
+            (box.localToGlobal(Offset.zero) & box.size).overlaps(
+              // Nach 70 % des Halbmessers ist er durchsichtig.
+              tester.getRect(glow).deflate(16),
+            ),
+            isFalse,
+            reason: text.text.toPlainText(),
+          );
+        }
+      });
+    }
+  }
 }

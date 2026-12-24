@@ -47,6 +47,23 @@ void main() {
       expect(entry().mergedWith(late).lockedUntilUtc, evening);
     });
 
+    test('es gelten die wenigeren Versuche, in beiden Richtungen', () {
+      const PuzzleProgress one = PuzzleProgress(
+        puzzleId: 'p1',
+        isSolved: false,
+        attemptsLeft: 1,
+      );
+      const PuzzleProgress two = PuzzleProgress(
+        puzzleId: 'p1',
+        isSolved: false,
+        attemptsLeft: 2,
+      );
+      expect(one.mergedWith(two).attemptsLeft, 1);
+      expect(two.mergedWith(one).attemptsLeft, 1);
+      expect(one.mergedWith(entry()).attemptsLeft, 1);
+      expect(entry().mergedWith(one).attemptsLeft, 1);
+    });
+
     test('eine abgelaufene Sperre hält niemanden auf', () {
       expect(entry(until: noon).isDoneAt(evening), isFalse);
       expect(entry(until: evening).isDoneAt(noon), isTrue);

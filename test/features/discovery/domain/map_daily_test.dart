@@ -102,30 +102,60 @@ void main() {
     });
   });
 
+  group('mapDailyHuntHides (E-632)', () {
+    final DateTime moment = DateTime(2026, 12, 19, 8);
+
+    test('ohne Jagd verdrängt nichts den Ballon', () {
+      expect(mapDailyHuntHides(startedAt: null, momentAt: moment), isFalse);
+    });
+
+    test('eine Jagd von vor der Pause ruht', () {
+      expect(
+        mapDailyHuntHides(
+          startedAt: moment.subtract(const Duration(hours: 12)),
+          momentAt: moment,
+        ),
+        isFalse,
+      );
+    });
+
+    test('eine Jagd aus diesem Moment läuft', () {
+      expect(mapDailyHuntHides(startedAt: moment, momentAt: moment), isTrue);
+      expect(
+        mapDailyHuntHides(
+          startedAt: moment.add(const Duration(minutes: 5)),
+          momentAt: moment,
+        ),
+        isTrue,
+      );
+    });
+
+    test('ohne Pause seit dem Beginn läuft sie, auch nach einem Neustart', () {
+      expect(mapDailyHuntHides(startedAt: moment, momentAt: null), isTrue);
+    });
+  });
+
   group('showsDailyCard', () {
     bool card(
       MapDailyInvite? invite, {
       bool tapped = false,
       bool near = false,
       bool hasPick = false,
-      bool collapsed = true,
-      bool located = true,
-      double? pickDistance,
-      bool walking = true,
+      bool searching = false,
     }) => showsDailyCard(
       invite,
       tapped: tapped,
       near: near,
       hasPick: hasPick,
-      collapsed: collapsed,
-      located: located,
-      pickDistance: pickDistance,
-      walking: walking,
+      searching: searching,
     );
 
     test('ohne Fakt in der Nähe steht die Geschichte unten', () {
       expect(card(open), isTrue);
-      expect(card(open, located: false), isTrue);
+    });
+
+    test('solange die App noch sucht, nicht (P121, Fund 19)', () {
+      expect(card(open, searching: true), isFalse);
     });
 
     test(
@@ -145,41 +175,52 @@ void main() {
       },
     );
 
-    test('eingeklappte Fakten-Karte bleibt eingeklappt', () {
-      expect(
-        card(open, hasPick: true, pickDistance: 900, walking: false),
-        isFalse,
-      );
+    test('gibt es einen nächsten Fakt, gehört der Platz ihm (P121)', () {
+      expect(card(open, hasPick: true), isFalse);
     });
 
-    test('aufgeklappt: erst ab 600 m oder ohne Schritttempo', () {
-      expect(
-        card(open, hasPick: true, collapsed: false, pickDistance: 600),
-        isFalse,
-      );
-      expect(
-        card(open, hasPick: true, collapsed: false, pickDistance: 601),
-        isTrue,
-      );
-      expect(
-        card(
-          open,
-          hasPick: true,
-          collapsed: false,
-          pickDistance: 100,
-          walking: false,
-        ),
-        isTrue,
-      );
-    });
-
-    test('gelesen und ein Fakt da: zurück zur Fakten-Karte', () {
+    test('auch gelesen steht sie da, wenn sonst nichts zu holen ist', () {
       const MapDailyInvite read = MapDailyInvite(headline: 'T', answered: true);
+      expect(card(read), isTrue);
+    });
+  });
+
+  group('keepsDailyCard (E-546)', () {
+    bool keeps({
+      MapDailyInvite? invite = open,
+      bool tapped = false,
+      bool near = false,
+      double moved = 0,
+    }) => keepsDailyCard(
+      invite,
+      tapped: tapped,
+      near: near,
+      movedInMeters: moved,
+    );
+
+    test('eine späte Ortung nimmt sie nicht weg, auch neben einem Fakt', () {
+      expect(keeps(), isTrue);
+      expect(keeps(near: true), isTrue);
+    });
+
+    test('wer an einem Fakt ankommt oder losläuft, braucht den Platz', () {
+      expect(keeps(near: true, moved: mapDailyArrivalMeters), isTrue);
+      expect(keeps(near: true, moved: mapDailyArrivalMeters + 1), isFalse);
+      expect(keeps(moved: mapDailyWalkAwayMeters), isTrue);
+      expect(keeps(moved: mapDailyWalkAwayMeters + 1), isFalse);
+    });
+
+    test('angetippt, ausgeblendet, abgeschaltet oder ohne Geschichte', () {
+      expect(keeps(tapped: true), isFalse);
+      expect(keeps(invite: null), isFalse);
       expect(
-        card(read, hasPick: true, collapsed: false, pickDistance: 900),
+        keeps(invite: const MapDailyInvite(headline: 'T', hiddenToday: true)),
         isFalse,
       );
-      expect(card(read), isTrue);
+      expect(
+        keeps(invite: const MapDailyInvite(headline: 'T', eligible: false)),
+        isFalse,
+      );
     });
   });
 

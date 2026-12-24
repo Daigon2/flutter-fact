@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/material.dart';
 
@@ -48,7 +49,7 @@ class _ProfileSectionState extends State<ProfileSection> {
         fontSize: 16,
         color: colors.ink,
       );
-      return Text(
+      return WholeWordText(
         widget.title,
         style: keepingWordsWhole(
           context,

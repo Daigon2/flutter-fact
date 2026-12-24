@@ -57,9 +57,9 @@ void main() {
       (branch.routes.single as GoRoute).path;
 
   test(
-    'der Routenbaum besteht aus einer Shell und fünfzehn Seiten daneben',
+    'der Routenbaum besteht aus einer Shell und sechzehn Seiten daneben',
     () {
-      expect($appRoutes, hasLength(16));
+      expect($appRoutes, hasLength(17));
       expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
     },
   );
@@ -79,6 +79,7 @@ void main() {
       // F2: das alte Bild eines Orts, die Reiter lägen sonst darauf.
       '/then-and-now/:factId',
       '/hunt/:stopIndex',
+      '/hunt-story/:factId',
       // P126: die Rallye mit Freunden, hinter ihrem Schalter.
       '/rally/new',
       '/rally/join',
@@ -404,7 +405,8 @@ void main() {
 
       expect(callers, isEmpty);
       expect(routeCalls, <String>[
-        'onOpenFact: (int factId) => FactRoute(factId: factId).go(context),',
+        // Der Ballon einer offenen Station öffnet ihr Rätsel (E-520).
+        'FactRoute(factId: factId).go(context);',
         'FactRoute(factId: fact.id.value).go(context);',
         // P129d: der Titel unter „Meine Kommentare“. Auch hier liest man aus
         // der Ferne nur den ersten Absatz, solange sie nicht gesammelt ist.

@@ -11,6 +11,7 @@ import 'package:fact_app/app/shell/story_voice_guard.dart';
 import 'package:fact_app/app/theme/app_reduced_motion.dart';
 import 'package:fact_app/app/theme/app_text_scale.dart';
 import 'package:fact_app/core/anchors/anchor_scope.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -20,6 +21,7 @@ import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/home_city_claim_provider.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/username_claim_provider.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_progress_providers.dart';
 import 'package:fact_app/features/settings/application/appearance_providers.dart';
 import 'package:fact_app/features/settings/application/text_size_providers.dart';
@@ -67,9 +69,11 @@ class FactApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final language = ref.watch(appLanguageProvider);
+    // P121, E-553: holt nach, was ohne Netz nicht zu laden war.
+    ref.listen<LoadRecovery>(loadRecoveryProvider, (_, _) {});
     // P09b: hält den Abgleich der Sammlung wach. `listen` statt `watch`,
-    // damit sein Ende die App nicht neu baut. Er läuft beim Anmelden und bei
-    // jedem Kontowechsel; ein Fehler wiederholt sich von selbst.
+    // damit sein Ende die App nicht neu baut. Er läuft beim Anmelden, bei
+    // jedem Kontowechsel und wenn nach einem Funkloch etwas offen ist.
     ref.listen<AsyncValue<void>>(collectionSyncProvider, (_, _) {});
 
     // P52: was dieses Konto schon gelöst hat, ebenso.
@@ -93,6 +97,8 @@ class FactApp extends ConsumerWidget {
     // P12b: der Heimatort aus der Registrierung geht nach der Anmeldung hoch,
     // oder beim nächsten Start, wenn das nicht klappte.
     ref.listen<void>(homeCityClaimProvider, (_, _) {});
+    // P121, E-555: ebenso der Benutzername, auf jedem Weg hinein.
+    ref.listen<void>(usernameClaimProvider, (_, _) {});
     // P131b: wann das Vorlesen aufhört oder wartet.
     ref.listen<void>(storyVoiceGuardProvider, (_, _) {});
     final TextSize textSize = ref.watch(textSizeProvider);

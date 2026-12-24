@@ -79,7 +79,12 @@ alles hier ist da, den Code besser zu machen und Fehler aufzudecken." Finding
 and fixing the source's defects is a **purpose** of this rebuild, not a side
 effect.
 
-So separate two things that both look like a deviation:
+Since 23.12.2026 this app is the target state, not the PWA (decision E10 in
+`docs/rebuild/queue.md`). Where a newer decision or an approved sketch differs
+from the PWA, the PWA is out of date: do not build the change back.
+
+For everything not decided anew, separate two things that both look like a
+deviation:
 
 - **Behavior** the source defines (a flow, a rule, a threshold, a piece of
   copy) is the reference. Follow it, and report a conflict with an ADR rather

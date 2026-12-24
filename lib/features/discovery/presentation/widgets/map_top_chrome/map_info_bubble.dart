@@ -181,17 +181,20 @@ class _MapInfoBubbleState extends State<MapInfoBubble>
 
 /// Inhalt der Münz-Blase, `screen-map.jsx:5046-5056`.
 ///
-/// Mit dem Knopf „Zum Kiosk“, seit es den Kiosk gibt (P44b, J3, J12). Ohne
-/// Ziel ([onOpenKiosk] `null`) bleibt er weg.
+/// Mit dem Knopf „Zum Kiosk“, seit es den Kiosk gibt (P44b, J3, J12), als
+/// Gast „Konto erstellen“ (P121). Ohne Ziel ([onAction] `null`) bleibt er weg.
 class _MapCoinInfo extends StatelessWidget {
-  const _MapCoinInfo({required this.text, this.kioskLabel, this.onOpenKiosk});
+  const _MapCoinInfo({
+    required this.text,
+    required this.actionLabel,
+    this.onAction,
+  });
 
   final String text;
 
-  /// `map.coinsOpenKiosk`.
-  final String? kioskLabel;
+  final String actionLabel;
 
-  final VoidCallback? onOpenKiosk;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -200,8 +203,8 @@ class _MapCoinInfo extends StatelessWidget {
       // `fontFamily: 'DM Sans', fontSize: 14, lineHeight: 1.45`.
       style: FactTypography.bodyText.copyWith(fontSize: 14, height: 1.45),
     );
-    final VoidCallback? open = onOpenKiosk;
-    if (open == null || kioskLabel == null) {
+    final VoidCallback? open = onAction;
+    if (open == null) {
       return body;
     }
     return Column(
@@ -211,7 +214,7 @@ class _MapCoinInfo extends StatelessWidget {
         body,
         // `marginTop: 10`.
         const SizedBox(height: 10),
-        _MapInfoAction(label: '$kioskLabel ›', onPressed: open),
+        _MapInfoAction(label: '$actionLabel ›', onPressed: open),
       ],
     );
   }
@@ -223,6 +226,8 @@ class _MapLevelInfo extends StatelessWidget {
     required this.xp,
     required this.strings,
     required this.isDark,
+    required this.isGuest,
+    required this.onCreateAccount,
     required this.onShowAll,
   });
 
@@ -230,6 +235,12 @@ class _MapLevelInfo extends StatelessWidget {
   final int? xp;
   final AppStrings strings;
   final bool isDark;
+
+  /// Ohne Konto zählt nichts, dann steht statt des Balkens ein Satz (P121).
+  final bool isGuest;
+
+  /// `null` heißt: kein Knopf „Konto erstellen“.
+  final VoidCallback? onCreateAccount;
 
   /// `null` heißt: kein Knopf „Alle Level ansehen“.
   final VoidCallback? onShowAll;
@@ -287,10 +298,12 @@ class _MapLevelInfo extends StatelessWidget {
           ),
           // `margin: '10px 0 8px'`.
           const SizedBox(height: 10),
-          MapInfoProgressBar(percent: info.percent, isDark: isDark),
-          const SizedBox(height: 8),
+          if (!isGuest) ...<Widget>[
+            MapInfoProgressBar(percent: info.percent, isDark: isDark),
+            const SizedBox(height: 8),
+          ],
           Text(
-            progress,
+            isGuest ? strings.text('level.guestNote') : progress,
             style: FactTypography.bodyText.copyWith(fontSize: 14, height: 1.45),
           ),
         ],
@@ -300,7 +313,8 @@ class _MapLevelInfo extends StatelessWidget {
 
   Widget _withShowAll(Widget body) {
     final VoidCallback? showAll = onShowAll;
-    if (showAll == null) {
+    final VoidCallback? createAccount = onCreateAccount;
+    if (showAll == null && createAccount == null) {
       return body;
     }
     return Column(
@@ -308,11 +322,20 @@ class _MapLevelInfo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         body,
-        const SizedBox(height: 10),
-        _MapInfoAction(
-          label: '${strings.text('map.levelPop.all')} ›',
-          onPressed: showAll,
-        ),
+        if (createAccount != null) ...<Widget>[
+          const SizedBox(height: 10),
+          _MapInfoAction(
+            label: '${strings.text('auth.createAccount')} ›',
+            onPressed: createAccount,
+          ),
+        ],
+        if (showAll != null) ...<Widget>[
+          const SizedBox(height: 10),
+          _MapInfoAction(
+            label: '${strings.text('map.levelPop.all')} ›',
+            onPressed: showAll,
+          ),
+        ],
       ],
     );
   }
@@ -375,6 +398,7 @@ class _MapInfoAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

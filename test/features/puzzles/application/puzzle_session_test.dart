@@ -323,6 +323,41 @@ void main() {
       expect(coins('anna'), 42);
     });
 
+    group('schon geholt, aber hier noch nicht zu sehen (P121, Fund 18)', () {
+      const PuzzleHint opened = PuzzleHint(
+        number: 1,
+        price: 0,
+        isOpen: true,
+        text: 'Text 1',
+      );
+
+      test('der Knopf zeigt ihn und nimmt nicht gleich den nächsten', () async {
+        repository
+          ..hintList = <PuzzleHint>[opened, closed(2)]
+          ..onReveal = (SentReveal sent) async => bought(sent);
+
+        await notifier().showNextHint(_puzzle);
+        expect(texts(), <String?>['Text 1', null]);
+        expect(repository.reveals, isEmpty);
+
+        await notifier().showNextHint(_puzzle);
+        expect(texts(), <String?>['Text 1', 'Text 2']);
+      });
+
+      test('beim Öffnen kommt er von allein, ohne etwas zu holen', () async {
+        repository.hintList = <PuzzleHint>[opened, closed(2)];
+        await notifier().restoreHints(_puzzle);
+        expect(texts(), <String?>['Text 1', null]);
+        expect(repository.reveals, isEmpty);
+      });
+
+      test('ist noch keiner offen, bleibt alles wie vorher', () async {
+        repository.hintList = <PuzzleHint>[closed(1, price: 3)];
+        await notifier().restoreHints(_puzzle);
+        expect(session().hints, isNull);
+      });
+    });
+
     test('ein geänderter Preis kauft nicht, sondern zeigt den neuen', () async {
       repository
         ..hintList = <PuzzleHint>[closed(1, price: 3)]

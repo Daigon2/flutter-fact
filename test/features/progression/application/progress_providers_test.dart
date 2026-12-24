@@ -178,6 +178,117 @@ void main() {
     expect(container.read(knownLevelProvider), levelForXp(70));
   });
 
+  test('eine Buchung während des Lesens bleibt stehen (E-631)', () async {
+    final container = scope('a')..listen(knownProgressProvider, (_, _) {});
+    await container.read(progressProvider('a').future);
+    final Completer<void> slow = repository.hold['a'] = Completer<void>();
+    container.invalidate(progressProvider('a'));
+    await pumpEventQueue();
+
+    container
+        .read(progressProvider('a').notifier)
+        .applyServerTotals(coinBalance: 200, xp: 70, score: 40);
+    slow.complete();
+    await pumpEventQueue();
+
+    expect(container.read(knownProgressProvider)?.coinBalance, 200);
+  });
+
+  test(
+    'eine Buchung von vor einem neuen Lesen überholt es nicht (E-631)',
+    () async {
+      final container = scope('a')..listen(knownProgressProvider, (_, _) {});
+      await container.read(progressProvider('a').future);
+      final ProgressNotifier notifier = container.read(
+        progressProvider('a').notifier,
+      );
+      final Object sentAt = notifier.standing;
+      // Ein Kauf dazwischen: der Kiosk lässt neu lesen.
+      repository.byAccount['a'] = const ProgressSnapshot(
+        coinBalance: 100,
+        xp: 70,
+        score: 40,
+      );
+      container.invalidate(progressProvider('a'));
+      await pumpEventQueue();
+
+      notifier.applyServerTotals(
+        coinBalance: 200,
+        xp: 70,
+        score: 40,
+        sentAt: sentAt,
+      );
+      await pumpEventQueue();
+
+      expect(container.read(knownProgressProvider)?.coinBalance, 100);
+    },
+  );
+
+  test('kommt sie erst während dieses Lesens an, überholt sie es auch '
+      'nicht (E-631)', () async {
+    final container = scope('a')..listen(knownProgressProvider, (_, _) {});
+    await container.read(progressProvider('a').future);
+    final ProgressNotifier notifier = container.read(
+      progressProvider('a').notifier,
+    );
+    final Object sentAt = notifier.standing;
+    repository.byAccount['a'] = const ProgressSnapshot(
+      coinBalance: 100,
+      xp: 70,
+      score: 40,
+    );
+    final Completer<void> slow = repository.hold['a'] = Completer<void>();
+    container.invalidate(progressProvider('a'));
+    await pumpEventQueue();
+
+    notifier.applyServerTotals(
+      coinBalance: 200,
+      xp: 70,
+      score: 40,
+      sentAt: sentAt,
+    );
+    slow.complete();
+    await pumpEventQueue();
+
+    expect(container.read(knownProgressProvider)?.coinBalance, 100);
+  });
+
+  test('nach einer Buchung zählt ein neues Lesen wieder', () async {
+    final container = scope('a')..listen(knownProgressProvider, (_, _) {});
+    await container.read(progressProvider('a').future);
+    container
+        .read(progressProvider('a').notifier)
+        .applyServerTotals(coinBalance: 200, xp: 70, score: 40);
+    repository.byAccount['a'] = const ProgressSnapshot(
+      coinBalance: 100,
+      xp: 70,
+      score: 40,
+    );
+    container.invalidate(progressProvider('a'));
+    await pumpEventQueue();
+
+    expect(container.read(knownProgressProvider)?.coinBalance, 100);
+  });
+
+  test('zweimal kurz nacheinander gelesen gilt das zweite', () async {
+    final container = scope('a')..listen(knownProgressProvider, (_, _) {});
+    await container.read(progressProvider('a').future);
+    final Completer<void> slow = repository.hold['a'] = Completer<void>();
+    container.invalidate(progressProvider('a'));
+    await pumpEventQueue();
+    repository.byAccount['a'] = const ProgressSnapshot(
+      coinBalance: 100,
+      xp: 70,
+      score: 40,
+    );
+    container.invalidate(progressProvider('a'));
+    await pumpEventQueue();
+    slow.complete();
+    await pumpEventQueue();
+
+    expect(container.read(knownProgressProvider)?.coinBalance, 100);
+  });
+
   test(
     'ohne Netz und ohne früheren Stand ist nichts bekannt (E-330)',
     () async {

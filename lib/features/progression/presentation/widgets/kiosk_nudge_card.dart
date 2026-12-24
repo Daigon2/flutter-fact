@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/card_with_action.dart';
 import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,39 +83,47 @@ class KioskNudgeCard extends ConsumerWidget {
       elevation: 8,
       shadowColor: const Color(0x4D000000),
       borderRadius: const BorderRadius.all(Radius.circular(18)),
-      child: Padding(
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: mapCardMaxHeight(
+            screenHeight: MediaQuery.sizeOf(context).height,
+            bottomOffset:
+                math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
+          ),
+        ),
         padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Bei großer Schrift braucht der Satz die ganze Breite.
-                if (MediaQuery.textScalerOf(context).scale(1) < 1.6)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 4, right: 12),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        '🛍️',
-                        textScaler: TextScaler.noScaling,
-                        style: TextStyle(fontSize: 28),
-                      ),
+        child: CardWithAction(
+          content: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Bei großer Schrift braucht der Satz die ganze Breite.
+              if (MediaQuery.textScalerOf(context).scale(1) < 1.6)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4, right: 12),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      '🛍️',
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(fontSize: 28),
                     ),
                   ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: text,
-                  ),
                 ),
-                close,
-              ],
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: text,
+                ),
+              ),
+              close,
+            ],
+          ),
+          action: Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8, right: 10),
+              child: open,
             ),
-            const SizedBox(height: 8),
-            Padding(padding: const EdgeInsets.only(right: 10), child: open),
-          ],
+          ),
         ),
       ),
     );

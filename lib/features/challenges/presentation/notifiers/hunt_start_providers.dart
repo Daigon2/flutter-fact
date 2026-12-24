@@ -37,12 +37,19 @@
 /// als benannte offene Kante.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:fact_app/services/location/location_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Der Zufall hinter der zufälligen Route (E-633). Tests setzen einen festen.
+final Provider<math.Random> huntRandomProvider = Provider<math.Random>(
+  (Ref ref) => math.Random(),
+);
 
 /// Die Position des Nutzers, so wie der Startpunkt-Picker sie braucht.
 ///

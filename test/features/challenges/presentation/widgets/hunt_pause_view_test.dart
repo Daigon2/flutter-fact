@@ -7,6 +7,9 @@ import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
+import 'package:fact_app/features/challenges/presentation/widgets/hunt_stop_list.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
@@ -37,6 +40,8 @@ void main() {
     required HuntRun run,
     VoidCallback? onBackToMap,
     VoidCallback? onAbort,
+    ValueChanged<int>? onOpenStory,
+    List<int> collected = const <int>[],
     String? cityName = 'München',
     AppLanguage? language,
     ThemeData? theme,
@@ -47,6 +52,12 @@ void main() {
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),
+          if (collected.isNotEmpty)
+            collectedFactsStoreProvider.overrideWithValue(
+              InMemoryCollectedFactsStore(<FactId>[
+                for (final int id in collected) FactId(id),
+              ]),
+            ),
         ],
         child: MaterialApp(
           theme: theme ?? FactTheme.light(),
@@ -56,6 +67,7 @@ void main() {
               cityName: cityName,
               onBackToMap: onBackToMap ?? () {},
               onAbort: onAbort ?? () {},
+              onOpenStory: onOpenStory ?? (_) {},
             ),
           ),
         ),
@@ -301,6 +313,42 @@ void main() {
       expect(find.text('Fakt 1'), findsNothing);
     });
 
+    testWidgets('E-520: gelöst und verpasst öffnen ihre Geschichte, '
+        'offen und übersprungen nicht', (WidgetTester tester) async {
+      final List<int> opened = <int>[];
+      await pumpPause(
+        tester,
+        run: _mixedRun(),
+        collected: <int>[1, 2, 3, 4, 5],
+        onOpenStory: opened.add,
+      );
+
+      for (int i = 0; i < 5; i++) {
+        final Finder row = find.byKey(HuntStopList.storyKey(i));
+        expect(row, i == 0 || i == 2 ? findsOneWidget : findsNothing);
+      }
+      await tester.tap(find.text('Fakt 1'));
+      await tester.tap(find.text('Fakt 3'));
+      await tester.tap(find.text('Station 4 · aktuell'));
+      expect(opened, <int>[1, 3]);
+      expect(
+        tester.getSemantics(find.byKey(HuntStopList.storyKey(0))),
+        isSemantics(isButton: true, hint: 'Geschichte lesen'),
+      );
+      expect(
+        tester.getSize(find.byKey(HuntStopList.storyKey(0))).height,
+        greaterThanOrEqualTo(48),
+      );
+    });
+
+    testWidgets('E-520: verpasst und nicht gesammelt bleibt die Geschichte '
+        'zu', (WidgetTester tester) async {
+      await pumpPause(tester, run: _mixedRun());
+
+      expect(find.byKey(HuntStopList.storyKey(0)), findsOneWidget);
+      expect(find.byKey(HuntStopList.storyKey(2)), findsNothing);
+    });
+
     testWidgets('nur gebuchte Coins stehen an der Station', (
       WidgetTester tester,
     ) async {
@@ -312,7 +360,17 @@ void main() {
   });
 
   group('Die Knöpfe', () {
-    testWidgets('„Zurück zur Karte" ruft onBackToMap', (
+    testWidgets('E-522: der Weg weiter nennt die Station, zu der er führt', (
+      WidgetTester tester,
+    ) async {
+      final HuntRun run = HuntRun.start(_plan(stopCount: 3), startedAt: _start);
+      await pumpPause(tester, run: run);
+      expect(find.text('Weiter zu Station 1'), findsOneWidget);
+      await pumpPause(tester, run: run.skipStop(0, at: _start));
+      expect(find.text('Weiter zu Station 2'), findsOneWidget);
+    });
+
+    testWidgets('„Weiter zu Station …“ ruft onBackToMap', (
       WidgetTester tester,
     ) async {
       bool tapped = false;

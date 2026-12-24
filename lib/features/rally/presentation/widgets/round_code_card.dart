@@ -152,6 +152,7 @@ class _RoundCodeCardState extends ConsumerState<RoundCodeCard> {
         children: <Widget>[
           RoundCodePicture(picture: widget.picture),
           Semantics(
+            container: true,
             button: true,
             // Buchstabiert, sonst liest der Vorleser ein erfundenes Wort.
             label: strings.text(

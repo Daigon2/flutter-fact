@@ -25,6 +25,10 @@ const int mapSparkleCount = 18;
 /// Die längste Flugzeit, `900 + 250`.
 const Duration mapSparkleDuration = Duration(milliseconds: 1150);
 
+/// Der Anteil der Flugzeit, nach dem jedes Teilchen auf halbem Weg und noch
+/// ganz zu sehen ist. Die Vorschau im Kiosk hält hier an (E-639).
+const double mapSparkleRest = 0.16;
+
 /// Ein Teilchen: Richtung, Weite, Größe, Dauer und Art, einmal gezogen.
 @immutable
 final class MapSparkleParticle {
@@ -111,13 +115,25 @@ List<MapSparkleParticle> mapSparkleParticles(double Function() nextDouble) =>
 /// Das Funkeln an der Bildschirmlage [origin].
 class MapSparkleBurst extends StatefulWidget {
   /// Erzeugt das Funkeln.
-  const MapSparkleBurst({required this.origin, this.nextDouble, super.key});
+  const MapSparkleBurst({
+    required this.origin,
+    this.nextDouble,
+    this.startAt = 0,
+    this.stopAt = 1,
+    super.key,
+  });
 
   /// Wo der Ballon liegt, in logischen Pixeln.
   final Offset origin;
 
   /// Zufallsquelle, `null` heißt `math.Random().nextDouble`.
   final double Function()? nextDouble;
+
+  /// Bei welchem Anteil der Flugzeit es beginnt.
+  final double startAt;
+
+  /// Bei welchem Anteil es stehen bleibt; 1 heißt, es verfliegt.
+  final double stopAt;
 
   @override
   State<MapSparkleBurst> createState() => _MapSparkleBurstState();
@@ -135,11 +151,12 @@ class _MapSparkleBurstState extends State<MapSparkleBurst>
       widget.nextDouble ?? math.Random().nextDouble,
     );
     _controller = AnimationController(
+      value: widget.startAt,
       duration: mapSparkleDuration,
       vsync: this,
     );
     // Dieselbe Begründung wie in `FactCollectBurst`: nichts abzuwarten.
-    unawaited(_controller.forward());
+    unawaited(_controller.animateTo(widget.stopAt));
   }
 
   @override

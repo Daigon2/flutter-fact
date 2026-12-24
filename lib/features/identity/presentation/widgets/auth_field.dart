@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/material.dart';
 
@@ -35,7 +36,17 @@ class AuthLabelAction {
 /// Feld, der zusätzliche Raum liegt darüber.
 class AuthLabel extends StatelessWidget {
   /// Erzeugt die Beschriftung.
-  const AuthLabel({required this.text, this.suffix, this.action, super.key});
+  const AuthLabel({
+    required this.text,
+    this.suffix,
+    this.action,
+    this.namesField = false,
+    super.key,
+  });
+
+  /// Ob das Feld darunter diesen Text schon als Namen trägt. Dann liest ein
+  /// Vorleser ihn nicht zweimal (P121, E-621).
+  final bool namesField;
 
   /// `fontSize: 14` des Hinweises.
   static const double actionFontSize = 14;
@@ -71,7 +82,10 @@ class AuthLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget label = _label(context);
+    final Widget label = ExcludeSemantics(
+      excluding: namesField,
+      child: _label(context),
+    );
     final AuthLabelAction? hint = action;
     if (hint == null) {
       return label;
@@ -117,26 +131,28 @@ class AuthLabel extends StatelessWidget {
     );
     if (suffix case final String extra) {
       final base = style.color!;
-      return Text.rich(
-        TextSpan(
-          children: <InlineSpan>[
-            TextSpan(text: text.toUpperCase()),
-            TextSpan(
-              // Der Mittelpunkt steht in der Quelle **innerhalb** des halb
-              // durchsichtigen `<span>`, das Leerzeichen davor außerhalb.
-              text: ' · ${extra.toUpperCase()}',
-              // CSS-`opacity` auf einem Text ist eine Deckkraft **auf** die
-              // schon gesetzte Farbe, deshalb multipliziert und nicht ersetzt.
-              style: style.copyWith(
-                color: base.withValues(alpha: base.a * suffixOpacity),
+      return KeepWordsWhole(
+        child: Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(text: text.toUpperCase()),
+              TextSpan(
+                // Der Mittelpunkt steht in der Quelle **innerhalb** des halb
+                // durchsichtigen `<span>`, das Leerzeichen davor außerhalb.
+                text: ' · ${extra.toUpperCase()}',
+                // CSS-`opacity` auf einem Text ist eine Deckkraft **auf** die
+                // schon gesetzte Farbe, deshalb multipliziert und nicht ersetzt.
+                style: style.copyWith(
+                  color: base.withValues(alpha: base.a * suffixOpacity),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
+          style: style,
         ),
-        style: style,
       );
     }
-    return Text(text.toUpperCase(), style: style);
+    return WholeWordText(text.toUpperCase(), style: style);
   }
 }
 
@@ -308,7 +324,11 @@ class _AuthFieldState extends State<AuthField> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AuthLabel(text: widget.label, action: widget.labelAction),
+          AuthLabel(
+            text: widget.label,
+            action: widget.labelAction,
+            namesField: true,
+          ),
           const SizedBox(height: AuthLabel.bottomSpacing),
           AnimatedContainer(
             duration: AuthField.focusDuration,
@@ -351,13 +371,17 @@ class _AuthFieldState extends State<AuthField> {
               children: <Widget>[
                 Opacity(
                   opacity: AuthField.iconOpacity,
-                  child: Text(
-                    widget.icon,
-                    style: const TextStyle(fontSize: AuthField.iconFontSize),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      widget.icon,
+                      style: const TextStyle(fontSize: AuthField.iconFontSize),
+                    ),
                   ),
                 ),
                 const SizedBox(width: AuthField.gap),
-                Expanded(child: _input(colors)),
+                Expanded(
+                  child: Semantics(label: widget.label, child: _input(colors)),
+                ),
                 if (widget.trailing case final Widget trailing) ...<Widget>[
                   const SizedBox(width: AuthField.gap),
                   trailing,
@@ -371,6 +395,7 @@ class _AuthFieldState extends State<AuthField> {
   }
 
   Widget _input(FactColors colors) {
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
     final style = FactTypography.bodyText.copyWith(
       fontSize: AuthField.inputFontSize,
       color: colors.ink,
@@ -393,7 +418,14 @@ class _AuthFieldState extends State<AuthField> {
         contentPadding: EdgeInsets.symmetric(
           vertical: AuthField.contentPadding.top,
         ),
-        hintText: widget.placeholder,
+        // Bei großer Schrift bliebe sonst nur „Mind…“ übrig (P121, E-620).
+        hintText: isLarge ? null : widget.placeholder,
+        hint: isLarge
+            ? OneLineHint(
+                widget.placeholder,
+                style: style.copyWith(color: colors.ink3Text),
+              )
+            : null,
         // Die Quelle setzt keine Platzhalterfarbe und verlässt sich auf die
         // Browservorgabe. `ink3` ist der Token für "kaum sichtbarer Text" und
         // damit die nächstliegende Entsprechung.
@@ -401,4 +433,25 @@ class _AuthFieldState extends State<AuthField> {
       ),
     );
   }
+}
+
+/// Das Beispiel im leeren Feld bei großer Schrift: es wird so weit kleiner, dass
+/// es in die Zeile passt. Umbrechen schöbe es über den Text darunter, und
+/// Auslassungspunkte nähmen genau die Regel weg, um die es geht (P121, E-620).
+class OneLineHint extends StatelessWidget {
+  /// Erzeugt das Beispiel.
+  const OneLineHint(this.text, {required this.style, super.key});
+
+  /// Der Text.
+  final String text;
+
+  /// Sein Stil.
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(text, style: style, maxLines: 1),
+  );
 }

@@ -1,7 +1,8 @@
 /// Gelesene Tage und Lese-Serie, P60.
 ///
 /// Gelesen heißt wie in der PWA: eine Geschichte gesammelt (`app.jsx:1219`,
-/// `:1261`) oder im Reisebuch aufgeschlagen (`screen-wallet.jsx:1198`).
+/// `:1261`) oder im Reisebuch aufgeschlagen (`screen-wallet.jsx:1198`). Seit
+/// P121 zählt auch die Geschichte des Tages (E-506).
 library;
 
 import 'package:fact_app/features/facts/domain/reading_streak.dart';

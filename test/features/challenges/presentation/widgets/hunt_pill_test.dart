@@ -217,6 +217,7 @@ void main() {
       (320, 1),
       (390, 2),
       (320, 2.3),
+      (320, 3),
     ]) {
       testWidgets('bricht kein Wort und läuft nichts über, $width bei $scale', (
         tester,
@@ -289,9 +290,37 @@ void main() {
           userPosition: _stationPositionOf(run, offsetMeters: 149),
           onOpenPuzzle: opened.add,
         );
-        expect(find.text('Du bist da. Löse das Rätsel!'), findsOneWidget);
+        // E-523: aufmachen ja, „Du bist da“ noch nicht.
+        expect(find.text('Du bist da. Löse das Rätsel!'), findsNothing);
+        expect(
+          find.text('Fast da. Geh noch etwas näher heran.'),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(HuntPill.openPuzzleKey));
         expect(opened, <int>[1]);
+      });
+    }
+
+    for (final (double meters, bool isThere) in <(double, bool)>[
+      (49, true),
+      (51, false),
+    ]) {
+      testWidgets('E-523: ${meters.round()} m davor ist man '
+          '${isThere ? 'da' : 'noch nicht da'}', (tester) async {
+        final HuntRun run = HuntRun.start(
+          _plan(stopCount: 2),
+          startedAt: _start,
+        );
+        await pumpPill(
+          tester,
+          initialRun: run,
+          userPosition: _stationPositionOf(run, offsetMeters: meters),
+        );
+        expect(
+          find.text('Du bist da. Löse das Rätsel!'),
+          isThere ? findsOneWidget : findsNothing,
+        );
+        expect(find.byKey(HuntPill.openPuzzleKey), findsOneWidget);
       });
     }
 
@@ -368,7 +397,7 @@ void main() {
       );
       await expand(tester);
       expect(find.textContaining('Hinweis'), findsNothing);
-      expect(find.text('Take a careful look around you.'), findsOneWidget);
+      expect(find.text('Take a careful look around.'), findsOneWidget);
     });
 
     testWidgets('überspringen fragt erst nach', (tester) async {

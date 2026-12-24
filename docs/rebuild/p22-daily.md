@@ -78,13 +78,17 @@ Stand 18.12.2026, J41 Möglichkeit 1. Quelle: `daily-story.jsx:86-93`,
   Schalter an, ab dem zweiten App-Start oder mit einem gesammelten Fakt (ohne
   gesehenes Tutorial erst ab dem dritten), kein Tutorial offen, keine Jagd.
   Dazu der Moment der PWA: nur nach einer Pause (über drei Stunden oder ein
-  neuer Tag ab 4 Uhr), und weg, sobald man 150 m losläuft.
+  neuer Tag ab 4 Uhr), und weg, sobald man 150 m losläuft. **Abweichung
+  (E-546):** ungelesen steht er auch nach einem Neustart ohne Pause da. Sonst
+  gäbe es mit einem nächsten Fakt keinen Weg zur Geschichte auf der Karte.
 - **Karte unten** (`MapDailyCard`) statt der Fakten-Karte, nach
-  `showsDailyCard`: kein Fakt angetippt, keiner im Sammelradius, nicht für
-  heute ausgeblendet, dieselbe Freigabe wie der Ballon; die eingeklappte
-  Fakten-Pille geht vor, nach dem Lesen auch die Fakten-Karte; sonst nur ohne
-  Ortung, ohne offenen Fakt, ab 600 m oder ohne Schritttempo. Das Kreuz blendet
-  sie bis zum nächsten Server-Tag aus.
+  `showsDailyCard`: nur ohne nächsten Fakt (E-511), kein Ballon angetippt,
+  nicht für heute ausgeblendet, dieselbe Freigabe wie der Ballon. Fehlen
+  Standort oder Fakten, wartet sie 4 s (`mapDailySearchPatience`) und kommt
+  dann. Eine spätere Ortung zieht sie nicht weg (`keepsDailyCard`, E-546): sie
+  weicht erst, wenn jemand sie öffnet, einen Ballon antippt, an einem Fakt
+  ankommt oder 150 m geht. Das Kreuz blendet sie bis zum nächsten Server-Tag
+  aus.
 - **Schalter im Profil** (`DailyMapSwitch`), für Gast und Konto. Je Gerät wie
   in der PWA (`fact_daily_balloon`); `set_account_preferences` kennt nur
   Sprache und Heimatstadt, ein Serverfeld wäre eine Schemaänderung ohne

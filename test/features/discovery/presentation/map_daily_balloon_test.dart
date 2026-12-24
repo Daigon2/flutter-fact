@@ -55,7 +55,8 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     MapDailyInvite? invite = open,
-    bool hunt = false,
+    DateTime? huntSince,
+    bool round = false,
     DateTime? lastActive,
     bool reducedMotion = false,
     bool screenReader = false,
@@ -69,7 +70,8 @@ void main() {
             InMemoryLanguagePreferenceStore(),
           ),
           mapDailyInviteProvider.overrideWithValue(invite),
-          huntRunningProvider.overrideWithValue(hunt),
+          huntStartedAtProvider.overrideWithValue(huntSince),
+          groupRoundRunningProvider.overrideWithValue(round),
           mapDailyActivityStoreProvider.overrideWithValue(
             InMemoryMapDailyActivityStore(lastActive),
           ),
@@ -163,7 +165,7 @@ void main() {
   testWidgets('während einer Jagd und während des Tutorials kein Ballon', (
     tester,
   ) async {
-    await pump(tester, hunt: true);
+    await pump(tester, huntSince: now);
     await locate(tester);
     expect(balloon, findsNothing);
 
@@ -172,6 +174,73 @@ void main() {
       invite: const MapDailyInvite(headline: 'T', duringTutorial: true),
     );
     expect(balloon, findsNothing);
+  });
+
+  group('eine Jagd bleibt über Nacht offen (P121, E-632)', () {
+    Future<void> awayFor(WidgetTester tester, Duration pause) async {
+      final TestWidgetsFlutterBinding binding = tester.binding;
+      for (final AppLifecycleState state in <AppLifecycleState>[
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        binding.handleAppLifecycleStateChanged(state);
+      }
+      now = now.add(pause);
+      for (final AppLifecycleState state in <AppLifecycleState>[
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('am Morgen neu gestartet steht der Ballon da', (tester) async {
+      final DateTime evening = now.subtract(const Duration(hours: 14));
+      await pump(tester, huntSince: evening, lastActive: evening);
+      await locate(tester);
+      expect(balloon, findsOneWidget);
+    });
+
+    testWidgets('auch wenn die App nur im Hintergrund lag', (tester) async {
+      await pump(tester, huntSince: now);
+      await locate(tester);
+      expect(balloon, findsNothing);
+
+      await awayFor(tester, const Duration(minutes: 40));
+      expect(balloon, findsNothing, reason: 'die Jagd läuft noch');
+
+      await awayFor(tester, const Duration(hours: 14));
+      expect(balloon, findsOneWidget);
+    });
+
+    testWidgets('wer weiterspielt und losläuft, ist ihn wieder los', (
+      tester,
+    ) async {
+      final DateTime evening = now.subtract(const Duration(hours: 14));
+      await pump(tester, huntSince: evening, lastActive: evening);
+      await locate(tester);
+      await locate(tester, metersNorth: 160);
+      expect(balloon, findsNothing);
+    });
+
+    testWidgets('kurz geschlossen und wieder offen: die Jagd läuft', (
+      tester,
+    ) async {
+      final DateTime justNow = now.subtract(const Duration(minutes: 20));
+      await pump(tester, huntSince: justNow, lastActive: justNow);
+      await locate(tester);
+      expect(balloon, findsNothing);
+    });
+
+    testWidgets('eine Runde mit Freunden geht immer vor', (tester) async {
+      await pump(tester, round: true);
+      await locate(tester);
+      expect(balloon, findsNothing);
+    });
   });
 
   testWidgets('heute beantwortet: Schild „Mehr“', (tester) async {
@@ -206,10 +275,42 @@ void main() {
     handle.dispose();
   });
 
+  group('neu gestartet ohne Pause (E-546)', () {
+    DateTime recently() => now.subtract(const Duration(hours: 1));
+
+    testWidgets('ungelesen steht er da, bis jemand losläuft', (tester) async {
+      await pump(tester, lastActive: recently());
+      await locate(tester);
+      expect(balloon, findsOneWidget);
+      await locate(tester, metersNorth: 160);
+      expect(balloon, findsNothing);
+    });
+
+    testWidgets('auch ohne Ortung', (tester) async {
+      await pump(tester, lastActive: recently());
+      expect(balloon, findsOneWidget);
+    });
+
+    testWidgets('für heute ausgeblendet kommt er nicht', (tester) async {
+      await pump(
+        tester,
+        invite: const MapDailyInvite(headline: 'T', hiddenToday: true),
+        lastActive: recently(),
+      );
+      await locate(tester);
+      expect(balloon, findsNothing);
+    });
+  });
+
   testWidgets(
-    'ohne Pause kein Ballon, nach drei Stunden im Hintergrund schon',
+    'gelesen und ohne Pause kein Ballon, nach drei Stunden im Hintergrund '
+    'schon',
     (tester) async {
-      await pump(tester, lastActive: now.subtract(const Duration(hours: 1)));
+      await pump(
+        tester,
+        invite: const MapDailyInvite(headline: 'T', answered: true),
+        lastActive: now.subtract(const Duration(hours: 1)),
+      );
       await locate(tester);
       expect(balloon, findsNothing);
 

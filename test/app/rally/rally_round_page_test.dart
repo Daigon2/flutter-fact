@@ -2,6 +2,9 @@
 /// (T75, T76, T77 des Plans).
 library;
 
+import 'dart:async';
+
+import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/app/rally/rally_round_page.dart';
 import 'package:fact_app/app/rally/rally_station_fact.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -21,7 +24,9 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_query.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
+import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/puzzles/presentation/widgets/puzzle_answer_input.dart';
+import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/services/links/link_opener.dart';
@@ -288,23 +293,48 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('kommt der Bonus an, liest die App das Guthaben neu', (
-    tester,
-  ) async {
+  testWidgets('kommt der Bonus an, liest die App das Guthaben neu, auch wenn '
+      'niemand die Runde offen hat (E-631)', (tester) async {
     final List<RallyPlayer> all = await game.running(2);
     await all.last.playAll();
     all.first.fake.isOnline = false;
     await show(tester, all.first);
-    phone.container.listen(progressProvider('anna'), (_, _) {});
+    phone.container
+      ..listen(progressProvider('anna'), (_, _) {})
+      ..listen<void>(rallyRewardProvider, (_, _) {});
     await tester.pumpAndSettle();
     expect(progress.reads, 1);
 
+    // „Schließen“ holt die Coins ab, da ist die Seite schon weg.
+    await tester.pumpWidget(const SizedBox());
     all.first.fake.isOnline = true;
     await tester.pump(const Duration(seconds: 15));
-    await tester.pumpAndSettle();
+    expect(phone.round.snapshot!.reward, isA<RewardWaiting>());
+    await phone.container.read(roundActionsProvider.notifier).closeResult();
+    await tester.pump(const Duration(milliseconds: 1));
 
-    expect(find.text('+20 Coins'), findsOneWidget);
     expect(progress.reads, 2);
+    await close(tester);
+  });
+
+  testWidgets('E-631: der Fund an der Station kommt an, auch wenn man die '
+      'Runde vorher verlässt', (tester) async {
+    final List<RallyPlayer> all = await game.running(1);
+    await show(tester, all.first, meters: 150);
+    final ProviderSubscription<ProgressSnapshot?> shown = phone.container
+        .listen(knownProgressProvider, (_, _) {});
+    final Completer<void> server = collection.hold = Completer<void>();
+    await tester.enterText(find.byKey(PuzzleAnswerInput.fieldKey), 'Drachen1');
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(RoundPageKeys.send));
+    expect(collection.factIds, <int>[1]);
+    expect(shown.read()!.coinBalance, 50);
+
+    await tester.pumpWidget(const SizedBox());
+    server.complete();
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(shown.read()!.coinBalance, 100);
     await close(tester);
   });
 

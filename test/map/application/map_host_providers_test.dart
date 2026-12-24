@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
+import '../../support/map_hand.dart';
 import '../../support/recording_diagnostic_sink.dart';
 
 const MapPosition munich = MapPosition(latitude: 48.1351, longitude: 11.582);
@@ -543,7 +544,7 @@ void main() {
           driver: _NoopCameraDriver(),
           camera: viewAt(munich),
         );
-        realHost.handleCameraMove(viewAt(rome));
+        handMoves(realHost, viewAt(rome));
         await pumpEventQueue();
 
         expect(pans, 1);
