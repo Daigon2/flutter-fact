@@ -22,6 +22,10 @@ sealed class RoundAction {
   /// Der Inhalt, als Record vergleichbar.
   Object get _content;
 
+  /// Zählt sie jedes Mal neu, wenn sie ankommt? Nach einer verlorenen Antwort
+  /// braucht sie dann unbedingt dieselbe Vorgangskennung (T132).
+  bool get addsUp => false;
+
   @override
   bool operator ==(Object other) =>
       other is RoundAction &&
@@ -376,6 +380,9 @@ final class SendMessage extends LeadAction {
   final String? text;
 
   @override
+  bool get addsUp => true;
+
+  @override
   Object get _content => (phrase, text);
 }
 
@@ -418,6 +425,9 @@ final class AdjustPoints extends LeadAction {
 
   /// Wie viele und warum.
   final PointsAdjustment adjustment;
+
+  @override
+  bool get addsUp => true;
 
   @override
   Object get _content => (team, adjustment);

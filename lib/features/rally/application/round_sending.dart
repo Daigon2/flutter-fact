@@ -33,6 +33,9 @@ final class RoundSending {
 
   Object? _content;
   String? _operationId;
+
+  /// Kennungen, die auch nach einem anderen Aufruf noch gelten.
+  final Map<Object, String> _lasting = <Object, String>{};
   Timer? _slow;
   int _run = 0;
 
@@ -41,15 +44,22 @@ final class RoundSending {
   /// `null`, wenn ein zweiter Druck diesen Aufruf überholt hat und er danach
   /// gescheitert ist: Dann zählt nur noch der zweite. Wirft sonst
   /// [RallyFailure].
+  ///
+  /// [addsUp]: Käme der Aufruf zweimal an, zählte er doppelt. Dann bleibt seine
+  /// Kennung auch, wenn dazwischen etwas anderes gesendet wurde.
   Future<T?> run<T>(
     Object content,
-    Future<T> Function(String operationId) call,
-  ) async {
+    Future<T> Function(String operationId) call, {
+    bool addsUp = false,
+  }) async {
     if (content != _content) {
       _content = content;
-      _operationId = null;
+      _operationId = _lasting[content];
     }
     final String operationId = _operationId ??= newOperationId();
+    if (addsUp) {
+      _lasting[content] = operationId;
+    }
     final int run = ++_run;
     _slow?.cancel();
     _slow = Timer(RoundRules.slowAfter, () => _set(SendingPhase.slow));
@@ -81,6 +91,7 @@ final class RoundSending {
   }
 
   void _forget(String operationId) {
+    _lasting.removeWhere((_, String id) => id == operationId);
     if (_operationId == operationId) {
       _operationId = null;
     }
