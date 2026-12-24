@@ -173,9 +173,9 @@ class WhenQuestionState extends State<WhenQuestion> {
   }
 
   @override
-  void didUpdateWidget(WhenQuestion old) {
-    super.didUpdateWidget(old);
-    if (widget.isRefused && !old.isRefused) {
+  void didUpdateWidget(WhenQuestion oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isRefused && !oldWidget.isRefused) {
       _refused = appointment;
     }
   }
