@@ -152,11 +152,24 @@ class TourStartQuestion extends ConsumerWidget {
   }
 }
 
+/// Nimmt einen Startpunkt entgegen, mit Namen, wenn er einen hat.
+typedef TourStartChosen = void Function(TourStart start, {String? name});
+
 /// Bekannte Startpunkte und Adressen. Geschichten findet sie nie, das verriete
-/// Titel.
+/// Titel. Der Planer der Rallye fragt damit nach dem Treffpunkt.
 class TourStartSearch extends ConsumerStatefulWidget {
   /// Erzeugt sie.
-  const TourStartSearch({super.key});
+  const TourStartSearch({
+    required this.onChoose,
+    required this.onPin,
+    super.key,
+  });
+
+  /// Ein Treffer ist gewählt.
+  final TourStartChosen onChoose;
+
+  /// „Auf der Karte wählen“.
+  final VoidCallback onPin;
 
   /// Das Suchfeld.
   static const Key fieldKey = Key('tour-start-search');
@@ -179,9 +192,7 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
     super.dispose();
   }
 
-  TourPlanningNotifier get _planning => ref.read(tourPlanningProvider.notifier);
-
-  void _take(FoundPlace place) => _planning.choose(
+  void _take(FoundPlace place) => widget.onChoose(
     TourStart(
       latitude: place.latitude,
       longitude: place.longitude,
@@ -189,6 +200,9 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
     ),
     name: place.name,
   );
+
+  void _takeSpot(TourStartSpot spot, String languageCode) =>
+      widget.onChoose(spot.start, name: spot.nameIn(languageCode));
 
   void _type(String text) {
     final MapPosition? center = ref.read(mapHostProvider).camera?.center;
@@ -232,13 +246,13 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
           StepChoice(
             leading: const InkSymbol(AppSymbols.foldedMap),
             title: strings.text('walk.start.onMap'),
-            onTap: _planning.openPin,
+            onTap: widget.onPin,
           ),
         for (final TourStartSpot spot in spots)
           StepChoice(
             leading: const InkSymbol(AppSymbols.pin),
             title: spot.nameIn(strings.language.code),
-            onTap: () => _planning.choose(spot.start),
+            onTap: () => _takeSpot(spot, strings.language.code),
           ),
         if (isTyped && found.status != PlaceSearchStatus.idle)
           ..._places(
@@ -324,7 +338,7 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
         return;
       }
       if (spots.firstOrNull case final TourStartSpot spot) {
-        _planning.choose(spot.start);
+        _takeSpot(spot, ref.read(appLanguageProvider).code);
       } else if (found.status == PlaceSearchStatus.found) {
         _take(found.places.first);
       }
@@ -410,13 +424,24 @@ class TourPinQuestion extends ConsumerWidget {
   }
 }
 
-/// „Hier starten“.
+/// Nimmt den Ort unter der Nadel, „Hier starten“.
 class TourPinAction extends ConsumerStatefulWidget {
   /// Erzeugt ihn.
-  const TourPinAction({required this.picker, super.key});
+  const TourPinAction({
+    required this.picker,
+    required this.label,
+    required this.onChoose,
+    super.key,
+  });
 
   /// Wohin die Nadel zeigt.
   final MapSpotPicker picker;
+
+  /// Was auf dem Knopf steht.
+  final String label;
+
+  /// Der Ort ist gewählt.
+  final TourStartChosen onChoose;
 
   @override
   ConsumerState<TourPinAction> createState() => _TourPinActionState();
@@ -436,22 +461,20 @@ class _TourPinActionState extends ConsumerState<TourPinAction> {
         .nameHere(ref.read(appLanguageProvider).code)
         .timeout(const Duration(seconds: 1), onTimeout: () => null);
     if (mounted) {
-      ref
-          .read(tourPlanningProvider.notifier)
-          .choose(
-            TourStart(
-              latitude: at.latitude,
-              longitude: at.longitude,
-              kind: TourStartKind.mapPoint,
-            ),
-            name: name?.name,
-          );
+      widget.onChoose(
+        TourStart(
+          latitude: at.latitude,
+          longitude: at.longitude,
+          kind: TourStartKind.mapPoint,
+        ),
+        name: name?.name,
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) => PrimaryButton(
-    label: ref.watch(appStringsProvider).text('walk.start.useHere'),
+    label: widget.label,
     onPressed: () => unawaited(_useHere()),
   );
 }

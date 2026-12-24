@@ -3,7 +3,6 @@
 library;
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -17,6 +16,7 @@ import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/presentation/tour_camera.dart';
 import 'package:fact_app/features/tours/presentation/tour_dots.dart';
+import 'package:fact_app/features/tours/presentation/tour_growing_line.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_host.dart';
@@ -68,23 +68,14 @@ class TourSetupMap extends ConsumerStatefulWidget {
   ConsumerState<TourSetupMap> createState() => _TourSetupMapState();
 }
 
-class _TourSetupMapState extends ConsumerState<TourSetupMap>
-    with SingleTickerProviderStateMixin {
+class _TourSetupMapState extends ConsumerState<TourSetupMap> {
   late final MapHost _host;
   late final TourWalks _walks;
   late final StreamSubscription<MapOverlayPointTap> _taps;
-  late final AnimationController _growth = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 300),
-  )..addListener(_paint);
 
   /// Wo jemand steht. In [dispose] ist `ref` nicht mehr da.
   MapPosition? _home;
   bool _isCalm = false;
-
-  /// Der Weg, den die Linie am Ende zeigt, und ab welchem Punkt er wächst.
-  List<MapPosition>? _path;
-  int _from = 1;
 
   /// Worauf die Karte zuletzt gefahren ist.
   ({List<MapPosition> points, double sheet})? _aimed;
@@ -118,19 +109,12 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _isCalm = MediaQuery.disableAnimationsOf(context);
-    if (_path == null) {
-      _follow(grows: true);
-    }
   }
 
   @override
   void didUpdateWidget(TourSetupMap old) {
     super.didUpdateWidget(old);
     _askForWalk();
-    final bool isOtherPlan = !identical(old.plan, widget.plan);
-    if (isOtherPlan || !identical(old.walk, widget.walk)) {
-      _follow(grows: isOtherPlan);
-    }
     if (old.wish.step != widget.wish.step) {
       _around = null;
       _aimed = null;
@@ -142,10 +126,6 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
   void dispose() {
     unawaited(_taps.cancel());
     _walks.follow(null);
-    _growth.dispose();
-    if (_path != null) {
-      _host.removeRouteLine(tourRouteLineId);
-    }
     _host.submitIntent(switch (_home) {
       final MapPosition home => tourHomeIntent(home, isCalm: _isCalm),
       null => tourLeaveIntent(),
@@ -159,87 +139,6 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
     TourStep.stops when widget.wish.draft == null => widget.plan,
     _ => null,
   });
-
-  /// Die Linie zeigt die Route. Was gleich bleibt, bleibt liegen, ab der ersten
-  /// anderen Stelle wächst sie neu, wenn sie das soll ([grows]). Kommt nur der
-  /// echte Weg nach, liegt er gleich ganz da.
-  void _follow({required bool grows}) {
-    final List<MapPosition>? before = _path;
-    final List<MapPosition>? next = widget.walk?.path ?? widget.plan?.ring;
-    if (next == null) {
-      _growth.stop();
-      _path = null;
-      if (before != null) {
-        _host.removeRouteLine(tourRouteLineId);
-      }
-      return;
-    }
-    int same = 0;
-    if (before != null) {
-      final int drawn = _growth.isAnimating ? _tip().$1 : before.length;
-      while (same < drawn &&
-          same < next.length &&
-          same < before.length &&
-          before[same] == next[same]) {
-        same++;
-      }
-    }
-    _path = next;
-    _from = math.max(1, same);
-    if (!grows || _isCalm || _from == next.length) {
-      _growth.value = 1;
-      _paint();
-    } else {
-      unawaited(
-        _growth.forward(from: 0).orCancel.onError<TickerCanceled>((_, _) {}),
-      );
-    }
-  }
-
-  /// So viele Punkte des Wegs sind ganz gezeichnet, und wo die Linie endet.
-  (int, MapPosition) _tip() {
-    final List<MapPosition> path = _path!;
-    double left = 0;
-    for (int i = _from; i < path.length; i++) {
-      left += path[i - 1].distanceInMetersTo(path[i]);
-    }
-    left *= Curves.easeOutCubic.transform(_growth.value);
-    for (int i = _from; i < path.length; i++) {
-      final double leg = path[i - 1].distanceInMetersTo(path[i]);
-      if (left < leg) {
-        final double share = left / leg;
-        return (
-          i,
-          MapPosition(
-            latitude:
-                path[i - 1].latitude +
-                (path[i].latitude - path[i - 1].latitude) * share,
-            longitude:
-                path[i - 1].longitude +
-                (path[i].longitude - path[i - 1].longitude) * share,
-          ),
-        );
-      }
-      left -= leg;
-    }
-    return (path.length, path.last);
-  }
-
-  void _paint() {
-    final List<MapPosition>? path = _path;
-    if (path == null) {
-      return;
-    }
-    final (int whole, MapPosition tip) = _growth.value >= 1
-        ? (path.length, path.last)
-        : _tip();
-    _host.setRouteLine(
-      tourLine(tourRouteLineId, <MapPosition>[
-        ...path.take(whole),
-        if (whole < path.length) tip,
-      ]),
-    );
-  }
 
   /// Nach dem Bild: Das Blatt meldet seine Höhe erst dann.
   void _aimSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -399,6 +298,7 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
               : const <FactId>{},
           here: fix != null && fix.isPrecise ? fix.position : null,
         ),
+        TourGrowingLine(path: widget.walk?.path ?? plan?.ring, route: plan),
         if (marks.isNotEmpty) TourMapMarkers(points: marks),
         // Ein Satz statt hunderter Punkte. Er fängt keine Finger ab und liegt
         // nur auf der freien Karte: Eine Vorlesehilfe fände darunter sonst

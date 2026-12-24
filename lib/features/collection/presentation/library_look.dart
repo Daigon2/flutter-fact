@@ -205,51 +205,6 @@ const Color libraryChipColor = Color(0x29FFFFFF);
 /// Der Rand eines Merkmal-Chips (`screen-wallet.jsx:866`).
 const Color libraryChipBorderColor = Color(0x38FFFFFF);
 
-/// Der Farbverlauf einer verdienten Trophäenkarte
-/// (`screen-wallet.jsx:1055-1056`).
-const List<Color> libraryTrophyEarnedColors = <Color>[
-  Color(0xFFFFFCE8),
-  Color(0xFFFFF4C2),
-];
-
-/// Der Rand einer verdienten Trophäenkarte (`screen-wallet.jsx:1058`).
-const Color libraryTrophyEarnedBorderColor = Color(0x73F5C518);
-
-/// Der Schatten einer verdienten Trophäenkarte (`screen-wallet.jsx:1062`).
-const BoxShadow libraryTrophyEarnedShadow = BoxShadow(
-  color: Color(0x38F5C518),
-  offset: Offset(0, 3),
-  blurRadius: 12,
-);
-
-/// Der Schatten einer gesperrten Trophäenkarte (`screen-wallet.jsx:1062`).
-const BoxShadow libraryTrophyLockedShadow = BoxShadow(
-  color: Color(0x0D000000),
-  offset: Offset(0, 2),
-  blurRadius: 6,
-);
-
-/// Der Grund einer gesperrten Trophäenkarte (`screen-wallet.jsx:1057`).
-///
-/// `#fff`, und zwar in **beiden** Themes: die Quelle schreibt die Farbe hier
-/// fest hin, statt ein Token zu nehmen. Im dunklen Theme ist eine weiße Karte
-/// auf `#13100E` ein harter Kontrast, und das ist genau, was die PWA zeigt.
-/// Übernommen, weil es Aussehen ist und keine Funktion; wer es ändern will,
-/// entscheidet über Gestaltung.
-const Color libraryTrophyLockedColor = Color(0xFFFFFFFF);
-
-/// Die Seitenlänge einer Trophäenkarte (`screen-wallet.jsx:1053-1054`).
-///
-/// `width: 88` mit `aspectRatio: '1 / 1'`, also ein Quadrat.
-const double libraryTrophyCardSize = 88;
-
-/// Die Ecken einer Trophäenkarte (`screen-wallet.jsx:1059`).
-const double libraryTrophyCardRadius = 14;
-
-/// Die Deckkraft des Zeichens einer gesperrten Trophäe
-/// (`screen-wallet.jsx:1066`).
-const double libraryTrophyLockedGlyphOpacity = 0.42;
-
 /// Der Grund eines Stickers auf dem Band (P44d), `#FFF8EE`
 /// (`screen-wallet.jsx:472`, `:1021`).
 const Color libraryStickerFill = Color(0xFFFFF8EE);

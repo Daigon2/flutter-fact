@@ -14,6 +14,10 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/localization/number_text.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
@@ -324,8 +328,10 @@ class _NextBar extends ConsumerWidget {
                 ),
               // Der Pfeil fiele dann in eine eigene Zeile (P121, E-622).
               if (MediaQuery.textScalerOf(context).scale(10) <= 14)
-                const ExcludeSemantics(
-                  child: Text('→', style: TextStyle(fontSize: 17.5)),
+                SymbolIcon(
+                  TextSymbols.arrow,
+                  size: MediaQuery.textScalerOf(context).scale(22),
+                  colors: SymbolColors.ink(Colors.white),
                 ),
             ],
           ),
@@ -856,7 +862,7 @@ class _CardViewState extends ConsumerState<_CardView>
               Color border = colors.border;
               Color ink = colors.ink3Text;
               Color fill = colors.surface;
-              String? badge;
+              ({AppSymbol symbol, String? text, String spoken})? badge;
               if (isAnswer) {
                 // Grün auch für das Erfundene (P121, E-559): es ist die
                 // gesuchte Antwort. Die Quelle malt es rot, und wer richtig
@@ -864,11 +870,24 @@ class _CardViewState extends ConsumerState<_CardView>
                 border = DailyPage.green;
                 ink = dailyGreenText(context);
                 fill = Color.alphaBlend(const Color(0x1A16A34A), colors.bg);
-                badge = odd ? '✓ ${strings.text('daily.badge.fake')}' : '✓';
+                final String right = strings.text('daily.res.right');
+                final String? fake = odd
+                    ? strings.text('daily.badge.fake')
+                    : null;
+                badge = (
+                  symbol: TextSymbols.check,
+                  text: fake,
+                  spoken: fake == null ? right : '$right: $fake',
+                );
               } else if (isMine) {
                 border = colors.ink3;
+                final String mine = strings.text('daily.badge.mine');
                 badge = answered
-                    ? '✗ ${strings.text('daily.badge.mine')}'
+                    ? (
+                        symbol: TextSymbols.cross,
+                        text: mine,
+                        spoken: '$mine: ${strings.text('daily.res.wrong')}',
+                      )
                     : null;
               }
               final TextStyle style = FactTypography.bodyText.copyWith(
@@ -919,15 +938,7 @@ class _CardViewState extends ConsumerState<_CardView>
                         Expanded(
                           child: WholeWordText(choice.label, style: style),
                         ),
-                        if (badge != null)
-                          WholeWordText(
-                            badge,
-                            style: FactTypography.emphasis.copyWith(
-                              fontSize: 12,
-                              letterSpacing: 0.4,
-                              color: ink,
-                            ),
-                          ),
+                        if (badge != null) _badge(context, badge, ink),
                       ],
                     ),
                   ),
@@ -938,6 +949,32 @@ class _CardViewState extends ConsumerState<_CardView>
         ),
     ];
   }
+
+  /// Haken oder Kreuz an einer Antwort. Der Vorleser hört, was es heißt.
+  Widget _badge(
+    BuildContext context,
+    ({AppSymbol symbol, String? text, String spoken}) badge,
+    Color ink,
+  ) => Semantics(
+    label: badge.spoken,
+    excludeSemantics: true,
+    child: switch (badge.text) {
+      final String text => SymbolText(
+        text,
+        symbol: badge.symbol,
+        style: FactTypography.emphasis.copyWith(
+          fontSize: 12,
+          letterSpacing: 0.4,
+          color: ink,
+        ),
+      ),
+      null => SymbolIcon(
+        badge.symbol,
+        size: MediaQuery.textScalerOf(context).scale(17),
+        colors: SymbolColors.ink(ink),
+      ),
+    },
+  );
 
   Widget _estimate(
     DailyQuestion question,
@@ -1202,8 +1239,9 @@ class _CardViewState extends ConsumerState<_CardView>
           )
         : null;
     if (record.correct ?? false) {
-      return WholeWordText(
-        <String>['✓ ${strings.text('daily.stamp.right')}', ?compared].join(' '),
+      return SymbolText(
+        <String>[strings.text('daily.stamp.right'), ?compared].join(' '),
+        symbol: TextSymbols.check,
         style: FactTypography.emphasis.copyWith(
           fontSize: 15,
           color: dailyGreenText(context),

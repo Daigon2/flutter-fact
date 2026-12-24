@@ -174,7 +174,8 @@ class CurrentRoundNotifier extends Notifier<CurrentRound> {
           NotTheCurrentStation() ||
           NotStarted() ||
           AlreadyRunning() ||
-          RoundOver():
+          RoundOver() ||
+          ResultIsFinal():
         // Der gezeigte Stand ist überholt, sonst wäre die Aktion gegangen.
         _stop();
         reportDetached(_ask(), origin: 'rally.current_round.outdated');

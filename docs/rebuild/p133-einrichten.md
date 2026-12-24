@@ -171,15 +171,15 @@ Die Skizze zeigt weniger, als `quick_start_page.dart` heute kann. **Das bleibt a
 
 ## 8. Selbst planen
 
-Regeln, Rechte und Prüfungen stehen in `nv1-rallye.md` Stufe 2 (R13 bis R18). Hier nur Reihenfolge und Aussehen:
-Für wen (Freunde, Junggesellenabschied, Kindergeburtstag, Schulklasse) → Lust → Start → Zeit (60 bis 180 in Zehnern, Anfang
-90) → Übersicht mit Stationen, Teams (2 bis 8), Termin und „Spielst du mit?“. Die Karte zeigt die Stationen, denn hier stellt
-man sie selbst zusammen. „Station dazunehmen“ öffnet Liste und Suche, dort liegt auch „Eigene Station“. „Für später speichern“
-legt sie unter „Selbst planen“ ab. Was die Liste zeigt, klärt J260.
+**Gebaut als R14.** Regeln, Rechte und Prüfungen stehen in `nv1-rallye.md` Stufe 2 (R13 bis R18), was man sieht in 6.13 dort.
+Reihenfolge nach Janeks Antworten J240 bis J246: Anlass (Geburtstag, Firma oder Verein, Junggesellenabschied, Klasse oder Kinder,
+einfach so) → Leute → Treffpunkt → Termin → Dauer → Übersicht. Die Frage nach der Lust entfällt, „Spielst du mit?“ kommt erst bei der
+Verabredung (R16). Die Karte zeigt die Stationen, denn hier stellt man sie selbst zusammen. „Station dazunehmen“ zeigt Anreißer,
+Kategorie und Entfernung (J260). „Eigene Station“ kommt mit R15. Gespeichertes liegt unter „Spielen“, „Rallye planen“.
 
 **Zweite Skizze:** Im Zweig `claude/architektur-datenbank-aufbau-e7defa` liegt seit heute eine eigene Skizze zur geplanten Rallye (J240 bis
-J246). Welcher Weg (J240) ist mit E11 und dieser Freigabe entschieden: A, Frage für Frage. Anlässe, Handys je Team, Nachrichten,
-Verlängern, Punkte und Coins (J241 bis J246) beantwortet Janek dort, und diese Antworten gelten dann vor den Angaben hier.
+J246). Welcher Weg (J240) ist mit E11 und dieser Freigabe entschieden: A, Frage für Frage. Die übrigen Antworten (J241 bis J246) gelten
+vor den Angaben hier.
 
 ## 9. Was sich an älteren Plänen ändert
 
@@ -317,7 +317,7 @@ Jedes mit `mattpocock-skills:tdd`, ein Pull Request je Paket.
 | S3 | Rundgang: Fragen, Stadtpunkte, Route beim Ziehen, Übersicht | F1, F6, F8, F9, G1 bis G5, G8 bis G10 | S1, S2 |
 | S4 | Schnitzeljagd: Fragen, 120 Minuten, Gebiet, Schalter `step-setup` | F1, F11, H1 bis H6 | S2 |
 | S5 | Schnelle Rallye: Fragen, Übersicht, 120 Minuten | F1, F11, G6, G7 | S4 (Gebiet), D90 für 120 am Server |
-| S6 | Selbst planen im selben Aussehen | mit T105 bis T108 | S5, J240 bis J246, J260; gebaut als R14 |
+| S6, **gebaut** als R14 | Selbst planen im selben Aussehen | T105 bis T108 | S5, J240 bis J246, J260 |
 | S7 | QR-Code und Link | T63, T97, T98 | R12, Website |
 | S8 | Highlight-Feld aus der Datenbank | Vertragstest der View | **Dairen, D66** |
 
@@ -347,7 +347,7 @@ bisher nur an `place-search`. **Dairen:** ein Feld und eine Zahl (D66, D90), son
 
 **J260 Was zeigt die Liste „Station dazunehmen“?** Geschichten haben in der App keinen Ortsnamen, nur Titel und Anreißer. Der Titel
 verrät manchmal die Lösung. a) Anreißer, Kategorie und Entfernung, den Titel nur bei „Ich leite nur“; b) immer den Titel.
-**Empfehlung: a.** Betrifft nur S6, alles andere kann beginnen.
+**Empfehlung: a.** So gebaut. Den Titel zeigt der Planer nie: Ob jemand nur leitet, fragt erst die Verabredung (J320).
 
 **D66 (Dairen, steht schon in `dairen-todo.md`) Ein Feld für Highlights?** a) `app.facts.is_highlight boolean not null default false`, lesbar in `public.facts`,
 gesetzt über die Redaktionsverträge (P93); b) eigene Tabelle für bekannte Orte mit Verweis; c) Liste dauerhaft in der App. **Empfehlung:

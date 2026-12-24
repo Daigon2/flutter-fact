@@ -82,7 +82,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Sammeln ohne Netz (P117, J115), auf der Karte und in der Akte.
     'collect.offlineHint':
         'Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es dafür nicht.',
-    'fact.collectPlain': '✓ Fakt sammeln',
+    'fact.collectPlain': 'Fakt sammeln',
     // Woran es lag, hinter jedem Text aus `failed_text.dart` (P121, E-681).
     'failed.offline': 'Hast du gerade Netz?',
     'failed.ourSide': 'Das liegt an uns, nicht an deinem Netz.',
@@ -516,7 +516,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Eigener Schlüssel und nicht der aus `challenge.huntPause.`:
     // dieser steht für ein fehlendes Datum und nicht für eine
     // fehlende Dauer, und ein Test soll das benennen können.
-    'wallet.statSincePlaceholder': '—',
     // Der dritte Chip im Kopf der Kapitelliste war bis P63
     // `wallet.chaptersTotal` („~{total} gesamt“, ein Ternär aus einem
     // älteren Stand). Seit P63 steht dort `wallet.totalInCity` der PWA
@@ -986,6 +985,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.signOutLoses.trip.one': 'deine Reiseliste ({n} Stadt)',
     'profil.signOutLoses.trip.other': 'deine Reiseliste ({n} Städte)',
     'profil.signOutLoses.draft': 'die Geschichte, die du gerade schreibst',
+    'profil.signOutLoses.rally': 'die Rallye, die du gerade planst',
     // P90: Mindestalter 16 bei der Registrierung (J69). Die PWA fragt das
     // Alter nicht ab (E-242). Vorläufig, Frage J82.
     'signup.ageConfirm': 'Ich bin mindestens 16 Jahre alt.',
@@ -1462,7 +1462,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.report.failed': 'Das ging gerade nicht. Versuch es gleich noch mal.',
     'round.trial.title': 'Probebetrieb ohne Server',
     'round.trial.answers':
-        'Richtig ist hier immer die erste Auswahl, beim Kompass Norden und sonst die 7.',
+        'Richtig ist hier immer die erste Auswahl, beim Kompass Norden und sonst die 7. Bei der Schätzfrage darfst du frei tippen.',
     'round.trial.addMate': 'Mitspielerin hinzufügen',
     'round.trial.nobody': 'Gerade passt niemand mehr dazu.',
     'round.trial.invite': 'Einladung bekommen',
@@ -1559,6 +1559,198 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.team.6': 'Otter',
     'rally.team.7': 'Falken',
     'rally.team.8': 'Dachse',
+    // Der Planer (P126, R14).
+    'rally.plan.card.title': 'Rallye planen',
+    'rally.plan.load': 'Stationen werden geladen …',
+    'rally.plan.loadFailed':
+        'Die Stationen sind gerade nicht zu erreichen. Deine Antworten bleiben auf diesem Handy.',
+    'rally.plan.stationCount.one': 'Eine Station',
+    'rally.plan.stationCount.other': '{n} Stationen',
+    'rally.plan.peopleCount.one': 'Eine Person',
+    'rally.plan.peopleCount.other': '{n} Leute',
+    'rally.plan.teamCount.one': 'Ein Team',
+    'rally.plan.teamCount.other': '{n} Teams',
+    'rally.plan.occasion.title': 'Was ist der Anlass?',
+    'rally.plan.occasion.birthday': 'Geburtstag',
+    'rally.plan.occasion.birthdayBody': 'Für alle, die mitfeiern',
+    'rally.plan.occasion.company': 'Firma oder Verein',
+    'rally.plan.occasion.companyBody': 'Das Los kann die Abteilungen mischen',
+    'rally.plan.occasion.bachelorParty': 'Junggesellenabschied',
+    'rally.plan.occasion.bachelorPartyBody':
+        'Weniger Stationen, mehr Luft dazwischen',
+    'rally.plan.occasion.kids': 'Klasse oder Kinder',
+    'rally.plan.occasion.kidsBody':
+        'Je Team hält eine erwachsene Person das Handy',
+    'rally.plan.occasion.justSo': 'Einfach so',
+    'rally.plan.occasion.justSoBody': 'Kein besonderer Anlass',
+    'rally.plan.name.birthday': 'Geburtstagsrallye',
+    'rally.plan.name.company': 'Teamrallye',
+    'rally.plan.name.bachelorParty': 'Junggesellenrallye',
+    'rally.plan.name.kids': 'Kinderrallye',
+    'rally.plan.name.justSo': 'Unsere Rallye',
+    'rally.plan.people.title': 'Wie viele kommen?',
+    'rally.plan.people.unit': 'Leute',
+    'rally.plan.people.even': '{teams} mit je {n} Leuten.',
+    'rally.plan.people.uneven': '{teams} mit {n} oder {more} Leuten.',
+    'rally.plan.people.alone': '{teams} mit je einer Person.',
+    'rally.plan.people.roughly': 'Genau musst du es noch nicht wissen.',
+    'rally.plan.people.few':
+        'Für Teams braucht ihr mindestens vier Leute. Zu zweit oder zu dritt spielt ihr einfach gleich los.',
+    'rally.plan.people.quick': 'Gleich losspielen',
+    'rally.plan.people.most': 'Mehr als {n} Leute passen nicht in eine Rallye.',
+    'rally.plan.place.title': 'Wo trefft ihr euch?',
+    'rally.plan.place.elsewhereBody':
+        'Adresse suchen oder auf der Karte zeigen',
+    'rally.plan.place.fewTitle': 'Zu wenig los hier',
+    'rally.plan.place.few.one':
+        'Rund um {place} gibt es erst eine Station. Für eine Rallye brauchst du mindestens drei.',
+    'rally.plan.place.few.other':
+        'Rund um {place} gibt es erst {n} Stationen. Für eine Rallye brauchst du mindestens drei.',
+    'rally.plan.place.few.none':
+        'Rund um {place} gibt es noch keine Stationen. Such dir einen anderen Treffpunkt aus.',
+    'rally.plan.place.there': 'diesen Punkt',
+    'rally.plan.place.emptyTitle': 'Hier gibt es noch keine Stationen',
+    'rally.plan.place.empty':
+        'In {city} hat FACT noch keine Geschichten mit Fragen. Such einen Treffpunkt in einer anderen Stadt.',
+    'rally.plan.place.emptyHere':
+        'In dieser Gegend hat FACT noch keine Geschichten mit Fragen. Such einen Treffpunkt woanders.',
+    'rally.plan.search.title': 'Wo ist der Treffpunkt?',
+    'rally.plan.pin.title': 'Zeig auf den Treffpunkt',
+    'rally.plan.pin.here': 'Hier treffen wir uns',
+    'rally.plan.pin.good':
+        'Schieb die Karte, bis die Fahne passt. Hier gibt es genug Stationen.',
+    'rally.plan.pin.few':
+        'Schieb die Karte weiter. Hier gibt es zu wenige Stationen für eine Rallye.',
+    'rally.plan.pin.move':
+        'Schieb die Karte, bis die Fahne am Treffpunkt steht.',
+    'rally.plan.time.title': 'Wie lange soll es dauern?',
+    'rally.plan.time.clock':
+        'Ihr trefft euch um {meet}, startet gegen {start} und seid etwa um {end} zurück.',
+    'rally.plan.time.open':
+        'Rechnet eine Viertelstunde dazu, bis alle da sind.',
+    'rally.plan.time.fewer':
+        'Mehr passende Stationen gibt es hier in der Nähe nicht.',
+    'rally.plan.time.none':
+        'Dafür liegen hier zu wenige Stationen beieinander. Zieh den Regler oder nimm einen anderen Treffpunkt.',
+    'rally.plan.time.spoken': '{minutes}, {stations}, {distance} zu Fuß',
+    'rally.plan.time.onFoot': '{distance} zu Fuß',
+    'rally.plan.sum': '{distance} zu Fuß, rund {n} Minuten mit den Fragen',
+    'rally.plan.row.title': 'Name',
+    'rally.plan.row.occasion': 'Anlass',
+    'rally.plan.row.stations': 'Stationen',
+    'rally.plan.row.people': 'Leute',
+    'rally.plan.row.place': 'Treffpunkt',
+    'rally.plan.row.when': 'Termin',
+    'rally.plan.row.time': 'Dauer',
+    'rally.plan.row.phones': 'Handys',
+    'rally.plan.row.peopleTeams': '{n}, in {teams}',
+    'rally.plan.row.unnamed': 'Auf der Karte gewählt',
+    'rally.plan.row.unset': 'Noch offen',
+    'rally.plan.undo': 'Rückgängig',
+    'rally.plan.copy': 'Kopieren',
+    'rally.plan.copyTitle': '{title} (Kopie)',
+    'rally.plan.delete': 'Rallye löschen',
+    'rally.plan.deleteTitle': 'Rallye löschen?',
+    'rally.plan.deleteBody':
+        'Sie ist dann auf all deinen Geräten weg. Was du damit schon verabredet hast, bleibt.',
+    'rally.plan.discard': 'Entwurf verwerfen',
+    'rally.plan.discardTitle': 'Entwurf verwerfen?',
+    'rally.plan.discardBody':
+        'Er liegt nur auf diesem Handy und lässt sich danach nicht zurückholen.',
+    'rally.plan.save': 'Speichern',
+    'rally.plan.invite': 'Gäste einladen',
+    'rally.plan.later': 'Später',
+    'rally.plan.signIn': 'Anmelden',
+    'rally.plan.fixFirst': 'Bevor du einlädst, muss das noch passen.',
+    'rally.plan.state.sending': 'Wird gespeichert …',
+    'rally.plan.state.waitingTitle': 'Kein Netz',
+    'rally.plan.state.waiting':
+        'Deine Änderungen liegen auf diesem Handy. Sobald du wieder Netz hast, speichert FACT sie von selbst.',
+    'rally.plan.state.accountTitle': 'Dafür brauchst du ein Konto',
+    'rally.plan.state.account':
+        'Dein Plan liegt schon auf diesem Handy. Nach dem Anmelden geht es genau hier weiter.',
+    'rally.plan.state.conflictTitle': 'Woanders geändert',
+    'rally.plan.state.conflict':
+        'Auf einem anderen Gerät hast du diese Rallye auch geändert. Welche Fassung soll gelten?',
+    'rally.plan.state.mine': 'Diese als Kopie behalten',
+    'rally.plan.state.theirs': 'Die andere nehmen',
+    'rally.plan.state.goneTitle': 'Woanders gelöscht',
+    'rally.plan.state.gone':
+        'Auf einem anderen Gerät hast du diese Rallye gelöscht. Hier ist sie noch da.',
+    'rally.plan.state.goneKeep': 'Als neue Rallye speichern',
+    'rally.plan.state.goneDrop': 'Auch hier löschen',
+    'rally.plan.state.fullTitle': 'Kein Platz mehr',
+    'rally.plan.state.full':
+        'Du hast schon {n} Rallyes gespeichert. Lösch eine davon. Bis dahin liegt diese auf diesem Handy.',
+    'rally.plan.state.refusedTitle': 'Das ließ sich nicht speichern',
+    'rally.plan.done.title': 'Deine Rallye steht',
+    'rally.plan.done.body':
+        'Du findest sie unter „Spielen“ auf jedem Handy mit deinem Konto. Änderungen speichert FACT ab jetzt von selbst.',
+    'rally.plan.station.title': 'Station {n}',
+    'rally.plan.station.from': 'Frage von FACT',
+    'rally.plan.station.secret':
+        'Die Lösung steht hier nicht. Vielleicht spielst du ja selbst mit.',
+    'rally.plan.station.gone':
+        'Diese Geschichte gibt es nicht mehr. Nimm einen anderen Ort oder lass die Station weg.',
+    'rally.plan.station.goneShort': 'Gibt es nicht mehr',
+    'rally.plan.station.swap': 'Anderen Ort nehmen',
+    'rally.plan.station.earlier': 'Früher dran',
+    'rally.plan.station.later': 'Später dran',
+    'rally.plan.station.remove': 'Station entfernen',
+    'rally.plan.station.earlierOf': 'Station {n} früher',
+    'rally.plan.station.laterOf': 'Station {n} später',
+    'rally.plan.station.moved': 'Jetzt Station {n}',
+    'rally.plan.station.add': 'Station dazunehmen',
+    'rally.plan.swap.title': 'Welcher Ort stattdessen?',
+    'rally.plan.add.title': 'Welche Station kommt dazu?',
+    'rally.plan.add.none': 'In der Nähe gibt es keine weiteren Stationen.',
+    'rally.plan.add.full': 'Mehr als {n} Stationen gehen nicht.',
+    'rally.plan.add.away': '{category}, {distance} von eurem Weg',
+    'rally.plan.swap.away': '{category}, {distance} von der alten Stelle',
+    'rally.plan.issue.title': 'Gib deiner Rallye noch einen Namen.',
+    'rally.plan.issue.fix': 'Ändern',
+    'rally.plan.issue.none': 'Deine Rallye hat noch keine Stationen.',
+    'rally.plan.issue.few.one':
+        'Mit nur einer Station ist es schnell vorbei. Drei oder mehr machen mehr Spaß.',
+    'rally.plan.issue.few.other':
+        'Mit nur {n} Stationen ist es schnell vorbei. Drei oder mehr machen mehr Spaß.',
+    'rally.plan.issue.many':
+        'Mehr als {n} Stationen gehen nicht. Nimm ein paar heraus.',
+    'rally.plan.issue.gone':
+        'Die Geschichte an Station {n} gibt es nicht mehr.',
+    'rally.plan.issue.puzzle': 'Die Frage an Station {n} gibt es nicht mehr.',
+    'rally.plan.issue.repeated':
+        'Station {n} stellt dieselbe Frage wie Station {other}.',
+    'rally.plan.issue.close':
+        'Station {n} liegt fast an derselben Stelle wie Station {other}.',
+    'rally.plan.issue.entry':
+        'An Station {n} musst du vielleicht hinein. Schau vorher, wann dort offen ist.',
+    'rally.plan.issue.open': 'An Station {n} fehlt noch etwas.',
+    'rally.plan.issue.crowded':
+        'Ihr seid mehr Teams als Stationen. Manche laufen dann hintereinander her.',
+    'rally.plan.issue.unfair':
+        'Bei {teams} Teams laufen manche deutlich weiter als andere. Eine andere Zahl von Teams hilft.',
+    'rally.plan.issue.limit':
+        'Das langsamste Team braucht etwa {minutes} Minuten, länger als euer Zeitlimit.',
+    'rally.plan.issue.long':
+        'Das langsamste Team ist etwa {minutes} Minuten unterwegs. Plant eine Pause ein.',
+    'rally.plan.list.title': 'Deine Rallyes',
+    'rally.plan.list.new': 'Neue Rallye planen',
+    'rally.plan.list.newBody': 'Fünf kurze Fragen, dann steht ein Vorschlag.',
+    'rally.plan.list.drafts': 'Noch nicht gespeichert',
+    'rally.plan.list.saved': 'Gespeichert',
+    'rally.plan.list.offline':
+        'Du bist offline. Hier steht, was auf diesem Handy liegt.',
+    'rally.plan.list.full':
+        'Du hast {n} Rallyes gespeichert, mehr passen nicht. Lösch eine, dann kannst du eine neue planen.',
+    'rally.plan.list.changed': 'Änderungen noch nicht gespeichert',
+    'rally.plan.list.unfinished': 'Da fehlen noch Antworten',
+    'rally.plan.goneTitle': 'Diese Rallye gibt es nicht mehr',
+    'rally.plan.gone':
+        'Vielleicht hast du sie auf einem anderen Gerät gelöscht.',
+    'rally.plan.mapPlace': 'Karte rund um euren Treffpunkt',
+    'rally.plan.mapRoute': 'Karte mit euren Stationen',
+    // Ende Planer.
     'rally.meet.card.title': 'Rallye verabreden',
     'rally.meet.card.body':
         'Mit Termin, Gästeliste und Teams. Zum Beispiel für einen Geburtstag.',
@@ -1733,13 +1925,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Zum Start müssen in mindestens zwei Teams Leute sein.',
     'rally.meet.and': '{a} und {b}',
     'rally.meet.run.title': 'Die Rallye läuft',
-    'rally.meet.run.body':
-        'Die Teams sind unterwegs. Hier siehst du, wie weit sie sind.',
     'rally.meet.run.progress': '{done} von {total} Stationen',
     'rally.meet.run.finished': 'Im Ziel',
     'rally.meet.run.noPhone': 'Kein Handy verbunden',
-    'rally.meet.run.spareCode':
-        'Bei einem Team ist das Handy leer? Mit dem Code {code} springt ein anderes ein.',
     'rally.meet.run.spare':
         'Handy leer? Ein anderes tritt mit diesem Code bei und wählt das Team.',
     'rally.meet.guest.hello': 'Du bist dabei, {name}',
@@ -1792,6 +1980,262 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Dieses Handy spielt für ein ganzes Team. Einen Namen brauchst du nicht, das Team wählst du gleich.',
     'rally.meet.join.people':
         'Du kannst schon jetzt beitreten und bis dahin alles andere spielen.',
+    // Unterwegs leiten (R17).
+    'rally.lead.minutes': '{n} Min.',
+    'rally.lead.minutesLeft.one': 'Noch eine Minute',
+    'rally.lead.minutesLeft.other': 'Noch {n} Minuten',
+    'rally.lead.endsAt': 'Schluss um {time}',
+    'rally.lead.timeUp': 'Die Zeit ist um',
+    'rally.lead.noLimit': 'Ohne Zeitlimit',
+    'rally.lead.noLimitBody':
+        'Schluss ist, wenn alle fertig sind oder du die Rallye beendest.',
+    'rally.lead.message': 'Nachricht',
+    'rally.lead.close': 'Station schließen',
+    'rally.lead.time': 'Zeit',
+    'rally.lead.more': 'Mehr',
+    'rally.lead.short': 'Das wird knapp',
+    'rally.lead.shortBody': 'Nach Plan reicht die Zeit nicht für {teams}.',
+    'rally.lead.shortHelp': 'Was kann ich tun?',
+    'rally.lead.read.none':
+        'Noch hat es kein Team gelesen. Es erscheint, sobald sie FACT öffnen.',
+    'rally.lead.read.some':
+        'Gelesen: {n} von {total} Teams. Bei den anderen erscheint es, sobald sie FACT öffnen.',
+    'rally.lead.read.all': 'Alle Teams haben es gelesen.',
+    'rally.lead.teams': 'Wo die Teams sind',
+    'rally.lead.next': '{progress}, als Nächstes {place}',
+    'rally.lead.sign.now': 'Letztes Zeichen gerade eben',
+    'rally.lead.sign.one': 'Letztes Zeichen vor einer Minute',
+    'rally.lead.sign.other': 'Letztes Zeichen vor {n} Minuten',
+    'rally.lead.silent': 'Seit {n} Minuten nichts gehört',
+    'rally.lead.silentBody':
+        'Das Team kann ohne Netz weiterspielen, seine Antworten kommen später an. Bist du unsicher, ruf kurz an.',
+    'rally.lead.excluded': 'Außer Wertung',
+    'rally.lead.noMap':
+        'FACT zeigt dir nie, wo jemand gerade ist. Die Punkte seht ihr alle zusammen im Finale.',
+    'rally.lead.message.title': 'Nachricht an alle Teams',
+    'rally.lead.message.body':
+        'Sie erscheint, sobald ein Team FACT offen hat. Antworten kann man nicht.',
+    'rally.lead.message.own': 'Oder in deinen Worten',
+    'rally.lead.message.send': 'Abschicken',
+    'rally.lead.message.quote': '„{text}“',
+    'rally.lead.message.sent': 'Deine Nachricht ist abgeschickt',
+    'rally.lead.phrase.toFinish': 'Kommt jetzt bitte zum Ziel',
+    'rally.lead.phrase.meetingPointMoved':
+        'Der Treffpunkt hat sich geändert, ruft mich an',
+    'rally.lead.phrase.takeBreak': 'Macht ruhig Pause, die Zeit reicht',
+    'rally.lead.phrase.hurryUp': 'Bitte beeilt euch ein bisschen',
+    'rally.lead.phrase.unknown':
+        'Diese Nachricht kann deine App noch nicht zeigen. Aktualisiere FACT, dann geht es.',
+    'rally.lead.close.title': 'Welche Station?',
+    'rally.lead.close.body':
+        'Sie zählt dann für kein Team mehr, auch nicht für die, die schon dort waren. Alle erfahren es.',
+    'rally.lead.close.none': 'Noch niemand war da',
+    'rally.lead.close.one': 'Ein Team war schon da',
+    'rally.lead.close.other': '{n} Teams waren schon da',
+    'rally.lead.close.all': 'Alle waren schon da',
+    'rally.lead.close.closed': 'Schon geschlossen',
+    'rally.lead.close.ask': '{place} schließen?',
+    'rally.lead.close.askPoints':
+        'Punkte von dort fallen weg, auch für {teams}.',
+    'rally.lead.close.askEnd':
+        'Danach hat kein Team mehr etwas vor sich, und das Finale beginnt.',
+    'rally.lead.close.askFinal': 'Zurück geht es nicht.',
+    'rally.lead.close.yes': 'Schließen',
+    'rally.lead.close.done': '{place} ist geschlossen',
+    'rally.lead.time.fine': 'Nach Plan reicht die Zeit für alle.',
+    'rally.lead.time.auto': 'Ist sie um, beginnt das Finale von selbst.',
+    'rally.lead.time.add': '{n} Minuten dazu',
+    'rally.lead.time.addBody':
+        'Schluss ist dann um {time}. Alle Teams erfahren es.',
+    'rally.lead.time.max': 'Zweimal verlängert, mehr geht nicht.',
+    'rally.lead.time.added': 'Schluss ist jetzt um {time}',
+    'rally.lead.time.closeBody': 'Spart allen, die noch hinmüssen, einen Weg',
+    'rally.lead.time.call': 'Alle zum Ziel rufen',
+    'rally.lead.time.callBody': 'Schickt allen „Kommt jetzt bitte zum Ziel“',
+    'rally.lead.end': 'Zum Finale',
+    'rally.lead.endTitle': 'Jetzt ins Finale?',
+    'rally.lead.endBody': 'Dann ist für alle Schluss, und du löst auf',
+    'rally.lead.points': 'Punkte ändern',
+    'rally.lead.pointsBody':
+        'Das Team erfährt es gleich, die anderen im Finale.',
+    'rally.lead.exclude': 'Aus der Wertung nehmen',
+    'rally.lead.excludeBody':
+        'Es spielt weiter, bekommt aber keinen Platz. Das erfährt es gleich.',
+    'rally.lead.readmit': 'Wieder in die Wertung nehmen',
+    'rally.lead.readmitBody': 'Alles zählt dann wie vorher.',
+    'rally.lead.freeBody': 'Wenn ein anderes für dieses Team einspringen soll',
+    'rally.lead.free': 'Handy trennen',
+    'rally.lead.entries': 'Das hast du geändert',
+    'rally.lead.undo': 'Zurücknehmen',
+    'rally.lead.undoOf': '{entry} zurücknehmen',
+    'rally.lead.points.title': 'Punkte für {team}',
+    'rally.lead.points.less': '{n} weniger',
+    'rally.lead.points.more': '{n} mehr',
+    'rally.lead.points.plus.one': '{n} Punkt dazu',
+    'rally.lead.points.plus.other': '{n} Punkte dazu',
+    'rally.lead.points.minus.one': '{n} Punkt weg',
+    'rally.lead.points.minus.other': '{n} Punkte weg',
+    'rally.lead.points.why': 'Warum? Das lesen alle im Finale.',
+    'rally.lead.points.own': 'Oder ein anderer Grund',
+    'rally.lead.points.save': 'Eintragen',
+    'rally.lead.points.saved': 'Eingetragen',
+    'rally.lead.reason.closed': 'Station war gesperrt',
+    'rally.lead.reason.taxi': 'Mit dem Taxi gefahren',
+    'rally.lead.reason.costume': 'Beste Verkleidung',
+    'rally.lead.reason.question': 'Frage war falsch',
+    'rally.lead.reason.undo': 'Zurückgenommen',
+    'rally.lead.spare': 'Ersatzhandy verbinden',
+    'rally.lead.spareBody': 'Wenn bei einem Team der Akku leer ist',
+    'rally.lead.join': 'Noch jemanden dazuholen',
+    'rally.lead.joinBody': 'Mit dem Code kann man noch einsteigen',
+    'rally.lead.leads': 'Wer leitet mit?',
+    'rally.lead.leads.row': 'Spielleitung',
+    'rally.lead.leads.onlyMe': 'Nur du',
+    'rally.lead.leads.body':
+        'Zu dritt geht. Wer mitleitet, darf alles, was du darfst, und sieht auch die Gästeliste.',
+    'rally.lead.leads.host': 'Hat die Rallye angelegt',
+    'rally.lead.leads.leads': 'Leitet mit',
+    'rally.lead.leads.nobody':
+        'Noch ist niemand anderes da. Wer mitleiten soll, tritt zuerst mit dem Code bei.',
+    'rally.lead.leads.phone': 'Handy von Team {team}',
+    'rally.lead.leads.loose': 'Handy ohne Team',
+    'rally.lead.leads.ask': 'Soll {name} mitleiten?',
+    'rally.lead.leads.askPhone': 'Mit diesem Handy mitleiten?',
+    'rally.lead.leads.askBody':
+        'Auch Punkte ändern und die Rallye beenden geht dann von dort. Auf dem Handy muss ein FACT-Konto angemeldet sein.',
+    'rally.lead.leads.yes': 'Ja, mitleiten',
+    'rally.lead.leads.stop': 'Nicht mehr mitleiten?',
+    'rally.lead.leads.stopBody': 'Mitspielen geht weiter wie bisher.',
+    'rally.lead.leads.stopYes': 'Nicht mehr leiten',
+    'rally.lead.open': 'Rallye leiten',
+    'rally.lead.back': 'Zum Spiel',
+    'rally.lead.fail.account':
+        'Auf diesem Handy ist kein Konto angemeldet. Zum Leiten braucht es eins.',
+    'rally.lead.fail.leads': 'Mehr als drei können nicht leiten.',
+    'rally.lead.fail.entries': 'Mehr davon geht in dieser Rallye nicht.',
+    'rally.lead.fail.text':
+        'Dieser Text geht so nicht. Vielleicht steht ein Wort darin, das FACT nicht erlaubt.',
+    'rally.lead.fail.final': 'Die Rallye ist zu Ende, das Ergebnis steht fest.',
+    'rally.lead.fail.notLead': 'Du leitest diese Rallye nicht mehr.',
+    'rally.lead.erase': 'Rallye löschen',
+    'rally.lead.erase.title': 'Für alle löschen?',
+    'rally.lead.erase.body':
+        'Das Ergebnis und die Gästeliste verschwinden auf allen Handys. Die Coins bleiben. Tust du nichts, löscht FACT alles nach 30 Tagen.',
+    'rally.lead.erase.yes': 'Für alle löschen',
+    'rally.news.message': 'Nachricht von {name}',
+    'rally.news.messageLead': 'Nachricht von der Spielleitung',
+    'rally.news.time': 'Ihr habt mehr Zeit',
+    'rally.news.closed': 'Station geschlossen',
+    'rally.news.closedBody': '{place} ist geschlossen und zählt für niemanden.',
+    'rally.news.excluded': 'Ihr spielt außer Wertung',
+    'rally.news.excludedBody':
+        'Spielt ruhig weiter. Einen Platz gibt es für euch nicht, an euren Coins ändert sich nichts.',
+    'rally.news.readmitted': 'Ihr seid wieder in der Wertung',
+    'rally.news.readmittedBody': 'Alles zählt wie vorher.',
+    'rally.news.back': 'Wieder in der Wertung',
+    'rally.news.read': 'Gelesen',
+    'rally.news.arrived': 'Neues von der Spielleitung',
+    'rally.notice.closed':
+        '{place} ist geschlossen. Eure Antwort zählt dort nicht mehr.',
+    'rally.score.closed': 'Geschlossen',
+    'rally.score.others': 'Die Punkte der anderen seht ihr im Finale.',
+    'rally.lead.trial.later': '20 Minuten vorspulen',
+    'rally.lead.trial.quiet': 'Ein Team hat kein Netz mehr',
+    'rally.lead.trial.loud': 'Das Team hat wieder Netz',
+    // Das Finale (R18).
+    'rally.reveal.title': 'Finale',
+    'rally.reveal.estimate': 'Schätzfrage',
+    'rally.reveal.places': 'Siegerehrung',
+    'rally.reveal.here': 'Alle da?',
+    'rally.reveal.soon': 'Gleich wird aufgelöst',
+    'rally.reveal.open.one': 'Eine Schätzfrage ist noch offen',
+    'rally.reveal.open.other': '{n} Schätzfragen sind noch offen',
+    'rally.reveal.open.none': 'Als Nächstes kommt die Siegerehrung',
+    'rally.reveal.follows': 'Euer Handy zieht mit, sobald {lead} blättert',
+    'rally.reveal.leadBody':
+        'Du blätterst, alle Handys ziehen mit. Punkte kannst du noch ändern, bis die Siegerehrung beginnt.',
+    'rally.reveal.points': '{points} bis jetzt.',
+    'rally.reveal.pointsAnd.one':
+        '{points} bis jetzt. Die Schätzfrage fehlt noch.',
+    'rally.reveal.pointsAnd.other':
+        '{points} bis jetzt. Die Schätzfragen fehlen noch.',
+    'rally.reveal.byLead': 'Die Spielleitung hat das Spiel beendet.',
+    'rally.reveal.go.estimate': 'Schätzfrage aufdecken',
+    'rally.reveal.go.next': 'Nächste Schätzfrage',
+    'rally.reveal.go.value': 'Und richtig ist …',
+    'rally.reveal.go.places': 'Zur Siegerehrung',
+    'rally.reveal.go.place': 'Nächster Platz',
+    'rally.reveal.go.winner': 'Siegerteam zeigen',
+    'rally.reveal.go.end': 'Rallye beenden',
+    'rally.reveal.skip': 'Direkt zum Ergebnis',
+    'rally.reveal.skip.title': 'Finale überspringen?',
+    'rally.reveal.skip.body':
+        'Alle sehen dann sofort das Ergebnis. Zurück geht es nicht.',
+    'rally.reveal.skip.yes': 'Überspringen',
+    'rally.reveal.at': 'Schätzfrage bei {place}',
+    'rally.reveal.atOf': 'Schätzfrage {n} von {total}, {place}',
+    'rally.reveal.guesses': 'Das haben die Teams getippt.',
+    'rally.reveal.noGuess': 'Hier hat kein Team getippt.',
+    'rally.reveal.noGuessOf': 'Ohne Tipp: {teams}',
+    'rally.reveal.off': '{n} daneben',
+    'rally.reveal.exact': 'Genau getroffen',
+    'rally.reveal.you': '{team} (ihr)',
+    'rally.reveal.backToFront': 'Von hinten nach vorn.',
+    'rally.reveal.secret': 'Noch geheim',
+    'rally.reveal.secretRange': 'Platz 1 bis {n}',
+    'rally.reveal.winner': 'Das Siegerteam',
+    'rally.reveal.tie': 'Gemeinsam auf Platz 1',
+    'rally.reveal.nobody': 'Diesmal ohne Sieger',
+    'rally.reveal.nobodyBody': 'Alle Teams spielen außer Wertung.',
+    'rally.reveal.faster': 'Punktgleich, aber schneller',
+    'rally.reveal.said': 'Platz {rank}: {team}, {points}',
+    'rally.reveal.leaveBody':
+        'Das Finale läuft ohne dich weiter. Deine Coins bleiben dir, und das Ergebnis siehst du hier, sobald alles aufgelöst ist.',
+    'rally.reveal.offline':
+        'Keine Verbindung. Sobald du wieder Netz hast, geht es hier weiter.',
+    'rally.reveal.silent':
+        'Von {lead} kommt gerade nichts. Du kannst weiterblättern, alle Handys ziehen mit.',
+    'rally.reveal.changePoints': 'Bei welchem Team?',
+    'rally.reveal.own.title': 'Eure Rallye wird aufgelöst',
+    'rally.reveal.own.body': 'Gleich steht fest, wer gewonnen hat.',
+    'rally.reveal.own.action': 'Zum Finale',
+    'rally.guess.label': 'Eure Zahl',
+    'rally.guess.rule':
+        'Ihr habt einen Tipp. Wie nah ihr dran seid, zeigt das Finale.',
+    'rally.guess.unreadable':
+        'Bitte nur eine Zahl, höchstens drei Stellen nach dem Komma.',
+    'rally.guess.done': 'Euer Tipp steht',
+    'rally.guess.later': 'Wie nah ihr dran seid, zeigt das Finale.',
+    'rally.guess.yours': 'Euer Tipp',
+    'rally.score.guessed': 'Tipp abgegeben',
+    'rally.late.guessed': 'Station {n}: Euer Tipp ist angekommen',
+    'rally.done.planned':
+        'Sobald alle Teams fertig sind, beginnt das Finale. Bleibt in der Nähe.',
+    'rally.done.plannedWaiting':
+        'Eure letzten Antworten warten noch auf Netz. Sie zählen, wenn sie vor dem Finale ankommen.',
+    'rally.reward.notPlaying':
+        'Du hast geleitet und nicht selbst gespielt. Coins gibt es fürs Mitspielen.',
+    'rally.reward.placesOpen':
+        'Hier ließen sich die Fragen überall öffnen. Coins gibt es nur, wenn man zu den Orten gehen muss.',
+    'rally.reward.tooFewFact':
+        'Coins gibt es ab {n} beantworteten FACT-Rätseln im Team. Eigene Fragen der Spielleitung zählen nicht mit.',
+    'rally.reward.phoneOnly':
+        'Du bekommst sie, weil du mit deinem Konto gespielt hast. Wer ohne Handy dabei war, bekommt keine.',
+    'rally.result.answers': 'Die Antworten',
+    'rally.result.knew': '{n} von {total} Teams wussten es',
+    'rally.result.knewNone': 'Kein Team wusste es',
+    'rally.result.closed': 'Geschlossen, zählt für niemanden',
+    'rally.result.value': 'Richtig: {n}',
+    'rally.result.best': 'Am nächsten dran: {teams}',
+    'rally.result.own': 'Ihr: {text}',
+    'rally.result.noSolutions':
+        'Lösungen, die ein Team nicht gefunden hat, verrät FACT nicht. Vor Ort kann es noch jeder allein versuchen.',
+    'rally.lead.endAsk.body':
+        'Das Spiel ist dann für alle vorbei. Offene Stationen zählen nicht mehr.',
+    'rally.lead.endAsk.onWay': 'Noch unterwegs: {teams}.',
+    'rally.lead.endAsk.silent':
+        'Länger nicht verbunden: {teams}. Antworten, die dort noch auf Netz warten, kämen zu spät.',
+    'rally.trial.estimate': 'Wie viele Schritte ist Mia gestern gegangen?',
     // Ende geplante Runde.
     'rally.round.loading': 'Deine Runde wird geladen …',
     'rally.round.needsNet': 'Deine Runde erscheint, sobald du Netz hast.',
@@ -2367,7 +2811,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'The server didn’t answer. Are you online? If so, try again.',
     'collect.offlineHint':
         'Without a connection, this goes into your travel book but doesn’t earn any coins.',
-    'fact.collectPlain': '✓ Collect story',
+    'fact.collectPlain': 'Collect story',
     'standing.unknownAria': '{what}: not known yet',
     'standing.stale':
         'Couldn’t refresh just now. These are your numbers from last time.',
@@ -2612,7 +3056,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.huntPause.difficulty.mittel': 'medium',
     'challenge.huntPause.difficulty.schwer': 'hard',
     'wallet.shelfVolumeLabel': 'Open {city}, {collected} of {total}',
-    'wallet.statSincePlaceholder': '—',
     'medal.name.collector': 'Story Collector',
     'medal.name.globetrotter': 'Globetrotter',
     'medal.name.riddler': 'Puzzle Fox',
@@ -3024,6 +3467,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.signOutLoses.trip.one': 'your trip list ({n} city)',
     'profil.signOutLoses.trip.other': 'your trip list ({n} cities)',
     'profil.signOutLoses.draft': 'the story you’re writing',
+    'profil.signOutLoses.rally': 'the rally you’re planning',
     'signup.ageConfirm': 'I am at least 16 years old.',
     'signup.errConfirmAge':
         'Please confirm that you are at least 16 years old.',
@@ -3467,7 +3911,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.report.failed': 'That didn’t work. Try again in a moment.',
     'round.trial.title': 'Trial run without a server',
     'round.trial.answers':
-        'The first choice is always right here. For the compass it is north, for everything else 7.',
+        'The first choice is always right here. For the compass it is north, for everything else 7. For the estimate, guess whatever you like.',
     'round.trial.addMate': 'Add a player',
     'round.trial.nobody': 'Nobody else can join right now.',
     'round.trial.invite': 'Get an invitation',
@@ -3561,6 +4005,194 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.team.6': 'Otters',
     'rally.team.7': 'Falcons',
     'rally.team.8': 'Badgers',
+    // Der Planer (P126, R14).
+    'rally.plan.card.title': 'Plan a rally',
+    'rally.plan.load': 'Loading the stops…',
+    'rally.plan.loadFailed':
+        'The stops can’t be reached right now. Your answers stay on this phone.',
+    'rally.plan.stationCount.one': 'One stop',
+    'rally.plan.stationCount.other': '{n} stops',
+    'rally.plan.peopleCount.one': 'One person',
+    'rally.plan.peopleCount.other': '{n} people',
+    'rally.plan.teamCount.one': 'One team',
+    'rally.plan.teamCount.other': '{n} teams',
+    'rally.plan.occasion.title': 'What’s the occasion?',
+    'rally.plan.occasion.birthday': 'Birthday',
+    'rally.plan.occasion.birthdayBody': 'For everyone at the party',
+    'rally.plan.occasion.company': 'Company or club',
+    'rally.plan.occasion.companyBody': 'A random draw can mix the departments',
+    'rally.plan.occasion.bachelorParty': 'Bachelor or hen party',
+    'rally.plan.occasion.bachelorPartyBody':
+        'Fewer stops, more time in between',
+    'rally.plan.occasion.kids': 'School class or kids',
+    'rally.plan.occasion.kidsBody': 'One adult per team holds the phone',
+    'rally.plan.occasion.justSo': 'Just for fun',
+    'rally.plan.occasion.justSoBody': 'No special reason',
+    'rally.plan.name.birthday': 'Birthday rally',
+    'rally.plan.name.company': 'Team rally',
+    'rally.plan.name.bachelorParty': 'Party rally',
+    'rally.plan.name.kids': 'Kids’ rally',
+    'rally.plan.name.justSo': 'Our rally',
+    'rally.plan.people.title': 'How many are coming?',
+    'rally.plan.people.unit': 'people',
+    'rally.plan.people.even': '{teams} of {n}.',
+    'rally.plan.people.uneven': '{teams} of {n} or {more}.',
+    'rally.plan.people.alone': '{teams} of one.',
+    'rally.plan.people.roughly': 'You don’t need the exact number yet.',
+    'rally.plan.people.few':
+        'You need at least four people for teams. With two or three, just start playing right away.',
+    'rally.plan.people.quick': 'Start playing now',
+    'rally.plan.people.most': 'A rally has room for {n} people at most.',
+    'rally.plan.place.title': 'Where are you meeting?',
+    'rally.plan.place.elsewhereBody':
+        'Search for an address or point on the map',
+    'rally.plan.place.fewTitle': 'Not enough going on here',
+    'rally.plan.place.few.one':
+        'There’s only one stop around {place}. A rally needs at least three.',
+    'rally.plan.place.few.other':
+        'There are only {n} stops around {place}. A rally needs at least three.',
+    'rally.plan.place.few.none':
+        'There are no stops around {place} yet. Pick another place to meet.',
+    'rally.plan.place.there': 'this point',
+    'rally.plan.place.emptyTitle': 'No stops here yet',
+    'rally.plan.place.empty':
+        'FACT doesn’t have any stories with questions in {city} yet. Look for a meeting place in another city.',
+    'rally.plan.place.emptyHere':
+        'FACT doesn’t have any stories with questions around here yet. Look for a meeting place somewhere else.',
+    'rally.plan.search.title': 'Where’s the meeting place?',
+    'rally.plan.pin.title': 'Point to the meeting place',
+    'rally.plan.pin.here': 'We’re meeting here',
+    'rally.plan.pin.good':
+        'Move the map until the flag is right. There are enough stops here.',
+    'rally.plan.pin.few':
+        'Keep moving the map. There aren’t enough stops here for a rally.',
+    'rally.plan.pin.move':
+        'Move the map until the flag is on your meeting place.',
+    'rally.plan.time.title': 'How long should it take?',
+    'rally.plan.time.clock':
+        'You meet at {meet}, set off around {start} and are back at about {end}.',
+    'rally.plan.time.open': 'Add a quarter of an hour until everyone’s there.',
+    'rally.plan.time.fewer': 'There aren’t any more suitable stops nearby.',
+    'rally.plan.time.none':
+        'There aren’t enough stops close together for this. Move the slider or choose another meeting place.',
+    'rally.plan.time.spoken': '{minutes}, {stations}, {distance} on foot',
+    'rally.plan.time.onFoot': '{distance} on foot',
+    'rally.plan.sum':
+        '{distance} on foot, about {n} minutes with the questions',
+    'rally.plan.row.title': 'Name',
+    'rally.plan.row.occasion': 'Occasion',
+    'rally.plan.row.stations': 'Stops',
+    'rally.plan.row.people': 'People',
+    'rally.plan.row.place': 'Meeting place',
+    'rally.plan.row.when': 'Date',
+    'rally.plan.row.time': 'Length',
+    'rally.plan.row.phones': 'Phones',
+    'rally.plan.row.peopleTeams': '{n}, in {teams}',
+    'rally.plan.row.unnamed': 'Chosen on the map',
+    'rally.plan.row.unset': 'Still open',
+    'rally.plan.undo': 'Undo',
+    'rally.plan.copy': 'Make a copy',
+    'rally.plan.copyTitle': '{title} (copy)',
+    'rally.plan.delete': 'Delete rally',
+    'rally.plan.deleteTitle': 'Delete this rally?',
+    'rally.plan.deleteBody':
+        'It will be gone from all your devices. Anything you’ve already arranged with it stays.',
+    'rally.plan.discard': 'Discard draft',
+    'rally.plan.discardTitle': 'Discard this draft?',
+    'rally.plan.discardBody':
+        'It’s only on this phone and can’t be brought back afterwards.',
+    'rally.plan.save': 'Save',
+    'rally.plan.invite': 'Invite guests',
+    'rally.plan.later': 'Later',
+    'rally.plan.signIn': 'Sign in',
+    'rally.plan.fixFirst': 'This needs sorting out before you invite anyone.',
+    'rally.plan.state.sending': 'Saving…',
+    'rally.plan.state.waitingTitle': 'No connection',
+    'rally.plan.state.waiting':
+        'Your changes are on this phone. FACT saves them by itself as soon as you’re back online.',
+    'rally.plan.state.accountTitle': 'You need an account for this',
+    'rally.plan.state.account':
+        'Your plan is already on this phone. After signing in, you carry on right here.',
+    'rally.plan.state.conflictTitle': 'Changed somewhere else',
+    'rally.plan.state.conflict':
+        'You’ve changed this rally on another device too. Which version do you want to use?',
+    'rally.plan.state.mine': 'Keep this one as a copy',
+    'rally.plan.state.theirs': 'Use the other one',
+    'rally.plan.state.goneTitle': 'Deleted somewhere else',
+    'rally.plan.state.gone':
+        'You deleted this rally on another device. It’s still here.',
+    'rally.plan.state.goneKeep': 'Save as a new rally',
+    'rally.plan.state.goneDrop': 'Delete it here too',
+    'rally.plan.state.fullTitle': 'No room left',
+    'rally.plan.state.full':
+        'You already have {n} saved rallies. Delete one of them. Until then, this one stays on this phone.',
+    'rally.plan.state.refusedTitle': 'This couldn’t be saved',
+    'rally.plan.done.title': 'Your rally is ready',
+    'rally.plan.done.body':
+        'You’ll find it under “Play” on every phone with your account. From now on, FACT saves changes by itself.',
+    'rally.plan.station.title': 'Stop {n}',
+    'rally.plan.station.from': 'Question from FACT',
+    'rally.plan.station.secret':
+        'The answer isn’t shown here. You might be playing too.',
+    'rally.plan.station.gone':
+        'This story is no longer available. Choose another place or leave this stop out.',
+    'rally.plan.station.goneShort': 'No longer available',
+    'rally.plan.station.swap': 'Choose another place',
+    'rally.plan.station.earlier': 'Move earlier',
+    'rally.plan.station.later': 'Move later',
+    'rally.plan.station.remove': 'Remove stop',
+    'rally.plan.station.earlierOf': 'Move stop {n} earlier',
+    'rally.plan.station.laterOf': 'Move stop {n} later',
+    'rally.plan.station.moved': 'Now stop {n}',
+    'rally.plan.station.add': 'Add a stop',
+    'rally.plan.swap.title': 'Which place instead?',
+    'rally.plan.add.title': 'Which stop would you like to add?',
+    'rally.plan.add.none': 'There are no more stops nearby.',
+    'rally.plan.add.full': '{n} stops is the maximum.',
+    'rally.plan.add.away': '{category}, {distance} from your route',
+    'rally.plan.swap.away': '{category}, {distance} from the old spot',
+    'rally.plan.issue.title': 'Give your rally a name.',
+    'rally.plan.issue.fix': 'Change',
+    'rally.plan.issue.none': 'Your rally doesn’t have any stops yet.',
+    'rally.plan.issue.few.one':
+        'With just one stop, it’s over quickly. Three or more are more fun.',
+    'rally.plan.issue.few.other':
+        'With just {n} stops, it’s over quickly. Three or more are more fun.',
+    'rally.plan.issue.many': '{n} stops is the maximum. Take a few out.',
+    'rally.plan.issue.gone': 'The story at stop {n} is no longer available.',
+    'rally.plan.issue.puzzle':
+        'The question at stop {n} is no longer available.',
+    'rally.plan.issue.repeated':
+        'Stop {n} asks the same question as stop {other}.',
+    'rally.plan.issue.close':
+        'Stop {n} is almost in the same place as stop {other}.',
+    'rally.plan.issue.entry':
+        'You may need to go inside at stop {n}. Check the opening hours first.',
+    'rally.plan.issue.open': 'Something is still missing at stop {n}.',
+    'rally.plan.issue.crowded':
+        'You have more teams than stops. Some will be following each other.',
+    'rally.plan.issue.unfair':
+        'With {teams} teams, some walk much further than others. A different number of teams helps.',
+    'rally.plan.issue.limit':
+        'The slowest team needs about {minutes} minutes, longer than your time limit.',
+    'rally.plan.issue.long':
+        'The slowest team will be out for about {minutes} minutes. Plan a break.',
+    'rally.plan.list.title': 'Your rallies',
+    'rally.plan.list.new': 'Plan a new rally',
+    'rally.plan.list.newBody':
+        'Five short questions and you’ll have a suggestion.',
+    'rally.plan.list.drafts': 'Not saved yet',
+    'rally.plan.list.saved': 'Saved',
+    'rally.plan.list.offline': 'You’re offline. This is what’s on this phone.',
+    'rally.plan.list.full':
+        'You have {n} saved rallies and there’s no room for more. Delete one to plan a new one.',
+    'rally.plan.list.changed': 'Changes not saved yet',
+    'rally.plan.list.unfinished': 'Some answers are still missing',
+    'rally.plan.goneTitle': 'This rally no longer exists',
+    'rally.plan.gone': 'You may have deleted it on another device.',
+    'rally.plan.mapPlace': 'Map around your meeting place',
+    'rally.plan.mapRoute': 'Map with your stops',
+    // Ende Planer.
     'rally.meet.card.title': 'Plan a rally with friends',
     'rally.meet.card.body':
         'With a date, a guest list and teams. For a birthday, for example.',
@@ -3733,13 +4365,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'There need to be people in at least two teams before you can start.',
     'rally.meet.and': '{a} and {b}',
     'rally.meet.run.title': 'The rally is on',
-    'rally.meet.run.body':
-        'The teams are on their way. Here you can see how far they’ve got.',
     'rally.meet.run.progress': '{done} of {total} stops',
     'rally.meet.run.finished': 'Finished',
     'rally.meet.run.noPhone': 'No phone connected',
-    'rally.meet.run.spareCode':
-        'A team’s phone is out of battery? Another one can take over with the code {code}.',
     'rally.meet.run.spare':
         'Phone out of battery? Join with this code on another one and pick the team.',
     'rally.meet.guest.hello': 'You’re in, {name}',
@@ -3791,6 +4419,268 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This phone plays for a whole team. No name needed, you pick the team next.',
     'rally.meet.join.people':
         'You can join now and play anything else until then.',
+    // Unterwegs leiten (R17).
+    'rally.lead.minutes': '{n} min',
+    'rally.lead.minutesLeft.one': 'One minute left',
+    'rally.lead.minutesLeft.other': '{n} minutes left',
+    'rally.lead.endsAt': 'Ends at {time}',
+    'rally.lead.timeUp': 'Time’s up',
+    'rally.lead.noLimit': 'No time limit',
+    'rally.lead.noLimitBody':
+        'It’s over when everyone has finished or you end the rally.',
+    'rally.lead.message': 'Message',
+    'rally.lead.close': 'Close a stop',
+    'rally.lead.time': 'Time',
+    'rally.lead.more': 'More',
+    'rally.lead.short': 'This will be tight',
+    'rally.lead.shortBody':
+        'Going by the plan, there isn’t enough time for {teams}.',
+    'rally.lead.shortHelp': 'What can I do?',
+    'rally.lead.read.none':
+        'No team has read it yet. It shows up as soon as they open FACT.',
+    'rally.lead.read.some':
+        'Read by {n} of {total} teams. The others will see it as soon as they open FACT.',
+    'rally.lead.read.all': 'All the teams have read it.',
+    'rally.lead.teams': 'Where the teams are',
+    'rally.lead.next': '{progress}, next up: {place}',
+    'rally.lead.sign.now': 'Last heard from just now',
+    'rally.lead.sign.one': 'Last heard from a minute ago',
+    'rally.lead.sign.other': 'Last heard from {n} minutes ago',
+    'rally.lead.silent': 'Nothing for {n} minutes',
+    'rally.lead.silentBody':
+        'The team can keep playing without a connection, their answers will arrive later. If you’re worried, give them a call.',
+    'rally.lead.excluded': 'Not on the leaderboard',
+    'rally.lead.noMap':
+        'FACT never shows you where anyone is. You’ll all see the points together in the finale.',
+    'rally.lead.message.title': 'Message to all teams',
+    'rally.lead.message.body':
+        'It shows up as soon as a team has FACT open. They can’t reply.',
+    'rally.lead.message.own': 'Or in your own words',
+    'rally.lead.message.send': 'Send',
+    'rally.lead.message.quote': '“{text}”',
+    'rally.lead.message.sent': 'Your message has been sent',
+    'rally.lead.phrase.toFinish': 'Please come to the finish now',
+    'rally.lead.phrase.meetingPointMoved':
+        'The meeting point has changed, give me a call',
+    'rally.lead.phrase.takeBreak':
+        'Take a break if you like, there’s plenty of time',
+    'rally.lead.phrase.hurryUp': 'Please hurry up a little',
+    'rally.lead.phrase.unknown':
+        'Your app can’t show this message yet. Update FACT and it will.',
+    'rally.lead.close.title': 'Which stop?',
+    'rally.lead.close.body':
+        'It won’t count for any team, not even for those who’ve already been there. Everyone will be told.',
+    'rally.lead.close.none': 'Nobody has been there yet',
+    'rally.lead.close.one': 'One team has been there',
+    'rally.lead.close.other': '{n} teams have been there',
+    'rally.lead.close.all': 'Everyone has been there',
+    'rally.lead.close.closed': 'Already closed',
+    'rally.lead.close.ask': 'Close {place}?',
+    'rally.lead.close.askPoints':
+        'Points from there are gone, for {teams} too.',
+    'rally.lead.close.askEnd':
+        'After that no team has anything left to do, and the finale starts.',
+    'rally.lead.close.askFinal': 'You can’t undo this.',
+    'rally.lead.close.yes': 'Close it',
+    'rally.lead.close.done': '{place} is closed',
+    'rally.lead.time.fine':
+        'Going by the plan, there’s enough time for everyone.',
+    'rally.lead.time.auto': 'When it’s up, the finale starts on its own.',
+    'rally.lead.time.add': 'Add {n} minutes',
+    'rally.lead.time.addBody':
+        'It then ends at {time}. All the teams will be told.',
+    'rally.lead.time.max': 'You’ve added time twice, that’s the limit.',
+    'rally.lead.time.added': 'It now ends at {time}',
+    'rally.lead.time.closeBody':
+        'Saves a walk for everyone who still has to go there',
+    'rally.lead.time.call': 'Call everyone to the finish',
+    'rally.lead.time.callBody':
+        'Sends everyone “Please come to the finish now”',
+    'rally.lead.end': 'Go to the finale',
+    'rally.lead.endTitle': 'Go to the finale now?',
+    'rally.lead.endBody':
+        'Playing stops for everyone and you reveal the result',
+    'rally.lead.points': 'Change points',
+    'rally.lead.pointsBody':
+        'The team is told right away, the others see it in the finale.',
+    'rally.lead.exclude': 'Take off the leaderboard',
+    'rally.lead.excludeBody':
+        'They keep playing but won’t get a place. They’re told right away.',
+    'rally.lead.readmit': 'Put back on the leaderboard',
+    'rally.lead.readmitBody': 'Everything counts as before.',
+    'rally.lead.freeBody': 'If another one should take over for this team',
+    'rally.lead.free': 'Disconnect the phone',
+    'rally.lead.entries': 'What you’ve changed',
+    'rally.lead.undo': 'Undo',
+    'rally.lead.undoOf': 'Undo {entry}',
+    'rally.lead.points.title': 'Points for {team}',
+    'rally.lead.points.less': '{n} less',
+    'rally.lead.points.more': '{n} more',
+    'rally.lead.points.plus.one': '{n} point added',
+    'rally.lead.points.plus.other': '{n} points added',
+    'rally.lead.points.minus.one': '{n} point taken off',
+    'rally.lead.points.minus.other': '{n} points taken off',
+    'rally.lead.points.why': 'Why? Everyone will read this in the finale.',
+    'rally.lead.points.own': 'Or another reason',
+    'rally.lead.points.save': 'Save',
+    'rally.lead.points.saved': 'Saved',
+    'rally.lead.reason.closed': 'Stop was closed off',
+    'rally.lead.reason.taxi': 'Took a taxi',
+    'rally.lead.reason.costume': 'Best costume',
+    'rally.lead.reason.question': 'The question was wrong',
+    'rally.lead.reason.undo': 'Undone',
+    'rally.lead.spare': 'Connect a spare phone',
+    'rally.lead.spareBody': 'If a team’s battery has run out',
+    'rally.lead.join': 'Bring someone else in',
+    'rally.lead.joinBody': 'With the code they can still join',
+    'rally.lead.leads': 'Who’s leading with you?',
+    'rally.lead.leads.row': 'Game leads',
+    'rally.lead.leads.onlyMe': 'Just you',
+    'rally.lead.leads.body':
+        'Up to three of you can lead. Anyone who does can do everything you can, and sees the guest list too.',
+    'rally.lead.leads.host': 'Set up the rally',
+    'rally.lead.leads.leads': 'Leading too',
+    'rally.lead.leads.nobody':
+        'Nobody else is here yet. Anyone who should lead with you joins with the code first.',
+    'rally.lead.leads.phone': 'Phone of team {team}',
+    'rally.lead.leads.loose': 'Phone without a team',
+    'rally.lead.leads.ask': 'Should {name} lead with you?',
+    'rally.lead.leads.askPhone': 'Lead with this phone too?',
+    'rally.lead.leads.askBody':
+        'That includes changing points and ending the rally. The phone has to be signed in to a FACT account.',
+    'rally.lead.leads.yes': 'Yes, lead too',
+    'rally.lead.leads.stop': 'Stop leading?',
+    'rally.lead.leads.stopBody': 'Playing goes on as before.',
+    'rally.lead.leads.stopYes': 'Stop leading',
+    'rally.lead.open': 'Lead the rally',
+    'rally.lead.back': 'To the game',
+    'rally.lead.fail.account':
+        'That phone isn’t signed in to an account. You need one to lead.',
+    'rally.lead.fail.leads': 'No more than three people can lead.',
+    'rally.lead.fail.entries': 'That’s the limit for this rally.',
+    'rally.lead.fail.text':
+        'This text won’t work. It may contain a word FACT doesn’t allow.',
+    'rally.lead.fail.final': 'The rally is over and the result is final.',
+    'rally.lead.fail.notLead': 'You’re no longer leading this rally.',
+    'rally.lead.erase': 'Delete the rally',
+    'rally.lead.erase.title': 'Delete it for everyone?',
+    'rally.lead.erase.body':
+        'The result and the guest list disappear on every phone. The coins stay. If you do nothing, FACT deletes everything after 30 days.',
+    'rally.lead.erase.yes': 'Delete for everyone',
+    'rally.news.message': 'Message from {name}',
+    'rally.news.messageLead': 'Message from the game lead',
+    'rally.news.time': 'You’ve got more time',
+    'rally.news.closed': 'Stop closed',
+    'rally.news.closedBody': '{place} is closed and doesn’t count for anyone.',
+    'rally.news.excluded': 'You’re not on the leaderboard',
+    'rally.news.excludedBody':
+        'Do keep playing. You won’t get a place, but nothing changes about your coins.',
+    'rally.news.readmitted': 'You’re back on the leaderboard',
+    'rally.news.readmittedBody': 'Everything counts as before.',
+    'rally.news.back': 'Back on the leaderboard',
+    'rally.news.read': 'Got it',
+    'rally.news.arrived': 'News from the game lead',
+    'rally.notice.closed':
+        '{place} is closed. Your answer there no longer counts.',
+    'rally.score.closed': 'Closed',
+    'rally.score.others': 'You’ll see the other teams’ points in the finale.',
+    'rally.lead.trial.later': 'Skip ahead 20 minutes',
+    'rally.lead.trial.quiet': 'One team loses its connection',
+    'rally.lead.trial.loud': 'The team is back online',
+    // Das Finale (R18).
+    'rally.reveal.title': 'The finale',
+    'rally.reveal.estimate': 'Estimate',
+    'rally.reveal.places': 'Award ceremony',
+    'rally.reveal.here': 'Everyone here?',
+    'rally.reveal.soon': 'Results coming up',
+    'rally.reveal.open.one': 'One estimate is still open',
+    'rally.reveal.open.other': '{n} estimates are still open',
+    'rally.reveal.open.none': 'The award ceremony is next',
+    'rally.reveal.follows': 'Your phone follows when {lead} moves on',
+    'rally.reveal.leadBody':
+        'You move things along and every phone follows. You can still change points until the award ceremony starts.',
+    'rally.reveal.points': '{points} so far.',
+    'rally.reveal.pointsAnd.one':
+        '{points} so far. The estimate is still to come.',
+    'rally.reveal.pointsAnd.other':
+        '{points} so far. The estimates are still to come.',
+    'rally.reveal.byLead': 'The game lead ended the game.',
+    'rally.reveal.go.estimate': 'Show the estimate',
+    'rally.reveal.go.next': 'Next estimate',
+    'rally.reveal.go.value': 'And the answer is…',
+    'rally.reveal.go.places': 'On to the awards',
+    'rally.reveal.go.place': 'Next place',
+    'rally.reveal.go.winner': 'Show the winners',
+    'rally.reveal.go.end': 'End the rally',
+    'rally.reveal.skip': 'Skip to the result',
+    'rally.reveal.skip.title': 'Skip the finale?',
+    'rally.reveal.skip.body':
+        'Everyone will see the result right away. You can’t undo this.',
+    'rally.reveal.skip.yes': 'Skip',
+    'rally.reveal.at': 'Estimate at {place}',
+    'rally.reveal.atOf': 'Estimate {n} of {total}, {place}',
+    'rally.reveal.guesses': 'Here’s what the teams guessed.',
+    'rally.reveal.noGuess': 'No team made a guess here.',
+    'rally.reveal.noGuessOf': 'No guess from {teams}',
+    'rally.reveal.off': 'off by {n}',
+    'rally.reveal.exact': 'Spot on',
+    'rally.reveal.you': '{team} (you)',
+    'rally.reveal.backToFront': 'From last place to first.',
+    'rally.reveal.secret': 'Still a secret',
+    'rally.reveal.secretRange': 'Places 1 to {n}',
+    'rally.reveal.winner': 'The winners',
+    'rally.reveal.tie': 'Tied for first place',
+    'rally.reveal.nobody': 'No winner this time',
+    'rally.reveal.nobodyBody': 'None of the teams is on the leaderboard.',
+    'rally.reveal.faster': 'Same points, but faster',
+    'rally.reveal.said': 'Place {rank}: {team}, {points}',
+    'rally.reveal.leaveBody':
+        'The finale goes on without you. You keep your coins, and you’ll see the result here once everything is revealed.',
+    'rally.reveal.offline':
+        'No connection. This picks up again once you’re back online.',
+    'rally.reveal.silent':
+        'We haven’t heard from {lead} in a while. You can move things along, and every phone follows.',
+    'rally.reveal.changePoints': 'For which team?',
+    'rally.reveal.own.title': 'Your rally’s results are coming up',
+    'rally.reveal.own.body': 'You’re about to find out who won.',
+    'rally.reveal.own.action': 'Go to the finale',
+    'rally.guess.label': 'Your number',
+    'rally.guess.rule':
+        'You get one guess. The finale shows how close you were.',
+    'rally.guess.unreadable':
+        'Just a number, please, with up to three decimals.',
+    'rally.guess.done': 'Your guess is in',
+    'rally.guess.later': 'The finale shows how close you were.',
+    'rally.guess.yours': 'Your guess',
+    'rally.score.guessed': 'Guess made',
+    'rally.late.guessed': 'Stop {n}: your guess has arrived',
+    'rally.done.planned':
+        'The finale starts once every team is done. Stay close by.',
+    'rally.done.plannedWaiting':
+        'Your last answers are still waiting for a connection. They count if they arrive before the finale.',
+    'rally.reward.notPlaying':
+        'You led the rally and didn’t play yourself. Coins are for playing.',
+    'rally.reward.placesOpen':
+        'You could open these questions from anywhere. You only get coins when you have to go to the places.',
+    'rally.reward.tooFewFact':
+        'You get coins once your team has answered {n} FACT puzzles. Questions written by the game lead don’t count.',
+    'rally.reward.phoneOnly':
+        'You get them because you played with your account. Teammates without a phone don’t get any.',
+    'rally.result.answers': 'The answers',
+    'rally.result.knew': '{n} of {total} teams got it right',
+    'rally.result.knewNone': 'No team got it right',
+    'rally.result.closed': 'Closed, doesn’t count for anyone',
+    'rally.result.value': 'Answer: {n}',
+    'rally.result.best': 'Closest: {teams}',
+    'rally.result.own': 'You: {text}',
+    'rally.result.noSolutions':
+        'FACT doesn’t give away answers a team didn’t find. Anyone can still try on their own at the place.',
+    'rally.lead.endAsk.body':
+        'Playing then stops for everyone. Open stops no longer count.',
+    'rally.lead.endAsk.onWay': 'Still on the way: {teams}.',
+    'rally.lead.endAsk.silent':
+        'Not online for a while: {teams}. Answers still waiting there would arrive too late.',
+    'rally.trial.estimate': 'How many steps did Mia take yesterday?',
     // Ende geplante Runde.
     'rally.round.loading': 'Loading your round…',
     'rally.round.needsNet': 'Your round will show up as soon as you’re online.',

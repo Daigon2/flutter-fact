@@ -10,6 +10,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
@@ -58,9 +59,18 @@ const FactCity _munich = FactCity(
 ///
 /// Der ist damit der nächste. Näher dran legte die App schon die Karte zum
 /// Einsammeln über das Bild.
-final DevicePosition _mapStandpoint = DevicePosition(
+final DevicePosition phoneMapStandpoint = DevicePosition(
   latitude: 48.134774,
   longitude: 11.575788,
+  accuracyInMeters: 6,
+  measuredAtUtc: storeNow,
+);
+
+/// Wo die Figur auf dem Kartenbild des Tablets steht: auf dem Marienplatz, das
+/// Rathaus mit dem Glockenspiel ist der nächste Ballon.
+final DevicePosition tabletMapStandpoint = DevicePosition(
+  latitude: 48.13715,
+  longitude: 11.57515,
   accuracyInMeters: 6,
   measuredAtUtc: storeNow,
 );
@@ -172,7 +182,14 @@ Fact _place(
 ///
 /// Riverpod nimmt je Provider nur eine Ersetzung an. Die alte fällt deshalb
 /// heraus, erkannt an ihrem Namen in `toString`.
-List<Override> _overrides(StoreScene scene, AppLanguage language) {
+///
+/// [mapStandpoint] ist der Ort der Figur auf der Karte, sonst
+/// [phoneMapStandpoint].
+List<Override> mockupOverrides(
+  StoreScene scene,
+  AppLanguage language, {
+  DevicePosition? mapStandpoint,
+}) {
   final List<int> collected = _collectedOn(scene);
   final Map<Object, Override> replaced = <Object, Override>{
     factRepositoryProvider: factRepositoryProvider.overrideWithValue(
@@ -193,7 +210,7 @@ List<Override> _overrides(StoreScene scene, AppLanguage language) {
     ),
     if (scene == StoreScene.map)
       locationServiceProvider: locationServiceProvider.overrideWithValue(
-        const _MapLocation(),
+        _MapLocation(mapStandpoint ?? phoneMapStandpoint),
       ),
   };
   final List<Override> all = storeOverrides(
@@ -212,15 +229,24 @@ List<Override> _overrides(StoreScene scene, AppLanguage language) {
       '${all.length - kept.length} statt ${replaced.length} ersetzt',
     );
   }
-  return <Override>[...kept, ...replaced.values];
+  return <Override>[
+    ...kept,
+    ...replaced.values,
+    // Der Hinweis auf den Kiosk ist schon weggetippt, sonst läge er über der
+    // Entfernung zum nächsten Ballon.
+    if (scene == StoreScene.map)
+      kioskNudgeOnMapProvider.overrideWithValue(false),
+  ];
 }
 
 final class _MapLocation implements LocationService {
-  const _MapLocation();
+  const _MapLocation(this.standpoint);
+
+  final DevicePosition standpoint;
 
   @override
   Stream<DevicePosition> positionUpdates() =>
-      Stream<DevicePosition>.value(_mapStandpoint);
+      Stream<DevicePosition>.value(standpoint);
 }
 
 final class _MockupFacts implements FactRepository {
@@ -299,7 +325,7 @@ void main() {
           context,
         ).copyWith(padding: safeArea, viewPadding: safeArea),
         child: ProviderScope(
-          overrides: _overrides(scene, language),
+          overrides: mockupOverrides(scene, language),
           child: const FactApp(),
         ),
       ),
@@ -317,33 +343,44 @@ Future<void> _open(
   await Future<void>.delayed(const Duration(seconds: 3));
   await openStoreScene(binding.rootElement!, scene);
   await Future<void>.delayed(const Duration(seconds: 3));
-  await settleStoreScene(binding.rootElement!, scene, language);
-  if (scene == StoreScene.story) {
-    // Auf dem hohen Bildschirm ist der Text sonst zu kurz zum Scrollen, und
-    // über der Akte bleibt ein angeschnittener Streifen Titelbild stehen.
-    _tap(
-      elementWhere(
-        binding.rootElement!,
-        (Widget widget) =>
-            widget is Text &&
-            (widget.data == 'Mehr anzeigen' || widget.data == 'Show more'),
-      )!,
-    );
-    await Future<void>.delayed(const Duration(seconds: 1));
-    await Scrollable.ensureVisible(
-      elementWhere(
-        binding.rootElement!,
-        (Widget widget) =>
-            widget is Text &&
-            widget.data == storeStories.first.contentFor(language.code).title,
-      )!,
-      alignment: 0.03,
-    );
-  }
+  await settleMockupScene(binding, scene, language);
   if (scene == StoreScene.map) {
     await _holdBalloonsFacingFront(binding);
   }
   debugPrint('$storeSceneReadyLine $id');
+}
+
+/// Wie [settleStoreScene], mit der ganzen Geschichte statt des Anfangs.
+///
+/// Auf dem hohen Bildschirm ist der Text sonst zu kurz zum Scrollen, und über
+/// der Akte bleibt ein angeschnittener Streifen Titelbild stehen.
+Future<void> settleMockupScene(
+  WidgetsBinding binding,
+  StoreScene scene,
+  AppLanguage language,
+) async {
+  await settleStoreScene(binding.rootElement!, scene, language);
+  if (scene != StoreScene.story) {
+    return;
+  }
+  _tap(
+    elementWhere(
+      binding.rootElement!,
+      (Widget widget) =>
+          widget is Text &&
+          (widget.data == 'Mehr anzeigen' || widget.data == 'Show more'),
+    )!,
+  );
+  await Future<void>.delayed(const Duration(seconds: 1));
+  await Scrollable.ensureVisible(
+    elementWhere(
+      binding.rootElement!,
+      (Widget widget) =>
+          widget is Text &&
+          widget.data == storeStories.first.contentFor(language.code).title,
+    )!,
+    alignment: 0.1,
+  );
 }
 
 /// Tippt auf die Mitte von [target], wie ein Finger.

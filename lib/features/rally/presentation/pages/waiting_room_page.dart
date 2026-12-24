@@ -187,7 +187,10 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
         .snapshot
         ?.state) {
       RoundState.cancelled || RoundState.finished => true,
-      RoundState.open || RoundState.running || null => false,
+      RoundState.open ||
+      RoundState.running ||
+      RoundState.revealing ||
+      null => false,
     };
     if (isClosed) {
       // Klappt es ohne Netz nicht, steht die Absage beim nächsten Mal noch
@@ -253,9 +256,8 @@ class _WaitingRoomPageState extends ConsumerState<WaitingRoomPage> {
     }
     return switch (round.state) {
       RoundState.open => _open(strings, current, round),
-      RoundState.running || RoundState.finished => <Widget>[
-        _quiet(strings.text('rally.play.lobby.soon')),
-      ],
+      RoundState.running || RoundState.revealing || RoundState.finished =>
+        <Widget>[_quiet(strings.text('rally.play.lobby.soon'))],
       RoundState.cancelled =>
         round.closedBecause == RoundClosing.expired
             ? _over(

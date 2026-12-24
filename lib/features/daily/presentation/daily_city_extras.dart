@@ -5,6 +5,8 @@ library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -80,9 +82,10 @@ class DailyStoryCityActions extends ConsumerWidget {
         if (collected)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: WholeWordText(
+            child: SymbolText.after(
               strings.text('daily.collected'),
               key: collectedKey,
+              symbol: TextSymbols.check,
               style: FactTypography.bodyEmphasis.copyWith(
                 fontSize: 14,
                 color: dailyGreenText(context),
@@ -128,7 +131,7 @@ class DailyStoryCityActions extends ConsumerWidget {
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(Radius.circular(16)),
                   ),
-                  textStyle: FactTypography.emphasis.copyWith(fontSize: 17.5),
+                  textStyle: _moreStyle,
                 ),
                 onPressed: () => open(id),
                 child: Row(
@@ -146,8 +149,15 @@ class DailyStoryCityActions extends ConsumerWidget {
                         ),
                       ),
                     Flexible(
-                      child: Text(
-                        '${strings.text('daily.more', params: <String, String>{'city': city.nameIn(language)})} →',
+                      child: SymbolText.after(
+                        strings.text(
+                          'daily.more',
+                          params: <String, String>{
+                            'city': city.nameIn(language),
+                          },
+                        ),
+                        symbol: TextSymbols.arrow,
+                        style: _moreStyle.copyWith(color: colors.redText),
                       ),
                     ),
                   ],
@@ -158,6 +168,10 @@ class DailyStoryCityActions extends ConsumerWidget {
       ],
     );
   }
+
+  static final TextStyle _moreStyle = FactTypography.emphasis.copyWith(
+    fontSize: 17.5,
+  );
 
   /// „Stadt für meine Reise merken“.
   Widget _wishButton(
@@ -170,6 +184,8 @@ class DailyStoryCityActions extends ConsumerWidget {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
     final String language = ref.watch(appLanguageProvider).code;
+    final Color ink = saved ? colors.redText : colors.ink;
+    final TextStyle style = FactTypography.emphasis.copyWith(fontSize: 14.5);
     return MergeSemantics(
       child: Semantics(
         toggled: saved,
@@ -177,7 +193,7 @@ class DailyStoryCityActions extends ConsumerWidget {
           key: wishKey,
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
-            foregroundColor: saved ? colors.redText : colors.ink,
+            foregroundColor: ink,
             backgroundColor: saved ? colors.redSoft : null,
             side: BorderSide(
               color: saved ? colors.redText : colors.border,
@@ -186,13 +202,13 @@ class DailyStoryCityActions extends ConsumerWidget {
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(14)),
             ),
-            textStyle: FactTypography.emphasis.copyWith(fontSize: 14.5),
+            textStyle: style,
           ),
           onPressed: () => _toggle(context, ref, id, city.nameIn(language)),
-          child: Text(
-            saved
-                ? '♥ ${strings.text('daily.saved')}'
-                : '♡ ${strings.text('daily.save')}',
+          child: SymbolText(
+            strings.text(saved ? 'daily.saved' : 'daily.save'),
+            symbol: saved ? TextSymbols.heart : TextSymbols.heartOutline,
+            style: style.copyWith(color: ink),
           ),
         ),
       ),
@@ -479,7 +495,14 @@ class DailyWishList extends ConsumerWidget {
                 _Pill(
                   key: entryKey(id),
                   onTap: open == null ? null : () => open(id),
-                  child: Text('♥ ${cities[id]!.nameIn(language)}'),
+                  child: SymbolText(
+                    cities[id]!.nameIn(language),
+                    symbol: TextSymbols.heart,
+                    style: FactTypography.heading.copyWith(
+                      fontSize: 14,
+                      color: context.factColors.ink,
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -491,7 +514,7 @@ class DailyWishList extends ConsumerWidget {
 
 /// Der Knopf am Ende des Stadt-Intros, wenn es aus der Geschichte des Tages
 /// kommt (`screen-city-intro.jsx:435-456`): „Stadt für meine Reise merken“,
-/// danach „Auf deiner Reiseliste ✓“. Farben vom Intro.
+/// danach „Auf deiner Reiseliste“ mit Haken. Farben vom Intro.
 class TripWishIntroButton extends ConsumerWidget {
   /// Erzeugt den Knopf für [cityId].
   const TripWishIntroButton({
@@ -517,6 +540,11 @@ class TripWishIntroButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final bool saved = ref.watch(tripWishlistProvider).contains(cityId);
+    const Color onAccent = Color(0xFFFDF5E8);
+    final TextStyle style = FactTypography.emphasis.copyWith(
+      fontSize: 15,
+      letterSpacing: 0.3,
+    );
     final ButtonStyle shape = ButtonStyle(
       minimumSize: const WidgetStatePropertyAll<Size>(Size(44, 52)),
       shape: const WidgetStatePropertyAll<OutlinedBorder>(
@@ -524,9 +552,7 @@ class TripWishIntroButton extends ConsumerWidget {
           borderRadius: BorderRadius.all(Radius.circular(14)),
         ),
       ),
-      textStyle: WidgetStatePropertyAll<TextStyle>(
-        FactTypography.emphasis.copyWith(fontSize: 15, letterSpacing: 0.3),
-      ),
+      textStyle: WidgetStatePropertyAll<TextStyle>(style),
     );
     void toggle() =>
         ref.read(tripWishlistProvider.notifier).toggle(cityId).ignore();
@@ -543,18 +569,26 @@ class TripWishIntroButton extends ConsumerWidget {
                   ),
                 ),
                 onPressed: toggle,
-                child: Text(strings.text('daily.intro.saved')),
+                child: SymbolText.after(
+                  strings.text('daily.intro.saved'),
+                  symbol: TextSymbols.check,
+                  style: style.copyWith(color: ink),
+                ),
               )
             : FilledButton(
                 key: buttonKey,
                 style: shape.merge(
                   FilledButton.styleFrom(
                     backgroundColor: accent,
-                    foregroundColor: const Color(0xFFFDF5E8),
+                    foregroundColor: onAccent,
                   ),
                 ),
                 onPressed: toggle,
-                child: Text('♡ ${strings.text('daily.intro.save')}'),
+                child: SymbolText(
+                  strings.text('daily.intro.save'),
+                  symbol: TextSymbols.heartOutline,
+                  style: style.copyWith(color: onAccent),
+                ),
               ),
       ),
     );

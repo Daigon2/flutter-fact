@@ -24,7 +24,7 @@
 //
 //   hunt-hotspots.js    45 Zeilen   Startpunkt-Picker, Schritt 35
 //   damals-heute.jsx   112 Zeilen   Schritt 24
-//   wallet-colors.jsx  155 Zeilen   Schritte 45, 46, 49
+//   wallet-colors.jsx  155 Zeilen   Schritte 45, 46
 //   hunt-routes.jsx    229 Zeilen   Tourplaner, und Schritt 34 hat sie deshalb
 //                                   ausgelassen
 //   city-intros.jsx   1405 Zeilen   Stadt-Intros, P43
@@ -141,21 +141,10 @@ const _curatedSources = <_CuratedSource>[
   _CuratedSource(
     sourceFile: 'wallet-colors.jsx',
     outputPath:
-        'lib/features/progression/application/generated/wallet_trophies.g.dart',
-    render: _renderWalletTrophies,
-  ),
-  // Zweiter Eintrag auf derselben Quelldatei, und das ist kein Versehen: die
-  // Trophäen gehören `progression`, die Bände des Reiseführers gehören
-  // `collection`. Ein gemeinsamer Ausgabepfad hätte ein Feature das Datum des
-  // anderen importieren lassen. Die Datei wird deshalb zweimal gelesen, was
-  // ein Dateizugriff kostet und dafür die Eigentümerschaft klarhält.
-  _CuratedSource(
-    sourceFile: 'wallet-colors.jsx',
-    outputPath:
         'lib/features/collection/application/generated/wallet_cities.g.dart',
     render: _renderWalletCities,
   ),
-  // Dritter Eintrag auf `wallet-colors.jsx`, und der zweite für `collection`.
+  // Zweiter Eintrag auf `wallet-colors.jsx`, auch für `collection`.
   // Getrennt von den Städten, weil es zwei unabhängige Tabellen der Quelle
   // sind: `WalletCities` beschreibt Bände, `WalletCats` beschreibt Kapitel.
   // Eine Datei mit beiden hätte den Bezug zur Quelle verwischt.
@@ -618,112 +607,6 @@ double _metersBetween(num latA, num lngA, num latB, num lngB) {
 
 // ── wallet-colors.jsx ────────────────────────────────────────────────────────
 
-/// Baut `wallet_trophies.g.dart` aus `window.WalletTrophies`, Schritt 49.
-///
-/// Anders als `window.HUNT_HOTSPOTS` ist die Quelle hier eine **Liste**, keine
-/// Abbildung, und ihre Einträge tragen **unterschiedliche Felder**:
-/// `threshold` steht nur bei den acht Kategorie-Trophäen, alle anderen
-/// (Stadt, Meilenstein, Zeit, Creator, Rang, Koop, Geheim) haben das Feld gar
-/// nicht. Übernommen werden `key`, `cat`, `threshold` (nullbar), `glyph`,
-/// `label_de`, `label_en`, `desc_de` und `desc_en`, jedes wörtlich.
-///
-/// **Nicht übernommen: `color`.** Jeder der 36 Einträge trägt es, und trotzdem
-/// hat es hier keine Spalte. Grund, gemessen und nicht vermutet:
-/// `screen-profil.jsx:208-215` baut das angezeigte Trophäenobjekt aus `key`,
-/// `label_de`/`label_en`, `desc_de`/`desc_en`, `glyph` und der aus `cat`,
-/// `key` und `threshold` **abgeleiteten** Stufe (`:184-203`); `def.color` wird
-/// dort an keiner Stelle gelesen. Die drei Stufenfarben (`:218`, `tierC`)
-/// entscheiden jede Einfärbung, nicht die per-Trophäe-Farbe der Quelle. Eine
-/// Spalte ohne einen einzigen Leser wäre ungetestet und spekulativ; wer sie
-/// später braucht (etwa für eine Freischalt-Animation), liest sie erneut aus
-/// der Quelle und fügt sie hier hinzu.
-String _renderWalletTrophies(String source, _Report report) {
-  final value = _JsLiteral.read(source, 'window.WalletTrophies');
-  if (value is! List<Object?>) {
-    _fail('wallet-colors.jsx: `window.WalletTrophies` ist keine Liste.');
-  }
-
-  final rows = StringBuffer();
-  final categories = <String, int>{};
-  var withThreshold = 0;
-
-  for (final raw in value) {
-    if (raw is! Map<String, Object?>) {
-      _fail('wallet-colors.jsx: WalletTrophies enthält einen Nicht-Eintrag.');
-    }
-    final key = raw['key'];
-    final cat = raw['cat'];
-    final glyph = raw['glyph'];
-    final labelDe = raw['label_de'];
-    final labelEn = raw['label_en'];
-    final descDe = raw['desc_de'];
-    final descEn = raw['desc_en'];
-    if (key is! String ||
-        cat is! String ||
-        glyph is! String ||
-        labelDe is! String ||
-        labelEn is! String ||
-        descDe is! String ||
-        descEn is! String) {
-      _fail('wallet-colors.jsx: unvollständiger Eintrag: $raw');
-    }
-    final thresholdRaw = raw['threshold'];
-    if (thresholdRaw != null && thresholdRaw is! num) {
-      _fail('wallet-colors.jsx: "threshold" ist keine Zahl bei "$key".');
-    }
-    final threshold = (thresholdRaw as num?)?.toInt();
-
-    categories[cat] = (categories[cat] ?? 0) + 1;
-    if (threshold != null) {
-      withThreshold++;
-    }
-
-    rows.writeln(
-      '  (key: ${_dartString(key)}, '
-      'category: ${_dartString(cat)}, '
-      'threshold: ${threshold ?? 'null'}, '
-      'glyph: ${_dartString(glyph)}, '
-      'labelDe: ${_dartString(labelDe)}, '
-      'labelEn: ${_dartString(labelEn)}, '
-      'descDe: ${_dartString(descDe)}, '
-      'descEn: ${_dartString(descEn)}),',
-    );
-  }
-
-  report
-    ..note('wallet-colors.jsx: ${value.length} Trophäen übernommen.')
-    ..note(
-      'wallet-colors.jsx: Kategorien '
-      '${categories.entries.map((e) => '${e.key}=${e.value}').join(', ')}.',
-    )
-    ..note('wallet-colors.jsx: $withThreshold mit Schwelle.');
-
-  return '''
-${_fileHeaderComment('wallet-colors.jsx')}
-/// Eine Trophäendefinition, wörtlich wie in der Quelle.
-///
-/// `threshold` ist `null`, wo `wallet-colors.jsx` das Feld gar nicht schreibt
-/// (Stadt-, Meilenstein-, Zeit-, Creator-, Rang-, Koop- und Geheimtrophäen).
-/// Die Stufenherleitung dafür steht **nicht** hier, sondern in
-/// `progression/domain/value_objects/trophy_tier.dart`: diese Datei liest nur
-/// ab, sie entscheidet nichts.
-typedef WalletTrophyRecord = ({
-  String key,
-  String category,
-  int? threshold,
-  String glyph,
-  String labelDe,
-  String labelEn,
-  String descDe,
-  String descEn,
-});
-
-/// Alle Trophäen, Reihenfolge wie in der Quelle.
-const List<WalletTrophyRecord> walletTrophyRecords = <WalletTrophyRecord>[
-$rows];
-''';
-}
-
 String _renderWalletCities(String source, _Report report) {
   final cities = _JsLiteral.read(source, 'window.WalletCities');
   if (cities is! Map<String, Object?>) {
@@ -841,13 +724,11 @@ String _renderWalletCategories(String source, _Report report) {
     }
     final key = raw['key'];
     final short = raw['short'];
-    final glyph = raw['glyph'];
     final color = raw['color'];
     final dark = raw['dk'];
     final category = raw['kategorie'];
     if (key is! String ||
         short is! String ||
-        glyph is! String ||
         color is! String ||
         dark is! String ||
         category is! String) {
@@ -865,7 +746,6 @@ String _renderWalletCategories(String source, _Report report) {
     rows.writeln(
       '  (key: ${_dartString(key)}, '
       'short: ${_dartString(short)}, '
-      'glyph: ${_dartString(glyph)}, '
       'color: ${_dartString(color)}, '
       'dark: ${_dartString(dark)}, '
       'category: ${_dartString(category)}),',
@@ -906,7 +786,6 @@ ${_fileHeaderComment('wallet-colors.jsx')}
 typedef WalletCategoryRecord = ({
   String key,
   String short,
-  String glyph,
   String color,
   String dark,
   String category,

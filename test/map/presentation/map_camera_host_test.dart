@@ -1534,12 +1534,29 @@ void main() {
           expect(moves, 0);
 
           host.handleViewportChange(turned, devicePixelRatio: 2);
-          time.elapse(const Duration(seconds: 1));
+          time.elapse(const Duration(milliseconds: 500));
           expect(moves, 1);
+          time.elapse(const Duration(seconds: 9));
+          final int settled = moves;
 
           host.handleViewportChange(turned, devicePixelRatio: 2);
-          time.elapse(const Duration(seconds: 1));
-          expect(moves, 1);
+          time.elapse(const Duration(seconds: 9));
+          expect(moves, settled);
+        });
+      });
+
+      test('fragt später noch einmal, falls die Karte die neue Größe erst '
+          'dann übernommen hat (E-872)', () {
+        fakeAsync((FakeAsync time) {
+          bind();
+          host
+            ..handleViewportChange(upright, devicePixelRatio: 2)
+            ..handleViewportChange(turned, devicePixelRatio: 2);
+          Duration last = Duration.zero;
+          host.cameraChanges.listen((_) => last = time.elapsed);
+          time.elapse(const Duration(seconds: 9));
+          expect(last, greaterThanOrEqualTo(const Duration(seconds: 4)));
+          expect(time.pendingTimers, isEmpty);
         });
       });
 
@@ -1559,7 +1576,7 @@ void main() {
             );
             time.elapse(const Duration(milliseconds: 16));
           }
-          time.elapse(const Duration(seconds: 1));
+          time.elapse(const Duration(milliseconds: 500));
           expect(moves, 1);
         });
       });

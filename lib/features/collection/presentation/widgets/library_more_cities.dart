@@ -8,7 +8,9 @@ library;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
@@ -99,9 +101,10 @@ class _LibraryMoreCitiesState extends ConsumerState<LibraryMoreCities> {
                             ? Duration.zero
                             : LibraryMoreCities.turnDuration,
                         curve: Curves.ease,
-                        child: Text(
-                          '▾',
-                          style: TextStyle(fontSize: 16, color: colors.ink2),
+                        child: SymbolIcon(
+                          TextSymbols.chevronDown,
+                          size: MediaQuery.textScalerOf(context).scale(18),
+                          colors: SymbolColors.ink(colors.ink2),
                         ),
                       ),
                     ],

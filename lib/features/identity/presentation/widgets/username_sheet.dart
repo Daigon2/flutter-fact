@@ -122,6 +122,7 @@ class _UsernameSheetState extends ConsumerState<UsernameSheet> {
               hint: strings.text('comments.name.hint'),
               checkingBadge: strings.text('username.checking'),
               takenBadge: strings.text('username.taken'),
+              availableLabel: strings.text('username.available'),
               notAllowedBadge: strings.text('username.notAllowed'),
               problem: switch (usernameProblemKey(_name.text)) {
                 final String key => strings.text(key),

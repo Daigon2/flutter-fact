@@ -125,8 +125,7 @@ class _QuickStartPageState extends ConsumerState<QuickStartPage> {
       return _picker();
     }
     final RoundSnapshot? round = ref.watch(currentRoundProvider).snapshot;
-    final bool isInRound =
-        round?.state == RoundState.open || round?.state == RoundState.running;
+    final bool isInRound = round?.isActive ?? false;
     return RoundPageFrame(
       title: strings.text('rally.quick.kicker'),
       backLabel: strings.text('rally.quick.back'),

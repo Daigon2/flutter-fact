@@ -27,6 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/identity/fake_auth_repository.dart';
+import '../../support/symbols.dart';
 
 /// P121, E-690: wessen Sitzung von außen endet, der erfährt es, und nach dem
 /// neuen Anmelden steht er wieder dort, wo er war.
@@ -90,8 +91,8 @@ void main() {
     await tester.enterText(find.byType(EditableText).first, 'a@b.de');
     await tester.enterText(find.byType(EditableText).last, 'geheim1');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Anmelden →'));
-    await tester.tap(find.text('Anmelden →'));
+    await tester.ensureVisible(findTextWithSymbolAfter('Anmelden'));
+    await tester.tap(findTextWithSymbolAfter('Anmelden'));
     await tester.pumpAndSettle();
   }
 
@@ -119,8 +120,8 @@ void main() {
     await start(tester);
     auth.emit(const AuthSession.signedOut());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Anmelden →'));
-    await tester.tap(find.text('Anmelden →'));
+    await tester.ensureVisible(findTextWithSymbolAfter('Anmelden'));
+    await tester.tap(findTextWithSymbolAfter('Anmelden'));
     await tester.pumpAndSettle();
     expect(find.text(german), findsNothing);
 

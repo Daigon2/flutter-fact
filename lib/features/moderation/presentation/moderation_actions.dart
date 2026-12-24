@@ -54,7 +54,8 @@ class ModerationActions extends ConsumerWidget {
   /// „Anmelden“ im Hinweis an einen Gast.
   static const Key signInKey = Key('moderation-sign-in');
 
-  /// Die Mail an den Support im Hinweis an einen Gast, nur bei Fotos.
+  /// Die Mail an den Support im Hinweis an einen Gast, der eine
+  /// Geschichte oder ein Foto melden will.
   static const Key mailKey = Key('moderation-mail');
 
   /// Das Freitextfeld im Blatt.
@@ -136,8 +137,7 @@ class ModerationActions extends ConsumerWidget {
 
   Future<void> _block(BuildContext context, WidgetRef ref) async {
     final AppStrings strings = ref.read(appStringsProvider);
-    if (await _needsAccount(context, ref, target, onSignIn) ||
-        !context.mounted) {
+    if (await _needsAccount(context, ref, onSignIn) || !context.mounted) {
       return;
     }
     final bool confirmed = await _confirmBlock(
@@ -218,7 +218,13 @@ Future<void> reportContent(
   String? playerName,
 }) async {
   final AppStrings strings = ref.read(appStringsProvider);
-  if (await _needsAccount(context, ref, target, onSignIn) || !context.mounted) {
+  if (await _needsAccount(
+        context,
+        ref,
+        onSignIn,
+        mailSubject: _mailSubject(strings, target),
+      ) ||
+      !context.mounted) {
     return;
   }
   // Mit einem ausgeblendeten Foto verschwindet auch sein Knopf. Der Satz
@@ -302,17 +308,31 @@ String _messageOf(
   return '$message $undo';
 }
 
+/// Der Betreff, mit dem ein Gast eine Geschichte oder ein Foto per Mail meldet.
+/// Wer darauf oder darin vorkommt, soll dafür kein Konto anlegen müssen (E5,
+/// E-818).
+String? _mailSubject(AppStrings strings, ModerationTarget target) =>
+    switch (target) {
+      StoryTarget(:final int factId) =>
+        '${strings.text('moderation.reportStory')} ($factId)',
+      PhotoTarget(:final String photoId) => strings.text(
+        'moderation.photoMailSubject',
+        params: <String, String>{'id': photoId},
+      ),
+      PlayerTarget() || CommentTarget() => null,
+    };
+
 /// Ohne Konto sagt die App das gleich, statt erst nach Grund oder
 /// Bestätigung zu fragen, und bietet die Anmeldung an.
 ///
-/// Bei einem Foto dazu die Support-Adresse (E5): wer darauf zu sehen ist, soll
-/// dafür kein Konto anlegen müssen.
+/// Mit [mailSubject] dazu die Support-Adresse, für eine Mail mit diesem
+/// Betreff.
 Future<bool> _needsAccount(
   BuildContext context,
   WidgetRef ref,
-  ModerationTarget target,
-  VoidCallback onSignIn,
-) async {
+  VoidCallback onSignIn, {
+  String? mailSubject,
+}) async {
   if (ref.read(moderationSignedInProvider)) {
     return false;
   }
@@ -323,28 +343,19 @@ Future<bool> _needsAccount(
     useRootNavigator: true,
     builder: (BuildContext context) => ModerationDialog(
       body: strings.text(
-        target is PhotoTarget
-            ? 'moderation.photoGuest'
-            : moderationFailureKey(ModerationFailureKind.accountRequired),
+        mailSubject == null
+            ? moderationFailureKey(ModerationFailureKind.accountRequired)
+            : 'moderation.photoGuest',
         params: const <String, String>{'address': supportEmailAddress},
       ),
       primaryKey: ModerationActions.signInKey,
       primaryLabel: strings.text('auth.signIn'),
       secondaryLabel: strings.text('common.close'),
-      extra: switch (target) {
-        PhotoTarget(:final String photoId) => TextButton(
+      extra: switch (mailSubject) {
+        final String subject => TextButton(
           key: ModerationActions.mailKey,
-          onPressed: () => unawaited(
-            links.open(
-              supportMailUri(
-                subject: strings.text(
-                  'moderation.photoMailSubject',
-                  params: <String, String>{'id': photoId},
-                ),
-                body: '',
-              ),
-            ),
-          ),
+          onPressed: () =>
+              unawaited(links.open(supportMailUri(subject: subject, body: ''))),
           style: TextButton.styleFrom(
             foregroundColor: context.factColors.ink,
             minimumSize: const Size.fromHeight(48),
@@ -358,7 +369,7 @@ Future<bool> _needsAccount(
             ),
           ),
         ),
-        _ => null,
+        null => null,
       },
     ),
   );
