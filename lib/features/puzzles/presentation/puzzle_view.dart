@@ -139,7 +139,11 @@ class PuzzleView extends ConsumerWidget {
       number: number,
       stationNumber: stationNumber,
       onClose: onClose,
-      child: _Answering(key: attempt, puzzle: puzzle, view: this),
+      child: _KeptDraft(
+        key: attempt,
+        puzzle: puzzle,
+        child: _Answering(puzzle: puzzle, view: this),
+      ),
     );
   }
 
@@ -370,13 +374,77 @@ final class _SpotEntry {
   final ValueChanged<SpotRoute> onRoute;
 }
 
+/// Hebt die angefangene Antwort auf, wenn Android die App aus dem Speicher
+/// räumt (P121, E-726). Solange die App lebt, merkt sie sich
+/// [puzzleSessionProvider].
+class _KeptDraft extends ConsumerStatefulWidget {
+  const _KeptDraft({required this.puzzle, required this.child, super.key});
+
+  final Puzzle puzzle;
+  final Widget child;
+
+  @override
+  ConsumerState<_KeptDraft> createState() => _KeptDraftState();
+}
+
+class _KeptDraftState extends ConsumerState<_KeptDraft> with RestorationMixin {
+  final RestorableString _draft = RestorableString('');
+
+  /// Mit wem und womit die Ansicht aufging. Beides steht im Schlüssel des
+  /// Widgets und ändert sich nicht.
+  late final String? _account = ref.read(progressionAccountProvider);
+
+  /// Ein Textfeld liest den Entwurf nur beim Aufbau.
+  bool _isRestored = false;
+
+  @override
+  String get restorationId => 'answer/$_account/${widget.puzzle.versionId}';
+
+  PuzzleSessionKey get _key => (account: _account, puzzleId: widget.puzzle.id);
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(_draft, 'draft');
+    final String saved = _draft.value;
+    // Danach, denn es schreibt in den Provider.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _account == null) {
+        return;
+      }
+      final String current = ref.read(puzzleSessionProvider(_key)).draft;
+      if (saved.isEmpty || current.isNotEmpty) {
+        _draft.value = current;
+        return;
+      }
+      ref.read(puzzleSessionProvider(_key).notifier).setDraft(saved);
+      setState(() => _isRestored = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _draft.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_account != null) {
+      ref.listen(
+        puzzleSessionProvider(_key).select((PuzzleSession s) => s.draft),
+        (_, String draft) => _draft.value = draft,
+      );
+    }
+    return KeyedSubtree(key: ValueKey<bool>(_isRestored), child: widget.child);
+  }
+}
+
 class _Answering extends ConsumerWidget {
   const _Answering({
     required this.puzzle,
     required this.view,
     this.canAnswer = true,
     this.spot,
-    super.key,
   });
 
   final Puzzle puzzle;

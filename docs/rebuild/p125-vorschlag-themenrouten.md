@@ -29,14 +29,11 @@ route is gone. Facts of blocked people disappear in the app, because it shows on
 **1. D40: accept these tables, and no server state for a tour?** Recommendation: yes. The row "Tours" in
 `docs/architecture/offline-and-sync.md`, which plans a progress queue on the server, should then say "on the phone only".
 
-**2. D41: deploy the field `stops` in `walking-route`?** `{"from": …, "stops": […]}` gets the path of a whole tour in one request,
-with 1 to 21 points. Today it takes one request per leg, up to twelve for a tour. The free plan of the provider allows 2,000 a day, so about
-170 tours against 2,000. The old question goes out exactly as before, and the app does not use the new one. Recommendation: accept the
-code, use it only when real numbers show that the quota gets tight. Before that, the owner must decide on a sentence in the
-privacy text (J161), because the provider would then see the whole plan and not only one leg.
+**2. D41: nothing to do any more.** The field `stops` in `walking-route` came to `main` with P142, and the app uses it. This branch no
+longer changes the function.
 
 **3. D66: where does "highlight" live?** The new design of the tour setup (P133) wants a theme "Highlights": the best known places of a city. It is
-not in this proposal, because the design is not finished. Recommendation: a flag at the fact, set by an editor command of its own, in a
+not in this proposal, because its design was finished only afterwards (`p133-einrichten.md`, section 5). Recommendation: a flag at the fact, set by an editor command of its own, in a
 small migration later. A themed route is the wrong place for it, because the planner picks a few highlights and not all in fixed order.
 
 ## Where it leaves the plan and your patterns
@@ -51,7 +48,6 @@ small migration later. A themed route is the wrong place for it, because the pla
 - **A start with a published route cannot be archived** (`23514`). Otherwise the route would vanish without anybody noticing.
 - **`get_editor_tour_content`** is new. Its field `visible` tells editors whether the app still gets a route.
 - **Publishing also needs a location for every fact**, because nobody can walk to one without.
-- **`too_far` (422) instead of the planned 400** when one leg is longer than 10 km. The same reason already has this answer today.
 
 **Good to know for the exchange of the old facts:** a fact in a route cannot be deleted (`on delete restrict`), only archived. Delete or change
 the routes first. Today there are none.
@@ -59,9 +55,12 @@ the routes first. Today there are none.
 ## The app side in this branch
 
 The port `TourContentRepository` has two adapters: the built-in list and Supabase. One shared contract test runs against both and
-against a real local database. The rules in the application layer are done: server start points replace the built-in ones of their city, any
-failure falls back to them, stops already collected are left out, and a route becomes a proposal one can edit and walk. **No
-screen shows themed routes yet.** That belongs to the redesign P133. Until then nobody asks for the view `tour_routes`.
+against a real local database. In the new tour setup (P133) server start points replace the built-in ones of their city: in the question about the
+start, in the search and in the overview. Any failure falls back to the built-in list. If the server answers while the question is already
+open, its rows stay as they are until it is opened again.
+
+**No screen shows themed routes yet.** Their interface comes after a new sketch by the owner. The app can read them, nothing more, and until
+then nobody asks for the view `tour_routes`.
 
 ## Cost and traffic
 
@@ -70,8 +69,7 @@ shows them. The database stays below 1 MB with 100 cities.
 
 ## What was attacked
 
-163 database tests and 118 tests of the Edge Functions. All 70 deliberate defects in the migration were caught. **The path service was never
-asked**, there was no key.
+163 database tests. All 70 deliberate defects in the migration were caught.
 
 | Two connections at the same moment | Result |
 |---|---|
@@ -83,9 +81,6 @@ asked**, there was no key.
 
 ## What is risky
 
-- **Whether the path service takes 22 points in one request.** Its staff names 50 as the limit in the
-  [forum](https://ask.openrouteservice.org/t/what-is-the-maximum-number-of-coordinates-allowed-for-directions/1907). The official page does
-  not say it. The 2,000 a day are on its [page about plans](https://openrouteservice.org/plans/).
 - **Order of the stops is the editors' job.** Nothing checks whether a route is walkable or how long it is.
 - **If editors archive all start points of a city, the built-in ones come back.** An empty answer cannot be told from "not written yet".
 

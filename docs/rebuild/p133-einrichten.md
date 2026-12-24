@@ -94,7 +94,7 @@ Gespeichert (`propose`) wird erst mit „Weiter“. Unter dem Regler steht genau
 
 **Übersicht.** Jede Zeile führt zur Frage, „Fertig“ oder „Zurück“ wieder hierher. Die Regeln aus `nv1-rundgang.md` 4c bleiben:
 „Losgehen“ nur bis 10 km vor dem Start und mit frischer Ortung, sonst steht der Grund da. **Auch die drei Hinweise (Route ist
-ein Vorschlag, Meter sind geschätzt, App muss offen sein) bleiben.** In der Skizze fehlen sie, das ist ein Versehen.
+ein Vorschlag, Meter sind geschätzt, App muss offen sein) bleiben** (der zweite wechselt seit P142, sobald der echte Weg da ist)**.** In der Skizze fehlen sie, das ist ein Versehen.
 
 **Stopps.** Nur herausnehmen, bis drei übrig sind. „+ 1 Stopp“ entfällt, eine Wunschortsuche gibt es nicht. Zeilen zeigen Nummer,
 Kategorie, Anreißer und „Highlight“, nie den Titel. Wer nach dem Streichen Lust, Start oder Zeit ändert, wird wie heute

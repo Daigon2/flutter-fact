@@ -132,8 +132,9 @@ heißen künftig `Tutorial…`, damit das Wort dem Feature `tours` gehört.
    Schritttempo, die Grenze von 50 m und 30 m Genauigkeit beim Sammeln auch.
 4. Liegt ein offener Stopp in den 18 m, gewinnt er vor jedem Nachbarn. Der Nachbar springt
    erst auf, wenn die Akte des Stopps zu ist.
-5. „Weg zeigen“ holt den Fußweg zum nächsten Stopp und nur zu diesem. Ohne Tipp geht kein
-   Standort hinaus, die Datenschutzerklärung bleibt damit richtig (Abschnitt 4 dort).
+5. „Weg zeigen“ holt den Fußweg zum nächsten Stopp und nur zu diesem. Ohne Tipp geht
+   unterwegs kein Standort hinaus. Den Weg über alle Stopps holt die App schon beim Planen
+   (P142, `p142-rundgang-fussweg.md`).
 6. Nach dem letzten Stopp heißt das Ziel „Zum Startpunkt“. Innerhalb von 50 m wird die Karte
    unten zu „Geschafft!“ mit „Ergebnis ansehen“. Von selbst springt nichts auf, sonst läge der
    Abschluss über der Akte des letzten Stopps. „Hier beenden“ geht jederzeit. Der Abschluss
@@ -154,7 +155,7 @@ heißen künftig `Tutorial…`, damit das Wort dem Feature `tours` gehört.
     Hintergrund (P36). Der Rundgang fügt nichts hinzu. In der Hosentasche springt nichts auf (J138).
 
 **Was ohne Fußweg vom Server fehlt.** Der Rundgang funktioniert ganz: planen, gehen, sammeln,
-abschließen. Es fehlt die gezeichnete Straße. Reihenfolge und Zeit beruhen ohnehin auf der
+abschließen. Es fehlt die gezeichnete Straße, und Meter und Minuten sind geschätzt. Reihenfolge und Zeit beruhen ohnehin auf der
 Luftlinie; ein Umweg über eine Brücke oder um einen Park fällt erst unterwegs auf. Kurze
 Teilstücke halten den Fehler klein, der längste gemessene Umweg war das 3,2-Fache.
 
@@ -170,7 +171,9 @@ Diese Regeln gehen vor, wo der Prototyp etwas anderes tut. Fertige Routen entfal
 | Umkreis der Kandidaten | `Minuten × 70 / 1,35 / 2,4` m Luftlinie um den Start, mindestens 450, höchstens 3000 |
 | Mindestabstand zweier Stopps | `max(35, 60 + 0,6 × Minuten)` m |
 | Teilstück | bis 900 m am Start und am Ende, dazwischen bis 650 m, die Grenze selbst zählt noch mit |
-| Dünne Lage, unter 3 Stopps | zweiter Lauf: Teilstücke × 1,5, Abstand × 0,7; dritter: × 2 und × 0,5; Abstand nie unter 35 m |
+| Dünne Lage, unter 3 Stopps | zweiter Lauf: Teilstücke × 1,5, Abstand × 0,7; dritter: × 2 und × 0,5; vierter: × 2 und nur noch 35 m; Abstand nie unter 35 m |
+| Viel Zeit übrig, unter 85 % (J265) | der Abstand sinkt in denselben Stufen, solange dadurch Stopps dazukommen, die Teilstücke bleiben |
+| Trotzdem unter 3 Stopps (J265) | die nächstkürzere Zeit in Zehnern, die einen Rundgang ergibt |
 | Wert eines Fakts | `(Thema passt ? 1,6 : 1) × (1 + 0,15 × Güte)`, Güte 1 bis 3, ohne Angabe 0 |
 | Auswahl | höchster `Wert / (Zusatzminuten + 1)`, bei Gleichstand die kleinere Nummer |
 | Zeit | wird nie überschritten, gerechnet ohne Runden; „+ 1 Stopp“ darf sie überschreiten |
@@ -290,7 +293,7 @@ einer Stadt unter 150 m, unbekannte Stadt. Die Stadt findet es wie bei den Hotsp
 
 **Vorschau (RG6).** Sie zeigt je Stopp Kategorie, Anreißer und Entfernung vom vorigen Stopp. Unter der Zusammenfassung
 stehen immer drei Hinweise, ohne eigenen Merker: Die Route ist ein Vorschlag, achte auf Verkehr und Wege. Die Meter sind
-aus der Luftlinie geschätzt. Unterwegs muss die App offen sein (J138). „Losgehen“ geht bis genau 10 km vor dem Start und
+aus der Luftlinie geschätzt (seit P142 nur, bis der echte Weg da ist). Unterwegs muss die App offen sein (J138). „Losgehen“ geht bis genau 10 km vor dem Start und
 nur mit einer Ortung, die höchstens 60 Sekunden alt ist. Wer keine hat, sieht statt des Knopfs den Grund.
 
 **Unterwegs (RG7).** Der Umschalter ist weg wie bei der Jagd. Damit gibt es nur eine Karte unten, und E-383 kann nicht
@@ -312,7 +315,7 @@ wieder auftreten. Fakten am Weg bleiben sichtbar und lassen sich sammeln.
 | Schild in der Akte | „Stopp 2 von 9“, sonst „Abstecher am Weg“, englisch „Stop 2 of 9“ und „Detour on the way“. Ohne Rundgang kein Schild |
 | Rätsel, Hinweise | nicht angeboten (R6-1), danach wieder wie sonst |
 | „Weg zeigen“ | gilt dem Ziel, auf dem man tippt. Ist der Stopp erreicht oder ausgelassen, verschwindet der Weg. Der nächste braucht einen neuen Tipp |
-| Weg zurück zum Start | **nur Luftlinie und Richtung.** Der Datenschutztext erlaubt heute nur, den Ort eines Fakts zu senden. Der Startpunkt kann die eigene Haustür sein. Knopf erst nach J161 |
+| Weg zurück zum Start | Entfernung und Richtung, dazu seit P142 „Weg zeigen“ wie bei einem Stopp (J161 b). Der Startpunkt geht gerundet hinaus, er kann die eigene Haustür sein |
 | Schnitzeljagd | Ihr Start fragt „Rundgang beenden?“. Erst den Rundgang löschen, dann die Jagd schreiben. Umgekehrt gibt es nichts zu fragen, während einer Jagd fehlt der Umschalter (E-482). Liegen doch beide da, gewinnt die Jagd und der Rundgang wartet |
 | Tagesgeschichte, Stadt-Begrüßung | Ballon und Karte sind weg, die Begrüßung kommt danach |
 | Creator | langer Druck legt nichts an, eigene Geschichten in Prüfung sind ausgeblendet, wie bei der Jagd |
@@ -323,7 +326,7 @@ wieder auftreten. Fakten am Weg bleiben sichtbar und lassen sich sammeln.
 Speicher. Ein liegen gebliebener Eintrag schadet nicht: Abmelden löscht ihn trotzdem, und beim Wiedereinschalten greifen
 die Fristen oben. Im Datenschutztext sind vier Stellen zu ändern, Wortlaut bei Janek (J161): der Startpunkt und der Stand
 am Gerät, der Rundgang in der Liste „Auf deinem Gerät“, die Adresssuche auch für Startpunkte (9.8, heute nur „beim
-Einreichen“) und, falls gewünscht, der Weg zum Startpunkt in Fall 3.
+Einreichen“) und der Weg zum Startpunkt in Fall 3. Das Letzte und der Weg über alle Stopps stehen seit P142 im Text.
 
 ## 5. Vorschlag für die Datenbank (Dairen)
 **Für den Rundgang selbst brauchen wir nichts.** Planen und Gehen laufen auf dem Gerät, Münzen
@@ -358,12 +361,12 @@ es bei Kontolöschung und Blockieren auf dem Server nichts Neues zu tun.
   payload conflict`, `40001 tour route state/version conflict`, `23514 approved complete text
   required in every app language`, `23514 route needs 3 to 20 published facts of its city`.
 
-**Fußweg über alle Stopps (D41):** `walking-route` nimmt heute `from` und `to`. Ein Feld
-`stops` (1 bis 21 Punkte, sonst `400`, aufeinanderfolgende höchstens 10 km auseinander, sonst `422 too_far`) holt
+**Fußweg über alle Stopps (D41, gebaut mit P142, noch nicht eingespielt):** `walking-route` nahm nur `from` und `to`. Ein Feld
+`stops` (1 bis 21 Punkte, sonst `400`, aufeinanderfolgende höchstens 10 km auseinander, sonst `422 too_far`) holte
 den ganzen Rundweg in **einer** Anfrage statt in bis zu zwölf. Bei 2000 freien Anfragen am Tag ist
-das der Unterschied zwischen rund 170 und 2000 Rundgängen, ohne Neuberechnungen. Laut
-Forum nimmt der Dienst 50 Punkte an, an der Quelle belegt ist das nicht.
-Dann ginge aber der ganze Plan hinaus, und die Datenschutzerklärung bekäme einen Satz mehr.
+das der Unterschied zwischen rund 170 und 2000 Rundgängen, ohne Neuberechnungen. Zu prüfen
+bleibt, ob der Dienst so viele Zwischenpunkte annimmt.
+Der ganze Plan geht damit hinaus, das steht jetzt in der Datenschutzerklärung.
 
 ## 6. Aufbau in der App
 Drei Module in `lib/features/tours/` tragen fast alles:
@@ -421,7 +424,7 @@ bis RG9 gehen ohne Server.
 | RG8 | Zusammenspiel mit der Karte: Stopp vor Abstecher, Schild in der Akte, eine Karte unten, Jagd und Rundgang schließen sich aus, Fußweg zum nächsten Stopp | Ankunftsregel als reine Funktion, sonst Kartenseite mit Ersatz hinter `WalkingRoutes`, Tests N1 bis N12 | RG7 |
 | RG9 | Schalter: Umschalter sichtbar, Tutorial-Schritt 3, Texte DE und EN, vier Stellen in der Datenschutzerklärung (4c), Lauf im Emulator mit aufgezeichnetem Weg | Tutorial und Kopfzeile in beiden Stellungen, Tests A1 bis A5; ein echter Spaziergang mit Akkumessung | RG8, J161 |
 | RG10 | Themenrouten vom Server | Vertragstest der Views, Port für Startpunkte und Routen mit zweitem Adapter, Tests R1 bis R6 | **Dairen, D40** |
-| RG11 | Ganzer Fußweg in einer Anfrage | Vertragstest der Function gegen Ersatzdienst, Tests W1 bis W4 | **Dairen, D41** |
+| RG11 | Ganzer Fußweg in einer Anfrage | Vertragstest der Function gegen Ersatzdienst, Tests W1 bis W4 | gebaut (P142), Einspielen offen |
 
 Vor RG9 bleibt der Schalter `walking-tour` aus, kein Nutzer sieht etwas. Umgeschaltet
 wird nach einem echten Spaziergang.
@@ -510,12 +513,13 @@ echter Ortung ist noch nichts davon gelaufen. Es fehlen RG9 und die Handliste.
 ## 7c. Stand nach RG10 und RG11 (24.12.2026)
 
 Beides ist ein Vorschlag, nicht angenommen und nirgends eingespielt: `supabase/migrations/20261223170000_tour_content.sql`, Text für
-Dairen in `p125-vorschlag-themenrouten.md`. Die Fälle R1 und R3 bis R6 prüft `99_themenrouten.test.sql`, R2
-`tour_content_test.dart`, W1 bis W4 `walking-route-test.ts`.
+Dairen in `p125-vorschlag-themenrouten.md`. Die Fälle R1 und R3 bis R6 prüft `99_themenrouten.test.sql`, W1 bis W4
+`walking-route-test.ts` (seit P142 in `main`). R2 braucht die Oberfläche.
 
-**Was die App jetzt kann.** Startpunkte kommen vom Server, sobald er für die Stadt welche hat, und ersetzen dann die mitgelieferten ganz.
-Lädt er noch, fällt er aus oder hat er keine, bleibt die mitgelieferte Liste. Themenrouten gibt es in der Anwendungsschicht, gezeigt werden sie
-noch nirgends. Ohne Schalter `walking-tour` fragt niemand.
+**Was die App jetzt kann.** Startpunkte kommen vom Server, sobald er für die Stadt welche hat, und ersetzen dann die mitgelieferten ganz:
+in der Frage „Wo geht’s los?“, in der Suche und in der Übersicht. Lädt er noch, fällt er aus oder hat er keine, bleibt die mitgelieferte
+Liste. Gefragt wird, sobald das Blatt aufgeht. Antwortet er erst, wenn die Frage schon offen ist, bleiben ihre Zeilen bis zum nächsten Öffnen
+stehen (E-525). Ohne Schalter `walking-tour` fragt niemand.
 
 **Anders als geplant**
 
@@ -527,13 +531,10 @@ noch nirgends. Ohne Schalter `walking-tour` fragt niemand.
 - **W2 ergibt `too_far` (422) statt 400.** Denselben Grund beantwortet die Function heute schon so.
 - **Der Rückweg zum Start geht mit vier Stellen hinaus**, wie der Start. Mit fünf verriete das Ende, was der Anfang verschweigt (E-603).
 
-**Für P133**, wenn Themenrouten auf den Bildschirm kommen:
-
-- `themedRouteChoicesProvider` liefert je Route die offenen Stopps und wie viele schon gesammelt sind. Bei `isKnown` steht dort „Diese Route
-  kennst du schon“, der Text fehlt noch auf Deutsch und Englisch.
-- `TourPlanningNotifier.takeRoute` macht daraus einen Vorschlag. Hat jemand gerade einen geänderten Vorschlag offen, muss das Blatt vorher fragen (K12).
-- Nach einem Neustart heißt ein Startpunkt, den nur der Server kennt, wieder „Punkt auf der Karte“ (E-604). `tourStartName` in
-  `tour_texts.dart` kennt nur die mitgelieferten und sollte `tourStartSpotsProvider` fragen.
+**Themenrouten** liest die App über `TourContentRepository.themedRoutes`, gezeigt werden sie nirgends. Ihre Oberfläche kommt nach einer
+neuen Skizze (E10). Die Regeln stehen fest: Gesammelte Stopps fallen weg, die Reihenfolge der Redaktion bleibt, und hat jemand einen
+geänderten Vorschlag offen, wird vorher gefragt (K12). Für „Diese Route kennst du schon“ (R2) fehlt der Text auf Deutsch und Englisch.
+Ein erster Bau dieser Regeln für das alte Blatt steht in Commit `ed9c466f`.
 
 ## 8. Harte Fragen an den Entwurf
 **Produkt: Anfangs gibt es wenige Fakten. Fällt das nicht auseinander?** Es wird enger. Mit den
@@ -553,8 +554,8 @@ kennt weder Tageszeit noch Verkehr. In jeder Vorschau steht deshalb ein Satz: Di
 ist ein Vorschlag, achte auf Verkehr und Wege. Niemand sonst sieht, wo jemand geht.
 
 **Datenschutz: Was entsteht neu?** Am Gerät Startpunkt, Stopp-Nummern, Zeiten und Metersumme,
-aber kein aufgezeichneter Weg. „Fertig“, Abmelden und Kontolöschung löschen sie; RG4 prüft das. An den Server geht nur, was
-„Weg zeigen“ und die Adresssuche heute schon schicken.
+aber kein aufgezeichneter Weg. „Fertig“, Abmelden und Kontolöschung löschen sie; RG4 prüft das. An den Server geht, was
+„Weg zeigen“ und die Adresssuche schon schicken, und seit P142 beim Planen der gerundete Startpunkt mit den Stopps.
 
 **Dairen: Was passiert bei zwei Geräten?** Jedes hat seinen eigenen Rundgang. Sammelt eines
 einen Stopp, gilt er am anderen nach dem nächsten Abgleich als erreicht. Doppelte Münzen
@@ -562,11 +563,12 @@ verhindert `collect_fact`.
 
 **Dairen: Reicht das freie Kontingent?** Je „Weg zeigen“ sind es bis zu zehn Anfragen, bei zwölf
 Stopps im schlechtesten Fall 120. Meist wird es eine je Stopp sein. Der Zähler gegen Missbrauch (J102) wird
-mit dem Rundgang dringender, D41 senkt den Bedarf.
+mit dem Rundgang dringender. Das Planen braucht seit P142 eine Anfrage je Vorschlag und höchstens zehn je Einrichten.
 
 **Führt die Luftlinie nicht über die Isar?** Doch. Der Planer kennt keine Brücken. Von 244
 Teilstücken waren 20 mehr als doppelt so lang wie die Luftlinie. „Auslassen“ fängt das auf,
-beheben könnte es nur ein Routendienst schon beim Planen, und der kostet Kontingent.
+beheben könnte es nur ein Routendienst schon bei der Auswahl, und der kostet Kontingent. Seit P142 zeigt
+die Übersicht wenigstens den wirklichen Weg und sagt es, wenn er deutlich länger dauert.
 
 ## 9. Offene Fragen
 **Entschieden am 23.12.2026** (je Empfehlung a): **J136** deutsch „Rundgang“, englisch „Tour“, der Tutorial-Satz „eine Tour
@@ -578,12 +580,13 @@ Standort hinausgeht, und beim Weg nur „den Ort des Fakts“. Der Startpunkt ka
 Luftlinie, und im Text kommen nur Speicherung am Gerät und Adresssuche dazu; b) auch der Rückweg als Fußweg, dann steht
 zusätzlich „oder deines Startpunkts“ in Fall 3. **Empfehlung: a.** Zurück findet man meist auch so, und die Zusage bleibt
 klein. Gebaut wird bis zur Antwort a, RG1 bis RG8 warten nicht darauf. Den Wortlaut liest du vor RG9 gegen.
+**Entschieden am 24.12.2026: b**, und der ganze Rundgang samt Startpunkt darf an openrouteservice gehen. Gebaut mit P142.
 
 **D40 (offen) Tabellen für Startpunkte und Themenrouten, und kein Serverstand für den Rundgang?**
 a) beides wie in Abschnitt 5; b) Inhalte dauerhaft in der App mitliefern; c) auch den laufenden
 Rundgang speichern. **Empfehlung: a.** Bis die Tabellen da sind, liefert die App die Startpunkte
 mit. Die Zeile „Tours“ in `offline-and-sync.md` wäre dann anzupassen.
 
-**D41 (offen) `walking-route` um `stops` erweitern?** a) jetzt nicht, je Teilstück fragen; b) gleich
+**D41 (entschieden am 24.12.2026: b, gebaut mit P142) `walking-route` um `stops` erweitern?** a) jetzt nicht, je Teilstück fragen; b) gleich
 erweitern. **Empfehlung: a**, bis der Schlüssel eingerichtet ist und echte Zahlen da sind. Wird
 das Kontingent knapp, ist b der erste Hebel.

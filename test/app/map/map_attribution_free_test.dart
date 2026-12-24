@@ -54,22 +54,39 @@ void main() {
       textSize: TextSize.large,
       wayRoute: const WayRoute(WayRouteKind.onFoot),
     );
-    expect(find.textContaining('openrouteservice'), findsOneWidget);
     await _expectFree(tester, app);
+    expect(find.textContaining('openrouteservice'), findsOneWidget);
     await leaveMainScreen(tester, app);
   });
 }
 
+/// Erst das „i“, dann der Text, den ein Tipp darauf aufklappt.
 Future<void> _expectFree(WidgetTester tester, ProviderContainer app) async {
-  final Finder text = find.descendant(
+  final Finder info = find.descendant(
     of: find.byType(MapAttribution),
-    matching: find.byType(RichText),
+    matching: find.byType(Icon),
   );
-  final Rect attribution = tester.getRect(text);
+  await tester.pump(MapAttribution.readingTime);
+  _expectNothingOver(tester);
+  await tester.tap(info);
+  await tester.pump();
+  expect(info, findsNothing);
+  _expectNothingOver(tester);
+}
+
+void _expectNothingOver(WidgetTester tester) {
+  final Finder nachweis = find.descendant(
+    of: find.byType(MapAttribution),
+    matching: find.byType(DecoratedBox),
+  );
+  final Rect attribution = tester.getRect(nachweis);
 
   final List<Control> controls = controlsOnScreen(tester);
   final Control itself = controls.singleWhere(
-    (Control control) => control.name.contains('OpenFreeMap'),
+    (Control control) =>
+        control.name.contains('OpenMapTiles') ||
+        control.name == 'Show map sources' ||
+        control.name == 'Kartenquellen anzeigen',
   );
   expect(isHitInTheMiddle(tester, itself), isTrue, reason: 'nicht zu treffen');
   expect(<Control>[

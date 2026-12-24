@@ -1,7 +1,8 @@
 /// Startpunkte und Themenrouten einer Stadt (RG10, D40).
 ///
-/// Gefragt wird erst, wenn jemand sie zeigt, je Stadt einmal. Nach einem Ausfall
-/// erst wieder beim nächsten Start der App.
+/// Die Startpunkte lädt das offene Blatt, je Stadt einmal. Nach einem Ausfall
+/// erst wieder beim nächsten Start der App. Nach Themenrouten fragt noch
+/// niemand, ihre Oberfläche braucht erst eine Skizze.
 library;
 
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';

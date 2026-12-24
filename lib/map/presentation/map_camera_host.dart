@@ -240,6 +240,12 @@ class MapCameraHost implements MapHost {
 
   double? _zoomAtLastRest;
 
+  /// Siehe [MapCameraOneShot.keepsPitch].
+  bool _keepsPitch = false;
+
+  /// Ob die Neigung beim nächsten Stillstand geprüft wird, auch ohne Zoom.
+  bool _isPitchDue = false;
+
   final Map<MapCameraFollowKind, _FollowRun> _followRuns =
       <MapCameraFollowKind, _FollowRun>{};
 
@@ -491,14 +497,23 @@ class MapCameraHost implements MapHost {
     }
 
     final double? previousRestZoom = _zoomAtLastRest;
+    final bool isPitchDue = _isPitchDue;
     _zoomAtLastRest = view.zoom;
-    if (previousRestZoom == null || previousRestZoom == view.zoom) {
+    _isPitchDue = false;
+    if (_keepsPitch) {
+      return;
+    }
+    if (!isPitchDue &&
+        (previousRestZoom == null || previousRestZoom == view.zoom)) {
       // Kein Zoom-Ende, sondern ein Schwenk oder eine Drehung.
       return;
     }
 
-    final MapCameraOneShot? autoPitch = mapAutoPitchIntent(view);
-    if (autoPitch != null) {
+    _tilt(view);
+  }
+
+  void _tilt(MapCameraView view) {
+    if (mapAutoPitchIntent(view) case final MapCameraOneShot autoPitch) {
       submitIntent(autoPitch);
     }
   }
@@ -874,8 +889,18 @@ class MapCameraHost implements MapHost {
     if (clearsFollowAnchor(intent)) {
       _clearFollowAnchors();
     }
+    // Eine Dauerabsicht wie der Kompass ändert daran nichts.
+    if (intent is! MapCameraFollow) {
+      final bool keptPitch = _keepsPitch;
+      _keepsPitch = intent is MapCameraOneShot && intent.keepsPitch;
+      _isPitchDue = keptPitch && !_keepsPitch;
+    }
 
     if (_touchesNothing(intent.change)) {
+      if (_isPitchDue) {
+        _isPitchDue = false;
+        _tilt(view);
+      }
       // **Eine Änderung, die nichts ändert, fasst die Kamera nicht an.** Das
       // ist keine Abkürzung, sondern der Vertrag: `MapCameraChange` sagt
       // ausdrücklich, alle vier Felder `null` heiße „nichts tun", und „der

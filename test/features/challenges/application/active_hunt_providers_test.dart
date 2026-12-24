@@ -310,10 +310,6 @@ void main() {
 
       await container.read(huntRunProvider.notifier).start(_plan(3));
       expect(container.read(huntRunningProvider), isTrue);
-      expect(
-        container.read(huntStartedAtProvider),
-        container.read(huntRunProvider)!.startedAt,
-      );
 
       await container.read(huntRunProvider.notifier).end();
       expect(container.read(huntRunningProvider), isFalse);

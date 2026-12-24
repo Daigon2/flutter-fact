@@ -14,7 +14,6 @@ import 'package:fact_app/features/creator/presentation/widgets/creator_search.da
 import 'package:fact_app/features/creator/presentation/widgets/creator_where.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_write.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
-import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/map/domain/map_spot_name.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
@@ -558,37 +557,6 @@ void main() {
       expect(find.text('Bergstraße 2, 82346 Andechs'), findsOneWidget);
     });
   });
-
-  for (final (Size size, double scale) in <(Size, double)>[
-    (const Size(390, 844), 1),
-    (const Size(320, 568), 1),
-    (const Size(320, 568), 2),
-  ]) {
-    testWidgets('E-248: der Knopf der Karte mit dem Nachweis liegt frei, '
-        '${size.width.toInt()} breit, Schrift $scale', (tester) async {
-      phone.write(step: StoryStep.place);
-      await phone.pump(tester, size: size, textScale: scale);
-      final double top = MediaQuery.paddingOf(
-        tester.element(find.byType(CreatorWhere)),
-      ).top;
-      final Rect button = Rect.fromLTWH(
-        size.width - mapCreditButtonInset - mapCreditButtonSize,
-        top + mapSpotCreditButtonTop(mapSpotFieldTextSize * scale),
-        mapCreditButtonSize,
-        mapCreditButtonSize,
-      );
-      // Ecken und Mitte: jeder Tipp dort landet auf der Karte.
-      for (final Offset at in <Offset>[
-        button.center,
-        button.topLeft + const Offset(1, 1),
-        button.bottomRight - const Offset(1, 1),
-      ]) {
-        phone.events.clear();
-        await tester.tapAt(at);
-        expect(phone.events, <String>['map-tap'], reason: '$at');
-      }
-    });
-  }
 
   testWidgets('ein Vorleser erfährt, dass Vorschläge da sind', (tester) async {
     await phone.pump(tester);
