@@ -5,6 +5,7 @@ import 'package:fact_app/app/broken_screen.dart';
 import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/creator/creator_account.dart';
 import 'package:fact_app/app/creator/creator_city.dart';
+import 'package:fact_app/app/creator/creator_photos.dart';
 import 'package:fact_app/app/creator/place_search_choice.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
@@ -15,6 +16,7 @@ import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/licenses/bundled_licenses.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
+import 'package:fact_app/app/moderation/story_photos.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/key_value_tutorial_store.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -851,5 +853,8 @@ List<Override> productionOverrides({
     // Redaktion der neue Münzstand aus `progression`.
     creatorUsernameProvider.overrideWith(creatorUsernameOf),
     storyDecidedProvider.overrideWith(storyDecidedOf),
+    // P127: eigene Fotos, hinter dem Schalter `creator-photo`.
+    ...creatorPhotoOverrides(),
+    ...storyPhotoOverrides(),
   ];
 }

@@ -45,6 +45,9 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
       _nextFailure = null;
       throw failure;
     }
+    if (_server.isSwitchedOff) {
+      throw const RallySwitchedOff();
+    }
     try {
       final T result = body();
       if (_losesNextReply) {
@@ -296,6 +299,10 @@ final class _Watcher {
     }
     if (!_phone.isOnline) {
       _emit(RoundUpdate(RoundConnection.offline, _last?.snapshot));
+      return;
+    }
+    if (_phone._server.isSwitchedOff) {
+      _finish(const RallySwitchedOff());
       return;
     }
     try {

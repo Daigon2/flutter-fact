@@ -11,6 +11,7 @@ import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
+import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,6 +149,13 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
   /// Anstöße **ganz** hinpassen und trotzdem gut fünf Zeilen Text bleiben.
   static const double _roomForPrompts = 330;
 
+  /// Dasselbe mit den Knöpfen für ein Foto. Fehlt der Platz, stehen sie in der
+  /// Vorschau.
+  static const double _roomForPhoto = 270;
+
+  /// Die Knöpfe für ein Foto, eine Zeile hoch.
+  static const double _photoRow = 48;
+
   void _ask(String question) {
     unawaited(HapticFeedback.selectionClick());
     setState(() => _question = question);
@@ -160,6 +168,7 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
     final FactColors colors = context.factColors;
     final EdgeInsets safe = MediaQuery.paddingOf(context);
     final double keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final bool takesPhotos = ref.watch(creatorPhotosAreOnProvider);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints box) {
         final double room = box.maxHeight - math.max(keyboard, safe.bottom);
@@ -168,6 +177,9 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
             _isCompact || _isLong(context, box.maxWidth - 2 * _side - 4);
         final bool isCompact =
             _isCompact || hasCreatorLargeText(context) || room < 460;
+        final double free = room - safe.top - CreatorTopBar.height;
+        final bool hasPhotoRow =
+            takesPhotos && free >= _roomForPhoto * _textScale(context);
         return TweenAnimationBuilder<double>(
           tween: Tween<double>(end: isCompact ? 1 : 0),
           duration: creatorMotion(context),
@@ -217,14 +229,13 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
                     isCompact: isCompact,
                     // Kleines Telefon, große Schrift, Tastatur offen: dann trägt
                     // das Feld die Frage selbst.
-                    isCramped:
-                        room - safe.top - CreatorTopBar.height <
-                        _cramped * _textScale(context),
+                    isCramped: free < _cramped * _textScale(context),
                     // Halb abgeschnittene Anstöße wären schlechter als keine.
                     hasPrompts:
                         keyboard == 0 ||
-                        room - safe.top - CreatorTopBar.height >=
+                        free - (hasPhotoRow ? _photoRow : 0) >=
                             _roomForPrompts * _textScale(context),
+                    hasPhotoRow: hasPhotoRow,
                   ),
                 ),
               ],
@@ -313,6 +324,7 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
     required bool isCompact,
     required bool isCramped,
     required bool hasPrompts,
+    required bool hasPhotoRow,
   }) {
     final int missing = draft.missingLength;
     // Ist es ganz eng, gehört der Platz dem Text; der Satz kommt, sobald die
@@ -396,6 +408,7 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
         ),
         const SizedBox(height: 8),
         if (isCompact && hasPrompts && !isCramped) _prompts(strings, colors),
+        if (hasPhotoRow) const CreatorPhotoButtons(),
         Row(
           children: <Widget>[
             Expanded(

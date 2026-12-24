@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/keyboard_scroll_padding.dart';
+import 'package:fact_app/core/widgets/labelled_field.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
 
@@ -330,21 +331,6 @@ class EditorialNotice extends StatelessWidget {
   }
 }
 
-/// Was auf einem kleinen Knopf in einer Reihe steht. Von Haus aus hat er nur eine
-/// Zeile und blendet den Rest bei großer Schrift aus.
-class EditorialChipLabel extends StatelessWidget {
-  /// Erzeugt es.
-  const EditorialChipLabel(this.text, {super.key});
-
-  /// Der Text.
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => KeepWordsWhole(
-    child: Text(text, softWrap: true, maxLines: 5, overflow: TextOverflow.clip),
-  );
-}
-
 /// Der zweite Weg, nur Schrift.
 class EditorialQuietButton extends StatelessWidget {
   /// Erzeugt ihn.
@@ -549,35 +535,22 @@ class EditorialField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Ein Vorleser nennt Namen und Feld zusammen.
-        MergeSemantics(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              WholeWordText(
-                label,
-                style: FactTypography.heading.copyWith(
-                  fontSize: 14,
-                  color: colors.ink,
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                key: fieldKey,
-                controller: controller,
-                onChanged: (_) => onChanged(),
-                minLines: minLines,
-                maxLines: maxLines,
-                textCapitalization: TextCapitalization.sentences,
-                scrollPadding: keyboardScrollPadding(context),
-                style: FactTypography.bodyText.copyWith(
-                  fontSize: 16,
-                  height: 1.45,
-                  color: colors.ink,
-                ),
-                decoration: const InputDecoration(border: OutlineInputBorder()),
-              ),
-            ],
+        LabelledField(
+          label: label,
+          field: TextField(
+            key: fieldKey,
+            controller: controller,
+            onChanged: (_) => onChanged(),
+            minLines: minLines,
+            maxLines: maxLines,
+            textCapitalization: TextCapitalization.sentences,
+            scrollPadding: keyboardScrollPadding(context),
+            style: FactTypography.bodyText.copyWith(
+              fontSize: 16,
+              height: 1.45,
+              color: colors.ink,
+            ),
+            decoration: const InputDecoration(border: OutlineInputBorder()),
           ),
         ),
         if (help case final String help) ...<Widget>[

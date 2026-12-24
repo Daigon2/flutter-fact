@@ -433,6 +433,7 @@ der genannten Nahtstelle. „Ohne Server“ heißt: Fake hinter dem Port, Schalt
 | F11 | Prüfansicht der Redaktion mit Foto | Funktionsvertrag und Ansicht, Tests E1 bis E6 | F9 |
 | F12 | Einspielwerkzeug für Bilder | Kommandozeile mit erfundenen Dateien: jede Lücke aus E-412 wird mit Grund abgelehnt, Tests W1 bis W10 | F9, F10 |
 | F13 | Texte für Stores, Datenschutz, Bedingungen, Apple-Datenliste | Prüfliste und bestehende Tests der Rechtstexte, X1 bis X3 | J150 |
+| F14 | Freigegebenes Foto im Kopf der Geschichte, Foto melden | Fakt-Seite mit Fake hinter `UserPhotoRepository`, Meldeblatt, Tests A1 bis A9 und E5 | F9, F11 |
 
 Reihenfolge: F1 bis F5 sofort, F6 bis F8 nach dem Ja zu J149, F9 und F10 als Vorschlag an Dairen parallel. Keines der
 Fotopakete geht an, bevor F9, F11 und F13 fertig sind.
@@ -458,6 +459,107 @@ Fakt-Seite behebt.
 (F12) und die Prüfung am echten Handy (Liste in `nv1-fotos-faelle.md`). Verrät der Nachweis eines Damals-Bildes die
 Lösung eines offenen Rätsels (`credit_reveals_answer`), zeigt die Ansicht ihn heute trotzdem sofort. Das Nachweis-Blatt
 kann beide Stufen, es fehlt das Feld vom Server.
+
+### Stand von F6, F7 und F8 (24.12.2026)
+
+Gebaut und getestet hinter `creator-photo` in `NEW_FEATURES`. Der Server (`vorschlag/p127-fotos`) ist noch nicht live.
+Bis dahin sagt die App beim Abschicken, dass Fotos noch nicht gehen, behält Geschichte und Foto und bietet das
+Abschicken ohne Foto an.
+
+| Paket | Fassung | Herausgeber, Lizenz | Bemerkung |
+|---|---|---|---|
+| `image_picker` | 1.2.4 | flutter.dev, BSD-3 und Apache-2.0 | neueste Fassung |
+| `image` | 4.13.1 | taosengine.com, MIT | 4.14.0 war beim Einbau zwei Tage alt, ohne etwas, das wir brauchen |
+| `path_provider` | 2.1.6 | flutter.dev, BSD-3 | 2.1.7 verlangt Dart 3.13 |
+
+Sie stehen nur unter `lib/services/photos/` (Regel 31).
+
+**Anders als geplant:**
+
+- **Zuschnitt 4:3, ausweichend 3:4 oder 1:1.** Aus einem schmalen Hochformat kommt bei 4:3 keine kurze Seite von
+  600 Pixeln heraus.
+- **Beim Schreiben eine Zeile mit zwei Knöpfen**, die ganze Karte steht in der Vorschau. Ist es zu eng (kleines Handy,
+  große Schrift, offene Tastatur), steht das Foto nur dort.
+- **Tageslimit (54000):** kein Knopf „Anderes Foto“, denn ein anderes hülfe an diesem Tag nicht.
+- **Nach einem Abbruch durch Android** springt die App nicht von selbst in den Creator. Das Bild wartet und liegt beim
+  nächsten Öffnen im Zuschnitt.
+- **28 statt 30 Tage** gilt ein hochgeladenes Foto als vorhanden. Der Server räumt Fotos an nie abgeschickten Entwürfen
+  nach 30 Tagen weg, die App lädt dann vorher neu hoch.
+- **Ablage und Entfernen gehen auch bei ausgeschaltetem Schalter**, sonst blieben Fotos liegen, wenn er wieder aus geht.
+- **SHA-256 selbst geschrieben**, weil `crypto` nicht freigegeben ist. Geprüft an den Beispielen aus FIPS 180-4.
+
+**Offen, bis man es einschalten kann:** F9 (Server) und F13 (Texte), dazu die Prüfung am echten Handy
+(Liste in `nv1-fotos-faelle.md`).
+
+### Stand von F11 (24.12.2026)
+
+Gebaut und getestet in der Redaktionsseite (P141), hinter demselben Schalter `creator-photo`. Der Adapter folgt dem Entwurf
+auf `vorschlag/p127-fotos` und ist gegen Nachbauten getestet, noch nie gegen einen echten Server.
+
+**Der Weg.** Beim Lesen steht das Foto als Zeile unter der Geschichte. Nach „Nehmen“ kommt „Passt das Foto?“ mit dem Bild
+groß und vierfachem Zoom, danach „Was ist darauf zu sehen?“ auf Deutsch und Englisch, dann die übrigen Fragen und der letzte
+Blick. „Foto später“ lässt die Geschichte allein auf die Karte. Fotos, deren Geschichte schon entschieden ist, und
+gemeldete Fotos stehen hinter „2 Fotos warten“ auf der Übersicht.
+
+**Die Reihenfolge.** Beides teilt sich ein „Rückgängig“. Danach geht zuerst die Geschichte hinaus und erst nach ihrem Ja das
+Foto, als eigene Entscheidung mit eigener Kennung. So kann eine Geschichte kurz ohne Foto dastehen, aber nie umgekehrt.
+
+| Fall | Was geschieht |
+|---|---|
+| Geschichte nicht mehr offen (`40001`) oder Netz weg | Vom Foto geht nichts hinaus, das Urteil bleibt am Gerät |
+| Netz reißt zwischen Geschichte und Foto ab | „Zuletzt entschieden“ zeigt das Foto als nicht angekommen: noch einmal schicken oder wieder öffnen |
+| Jemand war beim Foto schneller (`40001`) | Der Satz nennt den neuen Stand aus der Antwort. Kein zweiter Versuch |
+| Person hat das Foto entfernt | Die Seite fragt die Liste neu und sagt es. Die Geschichte geht ohne Foto weiter |
+| Bild lädt nicht oder ist kaputt | „Nehmen“ und „Wieder zeigen“ bleiben gesperrt. Ablehnen, Entfernen und „Foto später“ gehen |
+| Geschichte geht zurück | Ein Nein zum Foto geht mit, sonst wartet es auf die neue Fassung (J284) |
+| Die Fotoliste lädt nicht | Hinweis an der Geschichte, sie hält nichts auf. Das Foto wartet später auf der Übersicht |
+| Der Server kennt keine Fotos (`PGRST202`, `42883`, 404) | Ein Satz auf der Übersicht, sonst alles wie ohne Schalter |
+| Schalter aus | Keine Anfrage, kein Adapter |
+| Kontowechsel, auch zwischen Geschichte und Foto | Was noch nicht hinaus ist, verfällt |
+
+**Privates bleibt privat.** Das Bild liegt nur im Arbeitsspeicher und nur, solange es jemand ansieht. Es kommt mit dem Token
+im Kopf der Anfrage, eine Adresse mit Zugangsteil gibt es nicht. Fehler nennen weder Pfad noch Token. Am Gerät
+liegen nur Urteil und Beschreibungen, sie gehen beim Abmelden weg.
+
+**Offen:** E5 (Gast tippt „Melden“) kam mit F14, siehe unten. Die Liste nennt
+keine Geschichte (E-811, D99). Kennt das Gerät sie nicht, steht dort nur „Foto zu einer Geschichte“, und ob der Ort stimmt,
+lässt sich nicht prüfen. Ein schon freigegebenes Foto an einer neuen Fassung steht nicht in der Liste (E-812, D100).
+
+### Stand von F14 (24.12.2026)
+
+Gebaut und getestet hinter `creator-photo`, gegen Nachbauten des Vertrags auf `vorschlag/p127-fotos`, noch nie gegen einen
+echten Server. Damit ist E-810 behoben.
+
+**Was man sieht.** Eine Geschichte aus der Community mit freigegebenem Foto zeigt es im Kopf, mit „Foto von anna_9“ oder ohne
+Zustimmung „Foto aus der Community“. Die Reihenfolge: Bild der Redaktion, Nutzerfoto, Stadtbild, Farbband. Das Foto legt
+sich über den Kopf, der schon dasteht, in dessen Höhe. Zeile und Fähnchen haben ihren Platz von Anfang an, auch bei Schrift
+3,0. Bildschirmleser hören dazu die Beschreibung in der Sprache der App.
+
+**Foto melden.** Das Fähnchen auf dem Foto öffnet dasselbe Blatt wie „Geschichte melden“, mit „Ich bin darauf zu sehen“ und
+„Das ist mein Foto“ an erster Stelle. „Das stimmt nicht“ heißt hier „Zeigt nicht diesen Ort“. Gäste bekommen „Anmelden“ und
+die Support-Adresse, samt Mail mit der Kennung des Fotos im Betreff (E5). An der eigenen Geschichte steht kein Fähnchen.
+
+| Fall | Was geschieht |
+|---|---|
+| Dringende Meldung (`hidden: true`) | Das Foto ist sofort weg, auch wenn jemand das Blatt vorher wegwischt. Die Geschichte bleibt, nichts rutscht |
+| Antwort auf eine dringende Meldung geht verloren | Der zweite Versuch bekommt 22023 „published photo required“. Die App nimmt das Foto weg und sagt, dass es nicht mehr zu sehen ist |
+| Jemand anderes meldet oder die Redaktion entfernt es, während ich lese | Das Foto bleibt stehen, bis ich die Seite neu öffne oder nach mehr als fünf Minuten in die App zurückkomme |
+| Zwischenspeicher zeigt ein entferntes Foto weiter | Es gibt keinen: weder Datei noch Bildspeicher von Flutter. Jedes Öffnen fragt den Server |
+| Teilen | Unverändert Titel und Link, nie ein Bild |
+| Geschichte des Tages, Reisebuch | Kennen das Nutzerfoto nicht. Ein Test hält fest, wer es benutzen darf |
+| Offline gelesen, Datei weg oder kaputt | Das bisherige Bild, keine Meldung. Kommt das Netz zurück, kommt auch das Foto |
+| Langsames Netz | Erst das Stadtbild. Name und Fähnchen kommen zusammen mit dem Foto, nicht vorher |
+| Kontowechsel | Die Antwort gilt je Konto. Das neue Konto sieht erst wieder ein Foto, wenn der Server es ihm gibt (Blockieren) |
+| Person blockiert | Die App fragt neu, der Server liefert nichts mehr |
+| Hochkant-Foto | Mittiger Ausschnitt wie in der Vorschau beim Schreiben. Ganz ansehen geht nicht (J288) |
+| Sehr große Schrift | Der Kopf wächst von Anfang an, Fähnchen, Münze und Schrift liegen nie aufeinander |
+| Bild der Redaktion lädt nicht | Das Nutzerfoto springt ein, sonst das Stadtbild |
+| Server ohne die Funktion (`PGRST202`, `42883`, 404) | Kein Foto, keine Meldung. Gefragt wird bis zum nächsten Start nicht mehr |
+| Adressen | Der Zugang steht im Kopf der Anfrage. Fehler nennen weder Pfad noch Kennung, protokolliert wird nichts |
+| Schalter aus | Keine Anfrage, kein Adapter, derselbe Kopf wie vorher |
+
+**Offen:** Das eigene Foto lässt sich nach dem Erscheinen nirgends entfernen (E-816), obwohl der Vertrag es kann. 22023 hat beim
+Melden mehrere Bedeutungen, die App unterscheidet sie am Wortlaut (E-817, D102). Dazu die Prüfung am echten Handy.
 
 ### Stand von F4 und F5 (23.12.2026)
 

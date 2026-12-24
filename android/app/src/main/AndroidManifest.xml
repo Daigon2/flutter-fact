@@ -5,8 +5,10 @@
     <!-- Standort: Fakten in der Umgebung finden und sammeln.
          Bewusst nur Vordergrund. Hintergrund-Standort für Geofencing
          ist eine eigene Entscheidung und kommt erst mit dem Feature.
-         Kamera, Fotos, Mikrofon und Sensoren ebenso: jede Berechtigung
-         erst mit dem Paket, das sie braucht. -->
+         Mikrofon und Sensoren ebenso: jede Berechtigung erst mit dem
+         Paket, das sie braucht. Kamera und Fotos brauchen keine (P127):
+         image_picker öffnet die Kamera-App und die Auswahl des Systems.
+         Stünde CAMERA hier, verlangte es dafür eine Erlaubnis. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <!-- P121 (E-692): keine Sicherung. Die Sitzung liegt in derselben Datei

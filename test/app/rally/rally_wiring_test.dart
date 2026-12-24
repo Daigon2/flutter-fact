@@ -150,7 +150,7 @@ void main() {
     await app.tap(find.byKey(QuickStartPage.goKey));
 
     expect(app.path, const RallyNewRoute().location);
-    expect(app.text('round.fail.unavailable'), findsOneWidget);
+    expect(app.text('rally.sync.off'), findsOneWidget);
     await app.close();
   });
 

@@ -3,3 +3,9 @@
 
 /* P131f: "Save Image" in the share sheet. Add only, no read access. */
 "NSPhotoLibraryAddUsageDescription" = "So you can save the picture of the story of the day to your photos. FACT cannot see your photos.";
+
+/* P127: a photo for your own story. Only asked after a tap on "Camera". */
+"NSCameraUsageDescription" = "So you can take a photo for your story. FACT doesn’t send where you took it along with the photo.";
+
+/* P127: the app never asks this, the iOS picker needs no permission. Apple requires the sentence anyway because image_picker contains the API. */
+"NSPhotoLibraryUsageDescription" = "So you can pick a photo for your story. FACT only sees the one you pick.";

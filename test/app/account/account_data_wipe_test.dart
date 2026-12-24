@@ -24,6 +24,7 @@ import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_location_prime_store.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
+import 'package:fact_app/features/editorial/data/key_value_photo_work_store.dart';
 import 'package:fact_app/features/editorial/data/key_value_story_work_store.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
@@ -58,9 +59,13 @@ import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/data/key_value_tour_choice_store.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
+import 'package:fact_app/services/photos/photo_source.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/creator/fake_photos.dart';
 import '../../features/identity/fake_auth_repository.dart';
 import '../../features/tours/tour_run_fixtures.dart';
 import '../../support/active_hunt_fixtures.dart';
@@ -75,6 +80,7 @@ void main() {
   late InMemoryKeyValueStore device;
   late FakeAuthRepository auth;
   late _Server server;
+  late FakePhotoFiles photos;
   late ProviderContainer container;
 
   final String accountCollection = KeyValueCollectedFactsStore.storageKeyFor(
@@ -170,6 +176,8 @@ void main() {
       KeyValueRoundQueueStore.storageKeyFor('user-2'): '[]',
       KeyValueStoryWorkStore.storageKeyFor('user-1'): '[]',
       KeyValueStoryWorkStore.storageKeyFor('user-2'): '[]',
+      KeyValuePhotoWorkStore.storageKeyFor('user-1'): '[]',
+      KeyValuePhotoWorkStore.storageKeyFor('user-2'): '[]',
       KeyValueKioskNudgeStore.storageKeyFor('user-1'): '1',
       KeyValueKioskNudgeStore.storageKeyFor('user-2'): '1',
       // P129: angefangene Kommentare.
@@ -187,6 +195,7 @@ void main() {
       initial: const AuthSession.signedIn(userId: 'user-1'),
     );
     server = _Server(<int>[1, 2]);
+    photos = FakePhotoFiles();
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
@@ -222,6 +231,7 @@ void main() {
               KeyValueRoundQueueStore(device, account: account),
         ),
         collectionRepositoryProvider.overrideWithValue(server),
+        photoFilesProvider.overrideWithValue(photos),
         readDaysStoreProvider.overrideWithValue(KeyValueReadDaysStore(device)),
         serverCopiesWipeProvider.overrideWithValue(
           (String userId, {required Set<int> confirmed}) =>
@@ -349,6 +359,9 @@ void main() {
     // P141: halbe Übersetzungen der Redaktion.
     expect(stored(KeyValueStoryWorkStore.storageKeyFor('user-1')), isNull);
     expect(stored(KeyValueStoryWorkStore.storageKeyFor('user-2')), '[]');
+    // P127, F11: Urteile und Beschreibungen zu Fotos.
+    expect(stored(KeyValuePhotoWorkStore.storageKeyFor('user-1')), isNull);
+    expect(stored(KeyValuePhotoWorkStore.storageKeyFor('user-2')), '[]');
     expect(container.exists(roundActionsProvider), isFalse);
     expect(stored(KeyValueFirstLaunchStore.storageKey), isNull);
     // Das Gerät und das andere Konto bleiben unberührt. Die Gast-Liste hat der
@@ -360,6 +373,41 @@ void main() {
       expect(stored(entry.key), entry.value, reason: entry.key);
     }
     expect(stored(otherCollection), '[3]');
+  });
+
+  test('C4: das Foto am Entwurf geht mit dem Abmelden, das des anderen '
+      'Kontos bleibt', () async {
+    await photos.keep('user-1', Uint8List(1));
+    await photos.keep('user-2', Uint8List(1));
+    await container.read(accountSignOutProvider.notifier).signOut();
+    await pumpEventQueue();
+    expect(photos.files.keys, <String>['user-2/foto-1.jpg']);
+  });
+
+  test('hakt der Ordner der Fotos, geht der Entwurf trotzdem', () async {
+    photos.isStuck = true;
+    final FlutterExceptionHandler? before = FlutterError.onError;
+    final List<Object> reported = <Object>[];
+    FlutterError.onError = (FlutterErrorDetails details) =>
+        reported.add(details.exception);
+    addTearDown(() => FlutterError.onError = before);
+
+    await container.read(accountSignOutProvider.notifier).signOut();
+    await pumpEventQueue();
+
+    expect(reported.single, isA<PhotoFailure>());
+    expect(stored(KeyValueCreatorDraftStore.storageKeyFor('user-1')), isNull);
+  });
+
+  test('endet die Sitzung von außen, bleibt das Foto beim Entwurf', () async {
+    await photos.keep('user-1', Uint8List(1));
+    auth.emit(const AuthSession.signedOut());
+    await pumpEventQueue();
+    expect(photos.files.keys, <String>['user-1/foto-0.jpg']);
+    expect(
+      stored(KeyValueCreatorDraftStore.storageKeyFor('user-1')),
+      isNotNull,
+    );
   });
 
   test('ein laufender Rundgang ist nach dem Abmelden weg (E-434)', () async {

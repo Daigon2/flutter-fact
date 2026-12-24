@@ -7,15 +7,20 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
+import 'package:fact_app/features/creator/domain/story_photo.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
 import 'package:fact_app/features/creator/domain/story_terms.dart';
+import 'package:fact_app/features/creator/domain/submission_photo_repository.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/services/photos/photo_files.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
     show FutureProviderFamily, ProviderListenable, ProviderOrFamily;
@@ -27,6 +32,17 @@ final creatorAccountProvider = Provider<String?>((ref) => null);
 /// Der Server. `bootstrap.dart` setzt den Supabase-Adapter ein.
 final submissionRepositoryProvider = Provider<SubmissionRepository>(
   (ref) => unavailableSubmissionRepository,
+);
+
+/// Ob eigene Fotos an sind (P127). `bootstrap.dart` setzt den Schalter
+/// `creator-photo` ein; ohne ihn sieht der Creator aus wie vorher.
+final creatorPhotosAreOnProvider = Provider<bool>((ref) => false);
+
+/// Der Server für Fotos. `bootstrap.dart` setzt den Supabase-Adapter ein, auch
+/// bei ausgeschaltetem Schalter: ein schon hochgeladenes Foto muss sich weiter
+/// entfernen lassen.
+final submissionPhotoRepositoryProvider = Provider<SubmissionPhotoRepository>(
+  (ref) => unavailableSubmissionPhotoRepository,
 );
 
 /// Wo der Entwurf liegt. `bootstrap.dart` setzt den Gerätespeicher ein.
@@ -154,9 +170,14 @@ class CreatorDraft extends Notifier<StoryDraft> {
     if (account == null) {
       return;
     }
+    final StoryPhoto? before = state.photo;
     final StoryDraft next = change(state);
     state = next;
     await _persist(account, next);
+    if (before != null && before.file != next.photo?.file) {
+      // Erst wenn kein Entwurf mehr darauf zeigt.
+      await ref.read(photoFilesProvider).delete(account, before.file);
+    }
   }
 
   /// Beginnt mit [draft] neu. Wer das ruft, hat vorher gefragt, falls schon
@@ -212,9 +233,15 @@ class CreatorDraft extends Notifier<StoryDraft> {
 
   /// Nach dem Einreichen: der Entwurf ist weg.
   Future<void> _clear(String account) async {
-    await ref.read(creatorDraftStoreProvider).write(account, null);
+    final CreatorDraftStore store = ref.read(creatorDraftStoreProvider);
+    final PhotoFiles files = ref.read(photoFilesProvider);
+    final String? photo = creatorPhotoFileOf(store, account);
+    await store.write(account, null);
     if (ref.mounted && ref.read(creatorAccountProvider) == account) {
       state = const StoryDraft();
+    }
+    if (photo != null) {
+      await files.delete(account, photo);
     }
   }
 
@@ -222,6 +249,16 @@ class CreatorDraft extends Notifier<StoryDraft> {
       .read(creatorDraftStoreProvider)
       .write(account, draft.isEmpty ? null : draft.toJson());
 }
+
+/// Auf welche Fotodatei der Entwurf von [account] zeigt. Auch eine, deren
+/// Versand noch offen ist: bis zum Schluss bleibt der Entwurf liegen.
+String? creatorPhotoFileOf(CreatorDraftStore store, String account) =>
+    switch (store.read(account)) {
+      final Map<String, Object?> json => StoryPhoto.fromJson(
+        json['photo'],
+      )?.file,
+      null => null,
+    };
 
 /// Verworfene Einreichungen, die „Meine Geschichten“ nicht mehr zeigt (P110).
 final creatorDiscardsProvider = NotifierProvider<CreatorDiscards, Set<String>>(
@@ -518,6 +555,11 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
         null) {
       return SubmissionFailureKind.invalid;
     }
+    if (draft.photo != null && !ref.read(creatorPhotosAreOnProvider)) {
+      // Aufgenommen, als Fotos noch an waren. Gefragt wird, bevor etwas
+      // hinausgeht (E-406).
+      return SubmissionFailureKind.photoOff;
+    }
     state = CreatorSubmitStatus.sending;
     final bool knowsCity = await _knowsCity(draft);
     if (!ref.mounted || ref.read(creatorAccountProvider) != account) {
@@ -544,6 +586,9 @@ class CreatorSubmitter extends Notifier<CreatorSubmitStatus> {
       drafts: ref.read(creatorDraftProvider.notifier),
       server: ref.read(submissionRepositoryProvider),
       newId: ref.read(creatorOperationIdProvider),
+      photos: ref.read(submissionPhotoRepositoryProvider),
+      files: ref.read(photoFilesProvider),
+      clock: ref.read(creatorClockProvider),
     );
     try {
       final CreatorSubmitStatus sent = await sending.run();
@@ -626,7 +671,11 @@ class _Sending {
     required this.drafts,
     required this.server,
     required this.newId,
-  }) : attempt = draft.attempt;
+    required this.photos,
+    required this.files,
+    required this.clock,
+  }) : attempt = draft.attempt,
+       photo = draft.photo;
 
   /// So oft klärt ein Tipp, warum der Stand auf dem Server ein anderer ist.
   static const int _maxConflicts = 2;
@@ -641,9 +690,13 @@ class _Sending {
   final CreatorDraft drafts;
   final SubmissionRepository server;
   final String Function() newId;
+  final SubmissionPhotoRepository photos;
+  final PhotoFiles files;
+  final DateTime Function() clock;
 
   final StoryDraft draft;
   SubmissionAttempt? attempt;
+  StoryPhoto? photo;
 
   late final String _payload = jsonEncode(
     draft.payload(
@@ -697,6 +750,7 @@ class _Sending {
     if (!attempt!.isSaved) {
       await _save();
     }
+    await _sendPhoto();
     // Vor dem Senden: auch wer die App jetzt beendet, fragt später nach.
     await _keep(attempt!.submitting(isOpen: true));
     await server.submit(
@@ -704,6 +758,82 @@ class _Sending {
       submissionId: attempt!.submissionId!,
       expectedVersion: attempt!.version!,
       operation: attempt!.submitOperation,
+    );
+  }
+
+  /// Bringt das Foto an die gespeicherte Geschichte, oder nimmt eines weg, das
+  /// jemand inzwischen nicht mehr will. Ohne Foto geschieht nichts, auch keine
+  /// Anfrage.
+  Future<void> _sendPhoto() async {
+    final String submission = attempt!.submissionId!;
+    final StoryPhoto? now = photo;
+    if (now == null) {
+      if (attempt!.mayHavePhoto) {
+        await photos.remove(account, submissionId: submission);
+        await _keep(attempt!.withPhoto(mayHavePhoto: false));
+      }
+      return;
+    }
+    StoryPhotoSending? sending = now.sending;
+    if (sending != null && !sending.isUsableFor(submission, clock())) {
+      sending = null;
+    }
+    if (sending?.isDone ?? false) {
+      return;
+    }
+    final Uint8List? jpeg = await files.read(account, now.file);
+    if (jpeg == null) {
+      throw const SubmissionFailure(SubmissionFailureKind.photoMissing);
+    }
+    for (bool isLast = sending == null; ; isLast = true) {
+      sending ??= StoryPhotoSending(
+        operation: newId(),
+        submissionId: submission,
+        startedAt: clock(),
+      );
+      // Beides vor der Anfrage: ihre Antwort kann verloren gehen.
+      await _keepPhoto(now.withSending(sending));
+      await _keep(attempt!.withPhoto(mayHavePhoto: true));
+      try {
+        await photos.upload(
+          account,
+          submissionId: submission,
+          jpeg: jpeg,
+          sha256: now.sha256,
+          rightsVersion: now.rightsVersion,
+          operation: sending.operation,
+        );
+        break;
+      } on SubmissionFailure catch (failure) {
+        if (failure.kind != SubmissionFailureKind.photoExpired) {
+          rethrow;
+        }
+        if (isLast) {
+          // Auch der neue Platz gilt nicht. Das liegt nicht am Foto.
+          throw const SubmissionFailure(SubmissionFailureKind.unavailable);
+        }
+        // Der Platz ist verfallen. Nur das Foto beginnt neu.
+        sending = null;
+      }
+    }
+    await _keepPhoto(
+      now.withSending(
+        StoryPhotoSending(
+          operation: sending.operation,
+          submissionId: submission,
+          startedAt: sending.startedAt,
+          isDone: true,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _keepPhoto(StoryPhoto now) {
+    photo = now;
+    return drafts._editOf(
+      account,
+      (StoryDraft draft) =>
+          draft.photo?.file == now.file ? draft.copyWith(photo: now) : draft,
     );
   }
 

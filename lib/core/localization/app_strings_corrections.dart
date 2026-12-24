@@ -28,6 +28,12 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'Kleidung für deinen Avatar, Rahmen, Sticker und Extras',
       now: 'Kleidung für deinen Avatar, Rahmen und Extras',
     ),
+    // P144 (J129, J184): ein Name je Sache, auch auf Deutsch.
+    'cat.fun': (was: 'Fun-Fact', now: 'Kurioses'),
+    'cat.geo': (was: 'Geografie', now: 'Geografie & Natur'),
+    'challenge.easy': (was: 'Besucher', now: 'Leicht'),
+    'challenge.medium': (was: 'Entdecker', now: 'Mittel'),
+    'challenge.hard': (was: 'Urgestein', now: 'Schwer'),
     // P133: kürzer, und so spricht auch jemand.
     'tour.genre.people.label': (was: 'Persönlichkeit', now: 'Menschen'),
     // P134: aus dem Ballon neben der Figur ist ein Kreis mit festem Platz
@@ -66,6 +72,7 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     ),
     'cat.chr': (was: 'Church & Faith', now: 'Church & faith'),
     'cat.dark': (was: 'Dark & Criminal', now: 'Crime & dark history'),
+    'cat.geo': (was: 'Geography', now: 'Geography & nature'),
     'cat.fun': (was: 'Fun Fact', now: 'Curiosities'),
     'cat.heute': (was: 'City Today', now: 'The city today'),
     'cat.hist': (was: 'Historical', now: 'History'),
@@ -75,6 +82,9 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     'cat.mod': (was: 'Modern', now: 'Modern times'),
     'cat.myth': (was: 'Myth', now: 'Myths'),
     'challenge.activeHunt': (was: 'Active Hunt', now: 'Hunt in progress'),
+    'challenge.easy': (was: 'Visitor', now: 'Easy'),
+    'challenge.medium': (was: 'Explorer', now: 'Medium'),
+    'challenge.hard': (was: 'Local', now: 'Hard'),
     'challenge.genre.filtered.one': (
       was: '1 topic selected, so fewer facts are available.',
       now: '1 topic selected, so there are fewer stories.',
