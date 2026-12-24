@@ -168,6 +168,7 @@ class MapPage extends ConsumerStatefulWidget {
     this.onOpenDaily,
     this.onOpenFact,
     this.onHideDailyToday,
+    this.isPlanning = false,
     this.now,
     this.buildBalloonImages = buildFactBalloonImages,
     super.key,
@@ -263,6 +264,11 @@ class MapPage extends ConsumerStatefulWidget {
   /// „Für heute ausblenden“ an der Karte unten (P54). Den Tag merkt sich
   /// `daily`, die Komposition reicht nur den Tipp weiter.
   final VoidCallback? onHideDailyToday;
+
+  /// Ob über der Karte gerade etwas eingerichtet wird, siehe
+  /// [MapTopChrome.isPlanning] (P133). Den Zustand hält die Shell, denn auch
+  /// ihre Leiste geht dann weg.
+  final bool isPlanning;
 
   /// Die Uhr des Kompass-Wachhunds, siehe `_MapPageState._now`.
   ///
@@ -1525,6 +1531,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           onOpenKiosk: widget.onOpenKiosk,
           isGuest: ref.watch(progressionAccountProvider) == null,
           onCreateAccount: widget.onCreateAccount,
+          isPlanning: widget.isPlanning,
           mode: mode,
           showModeToggle:
               MapMode.switcherVisible ||
