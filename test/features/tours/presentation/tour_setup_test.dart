@@ -256,13 +256,14 @@ void main() {
       phone.firstFix = null;
       await phone.pump(tester);
       await tapText(tester, 'Weiter');
-      final Finder row = find.ancestor(
-        of: find.text('Marienplatz'),
-        matching: find.byType(StepChoice),
+      final Finder icon = find.byIcon(Icons.place_outlined).first;
+      final StepChoice row = tester.widget<StepChoice>(
+        find.ancestor(of: icon, matching: find.byType(StepChoice)),
       );
+      expect(row.detail, isNull);
       expect(
-        tester.getCenter(find.text('Marienplatz')).dy,
-        moreOrLessEquals(tester.getCenter(row).dy, epsilon: 1),
+        tester.getCenter(find.text(row.title)).dy,
+        moreOrLessEquals(tester.getCenter(icon).dy, epsilon: 1),
       );
     });
 
