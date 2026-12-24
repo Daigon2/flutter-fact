@@ -14,7 +14,6 @@
 ///   `MapTopChrome.isDark`).
 library;
 
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:fact_app/core/theme/typography.dart';
@@ -35,11 +34,6 @@ class FactNextPill extends StatelessWidget {
 
   /// `right: 12`, `screen-map.jsx:5963`.
   static const double rightInset = 12;
-
-  /// `bottom: calc(max(24px, env(safe-area-inset-bottom, 0px)) + 74px)`,
-  /// `:5963`. Vier Pixel höher als die aufgeklappte Karte.
-  static double bottomOffsetFor(double safeAreaBottom) =>
-      math.max(24, safeAreaBottom) + 74;
 
   /// `minHeight: 48`, `:5964`.
   static const double minHeight = 48;

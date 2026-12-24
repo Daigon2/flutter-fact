@@ -55,10 +55,6 @@ class TourWalkCard extends StatelessWidget {
   /// Der Abstand zu den Seiten, wie bei der Karte zum Ballon.
   static const double sideInset = 10;
 
-  /// Der Abstand nach unten, wie bei der Karte zum Ballon. Darunter bleibt die
-  /// Quellenangabe der Karte lesbar.
-  static double bottomInset(double safeBottom) => math.max(24, safeBottom) + 70;
-
   /// Fließtext auf der Karte.
   static final TextStyle text = FactTypography.bodyText.copyWith(
     fontSize: 14,
@@ -78,19 +74,23 @@ class TourWalkCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final MediaQueryData media = MediaQuery.of(context);
-    final double bottom = bottomInset(media.padding.bottom);
     final bool isLarge = hasTourLargeText(context);
     final Widget heading = Semantics(
       header: true,
       child: WholeWordText(title, style: _title),
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(sideInset, 0, sideInset, bottom),
+      padding: EdgeInsets.fromLTRB(
+        sideInset,
+        0,
+        sideInset,
+        mapCardBottom(media.padding.bottom),
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: mapCardMaxHeight(
             screenHeight: media.size.height,
-            bottomOffset: bottom,
+            barHeight: media.padding.bottom,
           ),
         ),
         child: DecoratedBox(

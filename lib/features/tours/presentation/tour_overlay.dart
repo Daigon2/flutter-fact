@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:fact_app/core/anchors/anchor_id.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
@@ -37,6 +38,7 @@ class TourOverlay extends ConsumerStatefulWidget {
     required this.attribution,
     this.mapTop = 0,
     this.map = const TourMapLink(),
+    this.cardAnchor,
     super.key,
   });
 
@@ -64,6 +66,9 @@ class TourOverlay extends ConsumerStatefulWidget {
 
   /// Was die übrige Karte unterwegs beiträgt.
   final TourMapLink map;
+
+  /// Unter welcher Kennung sich meldet, was unterwegs unten steht.
+  final AnchorId? cardAnchor;
 
   @override
   ConsumerState<TourOverlay> createState() => _TourOverlayState();
@@ -204,6 +209,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
         if (isUnderway)
           TourUnderway(
             map: widget.map,
+            cardAnchor: widget.cardAnchor,
             onPlanAgain: widget.onPlanAgain,
             onAskLocation: widget.onAskLocation,
           ),
