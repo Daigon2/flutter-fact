@@ -38,11 +38,22 @@ Dazu räumt `accountDataWipeGuardProvider` (`lib/app/account/`) beim Verlassen
 eines Kontos dessen Schlüssel am Gerät ab und setzt die Jagd im Speicher
 zurück.
 
+**Seit P121 (E-690) kommt es darauf an, wer die Sitzung beendet.** Tippt jemand
+auf Abmelden, geht alles, und die Rückfrage sagt es vorher. Beendet sie der
+Server (Passwort auf einem anderen Gerät geändert) oder meldet ein Link ein
+anderes Konto an, geht nur, was der Server auch hat (`serverCopyKeys`). Was es
+nur auf dem Handy gibt (`deviceOnlyKeys`: Entwürfe, Jagd, Rundgang,
+Lese-Serie, Reiseliste und Ähnliches), bleibt unter dem Schlüssel des Kontos
+liegen. Den Unterschied kennt `fact_signed_in_account`: der Knopf löscht den
+Eintrag vor dem Abmelden, sonst bleibt er stehen, und die App öffnet die
+Anmeldung mit einem Hinweis. Ohne Netz endet keine Sitzung, das prüft
+`session_end_reasons_test.dart` mit dem echten Client.
+
 ## Inventur
 
-A auf Gast und A direkt auf B, beide Wege in
-`test/app/account/account_switch_test.dart` (Gruppen „A, Abmelden, Gast“ und
-„A direkt auf B“). Jeder Test liest erst die Daten von A und dann denselben
+A auf Gast und A direkt auf B, alle Wege in
+`test/app/account/account_switch_test.dart` (Gruppen „A, Abmelden, Gast“,
+„A, Ende von außen, Gast“ und „A direkt auf B“). Jeder Test liest erst die Daten von A und dann denselben
 Weg nach dem Wechsel.
 
 | Zustand | Wie er zurückgesetzt wird | Test |
@@ -69,6 +80,8 @@ Weg nach dem Wechsel.
 | `huntResumedProvider` (Meldung „Jagd fortgesetzt“) | **Leck, behoben:** hing an nichts; beobachtet jetzt den Schlüssel (3) | „Hinweis „Jagd fortgesetzt“: huntResumedProvider“ |
 | `passwordRecoveryProvider` | fällt mit dem Ende der Sitzung; ein Merker, keine Daten | `new_password_notifier_test.dart`: „fällt mit dem Ende der Sitzung, …“ |
 | Gerät: `fact_collected.<Konto>`, `fact_saved.<Konto>`, `fact_active_challenge.<Konto>` | `accountDataWipeGuardProvider` löscht beim Verlassen | `account_data_wipe_test.dart` |
+| `readDaysProvider`, `readingStreakProvider` (Lese-Serie, E-690) | beobachtet den Schlüssel (3), Speicher je Konto (`fact_read_days.<Konto>`); die Tage eines Gastes gehen beim Anmelden mit | `session_end_test.dart` |
+| `endedSessionProvider`, `fact_signed_in_account` (E-690) | fällt mit dem Anmelden oder wenn der Hinweis gelesen ist; trägt nur die Kennung | `session_end_test.dart`, `session_end_app_test.dart` |
 | `equippedItemKeysProvider`, `ownedItemKeysProvider`, das letzte bekannte Outfit (P121, E-554) | Familie je Konto (1), Speicher je Konto (`fact_last_outfit.<Konto>`) über `accountScopedKeys` | `last_standing_test.dart`, Gruppe „Outfit“; `account_data_wipe_test.dart` |
 | `kioskNudgeProvider` (P131e), Hinweis auf den Kiosk | beobachtet den Schlüssel (3), Speicher je Konto über `accountScopedKeys` | `kiosk_nudge_provider_test.dart`: „das nächste Konto am selben Gerät bekommt seinen eigenen“ |
 | `creatorDraftProvider` (P66) | Speicher je Konto, `accountScopedKeys` | „Creator-Entwurf: creatorDraftProvider“ |

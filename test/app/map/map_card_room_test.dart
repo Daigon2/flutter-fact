@@ -73,6 +73,27 @@ void main() {
     }
   }
 
+  // Halber Bildschirm (E-682): die Karte reicht bis zum Standortknopf hinauf.
+  for (final MainScreen screen in const <MainScreen>[
+    MainScreen.mapCollect,
+    MainScreen.mapDaily,
+    MainScreen.mapHunt,
+    MainScreen.mapNudge,
+  ]) {
+    testWidgets('${screen.name}: auf einem geteilten Bildschirm liegt der '
+        'Standortknopf nicht auf der Karte', (WidgetTester tester) async {
+      final ProviderContainer app = await showMainScreen(
+        tester,
+        screen,
+        size: const Size(411, 430),
+      );
+      final Rect button = tester.getRect(find.byType(MapCompassButton));
+      expect(bottomCardRects(tester).single.overlaps(button), isFalse);
+      expect(tester.takeException(), isNull);
+      await leaveMainScreen(tester, app);
+    });
+  }
+
   testWidgets(
     '„Rätsel öffnen“ ist auch bei dreifacher Schrift ohne Rollen da',
     (WidgetTester tester) async {

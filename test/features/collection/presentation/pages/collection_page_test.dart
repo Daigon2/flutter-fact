@@ -787,15 +787,25 @@ void main() {
 
     expect(find.byKey(CollectionPage.loadingKey), findsNothing);
     expect(
-      find.text(AppStrings.of(AppLanguage.de).text('library.loadFailed')),
+      find.textContaining(
+        AppStrings.of(AppLanguage.de).text('library.loadFailed'),
+      ),
       findsOneWidget,
     );
+    // Wie viele es sind, weiß hier niemand (E-681).
+    final String tapHint = AppStrings.of(
+      AppLanguage.de,
+    ).text('wallet.shelfTap');
+    expect(find.text('0 Bände'), findsNothing);
+    expect(find.text(tapHint), findsNothing);
 
     online = true;
     await tester.tap(find.byKey(CollectionPage.retryKey));
     await tester.pumpAndSettle();
 
     expect(find.byType(LibraryBookSpine), findsOneWidget);
+    expect(find.text('1 Band'), findsOneWidget);
+    expect(find.text(tapHint), findsOneWidget);
     expect(find.byKey(CollectionPage.retryKey), findsNothing);
   });
 

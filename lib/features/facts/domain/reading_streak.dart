@@ -103,26 +103,27 @@ int readingStreak(Set<ReadDay> days, {required DateTime now}) {
 /// Synchron lesbar wie die übrigen Gerätespeicher: der Pass zeigt die Serie
 /// beim ersten Frame.
 abstract interface class ReadDaysStore {
-  /// Die gemerkten Tage.
-  Set<ReadDay> read();
+  /// Die gemerkten Tage von [account], `null` ist der Gast.
+  Set<ReadDay> read(String? account);
 
-  /// Speichert [days]. Wirft nicht.
-  Future<void> write(Set<ReadDay> days);
+  /// Speichert [days] für [account]. Wirft nicht.
+  Future<void> write(String? account, Set<ReadDay> days);
 }
 
 /// Flüchtige Ablage, Vorgabe für Tests.
 class InMemoryReadDaysStore implements ReadDaysStore {
-  /// [days] ist der Startwert.
+  /// [days] ist der Startwert des Gastes; wer angemeldet ist, übernimmt ihn.
   InMemoryReadDaysStore([Set<ReadDay> days = const <ReadDay>{}])
-    : _days = Set<ReadDay>.of(days);
+    : _days = <String?, Set<ReadDay>>{null: Set<ReadDay>.of(days)};
 
-  Set<ReadDay> _days;
-
-  @override
-  Set<ReadDay> read() => Set<ReadDay>.unmodifiable(_days);
+  final Map<String?, Set<ReadDay>> _days;
 
   @override
-  Future<void> write(Set<ReadDay> days) async {
-    _days = Set<ReadDay>.of(days);
+  Set<ReadDay> read(String? account) =>
+      Set<ReadDay>.unmodifiable(_days[account] ?? const <ReadDay>{});
+
+  @override
+  Future<void> write(String? account, Set<ReadDay> days) async {
+    _days[account] = Set<ReadDay>.of(days);
   }
 }

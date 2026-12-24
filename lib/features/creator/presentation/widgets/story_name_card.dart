@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/story_name_providers.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
@@ -93,12 +94,14 @@ class StoryNameCard extends ConsumerWidget {
                 child: Row(
                   children: <Widget>[
                     Expanded(
-                      child: Text(
-                        strings.text('creator.byline.label'),
-                        style: FactTypography.heading.copyWith(
-                          fontSize: 16,
-                          height: 1.25,
-                          color: colors.ink,
+                      child: KeepWordsWhole(
+                        child: Text(
+                          strings.text('creator.byline.label'),
+                          style: FactTypography.heading.copyWith(
+                            fontSize: 16,
+                            height: 1.25,
+                            color: colors.ink,
+                          ),
                         ),
                       ),
                     ),
@@ -151,29 +154,40 @@ class StoryNameCard extends ConsumerWidget {
                 ),
                 if (isHidden) ...<Widget>[
                   const SizedBox(height: 8),
-                  Text(
-                    strings.text('creator.byline.blocked'),
-                    style: creatorText(colors, 13).copyWith(color: colors.ink),
+                  KeepWordsWhole(
+                    child: Text(
+                      strings.text('creator.byline.blocked'),
+                      style: creatorText(
+                        colors,
+                        13,
+                      ).copyWith(color: colors.ink),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 10),
-                Text(detail, style: creatorText(colors, 13)),
+                KeepWordsWhole(
+                  child: Text(detail, style: creatorText(colors, 13)),
+                ),
                 if (warnsOfBlock) ...<Widget>[
                   const SizedBox(height: 6),
-                  Text(
-                    strings.text('creator.byline.block'),
-                    style: creatorText(colors, 13),
+                  KeepWordsWhole(
+                    child: Text(
+                      strings.text('creator.byline.block'),
+                      style: creatorText(colors, 13),
+                    ),
                   ),
                 ],
                 if (trouble case final String trouble) ...<Widget>[
                   const SizedBox(height: 10),
                   Semantics(
                     liveRegion: true,
-                    child: Text(
-                      trouble,
-                      style: creatorText(
-                        colors,
-                      ).copyWith(color: colors.redText),
+                    child: KeepWordsWhole(
+                      child: Text(
+                        trouble,
+                        style: creatorText(
+                          colors,
+                        ).copyWith(color: colors.redText),
+                      ),
                     ),
                   ),
                 ],
@@ -187,7 +201,9 @@ class StoryNameCard extends ConsumerWidget {
                       padding: EdgeInsets.zero,
                       textStyle: FactTypography.emphasis.copyWith(fontSize: 14),
                     ),
-                    child: Text(strings.text('creator.locationRetry')),
+                    child: KeepWordsWhole(
+                      child: Text(strings.text('creator.locationRetry')),
+                    ),
                   ),
               ],
             ),
@@ -218,12 +234,14 @@ class _Nameplate extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-        child: Text(
-          text,
-          style: FactTypography.heading.copyWith(
-            fontSize: 14,
-            height: 1.3,
-            color: isNamed ? colors.ink : colors.ink2,
+        child: KeepWordsWhole(
+          child: Text(
+            text,
+            style: FactTypography.heading.copyWith(
+              fontSize: 14,
+              height: 1.3,
+              color: isNamed ? colors.ink : colors.ink2,
+            ),
           ),
         ),
       ),
@@ -257,9 +275,11 @@ class StoryCoins extends ConsumerWidget {
       ),
       const SizedBox(width: 10),
       Expanded(
-        child: Text(
-          ref.watch(appStringsProvider).plural('creator.coins', coins),
-          style: creatorText(context.factColors),
+        child: KeepWordsWhole(
+          child: Text(
+            ref.watch(appStringsProvider).plural('creator.coins', coins),
+            style: creatorText(context.factColors),
+          ),
         ),
       ),
     ],
@@ -286,13 +306,15 @@ class _Coin extends StatelessWidget {
         BoxShadow(color: Color(0xFFC49A0A), offset: Offset(0, 2)),
       ],
     ),
-    child: Text(
-      '!',
-      style: FactTypography.emphasis.copyWith(
-        fontSize: 11,
-        color: const Color(0xFF7A5C00),
+    child: KeepWordsWhole(
+      child: Text(
+        '!',
+        style: FactTypography.emphasis.copyWith(
+          fontSize: 11,
+          color: const Color(0xFF7A5C00),
+        ),
+        textScaler: TextScaler.noScaling,
       ),
-      textScaler: TextScaler.noScaling,
     ),
   );
 }

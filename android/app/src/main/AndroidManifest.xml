@@ -9,8 +9,15 @@
          erst mit dem Paket, das sie braucht. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- P121 (E-692): keine Sicherung. Die Sitzung liegt in derselben Datei
+         wie alles, was sich die App merkt (FlutterSharedPreferences.xml);
+         einzeln ausnehmen kann Android nur Dateien. allowBackup gilt bis
+         Android 11 für alles, ab 12 nur noch für die Cloud, die Übertragung
+         auf ein neues Handy regeln dort die dataExtractionRules. -->
     <application
         android:label="FACT"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -23,6 +30,12 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize">
+            <!-- P121 (E-682): Android 16 übergeht screenOrientation auf
+                 Tablets und dreht die App ins Querformat, für das sie nicht
+                 gebaut ist. Diese Ausnahme endet, sobald targetSdk 37 ist. -->
+            <property
+                android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+                android:value="true"/>
             <!-- Specifies an Android theme to apply to this Activity as soon as
                  the Android process has started. This theme is visible to the user
                  while the Flutter UI initializes. After that, this theme continues

@@ -23,6 +23,7 @@ class LibraryShelfView extends ConsumerWidget {
   const LibraryShelfView({
     required this.volumes,
     this.moreVolumes = const <LibraryVolume>[],
+    this.isKnown = true,
     this.onOpenVolume,
     super.key,
   });
@@ -36,6 +37,10 @@ class LibraryShelfView extends ConsumerWidget {
 
   /// Die Bände, in Regalfolge.
   final List<LibraryVolume> volumes;
+
+  /// Ob [volumes] geladen ist. Sonst steht das Regal leer da, ohne „0 Bände“ und
+  /// ohne den Hinweis, auf einen Buchrücken zu tippen (P121, E-681).
+  final bool isKnown;
 
   /// Die Städte ohne Buch im Regal, für „N weitere Städte entdecken“.
   final List<LibraryVolume> moreVolumes;
@@ -96,16 +101,18 @@ class LibraryShelfView extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: tapHintSpacing),
-          Text(
-            strings.text('wallet.shelfTap'),
-            textAlign: TextAlign.center,
-            style: FactTypography.bodyText.copyWith(
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-              color: colors.ink2,
+          if (isKnown) ...<Widget>[
+            const SizedBox(height: tapHintSpacing),
+            Text(
+              strings.text('wallet.shelfTap'),
+              textAlign: TextAlign.center,
+              style: FactTypography.bodyText.copyWith(
+                fontWeight: FontWeight.w500,
+                fontSize: 12,
+                color: colors.ink2,
+              ),
             ),
-          ),
+          ],
           if (moreVolumes.isNotEmpty) ...<Widget>[
             const SizedBox(height: moreCitiesSpacing),
             LibraryMoreCities(volumes: moreVolumes, onOpen: onOpenVolume),
@@ -127,7 +134,7 @@ class LibraryShelfView extends ConsumerWidget {
     );
     final Widget count = Text(
       // Gezählt werden die Bände, nicht die Leerplätze.
-      strings.plural('wallet.volsN', volumes.length),
+      isKnown ? strings.plural('wallet.volsN', volumes.length) : '',
       style: FactTypography.heading.copyWith(
         fontWeight: FontWeight.w900,
         fontSize: 12,
