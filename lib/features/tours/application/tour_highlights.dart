@@ -7,13 +7,11 @@
 /// `tool/generate_curated_data.dart` und `tool/highlights.js`.
 library;
 
-import 'package:fact_app/features/city/application/current_city_providers.dart';
-import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/generated/highlights.g.dart';
-import 'package:fact_app/features/tours/application/tour_candidates.dart';
+import 'package:fact_app/features/tours/application/tour_city.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,26 +33,33 @@ final Provider<List<TourHighlightRecord>> tourHighlightRecordsProvider =
       ],
     );
 
-/// Die Geschichten, die Highlights sind, gesammelte eingeschlossen. Es zählen
-/// nur bestätigte Orte.
-final Provider<Set<FactId>> tourHighlightIdsProvider = Provider<Set<FactId>>((
-  ref,
+/// Die Geschichten, die Highlights sind, gesammelte eingeschlossen.
+final Provider<Set<FactId>> tourHighlightIdsProvider = Provider<Set<FactId>>(
+  (ref) => tourHighlightsIn(
+    ref.watch(allFactsProvider).value ?? const <Fact>[],
+    ref.watch(tourHighlightRecordsProvider),
+  ),
+);
+
+/// Welche von [facts] an einem der [records] liegen. Es zählen nur bestätigte
+/// Orte.
+Set<FactId> tourHighlightsIn(
+  List<Fact> facts,
+  List<TourHighlightRecord> records,
 ) {
   final List<MapPosition> places = <MapPosition>[
-    for (final TourHighlightRecord place in ref.watch(
-      tourHighlightRecordsProvider,
-    ))
+    for (final TourHighlightRecord place in records)
       if (place.isConfirmed ?? false)
         MapPosition(latitude: place.latitude, longitude: place.longitude),
   ];
-  if (places.isEmpty) {
-    return const <FactId>{};
-  }
-  return <FactId>{
-    for (final Fact fact in ref.watch(allFactsProvider).value ?? const <Fact>[])
-      if (fact.hasLocation && _isNear(tourStopPosition(fact), places)) fact.id,
-  };
-});
+  return places.isEmpty
+      ? const <FactId>{}
+      : <FactId>{
+          for (final Fact fact in facts)
+            if (fact.hasLocation && _isNear(tourStopPosition(fact), places))
+              fact.id,
+        };
+}
 
 bool _isNear(MapPosition at, List<MapPosition> places) => places.any(
   (MapPosition place) =>
@@ -62,25 +67,14 @@ bool _isNear(MapPosition at, List<MapPosition> places) => places.any(
       place.distanceInMetersTo(at) <= tourHighlightReachInMeters,
 );
 
-/// Die Stadt, für die jemand plant: in der er steht, sonst die der Karte.
-final Provider<City?> tourCityProvider = Provider<City?>(
-  (ref) => ref.watch(positionCityProvider) ?? ref.watch(currentCityProvider),
-);
-
 /// Ob es das Feld „Highlights“ gibt: Die Stadt hat noch genug davon für einen
 /// Rundgang.
 final Provider<bool> tourOffersHighlightsProvider = Provider<bool>((ref) {
-  final City? city = ref.watch(tourCityProvider);
   final Set<FactId> highlights = ref.watch(tourHighlightIdsProvider);
-  return city != null &&
-      highlights.isNotEmpty &&
+  return highlights.isNotEmpty &&
       ref
-              .watch(tourCandidatesProvider)
-              .where(
-                (Fact fact) =>
-                    highlights.contains(fact.id) &&
-                    (fact.city?.isIn(city.id, slug: city.slug) ?? false),
-              )
+              .watch(tourCityStoriesProvider)
+              .where((Fact fact) => highlights.contains(fact.id))
               .take(tourMinStops)
               .length ==
           tourMinStops;

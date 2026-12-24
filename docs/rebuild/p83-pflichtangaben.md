@@ -19,7 +19,7 @@ deshalb nicht aus der Quelle übernommen.
 | Lizenzen | Eintrag „Open-Source-Lizenzen“ | Flutters `showLicensePage` über dem ganzen Bildschirm, mit `FACT`, Version und dem Satz zu den Kartendaten als `applicationLegalese`. |
 | Bildnachweise | Eintrag „Bildnachweise“, seit P95 | alle Nachweise der Stadtbilder, `p95-stadtbilder.md`. Die Lizenzseite nennt seit P95 auch die Schriften und three.js. |
 | Version | letzte Zeile unter Rechtliches | „Version 1.0.0 (1)“. |
-| Kartennachweis | `MapAttribution` auf der Karte | „© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles“ (EN „contributors“), immer unten links über der Tab-Leiste. Ein Tipp öffnet `www.openstreetmap.org/copyright`. |
+| Kartennachweis | `MapAttribution` auf der Karte | „© OpenStreetMap · © OpenMapTiles“, unten links über der Tab-Leiste, nach fünf Sekunden nur noch ein „i“ (E-753). Ein Tipp auf den Text öffnet `www.openstreetmap.org/copyright`. |
 | Standort-Satz | `map.locPrime.details`, seit J173 hinter dem Link auf der Erklärkarte | nennt Sammeln und Einreichen, verspricht kein „nicht gespeichert“ mehr (E-238). |
 
 Alle Texte DE und EN in `lib/core/localization/app_strings_supplement.dart`,
@@ -44,7 +44,7 @@ vorläufig (J84). Der Eintrag „Impressum“ nutzt den PWA-Schlüssel
    `test/app/app_version_test.dart` hält sie an `version:` in `pubspec.yaml`.
    Folge für P82: die Version immer in `pubspec.yaml` heben, nie nur per
    `--build-name`.
-4. **Kartennachweis als eigene Zeile, kein zweites „i“.** MapLibre zeigt nur
+4. **Kartennachweis als eigene Zeile** (seit dem 24.12.2026 klappt sie zu einem eigenen „i“ zusammen, E-753)**.** MapLibre zeigt nur
    einen Knopf „i“ mit Dialog, und der liegt unter der Tab-Leiste (E-248).
    Abschalten lässt er sich aus Dart nicht. Die eigene Zeile verdoppelt ihn
    nicht, sie zeigt, was er verbirgt. `© OpenMapTiles` steht mit, weil die

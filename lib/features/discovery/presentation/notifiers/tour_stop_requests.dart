@@ -5,27 +5,42 @@
 /// `map_flight_requests.dart`.
 library;
 
+import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Eine Bitte zu einem Stopp. Zweimal dieselbe ist zweimal gewünscht, darum
+/// Unter dieser Kennung läuft der Weg zurück zum Start. Er führt zu keinem
+/// Fakt.
+const String tourHomeWayId = 'tour-start';
+
+/// Eine Bitte des Rundgangs. Zweimal dieselbe ist zweimal gewünscht, darum
 /// ohne `==`.
-sealed class TourStopRequest {
-  TourStopRequest(this.factId);
+sealed class TourStopRequest {}
+
+/// Den Weg zeigen, oder ausblenden, wenn er schon da ist.
+final class TourStopWay extends TourStopRequest {
+  /// Erzeugt die Bitte.
+  TourStopWay(this.factId);
 
   /// Welcher Fakt.
   final int factId;
 }
 
-/// Den Weg zeigen, oder ausblenden, wenn er schon da ist.
-final class TourStopWay extends TourStopRequest {
-  /// Erzeugt die Bitte.
-  TourStopWay(super.factId);
-}
-
 /// Einsammeln, als hätte jemand den Ballon angetippt.
 final class TourStopCollect extends TourStopRequest {
   /// Erzeugt die Bitte.
-  TourStopCollect(super.factId);
+  TourStopCollect(this.factId);
+
+  /// Welcher Fakt.
+  final int factId;
+}
+
+/// Den Weg zurück zum Start zeigen oder ausblenden (P142).
+final class TourHomeWay extends TourStopRequest {
+  /// Erzeugt die Bitte.
+  TourHomeWay(this.start);
+
+  /// Wohin. Der Ort geht an den Server, der Aufrufer hat ihn schon gerundet.
+  final MapPosition start;
 }
 
 /// Die letzte Bitte.
@@ -42,6 +57,9 @@ class TourStopRequestNotifier extends Notifier<TourStopRequest?> {
 
   /// Bittet um den Weg.
   void toggleWay(int factId) => state = TourStopWay(factId);
+
+  /// Bittet um den Weg zurück nach [start].
+  void toggleHomeWay(MapPosition start) => state = TourHomeWay(start);
 
   /// Bittet ums Einsammeln.
   void collect(int factId) => state = TourStopCollect(factId);

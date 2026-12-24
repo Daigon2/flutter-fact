@@ -440,11 +440,7 @@ void main() {
 
     test('eine Änderung vergisst die gewünschten Highlights nicht', () {
       final TourPlan plan = planned(120, highlights: tenth);
-      final TourPlan next = editTour(
-        plan,
-        RemoveTourStop(plan.stops.first.id),
-        facts,
-      );
+      final TourPlan next = withoutTourStop(plan, plan.stops.first.id);
       expect(next.highlights, tenth);
       expect(next.matchingStops, next.stops.length);
     });
@@ -459,66 +455,29 @@ void main() {
   });
 
   group('Stopps ändern', () {
-    test('P13 und P14: entfernt bleibt entfernt, auch bei „+ 1“', () {
+    test('P13: ein entfernter Stopp fehlt, die übrigen bleiben', () {
       final TourPlan before = planned(90);
-      final TourPlan removed = editTour(
-        before,
-        const RemoveTourStop(FactId(107)),
-        facts,
-      );
+      final TourPlan removed = withoutTourStop(before, const FactId(107));
       expect(ids(removed), <int>[106, 84, 174, 256, 198, 40]);
       expect(removed.totalMinutes, closeTo(71.58, 0.1));
       expect(removed.removed, <FactId>{const FactId(107)});
-
-      final TourPlan more = editTour(removed, const AddTourStop(), facts);
-      expect(ids(more), <int>[106, 84, 174, 231, 256, 198, 40]);
-      expect(more.totalMinutes, closeTo(85.23, 0.1));
-      expect(more.removed, removed.removed);
       expect(before.stops, hasLength(7));
-    });
-
-    test('P15: „+ 1“ bis nichts mehr geht, höchstens 20 Stopps', () {
-      TourPlan plan = planned(90);
-      int added = 0;
-      while (added <= 20) {
-        final TourPlan next = editTour(plan, const AddTourStop(), facts);
-        if (identical(next, plan)) {
-          break;
-        }
-        plan = next;
-        added++;
-      }
-      expect(added, 13);
-      expect(plan.stops, hasLength(20));
-      expect(plan.totalMinutes, closeTo(209.69, 0.1));
-    });
-
-    test('P15: nichts in Reichweite lässt den Plan stehen', () {
-      final TourPlan plan = planned(90);
-      final Fact far = factAt(999, north: 9000);
-      expect(
-        editTour(plan, const AddTourStop(), <Fact>[...plan.stops, far]),
-        same(plan),
-      );
     });
 
     test('P16: drei Stopps bleiben, sonst ist es kein Rundgang mehr', () {
       TourPlan plan = planned(90);
       for (int left = plan.stops.length - 1; left >= 3; left--) {
-        plan = editTour(plan, RemoveTourStop(plan.stops.first.id), facts);
+        plan = withoutTourStop(plan, plan.stops.first.id);
         expect(plan.stops, hasLength(left));
       }
       for (final Fact stop in plan.stops) {
-        expect(editTour(plan, RemoveTourStop(stop.id), facts), same(plan));
+        expect(withoutTourStop(plan, stop.id), same(plan));
       }
     });
 
     test('ein fremder Stopp ändert nichts', () {
       final TourPlan plan = planned(90);
-      expect(
-        editTour(plan, const RemoveTourStop(FactId(1)), facts),
-        same(plan),
-      );
+      expect(withoutTourStop(plan, const FactId(1)), same(plan));
     });
   });
 
@@ -542,6 +501,89 @@ void main() {
       ],
       <int>[1, 6],
     );
+  });
+
+  group('E-795: mehr Zeit nimmt keinen Rundgang weg', () {
+    test('vier Geschichten in 400 m reichen auch für vier Stunden', () {
+      final List<Fact> close = <Fact>[
+        for (int n = 1; n <= 4; n++) factAt(n, north: 100.0 * n),
+      ];
+      for (int minutes = 40; minutes <= 240; minutes += 10) {
+        expect(
+          planned(minutes, from: close).stops,
+          hasLength(4),
+          reason: '$minutes Minuten',
+        );
+      }
+    });
+
+    test('in keiner von hundert dünnen Gegenden', () {
+      int poor = 0;
+      for (int seed = 1; seed <= 100; seed++) {
+        final List<Fact> pool = referenceFacts(
+          3 + seed % 12,
+          200.0 + 70 * (seed % 25),
+          seed: seed,
+        );
+        for (final Set<FactTopic> topics in <Set<FactTopic>>[
+          const <FactTopic>{},
+          const <FactTopic>{FactTopic.history},
+        ]) {
+          bool hadOne = false;
+          for (int minutes = 40; minutes <= 240; minutes += 10) {
+            final TourProposal answer = propose(
+              minutes,
+              start: center,
+              topics: topics,
+              from: pool,
+            );
+            if (hadOne) {
+              expect(
+                answer,
+                isA<TourPlanned>(),
+                reason: 'Gegend $seed, $minutes Minuten, $topics',
+              );
+            }
+            if (answer case TourPlanned(:final TourPlan plan)) {
+              hadOne = true;
+              expect(plan.totalMinutes, lessThanOrEqualTo(minutes));
+            } else if (answer case TooFewStories(
+              :final int enoughFromMinutes?,
+            )) {
+              expect(
+                propose(
+                  enoughFromMinutes,
+                  start: center,
+                  topics: topics,
+                  from: pool,
+                ),
+                isA<TourPlanned>(),
+              );
+            } else {
+              poor++;
+            }
+          }
+        }
+      }
+      // Sonst wäre keine der Gegenden dünn gewesen.
+      expect(poor, greaterThan(0));
+    });
+
+    test('dafür kommen keine fremden Themen dazu', () {
+      final List<Fact> pool = <Fact>[
+        for (int n = 1; n <= 6; n++)
+          factAt(n, north: 90.0 * n, categoryId: 'geo'),
+        for (int n = 1; n <= 6; n++)
+          factAt(10 + n, east: 90.0 * n, categoryId: 'hist'),
+      ];
+      final TourPlan plan = planned(
+        240,
+        topics: const <FactTopic>{FactTopic.nature},
+        from: pool,
+      );
+      expect(plan.stops, hasLength(6));
+      expect(plan.matchingStops, 6);
+    });
   });
 
   test('5.000 Fakten: dieselbe Route, ohne spürbare Wartezeit', () {

@@ -57,9 +57,9 @@ void main() {
       (branch.routes.single as GoRoute).path;
 
   test(
-    'der Routenbaum besteht aus einer Shell und sechzehn Seiten daneben',
+    'der Routenbaum besteht aus einer Shell und fünfzehn Seiten daneben',
     () {
-      expect($appRoutes, hasLength(17));
+      expect($appRoutes, hasLength(16));
       expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
     },
   );
@@ -90,7 +90,6 @@ void main() {
       // P66: der Creator, ein Vollbild über dem Profil.
       '/creator',
       // P125: der Startpunkt eines Rundgangs auf einer eigenen Karte.
-      '/tour-start',
       // P107: eine eigene Geschichte lesen, ebenso.
       '/my-story/:submissionId',
       // P44b: der Kiosk, ebenso.
