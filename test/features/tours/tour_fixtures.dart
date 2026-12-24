@@ -54,7 +54,7 @@ Fact factAt(
 TourHighlightRecord highlightAt({
   double north = 0,
   double east = 0,
-  bool? isConfirmed = true,
+  bool isConfirmed = true,
 }) {
   final FactCoordinates at = factAt(1, north: north, east: east).coordinates!;
   return (
