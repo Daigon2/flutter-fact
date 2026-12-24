@@ -1458,9 +1458,14 @@ class _MapPageState extends ConsumerState<MapPage> {
           right: mapCreditButtonInset + mapCreditButtonSize,
           bottom:
               MediaQuery.paddingOf(context).bottom + MapAttribution.bottomGap,
-          child: const Align(
+          child: Align(
             alignment: Alignment.bottomLeft,
-            child: MapAttribution(),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: MapAttribution.maxHeight,
+              ),
+              child: const MapAttribution(),
+            ),
           ),
         ),
         // Die Jagd-Pille, `screen-map.jsx:1011-1135`: über der Tab-Leiste und

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -52,6 +53,16 @@ class MapAttribution extends ConsumerWidget {
   /// Abstand über der Tab-Leiste.
   static const double bottomGap = 4;
 
+  /// So hoch darf er höchstens werden, wo über ihm Karten und Pillen stehen.
+  /// Die beginnen 70 über der Tab-Leiste (`FactTeaserCard.bottomOffsetFor`).
+  static const double maxHeight = 60;
+
+  static const double _fontSize = 11;
+  static const EdgeInsets _padding = EdgeInsets.symmetric(
+    horizontal: 4,
+    vertical: 2,
+  );
+
   /// Abstand zum linken Rand, bündig mit der Tab-Leiste
   /// (`FloatingTabBar.sideInset`).
   static const double sideInset = 12;
@@ -82,6 +93,38 @@ class MapAttribution extends ConsumerWidget {
       );
   }
 
+  /// Die Schriftgröße des Geräts, höchstens so weit verkleinert, dass der ganze
+  /// Nachweis in [limits] passt, und nie unter seine Größe ohne Vergrößerung.
+  ///
+  /// Umbrechen allein reicht nicht: bei doppelter Schrift waren es vier Zeilen,
+  /// und die lagen über „Einsammeln“ (E-612). Kürzen geht auch nicht, die
+  /// Lizenz verlangt den ganzen Nachweis.
+  static double _fittingSize(
+    BuildContext context,
+    String label,
+    TextStyle style,
+    BoxConstraints limits,
+  ) {
+    double size = MediaQuery.textScalerOf(context).scale(_fontSize);
+    if (!limits.hasBoundedHeight || !limits.hasBoundedWidth) return size;
+    final TextPainter painter = TextPainter(
+      textDirection: Directionality.of(context),
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    while (size > _fontSize) {
+      painter
+        ..text = TextSpan(
+          text: label,
+          style: style.copyWith(fontSize: size),
+        )
+        ..layout(maxWidth: limits.maxWidth - _padding.horizontal);
+      if (painter.height <= limits.maxHeight - _padding.vertical) break;
+      size = math.max(_fontSize, size - 0.5);
+    }
+    painter.dispose();
+    return size;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
@@ -95,6 +138,13 @@ class MapAttribution extends ConsumerWidget {
         '${showsRoute ? '$routeCredit · ' : ''}'
         '${strings.text('map.attribution.osm')} · $tileProvider · '
         '$schemaCredit';
+    final TextStyle style = FactTypography.bodyText.copyWith(
+      height: 1.3,
+      // Etwas enger, damit die Zeile mit 11 Pixeln auf 390
+      // neben den Knopf passt (E-248).
+      letterSpacing: -0.1,
+      color: colors.ink2,
+    );
     return Semantics(
       link: true,
       container: true,
@@ -108,28 +158,26 @@ class MapAttribution extends ConsumerWidget {
         // 48 hoch für den Finger, sichtbar ist nur die schmale Zeile darin.
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.surface.withValues(alpha: 0.9),
-                borderRadius: const BorderRadius.all(Radius.circular(6)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                // Ohne Kürzen: bei großer Schrift bricht die Zeile um, statt
-                // den Nachweis abzuschneiden.
-                child: Text(
-                  label,
-                  style: FactTypography.bodyText.copyWith(
-                    fontSize: 11,
-                    height: 1.3,
-                    // Etwas enger, damit die Zeile mit 11 Pixeln auf 390
-                    // neben den Knopf passt (E-248).
-                    letterSpacing: -0.1,
-                    color: colors.ink2,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints limits) => Align(
+              alignment: Alignment.bottomLeft,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.surface.withValues(alpha: 0.9),
+                  borderRadius: const BorderRadius.all(Radius.circular(6)),
+                ),
+                child: Padding(
+                  padding: _padding,
+                  // Ohne Kürzen: bei großer Schrift bricht die Zeile um, statt
+                  // den Nachweis abzuschneiden.
+                  child: Text(
+                    label,
+                    textScaler: TextScaler.noScaling,
+                    style: style.copyWith(
+                      fontSize: _fittingSize(context, label, style, limits),
+                    ),
                   ),
                 ),
               ),
