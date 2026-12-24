@@ -389,7 +389,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.fullReward': 'Ohne Tipp bringt dir das Rätsel {n} Coins.',
     // P121, E-637: nach einem Neustart, wenn schon einer verbraucht ist.
     'puzzle.oneTryLeft': 'Du hast noch einen Versuch.',
-    'puzzle.hint.buy': 'Tipp anzeigen (🪙 {price})',
+    'puzzle.hint.buy': 'Tipp anzeigen für {price}',
     'puzzle.hint.none': 'Zu diesem Rätsel gibt es keinen Tipp.',
     'puzzle.hint.priceChanged':
         'Der Preis hat sich gerade geändert. Bezahlt hast du nichts.',
@@ -2547,7 +2547,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.lowersReward': 'Each hint lowers your reward by {n} coins.',
     'puzzle.hint.fullReward': 'Without a hint, the puzzle earns you {n} coins.',
     'puzzle.oneTryLeft': 'You have one more try.',
-    'puzzle.hint.buy': 'Show a hint (🪙 {price})',
+    'puzzle.hint.buy': 'Show a hint for {price}',
     'puzzle.hint.none': 'There’s no hint for this puzzle.',
     'puzzle.hint.priceChanged':
         'The price has just changed. You haven’t paid anything.',

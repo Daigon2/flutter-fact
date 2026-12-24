@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/symbols.dart';
 import '../../../support/text_contrast.dart';
 
 /// Der Rahmen des Rätsel-Sheets, `02_Frontend/app/puzzle-sheet.jsx:204-283`.
@@ -175,8 +177,11 @@ void main() {
       await pumpSheet(tester, puzzle: puzzleFixture(type: 'tap-counter'));
 
       expect(
-        tester.widget<Text>(find.byKey(PuzzleSheet.typeIconKey)).data,
-        '👆',
+        find.descendant(
+          of: find.byKey(PuzzleSheet.typeIconKey),
+          matching: findSymbol(PlaySymbols.tapFinger),
+        ),
+        findsOneWidget,
       );
       expect(
         tester.widget<Text>(textAt(PuzzleSheet.typeLabelKey)).data,
@@ -353,14 +358,11 @@ void main() {
       );
       expect(label.shadows!.single.blurRadius, 0);
 
-      // `fontSize: 28` am Typsymbol, `:156`. Es traegt keine der Rollen aus
-      // `FactTypography`, die Groesse ist alles, was es hat.
+      // Das gezeichnete Zeichen nimmt etwas mehr als die 28 des Emojis,
+      // `:156`, weil es keinen Rand mitbringt.
       expect(
-        tester
-            .widget<Text>(find.byKey(PuzzleSheet.typeIconKey))
-            .style!
-            .fontSize,
-        28,
+        tester.getSize(find.byKey(PuzzleSheet.typeIconKey)),
+        const Size.square(32),
       );
     });
   });

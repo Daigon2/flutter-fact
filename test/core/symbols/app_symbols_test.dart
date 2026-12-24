@@ -5,6 +5,7 @@ import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,7 @@ void main() {
   const List<AppSymbol> all = <AppSymbol>[
     ...AppSymbols.all,
     ...BookSymbols.all,
+    ...PlaySymbols.all,
   ];
   test('jedes Zeichen hat einen eigenen Namen', () {
     final Set<String> names = <String>{
@@ -36,6 +38,7 @@ void main() {
     expect(AppSymbols.all, hasLength(39));
     expect(BookSymbols.all, hasLength(46));
     expect(BookSymbols.levels, hasLength(10));
+    expect(PlaySymbols.all, hasLength(15));
   });
 
   for (final AppSymbol symbol in all) {
