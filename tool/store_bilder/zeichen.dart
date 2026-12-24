@@ -10,10 +10,10 @@
 /// Zeichen stehen. Jetzt kommen Zeichen und Farben aus `FactCategory` und
 /// `AppSymbols`. Die Datei entsteht bei jedem Lauf neu und liegt nie im Repo.
 ///
-/// Drei Dinge hängen in der App an Flutter, das dieses Werkzeug nicht laden
-/// kann: [storeSymbolInBalloon], [storeCoin] und [storeTexts]. Sie stehen hier
-/// ein zweites Mal, und `test/tool/store_symbols_test.dart` vergleicht sie mit
-/// der App.
+/// Vier Dinge hängen in der App an Flutter, das dieses Werkzeug nicht laden
+/// kann: [storeSymbolInBalloon], [storeCoin], [storeTexts] und
+/// [storeMapCredits]. Sie stehen hier ein zweites Mal, und
+/// `test/tool/store_symbols_test.dart` vergleicht sie mit der App.
 library;
 
 import 'dart:convert';
@@ -22,6 +22,8 @@ import 'dart:io';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/text_symbols.dart';
+import 'package:fact_app/features/city/application/city_pictures.dart';
+import 'package:fact_app/features/city/domain/entities/city_picture.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 
 /// Kantenlänge des Zeichens im Verhältnis zum Ballon, `symbolInBalloon`.
@@ -51,8 +53,32 @@ const Map<String, Map<String, String>> storeTexts =
       },
     };
 
+/// Der Kartennachweis aus `MapAttribution`, in beiden Sprachen derselbe.
+const List<String> storeMapCredits = <String>[
+  '©\u00A0OpenStreetMap',
+  '©\u00A0OpenMapTiles',
+];
+
 /// Der Pfad der erzeugten Datei unter [out].
 String storeSymbolFile(String out) => '$out/teile/zeichen.js';
+
+/// Der Nachweis zum Stadtbild von München, Urheber und Lizenz aus der App.
+///
+/// Als kleines Vorschaubild zeigt die App das Foto ohne Namen, auf einem
+/// Store-Bild muss er trotzdem stehen (E-915).
+Map<String, List<String>> _photoCredit() {
+  final CityPicture picture = cityPicturesById['muenchen_1']!;
+  return <String, List<String>>{
+    for (final (String language, String word) in <(String, String)>[
+      ('de', 'Foto'),
+      ('en', 'Photo'),
+    ])
+      language: <String>[
+        '$word: ${picture.author},',
+        picture.license.shortName,
+      ],
+  };
+}
 
 /// Der Inhalt von `zeichen.js`.
 String storeSymbolScript() {
@@ -86,6 +112,8 @@ String storeSymbolScript() {
       'teile': _parts(TextSymbols.check),
     },
     'texte': storeTexts,
+    'nachweis': storeMapCredits,
+    'foto': _photoCredit(),
   };
   return 'const APP = ${jsonEncode(data)};\n';
 }
