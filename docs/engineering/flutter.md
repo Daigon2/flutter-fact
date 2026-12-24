@@ -105,6 +105,8 @@ Anything that triggers an action on tap uses a Material button or `TapArea`, nev
 not see one. `GestureDetector` stays for drags, zooming, swallowing taps and dismissing backdrops. A layer that covers a page
 without being a route wraps itself in `FocusTrap`. `test/app/accessibility/keyboard_test.dart` checks every main screen.
 
+A trailing “›” in a row is a `RowArrow`: it brings its gap to the text and sits on the middle of the row at any text size.
+
 ## 5. Build methods
 
 Keep `build` focused on structure.
