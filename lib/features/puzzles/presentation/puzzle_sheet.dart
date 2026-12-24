@@ -407,6 +407,7 @@ class PuzzleSheet extends ConsumerWidget {
   /// Der Schließknopf, `:140-147`.
   Widget _closeButton(AppStrings strings) {
     return Semantics(
+      container: true,
       button: true,
       label: strings.text('puzzle.close'),
       excludeSemantics: true,

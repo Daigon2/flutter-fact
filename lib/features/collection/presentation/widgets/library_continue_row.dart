@@ -41,6 +41,7 @@ class LibraryContinueRow extends ConsumerWidget {
         ),
         child: MergeSemantics(
           child: Semantics(
+            container: true,
             button: true,
             child: InkWell(
               onTap: onTap,

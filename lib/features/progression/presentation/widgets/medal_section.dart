@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -122,7 +123,9 @@ class MedalSection extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton(
               key: retryKey,
-              onPressed: () => ref.invalidate(myMedalsProvider(account)),
+              onPressed: () => ref
+                  .read(loadRecoveryProvider)
+                  .retryNow(also: myMedalsProvider(account)),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(48, 48),
                 foregroundColor: colors.ink,
@@ -199,8 +202,11 @@ class _MedalCard extends StatelessWidget {
     final MedalTier next = medal.tier == null
         ? MedalTier.bronze
         : MedalTier.values[(medal.tier!.index + 1).clamp(0, 3)];
+    void open() => unawaited(_showMedalSheet(context, medal, strings));
     return Semantics(
       button: true,
+      container: true,
+      onTap: open,
       label:
           '${strings.text('medal.detailAria', params: <String, String>{'name': name})}, '
           '${MedalLook.tierName(strings, medal.tier)}',
@@ -218,7 +224,7 @@ class _MedalCard extends StatelessWidget {
         child: InkWell(
           key: MedalSection.cardKey(medal.key),
           borderRadius: const BorderRadius.all(Radius.circular(16)),
-          onTap: () => unawaited(_showMedalSheet(context, medal, strings)),
+          onTap: open,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
             child: Column(

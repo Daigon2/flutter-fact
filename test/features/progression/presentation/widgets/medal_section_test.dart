@@ -353,7 +353,7 @@ void main() {
     await tester.tap(find.byKey(MedalSection.citiesToggleKey));
     await tester.pumpAndSettle();
     expect(find.text('Munich'), findsOneWidget);
-    expect(find.text('Bronze · 12 of 100 · next level at 25%'), findsOneWidget);
+    expect(find.text('Bronze · 12 of 100 · next tier at 25%'), findsOneWidget);
   });
 
   testWidgets('eine Medaille, die die App nicht kennt, zeigt ihren Titel', (

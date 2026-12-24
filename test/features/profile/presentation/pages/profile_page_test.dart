@@ -1314,7 +1314,7 @@ void main() {
               of: find.byType(FloatingTabBar),
               matching: find.text(
                 path == const CollectionRoute().location
-                    ? (language == AppLanguage.de ? 'Reisebuch' : 'Travel Book')
+                    ? (language == AppLanguage.de ? 'Reisebuch' : 'Travel book')
                     : (language == AppLanguage.de ? 'Spielen' : 'Play'),
               ),
             ),
@@ -1397,13 +1397,17 @@ void main() {
       expect(find.byType(NewPasswordPage), findsOneWidget);
     });
 
-    testWidgets('speichern führt auf die Karte', (WidgetTester tester) async {
+    testWidgets('speichern führt nach der Bestätigung auf die Karte', (
+      WidgetTester tester,
+    ) async {
       await openRecovery(tester);
       await fill(tester, 'neues1', 'neues1');
 
       await tapText(tester, 'Passwort speichern');
 
       expect(auth.updatedPasswords, <String>['neues1']);
+      expect(find.byType(NewPasswordPage), findsOneWidget);
+      await tapText(tester, 'Zur Karte');
       expect(find.byType(MapPage), findsOneWidget);
       expect(find.byType(NewPasswordPage), findsNothing);
     });

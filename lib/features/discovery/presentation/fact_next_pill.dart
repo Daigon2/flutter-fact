@@ -89,6 +89,8 @@ class FactNextPill extends StatelessWidget {
   Widget build(BuildContext context) {
     const BorderRadius radius = BorderRadius.all(Radius.circular(999));
     final Widget pill = Semantics(
+      container: true,
+      onTap: onTap,
       button: true,
       label: semanticLabel,
       excludeSemantics: true,

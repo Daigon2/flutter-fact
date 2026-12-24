@@ -61,6 +61,8 @@
 /// Aussage nicht sieht.
 library;
 
+import 'dart:async';
+
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
@@ -209,8 +211,8 @@ class HuntRunNotifier extends Notifier<HuntRun?> {
   /// da ist: [HuntRun.resume] baut den Plan aus [allFactsProvider] neu und
   /// prüft dabei, ob jeder Fakt und jedes Rätsel noch existiert. Fehlt
   /// etwas, wird die Jagd verworfen und der Speicher geleert (ADR-007:
-  /// prüfen, nicht reparieren). Lässt sich der Bestand gar nicht laden, bleibt
-  /// die Jagd gespeichert; der nächste Start versucht es wieder.
+  /// prüfen, nicht reparieren). Lässt sich der Bestand nicht laden, bleibt die
+  /// Jagd gespeichert und geht weiter, sobald er da ist (E-553).
   ///
   /// **Kontowechsel.** [build] beobachtet [huntAccountProvider] und läuft
   /// bei jedem Wechsel neu. Verlässt jemand ein Konto, ist dessen Jagd aus
@@ -238,10 +240,31 @@ class HuntRunNotifier extends Notifier<HuntRun?> {
     }
     final ActiveHunt? saved = store.readActiveHunt();
     if (saved != null) {
-      reportDetached(
-        _resume(saved, store, generation),
-        origin: 'challenges.hunt_resume',
-      );
+      // Ein Hörer und kein `.future`: ohne Netz endet das im Fehler, und die
+      // Fakten kommen später.
+      bool isResumed = false;
+      void resumeWith(AsyncValue<List<Fact>> facts) {
+        final List<Fact>? loaded = facts.value;
+        if (loaded == null || isResumed) {
+          return;
+        }
+        isResumed = true;
+        reportDetached(
+          _resume(saved, store, generation, loaded),
+          origin: 'challenges.hunt_resume',
+        );
+      }
+
+      ref.listen(allFactsProvider, (_, AsyncValue<List<Fact>> next) {
+        resumeWith(next);
+      });
+      // Sind die Fakten schon da, meldet sie niemand mehr. In [build] selbst
+      // darf der Zustand nicht gesetzt werden.
+      scheduleMicrotask(() {
+        if (ref.mounted && generation == _generation) {
+          resumeWith(ref.read(allFactsProvider));
+        }
+      });
     }
     return null;
   }
@@ -250,13 +273,8 @@ class HuntRunNotifier extends Notifier<HuntRun?> {
     ActiveHunt saved,
     ActiveHuntStore store,
     int generation,
+    List<Fact> facts,
   ) async {
-    final List<Fact> facts;
-    try {
-      facts = await ref.read(allFactsProvider.future);
-    } on Object {
-      return;
-    }
     if (!ref.mounted || generation != _generation || state != null) {
       return;
     }

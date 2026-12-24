@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_progress.dart';
@@ -31,20 +32,22 @@ final puzzleProgressProvider =
 /// Holt den Stand des angemeldeten Kontos, beim Start, nach dem Anmelden und
 /// bei jedem Kontowechsel. Die App-Wurzel hält ihn wach (`lib/app/app.dart`).
 ///
-/// Scheitert das Lesen, versucht Riverpod es mit wachsender Pause erneut. Bis
-/// dahin kann man alles spielen, der Server lehnt ab, was gesperrt ist.
+/// Scheitert das Lesen, wird es nachgeholt, sobald der Server wieder zu
+/// erreichen ist. Bis dahin kann man alles spielen, der Server lehnt ab, was
+/// gesperrt ist.
 final puzzleProgressSyncProvider = FutureProvider<void>((ref) async {
   final String? account = ref.watch(progressionAccountProvider);
   if (account == null) {
     return;
   }
-  final List<PuzzleProgress> known = await ref
-      .watch(puzzleRepositoryProvider)
-      .myProgress();
+  final List<PuzzleProgress> known = await loadWithRecovery(
+    ref,
+    () => ref.watch(puzzleRepositoryProvider).myProgress(),
+  );
   if (ref.mounted) {
     ref.read(puzzleProgressProvider(account).notifier).complete(known);
   }
-});
+}, retry: leaveToLoadRecovery);
 
 /// Besitzer von [puzzleProgressProvider].
 class PuzzleProgressNotifier extends Notifier<PuzzleProgressBook> {

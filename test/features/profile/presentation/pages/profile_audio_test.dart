@@ -243,6 +243,30 @@ void main() {
       expect(find.text('Stimme'), findsNothing);
     });
 
+    testWidgets('die Kennungen von Android werden lesbar (P121, E-558)', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        voices: const <SpeechVoice>[
+          SpeechVoice(name: 'de-de-x-nfh-local', locale: 'de-DE'),
+          SpeechVoice(
+            name: 'de-de-x-nfh-network',
+            locale: 'de-DE',
+            requiresNetwork: true,
+          ),
+          SpeechVoice(name: 'de-at-x-abc-local', locale: 'de-AT'),
+        ],
+      );
+      await openAudio(tester);
+      await tapVisible(tester, find.byType(DropdownButton<String>));
+
+      expect(find.textContaining('-x-'), findsNothing);
+      expect(find.text('Stimme 1 · österreichisch'), findsWidgets);
+      expect(find.text('Stimme 2'), findsWidgets);
+      expect(find.text('Stimme 2 · nur online'), findsWidgets);
+    });
+
     testWidgets('ab zwei Stimmen: Standard und die Stimmen der Sprache', (
       tester,
     ) async {
@@ -292,7 +316,7 @@ void main() {
         voices: const <SpeechVoice>[anna, daniel, kate],
         language: AppLanguage.en,
       );
-      final Finder header = find.text('Audio Guide');
+      final Finder header = find.text('Audio guide');
       await tester.ensureVisible(header);
       await tester.tap(header);
       await tester.pumpAndSettle();
@@ -315,7 +339,7 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, language: AppLanguage.en);
-      final Finder header = find.text('Audio Guide');
+      final Finder header = find.text('Audio guide');
       await tester.ensureVisible(header);
       await tester.tap(header);
       await tester.pumpAndSettle();
@@ -359,7 +383,7 @@ void main() {
           screen: const Size(320, 2400),
         );
         final Finder header = find.text(
-          language == AppLanguage.en ? 'Audio Guide' : 'Audio-Guide',
+          language == AppLanguage.en ? 'Audio guide' : 'Audio-Guide',
         );
         await tester.ensureVisible(header);
         await tester.tap(header);

@@ -136,6 +136,7 @@ class _SavedRow extends ConsumerWidget {
       isCollected ? 'wallet.savedCollected' : 'wallet.savedNotCollected',
     );
     return Semantics(
+      container: true,
       button: true,
       child: GestureDetector(
         key: LibrarySavedSection.rowKey(fact.id.value),

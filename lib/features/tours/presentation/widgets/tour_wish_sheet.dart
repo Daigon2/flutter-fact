@@ -1,6 +1,7 @@
 /// Das Planungsblatt (RG5): Startpunkt, Zeit, Themen, ein roter Knopf.
 library;
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -218,7 +219,9 @@ class _TourWishSheetState extends ConsumerState<TourWishSheet> {
             children: <Widget>[
               TourQuietButton(
                 label: strings.text('creator.locationRetry'),
-                onPressed: () => ref.invalidate(allFactsProvider),
+                onPressed: () => ref
+                    .read(loadRecoveryProvider)
+                    .retryNow(also: allFactsProvider),
               ),
             ],
           )

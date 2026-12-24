@@ -87,6 +87,7 @@ class HuntStopList extends ConsumerWidget {
     }
     return MergeSemantics(
       child: Semantics(
+        container: true,
         button: true,
         hint: strings.text('hunt.story.read'),
         child: InkWell(

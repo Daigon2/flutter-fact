@@ -53,7 +53,7 @@ class MapTopRightColumn extends StatelessWidget {
   /// Der Münzstand.
   ///
   /// `null` heißt unbekannt (P117, E-330): dann steht ein Strich da.
-  final int? coins;
+  final String? coins;
 
   /// Die Levelnummer.
   ///
@@ -111,6 +111,7 @@ class MapTopRightColumn extends StatelessWidget {
       return child;
     }
     Widget result = Semantics(
+      container: true,
       button: true,
       label: label,
       excludeSemantics: label != null,

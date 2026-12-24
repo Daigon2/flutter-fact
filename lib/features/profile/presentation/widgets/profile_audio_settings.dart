@@ -133,6 +133,20 @@ class ProfileAudioSettings extends ConsumerWidget {
     ),
   );
 
+  /// „Stimme 2 · britisch · nur online“, wo das Gerät keinen Namen nennt.
+  static String _voiceName(AppStrings strings, NamedSpeechVoice voice) {
+    final String accent = 'audio.voice.accent.${voice.region}';
+    return <String>[
+      voice.name ??
+          strings.text(
+            'audio.voice.numbered',
+            params: <String, String>{'n': '${voice.number}'},
+          ),
+      if (voice.name == null && strings.hasText(accent)) strings.text(accent),
+      if (voice.voice.requiresNetwork) strings.text('audio.voice.online'),
+    ].join(' · ');
+  }
+
   /// Die Stimmen der Sprache, `screen-profil.jsx:2096-2115`.
   ///
   /// **Eine gespeicherte Stimme, die es nicht mehr gibt, zeigt „Standard“.**
@@ -173,7 +187,8 @@ class ProfileAudioSettings extends ConsumerWidget {
           underline: const SizedBox.shrink(),
           items: <DropdownMenuItem<String>>[
             item(standardVoice, strings.text('kiosk.standard')),
-            for (final SpeechVoice voice in voices) item(voice.id, voice.name),
+            for (final NamedSpeechVoice voice in namedSpeechVoices(voices))
+              item(voice.voice.id, _voiceName(strings, voice)),
           ],
           onChanged: (String? id) => reportDetached(
             ref

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -43,7 +44,7 @@ class KioskPage extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Zurück zum Profil.
+  /// Zurück, woher der Nutzer kam.
   final VoidCallback onClose;
 
   /// Ein Gast will sich anmelden.
@@ -175,8 +176,9 @@ class _KioskPageState extends ConsumerState<KioskPage> {
                         colors: colors,
                         action: _PillButton(
                           label: strings.text('kiosk.retry'),
-                          onTap: () =>
-                              ref.invalidate(kioskCatalogProvider(account)),
+                          onTap: () => ref
+                              .read(loadRecoveryProvider)
+                              .retryNow(also: kioskCatalogProvider(account)),
                         ),
                       ),
                     ],
@@ -351,6 +353,7 @@ class _KioskPageState extends ConsumerState<KioskPage> {
             children: <Widget>[
               if (collapsible)
                 Semantics(
+                  container: true,
                   button: true,
                   expanded: open,
                   child: InkWell(
@@ -529,7 +532,9 @@ class _Header extends StatelessWidget {
           spacing: 10,
           children: <Widget>[
             _PillButton(
-              label: '‹ ${strings.text('tab.profil')}',
+              // „Zurück“ und nicht „Profil“ (P121, E-563): in den Kiosk führen auch
+              // die Coin-Blase der Karte, „Dein Weg“ und das Reisebuch.
+              label: '‹ ${strings.text('common.back')}',
               onTap: onClose,
             ),
             Expanded(
@@ -560,7 +565,7 @@ class _Header extends StatelessWidget {
                     border: Border.all(color: colors.coin),
                   ),
                   child: Text(
-                    '🪙 $n',
+                    '🪙 ${strings.number(n)}',
                     style: FactTypography.emphasis.copyWith(
                       fontSize: 14,
                       color: colors.goldText,
@@ -657,6 +662,8 @@ class _PillButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
+      container: true,
+      onTap: onTap,
       button: true,
       selected: selected,
       enabled: onTap != null,
@@ -725,7 +732,7 @@ class _ItemRow extends StatelessWidget {
         : _nameOf(strings, item.key, item.label);
     final String price = strings.text(
       'kiosk.price',
-      params: <String, String>{'n': '${item?.price ?? 0}'},
+      params: <String, String>{'n': strings.number(item?.price ?? 0)},
     );
     // Ein Sticker gehört auf den Band seiner Stadt (`:653-658`).
     final String? stickerCity = slot == 'sticker' ? look?.city : null;
@@ -737,7 +744,7 @@ class _ItemRow extends StatelessWidget {
       sub = strings.text('kiosk.standardSub');
     } else if (lockLevel case final int n) {
       sub =
-          '🔒 ${strings.text('kiosk.levelLock', params: <String, String>{'n': '$n', 'name': _levelName(strings, n)})} · 🪙 ${item.price}';
+          '🔒 ${strings.text('kiosk.levelLock', params: <String, String>{'n': '$n', 'name': _levelName(strings, n)})} · 🪙 ${strings.number(item.price)}';
     } else if (owned) {
       sub = stickerCity == null
           ? strings.text('kiosk.owned')
@@ -1205,12 +1212,12 @@ class _BuySheet extends ConsumerWidget {
               Expanded(
                 child: Text(
                   lock != null || closeOnly
-                      ? '$name · 🪙 ${item.price}'
+                      ? '$name · 🪙 ${strings.number(item.price)}'
                       : strings.text(
                           'kiosk.confirm',
                           params: <String, String>{
                             'name': name,
-                            'price': '${item.price}',
+                            'price': strings.number(item.price),
                           },
                         ),
                   style: FactTypography.emphasis.copyWith(
@@ -1289,7 +1296,7 @@ class _BuySheet extends ConsumerWidget {
       : strings.plural(
           'kiosk.missing',
           (missing / coinsPerStory).ceil(),
-          params: <String, String>{'coins': '$missing'},
+          params: <String, String>{'coins': strings.number(missing)},
         );
 
   String _failureText(

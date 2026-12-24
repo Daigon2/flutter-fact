@@ -162,7 +162,7 @@ class CityPicker extends StatelessWidget {
   /// `signup.citySearchPlaceholder`.
   final String searchPlaceholder;
 
-  /// `onboarding.noCityFound`.
+  /// Was dasteht, wenn keine Stadt zur Suche passt.
   final String noMatchLabel;
 
   @override

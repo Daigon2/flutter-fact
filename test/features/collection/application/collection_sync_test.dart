@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/collection/application/collect_fact_service.dart';
 import 'package:fact_app/features/collection/application/collection_sync.dart';
 import 'package:fact_app/features/collection/domain/entities/collect_attempt.dart';
@@ -17,6 +18,7 @@ class _Server implements CollectionRepository {
   final List<int> recorded = <int>[];
   final Set<int> unpublished = <int>{};
   int? offlineAfter;
+  Future<void> Function()? whileRecording;
 
   @override
   Future<CollectOutcome> collect(CollectAttempt attempt) =>
@@ -37,6 +39,7 @@ class _Server implements CollectionRepository {
     if (unpublished.contains(factId)) {
       throw const CollectFactUnavailable(code: '22023');
     }
+    await whileRecording?.call();
     recorded.add(factId);
     collected.add(factId);
   }
@@ -151,6 +154,27 @@ void main() {
       expect(container.read(collectedFactsProvider), ids(<int>[5, 6, 8]));
       // Nur was angekommen ist, verlässt die Gast-Liste.
       expect(guest.readCollectedFacts(), ids(<int>[6, 8]));
+
+      // Mit dem Netz geht der Rest von selbst hinaus (P121, E-553).
+      server.offlineAfter = null;
+      container.read(loadRecoveryProvider).retryNow();
+      await container.read(collectionSyncProvider.future);
+      expect(server.recorded, <int>[5, 6, 8]);
+      expect(guest.readCollectedFacts(), isEmpty);
+      expect(container.read(loadRecoveryProvider).isWaiting, isFalse);
     },
   );
+
+  test('was während des Abgleichs gesammelt wird, bleibt', () async {
+    // Seit E-553 läuft der Abgleich auch mitten im Spiel.
+    account = InMemoryCollectedFactsStore(ids(<int>[3]));
+    final server = _Server(<int>[1]);
+    final container = scope(server);
+    server.whileRecording = () =>
+        container.read(collectedFactsProvider.notifier).collect(FactId(9));
+
+    await container.read(collectionSyncProvider.future);
+
+    expect(container.read(collectedFactsProvider), ids(<int>[1, 3, 9]));
+  });
 }

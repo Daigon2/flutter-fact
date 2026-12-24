@@ -1696,6 +1696,23 @@ void main() {
       );
     });
 
+    testWidgets('wer davorsteht, liest nicht „0 m entfernt“ (P121, E-560)', (
+      tester,
+    ) async {
+      for (final double latitude in <double>[48, 48.00008]) {
+        await pumpFact(
+          tester,
+          fact: factFixture(coordinates: glyptothek),
+          userPosition: fixAt(latitude, 11),
+        );
+        expect(find.text(stringsOf().text('map.cities.here')), findsOneWidget);
+        expect(
+          find.textContaining(stringsOf().text('fact.away')),
+          findsNothing,
+        );
+      }
+    });
+
     testWidgets('gerundet wird und nicht abgeschnitten', (tester) async {
       // 0.0015° ergeben 166.8 Meter. Abschneiden ergäbe 166.
       await pumpFact(
@@ -2815,8 +2832,11 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('You can read the rest on site.'), findsOneWidget);
-      expect(find.text('Still 111 m away.'), findsOneWidget);
+      expect(
+        find.text('You can read the rest once you’re there.'),
+        findsOneWidget,
+      );
+      expect(find.text('111 m to go.'), findsOneWidget);
     });
   });
 
@@ -2843,7 +2863,7 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('✓ Collect fact · +37 coins · +7 XP'), findsOneWidget);
+      expect(find.text('✓ Collect story · +37 coins · +7 XP'), findsOneWidget);
     });
 
     testWidgets('ein Tipp sammelt genau einmal', (tester) async {
@@ -3390,7 +3410,7 @@ void main() {
         language: AppLanguage.en,
         size: const Size(320, 700),
       );
-      expect(find.text('✓ Collect fact'), findsOneWidget);
+      expect(find.text('✓ Collect story'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

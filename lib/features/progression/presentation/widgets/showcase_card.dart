@@ -313,6 +313,7 @@ class _PickRow extends StatelessWidget {
     final String name = MedalLook.name(strings, medal);
     final String tier = MedalLook.tierName(strings, medal.tier);
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       enabled: enabled,

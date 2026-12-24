@@ -269,12 +269,12 @@ void main() {
         'CITY GUIDE',
         'Stories about the places around you. Walk over and collect them.',
         '“We only see what we know.”',
-        'after Goethe',
-        'FACTS',
+        'adapted from Goethe',
+        'STORIES',
         'CITIES',
-        'Audio Guide',
+        'Audio guide',
         'Create account →',
-        'Explore without account',
+        'Explore without an account',
         ('Your progress is saved on this device. You can back it up with an '
             'account later.'),
         'Already have an account? Sign in',
@@ -346,7 +346,7 @@ void main() {
     testWidgets('auf Englisch mit denselben Zahlen', (tester) async {
       await pumpSplash(tester, language: AppLanguage.en);
       expect(find.text('10+'), findsOneWidget);
-      expect(find.text('FACTS'), findsOneWidget);
+      expect(find.text('STORIES'), findsOneWidget);
       expect(find.text('CITIES'), findsOneWidget);
     });
   });

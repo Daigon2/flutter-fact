@@ -97,6 +97,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final bool selected = draft == value;
     return Semantics(
+      container: true,
       button: true,
       inMutuallyExclusiveGroup: true,
       checked: selected,
@@ -185,6 +186,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
         ),
         const SizedBox(height: 20),
         Semantics(
+          container: true,
           button: true,
           enabled: enabled,
           child: GestureDetector(

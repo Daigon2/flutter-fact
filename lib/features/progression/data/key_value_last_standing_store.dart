@@ -1,12 +1,14 @@
+import 'dart:convert';
+
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/repositories/last_standing_store.dart';
 
 /// [LastStandingStore] auf dem Gerätespeicher (P117).
 ///
-/// Zwei Schlüssel je Konto, gespeichert als `100,40,20` und `3`. Beide gehören
-/// zum Konto: `accountScopedKeys` löscht sie beim Abmelden. Was sich nicht
-/// lesen lässt, gilt als nie gesehen.
+/// Drei Schlüssel je Konto, gespeichert als `100,40,20`, `3` und JSON. Sie
+/// gehören zum Konto: `accountScopedKeys` löscht sie beim Abmelden. Was sich
+/// nicht lesen lässt, gilt als nie gesehen.
 final class KeyValueLastStandingStore implements LastStandingStore {
   /// Baut auf dem Gerätespeicher aus `bootstrap()` auf.
   const KeyValueLastStandingStore(this._store);
@@ -16,6 +18,9 @@ final class KeyValueLastStandingStore implements LastStandingStore {
 
   /// Schlüssel für die Zahl der Medaillen von [account].
   static String medalsKeyFor(String account) => 'fact_last_medals.$account';
+
+  /// Schlüssel für das Outfit von [account].
+  static String outfitKeyFor(String account) => 'fact_last_outfit.$account';
 
   final KeyValueStore _store;
 
@@ -51,6 +56,39 @@ final class KeyValueLastStandingStore implements LastStandingStore {
   @override
   Future<void> writeMedalCount(String account, int count) =>
       _store.writeString(medalsKeyFor(account), '$count');
+
+  @override
+  LastOutfit? readOutfit(String account) {
+    final Object? saved;
+    try {
+      saved = jsonDecode(_store.readString(outfitKeyFor(account)) ?? 'null');
+    } on FormatException {
+      return null;
+    }
+    return switch (saved) {
+      {
+        'worn': final Map<String, dynamic> worn,
+        'owned': final List<dynamic> owned,
+      }
+          when worn.values.every((Object? v) => v is String) &&
+              owned.every((Object? v) => v is String) =>
+        (
+          worn: worn.cast<String, String>(),
+          owned: owned.cast<String>().toSet(),
+        ),
+      _ => null,
+    };
+  }
+
+  @override
+  Future<void> writeOutfit(String account, LastOutfit outfit) =>
+      _store.writeString(
+        outfitKeyFor(account),
+        jsonEncode(<String, Object>{
+          'worn': outfit.worn,
+          'owned': outfit.owned.toList(),
+        }),
+      );
 
   static int? _count(String raw) {
     final int? value = int.tryParse(raw);

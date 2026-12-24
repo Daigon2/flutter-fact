@@ -516,7 +516,7 @@ void main() {
       );
       expect(inside(bandKey, find.text('PASSPORT')), findsOneWidget);
       for (final String label in <String>[
-        'FACTS',
+        'STORIES',
         'CREATED',
         'MEDALS',
         'COINS',

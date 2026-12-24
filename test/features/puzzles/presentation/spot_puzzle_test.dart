@@ -592,7 +592,7 @@ void main() {
     expect(find.textContaining('Tap the spot'), findsOneWidget);
     expect(find.text('It’s here'), findsOneWidget);
     await press(tester, toList);
-    expect(find.textContaining('only one try'), findsOneWidget);
+    expect(find.textContaining('one try with the list'), findsOneWidget);
     await press(tester, toPicture);
     await pick(tester, 200, 300);
     await press(tester, submit);

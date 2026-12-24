@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
@@ -211,7 +212,9 @@ class CityOverviewSheet extends ConsumerWidget {
                 retryLabel: overview.hasError
                     ? strings.text('rally.ui.retry')
                     : null,
-                onRetry: () => ref.invalidate(citiesProvider),
+                onRetry: () => ref
+                    .read(loadRecoveryProvider)
+                    .retryNow(also: citiesProvider),
               ),
           ],
         ),
@@ -281,6 +284,7 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     label: label,
     excludeSemantics: true,
@@ -311,6 +315,7 @@ class _IntroButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     label: label,
     excludeSemantics: true,
