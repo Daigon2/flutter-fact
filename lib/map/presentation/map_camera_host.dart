@@ -568,10 +568,19 @@ class MapCameraHost implements MapHost {
     }
   }
 
-  /// So lange bekommt die Karte des Systems Zeit, eine neue Größe zu
-  /// übernehmen; vorher antwortete sie noch mit den alten Plätzen. Geschätzt,
-  /// am Gerät nicht gemessen.
-  static const Duration resizeSettles = Duration(milliseconds: 300);
+  /// Wann nach einer neuen Größe noch einmal gefragt wird. Vorher antwortet
+  /// die Karte des Systems mit den alten Plätzen.
+  ///
+  /// Wie lange sie braucht, sagt sie nicht. Am Emulator reichten 300 ms bei
+  /// drei von 18 Drehungen ins Querformat nicht, und die Figur stand
+  /// sekundenlang unter der Tab-Leiste (P145, E-872). Deshalb mehrmals, jedes
+  /// Mal nur eine Umrechnung.
+  static const List<Duration> resizeSettles = <Duration>[
+    Duration(milliseconds: 300),
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+  ];
 
   Timer? _resizeTimer;
 
@@ -581,12 +590,19 @@ class MapCameraHost implements MapHost {
   /// Figur, nahe Ballons und Ziel erfragen ihren Platz nur, wenn die Kamera
   /// sich bewegt. Nach dem Drehen eines Tablets oder auf einem geteilten
   /// Bildschirm stünden sie sonst, wo sie vorher waren, etwa am unteren Rand.
-  void _repeatCameraSoon() {
+  void _repeatCameraSoon([int round = 0]) {
     _resizeTimer?.cancel();
-    _resizeTimer = Timer(resizeSettles, () {
+    if (round >= resizeSettles.length) {
+      return;
+    }
+    final Duration already = round == 0
+        ? Duration.zero
+        : resizeSettles[round - 1];
+    _resizeTimer = Timer(resizeSettles[round] - already, () {
       if (_camera case final MapCameraView camera) {
         _cameraChanges.add(camera);
       }
+      _repeatCameraSoon(round + 1);
     });
   }
 
