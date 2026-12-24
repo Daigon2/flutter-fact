@@ -10,10 +10,10 @@
 /// Zeichen stehen. Jetzt kommen Zeichen und Farben aus `FactCategory` und
 /// `AppSymbols`. Die Datei entsteht bei jedem Lauf neu und liegt nie im Repo.
 ///
-/// Drei Dinge hängen in der App an Flutter, das dieses Werkzeug nicht laden
-/// kann: [storeSymbolInBalloon], [storeCoin] und [storeTexts]. Sie stehen hier
-/// ein zweites Mal, und `test/tool/store_symbols_test.dart` vergleicht sie mit
-/// der App.
+/// Vier Dinge hängen in der App an Flutter, das dieses Werkzeug nicht laden
+/// kann: [storeSymbolInBalloon], [storeCoin], [storeTexts] und
+/// [storeMapCredits]. Sie stehen hier ein zweites Mal, und
+/// `test/tool/store_symbols_test.dart` vergleicht sie mit der App.
 library;
 
 import 'dart:convert';
@@ -51,6 +51,12 @@ const Map<String, Map<String, String>> storeTexts =
       },
     };
 
+/// Der Kartennachweis aus `MapAttribution`, in beiden Sprachen derselbe.
+const List<String> storeMapCredits = <String>[
+  '©\u00A0OpenStreetMap',
+  '©\u00A0OpenMapTiles',
+];
+
 /// Der Pfad der erzeugten Datei unter [out].
 String storeSymbolFile(String out) => '$out/teile/zeichen.js';
 
@@ -86,6 +92,7 @@ String storeSymbolScript() {
       'teile': _parts(TextSymbols.check),
     },
     'texte': storeTexts,
+    'nachweis': storeMapCredits,
   };
   return 'const APP = ${jsonEncode(data)};\n';
 }

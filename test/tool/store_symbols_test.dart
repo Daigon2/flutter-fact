@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +53,13 @@ void main() {
         'wahr': strings.text('daily.fmt.truefalse'),
       });
     }
+  });
+
+  test('der Kartennachweis steht so in der App', () {
+    expect(script()['nachweis'], <String>[
+      MapAttribution.dataCredit,
+      MapAttribution.schemaCredit,
+    ]);
   });
 
   testWidgets('die Münze hat die Farben von AppCoin', (

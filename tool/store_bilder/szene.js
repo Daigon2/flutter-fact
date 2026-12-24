@@ -17,14 +17,14 @@ const TEXT = {
     t2: 'Unter jedem\nBallon ist\nwas passiert', t3: 'Lesen geht\nnur vor Ort', t4: 'Manche Orte\nfragen zurück', t5: 'Für jede Stadt\nein Band\nim Regal',
     t6: 'Jeden Morgen\neine neue\nGeschichte',
     frage: 'Welcher Turm der<br>Frauenkirche ist höher?', tagesfrage: 'Der Chinesische Turm in München hat<br>ein Vorbild in London. Stimmt das?',
-    stadt: 'MÜNCHEN', osm: '© OpenStreetMap-Mitwirkende',
+    stadt: 'MÜNCHEN',
   },
   en: {
     t1: 'You only\nsee what you\nknow', unter: 'A city guide you can play',
     t2: 'There’s a story\nunder every\nballoon', t3: 'To read it,\ngo there', t4: 'Some places\nask questions', t5: 'A volume\nfor every city\non your shelf',
     t6: 'A new story\nevery morning',
     frage: 'Which tower of the<br>Frauenkirche is taller?', tagesfrage: 'Munich’s Chinese Tower was modelled<br>on a tower in London. Is that true?',
-    stadt: 'MUNICH', osm: '© OpenStreetMap contributors',
+    stadt: 'MUNICH',
   },
 }[L];
 
@@ -94,14 +94,14 @@ if (D) {
 
 // ---------- Handys und Tablets: [Mitte, Oberkante, Breite, Winkel]
 const [P2, P3, P4, P5] = TAB
-  ? [[1552, 560, 900, 6], [2700, 452, 900, -3], T7 ? [3786, 560, 900, 3] : [3786, 640, 960, 3], [4886, 560, 900, -4]]
+  ? [[1552, 560, 900, 6], [2700, 452, 900, -3], T7 ? [3786, 548, 820, 3] : [3786, 640, 960, 3], [4886, 560, 900, -4]]
   : A
   ? [[1432, 660, 860, 8], [2656, 560, 860, -3], [3806, 560, 860, 3], [4934, 680, 850, -5]]
   : [[1420, 555, 774, 8], [2646, 480, 770, -3], [3796, 480, 790, 3], [4934, 590, 770, -5]];
 const g = TAB ? 1 : (P2[2] - 2 * RAND) / 716;  // Maßstab der Teile, die am Handy hängen
-// Punkt der Tablet-Aufnahme vom Emulator -> Punkt im Kartenbild, Ausschnitte wie in karten.py
-const roh = (x, y) => T7 ? [x - 200, y - 480] : [(x - 50) * 16 / 15, y * 16 / 15];
-const F = TAB ? auf(P2, ...roh(1185, 1684)) : auf(P2, 726, 928);  // Fuß des Ballons auf der Karte im Gerät
+// Punkt der Aufnahme vom Emulator -> Punkt im Kartenbild, Ausschnitte wie in karten.py
+const roh = (x, y) => T7 ? [x - 200, y - 402] : TAB ? [x, y + 16] : [x, y];
+const F = auf(P2, ...(TAB ? roh(1077, 1465) : [895, 1277]));  // Rathaus: Fuß des Ballons auf der Karte im Gerät
 
 add(ballon(905, 1165 + dy + (D ? 60 : 0), 46, 92, 'arch'));
 add(ballon(690, 1190 + dy + (D ? 60 : 0), 30, 58, 'hist'));
@@ -117,35 +117,35 @@ add(ballon(4300, 1190 + dy, 34, 70, 'kirche'));
 }
 add(ballon(2090, 1520 + dy, 88, 210, 'myth'));
 add(ballon(A ? 4306 : 4334, 1595 + dy, A ? 76 : 84, 215, 'kul'));
-if (!TAB) { const q = auf(P2, 1306, 790); add(ballon(q[0], q[1], 52, 92, 'hist')); }   // Schrannenhalle, gleich neben dem Kartenrand
+if (!TAB) { const q = auf(P2, 1306, 790); add(ballon(q[0], q[1], 52, 92, 'hist')); }   // Dekoration neben dem Gerät
 add(handy(P3, '02-geschichte'));
 add(handy(P5, '03-reisebuch'));
 add(handy(P4, TAB ? '06-tagesgeschichte' : '04-raetsel'));
 add(handy(P2, '01-karte'));
 // Weg vom Boulevard im Hintergrund auf die Karte im Handy
 {
-  const q = (x, y) => auf(P2, ...(TAB ? roh(x, y) : [x, y])).map((v) => v.toFixed(0)).join(' '), [ex, ey] = TAB ? auf(P2, 6, roh(0, 2104)[1]) : auf(P2, 6, 1398), sx = D ? 902 : 907, sy = (D ? 1318 : 1290) + dy;
+  const q = (x, y) => auf(P2, ...(TAB ? roh(x, y) : [x, y])).map((v) => v.toFixed(0)).join(' '), [ex, ey] = auf(P2, 6, T7 ? 1352 : TAB ? 1848 : 1604), sx = D ? 902 : 907, sy = (D ? 1318 : 1290) + dy;
   add(weg(`M ${sx} ${sy} C ${sx - 3} ${sy + 60} ${sx} ${ey - 40} ${sx + 6} ${ey} C ${sx + 12} ${ey + 62} ${ex - 40} ${ey + 34} ${ex} ${ey} ${TAB
-    ? `C ${q(T7 ? 300 : 200, 1975)} ${q(390, 1850)} ${q(480, 1800)} C ${q(570, 1745)} ${q(620, 1935)} ${q(800, 1940)} C ${q(980, 1945)} ${q(1130, 1830)} ${q(1183, 1700)}`
-    : `C ${q(70, 1345)} ${q(230, 1262)} ${q(360, 1215)} C ${q(470, 1178)} ${q(585, 1185)} ${q(640, 1100)} C ${q(690, 1020)} ${q(716, 990)} ${q(726, 944)}`}`,
+    ? `C ${q(270, 1740)} ${q(400, 1690)} ${q(520, 1655)} C ${q(640, 1625)} ${q(700, 1662)} ${q(800, 1660)} C ${q(930, 1655)} ${q(1040, 1590)} ${q(1074, 1484)}`
+    : `C ${q(110, 1530)} ${q(210, 1455)} ${q(300, 1435)} C ${q(400, 1420)} ${q(420, 1512)} ${q(545, 1512)} C ${q(700, 1512)} ${q(850, 1440)} ${q(892, 1300)}`}`,
     (t) => t < .3 ? 4.4 + t * 26 : 12.2 - (t - .3) * 4, {halo: (x) => D && x < ex ? 'rgba(14,17,22,.55)' : 'rgba(255,255,255,.8)'}));
 }
-// Türme der Frauenkirche: Spitze immer unter dem Knopf für den Tipp
+// Türme der Frauenkirche: Spitze immer unter dem Knopf für den Tipp, auf dem Tablet unter „Mehr über München“
 {
-  const tief = TAB ? 1500 : auf(P4, 40, 1640)[1] + 36;
+  const tief = TAB ? 1668 : auf(P4, 40, 1640)[1] + 36;
   if (D) add(`<img src="${FOTO}/turm.png" style="left:3280px;top:${tief - 30}px;filter:saturate(.95) brightness(1.02) drop-shadow(10px 6px 16px rgba(20,10,4,.5))">`);
   else add(`<img src="${OUT}/teile/turm.png" style="left:-54px;top:${tief - 1322}px;width:5400px;filter:drop-shadow(12px 8px 16px rgba(74,50,24,.4))">`);
 }
 
 // ---------- Ballons an ihren Orten auf der Karte im Handy, groß nachgezeichnet
-for (const [px, py, r, l, k] of TAB ? [[...roh(140, 1281), 44, 66, 'kirche']].filter(([x]) => x > 0) : [[524, 236, 32, 40, 'kult'], [1070, 282, 46, 62, 'arch'], [606, 544, 46, 58, 'kult'], [58, 1050, 40, 90, 'myth']]) {
+for (const [px, py, r, l, k] of TAB ? [[...roh(299, 1152), 44, 66, 'kirche'], [...roh(607, 928), 38, 56, 'arch'], [...roh(753, 734), 32, 46, 'kult'], [...roh(998, 969), 40, 58, 'hist']] : [[487, 470, 38, 46, 'kult'], [314, 666, 44, 58, 'arch'], [745, 709, 44, 58, 'hist']]) {
   const q = auf(P2, px, py);
   add(ballon(q[0], q[1], r * g, l * g, k, {schein: false, dreh: P2[3]}));
 }
-add(ballon(F[0], F[1] + 8, 98 * g, 76 * g, TAB ? 'kult' : 'geo', {ziel: true, schein: false}));
+add(ballon(F[0], F[1] + 8, 98 * g, 76 * g, 'kult', {ziel: true, schein: false}));
 {
-  const c = TAB ? auf(P2, ...(T7 ? [1000, 1640] : [1400, 2270])) : auf(P2, 892, 1864), k = (A ? .82 : .83) * g, z = APP.kategorien[TAB ? 'kult' : 'geo'];
-  add(box(c[0] + (A ? 8 : TAB ? -75 : -30), c[1] - (A ? 0 : TAB ? 62 : 39), 540 * k, 196 * k, 4, `border-radius:${98 * k}px;background:#FDFBF6;border:${8 * k}px solid ${z.farbe};display:flex;align-items:center;gap:${26 * k}px;padding-left:${22 * k}px;font:600 ${76 * k}px JBM;color:#1a1208;white-space:nowrap;word-spacing:-.25em`, `<svg width="${140 * k}" height="${150 * k}" viewBox="-1.1 -1.1 2.2 2.34" style="flex:none"><circle cy=".16" r="1" fill="${z.dunkel}"/><circle r="1" fill="${z.farbe}"/><circle r=".94" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width=".12"/>${zeichen(z, 2 * APP.imBallon)}</svg><span>${TAB ? 63 : 61} m</span><svg width="${54 * k}" height="${34 * k}" viewBox="0 0 54 34"><path d="M6 28 27 8 48 28" fill="none" stroke="#1a1208" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`));
+  const c = TAB ? auf(P2, ...(T7 ? [1000, 1640] : [1440, 2270])) : auf(P2, 892, A ? 1900 : 1842), k = (A ? .82 : .83) * g, z = APP.kategorien.kult;
+  add(box(c[0] + (A ? 8 : TAB ? -75 : -30), c[1] - (A ? 0 : TAB ? 62 : 39), 540 * k, 196 * k, 4, `border-radius:${98 * k}px;background:#FDFBF6;border:${8 * k}px solid ${z.farbe};display:flex;align-items:center;gap:${26 * k}px;padding-left:${22 * k}px;font:600 ${76 * k}px JBM;color:#1a1208;white-space:nowrap;word-spacing:-.25em`, `<svg width="${140 * k}" height="${150 * k}" viewBox="-1.1 -1.1 2.2 2.34" style="flex:none"><circle cy=".16" r="1" fill="${z.dunkel}"/><circle r="1" fill="${z.farbe}"/><circle r=".94" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width=".12"/>${zeichen(z, 2 * APP.imBallon)}</svg><span>63 m</span><svg width="${54 * k}" height="${34 * k}" viewBox="0 0 54 34"><path d="M6 28 27 8 48 28" fill="none" stroke="#1a1208" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`));
 }
 // Sammelknopf
 {
@@ -179,7 +179,10 @@ add(H(1080 + 84, to, TEXT.t2));
 add(H(2160 + 84, to, TEXT.t3, 138));
 add(H(3240 + 84, to, TAB ? TEXT.t6 : TEXT.t4, TAB ? 126 : 138));
 add(H(4320 + 84, to, TEXT.t5));
-add(`<div style="left:${A ? 1840 : 1836}px;top:${HH - 102}px;padding:6px 12px;border-radius:14px;background:rgba(253,247,238,.94);font:400 20px/26px DM;color:#4a3d31;white-space:nowrap">${TEXT.osm}<br>OpenFreeMap<br>© OpenMapTiles</div>`);
+// Kartennachweis wie in der App, auf jedem Bild, das Karte zeigt
+const nachweis = (rechts, trenner) => add(`<div style="right:${5400 - rechts}px;top:${HH - (trenner === '<br>' ? 76 : 50)}px;padding:6px 12px;border-radius:14px;background:rgba(253,247,238,.94);font:400 20px/26px DM;color:#4a3d31;white-space:nowrap">${APP.nachweis.join(trenner)}</div>`);
+nachweis(2148, '<br>');
+nachweis(930, ' · ');
 
 // Kein Titel darf an den Bildrand stoßen: zu breite werden kleiner gesetzt.
 document.fonts.ready.then(() => {
