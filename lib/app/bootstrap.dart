@@ -5,6 +5,7 @@ import 'package:fact_app/app/broken_screen.dart';
 import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/creator/creator_account.dart';
 import 'package:fact_app/app/creator/creator_city.dart';
+import 'package:fact_app/app/creator/creator_photos.dart';
 import 'package:fact_app/app/creator/place_search_choice.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
@@ -842,5 +843,7 @@ List<Override> productionOverrides({
     // Redaktion der neue Münzstand aus `progression`.
     creatorUsernameProvider.overrideWith(creatorUsernameOf),
     storyDecidedProvider.overrideWith(storyDecidedOf),
+    // P127: eigene Fotos, hinter dem Schalter `creator-photo`.
+    ...creatorPhotoOverrides(),
   ];
 }

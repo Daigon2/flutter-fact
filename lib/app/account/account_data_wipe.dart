@@ -42,6 +42,7 @@ import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/data/key_value_tour_choice_store.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Die Schlüssel, die zum Konto [userId] gehören: [serverCopyKeys] und
@@ -288,6 +289,10 @@ Future<void> _wipe(Ref ref, String userId) async {
   ref
     ..invalidate(activeHuntProvider)
     ..invalidate(readDaysProvider);
+  // P127: der Entwurf ist weg, sein Foto geht mit. Zuletzt, denn hakt der
+  // Ordner, darf davon nichts anderes liegen bleiben. Den Rest räumt dann der
+  // nächste Start (`creatorPhotoStartProvider`).
+  await ref.read(photoFilesProvider).deleteAll(userId);
 }
 
 /// Nimmt den Rundgang von [userId] aus dem Zustand und wartet noch laufende
@@ -324,5 +329,7 @@ Future<void> purgeAccountData(Ref ref, String userId) async {
   ref
     ..invalidate(activeHuntProvider)
     ..invalidate(readDaysProvider);
+  // Vor der Merkung: scheitert es, versucht der nächste Start es noch einmal.
+  await ref.read(photoFilesProvider).deleteAll(userId);
   await ref.read(accountDeletionMarkerProvider).clear();
 }
