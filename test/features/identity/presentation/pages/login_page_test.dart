@@ -217,8 +217,8 @@ void main() {
       for (final text in <String>[
         'WELCOME BACK',
         'Back again?',
-        'Continue where you left off.',
-        'E-MAIL',
+        'Pick up where you left off.',
+        'EMAIL',
         'name@example.com',
         'PASSWORD',
         'SHOW',

@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
@@ -46,20 +47,26 @@ class LeaderboardFilterNotifier extends Notifier<LeaderboardFilter> {
 final leaderboardProvider = FutureProvider.autoDispose
     .family<List<RankedPlayer>, LeaderboardKey>((ref, key) {
       _reloadOnNewScore(ref, key.account);
-      return ref
-          .watch(leaderboardRepositoryProvider)
-          .top(filter: key.filter, limit: leaderboardSize);
-    });
+      return loadWithRecovery(
+        ref,
+        () => ref
+            .watch(leaderboardRepositoryProvider)
+            .top(filter: key.filter, limit: leaderboardSize),
+      );
+    }, retry: leaveToLoadRecovery);
 
 /// Der eigene Eintrag in einer Liste, `null`, wenn das Konto dort keinen
 /// Platz hat.
 final ownRankedPlayerProvider = FutureProvider.autoDispose
     .family<RankedPlayer?, LeaderboardKey>((ref, key) {
       _reloadOnNewScore(ref, key.account);
-      return ref
-          .watch(leaderboardRepositoryProvider)
-          .own(key.account, filter: key.filter);
-    });
+      return loadWithRecovery(
+        ref,
+        () => ref
+            .watch(leaderboardRepositoryProvider)
+            .own(key.account, filter: key.filter),
+      );
+    }, retry: leaveToLoadRecovery);
 
 /// Der eigene Platz für die Pille im Reisebuch: global, diese Woche, wie
 /// `getMyRank('global', 'weekly')` der PWA.
@@ -84,7 +91,11 @@ final ownRankProvider = Provider.autoDispose<int?>((ref) {
 /// Der frische Eintrag zu einer öffentlichen Kennung, für die Spielerkarte.
 final playerCardProvider = FutureProvider.autoDispose
     .family<RankedPlayer?, String>(
-      (ref, handle) => ref.watch(leaderboardRepositoryProvider).card(handle),
+      (ref, handle) => loadWithRecovery(
+        ref,
+        () => ref.watch(leaderboardRepositoryProvider).card(handle),
+      ),
+      retry: leaveToLoadRecovery,
     );
 
 /// Der Wert, aber nicht der von vor einem gescheiterten Neuladen.

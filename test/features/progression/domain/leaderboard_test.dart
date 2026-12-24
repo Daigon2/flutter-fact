@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:fact_app/features/progression/domain/leaderboard.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,40 @@ RankedPlayer _player(String handle, {int score = 10, int rank = 1}) =>
     );
 
 void main() {
+  test('scorePerStory ist die zuletzt gesetzte Regel discover', () {
+    final String sql =
+        (Directory('supabase/migrations')
+                .listSync()
+                .whereType<File>()
+                .where((File file) => file.path.endsWith('.sql'))
+                .toList()
+              ..sort((File a, File b) => a.path.compareTo(b.path)))
+            .map((File file) => file.readAsStringSync())
+            .join('\n');
+    int last(RegExp pattern) =>
+        int.parse(pattern.allMatches(sql).last.group(1)!);
+
+    expect(
+      scorePerStory,
+      last(
+        RegExp(
+          r'select\s+private\.configure_discovery_reward_rule\('
+          r'\s*\d+\s*,\s*\d+\s*,\s*(\d+)\s*,',
+        ),
+      ),
+    );
+    // Der Satz sagt „Rätsel keine“.
+    expect(
+      last(
+        RegExp(
+          r'select\s+private\.configure_puzzle_reward_rule\('
+          r'\s*\d+\s*,\s*\d+\s*,\s*(\d+)\s*,',
+        ),
+      ),
+      0,
+    );
+  });
+
   test('die eigene Zeile wird an der Kennung erkannt, nicht am Platz', () {
     // Zwei auf Platz 1: am Platz oder an den Punkten wären beide „Du“.
     final Leaderboard board = arrangeLeaderboard(

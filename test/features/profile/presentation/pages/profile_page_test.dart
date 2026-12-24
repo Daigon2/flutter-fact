@@ -359,7 +359,7 @@ void main() {
     await pumpApp(tester);
     await openProfile(tester);
     expect(
-      find.text('Kleidung für deinen Avatar, Rahmen, Sticker und Extras'),
+      find.text('Kleidung für deinen Avatar, Rahmen und Extras'),
       findsOneWidget,
     );
     await tapText(tester, 'Kiosk');
@@ -1282,6 +1282,28 @@ void main() {
       expect(scaled(tester), 20);
     });
 
+    testWidgets('nach dem Tipp steht der Knopf noch da, wo man hinsieht (P121, '
+        'E-622)', (WidgetTester tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpApp(tester);
+      await openProfile(tester);
+      await tester.scrollUntilVisible(
+        find.text('Groß'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      final double before = tester.getCenter(find.text('Groß')).dy;
+
+      await tapText(tester, 'Groß');
+      await tester.pumpAndSettle();
+      expect(
+        tester.getCenter(find.text('Groß')).dy,
+        moreOrLessEquals(before, epsilon: 60),
+      );
+    });
+
     testWidgets('kommt zur Einstellung des Systems dazu', (
       WidgetTester tester,
     ) async {
@@ -1314,7 +1336,7 @@ void main() {
               of: find.byType(FloatingTabBar),
               matching: find.text(
                 path == const CollectionRoute().location
-                    ? (language == AppLanguage.de ? 'Reisebuch' : 'Travel Book')
+                    ? (language == AppLanguage.de ? 'Reisebuch' : 'Travel book')
                     : (language == AppLanguage.de ? 'Spielen' : 'Play'),
               ),
             ),
@@ -1397,13 +1419,17 @@ void main() {
       expect(find.byType(NewPasswordPage), findsOneWidget);
     });
 
-    testWidgets('speichern führt auf die Karte', (WidgetTester tester) async {
+    testWidgets('speichern führt nach der Bestätigung auf die Karte', (
+      WidgetTester tester,
+    ) async {
       await openRecovery(tester);
       await fill(tester, 'neues1', 'neues1');
 
       await tapText(tester, 'Passwort speichern');
 
       expect(auth.updatedPasswords, <String>['neues1']);
+      expect(find.byType(NewPasswordPage), findsOneWidget);
+      await tapText(tester, 'Zur Karte');
       expect(find.byType(MapPage), findsOneWidget);
       expect(find.byType(NewPasswordPage), findsNothing);
     });

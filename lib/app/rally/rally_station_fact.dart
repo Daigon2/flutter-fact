@@ -159,7 +159,6 @@ class _RallyStationFactState extends ConsumerState<RallyStationFact> {
       ref,
       factId: id,
       fix: ref.read(userLocationProvider).fix,
-      isMounted: () => mounted,
       messenger: ScaffoldMessenger.maybeOf(context),
     );
   }

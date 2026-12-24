@@ -179,6 +179,10 @@ Er erscheint **immer**, nicht nur, wenn der Fußweg aktiv ist. iOS zeigt denselb
 der Systemabfrage, und der ist fest in die App eingebaut. Zwei verschiedene Fassungen
 wären schlechter als eine, die etwas ankündigt, das noch nicht läuft.
 
+**Seit J173 (23.12.):** Auf der Karte und in der Systemabfrage steht ein kurzer Text
+(`map.locPrime.short`). Der Satz mit dem Fußweg steht unverändert in
+`map.locPrime.details`, auf der Karte hinter „Was mit deinem Standort passiert“.
+
 Angepasst sind auch `ios/Runner/*.lproj/InfoPlist.strings`, `Info.plist`, die
 Datenschutzerklärung (Abschnitte 2, 4 und neu 9.9, beide Sprachen) und die Zeilen in den
 Store-Texten. Alles Entwurf, wie bei P107.

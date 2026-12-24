@@ -113,6 +113,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
                 ),
                 if (!allClear)
                   Semantics(
+                    container: true,
                     button: true,
                     child: GestureDetector(
                       key: clearKey,
@@ -219,37 +220,45 @@ class ChallengeGenreFilter extends ConsumerWidget {
 
   Widget _tile(FactTopic genre, AppStrings strings, FactColors colors) {
     final bool on = selected.contains(genre);
-    return GestureDetector(
-      key: tileKey(genre),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => onToggle(genre),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          // Gewählt trägt die Kachel weiße Schrift in 11 Pixeln: auf `red`
-          // maß die 4,2 : 1, auf `redFill` 4,6 (J45, P67).
-          color: on ? colors.redFill : colors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(tileRadius)),
-          border: Border.all(
-            color: on ? colors.redFill : colors.border,
-            width: tileBorderWidth,
-          ),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: tileMinHeight),
-          child: Padding(
-            padding: tilePadding,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(genre.emoji, style: const TextStyle(fontSize: 16)),
-                const SizedBox(height: tileGap),
-                Text(
-                  strings.text(genre.labelKey),
-                  textAlign: TextAlign.center,
-                  style: _labelStyle(on ? const Color(0xFFFFFFFF) : colors.ink),
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: on,
+        child: GestureDetector(
+          key: tileKey(genre),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onToggle(genre),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              // Gewählt trägt die Kachel weiße Schrift in 11 Pixeln: auf `red`
+              // maß die 4,2 : 1, auf `redFill` 4,6 (J45, P67).
+              color: on ? colors.redFill : colors.surface,
+              borderRadius: const BorderRadius.all(Radius.circular(tileRadius)),
+              border: Border.all(
+                color: on ? colors.redFill : colors.border,
+                width: tileBorderWidth,
+              ),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: tileMinHeight),
+              child: Padding(
+                padding: tilePadding,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(genre.emoji, style: const TextStyle(fontSize: 16)),
+                    const SizedBox(height: tileGap),
+                    Text(
+                      strings.text(genre.labelKey),
+                      textAlign: TextAlign.center,
+                      style: _labelStyle(
+                        on ? const Color(0xFFFFFFFF) : colors.ink,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

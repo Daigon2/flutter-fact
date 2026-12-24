@@ -487,7 +487,7 @@ void main() {
       language: AppLanguage.en,
     );
 
-    expect(find.text('Historical'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
     expect(find.text('2 Stories'), findsOneWidget);
     expect(find.text('20 in this city'), findsOneWidget);
     expect(find.text('‹ Munich'), findsOneWidget);

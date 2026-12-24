@@ -6,6 +6,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(161);
+-- Kurze Texte und viele Einreichungen: die Grenzen prüft 99_geschichten_danach.
+select private.configure_submission_rules(1000, 0, 10000, 120, 30000, 1, 'Test');
 
 insert into auth.users (instance_id, id, aud, role, email, created_at,
   updated_at, is_anonymous, raw_app_meta_data, raw_user_meta_data)
@@ -403,8 +405,8 @@ select is(pg_temp.brief(n), e, 'Liste: ' || w) from (values
   (7, 'Zweiter | - | - | -', 'Zahlen jenseits von double, erst der zweite Text hat einen Titel'), (8, '- | hist | -90 | 180', 'genau der Rand')) v(n, e, w);
 select is(jsonb_typeof(pg_temp.item('c1080000-0000-4000-8000-000000000101') -> 'latitude'), 'number', 'der Ort kommt als Zahl');
 select is((select array_agg(k order by k) from jsonb_object_keys(pg_temp.item('c1080000-0000-4000-8000-000000000102')) k),
-  array['category_id', 'created_at', 'id', 'latitude', 'longitude', 'review_note', 'reviewed_at', 'revised_by', 'state', 'target_fact_id', 'title', 'updated_at', 'version'],
-  'alle Schlüssel sind immer da, die sieben alten, die fünf aus P108 und revised_by aus P110');
+  array['category_id', 'created_at', 'id', 'latitude', 'longitude', 'review_note', 'reviewed_at', 'revised_by', 'state', 'taken_down', 'target_fact_id', 'title', 'updated_at', 'version'],
+  'alle Schlüssel sind immer da, die sieben alten, die fünf aus P108, revised_by aus P110 und taken_down aus P121');
 select is((select count(*) from jsonb_array_elements(public.list_my_submissions(null, null, 50) -> 'items')), 9::bigint, 'keine Zeile fehlt');
 -- Seitenweise wie bisher: jede genau einmal.
 create function pg_temp.pages() returns text[] language plpgsql as $$

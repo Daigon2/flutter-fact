@@ -242,7 +242,7 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
   }
 
   Widget _row(AppStrings strings, FactColors colors, MySubmission story) {
-    final String? note = story.reviewNote;
+    final String? note = story.reviewNote ?? story.takenDown?.reason;
     final List<Widget> actions = _actions(strings, colors, story);
     final Widget head = Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -264,7 +264,7 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
                   isGlowing: false,
                   hasGround: false,
                   // Wie auf der Karte: blass, solange nur du sie siehst.
-                  paleness: story.state == SubmissionState.approved ? 0 : 1,
+                  paleness: story.isPublished ? 0 : 1,
                 ),
               ),
             ),
@@ -286,7 +286,10 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                StoryStateLine(story.state),
+                StoryStateLine(
+                  story.state,
+                  isTakenDown: story.takenDown != null,
+                ),
                 if (widget.newsOf?.call(story.id)
                     case final String news) ...<Widget>[
                   const SizedBox(height: 4),
@@ -320,6 +323,7 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
         children: <Widget>[
           if (story.isReadable)
             Semantics(
+              container: true,
               button: true,
               child: InkWell(onTap: () => widget.onOpen(story.id), child: head),
             )

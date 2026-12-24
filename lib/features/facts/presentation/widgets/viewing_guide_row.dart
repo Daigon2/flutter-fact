@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/facts/application/viewing_guide.dart';
 import 'package:fact_app/features/facts/application/viewing_heading_provider.dart';
 import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
@@ -149,7 +150,7 @@ class ViewingGuideRow extends StatelessWidget {
               // Nur das Ankommen wird angesagt. Die Meter wechseln ständig,
               // und wer sie wissen will, liest die Zeile.
               liveRegion: aligned,
-              child: Text(
+              child: WholeWordText(
                 sentence,
                 style: FactTypography.bodyEmphasis.copyWith(
                   fontSize: 15,

@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -55,7 +56,7 @@ class _DeleteByMailDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
+              WholeWordText(
                 strings.text('profil.deleteByMailTitle'),
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 20,
@@ -78,7 +79,7 @@ class _DeleteByMailDialog extends StatelessWidget {
                 'profil.deleteKept',
               ]) ...<Widget>[
                 const SizedBox(height: 8),
-                Text(strings.text(key), style: body),
+                WholeWordText(strings.text(key), style: body),
               ],
               const SizedBox(height: 18),
               PrimaryButton(

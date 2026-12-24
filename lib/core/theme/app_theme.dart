@@ -64,6 +64,8 @@ abstract final class FactTheme {
       extensions: <ThemeExtension<dynamic>>[tokens],
       scaffoldBackgroundColor: tokens.bg,
       canvasColor: tokens.bg,
+      // Die Lizenzseite malt damit, sonst in Materials Flieder (E-650).
+      cardColor: tokens.bg,
       colorScheme: scheme,
       // Materials Laufweite (E-38) und Materials Zeilenhöhe raus, Begründung
       // bei [_withoutTrackingAndLineHeight]. Beides muss über `typography`

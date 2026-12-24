@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -12,6 +13,7 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/challenges/presentation/notifiers/hunt_start_providers.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
@@ -25,8 +27,10 @@ import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
@@ -97,6 +101,8 @@ void main() {
     VoidCallback? onBackToStart,
     Stream<DevicePosition>? positions,
     CityPoint? knownPosition,
+    List<FactId> collected = const <FactId>[],
+    int? seed,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -123,6 +129,9 @@ void main() {
           // und der Test endet mit „A Timer is still pending". Derselbe Grund,
           // aus dem `map_page_test.dart` `factOverlayProvider` überschreibt.
           allFactsProvider.overrideWith((ref) async => facts),
+          collectedFactsStoreProvider.overrideWithValue(
+            InMemoryCollectedFactsStore(collected),
+          ),
           positionCityProvider.overrideWithValue(city),
           if (position != null)
             locationServiceProvider.overrideWithValue(_FixedLocation(position)),
@@ -135,6 +144,8 @@ void main() {
           huntRunProvider.overrideWith(() => SeededHuntRunNotifier(seededRun)),
           if (account != null)
             progressionAccountProvider.overrideWithValue(account),
+          if (seed != null)
+            huntRandomProvider.overrideWithValue(math.Random(seed)),
         ],
         child: MaterialApp.router(
           theme: theme ?? FactTheme.light(),
@@ -621,10 +632,10 @@ void main() {
     ) async {
       await pump(tester, language: AppLanguage.en);
 
-      expect(find.text('How hard, how long?'), findsOneWidget);
+      expect(find.text('Set up your hunt'), findsOneWidget);
       expect(
         find.text(
-          'Crack the clues, solve riddles on the spot and collect facts as '
+          'Crack the clues, solve puzzles on the spot and collect stories as '
           'you go.',
         ),
         findsOneWidget,
@@ -1151,6 +1162,46 @@ void main() {
           );
         });
       }
+
+      testWidgets('„Die Stadt entscheidet“: vom selben Ort jedes Mal eine '
+          'andere Jagd (P121, E-633)', (WidgetTester tester) async {
+        final Set<String> routes = <String>{};
+        for (int seed = 0; seed < 4; seed++) {
+          await pump(tester, facts: _munichFacts(), seed: seed);
+          await start(tester);
+          routes.add(
+            ProviderScope.containerOf(
+                  tester.element(find.byType(ChallengesPage)),
+                )
+                .read(huntRunProvider)!
+                .stops
+                .map((HuntRunStop stop) => stop.stop.fact.id.value)
+                .join(' '),
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+        expect(routes.length, greaterThan(1));
+      });
+
+      testWidgets('die Jagd beginnt nicht bei etwas schon Gesammeltem '
+          '(P121, E-557)', (WidgetTester tester) async {
+        FactId firstStop() => ProviderScope.containerOf(
+          tester.element(find.byType(ChallengesPage)),
+        ).read(huntRunProvider)!.stops.first.stop.fact.id;
+
+        await pump(tester, facts: _munichFacts());
+        await start(tester);
+        final FactId fountain = firstStop();
+        await tester.pumpWidget(const SizedBox.shrink());
+
+        await pump(
+          tester,
+          facts: _munichFacts(),
+          collected: <FactId>[fountain],
+        );
+        await start(tester);
+        expect(firstStop(), isNot(fountain));
+      });
 
       testWidgets('die Jagd nimmt nur, was offen ist', (
         WidgetTester tester,

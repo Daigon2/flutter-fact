@@ -52,6 +52,8 @@ class SplashPressable extends StatelessWidget {
       container: true,
       label: semanticLabel,
       selected: selected,
+      // Ohne eigenes [semanticLabel] steuert das Kind Text und Tipp bei.
+      onTap: semanticLabel == null ? null : onPressed,
       // `aria-label` überschreibt den Inhalt, statt ihn zu ergänzen.
       excludeSemantics: semanticLabel != null,
       child: GestureDetector(

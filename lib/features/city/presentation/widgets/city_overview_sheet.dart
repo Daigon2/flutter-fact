@@ -1,7 +1,9 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
@@ -42,6 +44,8 @@ Future<CityOverviewChoice?> showCityOverviewSheet(BuildContext context) {
   final _SheetColors colors = _SheetColors.of(context);
   return showModalBottomSheet<CityOverviewChoice>(
     context: context,
+    // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
@@ -168,7 +172,7 @@ class CityOverviewSheet extends ConsumerWidget {
               ],
             ),
             if (entries.isNotEmpty)
-              Text(
+              WholeWordText(
                 strings.text('map.cities.sub'),
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 14,
@@ -211,7 +215,9 @@ class CityOverviewSheet extends ConsumerWidget {
                 retryLabel: overview.hasError
                     ? strings.text('rally.ui.retry')
                     : null,
-                onRetry: () => ref.invalidate(citiesProvider),
+                onRetry: () => ref
+                    .read(loadRecoveryProvider)
+                    .retryNow(also: citiesProvider),
               ),
           ],
         ),
@@ -246,7 +252,7 @@ class _Notice extends StatelessWidget {
         children: <Widget>[
           Semantics(
             liveRegion: true,
-            child: Text(
+            child: WholeWordText(
               text,
               style: FactTypography.bodyText.copyWith(
                 fontSize: 15,
@@ -281,6 +287,7 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     label: label,
     excludeSemantics: true,
@@ -311,6 +318,7 @@ class _IntroButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     label: label,
     excludeSemantics: true,
@@ -341,7 +349,7 @@ class _IntroButton extends StatelessWidget {
               textScaler: TextScaler.noScaling,
             ),
             Expanded(
-              child: Text(
+              child: WholeWordText(
                 label,
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 15,
@@ -428,7 +436,7 @@ class _CityRow extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
+                        WholeWordText(
                           name,
                           style: FactTypography.emphasis.copyWith(
                             fontSize: 16,
@@ -436,7 +444,7 @@ class _CityRow extends StatelessWidget {
                           ),
                         ),
                         if (here != null)
-                          Text(
+                          WholeWordText(
                             here,
                             style: FactTypography.bodyText.copyWith(
                               fontSize: 12,
@@ -447,7 +455,7 @@ class _CityRow extends StatelessWidget {
                       ],
                     ),
                     if (stories != null)
-                      Text(
+                      WholeWordText(
                         stories,
                         style: FactTypography.mono.copyWith(
                           fontSize: 12,

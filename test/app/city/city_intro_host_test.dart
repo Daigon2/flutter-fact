@@ -544,7 +544,13 @@ void main() {
       await wait(tester);
       expect(invite, findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('Schließen'));
+      await tester.tap(
+        // Die Fläche hinter dem Blatt heißt auch so (E-621).
+        find.descendant(
+          of: find.byType(CityOverviewSheet),
+          matching: find.bySemanticsLabel('Schließen'),
+        ),
+      );
       await tester.pumpAndSettle();
       await wait(tester);
       expect(invite, findsOneWidget);

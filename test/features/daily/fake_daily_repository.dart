@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
@@ -13,7 +15,7 @@ typedef DailyCall = ({
   DateTime? recordedAt,
 });
 
-/// Ein Server zum Anfassen: c2 ist immer richtig, er merkt die erste Antwort
+/// Ein Server zum Anfassen: c2 und jede Schätzung sind richtig, er merkt die erste Antwort
 /// je Geschichte und Konto und kennt dieselbe Kennung wieder.
 final class FakeDailyRepository implements DailyRepository {
   /// Erzeugt die Fälschung mit [feedResult].
@@ -27,6 +29,9 @@ final class FakeDailyRepository implements DailyRepository {
 
   /// Wirft bei jeder Abgabe, solange gesetzt.
   DailyFailure? actionFailure;
+
+  /// Hält die Antwort auf eine Abgabe auf, solange gesetzt.
+  Completer<void>? hold;
 
   /// Geschichten, die es nicht mehr gibt.
   final Set<String> goneVersions = <String>{};
@@ -77,6 +82,7 @@ final class FakeDailyRepository implements DailyRepository {
       number: number,
       recordedAt: recordedAt,
     ));
+    await hold?.future;
     _check(versionId);
     final DailyOutcome? known = _byOperation[operationId];
     if (known != null) {
@@ -84,7 +90,8 @@ final class FakeDailyRepository implements DailyRepository {
     }
     final String story = versionId.substring(2);
     final DailyOutcome outcome =
-        _byStory[story] ?? _outcome(versionId, action, choiceId, revealFactId);
+        _byStory[story] ??
+        _outcome(versionId, action, choiceId, number, revealFactId);
     _byStory[story] = outcome;
     _byOperation[operationId] = outcome;
     return outcome;
@@ -106,8 +113,9 @@ final class FakeDailyRepository implements DailyRepository {
       number: number,
       recordedAt: null,
     ));
+    await hold?.future;
     _check(versionId);
-    return _outcome(versionId, action, choiceId, revealFactId);
+    return _outcome(versionId, action, choiceId, number, revealFactId);
   }
 
   /// Was `history` liefert, je Sprache (P63).
@@ -160,6 +168,7 @@ final class FakeDailyRepository implements DailyRepository {
     String versionId,
     DailyAction action,
     String? choiceId,
+    num? number,
     int? factId,
   ) {
     final String story = versionId.substring(2);
@@ -170,7 +179,10 @@ final class FakeDailyRepository implements DailyRepository {
         action: action,
         day: day,
         choiceId: choiceId,
-        correct: action == DailyAction.answer ? choiceId == 'c2' : null,
+        number: number,
+        correct: action == DailyAction.answer
+            ? choiceId == 'c2' || number != null
+            : null,
         cityId: 'stadt-$story',
       ),
       reveals: <String, DailyReveal>{
@@ -178,6 +190,7 @@ final class FakeDailyRepository implements DailyRepository {
           title: 'Titel $story',
           body: 'Text $story',
           source: 'Quelle',
+          answerLabel: number == null ? null : '306 Stufen',
           correctChoiceId: 'c2',
           cityId: 'stadt-$story',
           factId: factId,

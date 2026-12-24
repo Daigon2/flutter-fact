@@ -281,6 +281,29 @@ void main() {
       expect(badge.right, 390 - MapTopChrome.sideInset);
     });
 
+    testWidgets('Münzen und Level sind auf 48 Punkten zu treffen, ohne sich '
+        'zu überlagern (P121, E-621)', (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pumpChrome(tester);
+
+      Rect named(String start) =>
+          tester.getRect(find.bySemanticsLabel(RegExp('^$start')).first);
+      final Rect coins = named('Coins');
+      final Rect level = named('Level');
+      for (final Rect at in <Rect>[coins, level]) {
+        expect(at.width, greaterThanOrEqualTo(48));
+        expect(at.height, greaterThanOrEqualTo(48));
+      }
+      expect(coins.overlaps(level), isFalse);
+      expect(
+        level.bottom,
+        lessThanOrEqualTo(
+          tester.getRect(anchorOf(DiscoveryAnchors.compass)).top,
+        ),
+      );
+      handle.dispose();
+    });
+
     testWidgets('der Kompass landet auf genau 148, obwohl niemand ihn dorthin '
         'setzt', (tester) async {
       // Die schärfste Zusicherung dieser Datei. Die 148 der Quelle
@@ -428,6 +451,15 @@ void main() {
       await pumpChrome(tester, level: 3, levelPercent: 40);
       expect(gradientOf(tester).stops, <double>[0.4, 0.4]);
       expect(find.text('3'), findsOneWidget);
+    });
+
+    testWidgets('über tausend Coins stehen mit Trennzeichen da (P121, E-560)', (
+      tester,
+    ) async {
+      await pumpChrome(tester, coins: 1500);
+      expect(find.text('1.500'), findsOneWidget);
+      await pumpChrome(tester, coins: 1500, language: AppLanguage.en);
+      expect(find.text('1,500'), findsOneWidget);
     });
 
     testWidgets('die Münzzahl steht in Gold und Nunito 900/13', (tester) async {

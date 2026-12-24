@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
+import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -23,6 +27,7 @@ import 'package:fact_app/features/facts/presentation/fact_detail_palette.dart';
 import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_reveal.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_sheet_parts.dart';
+import 'package:fact_app/features/facts/presentation/widgets/fact_story_head.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -31,8 +36,10 @@ import 'package:fact_app/services/share/share_providers.dart';
 import 'package:fact_app/services/speech/speech_providers.dart';
 import 'package:fact_app/services/speech/speech_service.dart';
 import 'package:fact_app/services/speech/speech_voice.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -100,8 +107,7 @@ void main() {
 
   Fact factFixture({
     String title = 'Die Glyptothek',
-    // `null` wie in der Datenbank erlaubt: `facts.nr` ist nullbar. Die
-    // Aktennummer fällt dann auf die Kennung zurück, `:367`.
+    // Die redaktionelle Nummer, `facts.nr`. Die Akte zeigt sie nicht (J172).
     String? number,
     String? body = 'Die Aegineten haetten eigentlich Napoleon gehoert.[1]',
     String? bodyExtra,
@@ -166,6 +172,7 @@ void main() {
     FakeLinkSharer? sharer,
     // Was der Gast schon gemerkt hat.
     List<FactId> saved = const <FactId>[],
+    FactCityPicture? cityPicture,
   }) async {
     useSurface(tester, size: size);
     final GoRouter router = GoRouter(
@@ -188,6 +195,7 @@ void main() {
                   onCollect: onCollect ?? () {},
                   puzzles: puzzles,
                   moderation: moderation,
+                  cityPicture: (_) => cityPicture,
                 ),
               ),
             ),
@@ -291,6 +299,400 @@ void main() {
     visit(tester.renderObject(find.byType(FactPage)));
     return found;
   }
+
+  /// Ein Test, in dem Bilder aus dem Netz laden, ohne anzukommen. Sonst
+  /// beantwortet der Testrahmen jede Anfrage mit 400, und der Kopf hat dann
+  /// kein eigenes Bild mehr.
+  void testWithPicture(
+    String description,
+    Future<void> Function(WidgetTester tester) body,
+  ) => testWidgets(description, (WidgetTester tester) async {
+    debugNetworkImageHttpClientProvider = _PendingClient.new;
+    try {
+      await body(tester);
+    } finally {
+      debugNetworkImageHttpClientProvider = null;
+      PaintingBinding.instance.imageCache
+        ..clear()
+        ..clearLiveImages();
+    }
+  });
+  const FactMedia ownPicture = FactMedia(
+    thumbnailUrl: 'https://example.invalid/k.jpg',
+  );
+
+  group('Der Kopf einer Geschichte (J172)', () {
+    late ui.Image pixels;
+    setUpAll(() async {
+      // Reinweiß: der hellste Himmel, den es geben kann.
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      Canvas(recorder).drawColor(const Color(0xFFFFFFFF), BlendMode.src);
+      pixels = await recorder.endRecording().toImage(300, 120);
+    });
+
+    FactCityPicture cityPictureFrom(ImageProvider<Object> image) =>
+        FactCityPicture(
+          image: image,
+          caption: 'Blick über München',
+          credit: const PictureCredit(
+            author: 'Erika Beispiel',
+            licenseName: 'CC BY 2.0',
+          ),
+        );
+    FactCityPicture works() => cityPictureFrom(_ReadyImage(pixels));
+
+    const String place = 'Glyptothek · Koenigsplatz';
+    final Finder city = find.byKey(FactStoryHead.cityImageKey);
+    final Finder flat = find.byKey(FactStoryHead.flatKey);
+
+    void expectFlat() {
+      expect(flat, findsOneWidget);
+      // Ein Zeichen der App auf der Münze, kein Emoji (E11).
+      expect(
+        find.descendant(
+          of: find.byKey(FactStoryHead.coinKey),
+          matching: find.byIcon(FactCategory.arch.icon),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(FactStoryHead.coinKey),
+          matching: find.byType(Text),
+        ),
+        findsNothing,
+      );
+      expect(find.text(place), findsOneWidget);
+      expect(find.text('Blick über München'), findsNothing);
+      expect(find.byType(PictureCreditBadge), findsNothing);
+    }
+
+    testWidgets('ohne eigenes Bild: das Stadtbild, der Ort und was zu sehen '
+        'ist', (tester) async {
+      await pumpFact(tester, fact: factFixture(), cityPicture: works());
+
+      expect(city, findsOneWidget);
+      expect(flat, findsNothing);
+      // Der Ort steht einmal, auf dem Bild.
+      expect(find.text(place), findsOneWidget);
+      expect(find.byKey(FactStoryHead.placeKey), findsOneWidget);
+      expect(find.byIcon(Icons.place), findsNothing);
+      expect(find.text('Blick über München'), findsOneWidget);
+      // Der Nachweis lässt sich öffnen, wie es die Lizenz verlangt.
+      await tester.tap(find.text('Erika Beispiel · CC BY 2.0'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lizenz: CC BY 2.0'), findsOneWidget);
+    });
+
+    testWidgets('niemand liest mehr „Akte #1“', (tester) async {
+      for (final AppLanguage language in AppLanguage.values) {
+        await pumpFact(
+          tester,
+          fact: factFixture(number: 'MUC_004'),
+          language: language,
+        );
+        expect(find.textContaining('MUC_004'), findsNothing);
+        expect(find.textContaining('#'), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    testWidgets('hat die Stadt kein Bild, steht das Farbband mit der Münze', (
+      tester,
+    ) async {
+      await pumpFact(tester, fact: factFixture());
+      expect(city, findsNothing);
+      expectFlat();
+    });
+
+    testWidgets('lässt sich das Stadtbild nicht laden, ebenso', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(),
+        cityPicture: cityPictureFrom(const _BrokenImage()),
+      );
+      expect(tester.takeException(), isNull);
+      expect(city, findsNothing);
+      expectFlat();
+    });
+
+    testWidgets('kommt das eigene Bild nicht an, springt das Stadtbild ein', (
+      tester,
+    ) async {
+      // Der Testrahmen beantwortet jede Netzanfrage mit 400.
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          media: const FactMedia(
+            thumbnailUrl: 'https://example.invalid/k.jpg',
+            caption: 'Glyptothek um 1900',
+            attribution: 'Fremder Name',
+          ),
+        ),
+        cityPicture: works(),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(FactPage.heroImageKey), findsNothing);
+      expect(city, findsOneWidget);
+      // Unterschrift und Nachweis des fehlenden Bildes gehen mit.
+      expect(find.textContaining('1900'), findsNothing);
+      expect(find.textContaining('Fremder Name'), findsNothing);
+    });
+
+    testWidgets('ohne Ort bleibt die Zeile zum Bild', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(place: null),
+        cityPicture: works(),
+      );
+      expect(find.byKey(FactStoryHead.placeKey), findsNothing);
+      expect(find.text('Blick über München'), findsOneWidget);
+    });
+
+    for (final Size size in <Size>[
+      const Size(390, 844),
+      const Size(360, 640),
+      const Size(320, 568),
+    ]) {
+      testWidgets('Titel und erste Zeile sind sofort zu sehen, '
+          '${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+        useStatusBar(tester, top: size.height > 800 ? 47 : 24);
+        for (final FactCityPicture? picture in <FactCityPicture?>[
+          works(),
+          null,
+        ]) {
+          await pumpFact(
+            tester,
+            fact: factFixture(
+              title: 'Ein Komponist trägt den King of Pop',
+              place: 'Promenadeplatz',
+            ),
+            size: size,
+            cityPicture: picture,
+          );
+          final double top = tester.getRect(find.byKey(FactPage.sheetKey)).top;
+          expect(top, lessThan(size.height * 0.40));
+          // 84 hoch schwebt die Tab-Leiste darüber.
+          final double firstLine =
+              tester.getRect(find.byKey(FactPage.bodyKey)).top + 26;
+          expect(firstLine, lessThan(size.height - 84));
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      });
+    }
+
+    testWidgets('das Farbband ist niedriger als das Stadtbild', (tester) async {
+      double sheetTop() => tester.getRect(find.byKey(FactPage.sheetKey)).top;
+      await pumpFact(tester, fact: factFixture(), cityPicture: works());
+      final double withPicture = sheetTop();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pumpFact(tester, fact: factFixture());
+      expect(sheetTop(), lessThan(withPicture - 40));
+    });
+
+    test('jede Geschichte hat ihren festen Ausschnitt', () {
+      expect(cityPictureCropOf(29), cityPictureCropOf(29));
+      // Nachbarn sehen verschieden aus, und es gibt genug davon.
+      for (int id = 1; id < 60; id++) {
+        expect(cityPictureCropOf(id), isNot(cityPictureCropOf(id + 1)));
+      }
+      final Set<Object> all = <Object>{
+        for (int id = 1; id <= 50; id++) cityPictureCropOf(id),
+      };
+      expect(all.length, greaterThanOrEqualTo(8));
+      for (int id = 1; id <= 50; id++) {
+        final ({Alignment alignment, double zoom}) crop = cityPictureCropOf(id);
+        // Weiter vergrößert wäre das Bild unscharf, weiter draußen leer.
+        expect(crop.zoom, inInclusiveRange(1, 1.25));
+        expect(crop.alignment.x.abs(), lessThanOrEqualTo(1));
+        expect(crop.alignment.y.abs(), lessThanOrEqualTo(1));
+      }
+    });
+
+    testWidgets('der Ausschnitt kommt vom Fakt', (tester) async {
+      await pumpFact(tester, fact: factFixture(), cityPicture: works());
+      final Image image = tester.widget<Image>(city);
+      expect(image.alignment, cityPictureCropOf(1).alignment);
+      expect(image.fit, BoxFit.cover);
+    });
+
+    test('weiße Schrift hält auch über dem hellsten Himmel', () {
+      const Color white = Color(0xFFFFFFFF);
+      expect(
+        contrastRatioOf(
+          white,
+          Color.alphaBlend(FactStoryHead.textScrim, white),
+        ),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        contrastRatioOf(
+          white,
+          Color.alphaBlend(FactStoryHead.buttonGround, white),
+        ),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+
+    test('weiße Schrift hält auf jedem Farbband', () {
+      for (final FactCategory look in FactCategory.values) {
+        for (final Color ground in flatHeadColorsOf(
+          look.color,
+          look.darkColor,
+        )) {
+          expect(
+            contrastRatioOf(const Color(0xFFFFFFFF), ground),
+            greaterThanOrEqualTo(4.5),
+            reason: look.name,
+          );
+        }
+      }
+    });
+
+    for (final (String label, ThemeData Function() theme)
+        in <(String, ThemeData Function())>[
+          ('hell', FactTheme.light),
+          ('dunkel', FactTheme.dark),
+        ]) {
+      testWidgets('Barrierefreiheit, $label, über weißem Bild und auf Gelb', (
+        tester,
+      ) async {
+        useStatusBar(tester);
+        for (final FactCityPicture? picture in <FactCityPicture?>[
+          works(),
+          null,
+        ]) {
+          await pumpFact(
+            tester,
+            fact: factFixture(category: 'fun'),
+            theme: theme(),
+            cityPicture: picture,
+          );
+          expect(picture == null ? flat : city, findsOneWidget);
+          await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      });
+    }
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('dreifache Schrift auf 320 Pixeln (${language.code}): nichts '
+          'liegt aufeinander, kein Wort bricht', (tester) async {
+        useTextScale(tester, 3);
+        useStatusBar(tester, top: 24);
+        for (final FactCityPicture? picture in <FactCityPicture?>[
+          works(),
+          null,
+        ]) {
+          await pumpFact(
+            tester,
+            fact: factFixture(place: 'Bayerische Staatsbibliothek'),
+            size: const Size(320, 640),
+            language: language,
+            cityPicture: picture,
+          );
+          expect(tester.takeException(), isNull);
+          final Finder head = find.byKey(FactPage.heroKey);
+          expectNoBrokenWords(tester, within: head);
+          final List<Rect> boxes = <Rect>[
+            for (final Key key in <Key>[
+              FactPage.backButtonKey,
+              FactPage.saveButtonKey,
+              FactPage.shareButtonKey,
+              FactStoryHead.placeKey,
+              if (picture != null) FactStoryHead.captionKey,
+              if (picture == null) FactStoryHead.coinKey,
+            ])
+              tester.getRect(find.byKey(key)),
+            if (picture != null)
+              tester.getRect(find.byType(PictureCreditBadge)).deflate(8),
+            tester.getRect(find.text(stringsOf(language).text('cat.arch'))),
+          ];
+          for (int a = 0; a < boxes.length; a++) {
+            expect(boxes[a].left, greaterThanOrEqualTo(0));
+            expect(boxes[a].right, lessThanOrEqualTo(320));
+            for (int b = a + 1; b < boxes.length; b++) {
+              expect(boxes[a].overlaps(boxes[b]), isFalse, reason: '$a, $b');
+            }
+          }
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      });
+    }
+
+    testWidgets('ein Bildschirmleser hört, dass die Zeile zum Bild gehört', (
+      tester,
+    ) async {
+      await pumpFact(tester, fact: factFixture(), cityPicture: works());
+      expect(find.bySemanticsLabel(place), findsOneWidget);
+      expect(find.bySemanticsLabel('Bild: Blick über München'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Bildnachweis: Erika Beispiel · CC BY 2.0'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('das Bild reicht unter die Uhr, der Text beim Scrollen nicht', (
+      tester,
+    ) async {
+      useStatusBar(tester);
+      await pumpFact(
+        tester,
+        fact: factFixture(body: 'Ein Satz. ' * 200),
+        cityPicture: works(),
+      );
+      expect(tester.getRect(find.byKey(FactPage.heroKey)).top, 0);
+      double cover() => tester
+          .widget<Opacity>(
+            find.descendant(
+              of: find.byKey(FactStoryHead.statusCoverKey),
+              matching: find.byType(Opacity),
+            ),
+          )
+          .opacity;
+      expect(cover(), 0);
+      expect(
+        SystemChrome.latestStyle?.statusBarIconBrightness,
+        Brightness.light,
+      );
+
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -500),
+      );
+      await tester.pumpAndSettle();
+      expect(cover(), 1);
+      expect(
+        tester.getSize(find.byKey(FactStoryHead.statusCoverKey)).height,
+        47,
+      );
+      expect(
+        SystemChrome.latestStyle?.statusBarIconBrightness,
+        Brightness.dark,
+      );
+    });
+
+    testWithPicture(
+      'ein eigenes Bild behält seinen Kopf, der Ort steht einmal',
+      (tester) async {
+        await pumpFact(
+          tester,
+          fact: factFixture(
+            media: const FactMedia(
+              thumbnailUrl: 'https://example.invalid/k.jpg',
+              caption: 'Glyptothek um 1900',
+            ),
+          ),
+          cityPicture: works(),
+        );
+        expect(find.byKey(FactPage.heroImageKey), findsOneWidget);
+        expect(find.text('[ GLYPTOTHEK UM 1900 ]'), findsOneWidget);
+        expect(find.text('Blick über München'), findsNothing);
+        expect(find.text(place), findsOneWidget);
+        expect(find.byIcon(Icons.place), findsOneWidget);
+      },
+    );
+  });
 
   group('Wer die Geschichte erzählt hat (P111)', () {
     testWidgets('der Name steht unter dem Titel, wenn der Server einen '
@@ -617,27 +1019,31 @@ void main() {
       await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     });
 
-    testWidgets('die Ortszeile ist deckend weiß auf einer dunklen Unterlage', (
-      tester,
-    ) async {
-      // Die Quelle: `rgba(255,255,255,0.4)` ohne Unterlage, 2,2 : 1 dort, wo
-      // das Bild in den hellen Grund übergeht (J47).
-      await pumpFact(tester, fact: factFixture());
+    testWithPicture(
+      'die Bildzeile ist deckend weiß auf einer dunklen Unterlage',
+      (tester) async {
+        // Die Quelle: `rgba(255,255,255,0.4)` ohne Unterlage, 2,2 : 1 dort, wo
+        // das Bild in den hellen Grund übergeht (J47).
+        await pumpFact(
+          tester,
+          fact: factFixture(media: ownPicture, caption: 'Am Koenigsplatz'),
+        );
 
-      final Text caption = tester.widget<Text>(find.textContaining('[ '));
-      expect(caption.style!.color, const Color(0xFFFFFFFF));
-      expect(caption.style!.shadows, isNotEmpty);
-      final DecoratedBox scrim = tester.widget<DecoratedBox>(
-        find.ancestor(
-          of: find.textContaining('[ '),
-          matching: find.byKey(FactPage.heroCaptionScrimKey),
-        ),
-      );
-      expect(
-        (scrim.decoration as BoxDecoration).color,
-        FactPage.heroCaptionScrim,
-      );
-    });
+        final Text caption = tester.widget<Text>(find.textContaining('[ '));
+        expect(caption.style!.color, const Color(0xFFFFFFFF));
+        expect(caption.style!.shadows, isNotEmpty);
+        final DecoratedBox scrim = tester.widget<DecoratedBox>(
+          find.ancestor(
+            of: find.textContaining('[ '),
+            matching: find.byKey(FactPage.heroCaptionScrimKey),
+          ),
+        );
+        expect(
+          (scrim.decoration as BoxDecoration).color,
+          FactPage.heroCaptionScrim,
+        );
+      },
+    );
 
     test('die Unterlage hält 4,5 : 1 auch über reinem Weiß', () {
       // Unter der Zeile liegt ein beliebiges Foto oder der helle Grund der
@@ -676,7 +1082,9 @@ void main() {
       // Blatt, "Architektur" blau mit Turm.
       await pumpFact(tester, fact: factFixture(category: 'nat'));
 
+      // Einmal in der Kapsel, dazu das Zeichen auf der Münze im Kopf.
       expect(find.text('🌿'), findsOneWidget);
+      expect(find.byIcon(FactCategory.nat.icon), findsOneWidget);
       final Text label = tester.widget<Text>(
         find.text(stringsOf().text('cat.nat')),
       );
@@ -707,7 +1115,9 @@ void main() {
 
         expect(find.text(name), findsOneWidget);
         expect(find.text('👤'), findsOneWidget);
+        expect(find.byIcon(FactCategory.pers.icon), findsOneWidget);
         expect(find.text('🏛'), findsNothing);
+        expect(find.byIcon(FactCategory.hist.icon), findsNothing);
         expect(
           find.text(AppStrings.of(language).text('cat.hist')),
           findsNothing,
@@ -745,10 +1155,13 @@ void main() {
       expect(find.text('Weitere'), findsOneWidget);
     });
 
-    testWidgets('der Hero trägt die Hero-Farben des Fakts', (tester) async {
+    testWithPicture('der Hero trägt die Hero-Farben des Fakts', (tester) async {
       await pumpFact(
         tester,
-        fact: factFixture(heroColors: const <String>['#4A3728', '#1E160E']),
+        fact: factFixture(
+          media: ownPicture,
+          heroColors: const <String>['#4A3728', '#1E160E'],
+        ),
       );
 
       final Iterable<DecoratedBox> boxes = tester
@@ -773,14 +1186,17 @@ void main() {
       expect(gradient.colors.last.toARGB32(), 0xFF1E160E);
     });
 
-    testWidgets('ein unbrauchbarer Hero-Wert fällt auf den Datenbankwert', (
+    testWithPicture('ein unbrauchbarer Hero-Wert fällt auf den Datenbankwert', (
       tester,
     ) async {
       // `hero text[] default array['#2C3E50','#4A6741']`. Ein einzelner Wert
       // ließe `LinearGradient` werfen.
       await pumpFact(
         tester,
-        fact: factFixture(heroColors: const <String>['nicht-hex']),
+        fact: factFixture(
+          media: ownPicture,
+          heroColors: const <String>['nicht-hex'],
+        ),
       );
 
       expect(tester.takeException(), isNull);
@@ -795,76 +1211,6 @@ void main() {
                 gradient.colors.last.toARGB32() == 0xFF4A6741;
           });
       expect(hasDefault, isTrue);
-    });
-  });
-
-  group('Die Aktennummer', () {
-    testWidgets('steht mit der redaktionellen Nummer in der Kopfzeile', (
-      tester,
-    ) async {
-      // `Akte #{fact.nr || fact.id}`, `:367`. `fact.nr` ist die Nummer mit
-      // Stadt-Präfix.
-      await pumpFact(tester, fact: factFixture(number: 'MUC_004'));
-
-      expect(find.text('Akte #MUC_004'), findsOneWidget);
-    });
-
-    testWidgets('ohne nr springt die Kennung ein, statt zu fehlen', (
-      tester,
-    ) async {
-      // Der Notnagel `|| fact.id` der Quelle. `facts.nr` ist nullbar, die
-      // Zeile steht in der PWA trotzdem immer da. Gegenprobe zu einer
-      // Umsetzung, die die Zeile ohne `nr` weglässt.
-      await pumpFact(tester, fact: factFixture());
-
-      expect(find.text('Akte #1'), findsOneWidget);
-    });
-
-    testWidgets('sie steht neben dem Kategorie-Chip, ohne den Ort', (
-      tester,
-    ) async {
-      // Der Ort steht nur noch in der Pille darunter (P123).
-      await pumpFact(tester, fact: factFixture(number: 'MUC_004'));
-
-      final Rect chip = tester.getRect(find.text(stringsOf().text('cat.arch')));
-      final Rect number = tester.getRect(find.text('Akte #MUC_004'));
-      expect(number.left, greaterThanOrEqualTo(chip.right));
-      expect(number.center.dy, closeTo(chip.center.dy, 4));
-      expect(
-        find.descendant(
-          of: find.byKey(FactPage.sheetKey),
-          matching: find.text('Glyptothek · Koenigsplatz'),
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('sie trägt die Maße der Quelle', (tester) async {
-      // `fontFamily: JetBrains Mono, fontSize: 11, color: ink3,
-      // letterSpacing: 0.1`.
-      await pumpFact(tester, fact: factFixture(number: 'MUC_004'));
-
-      final Text number = tester.widget<Text>(find.text('Akte #MUC_004'));
-      expect(number.style!.fontFamily, 'JetBrainsMono');
-      expect(number.style!.fontSize, 11);
-      expect(number.style!.color, FactDetailPalette.light.ink3);
-      expect(number.style!.letterSpacing, 0.1);
-    });
-
-    testWidgets('im englischen Modus steht der englische Wortlaut da', (
-      tester,
-    ) async {
-      // Der Text steht wörtlich im JSX und nicht in `translations.jsx`, die PWA
-      // zeigt ihn auch auf Englisch deutsch. Nach E-61 ist das ein Defekt der
-      // Quelle: `fact.fileNumber` trägt einen eigenen englischen Wortlaut.
-      await pumpFact(
-        tester,
-        fact: factFixture(number: 'MUC_004'),
-        language: AppLanguage.en,
-      );
-
-      expect(find.text('File #MUC_004'), findsOneWidget);
-      expect(find.text('Akte #MUC_004'), findsNothing);
     });
   });
 
@@ -1196,7 +1542,7 @@ void main() {
     });
 
     testWidgets('auf Englisch steht der englische Wortlaut da', (tester) async {
-      // `:474` führt beide Sprachen wörtlich, anders als die Aktennummer.
+      // `:474` führt beide Sprachen wörtlich.
       await pumpFact(
         tester,
         fact: factFixture(body: 'Ein Satz mit drei Belegen.[3]'),
@@ -1351,6 +1697,23 @@ void main() {
       );
     });
 
+    testWidgets('wer davorsteht, liest nicht „0 m entfernt“ (P121, E-560)', (
+      tester,
+    ) async {
+      for (final double latitude in <double>[48, 48.00008]) {
+        await pumpFact(
+          tester,
+          fact: factFixture(coordinates: glyptothek),
+          userPosition: fixAt(latitude, 11),
+        );
+        expect(find.text(stringsOf().text('map.cities.here')), findsOneWidget);
+        expect(
+          find.textContaining(stringsOf().text('fact.away')),
+          findsNothing,
+        );
+      }
+    });
+
     testWidgets('gerundet wird und nicht abgeschnitten', (tester) async {
       // 0.0015° ergeben 166.8 Meter. Abschneiden ergäbe 166.
       await pumpFact(
@@ -1385,7 +1748,7 @@ void main() {
       // P38 der gesperrte Knopf, und nur, solange es etwas zu sammeln gibt.
       await pumpFact(tester, fact: factFixture(coordinates: glyptothek));
 
-      expect(find.text('📏'), findsNothing);
+      expect(find.byIcon(Icons.straighten), findsNothing);
       expect(find.textContaining(stringsOf().text('fact.away')), findsNothing);
       expect(find.textContaining('null'), findsNothing);
       expect(find.text(stringsOf().text('fact.gpsRequired')), findsNothing);
@@ -1399,7 +1762,7 @@ void main() {
         userPosition: fixAt(48.001, 11),
       );
 
-      expect(find.text('📏'), findsNothing);
+      expect(find.byIcon(Icons.straighten), findsNothing);
       expect(find.textContaining('NaN'), findsNothing);
     });
 
@@ -1433,10 +1796,11 @@ void main() {
       );
     });
 
-    testWidgets('die Ortspille trägt Nadel und Ortsangabe', (tester) async {
-      await pumpFact(tester, fact: factFixture());
+    testWithPicture('die Ortspille trägt Nadel und Ortsangabe', (tester) async {
+      // Nur mit eigenem Bild, sonst steht der Ort im Kopf (J172).
+      await pumpFact(tester, fact: factFixture(media: ownPicture));
 
-      final Finder pin = find.text('📍');
+      final Finder pin = find.byIcon(Icons.place);
       expect(pin, findsOneWidget);
       // In derselben Pille und nicht irgendwo auf der Seite: die Ortsangabe
       // steht rechts neben der Nadel und auf derselben Höhe.
@@ -1459,7 +1823,7 @@ void main() {
       await pumpFact(tester, fact: factFixture(place: null));
 
       expect(find.text('Passau'), findsNothing);
-      expect(find.text('📍'), findsNothing);
+      expect(find.byIcon(Icons.place), findsNothing);
     });
   });
 
@@ -1470,7 +1834,7 @@ void main() {
       expect(find.byKey(FactPage.heroImageKey), findsNothing);
     });
 
-    testWidgets('mit hint_media steht die Vorschau-Adresse im Bild', (
+    testWithPicture('mit hint_media steht die Vorschau-Adresse im Bild', (
       tester,
     ) async {
       // `hintMedia?.thumb_url || hintMedia?.url`, `:230`.
@@ -1499,7 +1863,7 @@ void main() {
       expect(image.alignment, const Alignment(0, -0.5));
     });
 
-    testWidgets('die Bildbeschreibung steht in Klammern und in Versalien', (
+    testWithPicture('die Bildbeschreibung steht in Klammern und in Versalien', (
       tester,
     ) async {
       await pumpFact(
@@ -1515,32 +1879,27 @@ void main() {
       expect(find.text('[ GLYPTOTHEK UM 1900 ]'), findsOneWidget);
     });
 
-    testWidgets('ohne Bildbeschreibung stehen Ort und Bildunterschrift da', (
+    testWithPicture('ohne Bildbeschreibung steht die Bildunterschrift da', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(media: ownPicture, caption: 'Am Koenigsplatz'),
+      );
+
+      expect(find.text('[ AM KOENIGSPLATZ ]'), findsOneWidget);
+    });
+
+    testWidgets('ohne Bild gehört die Bildunterschrift zu nichts', (
       tester,
     ) async {
       await pumpFact(tester, fact: factFixture(caption: 'Am Koenigsplatz'));
 
-      expect(
-        find.text('[ GLYPTOTHEK · KOENIGSPLATZ · AM KOENIGSPLATZ ]'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('[ '), findsNothing);
+      expect(find.textContaining('KOENIGSPLATZ'), findsNothing);
     });
 
-    testWidgets('ohne Bild und Unterschrift steht nur der Ort', (tester) async {
-      // `70314b3`, `screen-fact.jsx:417-424`: „ohne Bild kein Historisches
-      // Foto". Vorher stand der Satz unter jedem Verlauf ohne Foto.
-      await pumpFact(tester, fact: factFixture());
-
-      expect(find.text('[ GLYPTOTHEK · KOENIGSPLATZ ]'), findsOneWidget);
-      expect(
-        find.textContaining(
-          stringsOf().text('fact.historicalPhoto').toUpperCase(),
-        ),
-        findsNothing,
-      );
-    });
-
-    testWidgets('N7: ein Bild ohne Angaben bekommt keine erfundenen', (
+    testWithPicture('N7: ein Bild ohne Angaben bekommt keine erfundenen', (
       tester,
     ) async {
       // Die PWA schreibt „Historisches Foto“ unter jedes Bild ohne
@@ -1555,32 +1914,40 @@ void main() {
         ),
       );
 
-      expect(find.text('[ GLYPTOTHEK · KOENIGSPLATZ ]'), findsOneWidget);
+      expect(find.byKey(FactPage.heroImageKey), findsOneWidget);
+      expect(find.textContaining('[ '), findsNothing);
       expect(find.textContaining('Wikimedia'), findsNothing);
       expect(find.textContaining('©'), findsNothing);
     });
 
-    testWidgets('die Klammern der Pipeline fallen weg, der Ort steht einmal', (
+    testWithPicture(
+      'die Klammern der Pipeline fallen weg, der Ort steht einmal',
+      (tester) async {
+        // Die Pipeline schreibt die Unterschrift schon als „[ Ort ]".
+        await pumpFact(
+          tester,
+          fact: factFixture(
+            media: ownPicture,
+            caption: '[ glyptothek · koenigsplatz ]',
+          ),
+        );
+
+        expect(find.textContaining('KOENIGSPLATZ'), findsNothing);
+        expect(find.text('Glyptothek · Koenigsplatz'), findsOneWidget);
+      },
+    );
+
+    testWithPicture('ohne Ort und Unterschrift gibt es keine Zeile', (
       tester,
     ) async {
-      // Die Pipeline schreibt die Unterschrift schon als „[ Ort ]".
-      await pumpFact(
-        tester,
-        fact: factFixture(caption: '[ glyptothek · koenigsplatz ]'),
-      );
-
-      expect(find.text('[ GLYPTOTHEK · KOENIGSPLATZ ]'), findsOneWidget);
-    });
-
-    testWidgets('ohne Ort und Unterschrift gibt es keine Zeile', (
-      tester,
-    ) async {
-      await pumpFact(tester, fact: factFixture(place: null));
+      await pumpFact(tester, fact: factFixture(place: null, media: ownPicture));
 
       expect(find.textContaining('[ '), findsNothing);
     });
 
-    testWidgets('Urheber und Lizenz stehen am Bild, ohne ©', (tester) async {
+    testWithPicture('Urheber und Lizenz stehen am Bild, ohne ©', (
+      tester,
+    ) async {
       // E-410: die PWA schreibt „© Wikimedia Commons“ und keine Lizenz.
       await pumpFact(
         tester,
@@ -1601,7 +1968,7 @@ void main() {
       expect(find.text('Quelle: Wikimedia Commons'), findsOneWidget);
     });
 
-    testWidgets('ohne Angaben steht kein Schild da', (tester) async {
+    testWithPicture('ohne Angaben steht kein Schild da', (tester) async {
       await pumpFact(
         tester,
         fact: factFixture(
@@ -1997,6 +2364,25 @@ void main() {
       expect(find.text('⏸'), findsOneWidget);
       expect(find.text('🎧'), findsNothing);
       expect(find.text(stringsOf().text('audio.listenPause')), findsOneWidget);
+      // E-617: weiß auf der Kategoriefarbe war zu schwach, bei Mythen 4,0.
+      final Text pause = tester.widget<Text>(
+        find.text(stringsOf().text('audio.listenPause')),
+      );
+      final Container button = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(FactPage.listenKey),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect(
+        contrastBetween(
+          pause.style!.color!,
+          (button.decoration! as BoxDecoration).color!,
+        ),
+        greaterThanOrEqualTo(readableTextContrast),
+      );
     });
 
     testWidgets('ein zweiter Tipp hält an', (tester) async {
@@ -2466,8 +2852,11 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('You can read the rest on site.'), findsOneWidget);
-      expect(find.text('Still 111 m away.'), findsOneWidget);
+      expect(
+        find.text('You can read the rest once you’re there.'),
+        findsOneWidget,
+      );
+      expect(find.text('111 m to go.'), findsOneWidget);
     });
   });
 
@@ -2494,7 +2883,7 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('✓ Collect fact · +37 coins · +7 XP'), findsOneWidget);
+      expect(find.text('✓ Collect story · +37 coins · +7 XP'), findsOneWidget);
     });
 
     testWidgets('ein Tipp sammelt genau einmal', (tester) async {
@@ -2675,28 +3064,15 @@ void main() {
     });
   });
 
-  group('Das Bild lädt und scheitert sichtbar', () {
+  group('Das Bild lädt', () {
     // `loading="lazy"` ohne Platzhalter in der Quelle (`:400-406`): solange
-    // nichts da ist und wenn es scheitert, sieht man den Verlauf des Hero.
+    // nichts da ist, sieht man den Verlauf des Hero. Scheitert es, springt der
+    // Kopf ohne eigenes Bild ein (J172, oben).
     Fact withImage() => factFixture(
       media: const FactMedia(thumbnailUrl: 'https://example.invalid/k.jpg'),
     );
 
-    testWidgets('scheitert es, bleibt der Verlauf, ohne Ausnahme', (
-      tester,
-    ) async {
-      // Der Testrahmen beantwortet jede Netzanfrage sofort mit 400, das ist
-      // der Fehlerfall. Gemessen: schon nach dem ersten Bild steht der
-      // Fehlerzweig, ein Ladezustand ist auf diesem Weg nicht zu sehen.
-      await pumpFact(tester, fact: withImage(), settle: false);
-
-      expect(find.byKey(FactPage.heroImageErrorKey), findsOneWidget);
-      expect(find.byKey(FactPage.heroImageLoadingKey), findsNothing);
-      expect(find.byKey(FactPage.heroKey), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('solange kein Bild da ist, steht nichts über dem Verlauf', (
+    testWithPicture('solange kein Bild da ist, steht nichts über dem Verlauf', (
       tester,
     ) async {
       // Deshalb hier der Bildbauer selbst, mit den beiden Lagen, die
@@ -2737,7 +3113,6 @@ void main() {
           await pumpFact(
             tester,
             fact: factFixture(
-              number: 'MUC_004',
               coordinates: const FactCoordinates(latitude: 48, longitude: 11),
               bodyExtra:
                   'Der zweite Absatz mit genug Text, um als Fließtext '
@@ -2795,33 +3170,42 @@ void main() {
   });
 
   group('Maße', () {
-    testWidgets('der Hero ist die halbe Bildschirmhöhe, gedeckelt bei 480', (
+    testWithPicture(
+      'der Hero ist die halbe Bildschirmhöhe, gedeckelt bei 480',
+      (tester) async {
+        await pumpFact(tester, fact: factFixture(media: ownPicture));
+
+        // 844 / 2 = 422, unter der Deckelung.
+        expect(tester.getSize(find.byKey(FactPage.heroKey)).height, 422);
+      },
+    );
+
+    testWithPicture('auf einem hohen Bildschirm greift die Deckelung', (
       tester,
     ) async {
-      await pumpFact(tester, fact: factFixture());
-
-      // 844 / 2 = 422, unter der Deckelung.
-      expect(tester.getSize(find.byKey(FactPage.heroKey)).height, 422);
-    });
-
-    testWidgets('auf einem hohen Bildschirm greift die Deckelung', (
-      tester,
-    ) async {
-      await pumpFact(tester, fact: factFixture(), size: const Size(390, 1000));
+      await pumpFact(
+        tester,
+        fact: factFixture(media: ownPicture),
+        size: const Size(390, 1000),
+      );
 
       expect(tester.getSize(find.byKey(FactPage.heroKey)).height, 480);
     });
 
-    testWidgets('auf einem kurzen Bildschirm greift die Mindesthöhe', (
+    testWithPicture('auf einem kurzen Bildschirm greift die Mindesthöhe', (
       tester,
     ) async {
-      await pumpFact(tester, fact: factFixture(), size: const Size(360, 480));
+      await pumpFact(
+        tester,
+        fact: factFixture(media: ownPicture),
+        size: const Size(360, 480),
+      );
 
       expect(tester.getSize(find.byKey(FactPage.heroKey)).height, 280);
     });
 
-    testWidgets('das Blatt überlappt den Hero um 40 Pixel', (tester) async {
-      await pumpFact(tester, fact: factFixture());
+    testWithPicture('das Blatt überlappt den Hero um 40 Pixel', (tester) async {
+      await pumpFact(tester, fact: factFixture(media: ownPicture));
 
       final Rect hero = tester.getRect(find.byKey(FactPage.heroKey));
       final Rect sheet = tester.getRect(find.byKey(FactPage.sheetKey));
@@ -2830,13 +3214,20 @@ void main() {
       expect(sheet.width, hero.width);
     });
 
-    testWidgets('ein kurzer Fakt schneidet den Hero nicht ab', (tester) async {
+    testWithPicture('ein kurzer Fakt schneidet den Hero nicht ab', (
+      tester,
+    ) async {
       // Der `Stack` bekommt seine Höhe von der Spalte darin und schneidet
       // lautlos: wäre das Blatt kürzer als die 40 Pixel Überlappung, fehlte
       // unten ein Stück Hero.
       await pumpFact(
         tester,
-        fact: factFixture(body: null, source: null, place: null),
+        fact: factFixture(
+          body: null,
+          source: null,
+          place: null,
+          media: ownPicture,
+        ),
       );
 
       final Rect hero = tester.getRect(find.byKey(FactPage.heroKey));
@@ -2865,7 +3256,7 @@ void main() {
       );
     });
 
-    testWidgets('der Zurück-Knopf sitzt 54 unter der sicheren Kante', (
+    testWidgets('der Zurück-Knopf sitzt gleich unter der sicheren Kante', (
       tester,
     ) async {
       useStatusBar(tester);
@@ -2875,6 +3266,7 @@ void main() {
       final double safeTop = tester.view.padding.top / 3;
       expect(safeTop, greaterThan(0), reason: 'sonst prüft der Test nichts');
       expect(back.top, closeTo(safeTop + FactPage.navigationRowTop, 0.01));
+      expect(back.top - safeTop, lessThan(16));
       expect(back.left, closeTo(FactPage.navigationRowInset, 0.01));
       expect(back.size, const Size(44, 44));
       final Rect save = tester.getRect(find.byKey(FactPage.saveButtonKey));
@@ -2901,11 +3293,6 @@ void main() {
           await pumpFact(
             tester,
             fact: factFixture(
-              // Mit echter Aktennummer: "Akte #MUC_004" ist bei doppelter
-              // Systemschrift 141,7 Pixel breit und damit zusammen mit dem
-              // Chip breiter als der Satzspiegel eines 360er Geräts. Mit
-              // "Akte #1" prüfte diese Schleife die Kopfzeile nicht.
-              number: 'MUC_004',
               bodyExtra:
                   'Der zweite Absatz mit genug Text, um als Fließtext zu '
                   'gelten.',
@@ -2971,13 +3358,16 @@ void main() {
       }
     }
 
-    testWidgets('die Bildunterschrift bleibt einzeilig', (tester) async {
+    testWithPicture('die Bildunterschrift bleibt einzeilig', (tester) async {
       // `whiteSpace: 'nowrap'` mit `textOverflow: 'ellipsis'`, `:286`. Ein
       // Umbruch wäre kein Überlauf und keine Ausnahme.
       useTextScale(tester, 2);
       await pumpFact(
         tester,
-        fact: factFixture(caption: 'Eine sehr lange Bildunterschrift dazu'),
+        fact: factFixture(
+          media: ownPicture,
+          caption: 'Eine sehr lange Bildunterschrift dazu',
+        ),
         size: const Size(360, 640),
       );
 
@@ -2985,7 +3375,7 @@ void main() {
           .map(((RenderParagraph, Rect) entry) => entry.$1)
           .firstWhere(
             (RenderParagraph paragraph) =>
-                paragraph.text.toPlainText().startsWith('[ GLYPTOTHEK'),
+                paragraph.text.toPlainText().startsWith('[ EINE SEHR'),
           );
       expect(
         caption
@@ -3040,7 +3430,7 @@ void main() {
         language: AppLanguage.en,
         size: const Size(320, 700),
       );
-      expect(find.text('✓ Collect fact'), findsOneWidget);
+      expect(find.text('✓ Collect story'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -3049,8 +3439,11 @@ void main() {
     double sizeOf(WidgetTester tester, Finder finder) =>
         tester.widget<Text>(finder).style!.fontSize!;
 
-    testWidgets('die Schriftgrößen der Akte', (tester) async {
-      await pumpFact(tester, fact: factFixture());
+    testWithPicture('die Schriftgrößen der Akte', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(media: ownPicture, caption: 'Am Koenigsplatz'),
+      );
       final Finder sources = find.byKey(FactPage.sourcesKey);
       Finder inSources(String text) =>
           find.descendant(of: sources, matching: find.text(text));
@@ -3061,7 +3454,7 @@ void main() {
       expect(sizeOf(tester, find.text(stringsOf().text('cat.arch'))), 13);
       expect(sizeOf(tester, find.text('Glyptothek · Koenigsplatz')), 13);
       expect(
-        sizeOf(tester, find.text('[ GLYPTOTHEK · KOENIGSPLATZ ]')),
+        sizeOf(tester, find.text('[ AM KOENIGSPLATZ ]')),
         greaterThanOrEqualTo(11),
       );
       expect(
@@ -3296,4 +3689,50 @@ class RecordingSpeechService implements SpeechService {
 
   @override
   Future<void> stop() async => commands.add('stop');
+}
+
+/// Ein Bild, das sofort da ist.
+class _ReadyImage extends ImageProvider<_ReadyImage> {
+  const _ReadyImage(this.pixels);
+
+  final ui.Image pixels;
+
+  @override
+  Future<_ReadyImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<_ReadyImage>(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _ReadyImage key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(
+    SynchronousFuture<ImageInfo>(ImageInfo(image: pixels.clone())),
+  );
+}
+
+/// Ein Bild, das sich nicht laden lässt.
+class _BrokenImage extends ImageProvider<_BrokenImage> {
+  const _BrokenImage();
+
+  @override
+  Future<_BrokenImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<_BrokenImage>(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _BrokenImage key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(
+    Future<ImageInfo>.error(StateError('fehlt')),
+  );
+}
+
+/// Ein Netz, das nie antwortet.
+class _PendingClient extends Fake implements HttpClient {
+  @override
+  set autoUncompress(bool value) {}
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) =>
+      Completer<HttpClientRequest>().future;
 }

@@ -10,7 +10,17 @@
 library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Was die Karte zu einem Teil zeichnet, `null`, wenn sie das nicht tut: Spur
+/// und Funkeln gehören `discovery`, und der Kiosk darf sie nicht sehen (Regel
+/// 8). `bootstrap.dart` setzt den Wert. Ohne ihn steht im Kaufblatt das Symbol
+/// des Teils.
+final kioskEffectPreviewProvider = Provider<Widget? Function(String itemKey)>(
+  (ref) =>
+      (_) => null,
+);
 
 /// Preisstufe, `tier` in `kiosk.jsx`.
 enum KioskTier {

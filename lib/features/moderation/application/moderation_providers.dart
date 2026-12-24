@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,9 +40,11 @@ final moderationOperationIdProvider = Provider<String Function()>(
 /// (E-100).
 final myBlocksProvider = FutureProvider.autoDispose
     .family<List<BlockedEntry>, String>(
-      (ref, account) => ref.watch(moderationRepositoryProvider).myBlocks(),
-      // Die Seite hat einen Knopf dafür.
-      retry: (int retryCount, Object error) => null,
+      (ref, account) => loadWithRecovery(
+        ref,
+        () => ref.watch(moderationRepositoryProvider).myBlocks(),
+      ),
+      retry: leaveToLoadRecovery,
     );
 
 /// Wie eine Meldung oder ein Block ausging.

@@ -105,6 +105,7 @@ class _Row extends ConsumerWidget {
     final Widget line = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Semantics(
+        container: true,
         excludeSemantics: true,
         selected: isDue,
         label: <String>[

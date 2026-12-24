@@ -234,7 +234,7 @@ class _DailyHeaderState extends ConsumerState<DailyHeader> {
                                   ),
                                 ),
                               ),
-                            Text(
+                            WholeWordText(
                               widget.kicker.toUpperCase(),
                               style: FactTypography.mono.copyWith(
                                 fontWeight: FontWeight.w600,
@@ -311,7 +311,10 @@ class _StampMark extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(15.5, 10.5, 15.5, 9.5),
-          child: Text(stamp.text, style: style.copyWith(color: stamp.color)),
+          child: WholeWordText(
+            stamp.text,
+            style: style.copyWith(color: stamp.color),
+          ),
         ),
       ),
     );
