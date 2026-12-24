@@ -3,6 +3,7 @@
 library;
 
 import 'package:fact_app/app/rally/rally_planner_map.dart';
+import 'package:fact_app/app/rally/rally_round_page.dart';
 import 'package:fact_app/app/rally/rally_trial_strip.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
@@ -11,6 +12,7 @@ import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/pages/rally_planner_page.dart';
 import 'package:fact_app/features/rally/presentation/pages/rally_plans_page.dart';
+import 'package:fact_app/features/rally/presentation/widgets/question_card.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_start_question.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
@@ -53,12 +55,18 @@ class RallyPlannerScreen extends ConsumerWidget {
           RallyPlannerMap(top: top, sheetHeight: sheet, picker: picker),
       search: (ValueChanged<OwnPlace> onChoose, VoidCallback onPin) =>
           TourStartSearch(onChoose: _into(onChoose), onPin: onPin),
-      pinAction: (MapSpotPicker picker, ValueChanged<OwnPlace> onChoose) =>
-          TourPinAction(
+      pinAction:
+          (
+            MapSpotPicker picker,
+            String label,
+            ValueChanged<OwnPlace> onChoose,
+          ) => TourPinAction(
             picker: picker,
-            label: ref.watch(appStringsProvider).text('rally.plan.pin.here'),
+            label: label,
             onChoose: _into(onChoose),
           ),
+      answerInput: (AnswerField field) =>
+          rallyAnswerInput(field, ref.watch(appLanguageProvider)),
       attribution: const MapAttribution(),
       onClose: onClose,
       onInvite: onInvite,

@@ -109,13 +109,16 @@ final class StationRun {
       state == StationState.wrong ||
       state == StationState.guessed;
 
+  /// War das Team dort? Auch an einer Station ohne Frage.
+  bool get wasReached => isAnswered || state == StationState.visited;
+
   /// Brachte sie etwas ein? Eine Schätzung immer.
   bool get _scored => points > 0 || state == StationState.guessed;
 }
 
 /// Mehr als die Hälfte davon nur gemeldet?
-bool _mostlyReported(Iterable<StationRun> answered) =>
-    answered.where((StationRun s) => s.isReported).length * 2 > answered.length;
+bool _mostlyReported(Iterable<StationRun> reached) =>
+    reached.where((StationRun s) => s.isReported).length * 2 > reached.length;
 
 /// Eine Mannschaft mit ihren Stationen in ihrer Reihenfolge.
 final class TeamRun {
@@ -183,17 +186,22 @@ final class TeamRun {
 
 /// Die Rangliste, bester zuerst. Mit einem Team ohne Platz und ohne Bonus. Teams
 /// außer Wertung stehen am Schluss, die anderen rücken auf (S24b).
+///
+/// Mit [isWalked] `false` öffnen sich die Fragen überall. Dann sagt weder eine
+/// gemeldete Ankunft noch das Gehtempo etwas aus.
 List<RoundRank> rankTeams({
   required RoundPoint startPoint,
   required DateTime startedAt,
   required List<TeamRun> teams,
   SpeedBonus speed = SpeedBonus.low,
+  bool isWalked = true,
 }) {
   // Der Bonus gilt dem schnelleren Team. Allein gibt es keins.
   final Map<int, SpeedRefusal?> refused = <int, SpeedRefusal?>{
     if (teams.length > 1 && speed != SpeedBonus.off)
       for (final TeamRun team in teams)
-        if (!team.isExcluded) team.no: _refusal(startPoint, startedAt, team),
+        if (!team.isExcluded)
+          team.no: _refusal(startPoint, startedAt, team, isWalked: isWalked),
   };
   final Map<int, int> bonus = _speed(_bonusOf(speed), <TeamRun>[
     for (final TeamRun team in teams)
@@ -248,17 +256,21 @@ List<RoundRank> rankTeams({
 SpeedRefusal? _refusal(
   RoundPoint startPoint,
   DateTime startedAt,
-  TeamRun team,
-) {
+  TeamRun team, {
+  required bool isWalked,
+}) {
   final DateTime? at = team._finishedAt();
   if (at == null) {
     return SpeedRefusal.notFinished;
   }
-  if (team._counting.where((StationRun s) => !s.isAnswered).length >
+  if (team._counting.where((StationRun s) => !s.wasReached).length >
       _freeSkips) {
     return SpeedRefusal.skipped;
   }
-  if (_mostlyReported(team._counting.where((StationRun s) => s.isAnswered))) {
+  if (!isWalked) {
+    return null;
+  }
+  if (_mostlyReported(team._counting.where((StationRun s) => s.wasReached))) {
     return SpeedRefusal.tooManyReported;
   }
   return _isTooFast(startPoint, team, at.difference(startedAt))
@@ -288,7 +300,7 @@ bool _isTooFast(RoundPoint startPoint, TeamRun team, Duration time) {
   final double meters = airMetersAlong(<RoundPoint>[
     startPoint,
     for (final StationRun station in team.stations)
-      if (station.isAnswered) station.point,
+      if (station.wasReached) station.point,
   ]);
   final double hours = time.inMilliseconds / Duration.millisecondsPerHour;
   return meters * RoundRules.detour / 1000 > _maxPaceKmh * hours;

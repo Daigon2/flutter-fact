@@ -12,6 +12,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_by_mail_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_audio_settings.dart';
@@ -819,7 +820,7 @@ class _LegalRow extends StatelessWidget {
     return Semantics(
       button: true,
       container: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(

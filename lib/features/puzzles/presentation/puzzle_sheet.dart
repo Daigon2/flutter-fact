@@ -9,6 +9,7 @@ import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
 import 'package:flutter/gestures.dart';
@@ -420,7 +421,7 @@ class PuzzleSheet extends ConsumerWidget {
       label: strings.text('puzzle.close'),
       excludeSemantics: true,
       onTap: onClose,
-      child: GestureDetector(
+      child: TapArea(
         key: closeButtonKey,
         behavior: HitTestBehavior.opaque,
         onTap: onClose,

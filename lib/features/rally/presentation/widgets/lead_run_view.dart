@@ -512,7 +512,7 @@ class _TeamRow extends StatelessWidget {
           child: _Steps(
             done: team.done,
             total: team.total,
-            color: TeamFlag.colorOf(team.no),
+            color: TeamFlag.lineOf(context, team.no),
           ),
         ),
         if (isSilent)

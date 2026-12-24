@@ -60,4 +60,96 @@ void main() {
     expect(moved.question, simpleQuestion);
     expect(moved.text, 'Hoch!');
   });
+
+  test('Wer statt einer Frage etwas schrieb, bekommt beim Tauschen keine', () {
+    final RallyPlan written = plan.withStation(
+      2,
+      (PlanStation old) => old.copyWith(question: () => null, text: 'Pause!'),
+    );
+    final PlanStation moved = written.withStationAt(2, facts[9]!).stations[1];
+    expect(moved.place, const FactPlace(9));
+    expect(moved.question, isNull);
+    expect(moved.text, 'Pause!');
+  });
+
+  group('Ein selbst gesetzter Ort', () {
+    final OwnPlace bench = OwnPlace(metersOff(230, 230), name: 'Unsere Bank');
+
+    test('kommt an der Stelle mit dem kleinsten Umweg dazu, ohne Frage', () {
+      final (RallyPlan more, int no) = plan.withOwnPlaceAdded(
+        bench,
+        (int id) => facts[id],
+      );
+      expect(no, 2);
+      expect(more.stations[1], PlanStation(place: bench));
+    });
+
+    test('lässt die Frage von FACT zurück, die eigene nicht', () {
+      final RallyPlan moved = plan
+          .withStation(1, (PlanStation old) => old.copyWith(text: 'Hoch!'))
+          .withStationAtOwn(1, bench);
+      expect(moved.stations.first, PlanStation(place: bench, text: 'Hoch!'));
+      final RallyPlan own = plan
+          .withStation(
+            1,
+            (PlanStation old) => old.copyWith(question: () => simpleQuestion),
+          )
+          .withStationAtOwn(1, bench);
+      expect(own.stations.first.question, simpleQuestion);
+    });
+  });
+
+  group('Ein neuer Vorschlag kostet nichts Eigenes', () {
+    PlanStation fact(int id) =>
+        PlanStation(place: FactPlace(id), question: FactQuestion('p$id'));
+    StationFact? find(int id) => facts[id];
+
+    test('derselbe Ort behält seine eigene Frage', () {
+      final RallyPlan own = plan.withStation(
+        2,
+        (PlanStation old) => old.copyWith(question: () => simpleQuestion),
+      );
+      final RallyPlan next = own.withSuggested(<PlanStation>[
+        fact(9),
+        fact(2),
+        fact(3),
+      ], find);
+      expect(order(next), <int>[9, 2, 3]);
+      expect(next.stations[1].question, simpleQuestion);
+    });
+
+    test('Ein Ort im Umkreis kommt mit und löst den nächsten ab', () {
+      final RallyPlan own = plan.withStation(
+        2,
+        (PlanStation old) => old.copyWith(question: () => simpleQuestion),
+      );
+      final RallyPlan next = own.withSuggested(<PlanStation>[
+        fact(1),
+        fact(9),
+        fact(3),
+      ], find);
+      expect(next.stations, hasLength(3));
+      expect(order(next), <int>[1, 2, 3]);
+      expect(next.stations[1].question, simpleQuestion);
+    });
+
+    test('Liegt er zu weit weg, zieht die Frage um', () {
+      facts[8] = _fact(8, 9000, 0);
+      final RallyPlan own = planOf(<PlanStation>[
+        const PlanStation(
+          place: FactPlace(8),
+          question: simpleQuestion,
+          playerNote: 'Weiter!',
+        ),
+      ]);
+      final RallyPlan next = own.withSuggested(<PlanStation>[
+        fact(1),
+        fact(2),
+      ], find);
+      expect(order(next), <int>[1, 2]);
+      expect(next.stations[1].question, simpleQuestion);
+      expect(next.stations[1].playerNote, 'Weiter!');
+      expect(next.stations[0], fact(1));
+    });
+  });
 }

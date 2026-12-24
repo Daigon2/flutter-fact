@@ -181,8 +181,8 @@ final class RoundLimit extends RallyFailure {
   const RoundLimit();
 }
 
-/// `22023 appointment in the past`. In der Stadt ist der Tag schon vorbei. Das
-/// Handy kann das anders sehen, wenn es weit weg ist.
+/// `22023 appointment in the past`. In der Stadt ist der Termin schon vorbei. Das
+/// Handy kann das anders sehen, wenn es weit weg ist oder seine Uhr falsch geht.
 final class AppointmentPast extends RallyFailure {
   /// Erzeugt den Fehler.
   const AppointmentPast();

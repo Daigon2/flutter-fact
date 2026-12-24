@@ -1,9 +1,13 @@
 /// Was der Planer mit den Stationen macht. Nummern zählen ab 1.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
+import 'package:fact_app/features/rally/domain/plan_route.dart';
 import 'package:fact_app/features/rally/domain/plan_suggester.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 
 /// Siehe Bibliothek.
 extension PlanEditing on RallyPlan {
@@ -20,34 +24,129 @@ extension PlanEditing on RallyPlan {
   /// Station [no] ist jetzt bei [fact].
   ///
   /// Eine eigene Frage und die Texte bleiben stehen, denn sie gehören der
-  /// Person. Eine Frage von FACT gehört zum Ort und wechselt mit ihm.
-  RallyPlan withStationAt(int no, StationFact fact) {
-    final PlanStation old = stations[no - 1];
-    final String? puzzle = puzzleFor(fact);
-    return copyWith(
-      stations: <PlanStation>[...stations]
-        ..[no - 1] = PlanStation(
-          place: FactPlace(fact.factId),
-          question: switch (old.question) {
-            final OwnQuestion own => own,
-            _ => puzzle == null ? null : FactQuestion(puzzle),
-          },
-          text: old.text,
-          playerNote: old.playerNote,
-        ),
-    );
-  }
+  /// Person. Eine Frage von FACT gehört zum Ort und wechselt mit ihm. Wo jemand
+  /// statt einer Frage etwas geschrieben hat, kommt keine dazu.
+  RallyPlan withStationAt(int no, StationFact fact) => withStation(
+    no,
+    (PlanStation old) => old.copyWith(
+      place: FactPlace(fact.factId),
+      question: old.question is OwnQuestion || old.isTextOnly
+          ? null
+          : () => factQuestionAt(fact),
+    ),
+  );
+
+  /// Station [no] liegt jetzt am selbst gesetzten [place]. Eine Frage von FACT
+  /// bleibt bei ihrer Geschichte zurück.
+  RallyPlan withStationAtOwn(int no, OwnPlace place) => withStation(
+    no,
+    (PlanStation old) => old.copyWith(
+      place: place,
+      question: old.question is FactQuestion ? () => null : null,
+    ),
+  );
+
+  /// Station [no] nach [change].
+  RallyPlan withStation(int no, PlanStation Function(PlanStation old) change) =>
+      copyWith(
+        stations: <PlanStation>[...stations]
+          ..[no - 1] = change(stations[no - 1]),
+      );
 
   /// Mit [fact] als weiterer Station an der Stelle mit dem kleinsten Umweg.
   /// Dazu die Nummer, die sie bekommen hat.
   (RallyPlan, int) withStationAdded(StationFact fact, StationFacts facts) {
-    final int no = bestPlaceFor(fact, this, facts);
+    return _inserted(stationAt(fact, puzzleFor(fact)!), fact.point, facts);
+  }
+
+  /// Dasselbe mit einem selbst gesetzten [place], noch ohne Frage.
+  (RallyPlan, int) withOwnPlaceAdded(OwnPlace place, StationFacts facts) =>
+      _inserted(PlanStation(place: place), place.point, facts);
+
+  (RallyPlan, int) _inserted(
+    PlanStation station,
+    RoundPoint at,
+    StationFacts facts,
+  ) {
+    final int no = bestPlaceFor(at, this, facts);
     return (
-      copyWith(
-        stations: <PlanStation>[...stations]
-          ..insert(no - 1, stationAt(fact, puzzleFor(fact)!)),
-      ),
+      copyWith(stations: <PlanStation>[...stations]..insert(no - 1, station)),
       no,
     );
   }
+
+  /// Dieser Plan mit den vorgeschlagenen Stationen [suggested], in denen alles
+  /// Eigene weiterlebt. Ein neuer Vorschlag soll keine Frage kosten, an der
+  /// jemand gesessen hat.
+  ///
+  /// * Der Ort ist noch dabei: Das Eigene steht wieder dort.
+  /// * Er liegt im neuen Umkreis: Die Station kommt mit und löst die nächste von
+  ///   FACT ab.
+  /// * Er liegt zu weit weg: Die Frage zieht zur nächsten Station um. Nur ein
+  ///   selbst gesetzter Ort bleibt, wo er ist.
+  RallyPlan withSuggested(List<PlanStation> suggested, StationFacts facts) {
+    RallyPlan next = copyWith(stations: suggested);
+    final double reach =
+        1.2 *
+        <double>[
+          0,
+          for (final PlanStation station in suggested)
+            ?pointOfPlace(station.place, facts)?.metersTo(start.point),
+        ].reduce(math.max);
+    for (final PlanStation own in stations.where((PlanStation s) => s.isOwn)) {
+      final int same = next.stations.indexWhere(
+        (PlanStation s) => s.place == own.place,
+      );
+      if (same >= 0) {
+        next = next.withStation(same + 1, (_) => own);
+        continue;
+      }
+      final RoundPoint at = pointOfPlace(own.place, facts) ?? start.point;
+      final int? nearest = next._nearestOfFact(at, facts);
+      if (nearest != null &&
+          own.place is FactPlace &&
+          at.metersTo(start.point) > reach) {
+        next = next.withStation(
+          nearest,
+          (PlanStation old) => own.copyWith(
+            place: old.place,
+            question: own.question is FactQuestion ? () => old.question : null,
+          ),
+        );
+      } else {
+        next = (nearest == null ? next : next.withoutStation(nearest))
+            ._inserted(own, at, facts)
+            .$1;
+      }
+    }
+    return next;
+  }
+
+  /// Die Station ohne Eigenes, die [at] am nächsten liegt.
+  int? _nearestOfFact(RoundPoint at, StationFacts facts) {
+    int? best;
+    double away = double.infinity;
+    for (final (int i, PlanStation station) in stations.indexed) {
+      final RoundPoint? there = station.isOwn
+          ? null
+          : pointOfPlace(station.place, facts);
+      if (there != null && there.metersTo(at) < away) {
+        away = there.metersTo(at);
+        best = i + 1;
+      }
+    }
+    return best;
+  }
+}
+
+/// Die Frage, die FACT bei [fact] stellt.
+PlanQuestion? factQuestionAt(StationFact fact) => switch (puzzleFor(fact)) {
+  null => null,
+  final String puzzle => FactQuestion(puzzle),
+};
+
+/// Was an einer Station geschrieben steht.
+extension StationWriting on PlanStation {
+  /// Statt einer Frage steht hier ein Text.
+  bool get isTextOnly => question == null && text.isNotEmpty;
 }

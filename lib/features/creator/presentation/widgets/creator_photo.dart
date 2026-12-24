@@ -46,7 +46,7 @@ abstract final class CreatorPhotoKeys {
 }
 
 /// Das fertige Foto vom Gerät, so breit wie sein Platz.
-class CreatorPhotoPicture extends ConsumerWidget {
+class CreatorPhotoPicture extends ConsumerStatefulWidget {
   /// Zu [file].
   const CreatorPhotoPicture(this.file, {super.key});
 
@@ -54,8 +54,35 @@ class CreatorPhotoPicture extends ConsumerWidget {
   final String file;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final Uint8List? bytes = ref.watch(creatorPhotoBytesProvider(file)).value;
+  ConsumerState<CreatorPhotoPicture> createState() =>
+      _CreatorPhotoPictureState();
+}
+
+class _CreatorPhotoPictureState extends ConsumerState<CreatorPhotoPicture> {
+  Uint8List? _shown;
+
+  /// Flutter hebt entpackte Bilder sonst auf, auch wenn das Foto entfernt ist.
+  void _forget() {
+    if (_shown case final Uint8List bytes) {
+      unawaited(MemoryImage(bytes).evict());
+    }
+  }
+
+  @override
+  void dispose() {
+    _forget();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Uint8List? bytes = ref
+        .watch(creatorPhotoBytesProvider(widget.file))
+        .value;
+    if (!identical(bytes, _shown)) {
+      _forget();
+      _shown = bytes;
+    }
     return bytes == null
         ? const SizedBox.shrink()
         : Image.memory(

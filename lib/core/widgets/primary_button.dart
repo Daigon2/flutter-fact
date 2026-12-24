@@ -4,6 +4,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:flutter/widgets.dart';
 
 /// Der Standardknopf der PWA, CSS-Klasse `.btn` aus
@@ -160,7 +161,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
       button: true,
       enabled: enabled,
       container: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         // Gesperrt auch ohne Drück-Animation: ein `onTap: null` allein würde
         // `onTapDown` weiter zustellen, der Knopf sänke also ein und täte

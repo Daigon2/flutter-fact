@@ -167,6 +167,13 @@ once they are on, so they need more thought.
   too long). The app tells them apart by the message. Proposal: a stable `detail` value for "photo gone".
 - **D103 (draft #125):** please confirm that `remove_submission_photo` works for the author after publication, and that
   `get_story_photo` and the file stop being served at once. The app needs it for a "Remove photo" button.
+- **D120 (draft #125, removing the own photo, the app side is built):** details in `docs/rebuild/nv1-fotos.md`,
+  section "Stand von E-816".
+  1. `remove_submission_photo` should clear `reject_reason` when the owner removes the photo.
+  2. Please guarantee when the file is deleted: with the hourly sweep from D61, at most one hour later.
+  3. Please keep as promises: every state is accepted, also `published` and `hidden` and for withdrawn or archived
+     stories; a second call with a new `p_operation` is fine; the answer is `data.state = 'removed'`; from then on
+     `may_read_photo` and `get_story_photo` refuse the photo.
 - **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
   Recommendation: yes, add 120 in the draft before the merge.
 - **D104 to D106 (rally, not in draft #121 yet, nothing is live):** full text in `docs/rebuild/nv1-rallye.md`, 5.7.
@@ -199,6 +206,19 @@ once they are on, so they need more thought.
     stays strict. Recommendation: yes.
   - **D115:** autosave sends the whole plan about a second after the last change. Rate limit of roughly 30 calls a
     minute per account. Recommendation: yes.
+- **D116 to D119 (rally, own questions and "save this route", not in draft #121 yet, nothing is live):** full text in
+  `docs/rebuild/nv1-rallye.md`, 5.11.
+  - **D116:** a second, more generous answer check for own questions. FACT puzzles keep
+    `private.puzzle_answer_is_right`. Recommendation: yes, phone and server must agree on answers that waited offline.
+  - **D117:** a report keeps the reported wording after the round is erased, copied by the server and deleted with the
+    report. Recommendation: yes, otherwise a lead can erase the evidence.
+  - **D118:** `rally_create_plan_from_round(p_round, p_title, p_language, p_operation)` as its own function, because the
+    phone does not know the puzzle ids of a round. Recommendation: yes.
+  - **D119:** text and own questions may be in the snapshot before arrival, needed offline. The message comes only after
+    settling, the solution only after the end. Recommendation: yes.
+- **D121 (rally, appointments in the past, nothing is live):** `rally_list_plans` returns `city_offset`, the distance of
+  the city to UTC, and the server refuses an appointment that is over at the meeting point with
+  `22023 appointment in the past`. Without the field the app uses the clock of the phone. Recommendation: yes.
 
 That makes seven drafts. **Suggested order:** #130 (account deletion, needed for version 1), #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).

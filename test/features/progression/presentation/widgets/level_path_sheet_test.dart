@@ -211,6 +211,16 @@ void main() {
     expect(find.byType(LevelPathSheet), findsNothing);
   });
 
+  testWidgets('E-877: tausend Coins mit Punkt', (tester) async {
+    kiosk.rewards['anna'] = const LevelRewards(
+      xp: 130,
+      level: 3,
+      steps: <LevelReward>[LevelReward(level: 2, minXp: 40, coins: 1000)],
+    );
+    await pumpSheet(tester, xp: 130, account: 'anna');
+    expect(findSymbolText('+1.000'), findsOneWidget);
+  });
+
   testWidgets('als Gast ohne Münzen, ohne Kiosk, ohne Münz-Versprechen (J4)', (
     tester,
   ) async {

@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -22,7 +23,6 @@ import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/application/tour_walk.dart';
-import 'package:fact_app/features/tours/presentation/tour_dots.dart';
 import 'package:fact_app/features/tours/presentation/tour_texts.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_look.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_stop_line.dart';
@@ -351,6 +351,12 @@ class _StopRowState extends ConsumerState<_StopRow> {
     final String highlight = strings.text('walk.stops.highlight');
     final bool isLarge = StepSheet.roomOf(context).isLargeText;
     final Widget number = TourNumber(number: widget.number);
+    final TextStyle line = hook == null
+        ? tourHeading(colors)
+        : tourText(colors, size: 13);
+    final double lineHeight = MediaQuery.textScalerOf(
+      context,
+    ).scale(line.fontSize!);
     final Widget texts = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 2,
@@ -358,21 +364,13 @@ class _StopRowState extends ConsumerState<_StopRow> {
         Row(
           spacing: 6,
           children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: tourCategoryColor(FactCategory.ofId(fact.categoryId)),
-              ),
-              child: const SizedBox.square(dimension: 9),
+            // Wie unterwegs (J311). Punkte gibt es nur bei den Themen.
+            SymbolIcon(
+              FactCategory.ofId(fact.categoryId).symbol,
+              size: lineHeight * 1.4,
+              colors: SymbolColors.ink(line.color ?? colors.ink),
             ),
-            Expanded(
-              child: WholeWordText(
-                '$category · $meters',
-                style: hook == null
-                    ? tourHeading(colors)
-                    : tourText(colors, size: 13),
-              ),
-            ),
+            Expanded(child: WholeWordText('$category · $meters', style: line)),
           ],
         ),
         if (hook != null)
