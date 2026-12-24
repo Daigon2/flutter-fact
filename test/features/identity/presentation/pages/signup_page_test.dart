@@ -28,6 +28,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_switch_line.dart';
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
+import 'package:fact_app/features/identity/presentation/widgets/confirmation_mail_resend.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_ghost_button.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
@@ -835,6 +836,25 @@ void main() {
       expect(find.byType(PasswordStrengthMeter), findsOneWidget);
     });
 
+    testWidgets('über 72 Bytes steht am Feld, dass es zu lang ist, statt '
+        '„Stark“ (P121, E-691)', (tester) async {
+      await pumpSignup(tester);
+      final Finder tooLong = find.text(
+        'Das Passwort ist zu lang. Möglich sind 72 Zeichen, Umlaute und '
+        'Emojis zählen mehrfach.',
+      );
+
+      await tester.enterText(authFieldInput(1), 'Aa1!${'x' * 68}');
+      await tester.pump();
+      expect(find.text('STARK'), findsOneWidget);
+      expect(tooLong, findsNothing);
+
+      await tester.enterText(authFieldInput(1), 'Aa1!${'x' * 67}ä');
+      await tester.pump();
+      expect(find.byType(PasswordStrengthMeter), findsNothing);
+      expect(tooLong, findsOneWidget);
+    });
+
     testWidgets('zeigt die fünf Stufen mit ihren Texten', (tester) async {
       await pumpSignup(tester);
 
@@ -1350,6 +1370,39 @@ void main() {
       );
       expect(auth.setUsernameCount, 0);
     });
+
+    testWidgets(
+      'räumt Android die App ab, während man die Mail sucht, steht der '
+      'Hinweis danach wieder da (P121, E-697)',
+      (tester) async {
+        auth.signUpCreatesSession = false;
+        await pumpSignup(tester);
+        await fillForm(tester);
+        await submit(tester);
+
+        await tester.restartAndRestore();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SignupPage), findsOneWidget);
+        expect(find.byType(AuthNoticeBox), findsOneWidget);
+        expect(
+          tester
+              .widget<ConfirmationMailResend>(
+                find.byType(ConfirmationMailResend),
+              )
+              .address,
+          'jan@example.de',
+        );
+        expect(
+          tester.widget<TextField>(usernameInput()).controller!.text,
+          'stadtfuchs_m',
+        );
+        expect(
+          tester.widget<TextField>(authFieldInput(1)).controller!.text,
+          isEmpty,
+        );
+      },
+    );
 
     testWidgets('ein fehlgeschlagenes Schreiben des Usernames wird gemeldet', (
       tester,

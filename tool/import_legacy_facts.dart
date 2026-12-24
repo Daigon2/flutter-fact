@@ -447,7 +447,8 @@ String renderSeed(
     )
     ..writeln('on conflict (id) do nothing;')
     ..writeln(
-      "update app.profiles set username = 'redaktion' "
+      // „redaktion“ ist seit P121 gesperrt (E-695).
+      "update app.profiles set username = 'herausgeber' "
       "where id = '$_editorId' and username is null;",
     )
     ..writeln(

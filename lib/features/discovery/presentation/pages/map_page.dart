@@ -1377,6 +1377,8 @@ class _MapPageState extends ConsumerState<MapPage> {
     final bool hasFix = ref.watch(
       userLocationProvider.select((state) => state.fix != null),
     );
+    final double huntBottom =
+        math.max(24, MediaQuery.paddingOf(context).bottom) + 70;
 
     return Stack(
       fit: StackFit.expand,
@@ -1494,8 +1496,12 @@ class _MapPageState extends ConsumerState<MapPage> {
         if (widget.huntOverlay != null)
           Positioned(
             left: 12,
-            right: 12,
-            bottom: math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
+            right: MapTopChrome.cardRightInset(
+              context,
+              bottomOffset: huntBottom,
+              inset: 12,
+            ),
+            bottom: huntBottom,
             child: widget.huntOverlay!,
           ),
         // P36: GPS-Status-Pille oben. Über Ballons, Karte zum Ballon und

@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
@@ -135,11 +137,13 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
     if (mine.hasError && stories == null) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(22, 10, 22, 14),
-        child: Text(
-          strings.text('wallet.myStoriesFailed'),
-          style: FactTypography.bodyText.copyWith(
-            fontSize: 13,
-            color: colors.ink2,
+        child: KeepWordsWhole(
+          child: Text(
+            ref.watch(failedTextProvider('wallet.myStoriesFailed')),
+            style: FactTypography.bodyText.copyWith(
+              fontSize: 13,
+              color: colors.ink2,
+            ),
           ),
         ),
       );
@@ -147,6 +151,18 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
     if (stories == null || stories.isEmpty) {
       return const SizedBox.shrink();
     }
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
+    final Widget label = KeepWordsWhole(
+      child: Text(
+        strings.text('wallet.myStoriesLabel').toUpperCase(),
+        style: FactTypography.mono.copyWith(
+          fontWeight: FontWeight.w600,
+          fontSize: 11,
+          letterSpacing: 1.5,
+          color: colors.ink2,
+        ),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
       child: Column(
@@ -156,24 +172,23 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
             child: Row(
               children: <Widget>[
-                Text(
-                  strings.text('wallet.myStoriesLabel').toUpperCase(),
-                  style: FactTypography.mono.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 11,
-                    letterSpacing: 1.5,
-                    color: colors.ink2,
-                  ),
-                ),
+                // Bei großer Schrift braucht das Wort den Platz der Linie.
+                if (isLarge)
+                  Expanded(child: label)
+                else ...<Widget>[
+                  label,
+                  const SizedBox(width: 8),
+                  Expanded(child: Container(height: 1, color: colors.border)),
+                ],
                 const SizedBox(width: 8),
-                Expanded(child: Container(height: 1, color: colors.border)),
-                const SizedBox(width: 8),
-                Text(
-                  '${stories.length}',
-                  style: FactTypography.heading.copyWith(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                    color: colors.ink2,
+                KeepWordsWhole(
+                  child: Text(
+                    '${stories.length}',
+                    style: FactTypography.heading.copyWith(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                      color: colors.ink2,
+                    ),
                   ),
                 ),
               ],
@@ -208,7 +223,7 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
         padding: EdgeInsets.zero,
         textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
       ),
-      child: Text(strings.text(text)),
+      child: KeepWordsWhole(child: Text(strings.text(text))),
     );
 
     final StorySuccessor? newer = story.revisedBy;
@@ -293,12 +308,14 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
                 if (widget.newsOf?.call(story.id)
                     case final String news) ...<Widget>[
                   const SizedBox(height: 4),
-                  Text(
-                    news,
-                    style: FactTypography.heading.copyWith(
-                      fontSize: 14,
-                      height: 1.25,
-                      color: colors.redText,
+                  KeepWordsWhole(
+                    child: Text(
+                      news,
+                      style: FactTypography.heading.copyWith(
+                        fontSize: 14,
+                        height: 1.25,
+                        color: colors.redText,
+                      ),
                     ),
                   ),
                 ],
@@ -332,9 +349,11 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
           if (note != null)
             Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, actions.isEmpty ? 14 : 0),
-              child: Text(
-                note,
-                style: creatorText(colors).copyWith(color: colors.ink),
+              child: CreatorNote(
+                child: Text(
+                  note,
+                  style: creatorText(colors).copyWith(color: colors.ink),
+                ),
               ),
             ),
           if (actions.isNotEmpty)

@@ -33,6 +33,7 @@ void main() {
     StorySuccessor? revisedBy,
     int? factId,
     bool isNamed = false,
+    String note = 'Wann war das?',
   }) => phone.server.stories['s9'] = MyStory(
     factId: factId,
     showsAuthorName: isNamed,
@@ -43,7 +44,7 @@ void main() {
     body: 'Hier stand ein Klavier. ' * 30,
     languageCode: 'de',
     categoryId: 'myth',
-    reviewNote: state == SubmissionState.rejected ? 'Wann war das?' : null,
+    reviewNote: state == SubmissionState.rejected ? note : null,
   );
 
   Widget page() => MyStoryPage(
@@ -74,6 +75,16 @@ void main() {
     expect(find.byKey(MyStoryPage.reviseKey), findsNothing);
     await tester.tap(find.byKey(CreatorTopBar.backKey));
     expect(phone.events, <String>['close']);
+  });
+
+  testWidgets('eine lange Adresse im Hinweis bricht um und macht ihn nicht '
+      'winzig (P121, E-696)', (WidgetTester tester) async {
+    final String note = 'Siehe https://example.org/${'archiv/' * 20}';
+    store(SubmissionState.rejected, note: note);
+    await phone.pump(tester, child: page());
+    await tester.pumpAndSettle();
+    // Höher als eine Zeile heißt: umgebrochen statt verkleinert.
+    expect(tester.getRect(find.text(note)).height, greaterThan(3 * 16));
   });
 
   testWidgets('erst freigegeben und nur mit Fakt stehen die Kommentare '

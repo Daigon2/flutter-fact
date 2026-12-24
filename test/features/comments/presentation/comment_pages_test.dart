@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
+import '../../../support/keyboard.dart';
 import '../../../support/text_layout.dart';
 import '../fake_comment_server.dart';
 import 'comment_harness.dart';
@@ -307,6 +308,12 @@ void main() {
         find.byKey(CommentReviewScreen.noteKey),
         'Bitte ohne Namen.',
       );
+      // P121, E-694: beim Schreiben bleibt alles über der Tastatur.
+      await openKeyboard(tester);
+      expectAboveKeyboard(tester, find.byKey(CommentReviewScreen.noteKey));
+      expectAboveKeyboard(tester, confirm);
+      expectAboveKeyboard(tester, find.text('Abbrechen'));
+      tester.view.resetViewInsets();
       await tester.pumpAndSettle();
       await tapOn(tester, confirm);
       expect(server.rows.single.state, CommentState.rejected);

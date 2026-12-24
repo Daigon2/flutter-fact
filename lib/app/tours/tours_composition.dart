@@ -78,6 +78,7 @@ List<Override> toursOverrides() => <Override>[
       LocationPhase.checking ||
       LocationPhase.requesting => TourLocationAccess.granted,
       LocationPhase.primeCard ||
+      LocationPhase.approximate ||
       LocationPhase.later => TourLocationAccess.askable,
       LocationPhase.denied ||
       LocationPhase.serviceOff => TourLocationAccess.off,

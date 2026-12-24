@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
@@ -247,7 +248,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
         .read(progressProvider(key.account).notifier)
         .standing;
     try {
-      final PuzzleAnswerResult result = await ref
+      final Future<PuzzleAnswerResult> sent = ref
           .read(puzzleRepositoryProvider)
           .submitAnswer(
             versionId: attempt.versionId,
@@ -255,6 +256,8 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
             answer: attempt.answer,
             operationId: attempt.operationId,
           );
+      ref.read(loadRecoveryProvider).holdDuring(sent);
+      final PuzzleAnswerResult result = await sent;
       _openAttempt = null;
       if (!ref.mounted) {
         return;
@@ -435,7 +438,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
             operationId: newOperationId(),
           );
     _openPurchase = purchase;
-    final PuzzleHintPurchase bought = await ref
+    final Future<PuzzleHintPurchase> sent = ref
         .read(puzzleRepositoryProvider)
         .revealHint(
           versionId: purchase.versionId,
@@ -444,6 +447,8 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
           shownPrice: purchase.price,
           operationId: purchase.operationId,
         );
+    ref.read(loadRecoveryProvider).holdDuring(sent);
+    final PuzzleHintPurchase bought = await sent;
     _openPurchase = null;
     if (!ref.mounted) {
       return;
