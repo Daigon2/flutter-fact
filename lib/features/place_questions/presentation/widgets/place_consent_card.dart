@@ -85,13 +85,10 @@ class PlaceConsentCard extends ConsumerWidget {
           ),
         if (isKnown) ...<Widget>[
           const SizedBox(height: 14),
-          Opacity(
-            opacity: canAgree ? 1 : 0.45,
-            child: PlacePrimaryButton(
-              key: agreeKey,
-              label: strings.text('placeQuestions.agree'),
-              onPressed: canAgree ? () => unawaited(notifier.agree()) : null,
-            ),
+          PlacePrimaryButton(
+            key: agreeKey,
+            label: strings.text('placeQuestions.agree'),
+            onPressed: canAgree ? () => unawaited(notifier.agree()) : null,
           ),
         ],
         const SizedBox(height: 6),

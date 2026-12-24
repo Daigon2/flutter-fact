@@ -967,6 +967,7 @@ void main() {
         'walk.reachedAnnounce',
         'walk.homeAnnounce',
         'walk.huntAsk',
+        'steps.progress',
         'comments.empty',
         'comments.all',
         'comments.coinsHint',

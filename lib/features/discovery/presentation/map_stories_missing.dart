@@ -1,4 +1,5 @@
 import 'package:fact_app/core/async/load_recovery.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -61,7 +62,7 @@ class MapStoriesMissing extends ConsumerWidget {
             Semantics(
               liveRegion: true,
               child: WholeWordText(
-                strings.text('map.stories.failed'),
+                ref.watch(failedTextProvider('map.stories.failed')),
                 textAlign: TextAlign.center,
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 14,

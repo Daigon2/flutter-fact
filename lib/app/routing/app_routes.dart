@@ -73,6 +73,7 @@ import 'package:fact_app/app/routing/new_feature_route.dart';
 import 'package:fact_app/app/routing/sheet_transition_page.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
+import 'package:fact_app/app/shell/planning_mode.dart';
 import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
@@ -346,6 +347,7 @@ class MapRoute extends GoRouteData with $MapRoute {
           // besteht. Ein Feature, das diese Zeile bei sich nachbaut, bricht
           // den Architektur-Check.
           mapSurface: MapSurface(initialCamera: MapPage.placeholderCamera),
+          isPlanning: ref.watch(planningModeProvider),
           // Schritt 18, und derselbe Kompositions-Grund wie eine Zeile
           // darüber: die Figur liegt wegen Regel 19 in
           // `map/presentation/avatar/`, und Regel 18 lässt `discovery` von

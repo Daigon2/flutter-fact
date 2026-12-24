@@ -1,3 +1,5 @@
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,5 +105,12 @@ void main() {
       'tour.genre.nature.label',
       'tour.genre.arts.label',
     ]);
+  });
+
+  test('das Thema heißt Menschen, auf Englisch People (P133)', () {
+    String label(AppLanguage language) =>
+        AppStrings.of(language).text(FactTopic.people.labelKey);
+    expect(label(AppLanguage.de), 'Menschen');
+    expect(label(AppLanguage.en), 'People');
   });
 }

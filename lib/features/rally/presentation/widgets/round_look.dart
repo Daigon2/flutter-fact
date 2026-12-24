@@ -357,14 +357,11 @@ class RoundMainButton extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     // Platz für die Kante unter dem Knopf.
     padding: const EdgeInsets.only(bottom: 5),
-    child: Opacity(
-      opacity: onPressed == null ? 0.45 : 1,
-      child: PrimaryButton(
-        label: label,
-        fontSize: 18,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        onPressed: onPressed,
-      ),
+    child: PrimaryButton(
+      label: label,
+      fontSize: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      onPressed: onPressed,
     ),
   );
 }

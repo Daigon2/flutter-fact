@@ -1,4 +1,5 @@
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/widgets.dart';
@@ -55,12 +56,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// ## Gesperrt heißt hier: [onPressed] ist `null`
 ///
-/// `.btn` selbst kennt keinen gesperrten Zustand; die Quelle setzt `disabled`
-/// am Element und die Deckkraft **am Aufrufer** (`screen-auth.jsx:530`:
-/// `opacity: loading ? 0.6 : 1`). Deshalb sperrt dieses Widget nur die
-/// Bedienung samt Drück-Animation und Knopf-Semantik, und die Deckkraft bleibt
-/// Sache des Aufrufers. Ein festverdrahteter Wert hier wäre eine Zahl aus einem
-/// Bildschirm in einem Baustein, den mehrere Bildschirme benutzen.
+/// Dann ist er grau und flach und reagiert nicht (E-480). Bis P133 war das
+/// Abblenden Sache des Aufrufers, wie in der Quelle. Wer es vergaß, zeigte einen
+/// roten Knopf, der nichts tut, und halb durchsichtig war die Schrift kaum zu
+/// lesen. Ein `Opacity` um diesen Knopf ist also nie nötig.
 class PrimaryButton extends StatefulWidget {
   /// Erzeugt den Knopf.
   const PrimaryButton({
@@ -103,6 +102,16 @@ class PrimaryButton extends StatefulWidget {
 class _PrimaryButtonState extends State<PrimaryButton> {
   bool _pressed = false;
 
+  void _setPressed(bool pressed) {
+    if (widget.onPressed != null) {
+      setState(() => _pressed = pressed);
+    } else {
+      // Unter dem Finger gesperrt: Der Erkenner bricht dann mitten im Aufbau
+      // ab, und der Knopf baut sich ohnehin gerade neu.
+      _pressed = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.factColors;
@@ -139,9 +148,9 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         // Gesperrt auch ohne Drück-Animation: ein `onTap: null` allein würde
         // `onTapDown` weiter zustellen, der Knopf sänke also ein und täte
         // nichts. Das sieht wie ein Defekt aus.
-        onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
-        onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
-        onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
+        onTapDown: enabled ? (_) => _setPressed(true) : null,
+        onTapUp: enabled ? (_) => _setPressed(false) : null,
+        onTapCancel: enabled ? () => _setPressed(false) : null,
         onTap: onPressed,
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(end: _pressed ? 1 : 0),
@@ -153,11 +162,13 @@ class _PrimaryButtonState extends State<PrimaryButton> {
             offset: Offset(0, PrimaryButton.pressDepth * t),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.redFill,
+                color: enabled ? colors.redFill : colors.surface3,
                 borderRadius: const BorderRadius.all(
                   Radius.circular(PrimaryButton.cornerRadius),
                 ),
-                boxShadow: BoxShadow.lerpList(rest, pressed, t),
+                boxShadow: enabled
+                    ? BoxShadow.lerpList(rest, pressed, t)
+                    : null,
               ),
               child: Padding(
                 padding: widget.padding,
@@ -166,7 +177,12 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                   textAlign: TextAlign.center,
                   style: FactTypography.emphasis.copyWith(
                     fontSize: widget.fontSize,
-                    color: const Color(0xFFFFFFFF),
+                    color: enabled
+                        ? const Color(0xFFFFFFFF)
+                        : readableInkOn(
+                            colors.ink3Text,
+                            grounds: <Color>[colors.surface3],
+                          ),
                     letterSpacing: widget.letterSpacing,
                   ),
                 ),

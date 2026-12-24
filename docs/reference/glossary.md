@@ -175,6 +175,20 @@ Confirmed by location or reported by a member. Many reported arrivals cost the s
 
 The one answer that counts for a team and an attempt. A slower second one is superseded, which is not an error.
 
+### Rally plan (Rallyeplan, `RallyPlan`)
+
+What a lead prepares before a round exists: places, questions and settings. It belongs to one account, may be
+unfinished, and can be used for many rounds. Not a `Tour`. A station of a plan (`PlanStation`) has a place and,
+independently of it, a question or none.
+
+### Plan version (Fassung, `SavedPlan.version`)
+
+Counts every save of a plan. A device that saves on top of an older version gets a conflict and overwrites nothing.
+
+### Fair routes (faire Wege, `RouteFairness`)
+
+Every team walks the stations in another order. Routes are fair when the longest is at most 1.25 times the shortest.
+
 ## Content and trust terms
 
 ### Published fact
