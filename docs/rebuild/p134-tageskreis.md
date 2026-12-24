@@ -45,7 +45,8 @@ nicht geschätzt. Reicht der Platz bis zur rechten Knopfspalte oben nicht, weich
 - **Bleibt:** die Karte unten (`showsDailyCard`, `keepsDailyCard`), „Für heute ausblenden“ (betrifft nur diese Karte) und der
   Schalter. Sein Untertitel heißt jetzt „Goldener Kreis auf der Karte“, englisch „Gold circle on the map“.
 - **Die beiden Blasen** (`intro`, `today`) hängen links am Kreis statt am Ballon, mit denselben Zeiten und jede höchstens so oft wie
-  heute. Passt eine Blase nicht neben Karte oder Standort-Anzeige, kommt sie nicht (J198).
+  heute. Passt eine Blase nicht neben Karte oder Standort-Anzeige, kommt sie nicht (J198). Steht links der
+  Kartennachweis (E-754), beginnt sie rechts von seinem „i“ und wartet, wenn sein langer Text ihr den Platz nimmt.
 
 ## Tests
 

@@ -53,6 +53,7 @@ import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/creator/creator_on_main_map.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
+import 'package:fact_app/app/editorial/editorial_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
 import 'package:fact_app/app/moderation/moderation_composition.dart';
@@ -120,6 +121,9 @@ import 'package:fact_app/features/discovery/presentation/notifiers/user_location
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/discovery/presentation/user_marker_cues.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
+import 'package:fact_app/features/editorial/domain/open_story.dart';
+import 'package:fact_app/features/editorial/presentation/pages/editorial_page.dart';
+import 'package:fact_app/features/editorial/presentation/widgets/editorial_profile_card.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -891,6 +895,10 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
           creatorHint: CreatorProfileHint(
             onOpen: () => unawaited(const CreatorRoute().push<void>(context)),
           ),
+          // P141: der Eintrag gehört `editorial` und bleibt ohne Rolle leer.
+          editorial: EditorialProfileCard(
+            onOpen: () => unawaited(const EditorialRoute().push<void>(context)),
+          ),
           // P60, P123: Name, Zahlen, Level und Serie für den Kopf.
           passport: _passportFacts(ref),
           shirt: wornShirt(ref),
@@ -1465,6 +1473,43 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
           .request(ShellTab.collection);
       const CollectionRoute().go(context);
     },
+  );
+}
+
+/// Die Seite der Redaktion, `/editorial` (P141).
+///
+/// Ein Vollbild über dem Profil wie der Creator. Wer die Adresse ohne Rolle
+/// öffnet, liest einen Satz und kommt zurück; entschieden wird am Server.
+@TypedGoRoute<EditorialRoute>(path: '/editorial')
+class EditorialRoute extends GoRouteData with $EditorialRoute {
+  /// Erzeugt die Route.
+  const EditorialRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => EditorialPage(
+    parts: EditorialParts(
+      map: (double latitude, double longitude) => EditorialMap(
+        key: ValueKey<(double, double)>((latitude, longitude)),
+        latitude: latitude,
+        longitude: longitude,
+      ),
+      categoryBadge: (String? categoryId, double size) =>
+          EditorialCategoryBadge(categoryId: categoryId, size: size),
+      preview:
+          (StoryText text, String source, String? categoryId, String? author) =>
+              _storyPreview(
+                author: author,
+                title: text.title,
+                body: text.body,
+                source: source,
+                categoryId: categoryId,
+              ),
+      nearbyStory: (int factId) => EditorialNearbyStory(factId: factId),
+    ),
+    onClose: () =>
+        context.canPop() ? context.pop() : const ProfileRoute().go(context),
+    onSignIn: () =>
+        unawaited(const LoginRoute(returnToOrigin: true).push<void>(context)),
   );
 }
 

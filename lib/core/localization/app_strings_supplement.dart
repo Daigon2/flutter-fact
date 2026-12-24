@@ -1784,6 +1784,186 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'daily.circle.label': 'Geschichte des Tages, {day}. {month}',
     'daily.circle.months':
         'Januar Februar März April Mai Juni Juli August September Oktober November Dezember',
+    // P141: die Seite der Redaktion.
+    'editorial.title': 'Redaktion',
+    'editorial.loading': 'Geschichten werden geladen',
+    'editorial.loadFailed': 'Die Geschichten konnten nicht geladen werden.',
+    'editorial.failed.title': 'Gerade geht es nicht',
+    'editorial.retry': 'Nochmal versuchen',
+    'editorial.leave': 'Zurück zum Profil',
+    'editorial.noAccount.title': 'Melde dich an',
+    'editorial.noAccount.body':
+        'Diese Seite ist für die Redaktion. Dafür brauchst du dein Konto.',
+    'editorial.refusal.notAllowed.title': 'Hier liest die Redaktion',
+    'editorial.refusal.notAllowed':
+        'Dein Konto gehört nicht oder nicht mehr dazu.',
+    'editorial.refusal.notAvailableYet.title': 'Noch nicht freigeschaltet',
+    'editorial.refusal.notAvailableYet':
+        'Der Server kann die Geschichten noch nicht ausgeben. Sobald er es kann, stehen sie hier.',
+    'editorial.card.waiting.one': '{n} Geschichte wartet',
+    'editorial.card.waiting.other': '{n} Geschichten warten',
+    'editorial.card.oldest': 'Die älteste {since}',
+    'editorial.card.none': 'Gerade wartet nichts auf dich.',
+    'editorial.sinceToday': 'seit heute',
+    'editorial.since.one': 'seit gestern',
+    'editorial.since.other': 'seit {n} Tagen',
+    'editorial.waiting.one': '{n} Geschichte wartet',
+    'editorial.waiting.other': '{n} Geschichten warten',
+    'editorial.intro':
+        'Eine nach der anderen, die älteste zuerst. Du kannst jederzeit aufhören.',
+    'editorial.begin': 'Anfangen',
+    'editorial.continue': 'Weitermachen',
+    'editorial.checkAgain': 'Noch einmal nachsehen',
+    'editorial.empty.title': 'Alles gelesen',
+    'editorial.empty.body': 'Gerade wartet keine Geschichte.',
+    'editorial.empty.taken.one':
+        'Eine hast du schon genommen, da fehlt noch etwas.',
+    'editorial.empty.taken.other':
+        '{n} hast du schon genommen, da fehlt noch etwas.',
+    'editorial.all': 'Alle ansehen',
+    'editorial.all.taken.one': 'Eine davon hast du schon genommen',
+    'editorial.all.taken.other': '{n} davon hast du schon genommen',
+    'editorial.all.fresh': 'Noch zu lesen',
+    'editorial.all.takenTitle': 'Schon genommen, da fehlt noch etwas',
+    'editorial.decided': 'Zuletzt entschieden',
+    'editorial.decided.sub': 'Seit du die App geöffnet hast',
+    'editorial.untitled': 'Ohne Titel',
+    'editorial.gone.title': 'Diese Geschichte ist nicht mehr offen',
+    'editorial.gone.body':
+        'Jemand anderes hat schon entschieden, oder sie wurde zurückgezogen.',
+    'editorial.gone.next': 'Weiter',
+    'editorial.left': 'Noch {n} zu lesen',
+    'editorial.later': 'Später',
+    'editorial.laterBatch': 'Später, am Stück',
+    'editorial.giveBack': 'Zurückgeben',
+    'editorial.take': 'Nehmen',
+    'editorial.source': 'Woher',
+    'editorial.source.none': 'Keine Angabe',
+    'editorial.author': 'Erzählt von {name}',
+    'editorial.author.none': 'Möchte ohne Namen bleiben',
+    'editorial.place': 'Name der Stelle',
+    'editorial.place.show': 'So an der Geschichte zeigen',
+    'editorial.nearby': 'Steht schon in der Nähe',
+    'editorial.nearby.failed': 'Der Text lässt sich gerade nicht laden.',
+    'editorial.second':
+        'Das ist eine neue Fassung einer Geschichte, die schon einmal zurückging.',
+    'editorial.secondWith':
+        'Eine neue Fassung. Zurück ging sie mit: „{reason}“',
+    'editorial.remark.unreadable':
+        'Ein Teil dieser Geschichte lässt sich nicht lesen. Du kannst sie nur zurückgeben.',
+    'editorial.remark.published':
+        'Sie will eine Geschichte ändern, die schon auf der Karte steht. Übernehmen geht noch nicht, nur zurückgeben.',
+    'editorial.remark.noCity':
+        'Hier ist keine unserer Städte in der Nähe. Auf die Karte kann sie deshalb noch nicht.',
+    'editorial.remark.mine':
+        'Die hast du selbst geschrieben. Lass am besten jemand anderen entscheiden.',
+    'editorial.remark.nearby':
+        'Gleich daneben steht schon eine Geschichte. Ist es dieselbe?',
+    'editorial.remark.phone': 'Da steht eine Telefonnummer.',
+    'editorial.remark.mail': 'Da steht eine E-Mail-Adresse.',
+    'editorial.remark.link': 'Im Text steht ein Link.',
+    'editorial.remark.otherCity':
+        'Die Stelle gehört zu {city}. Dort kommt sie auf die Karte.',
+    'editorial.remark.noSource':
+        'Es steht nicht dabei, woher die Geschichte ist. Nimmst du sie, trägst du das nach.',
+    'editorial.back.title': 'Was soll die Person wissen?',
+    'editorial.back.intro': 'Sie liest genau das, was hier steht.',
+    'editorial.back.field': 'Dein Satz an die Person',
+    'editorial.back.again':
+        'Sie kann die Geschichte ändern und noch einmal schicken. Ein endgültiges Nein gibt es noch nicht.',
+    'editorial.back.send': 'Zurückschicken',
+    'editorial.back.more': 'Bitte mehr erzählen',
+    'editorial.back.more.text':
+        'Schöner Anfang! Erzähl uns noch, wann das war und wer dabei war.',
+    'editorial.back.source': 'Woher weißt du das?',
+    'editorial.back.source.text':
+        'Woher weißt du das? Schreib es kurz dazu, auch „von meiner Oma“ reicht.',
+    'editorial.back.privacy': 'Fremde Daten',
+    'editorial.back.privacy.text':
+        'Bitte nimm den vollen Namen und die Kontaktdaten heraus. Dann nehmen wir sie gern.',
+    'editorial.back.known': 'Steht schon da',
+    'editorial.back.known.text':
+        'Diese Geschichte steht hier schon auf der Karte. Weißt du noch etwas, das dort fehlt?',
+    'editorial.back.place': 'Ort stimmt nicht',
+    'editorial.back.place.text':
+        'Der Ballon sitzt an der falschen Stelle. Schieb ihn bitte dorthin, wo es passiert ist.',
+    'editorial.back.ad': 'Werbung',
+    'editorial.back.ad.text':
+        'Das ist Werbung. Auf die Karte kommen nur Geschichten über den Ort.',
+    'editorial.category.title': 'Welcher Ballon passt?',
+    'editorial.category.change': 'Anderen Ballon wählen',
+    'editorial.language.de': 'Deutsch',
+    'editorial.language.en': 'Englisch',
+    'editorial.translate.title': 'Jetzt noch auf {language}',
+    'editorial.translate.intro':
+        'Ohne beide Sprachen kommt keine Geschichte auf die Karte.',
+    'editorial.translate.step1':
+        'Kopier das Original. Titel, Text und Quelle gehen in einem Stück mit.',
+    'editorial.translate.step2':
+        'Übersetz es in deiner Übersetzer-App auf {language}. Die Zahlen in den Klammern bleiben stehen.',
+    'editorial.translate.step3': 'Kopier die Übersetzung und füg sie hier ein.',
+    'editorial.translate.copy': 'Original kopieren',
+    'editorial.translate.copied': 'Kopiert',
+    'editorial.translate.paste': 'Übersetzung einfügen',
+    'editorial.translate.write': 'Lieber selbst schreiben',
+    'editorial.paste.empty': 'Es ist noch nichts kopiert.',
+    'editorial.paste.same':
+        'Das ist noch das Original. Übersetz es erst und kopier dann die Übersetzung.',
+    'editorial.paste.unsplit':
+        'Die Zahlen in den Klammern fehlen, deshalb steht alles im Text. Hol den Titel bitte nach oben.',
+    'editorial.compare.title': 'Klingt das richtig?',
+    'editorial.compare.intro':
+        'Oben das Original, darunter {language}. Tipp hinein, um etwas zu ändern.',
+    'editorial.wording.title': 'Text ausbessern',
+    'editorial.wording.intro':
+        'Nur Kleinigkeiten wie Tippfehler. Fehlt etwas, gib sie lieber zurück.',
+    'editorial.wording.source':
+        'Woher ist die Geschichte? Ohne Quelle kommt sie nicht auf die Karte.',
+    'editorial.field.title': 'Titel',
+    'editorial.field.body': 'Geschichte',
+    'editorial.field.source': 'Woher',
+    'editorial.field.sourceEmpty': 'Leer gelassen, steht dort das Original.',
+    'editorial.fits': 'Passt so',
+    'editorial.lastLook.title': 'So steht sie auf der Karte',
+    'editorial.fix': 'Ausbessern',
+    'editorial.unfinished': 'Da fehlt noch etwas im Text.',
+    'editorial.tooLong': 'Ein Text ist zu lang für die Karte. Kürz ihn bitte.',
+    'editorial.quality.title':
+        'Wie gern sollen Rundgang und Jagd hier vorbeikommen?',
+    'editorial.quality.1': 'Eher selten',
+    'editorial.quality.2': 'Normal',
+    'editorial.quality.3': 'Gern',
+    'editorial.publish': 'Auf die Karte',
+    'editorial.undo': 'Rückgängig',
+    'editorial.look': 'Ansehen',
+    'editorial.held.approve': '„{title}“ kommt gleich auf die Karte.',
+    'editorial.held.back': '„{title}“ geht gleich zurück.',
+    'editorial.held.failed':
+        '„{title}“ ist nicht angekommen. Alles liegt noch hier.',
+    'editorial.held.gone':
+        'Bei „{title}“ war jemand schneller, oder sie wurde zurückgezogen.',
+    'editorial.state.approve.held': 'Kommt gleich auf die Karte',
+    'editorial.state.approve.sending': 'Wird geschickt',
+    'editorial.state.approve.done': 'Steht auf der Karte',
+    'editorial.state.back.held': 'Geht gleich zurück',
+    'editorial.state.back.sending': 'Wird geschickt',
+    'editorial.state.back.done': 'Zurückgegeben',
+    'editorial.failure.offline':
+        'Nicht angekommen. Versuch es mit Netz noch einmal.',
+    'editorial.failure.unexpected':
+        'Beim Server ging etwas schief. Versuch es noch einmal.',
+    'editorial.failure.notAllowed':
+        'Der Server hat abgelehnt. Dein Konto gehört gerade nicht zur Redaktion.',
+    'editorial.failure.notAvailableYet': 'Der Server kann das noch nicht.',
+    'editorial.failure.gone':
+        'War schon entschieden oder zurückgezogen. Von dir ist nichts angekommen.',
+    'editorial.failure.tooFar': 'Die Stelle ist zu weit weg von der Stadt.',
+    'editorial.failure.incomplete':
+        'Dem Server fehlt etwas. Sieh nach, ob beide Sprachen und die Quelle da sind.',
+    'editorial.failure.refused':
+        'Der Server nimmt sie so nicht an. Öffne sie und sieh noch einmal darüber.',
+    'editorial.sendAgain': 'Noch einmal schicken',
+    'editorial.reopen': 'Wieder öffnen',
   },
   AppLanguage.en: <String, String>{
     'auth.divider.or': 'or',
@@ -3228,6 +3408,184 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'daily.circle.label': 'Story of the day, {month} {day}',
     'daily.circle.months':
         'January February March April May June July August September October November December',
+    // P141: die Seite der Redaktion.
+    'editorial.title': 'Editors',
+    'editorial.loading': 'Loading stories',
+    'editorial.loadFailed': "We couldn't load the stories.",
+    'editorial.failed.title': "This isn't working right now",
+    'editorial.retry': 'Try again',
+    'editorial.leave': 'Back to profile',
+    'editorial.noAccount.title': 'Please sign in',
+    'editorial.noAccount.body':
+        "This page is for our editors. You'll need your account.",
+    'editorial.refusal.notAllowed.title': 'This is for our editors',
+    'editorial.refusal.notAllowed':
+        "Your account isn't on the team, or isn't any more.",
+    'editorial.refusal.notAvailableYet.title': 'Not switched on yet',
+    'editorial.refusal.notAvailableYet':
+        "The server can't hand out the stories yet. They'll show up here once it can.",
+    'editorial.card.waiting.one': '{n} story is waiting',
+    'editorial.card.waiting.other': '{n} stories are waiting',
+    'editorial.card.oldest': 'The oldest has been waiting {since}',
+    'editorial.card.none': 'Nothing is waiting for you right now.',
+    'editorial.sinceToday': 'since today',
+    'editorial.since.one': 'since yesterday',
+    'editorial.since.other': 'for {n} days',
+    'editorial.waiting.one': '{n} story is waiting',
+    'editorial.waiting.other': '{n} stories are waiting',
+    'editorial.intro':
+        'One at a time, oldest first. You can stop whenever you like.',
+    'editorial.begin': 'Start',
+    'editorial.continue': 'Carry on',
+    'editorial.checkAgain': 'Check again',
+    'editorial.empty.title': 'All caught up',
+    'editorial.empty.body': 'No story is waiting right now.',
+    'editorial.empty.taken.one': "You've taken one that still needs something.",
+    'editorial.empty.taken.other':
+        "You've taken {n} that still need something.",
+    'editorial.all': 'See all',
+    'editorial.all.taken.one': "You've already taken one of them",
+    'editorial.all.taken.other': "You've already taken {n} of them",
+    'editorial.all.fresh': 'Still to read',
+    'editorial.all.takenTitle': 'Taken, but not finished',
+    'editorial.decided': 'Recent decisions',
+    'editorial.decided.sub': 'Since you opened the app',
+    'editorial.untitled': 'Untitled',
+    'editorial.gone.title': 'This story is no longer open',
+    'editorial.gone.body':
+        'Someone else has already decided, or it was withdrawn.',
+    'editorial.gone.next': 'Next',
+    'editorial.left': '{n} left to read',
+    'editorial.later': 'Later',
+    'editorial.laterBatch': 'Later, all in one go',
+    'editorial.giveBack': 'Send back',
+    'editorial.take': 'Take it',
+    'editorial.source': 'Source',
+    'editorial.source.none': 'Not given',
+    'editorial.author': 'Told by {name}',
+    'editorial.author.none': 'Prefers to stay anonymous',
+    'editorial.place': 'Name of the spot',
+    'editorial.place.show': 'Show it with the story',
+    'editorial.nearby': 'Already nearby',
+    'editorial.nearby.failed': "The text can't be loaded right now.",
+    'editorial.second':
+        'This is a new version of a story that was sent back before.',
+    'editorial.secondWith': 'A new version. It was sent back with: “{reason}”',
+    'editorial.remark.unreadable':
+        "Part of this story can't be read. You can only send it back.",
+    'editorial.remark.published':
+        "It wants to change a story that's already on the map. That isn't possible yet, you can only send it back.",
+    'editorial.remark.noCity':
+        "None of our cities is close by, so it can't go on the map yet.",
+    'editorial.remark.mine':
+        "You wrote this one yourself. It's best to let someone else decide.",
+    'editorial.remark.nearby':
+        "There's already a story right next to it. Is it the same one?",
+    'editorial.remark.phone': "There's a phone number in it.",
+    'editorial.remark.mail': "There's an email address in it.",
+    'editorial.remark.link': "There's a link in the text.",
+    'editorial.remark.otherCity':
+        "The spot belongs to {city}. That's where it will appear.",
+    'editorial.remark.noSource':
+        "It doesn't say where the story comes from. If you take it, you'll add that.",
+    'editorial.back.title': 'What should they know?',
+    'editorial.back.intro': "They'll read exactly what you write here.",
+    'editorial.back.field': 'Your note to them',
+    'editorial.back.again':
+        "They can change the story and send it again. There's no final no yet.",
+    'editorial.back.send': 'Send back',
+    'editorial.back.more': 'Tell us more',
+    'editorial.back.more.text':
+        'Great start! Tell us when it happened and who was there.',
+    'editorial.back.source': 'How do you know?',
+    'editorial.back.source.text':
+        'How do you know this? Add a short note, even “from my grandma” is fine.',
+    'editorial.back.privacy': 'Private details',
+    'editorial.back.privacy.text':
+        "Please take out the full name and contact details. Then we'd love to have it.",
+    'editorial.back.known': 'Already there',
+    'editorial.back.known.text':
+        "This story is already on the map here. Do you know something that's missing from it?",
+    'editorial.back.place': 'Wrong spot',
+    'editorial.back.place.text':
+        'The balloon is in the wrong place. Please move it to where it happened.',
+    'editorial.back.ad': 'Advertising',
+    'editorial.back.ad.text':
+        'This is advertising. Only stories about the place go on the map.',
+    'editorial.category.title': 'Which balloon fits?',
+    'editorial.category.change': 'Pick another balloon',
+    'editorial.language.de': 'German',
+    'editorial.language.en': 'English',
+    'editorial.translate.title': 'Now in {language}',
+    'editorial.translate.intro':
+        'A story needs both languages to go on the map.',
+    'editorial.translate.step1':
+        'Copy the original. Title, story and source go together.',
+    'editorial.translate.step2':
+        'Translate it to {language} in your translation app. Leave the numbers in brackets.',
+    'editorial.translate.step3': 'Copy the translation and paste it here.',
+    'editorial.translate.copy': 'Copy original',
+    'editorial.translate.copied': 'Copied',
+    'editorial.translate.paste': 'Paste translation',
+    'editorial.translate.write': "I'd rather write it",
+    'editorial.paste.empty': 'Nothing copied yet.',
+    'editorial.paste.same':
+        "That's still the original. Translate it first, then copy the translation.",
+    'editorial.paste.unsplit':
+        'The numbers in brackets are missing, so everything went into the story. Please move the title up.',
+    'editorial.compare.title': 'Does it sound right?',
+    'editorial.compare.intro':
+        'Original on top, {language} below. Tap to change anything.',
+    'editorial.wording.title': 'Fix the text',
+    'editorial.wording.intro':
+        'Small things like typos. If something is missing, send it back instead.',
+    'editorial.wording.source':
+        "Where does the story come from? Without a source it can't go on the map.",
+    'editorial.field.title': 'Title',
+    'editorial.field.body': 'Story',
+    'editorial.field.source': 'Source',
+    'editorial.field.sourceEmpty': 'If left empty, the original is shown.',
+    'editorial.fits': 'Looks good',
+    'editorial.lastLook.title': "How it'll look on the map",
+    'editorial.fix': 'Fix',
+    'editorial.unfinished': 'Something is still missing from the text.',
+    'editorial.tooLong':
+        'One of the texts is too long for the map. Please shorten it.',
+    'editorial.quality.title': 'How often should tours and hunts stop here?',
+    'editorial.quality.1': 'Rarely',
+    'editorial.quality.2': 'Sometimes',
+    'editorial.quality.3': 'Often',
+    'editorial.publish': 'Put it on the map',
+    'editorial.undo': 'Undo',
+    'editorial.look': 'View',
+    'editorial.held.approve': '“{title}” is about to go on the map.',
+    'editorial.held.back': '“{title}” is about to be sent back.',
+    'editorial.held.failed':
+        "“{title}” didn't go through. Everything is still here.",
+    'editorial.held.gone':
+        'Someone else got to “{title}” first, or it was withdrawn.',
+    'editorial.state.approve.held': 'About to go on the map',
+    'editorial.state.approve.sending': 'Sending',
+    'editorial.state.approve.done': 'On the map',
+    'editorial.state.back.held': 'About to be sent back',
+    'editorial.state.back.sending': 'Sending',
+    'editorial.state.back.done': 'Sent back',
+    'editorial.failure.offline':
+        "Didn't go through. Try again when you're online.",
+    'editorial.failure.unexpected':
+        'Something went wrong on the server. Please try again.',
+    'editorial.failure.notAllowed':
+        "The server said no. Your account isn't an editor right now.",
+    'editorial.failure.notAvailableYet': "The server can't do this yet.",
+    'editorial.failure.gone':
+        'Already decided or withdrawn. Nothing from you was saved.',
+    'editorial.failure.tooFar': 'The spot is too far from the city.',
+    'editorial.failure.incomplete':
+        'The server is missing something. Check that both languages and the source are there.',
+    'editorial.failure.refused':
+        "The server won't accept it like this. Open it and take another look.",
+    'editorial.sendAgain': 'Send again',
+    'editorial.reopen': 'Open again',
   },
 };
 

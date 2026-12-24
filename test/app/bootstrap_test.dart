@@ -44,6 +44,7 @@ import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/data/key_value_map_orientation_store.dart';
 import 'package:fact_app/features/discovery/domain/map_orientation.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
+import 'package:fact_app/features/editorial/application/editorial_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
@@ -369,6 +370,29 @@ void main() {
 
       expect(
         () => container.read(moderationRepositoryProvider),
+        throwsA(
+          isA<Object>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Supabase ist nicht konfiguriert'),
+          ),
+        ),
+      );
+    });
+
+    test('P141: bindet editorialRepositoryProvider an Supabase', () {
+      final container = ProviderContainer(
+        overrides: [
+          ..._overrides(),
+          supabaseConfigProvider.overrideWithValue(
+            const SupabaseConfig(url: '', publishableKey: ''),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        () => container.read(editorialRepositoryProvider),
         throwsA(
           isA<Object>().having(
             (error) => error.toString(),
