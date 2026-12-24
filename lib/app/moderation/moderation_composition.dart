@@ -11,6 +11,7 @@ import 'package:fact_app/features/comments/application/comment_news.dart';
 import 'package:fact_app/features/comments/application/comment_thread.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
+import 'package:fact_app/features/facts/application/user_photo_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/moderation/presentation/moderation_actions.dart';
@@ -61,6 +62,8 @@ void _reload(
   invalidate(allFactsProvider);
   invalidate(myArchivedFactsProvider);
   invalidate(fetchedFactProvider);
+  // P127: das Foto einer blockierten Person liefert der Server nicht mehr.
+  invalidate(userPhotoProvider);
 }
 
 /// Melden unter jeder Geschichte, Blockieren nur unter einer aus der

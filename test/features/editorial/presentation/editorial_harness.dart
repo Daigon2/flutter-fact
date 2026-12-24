@@ -17,6 +17,7 @@ import 'package:fact_app/features/editorial/presentation/pages/editorial_page.da
 import 'package:fact_app/features/editorial/presentation/widgets/editorial_profile_card.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/presentation/widgets/fact_story_preview.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -11,6 +11,7 @@ import 'package:fact_app/features/editorial/application/editorial_providers.dart
 import 'package:fact_app/features/editorial/domain/editorial_failure.dart';
 import 'package:fact_app/features/editorial/domain/editorial_photo_repository.dart';
 import 'package:fact_app/features/editorial/domain/review_photo.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Ob die Redaktion Fotos prüft. `lib/app/` schaltet es mit `creator-photo`
@@ -72,18 +73,6 @@ final reviewPhotosProvider = FutureProvider.autoDispose
       }
       return open;
     }, retry: leaveToLoadRecovery);
-
-/// Macht aus einer Datei ein Bild. Tests setzen ein fertiges ein.
-final photoDecoderProvider = Provider<Future<ui.Image> Function(Uint8List)>(
-  (ref) => (Uint8List bytes) async {
-    final ui.Codec codec = await ui.instantiateImageCodec(bytes);
-    try {
-      return (await codec.getNextFrame()).image;
-    } finally {
-      codec.dispose();
-    }
-  },
-);
 
 /// Das Bild unter einem Pfad, `null` wenn es keines (mehr) gibt.
 ///

@@ -324,6 +324,19 @@ void main() {
         'fact.head.viewOver',
         'fact.head.photoOf',
         'fact.head.pictureLabel',
+        // Das Nutzerfoto und seine Meldung (P127, F14).
+        'fact.head.photoBy',
+        'fact.head.communityPhoto',
+        'moderation.reportPhoto',
+        'moderation.reportPhotoIntro',
+        'moderation.reason.depicts_me',
+        'moderation.reason.my_photo',
+        'moderation.reason.wrongPlace',
+        'moderation.photoHidden',
+        'moderation.photoGone',
+        'moderation.photoGuest',
+        'moderation.photoMail',
+        'moderation.photoMailSubject',
         // Kein Fakt zu den gewählten Themen (P51).
         'challenge.genre.noMatch',
         // Nichts Offenes oder nichts in der Sprache, Stand unbekannt (P52).
