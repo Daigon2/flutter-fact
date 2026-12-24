@@ -1203,7 +1203,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Kartennachweis, immer sichtbar auf der Karte (P83). Die PWA schaltet
     // ihn auf der Hauptkarte ab (`attributionControl: false`,
     // `screen-map.jsx:2934`, E-247).
-    'map.attribution.osm': '© OpenStreetMap-Mitwirkende',
+    'map.attribution.show': 'Kartenquellen anzeigen',
     'map.attribution.hint': 'Öffnet die Urheberrechtsseite von OpenStreetMap',
     'map.attribution.openFailed':
         'Die Seite ließ sich nicht öffnen. Du findest sie unter {address}.',
@@ -2565,7 +2565,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'imprint.mapData': 'Map data',
     'imprint.mapDataBody':
         'Map data © OpenStreetMap contributors, available under the Open Database License. Map tiles by OpenFreeMap, map schema © OpenMapTiles.',
-    'map.attribution.osm': '© OpenStreetMap contributors',
+    'map.attribution.show': 'Show map sources',
     'map.attribution.hint': 'Opens the OpenStreetMap copyright page',
     'map.attribution.openFailed':
         "Couldn't open the page. You can find it at {address}.",

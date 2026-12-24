@@ -692,8 +692,8 @@ void main() {
         'imprint.disputeBody',
         'imprint.mapData',
         'imprint.mapDataBody',
-        'map.attribution.osm',
         'map.attribution.hint',
+        'map.attribution.show',
         'map.attribution.openFailed',
         // F1: Bildnachweis für alle Bilder.
         'thenAndNow.hint',

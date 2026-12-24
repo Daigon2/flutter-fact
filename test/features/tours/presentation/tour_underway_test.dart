@@ -203,6 +203,8 @@ void main() {
       ..firstFix = null;
     await walk(tester);
     expect(find.text('Der Standort ist aus.'), findsOneWidget);
+    // Ohne Entfernung steht das Thema allein da.
+    expect(find.textContaining(RegExp(r'· *$')), findsNothing);
     await tapText(tester, 'Einstellungen öffnen');
     expect(phone.events, <String>['ask']);
   });

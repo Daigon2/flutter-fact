@@ -18,7 +18,7 @@ In this order. Everything below this section is detail and background.
 | 4 | Review **draft PR #130, delete an account inside the app**, and answer D74 to D79. Start with `docs/rebuild/p79-vorschlag-konto-loeschen.md` in that PR | the only draft that version 1 needs: both stores require deletion in the app | Must before store, 1 |
 | 5 | GitHub: protected environment `release` and its secrets, as soon as Janek hands you the values | needed for the first store build | Must before store, 2 |
 | 6 | Choose macOS access and run a first iOS build | the iOS app has never been built, first builds nearly always need fixes | Must before store, 3 |
-| 7 | Set `ORS_API_KEY`, deploy `walking-route` and `place-search` | until then the app shows the straight line instead of the footpath | Should, 2 |
+| 7 | Deploy `walking-route` and `place-search`. The secret `ORS_API_KEY` is set (Janek, 24.12.2026, a new key) | until then the app shows the straight line instead of the footpath | Should, 2 |
 | 8 | Look over the migrations you have not reviewed, run the advisors, close PR #97 | they are live since 23.12.2026; fixes only as new files | "Update 23.12.2026" |
 
 Can wait until after launch: D36 (P106) and D37.
@@ -203,7 +203,7 @@ What the two of you agreed, so nobody has to ask again:
 
 | Name | Where it belongs | Who has the value |
 |---|---|---|
-| `ORS_API_KEY` | Supabase, Edge Function secrets | Janek; please a **new** key, not the one of the PWA. The functions are ready (P41) |
+| `ORS_API_KEY` | Supabase, Edge Function secrets | done, Janek set a new key on 24.12.2026 |
 | `SENTRY_DSN` | GitHub, protected environment `release` | Janek, once the Sentry project exists |
 | `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD` | GitHub, protected environment `release` | Janek creates the upload key |
 | SMTP host, port, user, password | Supabase, Authentication, SMTP settings | Janek, from the mail provider |
@@ -419,8 +419,7 @@ Functions. The first, large round runs before that on an emulator with a local S
 2. **ORS account (P41).** Free plan, key only in the Edge Function environment,
    host `api.heigit.org`. The two functions `walking-route` and `place-search` are
    built and in the repository. To switch them on:
-   1. Set `ORS_API_KEY` in the dashboard under Edge Functions, Secrets. Janek gives
-      you a new key, not the PWA's.
+   1. Done on 24.12.2026: Janek set `ORS_API_KEY` with a new key.
    2. `npx supabase@2.116.0 functions deploy walking-route place-search --project-ref ulnhwlynoecztcykbqtj`
    3. In the app tap "Weg zeigen". The line above the map must say "zu Fuß" instead of
       "Luftlinie".

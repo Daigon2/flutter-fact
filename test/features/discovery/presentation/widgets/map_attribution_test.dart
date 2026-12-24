@@ -4,7 +4,6 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
-import 'package:fact_app/map/domain/map_credit_button.dart';
 import 'package:fact_app/services/links/legal_links.dart';
 import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
@@ -56,15 +55,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('nennt OpenStreetMap-Mitwirkende und OpenFreeMap', (
+  testWidgets('nennt OpenStreetMap und OpenMapTiles', (
     WidgetTester tester,
   ) async {
     await pumpAttribution(tester);
 
-    expect(
-      find.text('© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles'),
-      findsOneWidget,
-    );
+    expect(find.text('© OpenStreetMap · © OpenMapTiles'), findsOneWidget);
   });
 
   testWidgets('P41: solange ein Fußweg zu sehen ist, steht sein Dienst '
@@ -72,8 +68,7 @@ void main() {
     await pumpAttribution(tester, route: const WayRoute(WayRouteKind.onFoot));
     expect(
       find.text(
-        '© openrouteservice by HeiGIT · © OpenStreetMap-Mitwirkende · '
-        'OpenFreeMap · © OpenMapTiles',
+        '© openrouteservice by HeiGIT · © OpenStreetMap · © OpenMapTiles',
       ),
       findsOneWidget,
     );
@@ -87,35 +82,67 @@ void main() {
   });
 
   for (final AppLanguage language in AppLanguage.values) {
-    testWidgets('E-248: neben dem Knopf der Karte passt er auf 390 in eine '
-        'Zeile, ${language.code}', (WidgetTester tester) async {
+    testWidgets('kurz und auf 320 in einer Zeile, ${language.code}', (
+      WidgetTester tester,
+    ) async {
       tester.view
-        ..physicalSize = const Size(
-          390 -
-              MapAttribution.sideInset -
-              mapCreditButtonInset -
-              mapCreditButtonSize,
-          400,
-        )
+        ..physicalSize = const Size(320 - 2 * MapAttribution.sideInset, 400)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await pumpAttribution(tester, language: language);
       expect(
-        tester.getSize(find.textContaining('OpenFreeMap')).height,
+        tester.getSize(find.text('© OpenStreetMap · © OpenMapTiles')).height,
         lessThan(20),
       );
     });
   }
 
-  testWidgets('auf Englisch: OpenStreetMap contributors', (
+  testWidgets('nach fünf Sekunden bleibt nur das „i“, ein Tipp holt den Text '
+      'zurück', (WidgetTester tester) async {
+    await pumpAttribution(tester);
+    final Finder info = find.bySemanticsLabel('Kartenquellen anzeigen');
+
+    await tester.pump(const Duration(milliseconds: 4500));
+    expect(find.textContaining('OpenStreetMap'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.textContaining('OpenStreetMap'), findsNothing);
+    expect(tester.getSize(info), const Size.square(48));
+
+    await tester.tap(info);
+    await tester.pump();
+    expect(links.opened, isEmpty);
+    expect(find.textContaining('OpenStreetMap'), findsOneWidget);
+    await tester.pump(MapAttribution.readingTime);
+    expect(info, findsOneWidget);
+  });
+
+  testWidgets('beim Vorlesen bleibt der Text stehen', (
     WidgetTester tester,
   ) async {
-    await pumpAttribution(tester, language: AppLanguage.en);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpAttribution(tester);
+    await tester.pump(MapAttribution.readingTime);
+    expect(find.textContaining('OpenStreetMap'), findsOneWidget);
+  });
 
-    expect(
-      find.text('© OpenStreetMap contributors · OpenFreeMap · © OpenMapTiles'),
-      findsOneWidget,
+  testWidgets('ein neuer Fußweg zeigt den Text mit seinem Dienst wieder', (
+    WidgetTester tester,
+  ) async {
+    await pumpAttribution(tester);
+    await tester.pump(MapAttribution.readingTime);
+    expect(find.textContaining('OpenStreetMap'), findsNothing);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(MapAttribution)),
+    ).read(wayRouteProvider.notifier).state = const WayRoute(
+      WayRouteKind.onFoot,
     );
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('openrouteservice'), findsOneWidget);
+    await tester.pump(MapAttribution.readingTime);
   });
 
   testWidgets('ein Tipp öffnet die Urheberrechtsseite von OpenStreetMap', (
@@ -155,7 +182,7 @@ void main() {
     expect(
       tester.getSemantics(find.byType(MapAttribution)),
       isSemantics(
-        label: '© OpenStreetMap-Mitwirkende · OpenFreeMap · © OpenMapTiles',
+        label: '© OpenStreetMap · © OpenMapTiles',
         hint: 'Öffnet die Urheberrechtsseite von OpenStreetMap',
         isLink: true,
         hasTapAction: true,
@@ -191,7 +218,7 @@ void main() {
       lessThanOrEqualTo(320),
     );
     final Text text = tester.widget<Text>(
-      find.text('© OpenStreetMap contributors · OpenFreeMap · © OpenMapTiles'),
+      find.text('© OpenStreetMap · © OpenMapTiles'),
     );
     expect(text.maxLines, isNull);
     expect(text.overflow, isNot(TextOverflow.ellipsis));
