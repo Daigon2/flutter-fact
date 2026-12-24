@@ -1,3 +1,5 @@
+import 'package:fact_app/features/editorial/domain/review_photo.dart';
+
 /// Warum etwas auf der Redaktionsseite nicht ging.
 enum EditorialFailureKind {
   /// Kein Konto oder keine Rolle.
@@ -28,13 +30,16 @@ enum EditorialFailureKind {
 /// Ein Fehlschlag der Redaktionsseite.
 final class EditorialFailure implements Exception {
   /// Erzeugt ihn.
-  const EditorialFailure(this.kind, {this.code});
+  const EditorialFailure(this.kind, {this.code, this.photoNow});
 
   /// Warum.
   final EditorialFailureKind kind;
 
   /// Der Code des Servers, für die Diagnose.
   final String? code;
+
+  /// Wie ein Foto jetzt steht, über das schon jemand entschieden hat.
+  final ReviewPhotoState? photoNow;
 
   @override
   String toString() => 'EditorialFailure(${kind.name}, $code)';

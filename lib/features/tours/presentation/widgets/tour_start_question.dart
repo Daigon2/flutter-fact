@@ -19,6 +19,7 @@ import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/application/tour_start_choices.dart';
+import 'package:fact_app/features/tours/application/tour_start_spots.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/features/tours/presentation/tour_texts.dart';
@@ -201,13 +202,9 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
 
   /// Die bekannten Orte, deren Name den Text enthält.
   List<TourStartSpot> _spots(String language) {
-    final String typed = _text.text.trim().toLowerCase();
     return ref
         .watch(tourSpotsProvider)
-        .where(
-          (TourStartSpot spot) =>
-              spot.nameIn(language).toLowerCase().contains(typed),
-        )
+        .where((TourStartSpot spot) => spot.isNamedLike(_text.text, language))
         .take(TourStartSearch.most)
         .toList();
   }

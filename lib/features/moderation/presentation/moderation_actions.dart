@@ -5,11 +5,16 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/keyboard_scroll_padding.dart';
+import 'package:fact_app/core/widgets/labelled_field.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/moderation/application/moderation_providers.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/moderation/presentation/moderation_dialog.dart';
 import 'package:fact_app/features/moderation/presentation/report_reason_sheet.dart';
+import 'package:fact_app/services/links/legal_links.dart';
+import 'package:fact_app/services/links/link_opener.dart';
+import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -49,6 +54,9 @@ class ModerationActions extends ConsumerWidget {
   /// „Anmelden“ im Hinweis an einen Gast.
   static const Key signInKey = Key('moderation-sign-in');
 
+  /// Die Mail an den Support im Hinweis an einen Gast, nur bei Fotos.
+  static const Key mailKey = Key('moderation-mail');
+
   /// Das Freitextfeld im Blatt.
   static const Key detailsFieldKey = Key('moderation-details');
 
@@ -85,11 +93,22 @@ class ModerationActions extends ConsumerWidget {
         TextButton.icon(
           key: reportButtonKey,
           style: style,
-          onPressed: busy ? null : () => unawaited(_report(context, ref)),
+          onPressed: busy
+              ? null
+              : () => unawaited(
+                  reportContent(
+                    context,
+                    ref,
+                    target,
+                    onSignIn: onSignIn,
+                    playerName: playerName,
+                  ),
+                ),
           icon: const Icon(Icons.flag_outlined, size: 18),
           label: Text(
             strings.text(switch (target) {
               StoryTarget() => 'moderation.reportStory',
+              PhotoTarget() => 'moderation.reportPhoto',
               PlayerTarget() || CommentTarget() => 'moderation.reportPlayer',
             }),
           ),
@@ -102,7 +121,7 @@ class ModerationActions extends ConsumerWidget {
             icon: const Icon(Icons.block, size: 18),
             label: Text(
               strings.text(switch (target) {
-                StoryTarget() => 'moderation.blockAuthor',
+                StoryTarget() || PhotoTarget() => 'moderation.blockAuthor',
                 PlayerTarget() || CommentTarget() => 'moderation.blockPlayer',
               }),
             ),
@@ -115,68 +134,10 @@ class ModerationActions extends ConsumerWidget {
     'name': playerName ?? '',
   };
 
-  Future<void> _report(BuildContext context, WidgetRef ref) async {
-    final AppStrings strings = ref.read(appStringsProvider);
-    if (await _needsAccount(context, ref) || !context.mounted) {
-      return;
-    }
-    final ModerationResult? result =
-        await showModalBottomSheet<ModerationResult>(
-          context: context,
-          // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
-          barrierLabel: MaterialLocalizations.of(
-            context,
-          ).modalBarrierDismissLabel,
-          useRootNavigator: true,
-          isScrollControlled: true,
-          useSafeArea: true,
-          backgroundColor: context.factColors.surface2,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-          ),
-          builder: (BuildContext context) => _ReportSheet(
-            target: target,
-            title: strings.text(switch (target) {
-              StoryTarget() => 'moderation.reportStoryTitle',
-              PlayerTarget() => 'moderation.reportPlayerTitle',
-              CommentTarget() => 'moderation.reportCommentTitle',
-            }, params: _nameParams),
-          ),
-        );
-    if (result == null || !context.mounted) {
-      return;
-    }
-    await tellModeration(context, strings, _messageOf(strings, result));
-  }
-
-  /// Ohne Konto sagt die App das gleich, statt erst nach Grund oder
-  /// Bestätigung zu fragen, und bietet die Anmeldung an.
-  Future<bool> _needsAccount(BuildContext context, WidgetRef ref) async {
-    if (ref.read(moderationSignedInProvider)) {
-      return false;
-    }
-    final AppStrings strings = ref.read(appStringsProvider);
-    final bool? signIn = await showDialog<bool>(
-      context: context,
-      useRootNavigator: true,
-      builder: (BuildContext context) => ModerationDialog(
-        body: strings.text(
-          moderationFailureKey(ModerationFailureKind.accountRequired),
-        ),
-        primaryKey: signInKey,
-        primaryLabel: strings.text('auth.signIn'),
-        secondaryLabel: strings.text('common.close'),
-      ),
-    );
-    if ((signIn ?? false) && context.mounted) {
-      onSignIn();
-    }
-    return true;
-  }
-
   Future<void> _block(BuildContext context, WidgetRef ref) async {
     final AppStrings strings = ref.read(appStringsProvider);
-    if (await _needsAccount(context, ref) || !context.mounted) {
+    if (await _needsAccount(context, ref, target, onSignIn) ||
+        !context.mounted) {
       return;
     }
     final bool confirmed = await _confirmBlock(
@@ -202,7 +163,11 @@ class ModerationActions extends ConsumerWidget {
       }
       return;
     }
-    await tellModeration(context, strings, _messageOf(strings, result));
+    await tellModeration(
+      context,
+      strings,
+      _messageOf(strings, target, result, playerName: playerName),
+    );
     if (result is BlockDone) {
       onBlocked?.call();
     }
@@ -218,14 +183,14 @@ class ModerationActions extends ConsumerWidget {
         useRootNavigator: true,
         builder: (BuildContext context) => ModerationDialog(
           title: strings.text(switch (target) {
-            StoryTarget() => 'moderation.blockAuthorTitle',
+            StoryTarget() || PhotoTarget() => 'moderation.blockAuthorTitle',
             CommentTarget() when playerName == null =>
               'moderation.blockUnnamedTitle',
             PlayerTarget() || CommentTarget() => 'moderation.blockPlayerTitle',
           }, params: _nameParams),
           body:
               '${strings.text(switch (target) {
-                StoryTarget() => 'moderation.blockAuthorBody',
+                StoryTarget() || PhotoTarget() => 'moderation.blockAuthorBody',
                 PlayerTarget() when withComments => 'moderation.blockPlayerBodyWithComments',
                 PlayerTarget() => 'moderation.blockPlayerBody',
                 CommentTarget() when playerName == null => 'moderation.blockUnnamedBody',
@@ -238,37 +203,169 @@ class ModerationActions extends ConsumerWidget {
         ),
       ) ??
       false;
+}
 
-  /// Der Satz zum Ergebnis. Nach einem Block steht dahinter, wo man ihn
-  /// aufhebt (P98).
-  String _messageOf(AppStrings strings, ModerationResult result) {
-    final String message = strings.text(switch (result) {
+/// Fragt nach dem Grund, meldet [target] und sagt, was daraus wurde. Ein Gast
+/// kommt stattdessen zur Anmeldung.
+///
+/// Für die Knöpfe unter einer Geschichte und für das Fähnchen auf einem Foto
+/// (P127, F14), damit es nur ein Blatt zum Melden gibt.
+Future<void> reportContent(
+  BuildContext context,
+  WidgetRef ref,
+  ModerationTarget target, {
+  required VoidCallback onSignIn,
+  String? playerName,
+}) async {
+  final AppStrings strings = ref.read(appStringsProvider);
+  if (await _needsAccount(context, ref, target, onSignIn) || !context.mounted) {
+    return;
+  }
+  // Mit einem ausgeblendeten Foto verschwindet auch sein Knopf. Der Satz
+  // danach braucht deshalb einen Platz, der bleibt.
+  final GoRouter router = GoRouter.of(context);
+  final ModerationResult? result = await showModalBottomSheet<ModerationResult>(
+    context: context,
+    // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: context.factColors.surface2,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
+    builder: (BuildContext context) => _ReportSheet(
+      target: target,
+      title: strings.text(
+        switch (target) {
+          StoryTarget() => 'moderation.reportStoryTitle',
+          PlayerTarget() => 'moderation.reportPlayerTitle',
+          CommentTarget() => 'moderation.reportCommentTitle',
+          PhotoTarget() => 'moderation.reportPhoto',
+        },
+        params: <String, String>{'name': playerName ?? ''},
+      ),
+    ),
+  );
+  final BuildContext? root = router.routerDelegate.navigatorKey.currentContext;
+  if (result == null || root == null || !root.mounted) {
+    return;
+  }
+  await tellModeration(
+    root,
+    strings,
+    _messageOf(strings, target, result, playerName: playerName),
+  );
+}
+
+/// Der Satz zum Ergebnis. Nach einem Block steht dahinter, wo man ihn
+/// aufhebt (P98).
+String _messageOf(
+  AppStrings strings,
+  ModerationTarget target,
+  ModerationResult result, {
+  String? playerName,
+}) {
+  final String message = strings.text(
+    switch (result) {
       ReportDone(outcome: ReportOutcome.reported) => 'moderation.reported',
       ReportDone(outcome: ReportOutcome.alreadyReported) =>
         'moderation.alreadyReported',
+      ReportDone(outcome: ReportOutcome.hidden) => 'moderation.photoHidden',
       BlockDone() => switch (target) {
-        StoryTarget() => 'moderation.blockedAuthor',
+        StoryTarget() || PhotoTarget() => 'moderation.blockedAuthor',
         CommentTarget() when playerName == null => 'moderation.blockedUnnamed',
         PlayerTarget() || CommentTarget() => 'moderation.blockedPlayer',
       },
       UnblockDone() => 'moderation.blocks.lifted',
+      ModerationFailed(kind: ModerationFailureKind.targetGone)
+          when target is PhotoTarget =>
+        'moderation.photoGone',
       ModerationFailed(:final ModerationFailureKind kind) =>
         moderationFailureKey(kind),
-    }, params: _nameParams);
-    if (result is! BlockDone) {
-      return message;
-    }
-    // Die Namen aus dem Profil selbst, damit der Hinweis nie auf eine
-    // Überschrift zeigt, die dort anders heißt.
-    final String undo = strings.text(
-      'moderation.undoWhere',
-      params: <String, String>{
-        'section': strings.text('profil.legalSection'),
-        'page': strings.text('moderation.blocks.title'),
-      },
-    );
-    return '$message $undo';
+    },
+    params: <String, String>{'name': playerName ?? ''},
+  );
+  if (result is! BlockDone) {
+    return message;
   }
+  // Die Namen aus dem Profil selbst, damit der Hinweis nie auf eine
+  // Überschrift zeigt, die dort anders heißt.
+  final String undo = strings.text(
+    'moderation.undoWhere',
+    params: <String, String>{
+      'section': strings.text('profil.legalSection'),
+      'page': strings.text('moderation.blocks.title'),
+    },
+  );
+  return '$message $undo';
+}
+
+/// Ohne Konto sagt die App das gleich, statt erst nach Grund oder
+/// Bestätigung zu fragen, und bietet die Anmeldung an.
+///
+/// Bei einem Foto dazu die Support-Adresse (E5): wer darauf zu sehen ist, soll
+/// dafür kein Konto anlegen müssen.
+Future<bool> _needsAccount(
+  BuildContext context,
+  WidgetRef ref,
+  ModerationTarget target,
+  VoidCallback onSignIn,
+) async {
+  if (ref.read(moderationSignedInProvider)) {
+    return false;
+  }
+  final AppStrings strings = ref.read(appStringsProvider);
+  final LinkOpener links = ref.read(linkOpenerProvider);
+  final bool? signIn = await showDialog<bool>(
+    context: context,
+    useRootNavigator: true,
+    builder: (BuildContext context) => ModerationDialog(
+      body: strings.text(
+        target is PhotoTarget
+            ? 'moderation.photoGuest'
+            : moderationFailureKey(ModerationFailureKind.accountRequired),
+        params: const <String, String>{'address': supportEmailAddress},
+      ),
+      primaryKey: ModerationActions.signInKey,
+      primaryLabel: strings.text('auth.signIn'),
+      secondaryLabel: strings.text('common.close'),
+      extra: switch (target) {
+        PhotoTarget(:final String photoId) => TextButton(
+          key: ModerationActions.mailKey,
+          onPressed: () => unawaited(
+            links.open(
+              supportMailUri(
+                subject: strings.text(
+                  'moderation.photoMailSubject',
+                  params: <String, String>{'id': photoId},
+                ),
+                body: '',
+              ),
+            ),
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: context.factColors.ink,
+            minimumSize: const Size.fromHeight(48),
+          ),
+          child: WholeWordText(
+            strings.text('moderation.photoMail'),
+            textAlign: TextAlign.center,
+            style: FactTypography.heading.copyWith(
+              fontSize: 14,
+              color: context.factColors.ink,
+            ),
+          ),
+        ),
+        _ => null,
+      },
+    ),
+  );
+  if ((signIn ?? false) && context.mounted) {
+    onSignIn();
+  }
+  return true;
 }
 
 /// Grund wählen, optional ein Satz dazu, absenden. Schließt sich mit dem
@@ -317,6 +414,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
   Widget build(BuildContext context) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final bool busy = ref.watch(moderationProvider);
+    final bool isPhoto = widget.target is PhotoTarget;
     final bool canSend = _reason != null && !busy && !_isTooLong;
     final FactColors colors = context.factColors;
     // Außen und nicht als Rand der Rolle: sonst reicht sie unter die Tastatur
@@ -341,7 +439,11 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             ),
             const SizedBox(height: 6),
             Text(
-              strings.text('moderation.reportIntro'),
+              strings.text(
+                isPhoto
+                    ? 'moderation.reportPhotoIntro'
+                    : 'moderation.reportIntro',
+              ),
               style: FactTypography.bodyText.copyWith(
                 fontSize: 14,
                 color: colors.ink2,
@@ -354,23 +456,26 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
               onSelected: (ReportReason? value) =>
                   setState(() => _reason = value),
               strings: strings,
+              isPhoto: isPhoto,
             ),
             const SizedBox(height: 8),
-            TextField(
-              key: ModerationActions.detailsFieldKey,
-              controller: _details,
-              onChanged: (_) => setState(() {}),
-              minLines: 2,
-              maxLines: 4,
-              scrollPadding: keyboardScrollPadding(context),
-              style: FactTypography.bodyText.copyWith(color: colors.ink),
-              decoration: InputDecoration(
-                labelText: strings.text('moderation.detailsLabel'),
-                border: const OutlineInputBorder(),
-                counterText: '$_length/$reportDetailsMaxLength',
-                counterStyle: FactTypography.bodyText.copyWith(
-                  fontSize: 12.5,
-                  color: _isTooLong ? colors.redText : colors.ink2,
+            LabelledField(
+              label: strings.text('moderation.detailsLabel'),
+              field: TextField(
+                key: ModerationActions.detailsFieldKey,
+                controller: _details,
+                onChanged: (_) => setState(() {}),
+                minLines: 2,
+                maxLines: 4,
+                scrollPadding: keyboardScrollPadding(context),
+                style: FactTypography.bodyText.copyWith(color: colors.ink),
+                decoration: InputDecoration(
+                  border: const OutlineInputBorder(),
+                  counterText: '$_length/$reportDetailsMaxLength',
+                  counterStyle: FactTypography.bodyText.copyWith(
+                    fontSize: 12.5,
+                    color: _isTooLong ? colors.redText : colors.ink2,
+                  ),
                 ),
               ),
             ),

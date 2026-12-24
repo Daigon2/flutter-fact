@@ -6,11 +6,21 @@
 /// Hotspots der Jagd über [FactCity.slug] (E-11).
 library;
 
+import 'package:fact_app/core/localization/apostrophe.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/tours/application/generated/tour_starts.g.dart';
 import 'package:fact_app/features/tours/domain/entities/themed_tour_route.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
 import 'package:fact_app/features/tours/domain/tour_content_repository.dart';
+
+/// Die Suche nach einem Startpunkt.
+extension TourStartSpotSearch on TourStartSpot {
+  /// Ob [typed] irgendwo im Namen steht. Groß und Klein zählen nicht, und
+  /// welcher Apostroph auf der Tastatur lag, auch nicht.
+  bool isNamedLike(String typed, String languageCode) => nameIn(
+    languageCode,
+  ).toLowerCase().contains(withCurlyApostrophes(typed).trim().toLowerCase());
+}
 
 /// Die Startpunkte von [city] in der Reihenfolge der Quelle, leer ohne Liste.
 List<TourStartSpot> tourStartSpotsForCity(FactCity city) =>
@@ -53,7 +63,10 @@ final Map<String, List<TourStartSpot>> _spotsBySlug =
             (TourStartRecord record) => TourStartSpot(
               id: record.id,
               emoji: record.emoji,
-              names: <String, String>{'de': record.nameDe, 'en': record.nameEn},
+              names: <String, String>{
+                'de': withCurlyApostrophes(record.nameDe),
+                'en': withCurlyApostrophes(record.nameEn),
+              },
               latitude: record.latitude,
               longitude: record.longitude,
             ),

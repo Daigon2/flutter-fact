@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:fact_app/features/editorial/domain/editorial_failure.dart';
+import 'package:fact_app/features/editorial/domain/editorial_photo_repository.dart';
 import 'package:fact_app/features/editorial/domain/editorial_repository.dart';
 import 'package:fact_app/features/editorial/domain/open_story.dart';
+import 'package:fact_app/features/editorial/domain/review_photo.dart';
 
 /// Alle Geschichten hier sind erfunden.
 const EditorialCity goettingen = EditorialCity(
@@ -60,6 +64,32 @@ OpenStory openStory({
   earlier: earlier,
 );
 
+/// Das Foto zu `s1`, geprüft und noch nicht entschieden.
+ReviewPhoto reviewPhoto({
+  String id = 'p1',
+  String submissionId = 's1',
+  ReviewPhotoState state = ReviewPhotoState.uploaded,
+  bool isStoryOpen = true,
+  int width = 1600,
+  int height = 1200,
+  DateTime? changedAt,
+  Map<String, String> altTexts = const <String, String>{},
+  bool wasRestored = false,
+  List<PhotoReport> reports = const <PhotoReport>[],
+}) => ReviewPhoto(
+  id: id,
+  submissionId: submissionId,
+  path: 'story-photos/$id.jpg',
+  state: state,
+  isStoryOpen: isStoryOpen,
+  width: width,
+  height: height,
+  changedAt: changedAt ?? DateTime.utc(2026, 12, 21, 9),
+  altTexts: altTexts,
+  wasRestored: wasRestored,
+  reports: reports,
+);
+
 /// Ein Server im Speicher. [failWith] gilt für jeden Aufruf, bis es weg ist.
 class FakeEditorialServer implements EditorialRepository {
   FakeEditorialServer([List<OpenStory>? stories])
@@ -70,6 +100,12 @@ class FakeEditorialServer implements EditorialRepository {
   bool hasRole = true;
   int waitingCalls = 0;
   int loads = 0;
+
+  /// Was hinausging, der Reihe nach, auch die Fotos.
+  final List<String> log = <String>[];
+
+  /// Läuft, bevor eine Entscheidung beantwortet wird.
+  void Function()? beforeAnswer;
 
   final List<({String id, int version, String note, String operation})>
   returned = <({String id, int version, String note, String operation})>[];
@@ -121,6 +157,7 @@ class FakeEditorialServer implements EditorialRepository {
     required String note,
     required String operation,
   }) async {
+    log.add('return $storyId');
     returned.add((
       id: storyId,
       version: version,
@@ -137,8 +174,89 @@ class FakeEditorialServer implements EditorialRepository {
     StoryApproval approval, {
     required String operation,
   }) async {
+    log.add('approve ${approval.storyId}');
+    beforeAnswer?.call();
     approved.add((approval: approval, operation: operation));
     _check();
     _take(approval.storyId, approval.version);
+  }
+}
+
+/// Die Fotos dazu. Wird die Geschichte in [stories] entschieden, weiß es auch
+/// das Foto.
+class FakePhotoServer implements EditorialPhotoRepository {
+  FakePhotoServer(this.stories, [List<ReviewPhoto>? photos])
+    : photos = photos ?? <ReviewPhoto>[reviewPhoto()];
+
+  final FakeEditorialServer stories;
+  List<ReviewPhoto> photos;
+  EditorialFailureKind? failWith;
+
+  /// Scheitert nur beim Bild selbst.
+  EditorialFailureKind? failPicture;
+
+  /// Wie es bei `40001` jetzt steht.
+  ReviewPhotoState? now;
+  int loads = 0;
+  int pictures = 0;
+  final List<({PhotoReview review, String operation})> reviewed =
+      <({PhotoReview review, String operation})>[];
+
+  void _check() {
+    if (failWith case final EditorialFailureKind kind) {
+      throw EditorialFailure(kind);
+    }
+  }
+
+  @override
+  Future<List<ReviewPhoto>> photosToReview(String account) async {
+    loads++;
+    _check();
+    return <ReviewPhoto>[
+      for (final ReviewPhoto photo in photos)
+        if (!stories.returned.any((r) => r.id == photo.submissionId))
+          reviewPhoto(
+            id: photo.id,
+            submissionId: photo.submissionId,
+            state: photo.state,
+            width: photo.width,
+            height: photo.height,
+            changedAt: photo.changedAt,
+            altTexts: photo.altTexts,
+            wasRestored: photo.wasRestored,
+            reports: photo.reports,
+            isStoryOpen:
+                photo.isStoryOpen &&
+                !stories.approved.any(
+                  (a) => a.approval.storyId == photo.submissionId,
+                ),
+          ),
+    ];
+  }
+
+  @override
+  Future<Uint8List> picture(String account, String path) async {
+    pictures++;
+    if (failPicture case final EditorialFailureKind kind) {
+      throw EditorialFailure(kind);
+    }
+    _check();
+    return Uint8List.fromList(<int>[1]);
+  }
+
+  @override
+  Future<void> review(
+    String account,
+    PhotoReview review, {
+    required String operation,
+  }) async {
+    stories.log.add('photo ${review.action.name} ${review.photo.id}');
+    reviewed.add((review: review, operation: operation));
+    _check();
+    final int at = photos.indexWhere((p) => p.id == review.photo.id);
+    if (at < 0) {
+      throw EditorialFailure(EditorialFailureKind.gone, photoNow: now);
+    }
+    photos.removeAt(at);
   }
 }

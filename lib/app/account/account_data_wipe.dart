@@ -23,6 +23,7 @@ import 'package:fact_app/features/comments/data/key_value_comment_stores.dart';
 import 'package:fact_app/features/creator/data/key_value_creator_draft_store.dart';
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
+import 'package:fact_app/features/editorial/data/key_value_photo_work_store.dart';
 import 'package:fact_app/features/editorial/data/key_value_story_work_store.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
@@ -42,6 +43,7 @@ import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/data/key_value_tour_choice_store.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Die Schlüssel, die zum Konto [userId] gehören: [serverCopyKeys] und
@@ -130,6 +132,8 @@ List<String> deviceOnlyKeys(String userId) => <String>[
   KeyValueRoundQueueStore.storageKeyFor(userId),
   // P141: halbe Übersetzungen und angefangene Sätze der Redaktion.
   KeyValueStoryWorkStore.storageKeyFor(userId),
+  // P127, F11: Urteile und halbe Beschreibungen zu Fotos.
+  KeyValuePhotoWorkStore.storageKeyFor(userId),
 ];
 
 /// Entfernt alle [accountScopedKeys] von [userId] aus [store].
@@ -288,6 +292,10 @@ Future<void> _wipe(Ref ref, String userId) async {
   ref
     ..invalidate(activeHuntProvider)
     ..invalidate(readDaysProvider);
+  // P127: der Entwurf ist weg, sein Foto geht mit. Zuletzt, denn hakt der
+  // Ordner, darf davon nichts anderes liegen bleiben. Den Rest räumt dann der
+  // nächste Start (`creatorPhotoStartProvider`).
+  await ref.read(photoFilesProvider).deleteAll(userId);
 }
 
 /// Nimmt den Rundgang von [userId] aus dem Zustand und wartet noch laufende
@@ -324,5 +332,7 @@ Future<void> purgeAccountData(Ref ref, String userId) async {
   ref
     ..invalidate(activeHuntProvider)
     ..invalidate(readDaysProvider);
+  // Vor der Merkung: scheitert es, versucht der nächste Start es noch einmal.
+  await ref.read(photoFilesProvider).deleteAll(userId);
   await ref.read(accountDeletionMarkerProvider).clear();
 }

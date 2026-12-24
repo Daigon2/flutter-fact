@@ -695,6 +695,16 @@ import 'package:sentry/sentry.dart';
 
 class AbsturzVersuch {}
 ''',
+  // Regel 31: Fotos gehören dem Foto-Dienst (P127), auch in einer Seite mit
+  // Kamera-Knopf. `image` und `path_provider` ebenso.
+  'lib/features/creator/presentation/foto_versuch.dart': r'''
+import 'package:image/image.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:path_provider/path_provider.dart';
+
+class FotoVersuch {}
+''',
   'lib/features/tours/domain/entities/ton_in_domaene.dart': r'''
 import 'package:audioplayers/audioplayers.dart';
 
@@ -803,6 +813,14 @@ class TeilenAdapter {}
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 class AbsturzAdapter {}
+''',
+  // Regel 31 Gegenprobe: im Foto-Dienst sind die drei Pakete erlaubt.
+  'lib/services/photos/foto_adapter.dart': r'''
+import 'package:image/image.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+
+class FotoAdapter {}
 ''',
   // Ä14 Gegenprobe: eine Feature-Domäne darf den Kern importieren. Das ist die
   // Gegenprobe, um die es Dairen mit D-18 ging: ohne sie ist Regel 23 nur eine
@@ -1232,6 +1250,7 @@ void main() {
         'lib/features/profile/presentation/link_versuch.dart',
         'lib/features/daily/presentation/teilen_versuch.dart',
         'lib/app/absturz_versuch.dart',
+        'lib/features/creator/presentation/foto_versuch.dart',
         'lib/features/tours/presentation/pages/fremdes_feature_verschachtelt.dart',
         'lib/map/presentation/luecke_eigenes_data.dart',
         'lib/map/presentation/fremdes_feature_data_regel17.dart',
@@ -2131,6 +2150,17 @@ void main() {
         (1, 'Regel 30: Absturzberichte gehören dem Dienst'),
         (2, 'Regel 30: Absturzberichte gehören dem Dienst'),
       ]);
+    });
+
+    test('Regel 31: Foto-Pakete außerhalb des Foto-Dienstes', () {
+      erwarteFunde(
+        verstoss,
+        'lib/features/creator/presentation/foto_versuch.dart',
+        <(int, String)>[
+          for (int line = 1; line <= 4; line++)
+            (line, 'Regel 31: Fotos gehören dem Foto-Dienst'),
+        ],
+      );
     });
 
     test('Ä17: in einer Domäne meldet Regel 4 und nicht Regel 26', () {

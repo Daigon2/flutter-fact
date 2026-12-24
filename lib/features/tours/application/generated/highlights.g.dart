@@ -4,18 +4,19 @@
 // Drift prüfen: dart run tool/generate_curated_data.dart --check
 // Neu erzeugen: dart run tool/generate_curated_data.dart
 
-/// Ein Ort, den man in der Stadt gesehen haben muss, oder ein Vorschlag dafür.
+/// Ein Ort, den man in der Stadt gesehen haben muss, oder ein abgelehnter
+/// Vorschlag dafür.
 ///
-/// `languages` ist die Zahl der Wikipedia-Sprachen, aus der der Vorschlag
-/// entstand. `isConfirmed` ist die Antwort der Redaktion, `null` solange sie
-/// fehlt. Die App nimmt nur `true`, siehe `tour_highlights.dart`.
+/// `languages` ist die Zahl der Wikipedia-Sprachen, zur Einordnung und ohne
+/// Wirkung. `isConfirmed` ist die Antwort der Redaktion. Die App nimmt nur
+/// `true`, siehe `tour_highlights.dart`.
 typedef TourHighlightRecord = ({
   String name,
   String wikidataId,
   double latitude,
   double longitude,
   int languages,
-  bool? isConfirmed,
+  bool isConfirmed,
 });
 
 /// Die Orte je Stadt, Schlüssel ist der deutsche Anzeigename.
@@ -28,7 +29,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.218775,
           longitude: 11.624753,
           languages: 78,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Olympiastadion',
@@ -36,7 +37,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.173056,
           longitude: 11.546667,
           languages: 55,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Deutsches Museum',
@@ -44,7 +45,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.13,
           longitude: 11.583333,
           languages: 53,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Schloss Nymphenburg',
@@ -52,7 +53,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.158056,
           longitude: 11.503611,
           languages: 51,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Alte Pinakothek',
@@ -60,7 +61,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.148291,
           longitude: 11.569985,
           languages: 46,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Frauenkirche',
@@ -68,7 +69,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.138579,
           longitude: 11.573616,
           languages: 44,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Englischer Garten',
@@ -76,7 +77,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.152778,
           longitude: 11.591944,
           languages: 42,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Glyptothek',
@@ -84,7 +85,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.146556,
           longitude: 11.565815,
           languages: 39,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Marienplatz',
@@ -92,7 +93,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.137222,
           longitude: 11.575278,
           languages: 39,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Neue Pinakothek',
@@ -100,7 +101,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.149887,
           longitude: 11.571114,
           languages: 36,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Neues Rathaus',
@@ -108,7 +109,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.137778,
           longitude: 11.575833,
           languages: 31,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Residenz',
@@ -116,7 +117,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.141049,
           longitude: 11.578714,
           languages: 29,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'BMW-Museum',
@@ -124,7 +125,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.17667,
           longitude: 11.55917,
           languages: 27,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'BMW Welt',
@@ -132,7 +133,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.17694,
           longitude: 11.55667,
           languages: 26,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Theatinerkirche',
@@ -140,7 +141,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.141944,
           longitude: 11.576389,
           languages: 25,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'BMW-Vierzylinder',
@@ -148,7 +149,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.176944,
           longitude: 11.56,
           languages: 25,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Theresienwiese',
@@ -156,7 +157,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.1333,
           longitude: 11.55,
           languages: 25,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Bavaria',
@@ -164,7 +165,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.130694,
           longitude: 11.545795,
           languages: 23,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Asamkirche',
@@ -172,7 +173,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.135207,
           longitude: 11.569514,
           languages: 22,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Pinakothek der Moderne',
@@ -180,7 +181,79 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.147156,
           longitude: 11.572302,
           languages: 22,
-          isConfirmed: null,
+          isConfirmed: true,
+        ),
+        (
+          name: 'St. Peter',
+          wikidataId: 'Q707645',
+          latitude: 48.136469,
+          longitude: 11.576014,
+          languages: 21,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Viktualienmarkt',
+          wikidataId: 'Q686629',
+          latitude: 48.1353,
+          longitude: 11.5761,
+          languages: 19,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Hofbräuhaus',
+          wikidataId: 'Q152971',
+          latitude: 48.137778,
+          longitude: 11.579722,
+          languages: 19,
+          isConfirmed: true,
+        ),
+        (
+          name: 'St. Michael',
+          wikidataId: 'Q265745',
+          latitude: 48.13884,
+          longitude: 11.57038,
+          languages: 22,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Feldherrnhalle',
+          wikidataId: 'Q251712',
+          latitude: 48.14166,
+          longitude: 11.57726,
+          languages: 21,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Hofgarten',
+          wikidataId: 'Q707673',
+          latitude: 48.142778,
+          longitude: 11.58,
+          languages: 19,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Lenbachhaus',
+          wikidataId: 'Q262234',
+          latitude: 48.146944,
+          longitude: 11.563611,
+          languages: 18,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Eisbachwelle',
+          wikidataId: 'Q137260339',
+          latitude: 48.143485,
+          longitude: 11.587759,
+          languages: 0,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Chinesischer Turm',
+          wikidataId: 'Q3995164',
+          latitude: 48.152555,
+          longitude: 11.592094,
+          languages: 5,
+          isConfirmed: true,
         ),
       ],
       'Rom': <TourHighlightRecord>[
@@ -190,7 +263,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.890278,
           longitude: 12.492222,
           languages: 142,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Petersdom',
@@ -198,7 +271,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.902222,
           longitude: 12.453417,
           languages: 131,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Sixtinische Kapelle',
@@ -206,7 +279,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.902956,
           longitude: 12.454433,
           languages: 86,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Pantheon',
@@ -214,7 +287,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.898611,
           longitude: 12.476944,
           languages: 79,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Olympiastadion',
@@ -222,7 +295,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.933889,
           longitude: 12.454722,
           languages: 73,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Forum Romanum',
@@ -230,7 +303,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.8922,
           longitude: 12.4852,
           languages: 68,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Kapitol',
@@ -238,7 +311,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.893333,
           longitude: 12.483056,
           languages: 67,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Trevi-Brunnen',
@@ -246,7 +319,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.900932,
           longitude: 12.483313,
           languages: 66,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Vatikanische Museen',
@@ -254,7 +327,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.906389,
           longitude: 12.454444,
           languages: 64,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Petersplatz',
@@ -262,7 +335,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.902183,
           longitude: 12.457239,
           languages: 63,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Lateranbasilika',
@@ -270,7 +343,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.885906,
           longitude: 12.506156,
           languages: 61,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Palatin',
@@ -278,7 +351,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.888333,
           longitude: 12.486944,
           languages: 61,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Apostolischer Palast',
@@ -286,7 +359,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.903611,
           longitude: 12.456389,
           languages: 59,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Via Appia',
@@ -294,7 +367,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.841389,
           longitude: 12.5325,
           languages: 59,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Engelsburg',
@@ -302,7 +375,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.903044,
           longitude: 12.466307,
           languages: 56,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Sankt Paul vor den Mauern',
@@ -310,7 +383,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.858611,
           longitude: 12.477222,
           languages: 55,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Santa Maria Maggiore',
@@ -318,7 +391,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.8975,
           longitude: 12.498611,
           languages: 54,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Trajanssäule',
@@ -326,7 +399,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.895833,
           longitude: 12.484167,
           languages: 54,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Circus Maximus',
@@ -334,7 +407,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.8859,
           longitude: 12.4857,
           languages: 51,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Quirinalspalast',
@@ -342,7 +415,143 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 41.9,
           longitude: 12.4875,
           languages: 51,
-          isConfirmed: null,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Konstantinsbogen',
+          wikidataId: 'Q5786',
+          latitude: 41.889828,
+          longitude: 12.490605,
+          languages: 48,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Galleria Borghese',
+          wikidataId: 'Q841506',
+          latitude: 41.91421,
+          longitude: 12.492144,
+          languages: 45,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Piazza Navona',
+          wikidataId: 'Q463400',
+          latitude: 41.89871,
+          longitude: 12.47316,
+          languages: 45,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Kapitolinische Museen',
+          wikidataId: 'Q333906',
+          latitude: 41.893056,
+          longitude: 12.482778,
+          languages: 45,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Spanische Treppe',
+          wikidataId: 'Q848072',
+          latitude: 41.90611,
+          longitude: 12.48278,
+          languages: 39,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Monumento a Vittorio Emanuele II',
+          wikidataId: 'Q506234',
+          latitude: 41.894722,
+          longitude: 12.483056,
+          languages: 42,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Titusbogen',
+          wikidataId: 'Q723887',
+          latitude: 41.890717,
+          longitude: 12.488585,
+          languages: 42,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Caracalla-Thermen',
+          wikidataId: 'Q502098',
+          latitude: 41.880264,
+          longitude: 12.492764,
+          languages: 41,
+          isConfirmed: true,
+        ),
+        (
+          name: 'San Pietro in Vincoli',
+          wikidataId: 'Q542070',
+          latitude: 41.893872,
+          longitude: 12.493069,
+          languages: 41,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Ara Pacis',
+          wikidataId: 'Q623612',
+          latitude: 41.906389,
+          longitude: 12.475556,
+          languages: 39,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Piazza del Popolo',
+          wikidataId: 'Q824997',
+          latitude: 41.910714,
+          longitude: 12.476317,
+          languages: 38,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Engelsbrücke',
+          wikidataId: 'Q870476',
+          latitude: 41.901803,
+          longitude: 12.46645,
+          languages: 36,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Campo de’ Fiori',
+          wikidataId: 'Q28303',
+          latitude: 41.895664,
+          longitude: 12.472047,
+          languages: 35,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Santa Maria della Vittoria',
+          wikidataId: 'Q863593',
+          latitude: 41.904656,
+          longitude: 12.494336,
+          languages: 35,
+          isConfirmed: true,
+        ),
+        (
+          name: 'San Luigi dei Francesi',
+          wikidataId: 'Q638283',
+          latitude: 41.899583,
+          longitude: 12.474667,
+          languages: 33,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Santa Maria in Trastevere',
+          wikidataId: 'Q1137391',
+          latitude: 41.889444,
+          longitude: 12.469722,
+          languages: 32,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Bocca della Verità',
+          wikidataId: 'Q729490',
+          latitude: 41.888056,
+          longitude: 12.481667,
+          languages: 33,
+          isConfirmed: true,
         ),
       ],
       'Regensburg': <TourHighlightRecord>[
@@ -352,7 +561,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.01946,
           longitude: 12.098302,
           languages: 29,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Steinerne Brücke',
@@ -360,7 +569,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.021778,
           longitude: 12.097278,
           languages: 17,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'St. Emmeram',
@@ -368,7 +577,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.015278,
           longitude: 12.092778,
           languages: 14,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Jahnstadion',
@@ -376,7 +585,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.9909,
           longitude: 12.1069,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Niedermünster',
@@ -384,7 +593,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.019508,
           longitude: 12.100678,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Obermünster',
@@ -392,7 +601,55 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.0159,
           longitude: 12.0953,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: false,
+        ),
+        (
+          name: 'Schottenkirche St. Jakob',
+          wikidataId: 'Q315413',
+          latitude: 49.018611,
+          longitude: 12.088333,
+          languages: 7,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Altes Rathaus',
+          wikidataId: 'Q439447',
+          latitude: 49.020131,
+          longitude: 12.094267,
+          languages: 5,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Historische Wurstkuchl',
+          wikidataId: 'Q1620922',
+          latitude: 49.021,
+          longitude: 12.0976,
+          languages: 7,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Schloss Thurn und Taxis',
+          wikidataId: 'Q872592',
+          latitude: 49.014892,
+          longitude: 12.092827,
+          languages: 7,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Alte Kapelle',
+          wikidataId: 'Q28805444',
+          latitude: 49.018333,
+          longitude: 12.1,
+          languages: 6,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Porta Praetoria',
+          wikidataId: 'Q14523653',
+          latitude: 49.0201,
+          longitude: 12.0987,
+          languages: 2,
+          isConfirmed: true,
         ),
       ],
       'Passau': <TourHighlightRecord>[
@@ -402,7 +659,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.57418,
           longitude: 13.4655,
           languages: 22,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Dreiflüssestadion',
@@ -410,7 +667,39 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.564444,
           longitude: 13.422778,
           languages: 9,
-          isConfirmed: null,
+          isConfirmed: false,
+        ),
+        (
+          name: 'Veste Oberhaus',
+          wikidataId: 'Q317084',
+          latitude: 48.577527,
+          longitude: 13.471102,
+          languages: 5,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Dreiflüsseeck',
+          wikidataId: 'Q111490227',
+          latitude: 48.573712,
+          longitude: 13.476534,
+          languages: 0,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Altes Rathaus',
+          wikidataId: 'Q2055922',
+          latitude: 48.574772,
+          longitude: 13.468828,
+          languages: 4,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Wallfahrtskirche Mariahilf',
+          wikidataId: 'Q1574738',
+          latitude: 48.569039,
+          longitude: 13.4702,
+          languages: 3,
+          isConfirmed: true,
         ),
       ],
       'Weimar': <TourHighlightRecord>[
@@ -420,7 +709,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 51.021198,
           longitude: 11.248999,
           languages: 58,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Herzogin Anna Amalia Bibliothek',
@@ -428,7 +717,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.978611,
           longitude: 11.332222,
           languages: 19,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Deutsches Nationaltheater',
@@ -436,7 +725,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.979561,
           longitude: 11.324683,
           languages: 14,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Haus Am Horn',
@@ -444,7 +733,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.9739,
           longitude: 11.3394,
           languages: 12,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Stadtschloss',
@@ -452,7 +741,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.980278,
           longitude: 11.332222,
           languages: 12,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Schloss Belvedere',
@@ -460,7 +749,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.9486,
           longitude: 11.3486,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Goethes Wohnhaus',
@@ -468,7 +757,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.9775,
           longitude: 11.3286,
           languages: 10,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Herderkirche',
@@ -476,7 +765,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.98123,
           longitude: 11.32924,
           languages: 10,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Russisch-Orthodoxe Kapelle',
@@ -484,7 +773,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.9725,
           longitude: 11.3256,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Bauhaus-Museum',
@@ -492,7 +781,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.985,
           longitude: 11.324167,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Nietzsche-Archiv',
@@ -500,7 +789,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.9716,
           longitude: 11.3181,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Goethe-Schiller-Denkmal',
@@ -508,7 +797,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.979722,
           longitude: 11.325556,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Neues Museum',
@@ -516,7 +805,39 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 50.9861,
           longitude: 11.3264,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Schillers Wohnhaus',
+          wikidataId: 'Q1325723',
+          latitude: 50.9789,
+          longitude: 11.3278,
+          languages: 5,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Goethes Gartenhaus',
+          wikidataId: 'Q1534213',
+          latitude: 50.9761,
+          longitude: 11.3369,
+          languages: 4,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Park an der Ilm',
+          wikidataId: 'Q2052596',
+          latitude: 50.9747,
+          longitude: 11.3344,
+          languages: 7,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Fürstengruft',
+          wikidataId: 'Q315764',
+          latitude: 50.972586,
+          longitude: 11.325644,
+          languages: 6,
+          isConfirmed: true,
         ),
       ],
       'Piran': <TourHighlightRecord>[
@@ -526,7 +847,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 45.481419,
           longitude: 13.602924,
           languages: 15,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Tartini-Platz',
@@ -534,7 +855,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 45.528519,
           longitude: 13.568286,
           languages: 15,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Kirche St. Georg',
@@ -542,7 +863,23 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 45.529582,
           longitude: 13.568455,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Stadtmauer',
+          wikidataId: 'Q7963237',
+          latitude: 45.527507,
+          longitude: 13.571583,
+          languages: 4,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Punta mit Leuchtturm',
+          wikidataId: 'Q60362452',
+          latitude: 45.530175,
+          longitude: 13.56322,
+          languages: 0,
+          isConfirmed: true,
         ),
       ],
       'Göttingen': <TourHighlightRecord>[
@@ -552,7 +889,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 51.5285,
           longitude: 9.94308,
           languages: 9,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Alter Botanischer Garten',
@@ -560,7 +897,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 51.5382,
           longitude: 9.9367,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Gänseliesel',
@@ -568,7 +905,31 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 51.532709,
           longitude: 9.935101,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Altes Rathaus',
+          wikidataId: 'Q439380',
+          latitude: 51.5329,
+          longitude: 9.93468,
+          languages: 2,
+          isConfirmed: true,
+        ),
+        (
+          name: 'St. Jacobi',
+          wikidataId: 'Q1805915',
+          latitude: 51.535,
+          longitude: 9.93556,
+          languages: 1,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Junkernschänke',
+          wikidataId: 'Q1713644',
+          latitude: 51.5337,
+          longitude: 9.93672,
+          languages: 1,
+          isConfirmed: true,
         ),
       ],
       'Bologna': <TourHighlightRecord>[
@@ -578,7 +939,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.4922,
           longitude: 11.3098,
           languages: 37,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'San Petronio',
@@ -586,7 +947,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.493382,
           longitude: 11.343285,
           languages: 22,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Neptunbrunnen',
@@ -594,7 +955,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.494223,
           longitude: 11.342651,
           languages: 19,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Piazza Maggiore',
@@ -602,7 +963,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.49373,
           longitude: 11.343064,
           languages: 18,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Observatorium San Vittore',
@@ -610,7 +971,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.468289,
           longitude: 11.341831,
           languages: 18,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Madonna di San Luca',
@@ -618,7 +979,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.47915,
           longitude: 11.297885,
           languages: 18,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Palazzo Re Enzo',
@@ -626,7 +987,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.494353,
           longitude: 11.343293,
           languages: 17,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Türme Garisenda und Asinelli',
@@ -634,7 +995,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.4943,
           longitude: 11.3465,
           languages: 17,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Teatro Comunale',
@@ -642,7 +1003,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.496353,
           longitude: 11.350529,
           languages: 17,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Kathedrale San Pietro',
@@ -650,7 +1011,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.495655,
           longitude: 11.34292,
           languages: 16,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'San Domenico',
@@ -658,7 +1019,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.4895,
           longitude: 11.3445,
           languages: 16,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Pinacoteca Nazionale',
@@ -666,7 +1027,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.497707,
           longitude: 11.353538,
           languages: 16,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Palazzo d’Accursio',
@@ -674,7 +1035,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.493937,
           longitude: 11.342396,
           languages: 14,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Palazzo del Podestà',
@@ -682,7 +1043,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.494116,
           longitude: 11.342971,
           languages: 13,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Santo Stefano',
@@ -690,7 +1051,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.492204,
           longitude: 11.348648,
           languages: 12,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Palazzo dei Banchi',
@@ -698,7 +1059,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.493333,
           longitude: 11.343775,
           languages: 12,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Museo Civico Archeologico',
@@ -706,7 +1067,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.49295,
           longitude: 11.34357,
           languages: 12,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Piazza Santo Stefano',
@@ -714,7 +1075,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.492266,
           longitude: 11.348138,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'San Giacomo Maggiore',
@@ -722,7 +1083,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.49545,
           longitude: 11.348954,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Unipol Arena',
@@ -730,7 +1091,31 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 44.485836,
           longitude: 11.248128,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: false,
+        ),
+        (
+          name: 'Palazzo dell’Archiginnasio',
+          wikidataId: 'Q1476981',
+          latitude: 44.49198,
+          longitude: 11.343418,
+          languages: 9,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Santa Maria della Vita',
+          wikidataId: 'Q3950086',
+          latitude: 44.493348,
+          longitude: 11.344609,
+          languages: 8,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Finestrella di Via Piella',
+          wikidataId: 'Q125522958',
+          latitude: 44.49856,
+          longitude: 11.34518,
+          languages: 0,
+          isConfirmed: true,
         ),
       ],
       'Salzburg': <TourHighlightRecord>[
@@ -740,7 +1125,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.81625,
           longitude: 12.998222,
           languages: 40,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Festung Hohensalzburg',
@@ -748,7 +1133,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.795,
           longitude: 13.0473,
           languages: 39,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Dom',
@@ -756,7 +1141,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.797778,
           longitude: 13.046944,
           languages: 35,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Schloss Mirabell',
@@ -764,7 +1149,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.8055,
           longitude: 13.042,
           languages: 30,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Schloss Hellbrunn',
@@ -772,7 +1157,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.762222,
           longitude: 13.060833,
           languages: 19,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Salzburg Museum',
@@ -780,7 +1165,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.798611,
           longitude: 13.047778,
           languages: 18,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Stift Sankt Peter',
@@ -788,7 +1173,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.7969,
           longitude: 13.0458,
           languages: 17,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Salzburgring',
@@ -796,7 +1181,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.8227,
           longitude: 13.1664,
           languages: 16,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Mozarts Geburtshaus',
@@ -804,7 +1189,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.8,
           longitude: 13.043333,
           languages: 14,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Getreidegasse',
@@ -812,7 +1197,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.8,
           longitude: 13.04278,
           languages: 13,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Schloss Kleßheim',
@@ -820,7 +1205,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.8193,
           longitude: 12.9921,
           languages: 13,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Dreifaltigkeitskirche',
@@ -828,7 +1213,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.8031,
           longitude: 13.0447,
           languages: 12,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Franziskanerkirche',
@@ -836,7 +1221,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.7982,
           longitude: 13.0441,
           languages: 12,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Schloss Anif',
@@ -844,7 +1229,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.745,
           longitude: 13.0703,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'St. Peter Stiftskeller',
@@ -852,7 +1237,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.797044,
           longitude: 13.044212,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Reißzug',
@@ -860,7 +1245,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.7954,
           longitude: 13.0502,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Stift Nonnberg',
@@ -868,7 +1253,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.796111,
           longitude: 13.051667,
           languages: 10,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Kollegienkirche',
@@ -876,7 +1261,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.7992,
           longitude: 13.0431,
           languages: 10,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Festungsbahn',
@@ -884,7 +1269,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.7957,
           longitude: 13.0462,
           languages: 9,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Zoo Salzburg',
@@ -892,7 +1277,55 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 47.756824,
           longitude: 13.064075,
           languages: 9,
-          isConfirmed: null,
+          isConfirmed: false,
+        ),
+        (
+          name: 'Mirabellgarten',
+          wikidataId: 'Q250852',
+          latitude: 47.8041,
+          longitude: 13.0426,
+          languages: 4,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Residenzplatz',
+          wikidataId: 'Q875360',
+          latitude: 47.7984,
+          longitude: 13.0464,
+          languages: 9,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Residenz',
+          wikidataId: 'Q875404',
+          latitude: 47.7983,
+          longitude: 13.0458,
+          languages: 8,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Petersfriedhof',
+          wikidataId: 'Q873904',
+          latitude: 47.796667,
+          longitude: 13.045556,
+          languages: 5,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Großes Festspielhaus',
+          wikidataId: 'Q669768',
+          latitude: 47.7986,
+          longitude: 13.0411,
+          languages: 9,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Mozarts Wohnhaus',
+          wikidataId: 'Q28821547',
+          latitude: 47.802669,
+          longitude: 13.043919,
+          languages: 0,
+          isConfirmed: true,
         ),
       ],
       'Heidelberg': <TourHighlightRecord>[
@@ -902,7 +1335,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.410556,
           longitude: 8.715833,
           languages: 39,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Landessternwarte',
@@ -910,7 +1343,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.3986,
           longitude: 8.72083,
           languages: 32,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Schloss Schwetzingen',
@@ -918,7 +1351,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.384063,
           longitude: 8.570593,
           languages: 20,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Heiliggeistkirche',
@@ -926,7 +1359,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.412083,
           longitude: 8.70975,
           languages: 15,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Alte Brücke',
@@ -934,7 +1367,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4143,
           longitude: 8.70955,
           languages: 10,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Hardtwaldstadion',
@@ -942,7 +1375,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.332083,
           longitude: 8.647667,
           languages: 10,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Philosophenweg',
@@ -950,7 +1383,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.415,
           longitude: 8.70028,
           languages: 9,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Dokumentationszentrum Deutscher Sinti und Roma',
@@ -958,7 +1391,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4107,
           longitude: 8.71089,
           languages: 9,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Abtei Neuburg',
@@ -966,7 +1399,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4189,
           longitude: 8.74083,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Kurpfälzisches Museum',
@@ -974,7 +1407,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4114,
           longitude: 8.70278,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Moschee im Schwetzinger Schlossgarten',
@@ -982,7 +1415,31 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.3811,
           longitude: 8.56472,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: false,
+        ),
+        (
+          name: 'Haus zum Ritter',
+          wikidataId: 'Q1590949',
+          latitude: 49.411944,
+          longitude: 8.709167,
+          languages: 3,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Studentenkarzer',
+          wikidataId: 'Q1387313',
+          latitude: 49.411111,
+          longitude: 8.706667,
+          languages: 3,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Brückenaffe',
+          wikidataId: 'Q24205470',
+          latitude: 49.41332,
+          longitude: 8.70948,
+          languages: 3,
+          isConfirmed: true,
         ),
       ],
       'Nürnberg': <TourHighlightRecord>[
@@ -992,7 +1449,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.426241,
           longitude: 11.125617,
           languages: 42,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Nürnberger Burg',
@@ -1000,7 +1457,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4579,
           longitude: 11.0759,
           languages: 32,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Germanisches Nationalmuseum',
@@ -1008,7 +1465,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.448333,
           longitude: 11.075556,
           languages: 25,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Reichsparteitagsgelände',
@@ -1016,7 +1473,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.426633,
           longitude: 11.11753,
           languages: 23,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Sportpark Ronhof',
@@ -1024,7 +1481,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.486944,
           longitude: 10.999167,
           languages: 22,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'St. Sebald',
@@ -1032,7 +1489,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.455314,
           longitude: 11.076475,
           languages: 19,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Frauenkirche',
@@ -1040,7 +1497,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.454035,
           longitude: 11.078187,
           languages: 18,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Norisring',
@@ -1048,7 +1505,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4314,
           longitude: 11.125,
           languages: 18,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'St. Lorenz',
@@ -1056,7 +1513,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.451,
           longitude: 11.078702,
           languages: 18,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Albrecht-Dürer-Haus',
@@ -1064,7 +1521,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4572,
           longitude: 11.0739,
           languages: 16,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Tiergarten',
@@ -1072,7 +1529,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.447367,
           longitude: 11.14482,
           languages: 13,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Justizpalast',
@@ -1080,7 +1537,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.454831,
           longitude: 11.046461,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Verkehrsmuseum',
@@ -1088,7 +1545,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.445556,
           longitude: 11.074444,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Staatstheater',
@@ -1096,7 +1553,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4464,
           longitude: 11.0751,
           languages: 11,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Altes Rathaus',
@@ -1104,7 +1561,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4552,
           longitude: 11.0776,
           languages: 9,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Schöner Brunnen',
@@ -1112,7 +1569,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.454226,
           longitude: 11.077035,
           languages: 9,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'PSD Bank Nürnberg Arena',
@@ -1120,7 +1577,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4274,
           longitude: 11.1232,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Fleischbrücke',
@@ -1128,7 +1585,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.4529,
           longitude: 11.0768,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Heilig-Geist-Spital',
@@ -1136,7 +1593,55 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 49.452778,
           longitude: 11.079167,
           languages: 8,
-          isConfirmed: null,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Weißgerbergasse',
+          wikidataId: 'Q1772161',
+          latitude: 49.4552,
+          longitude: 11.073,
+          languages: 4,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Henkersteg',
+          wikidataId: 'Q1605293',
+          latitude: 49.453074,
+          longitude: 11.072962,
+          languages: 4,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Tiergärtnertor',
+          wikidataId: 'Q2432227',
+          latitude: 49.4575,
+          longitude: 11.0743,
+          languages: 4,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Felsengänge',
+          wikidataId: 'Q1404238',
+          latitude: 49.456255,
+          longitude: 11.075786,
+          languages: 2,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Johannisfriedhof',
+          wikidataId: 'Q1698918',
+          latitude: 49.458586,
+          longitude: 11.061212,
+          languages: 3,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Spielzeugmuseum',
+          wikidataId: 'Q2310413',
+          latitude: 49.45454,
+          longitude: 11.07438,
+          languages: 6,
+          isConfirmed: true,
         ),
       ],
       'Wien': <TourHighlightRecord>[
@@ -1146,7 +1651,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.18479,
           longitude: 16.31227,
           languages: 65,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Schloss Belvedere',
@@ -1154,7 +1659,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.1934,
           longitude: 16.380519,
           languages: 61,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Stephansdom',
@@ -1162,7 +1667,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.208427,
           longitude: 16.373256,
           languages: 59,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Hofburg',
@@ -1170,7 +1675,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.206389,
           longitude: 16.365278,
           languages: 54,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Staatsoper',
@@ -1178,7 +1683,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.203333,
           longitude: 16.369167,
           languages: 53,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Kunsthistorisches Museum',
@@ -1186,7 +1691,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.203881,
           longitude: 16.3616,
           languages: 51,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Ernst-Happel-Stadion',
@@ -1194,7 +1699,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.207222,
           longitude: 16.420833,
           languages: 51,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Albertina',
@@ -1202,7 +1707,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.204722,
           longitude: 16.368333,
           languages: 46,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Österreichische Nationalbibliothek',
@@ -1210,7 +1715,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.205381,
           longitude: 16.365281,
           languages: 44,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Burgtheater',
@@ -1218,7 +1723,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.210278,
           longitude: 16.361389,
           languages: 42,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Naturhistorisches Museum',
@@ -1226,7 +1731,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.205131,
           longitude: 16.359931,
           languages: 41,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Karlskirche',
@@ -1234,7 +1739,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.198281,
           longitude: 16.371881,
           languages: 38,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Stadthalle',
@@ -1242,7 +1747,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.20231,
           longitude: 16.33244,
           languages: 37,
-          isConfirmed: null,
+          isConfirmed: false,
         ),
         (
           name: 'Rathaus',
@@ -1250,7 +1755,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.2108,
           longitude: 16.3574,
           languages: 36,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Tiergarten Schönbrunn',
@@ -1258,7 +1763,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.182222,
           longitude: 16.3025,
           languages: 36,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Hundertwasserhaus',
@@ -1266,7 +1771,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.2075,
           longitude: 16.3939,
           languages: 35,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Zentralfriedhof',
@@ -1274,7 +1779,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.15072,
           longitude: 16.43808,
           languages: 34,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Prater',
@@ -1282,7 +1787,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.216111,
           longitude: 16.395556,
           languages: 34,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Musikverein',
@@ -1290,7 +1795,7 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.200489,
           longitude: 16.372739,
           languages: 33,
-          isConfirmed: null,
+          isConfirmed: true,
         ),
         (
           name: 'Votivkirche',
@@ -1298,7 +1803,79 @@ const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
           latitude: 48.21545,
           longitude: 16.3591,
           languages: 32,
-          isConfirmed: null,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Riesenrad',
+          wikidataId: 'Q697578',
+          latitude: 48.216831,
+          longitude: 16.395919,
+          languages: 21,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Secession',
+          wikidataId: 'Q265129',
+          latitude: 48.200395,
+          longitude: 16.365934,
+          languages: 27,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Kapuzinergruft',
+          wikidataId: 'Q662652',
+          latitude: 48.205556,
+          longitude: 16.369722,
+          languages: 32,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Spanische Hofreitschule',
+          wikidataId: 'Q269273',
+          latitude: 48.2075,
+          longitude: 16.366111,
+          languages: 29,
+          isConfirmed: true,
+        ),
+        (
+          name: 'MuseumsQuartier',
+          wikidataId: 'Q699943',
+          latitude: 48.203333,
+          longitude: 16.358889,
+          languages: 26,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Naschmarkt',
+          wikidataId: 'Q417645',
+          latitude: 48.1989,
+          longitude: 16.3636,
+          languages: 16,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Graben',
+          wikidataId: 'Q699937',
+          latitude: 48.208613,
+          longitude: 16.369913,
+          languages: 17,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Parlament',
+          wikidataId: 'Q702121',
+          latitude: 48.20805,
+          longitude: 16.3587,
+          languages: 23,
+          isConfirmed: true,
+        ),
+        (
+          name: 'Gloriette',
+          wikidataId: 'Q873139',
+          latitude: 48.17828,
+          longitude: 16.30869,
+          languages: 11,
+          isConfirmed: true,
         ),
       ],
     };

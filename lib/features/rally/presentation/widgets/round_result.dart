@@ -16,10 +16,18 @@ import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Warum das eigene Team keinen Zielbonus bekam, in einem Satz (E-476).
+String speedRefusalText(AppStrings strings, SpeedRefusal reason) =>
+    strings.text(switch (reason) {
+      SpeedRefusal.notFinished => 'rally.speed.notFinished',
+      SpeedRefusal.skipped => 'rally.speed.skipped',
+      SpeedRefusal.tooManyReported => 'rally.speed.tooManyReported',
+      SpeedRefusal.tooFast => 'rally.speed.tooFast',
+    });
+
 /// Platz, Punkte, Endstand, Coins und jede Station.
 ///
-/// Alle Zahlen kommen vom Server. Warum es keinen Zielbonus gab, sagt er
-/// nicht, also behauptet die Seite auch nichts.
+/// Alle Zahlen und Gründe kommen vom Server.
 class RoundResult extends ConsumerWidget {
   /// Erzeugt das Ergebnis.
   const RoundResult({
@@ -324,6 +332,9 @@ class _Standings extends StatelessWidget {
                       ),
                   ].join(' · '),
                 ),
+                if (rank.speedRefused case final SpeedRefusal reason
+                    when rank.team == round.myTeam)
+                  PlayText(speedRefusalText(strings, reason)),
               ],
             ),
           ),

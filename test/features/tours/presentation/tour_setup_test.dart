@@ -8,6 +8,7 @@ import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/generated/highlights.g.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
@@ -217,7 +218,21 @@ void main() {
       expect(find.byIcon(Icons.check), findsNothing);
     });
 
-    testWidgets('mit drei bestätigten Orten gibt es Highlights', (
+    testWidgets('mit einem bestätigten Ort gibt es Highlights', (tester) async {
+      phone
+        ..facts = (() async => <Fact>[
+          for (int i = 1; i <= 8; i++) factAt(i, north: i * 150),
+        ])
+        ..highlights = <TourHighlightRecord>[highlightAt(north: 150)];
+      await phone.pump(tester);
+      // Vorgewählt ist es bei so wenigen nicht (P23).
+      expect(
+        tester.getSemantics(find.text('Highlights')),
+        isSemantics(isSelected: false),
+      );
+    });
+
+    testWidgets('drei bestätigte Orte in der Nähe sind vorgewählt', (
       tester,
     ) async {
       phone

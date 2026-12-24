@@ -384,7 +384,7 @@ void main() {
             AppLanguage.en,
             'nightowl',
             1,
-            'You\'re at 1 story after 10 pm',
+            'You’re at 1 story after 10 pm',
             '1 story after 10 pm',
             '10 stories after 10 pm',
             'What counts is the local time in the city where you collect: '

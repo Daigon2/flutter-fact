@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,7 @@ class ModerationDialog extends StatelessWidget {
     this.title,
     this.primaryKey,
     this.secondaryLabel,
+    this.extra,
     super.key,
   });
 
@@ -56,6 +58,9 @@ class ModerationDialog extends StatelessWidget {
 
   /// Beschriftung des zweiten Knopfs. Er liefert `false`.
   final String? secondaryLabel;
+
+  /// Ein weiterer Knopf zwischen den beiden. Er schließt den Dialog nicht.
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +92,7 @@ class ModerationDialog extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
-              Text(
+              WholeWordText(
                 body,
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 15,
@@ -101,6 +106,7 @@ class ModerationDialog extends StatelessWidget {
                 label: primaryLabel,
                 onPressed: () => context.pop(true),
               ),
+              ?extra,
               if (secondaryLabel != null)
                 TextButton(
                   onPressed: () => context.pop(false),
