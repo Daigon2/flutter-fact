@@ -46,6 +46,7 @@ import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/rolling_area.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:flutter/widgets.dart';
 
@@ -339,7 +340,7 @@ class FactTeaserCard extends StatelessWidget {
     final Widget tappable = Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: TapArea(
         // Opak, damit auch die Lücken zwischen den Texten treffen: die
         // ganze Karte ist die Tippfläche.
         behavior: HitTestBehavior.opaque,
@@ -480,7 +481,7 @@ class FactTeaserCard extends StatelessWidget {
     button: true,
     label: collapseLabel,
     excludeSemantics: true,
-    child: GestureDetector(
+    child: TapArea(
       key: collapseTargetKey,
       behavior: HitTestBehavior.opaque,
       onTap: onCollapse,

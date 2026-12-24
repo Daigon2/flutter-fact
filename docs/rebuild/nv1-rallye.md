@@ -629,8 +629,10 @@ Nothing here is live.
 **Settings.** `rally_open_planned(p_plan, p_expected_version, p_settings, p_guests, p_name, p_operation)`. `p_settings` holds `title`,
 `team_count`, `starts_on`, `starts_at` (wall clock of the city, both nullable), `limit_min`, `naming` (`teams` is the default, `people`),
 `assign` (`draw`, `choose`, `fixed`) and `list_only`. The title goes through the same word check as names. `naming = teams` excludes
-`choose` and `list_only`: `22023 invalid settings`. A new date before today in the city is `22023 appointment in the past`; a date that
-has passed since may stay.
+`choose` and `list_only`: `22023 invalid settings`. A new date before today in the city is `22023 appointment in the past`, and so is a
+new time today that the city's clock has already reached (E-869). A date without a time counts until midnight, and one that has passed
+since may stay. `rally_list_plans` also returns `city_offset`, how far the city's clock is ahead of UTC right now, so the phone only
+offers times that are still to come.
 
 **Two extra columns on `app.rally_rounds`:** `audience`, copied from the plan, because it decides who may see names, and `lead_plays`.
 
@@ -807,6 +809,84 @@ the plan. The plan itself does not change when a round is opened from it (6.9).
 
 **What the planner does not send:** the search text, the position of the phone, the number of stories nearby. The meeting place goes along
 as `start` with the name the person chose.
+
+### 5.11 Own questions, stations without a question, messages and "save the route", proposal for the server (R15, for R19)
+
+The app side is built. The contracts are `test/features/rally/support/own_station_contract.dart` and, for `createFromRound`,
+`rally_plans_contract.dart`. The fake server that passes them is `lib/features/rally/data/in_memory/` (`round_stop.dart`,
+`in_memory_at_station.dart`, `answer_check.dart`). Nothing here is live, no migration exists.
+
+**A station has two independent parts.** The place is a fact or an own point with a name. The question comes from FACT, is an own one, or
+is missing. Everything a person writes is plain text. Limits, counted in characters and not in bytes:
+
+| Text | Limit | Text | Limit |
+|---|---|---|---|
+| name of an own place | 60 | text of a station | 500 |
+| own question | 300 | message for afterwards (`player_note`) | 300 |
+| one answer or choice | 80 | hint | 200 |
+| choices | 2 to 6, exactly one is right | explanation | 500 |
+| accepted spellings | 1 to 10 | numbers | up to 1,000,000,000, three decimals |
+
+`rally_save_plan` accepts a half-finished question and refuses only what is over a limit (6.9). `rally_open_planned` refuses it with
+`22023 plan not playable`, and does the same for an estimate that comes from FACT (T113).
+
+**Freezing.** `rally_open_planned` copies everything into the round: place, point, question, choices, texts, message and solution. A later
+change of the plan never reaches a round that exists. The choices are shuffled once per round, the same for all teams, and get their ids
+*after* shuffling. With ids in the order of the plan, "a" would always be right, because the planner asks for the right answer first.
+
+**What a snapshot contains, and when**
+
+| Field | When | Why |
+|---|---|---|
+| `text`, name of the place, own question | from the start of the round | the walk has to work without a network. The app shows the text on arrival |
+| `note` | once this team has settled the station: right, wrong, guessed, visited or skipped. Never when the lead closed it | T114. It may give the answer away or name the next place |
+| `written_in` | whenever the lead wrote anything here | FACT does not translate it, the app says which language it is (T111). It also decides whether "report" is offered |
+| `is_own` on the question | always | points, but no coins |
+| solution of an own question | only when the round is finished, in the station summary | the answers page. For FACT questions no field exists at any time (E-440) |
+| `opens_on_site` | always | see below |
+| `plan` | only for the owner of the plan | the planner warns that an open appointment keeps its questions |
+
+**A new state `visited`.** Arriving at a station without a question settles it. It earns 0 points and counts neither as skipped nor as
+answered. It is left out of the highest possible score, of "answered" and of "right". Skipping it is still a skip.
+
+**Checking an answer to an own question.** The two sides must agree, because an answer can wait on the phone without a network. The server
+decides.
+
+- *Choice:* the id. One attempt.
+- *Text:* lower case, punctuation dropped, one leading article dropped (German and English), accents removed with the table of the name
+  filter, `ue`, `oe`, `ae` like `ü`, `ö`, `ä`, number words up to twenty as digits. If both sides have at least 5 characters and contain no
+  digit, one typo is allowed: a wrong, missing, extra or swapped neighbouring character. Two attempts.
+- *Number:* digits or a number word up to twenty. "1,5" and "1.5" are the same in both languages, "1.200" is 1200 in German and 1.2 in
+  English. Right means a distance of at most `tolerance`. Compare in thousandths, not as floating point: 1.4 next to 1.5 with a tolerance
+  of 0.1 would fail. Two attempts.
+- *Estimate:* as in 5.9, digits only.
+- Something unreadable is `22023 answer does not fit` and costs no attempt.
+
+FACT questions keep `private.puzzle_answer_is_right` unchanged. The generous check is only for own questions (D116).
+
+**"Open questions only on site" is off.** `rally_answer` and `rally_hint` then accept the station that is next without an arrival, and set
+`opened_by`. The order stays, the station after that is still refused. No arrival is needed, therefore no speed is measured and the speed
+bonus is paid. Such a rally never pays coins, as in 5.9.
+
+**Reporting.** `rally_report_station(p_round, p_station, p_reason, p_operation)`, for every member including guests, from the start of the
+round until it is deleted. Reasons, table and daily limit are those of `rally_report_member`, both share the five a day. The server takes
+the wording from its own copy, the phone never sends it: own place, text, question, choices, hint, explanation, message. The report
+survives the deletion of the round, otherwise a lead could delete the evidence (D117). A station that consists of FACT texts only is refused.
+
+**Word filter.** Title, team names and names of people go through the filter, as before. Questions, texts and messages do not: they are read
+by invited people only, and a filter would refuse harmless ones ("Which Dick wrote Moby?"). As soon as a plan becomes a template (stage 3),
+every one of these texts goes through the filter and through review.
+
+**Deletion.** Own texts and solutions of a round go with the round, 30 days after its end. The plan stays with its owner until they delete
+it or their account.
+
+**"Save the route" (T143):** `rally_create_plan_from_round(p_round, p_title, p_language, p_operation)` returns the same as `rally_save_plan`.
+
+- For every registered member of a finished quick round, also for somebody who left early. Guests get `42501`, strangers `P0002`.
+- A planned round is refused with `22023`: its questions belong to the lead. The app does not show the button there.
+- Stations in the order of the round, meeting place is its start, the FACT puzzles by puzzle and not by version. `team_count` is at least 2,
+  `duration_min` that of the round. A fact archived since then is copied as well and shows up in the planner as gone (T101).
+- `54000 plan limit` at 50 plans. The same `p_operation` returns the same plan.
 
 ## 6. App-Design
 
@@ -1113,7 +1193,7 @@ einen Anschluss. `rallyPlansProvider` steht seit R16 in `rally_composition.dart`
 Kennung gehört zu einem Speichern: Ändert sich der Inhalt, solange eines unterwegs ist, wartet der neue bis zur Antwort und bekommt
 eine neue Kennung. Lädt die Person ihre Pläne und sind es `PlanRules.maxPlans`, sagt die App es vor dem Bauen. So gebaut, siehe 6.13.
 
-**Für R15.** „1,5“ und „1.5“ in `PlanNumber` lesen.
+„1,5“ und „1.5“ liest `readDigits` seit R15.
 
 **Für R16.** `rally_open_planned` prüft mit `RallyPlanCheck(...).isPlayable`, dazu den Wortfilter für den Titel. `PlanHasErrors`
 bekommt die Meldungen gleich mit, sie nennen ihre Station. Der Plan bleibt beim Anlegen unverändert.
@@ -1195,8 +1275,8 @@ seit R14 neben den eigenen (6.13).
 
 - Leiten unterwegs steht in 6.11, das Finale bringt R18 (J245).
 - `onlyGuests` („Nur Namen von der Liste“) kann der Server, einen Schalter gibt es nicht. Bei einem Handy je Team ergibt er keinen Sinn.
-- Das Zeitlimit kommt aus dem Plan und lässt sich in der Runde nicht ändern. `speed` zählt seit R18, `opensOnSite` bisher nur bei den Coins.
-- Eigene Orte und Fragen lehnt die Attrappe beim Anlegen ab, bis R15 sie spielen kann. Schätzfragen gehen seit R18.
+- Das Zeitlimit kommt aus dem Plan und lässt sich in der Runde nicht ändern. `speed` zählt seit R18, `opensOnSite` seit R15 auch beim Antworten.
+- Eigene Orte und Fragen gehen seit R15 (6.14), Schätzfragen seit R18.
 
 **Zeichen.** Seit P140 Teil 4 stehen hier eigene Zeichen (`outing_symbols.dart`, `book_symbols.dart`), Material-Icons nur noch dort, wo man
 etwas bedient: Kalender, Gästeliste, Handy, zwei Fahnen für die Teams, Würfel, Hand und Stift für die Einteilung, ein Kalender mit
@@ -1343,8 +1423,8 @@ Grund: nur geleitet, zu wenige FACT-Rätsel, Fragen überall offen, heute schon 
 man selbst. Lässt man sich einladen, blättert Mia alle 12 Sekunden. Nimmt man ihr mit dem Streifen das Netz und spult zweimal vor, darf man
 selbst blättern.
 
-**Noch nicht drin.** Schätzfragen lassen sich erst mit R15 anlegen. „Fragen erst vor Ort öffnen: aus“ kennt der gespielte Server bei den Coins,
-antworten ohne Ankunft kommt mit R14 oder R15. Ein Tipp nimmt nur Ziffern, „eine Million“ in Worten nicht.
+**Noch nicht drin.** Ein Tipp nimmt nur Ziffern, „eine Million“ in Worten nicht. Schätzfragen anlegen und antworten ohne Ankunft geht seit
+R15 (6.14).
 
 **Funde**
 
@@ -1391,7 +1471,7 @@ Dauer. Etwa vier Leute je Team, zwei bis acht Teams. Dieselbe Eingabe ergibt imm
 | Auf zwei Geräten geändert | „Diese als Kopie behalten“ oder „Die andere nehmen“. Bei 50 Plänen bleibt die Kopie auf dem Handy (T176) |
 | Auf einem anderen Gerät gelöscht | „Als neue Rallye speichern“ oder „Auch hier löschen“ |
 | Zwei oder drei Leute | „Gleich losspielen“ führt zur schnellen Runde |
-| Anlass, Treffpunkt oder Dauer in der Übersicht geändert | Der Weg entsteht neu. Eigene Änderungen daran sind weg, „Rückgängig“ holt sie zurück |
+| Anlass, Treffpunkt oder Dauer in der Übersicht geändert | Der Weg entsteht neu. Stationen mit etwas Eigenem bleiben (6.14), alles andere holt „Rückgängig“ zurück |
 
 | Datei | Aufgabe |
 |---|---|
@@ -1407,18 +1487,13 @@ Dauer. Etwa vier Leute je Team, zwei bis acht Teams. Dieselbe Eingabe ergibt imm
 Aus dem Rundgang kommen Suche, Fahne und wachsende Linie (`TourStartSearch`, `TourPinAction`, `TourGrowingLine`). Zeile und Zahlenfrage des
 Blatts liegen jetzt in `core/widgets/step_answer.dart` und `step_number.dart`.
 
-**Für R15.** Eine eigene Frage hängt an `PlanStation.question`, der Planer lässt sie beim Umsortieren und Tauschen in Ruhe. Einhängen:
-`StationView` bekommt die Zeile „Eigene Frage stellen“ über „Anderen Ort nehmen“, `PlannerStep` einen Schritt je Frage, `planIssueText` die
-Sätze zu eigenen Fragen (sie fehlen dort noch und bleiben bis dahin stumm), `PlannerOverview` die Zeile „Schätzfrage“. Der Untertitel
-„Für alle, die mitfeiern“ wird dann wieder „Mit Fragen über das Geburtstagskind, wenn du magst“.
+Eigene Fragen, Texte und Nachrichten stehen in 6.14.
 
 **Probebetrieb.** Der fertige Beispielplan steht in der Liste neben den eigenen. Pläne leben dort nur im Speicher: Nach einem Neustart sind
 gespeicherte weg, Entwürfe nicht.
 
 **Noch nicht drin.**
 
-- „Tour speichern“ nach einer schnellen Runde (T143). Der Knopf gehört in `round_result.dart`, an dem R18 gerade baut, und der Port kennt den
-  Weg von einer Runde zu einem Plan noch nicht.
 - Ein Ziel an einem anderen Ort kann der Plan, der Planer fragt nicht danach (J323).
 - Pausen und Einkehr gibt es nicht, der Hinweis bei langen Wegen sagt nur, dass man eine einplanen soll.
 
@@ -1430,6 +1505,81 @@ gespeicherte weg, Entwürfe nicht.
   und die ist ohne Netz unbekannt. *Lösung:* Dann gilt die Stadt der Geschichten im Umkreis von 20 Kilometern.
 - **E-899, Schwere 3, behoben.** Im Englischen hätte unter „How many are coming?“ gestanden: „3 teams in all of 4“. Der Text war für eine
   andere Stelle geschrieben.
+
+### 6.14 Eigene Fragen, Texte und Nachrichten (R15)
+
+**Was man im Planer sieht.** An jeder Station steht, was dort passiert, und darunter, was man daraus machen kann: „Eigene Frage stellen“,
+„Keine Frage, nur ein Text“, „Nachricht für danach“, „So sehen es die Teams“. Die eigene Frage entsteht in drei kurzen Schritten: Was willst
+du wissen, wie antworten die Teams, was ist richtig. Unter dem leeren Feld stehen Anfänge, die zum Anlass passen, beim Geburtstag
+andere als bei der Firma. Wer einen antippt, hat Frage und Art schon beisammen. Hinweis und Auflösung kommen danach dazu, wenn man mag.
+
+Eine Station muss kein Ort von FACT sein: „Eigener Ort auf der Karte“ nimmt die Fahne des Rundgangs und fragt nach dem Namen.
+In der Übersicht steht „8, davon 3 von dir“. Ohne Schätzfrage schlägt sie eine vor.
+
+**Was die Teams sehen.** Der Text einer Station erscheint mit der Ankunft, die Nachricht, sobald das Team dort fertig ist, auch nach einer
+falschen Antwort. Ohne Frage steht „Hier gibt es nichts zu lösen“ und ein Knopf zum Weitergehen. In der Tabelle heißt so eine Station
+„dort gewesen“. „Die Antworten“ im Ergebnis nennen bei eigenen Fragen, was richtig war, bei Fragen von FACT nie (E-440).
+
+**Lösungen.** Der Planer zeigt die Lösung einer eigenen Frage neben der Frage, sonst könnte man sie nicht prüfen. In der Vorschau steht sie
+nicht, auch keine Markierung. Bei einer Frage von FACT sagt die Vorschau nur, dass hier geantwortet wird.
+
+**Randfälle**, durchgespielt:
+
+| Lage | Was passiert |
+|---|---|
+| Leere Felder, zwei gleiche Antworten, gar keine Lösung | „Übernehmen“ bleibt grau. Ein halber Text ist trotzdem im Entwurf |
+| Sehr langer eingefügter Text | wird an der Grenze gekürzt, der Zähler zeigt es. Vorher verschwand der ganze Text (E-924) |
+| Art gewechselt, nachdem schon Antworten dastehen | Aus Auswahl wird ein Wort und umgekehrt, die richtige Antwort bleibt. Eine Zahl fängt neu an |
+| „Den Löwen“ statt „Löwe“, „Cafe“ statt „Café“, „Mueller“ statt „Müller“ | gilt, wenn höchstens ein Zeichen danebenliegt. „Tim“ ist nicht „Tom“, „1972“ nicht „1973“ |
+| „1,5“ und „1.5“, „zwölf“ statt 12 | gilt |
+| Die Rallye ist schon verabredet, dann ändert sich eine Frage | Die Verabredung behält ihre Fragen. Die Übersicht sagt es, bevor man einlädt |
+| Anderer Ort an einer Station mit eigener Frage | Die Frage zieht mit um. Der Text und die Nachricht auch |
+| Neuer Vorschlag, weil sich Dauer, Treffpunkt oder Anlass ändern | Stationen mit etwas Eigenem bleiben, der Rest entsteht neu (E-923) |
+| „Wieder die Frage von FACT“ | bringt die alte zurück, „Rückgängig“ holt die eigene wieder |
+| App mitten im Schreiben beendet | Der Entwurf hat, was im Feld stand |
+| Auf zwei Geräten geändert | wie bei jedem Plan: eine Fassung wählen, die andere als Kopie (6.13) |
+| Station mit eigener Frage geschlossen | keine Punkte, keine Nachricht |
+| Fragen überall offen | Das Team antwortet ohne Ankunft, weiter der Reihe nach |
+| Kein Netz beim Spielen | Frage und Text liegen schon am Handy. Die Nachricht kommt nach, wenn die Antwort durch ist |
+| Jemand schreibt etwas Gemeines | „Text melden“ an jeder Station mit eigenen Texten, auch für Gäste und nach dem Ende. Den Wortlaut nimmt der Server |
+
+**Tour speichern (T143).** Nach einer schnellen Runde steht im Ergebnis „Diesen Weg behalten?“. Ein Tippen legt einen Plan mit dem Titel
+„Runde vom 24. Dezember“ an, „Ansehen“ öffnet ihn im Planer. Gäste melden sich vorher an, bei einer geplanten Runde fehlt die Karte.
+
+| Datei | Aufgabe |
+|---|---|
+| `domain/plan_editing.dart`, `application/rally_planner_stations.dart` | Stationen umbauen, je Handgriff ein Schritt für „Rückgängig“ |
+| `presentation/question_ideas.dart` | die Anfänge je Anlass |
+| `presentation/widgets/planner_station_view.dart`, `planner_station_step.dart`, `planner_writing.dart`, `planner_field.dart` | Station, Schritte, Felder |
+| `presentation/widgets/planner_preview.dart` | „So sehen es die Teams“, aus denselben Karten wie das Spiel |
+| `presentation/widgets/station_words.dart`, `presentation/own_question_text.dart` | Text, Nachricht, Sprache und Melden beim Spielen |
+| `application/save_tour.dart`, `presentation/widgets/save_tour_card.dart` | Tour speichern |
+| `data/in_memory/round_stop.dart`, `in_memory_at_station.dart` | eingefrorene Station, was an ihr geschieht |
+
+**Probebetrieb.** Der Beispielplan (`lib/app/rally/rally_trial_plan.dart`) hat eine Nachricht, eine Schätzfrage, eine eigene Frage und eine
+Station ohne Frage. Die Gespielten antworten auch auf Fragen, die man selbst geschrieben hat.
+
+**Noch nicht drin.**
+
+- Bilder an eigenen Fragen gibt es nicht.
+- Eine weitere Leitung sieht die Lösungen eigener Fragen vor dem Ende nicht, sie kennt den Plan nicht (J335).
+- Ein Tipp in Worten („eine Million“) geht nicht, nur Ziffern.
+
+**Funde**
+
+- **E-919, Schwere 2, behoben. „Fragen überall offen“ hätte den Tempo-Bonus gekostet.** Ohne Ankünfte sah der Weg unmöglich schnell aus.
+  *Lösung:* Ohne Ankunft wird kein Tempo gemessen.
+- **E-920, Schwere 2, behoben. 1,4 galt nicht neben 1,5, obwohl 0,1 daneben erlaubt war.** Fließkomma. *Lösung:* in Tausendsteln rechnen.
+- **E-921, Schwere 2, behoben. Eine Station ohne Frage bekam beim Tauschen des Orts wieder eine Frage von FACT.**
+- **E-922, Schwere 2, behoben. Stationen ohne Frage zählten in Ergebnis und Höchstpunktzahl mit** und standen in der Tabelle als „offen“.
+- **E-923, Schwere 1, behoben. Ein neuer Vorschlag hätte alle eigenen Fragen gelöscht.** Es reichte, die Dauer zu ändern. *Lösung:*
+  `withSuggested` behält jede Station mit etwas Eigenem.
+- **E-924, Schwere 3, behoben. Zu langer eingefügter Text verschwand ohne ein Wort.** *Lösung:* Er wird gekürzt, der Zähler zeigt die Grenze.
+- **E-925, Schwere 3, behoben. Zwei vertauschte Buchstaben galten als zwei Fehler.** „Burno“ für „Bruno“ ist der häufigste Vertipper am Handy.
+  Das gilt jetzt auch für die Gästeliste.
+- **E-926, Schwere 3, behoben. Wechselte die Art, während die Lösung offen war, stürzte das Tippen ab** und „Übernehmen“ blieb grau. Der
+  gewöhnliche Weg führt über die Frage nach der Art und war nicht betroffen, gefunden hat es der Bildlauf.
+- **E-927, Schwere 3, behoben. Die Vorschau verriet die Art einer FACT-Frage falsch.** Sie zeigte immer ein Textfeld, auch bei einer Auswahl.
 
 ### 6.20 Was die Datenbank anders macht als Abschnitt 5 (R8, R10, R11)
 
@@ -1493,8 +1643,8 @@ Spielen-Tab erst mit Stufe 2.
 | Nr. | Liefert | Naht | Hängt an |
 |---|---|---|---|
 | R13 [ohne], **gebaut** | `RallyPlans` mit Attrappe, `PlanRules`, Prüfungen, Fairness der Wege, Ersatz für rote Stationen (6.9) | reine Funktionen, Port, T99 bis T104, T172 bis T175, T177, T178 | R2 |
-| R14 [ohne], **gebaut** bis auf „Tour speichern“ | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche (6.13), „Tour speichern“ | Seiten mit Fake, T105 bis T108, T175, T176; offen T143 | R13, R3 |
-| R15 [ohne] | Eigene Fragen, Stationen ohne Frage, Nachrichten | Vertrag, Editor und Spiel, T109 bis T114 | R14, R5 |
+| R14 [ohne], **gebaut** | Übersicht, Assistent mit Vorschlag, Editor, Ortssuche (6.13), „Tour speichern“ | Seiten mit Fake, T105 bis T108, T175, T176; „Tour speichern“ (T143) mit R15 | R13, R3 |
+| R15 [ohne], **gebaut** | Eigene Fragen, Stationen ohne Frage, Nachrichten (6.14) | Vertrag, Editor und Spiel, T109 bis T114, T143 | R14, R5 |
 | R16 [ohne], **gebaut** | Runde anlegen, Termin, Gästeliste, Teams, Anwesenheit, Teamhandy (6.10) | Vertrag, Seite, T115 bis T125, T144 | R13, R4 |
 | R17 [ohne], **gebaut** | Leitungsansicht ohne Karte der Personen, weitere Leitung, Korrekturen, Station schließen (6.11) | Vertrag: Leitung handelt, Team sieht es; T126 bis T134, T148 | R16 |
 | R18 [ohne], **gebaut** | Finale mit Auflösung, Schätzfragen, Coins der geplanten Runde (6.12) | Vertrag, `RoundView`, Seite, T135 bis T142 | R17 |

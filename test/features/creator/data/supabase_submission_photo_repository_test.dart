@@ -309,13 +309,89 @@ void main() {
     expect(await photos.mine(anna), isEmpty);
   });
 
+  group('E-816: zurückziehen', () {
+    setUp(
+      () => answers['remove'] = <(int, Object?)>[
+        (
+          200,
+          <String, Object?>{
+            'api_version': 1,
+            'data': <String, Object?>{'media_id': media, 'state': 'removed'},
+          },
+        ),
+      ],
+    );
+
+    Future<SubmissionFailureKind?> withdraw({String account = anna}) async {
+      try {
+        await (await repository()).withdraw(account, photoId: media);
+        return null;
+      } on SubmissionFailure catch (failure) {
+        return failure.kind;
+      }
+    }
+
+    test('ein Aufruf mit der Kennung des Fotos, und jeder mit neuer '
+        'Operation', () async {
+      expect(await withdraw(), isNull);
+      expect(await withdraw(), isNull);
+      expect(calls, <String>['remove', 'remove']);
+      final List<Map<String, Object?>> sent = <Map<String, Object?>>[
+        for (final http.Request request in requests)
+          jsonDecode(request.body) as Map<String, Object?>,
+      ];
+      expect(sent.first.keys, <String>['p_media_id', 'p_operation']);
+      expect(sent.first['p_media_id'], media);
+      expect(sent.first['p_operation'], isNot(sent.last['p_operation']));
+    });
+
+    test('kennt der Server es nicht mehr, ist es weg', () async {
+      answers['remove'] = <(int, Object?)>[refused('42501')];
+      expect(await withdraw(), isNull);
+      expect(calls, <String>['remove', 'list']);
+    });
+
+    test('nennt er es noch, ist es nicht weg', () async {
+      answers['remove'] = <(int, Object?)>[refused('42501')];
+      answers['list'] = <(int, Object?)>[
+        (200, <Object?>[row('published')]),
+      ];
+      expect(await withdraw(), SubmissionFailureKind.photoRefused);
+    });
+
+    test('„weg“ gibt es nur mit der Bestätigung des Servers', () async {
+      for (final (int, Object?) answer in <(int, Object?)>[
+        (200, <String, Object?>{}),
+        (
+          200,
+          <String, Object?>{
+            'data': <String, Object?>{'media_id': media, 'state': 'published'},
+          },
+        ),
+        (500, <String, Object?>{'code': 'XX000', 'message': 'kaputt'}),
+      ]) {
+        answers['remove'] = <(int, Object?)>[answer];
+        expect(await withdraw(), SubmissionFailureKind.unavailable);
+      }
+      hangs.add('remove');
+      expect(await withdraw(), SubmissionFailureKind.unavailable);
+    });
+
+    test('unter einem anderen Konto geht nichts hinaus', () async {
+      expect(await withdraw(account: 'jemand'), SubmissionFailureKind.account);
+      expect(calls, isEmpty);
+    });
+  });
+
   test('U7: liest jeden Stand, auch einen neuen', () async {
     final SupabaseSubmissionPhotoRepository photos = await repository();
     Future<SubmissionPhoto> read(Map<String, Object?> row) async {
       answers['list'] = <(int, Object?)>[
         (200, <Object?>[row, 'kaputt']),
       ];
-      return (await photos.mine(anna))[sub]!;
+      final SubmissionPhoto photo = (await photos.mine(anna))[sub]!;
+      expect(photo.id, media);
+      return photo;
     }
 
     for (final SubmissionPhotoState state in SubmissionPhotoState.values) {

@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/rally/rally_planning_connections.dart';
 import 'package:fact_app/app/rally/rally_trial.dart';
+import 'package:fact_app/app/rally/rally_trial_strip.dart';
 import 'package:fact_app/app/rally/round_setup_connections.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
@@ -97,8 +98,7 @@ RallyPlans _plansOf(Ref ref) {
   return trial.plansOf(
     ref.watch(rallyAccountProvider),
     languageCode: ref.watch(appLanguageProvider).code,
-    title: ref.watch(appStringsProvider).text('rally.meet.trial.plan'),
-    estimate: ref.watch(appStringsProvider).text('rally.trial.estimate'),
+    words: trialWordsIn(ref.watch(appStringsProvider)),
   );
 }
 

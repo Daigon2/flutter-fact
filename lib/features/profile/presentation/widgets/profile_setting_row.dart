@@ -5,6 +5,7 @@ import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:flutter/material.dart';
 
 /// Eine Zeile der Einstellungen, `rowStyle` und `rowLabel`
@@ -117,7 +118,7 @@ class ProfileSettingRow extends StatelessWidget {
     return Semantics(
       button: true,
       container: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: action,
         child: row,
@@ -265,7 +266,7 @@ class ProfileChoice<T> extends StatelessWidget {
       button: true,
       selected: active,
       container: true,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: () => onSelected(value),
         child: Padding(

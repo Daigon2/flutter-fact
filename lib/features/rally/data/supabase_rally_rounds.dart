@@ -193,8 +193,9 @@ final class SupabaseRallyRounds implements RallyRounds {
           'report',
           <String, Object?>{'member': member.value, 'reason': reason},
         ),
-        // Nur in einer Verabredung, siehe [appointments].
+        // Beides nur in einer Verabredung, siehe [appointments].
         MoveMember(team: null) ||
+        ReportStation() ||
         PlannedAction() => throw const RallySwitchedOff(),
       };
 

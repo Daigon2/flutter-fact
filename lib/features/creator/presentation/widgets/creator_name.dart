@@ -9,6 +9,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
@@ -511,7 +512,7 @@ class _Picked extends StatelessWidget {
       container: true,
       inMutuallyExclusiveGroup: true,
       checked: isSelected,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(

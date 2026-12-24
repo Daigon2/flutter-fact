@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:fact_app/app/theme/app_window_theme.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Kurze Meldungen auf Tablets (E-849).
+/// Kurze Meldungen (E-849) und Dialoge (E-878) auf Tablets.
 void main() {
   Future<Rect> notice(
     WidgetTester tester,
@@ -62,6 +64,66 @@ void main() {
       expect(rect, await notice(tester, size, wrapped: false));
     });
   }
+
+  Future<Rect> dialog(
+    WidgetTester tester,
+    Size size,
+    FakeViewPadding camera, {
+    bool wrapped = true,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1
+      ..padding = camera
+      ..viewPadding = camera;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        theme: FactTheme.light(),
+        builder: (BuildContext context, Widget? child) =>
+            wrapped ? AppWindowTheme(child: child!) : child!,
+        home: const Scaffold(),
+      ),
+    );
+    unawaited(
+      showDialog<void>(
+        context: tester.element(find.byType(Scaffold)),
+        builder: (BuildContext context) =>
+            const AlertDialog(title: Text('Wirklich abmelden?')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return tester.getRect(
+      find
+          .descendant(of: find.byType(Dialog), matching: find.byType(Material))
+          .first,
+    );
+  }
+
+  testWidgets('E-878: ein Dialog steht in der Mitte, auch mit der Kamera an '
+      'einer Seite', (WidgetTester tester) async {
+    for (final FakeViewPadding camera in const <FakeViewPadding>[
+      FakeViewPadding(left: 66),
+      FakeViewPadding(right: 66),
+      FakeViewPadding(top: 30),
+    ]) {
+      final Rect rect = await dialog(tester, const Size(1280, 800), camera);
+      expect(rect.center.dx, 640, reason: '$camera');
+    }
+  });
+
+  testWidgets('E-878: am Handy steht er wie bisher', (
+    WidgetTester tester,
+  ) async {
+    const FakeViewPadding camera = FakeViewPadding(left: 47, top: 20);
+    for (final Size size in const <Size>[Size(390, 844), Size(844, 390)]) {
+      expect(
+        await dialog(tester, size, camera),
+        await dialog(tester, size, camera, wrapped: false),
+      );
+    }
+  });
 
   testWidgets('beim Teilen des Bildschirms bleibt der Zustand', (
     WidgetTester tester,

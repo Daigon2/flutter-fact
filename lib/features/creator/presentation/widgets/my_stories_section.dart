@@ -13,6 +13,7 @@ import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_balloon.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_chrome.dart';
 import 'package:fact_app/features/creator/presentation/widgets/creator_photo.dart';
+import 'package:fact_app/features/creator/presentation/widgets/story_photo_remove.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_remove.dart';
 import 'package:fact_app/features/creator/presentation/widgets/story_state.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
@@ -70,6 +71,9 @@ class MyStoriesSection extends ConsumerStatefulWidget {
 
   /// „Löschen“ in einer Zeile.
   static Key removeKey(String id) => Key('my-story-remove-$id');
+
+  /// „Foto entfernen“ in einer Zeile.
+  static Key removePhotoKey(String id) => Key('my-story-remove-photo-$id');
 
   @override
   ConsumerState<MyStoriesSection> createState() => _MyStoriesSectionState();
@@ -230,6 +234,7 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
     );
 
     final StorySuccessor? newer = story.revisedBy;
+    final SubmissionPhoto? photo = _photoOf(story);
     return <Widget>[
       if (story.canRevise)
         action(
@@ -256,8 +261,19 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
           isQuiet: true,
         ),
       ],
+      if (photo != null && photo.state.canWithdraw)
+        RemoveStoryPhotoButton(
+          photo,
+          key: MyStoriesSection.removePhotoKey(story.id),
+        ),
     ];
   }
+
+  /// Das Foto dazu. Ein Entwurf ist noch nirgends, sein Foto auch nicht.
+  SubmissionPhoto? _photoOf(MySubmission story) =>
+      story.state == SubmissionState.draft
+      ? null
+      : ref.watch(myStoryPhotosProvider)[story.id];
 
   Widget _row(AppStrings strings, FactColors colors, MySubmission story) {
     final String? note = story.reviewNote ?? story.takenDown?.reason;
@@ -308,10 +324,8 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
                   story.state,
                   isTakenDown: story.takenDown != null,
                 ),
-                // Ein Entwurf ist noch nirgends, sein Foto auch nicht.
-                if (ref.watch(myStoryPhotosProvider)[story.id]
-                    case final SubmissionPhoto photo
-                    when story.state != SubmissionState.draft) ...<Widget>[
+                if (_photoOf(story)
+                    case final SubmissionPhoto photo) ...<Widget>[
                   const SizedBox(height: 2),
                   StoryPhotoLine(photo),
                 ],

@@ -299,7 +299,7 @@ class _EstimateLine extends StatelessWidget {
                     child: Container(
                       width: 2,
                       height: lanes[i] * _lane + 6,
-                      color: TeamFlag.colorOf(guess.team),
+                      color: TeamFlag.lineOf(context, guess.team),
                     ),
                   ),
                 if (value != null)

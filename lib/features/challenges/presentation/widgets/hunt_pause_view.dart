@@ -38,7 +38,9 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/focus_trap.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_stop_list.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
@@ -261,70 +263,76 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
       // auch nicht für den Screenreader da (P67). Gemessen: ohne das maß die
       // Kontrastprüfung die verdunkelte Stationsliste mit 1,97 : 1 mit.
       child: BlockSemantics(
-        child: DecoratedBox(
-          // `rgba(0,0,0,0.65)`, `:2868`.
-          decoration: const BoxDecoration(color: Color(0xA6000000)),
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 320),
-                child: DecoratedBox(
-                  // `#1C1712` / `#FFF8EE`, `:2873`, beide Male [FactColors.surface]
-                  // in ihrem jeweiligen Theme, nachgeschlagen und nicht geraten.
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: const BorderRadius.all(Radius.circular(18)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        WholeWordText(
-                          strings.text('hunt.abort.confirm'),
-                          textAlign: TextAlign.center,
-                          style: FactTypography.bodyText.copyWith(
-                            fontSize: 15,
-                            height: 1.5,
-                            color: colors.ink,
+        child: FocusTrap(
+          child: DecoratedBox(
+            // `rgba(0,0,0,0.65)`, `:2868`.
+            decoration: const BoxDecoration(color: Color(0xA6000000)),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  child: DecoratedBox(
+                    // `#1C1712` / `#FFF8EE`, `:2873`, beide Male [FactColors.surface]
+                    // in ihrem jeweiligen Theme, nachgeschlagen und nicht geraten.
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: const BorderRadius.all(Radius.circular(18)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          WholeWordText(
+                            strings.text('hunt.abort.confirm'),
+                            textAlign: TextAlign.center,
+                            style: FactTypography.bodyText.copyWith(
+                              fontSize: 15,
+                              height: 1.5,
+                              color: colors.ink,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 18),
-                        _filledButton(
-                          key: HuntPauseView.confirmAbortKey,
-                          label: strings.text('hunt.abort.yes'),
-                          colors: colors,
-                          onTap: () {
-                            widget.onAbort();
-                            setState(() => _showAbortConfirm = false);
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        Semantics(
-                          container: true,
-                          button: true,
-                          child: GestureDetector(
-                            key: HuntPauseView.cancelAbortKey,
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () =>
-                                setState(() => _showAbortConfirm = false),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              constraints: const BoxConstraints(minHeight: 44),
-                              alignment: Alignment.center,
-                              child: WholeWordText(
-                                strings.text('hunt.abort.no'),
-                                textAlign: TextAlign.center,
-                                style: FactTypography.bodyText.copyWith(
-                                  fontSize: 14,
-                                  color: colors.ink,
+                          const SizedBox(height: 18),
+                          _filledButton(
+                            key: HuntPauseView.confirmAbortKey,
+                            label: strings.text('hunt.abort.yes'),
+                            colors: colors,
+                            onTap: () {
+                              widget.onAbort();
+                              setState(() => _showAbortConfirm = false);
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          Semantics(
+                            container: true,
+                            button: true,
+                            child: TapArea(
+                              key: HuntPauseView.cancelAbortKey,
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () =>
+                                  setState(() => _showAbortConfirm = false),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
+                                constraints: const BoxConstraints(
+                                  minHeight: 44,
+                                ),
+                                alignment: Alignment.center,
+                                child: WholeWordText(
+                                  strings.text('hunt.abort.no'),
+                                  textAlign: TextAlign.center,
+                                  style: FactTypography.bodyText.copyWith(
+                                    fontSize: 14,
+                                    color: colors.ink,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -346,7 +354,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: TapArea(
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -386,7 +394,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: TapArea(
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

@@ -46,6 +46,9 @@ final class AllDone extends WalkStep {
 final class RoundWalk {
   int? _at;
   int? _result;
+
+  /// Das Ergebnis, wie es zuletzt dastand.
+  RoundStation? _shown;
   bool _teamMovedOn = false;
 
   /// Hier ging die Person weiter, bevor es ein Ergebnis gab.
@@ -68,10 +71,22 @@ final class RoundWalk {
     final RoundStation? at = find(_at);
     if (_result == null && at != null && !_left.contains(at.no)) {
       switch (at.state) {
-        case StationState.right || StationState.wrong || StationState.guessed:
+        case StationState.right ||
+            StationState.wrong ||
+            StationState.guessed ||
+            StationState.visited:
+          _result = at.no;
+        // Ohne Netz: Ohne Frage gibt es nichts abzuwarten, nur zu lesen.
+        case StationState.ahead
+            when at.question == null &&
+                waiting.any(
+                  (StationAction action) =>
+                      action is ReportArrival && action.station == at.no,
+                ):
           _result = at.no;
         case StationState.skipped when !_skipped.contains(at.no):
           _teamMovedOn = true;
+          _skipped.add(at.no);
         default:
       }
     }
@@ -79,6 +94,7 @@ final class RoundWalk {
     // wäre falsch.
     if (find(_result) case final RoundStation station
         when station.state != StationState.closed) {
+      _shown = station;
       return ReadingResult(station);
     }
     for (final RoundStation station in round.stations) {
@@ -92,8 +108,13 @@ final class RoundWalk {
     return const AllDone();
   }
 
-  /// „Weiter“: das Ergebnis ist gelesen.
+  /// „Weiter“: das Ergebnis ist gelesen. Fehlte noch die Ankunft beim Server,
+  /// kommt vielleicht noch eine Nachricht nach.
   void next() {
+    if (_shown case RoundStation(:final int no, state: StationState.ahead)) {
+      _left.add(no);
+    }
+    _shown = null;
     if (_result == _at) {
       _at = null;
     }
@@ -121,20 +142,29 @@ final class RoundWalk {
   /// Das späte Ergebnis an [station] ist gelesen.
   void read(int station) => _read.add(station);
 
-  /// Ergebnisse, die erst kamen, als die Person schon weiter war. An einer
-  /// Station, die noch offen ist, kann sie zurück.
+  /// Ergebnisse und Nachrichten, die erst kamen, als die Person schon weiter
+  /// war. An einer Station, die noch offen ist, kann sie zurück.
   List<AtStation> late(RoundSnapshot round, List<StationAction> waiting) =>
       <AtStation>[
         for (final RoundStation station in round.stations)
-          if (_left.contains(station.no) && !_read.contains(station.no))
+          if (_isUnread(station))
             if (stepOf(round, station, waiting) case final StationStep step
                 when station.state == StationState.right ||
                     station.state == StationState.wrong ||
                     station.state == StationState.guessed ||
+                    station.note != null ||
+                    step == StationStep.read ||
                     step == StationStep.open ||
                     step == StationStep.secondTry)
               AtStation(station, step),
       ];
+
+  bool _isUnread(RoundStation station) =>
+      !_read.contains(station.no) &&
+      _result != station.no &&
+      (_left.contains(station.no) ||
+          station.state == StationState.skipped &&
+              _skipped.contains(station.no));
 
   /// Hat jemand anderes die Station geschlossen, vor der die Person stand?
   /// Sagt es einmal.

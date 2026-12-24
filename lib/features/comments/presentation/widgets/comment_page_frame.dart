@@ -42,7 +42,7 @@ class CommentPageFrame extends ConsumerWidget {
           children: <Widget>[
             PageBackHeader(
               title: title,
-              backLabel: '‹ ${strings.text('tab.profil')}',
+              backLabel: strings.text('tab.profil'),
               onClose: onClose,
             ),
             Expanded(

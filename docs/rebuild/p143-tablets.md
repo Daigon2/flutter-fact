@@ -50,6 +50,20 @@ beim Rundgang bleiben. Jeder Hauptbildschirm dreht sich im Test hin, zurück und
 Fehler auf, beide behoben: der Kartennachweis rechnete kurz mit neuer Breite und alter Lage der Pille (E-847), und bei
 reduzierter Bewegung brach das Namensschild in der Vorschau den Aufbau ab (E-848).
 
+## Tastatur und Maus
+
+Mit der Tab-Taste kommt man auf jeder Seite an alles, was sich antippen lässt, Enter und Leertaste lösen aus (E-874). Drei
+Bausteine in `lib/core/widgets/` machen das, keine Seite muss etwas davon wissen:
+
+- `TapArea` statt eines nackten `GestureDetector` überall, wo ein Tipp etwas auslöst. Für Finger und Vorleser ist sie dasselbe.
+- `FocusRing` liegt einmal über der App und rahmt ein, was gerade gewählt ist. Nur mit Tastatur: Nach einem Tipp ist er weg.
+  Er lässt aus, was kein Finger trifft, etwa die Tabs dahinter, und rollt Gewähltes unter den Leisten hervor.
+- `FocusTrap` für Ebenen über der Seite, die keine eigene Route sind, etwa die Einführung.
+
+`test/app/accessibility/keyboard_test.dart` geht jeden Hauptbildschirm mit der Tab-Taste durch und schlägt an, sobald etwas
+Antippbares fehlt. Ballons weit weg und Haufen zeichnet die Karte selbst, sie bleiben der Maus und dem Finger. Nah am
+eigenen Standort sind Ballons Widgets und erreichbar. Das Mausrad ist über der Figur auch in anderen Tabs noch tot (E-875).
+
 ## Android und iOS
 
 **Android.** Bisher war die App überall hochkant gesperrt, auf Tablets über eine Ausnahme, die mit targetSdk 37 endet. Jetzt

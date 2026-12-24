@@ -230,6 +230,17 @@ void main() {
       await tapRound(tester, find.byKey(MeetHostSheet.doneKey));
       expect(find.text('Morgen'), findsOneWidget);
 
+      // E-869: Beim Ändern zählt die Uhr der Stadt genauso, es ist 15 Uhr.
+      await tapRound(tester, find.byKey(MeetHost.rowKey(MeetEdit.when)));
+      await tapRound(tester, find.byKey(WhenQuestion.dayKey(0)));
+      expect(find.byKey(WhenQuestion.timeKey(14 * 60)), findsNothing);
+      await tapRound(tester, find.byKey(WhenQuestion.timeKey(18 * 60)));
+      await tapRound(tester, find.byKey(MeetHostSheet.doneKey));
+      expect(
+        (await tom.appointment()).planned!.settings.appointment,
+        game.inDays(0, minute: 18 * 60),
+      );
+
       await tapRound(tester, find.byKey(MeetHost.rowKey(MeetEdit.guests)));
       await tester.enterText(
         find.byKey(GuestsQuestion.fieldKey),
@@ -247,7 +258,7 @@ void main() {
       await tapRound(tester, find.byKey(MeetHostSheet.doneKey));
 
       final PlannedRound now = (await tom.appointment()).planned!;
-      expect(now.settings.appointment, game.inDays(1, minute: 16 * 60));
+      expect(now.settings.appointment, game.inDays(0, minute: 18 * 60));
       expect(now.guests.map((RoundGuest g) => g.name), <String>[
         'Mia',
         'Paul',
@@ -500,6 +511,10 @@ void main() {
   });
 
   group('anlegen', () {
+    // In der Stadt ist es eine Stunde später.
+    late DateTime now;
+    setUp(() => now = DateTime.utc(2027, 1, 16, 14));
+
     Future<void> plan(
       WidgetTester tester, {
       PhoneLook look = const PhoneLook(),
@@ -509,7 +524,7 @@ void main() {
       SetupPhone.of(tom),
       PlanRoundPage(
         plan: id,
-        today: PlannedGame.today,
+        clock: () => now,
         nameSuggestion: 'Tom',
         onClose: () => events.add('close'),
         onCreated: (RoundId id) => events.add(id.value),
@@ -590,6 +605,143 @@ void main() {
       await tapRound(tester, find.byKey(WhenQuestion.dayKey(1)));
       await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
       expect(find.text('Wer kommt?'), findsOneWidget);
+    });
+
+    testWidgets(
+      'E-869: vom Planer, und die Uhrzeit verstreicht unterwegs: Dann '
+      'fragt die Seite doch nach dem Termin',
+      (tester) async {
+        final SavedPlan made = await answered(game.inDays(0, minute: 16 * 60));
+        await plan(tester, id: made.id);
+        expect(find.text('Wer kommt?'), findsOneWidget);
+        await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+        now = now.add(const Duration(hours: 2));
+        await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+        expect(find.text('Wann trefft ihr euch?'), findsOneWidget);
+        await tapRound(tester, find.byKey(WhenQuestion.dayKey(1)));
+        await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+        expect(find.text('Wer kommt?'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'E-869: vom Planer mit einer Uhrzeit von heute, die vorbei ist: '
+      'Die Seite fragt gleich danach',
+      (tester) async {
+        final SavedPlan made = await answered(game.inDays(0, minute: 10 * 60));
+        await plan(tester, id: made.id);
+        expect(find.text('Wann trefft ihr euch?'), findsOneWidget);
+      },
+    );
+
+    Future<void> askWhen(WidgetTester tester) async {
+      await game.plan(tom);
+      await plan(tester);
+      await tapRound(
+        tester,
+        find.byKey(PhonesQuestion.keyOf(RoundNaming.teams)),
+      );
+    }
+
+    Set<int> hoursOffered(WidgetTester tester) => <int>{
+      for (int hour = 0; hour < 24; hour++)
+        if (find.byKey(WhenQuestion.timeKey(hour * 60)).evaluate().isNotEmpty)
+          hour,
+    };
+
+    Future<void> enterTime(WidgetTester tester, String hour) async {
+      await tapRound(tester, find.byKey(WhenQuestion.otherTimeKey));
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(TimePickerDialog),
+              matching: find.byType(TextField),
+            )
+            .first,
+        hour,
+      );
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('E-869: heute stehen nur Uhrzeiten da, die noch kommen', (
+      tester,
+    ) async {
+      await askWhen(tester);
+      await tapRound(tester, find.byKey(WhenQuestion.dayKey(1)));
+      expect(hoursOffered(tester), <int>{10, 11, 14, 16, 18});
+      await tapRound(tester, find.byKey(WhenQuestion.timeKey(10 * 60)));
+      // 15 Uhr in der Stadt. Die Zehn von morgen gilt heute nicht mehr.
+      await tapRound(tester, find.byKey(WhenQuestion.dayKey(0)));
+      expect(hoursOffered(tester), <int>{16, 18});
+      await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      for (int i = 0; i < 3; i++) {
+        await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      }
+      expect(
+        (await tom.phone.appointments()).single.planned!.settings.appointment,
+        game.inDays(0),
+      );
+    });
+
+    testWidgets('E-869: abends sagt die Seite es, eine eigene Uhrzeit geht '
+        'noch, eine vergangene nicht', (tester) async {
+      tester.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+      addTearDown(tester.platformDispatcher.clearAlwaysUse24HourTestValue);
+      now = DateTime.utc(2027, 1, 16, 18, 25);
+      await askWhen(tester);
+      await tapRound(tester, find.byKey(WhenQuestion.dayKey(0)));
+      expect(hoursOffered(tester), isEmpty);
+      expect(find.textContaining('für heute schon vorbei'), findsOneWidget);
+
+      await enterTime(tester, '10');
+      expect(find.textContaining('am Treffpunkt schon vorbei'), findsOneWidget);
+      expect(find.text('10:00'), findsNothing);
+
+      // Vorgeschlagen ist die nächste volle Stunde.
+      await enterTime(tester, '20');
+      expect(find.textContaining('am Treffpunkt schon vorbei'), findsNothing);
+      expect(find.text('20:00'), findsOneWidget);
+    });
+
+    testWidgets('E-869: Wer die Seite lange offen lässt, kommt mit einer '
+        'vergangenen Uhrzeit nicht weiter', (tester) async {
+      await askWhen(tester);
+      await tapRound(tester, find.byKey(WhenQuestion.dayKey(0)));
+      await tapRound(tester, find.byKey(WhenQuestion.timeKey(16 * 60)));
+      now = now.add(const Duration(hours: 1));
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(hoursOffered(tester), <int>{18});
+      expect(find.textContaining('am Treffpunkt schon vorbei'), findsOneWidget);
+      await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      expect(find.text('Wann trefft ihr euch?'), findsOneWidget);
+
+      // Auch wer schon zwei Fragen weiter war, landet wieder hier.
+      await tapRound(tester, find.byKey(WhenQuestion.timeKey(18 * 60)));
+      for (int i = 0; i < 3; i++) {
+        await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      }
+      now = now.add(const Duration(hours: 2));
+      await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      expect(find.text('Wann trefft ihr euch?'), findsOneWidget);
+      expect(find.textContaining('am Treffpunkt schon vorbei'), findsOneWidget);
+      expect(await tom.phone.appointments(), isEmpty);
+    });
+
+    testWidgets('E-869: Geht die Uhr des Handys nach, lehnt der Server ab, und '
+        'der Hinweis geht mit der nächsten Antwort weg', (tester) async {
+      now = now.subtract(const Duration(hours: 3));
+      await askWhen(tester);
+      await tapRound(tester, find.byKey(WhenQuestion.dayKey(0)));
+      await tapRound(tester, find.byKey(WhenQuestion.timeKey(14 * 60)));
+      for (int i = 0; i < 4; i++) {
+        await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      }
+      expect(find.text('Wann trefft ihr euch?'), findsOneWidget);
+      expect(find.textContaining('am Treffpunkt schon vorbei'), findsOneWidget);
+      await tapRound(tester, find.byKey(WhenQuestion.timeKey(16 * 60)));
+      expect(find.textContaining('am Treffpunkt schon vorbei'), findsNothing);
     });
 
     testWidgets('zwei Pläne: erst welcher. Ein verbotener Name sagt es an '
