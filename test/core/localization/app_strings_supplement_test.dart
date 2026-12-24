@@ -1431,7 +1431,7 @@ void main() {
     const Map<String, (String, String)> decided = <String, (String, String)>{
       'tour.journal.body': (
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
-        "Your travel book keeps every story you've collected.",
+        'Your travel book keeps every story you’ve collected.',
       ),
       'challenge.hero.descSolo': (
         'Entschlüssele Hinweise, löse Rätsel direkt vor Ort und sammle dabei Fakten.',
@@ -1440,7 +1440,7 @@ void main() {
       'tour.hunt.title': ('Schnitzeljagd', 'Scavenger hunt'),
       'challenge.hotspot.noCityHere': (
         'Hier gibt es FACT noch nicht. Schieb die Karte in eine unserer Städte und starte dort.',
-        "FACT isn't here yet. Move the map to one of our cities and start there.",
+        'FACT isn’t here yet. Move the map to one of our cities and start there.',
       ),
     };
 
