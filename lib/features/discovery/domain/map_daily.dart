@@ -1,9 +1,8 @@
 /// Die Geschichte des Tages auf der Karte (P54): was die Karte über sie
-/// wissen muss und wann Ballon und Karte unten sich zeigen.
+/// wissen muss und wann Kreis und Karte unten sich zeigen.
 ///
-/// Quelle: `daily-story.jsx:86-93` (wer den Ballon sieht), `:265-347`
-/// (Ballon), `screen-map.jsx:4994-4997` (Ballon), `:5926-5942` (Karte unten),
-/// Stand `e24d67d`.
+/// Quelle der Karte unten: `screen-map.jsx:5926-5942`, Stand `e24d67d`. Der
+/// Kreis ist neu (P134, `docs/rebuild/p134-tageskreis.md`).
 ///
 /// Die Karte kennt das Feature `daily` nicht. Was sie braucht, steht in
 /// [MapDailyInvite], und `lib/app/daily/` füllt es aus den Daily-Providern.
@@ -15,7 +14,7 @@ import 'package:fact_app/features/discovery/domain/map_daily_speech_store.dart';
 ///
 /// Gibt es keine Geschichte für heute, lädt der Feed noch oder ist er
 /// gescheitert, gibt es gar kein [MapDailyInvite]: dann zeigt die Karte
-/// weder Ballon noch Karte, statt einer halben.
+/// weder Kreis noch Karte, statt einer halben.
 final class MapDailyInvite {
   /// Erzeugt die Einladung.
   const MapDailyInvite({
@@ -23,7 +22,6 @@ final class MapDailyInvite {
     this.cityName,
     this.hidesCity = false,
     this.answered = false,
-    this.allRead = false,
     this.eligible = true,
     this.hiddenToday = false,
     this.duringTutorial = false,
@@ -57,11 +55,7 @@ final class MapDailyInvite {
   /// Ob die Geschichte von heute beantwortet oder gelesen ist.
   final bool answered;
 
-  /// Ob danach auch der Feed leer ist. Dann wird der Ballon klein und still.
-  final bool allRead;
-
-  /// `dailyBalloonEligible` (`daily-story.jsx:88-93`): Schalter im Profil an
-  /// und nicht mehr ganz neu.
+  /// Ob der Schalter im Profil an ist.
   final bool eligible;
 
   /// Ob die Karte unten für heute weggetippt ist (`fact_daily_hidden`).
@@ -81,7 +75,6 @@ final class MapDailyInvite {
       other.cityName == cityName &&
       other.hidesCity == hidesCity &&
       other.answered == answered &&
-      other.allRead == allRead &&
       other.eligible == eligible &&
       other.hiddenToday == hiddenToday &&
       other.duringTutorial == duringTutorial &&
@@ -96,7 +89,6 @@ final class MapDailyInvite {
     cityName,
     hidesCity,
     answered,
-    allRead,
     eligible,
     hiddenToday,
     duringTutorial,
@@ -107,19 +99,12 @@ final class MapDailyInvite {
   );
 }
 
-/// Ab dieser Pause gilt die Rückkehr als neuer Moment (`DAILY_BREAK_MS`).
-const Duration mapDailyBreak = Duration(hours: 3);
-
 /// Um diese Stunde beginnt ein neuer Tag (`DAILY_DAY_START_H`).
 const int mapDailyDayStartHour = 4;
 
-/// Wer sich so weit vom Anfang des Moments entfernt, ist unterwegs: der
-/// Ballon geht bis zur nächsten Pause (`DAILY_WALKAWAY_M`).
+/// Wer so weit geht, ist unterwegs und braucht den Platz der Karte unten
+/// (`DAILY_WALKAWAY_M`).
 const double mapDailyWalkAwayMeters = 150;
-
-/// Erst ab dieser Strecke springt der Ballon an eine neue Stelle
-/// (`DAILY_ANCHOR_MOVE_M`).
-const double mapDailyAnchorMoveMeters = 250;
 
 /// So lange wartet die Karte unten auf Standort und Fakten, bevor statt des
 /// nächsten Fakts die Geschichte des Tages kommt (E-546).
@@ -133,25 +118,6 @@ const Duration mapDailySearchPatience = Duration(seconds: 4);
 /// darunter liegt, kann die Ungenauigkeit sein.
 const double mapDailyArrivalMeters = 35;
 
-/// Der Ballon steht so viele Meter nördlich und östlich der Figur, rund
-/// 25 m schräg daneben (`daily-story.jsx:325`).
-const double mapDailyAnchorOffsetMeters = 18;
-
-/// Ob eine Rückkehr zur App nach [lastActive] ein neuer Moment ist
-/// (`dailyCheckReturn`, `daily-story.jsx:273-277`).
-///
-/// Ja, wenn die App noch nie aktiv war, die Pause länger als drei Stunden
-/// dauerte oder seitdem um vier Uhr ein neuer Tag begonnen hat.
-bool mapDailyIsReturn({required DateTime? lastActive, required DateTime now}) {
-  if (lastActive == null) {
-    return true;
-  }
-  if (now.difference(lastActive) > mapDailyBreak) {
-    return true;
-  }
-  return _dayOf(lastActive) != _dayOf(now);
-}
-
 DateTime _dayOf(DateTime moment) {
   final DateTime local = moment.toLocal();
   final DateTime shifted = DateTime(
@@ -163,35 +129,12 @@ DateTime _dayOf(DateTime moment) {
   return DateTime(shifted.year, shifted.month, shifted.day);
 }
 
-/// Ob eine offene Jagd den Ballon verdrängt (P121, E-632).
-///
-/// [startedAt] ist ihr Beginn, [momentAt] der Augenblick, in dem die App
-/// zuletzt nach einer Pause zurückkam, `null` ohne Pause seit dem Start. Eine
-/// Jagd von vor der Pause ruht: wer sie abends offen lässt, sah am Morgen sonst
-/// keine Geschichte des Tages. Spielt er weiter, geht der Ballon wie immer nach
-/// 150 m.
-bool mapDailyHuntHides({
-  required DateTime? startedAt,
-  required DateTime? momentAt,
-}) => startedAt != null && (momentAt == null || !startedAt.isBefore(momentAt));
+/// Ob der goldene Kreis auf der Karte steht. Während eines Rundgangs baut die
+/// Karte ihn gar nicht erst.
+bool showsDailyCircle(MapDailyInvite invite, {required bool huntActive}) =>
+    invite.eligible && !invite.duringTutorial && !huntActive;
 
-/// Ob der goldene Ballon neben der Figur steht (`screen-map.jsx:4995-4996`
-/// und `daily-story.jsx:345`).
-///
-/// [inMoment]: die App ist nach einer Pause zurück und niemand ist seitdem
-/// losgelaufen.
-bool showsDailyBalloon(
-  MapDailyInvite? invite, {
-  required bool huntActive,
-  required bool inMoment,
-}) =>
-    invite != null &&
-    invite.eligible &&
-    !invite.duringTutorial &&
-    !huntActive &&
-    inMoment;
-
-/// Was der Ballon über sich sagt (P56, `daily-story.jsx:350-360`).
+/// Was der Kreis über sich sagt (P56, `daily-story.jsx:350-360`).
 enum MapDailyBubble {
   /// „Jeden Morgen schwebt hier eine neue Geschichte. Tipp drauf!“, einmal
   /// je Gerät, 6,5 s.
@@ -206,10 +149,10 @@ enum MapDailyBubble {
   final Duration shownFor;
 }
 
-/// So lange nach dem Erscheinen des Ballons spricht er (`daily-story.jsx:355`).
+/// So lange nach seinem Erscheinen spricht er (`daily-story.jsx:355`).
 const Duration mapDailyBubbleDelay = Duration(milliseconds: 1200);
 
-/// Welche Blase der stehende Ballon zeigt, oder `null`.
+/// Welche Blase der stehende Kreis zeigt, oder `null`.
 ///
 /// Nach dem Beantworten keine. Beim allerersten Mal die Erklärung, danach
 /// einmal am Tag „Heute“. Fragt die Geschichte nach der Stadt, heißt sie
