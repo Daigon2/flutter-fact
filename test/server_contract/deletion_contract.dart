@@ -12,6 +12,7 @@ import 'package:fact_app/features/moderation/domain/moderation.dart';
 import 'package:fact_app/features/progression/domain/entities/leaderboard_filter.dart';
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SignOutScope;
 
 import 'support/device.dart';
 import 'support/world.dart';
@@ -140,6 +141,77 @@ void deletionContract(World Function() world) {
     );
   });
 
+  group('Ein altes oder gestohlenes Token löscht nichts:', () {
+    late Device olga;
+    late Device stolen;
+    late String olgasMail;
+    String olgasPassword = newOperationId();
+
+    setUpAll(() async {
+      olgasMail = world().emailOf('olga');
+      olga = Device(world().stack);
+      await olga.register(
+        email: olgasMail,
+        password: olgasPassword,
+        username: world().usernameOf('olga'),
+      );
+      stolen = Device(world().stack);
+    });
+
+    Future<void> steal() => stolen.auth.signInWithPassword(
+      email: olgasMail,
+      password: olgasPassword,
+    );
+
+    Future<void> expectRefused(Device device) async {
+      await expectLater(
+        device.auth.deleteAccount(),
+        throwsA(
+          isA<AuthRequestRejected>().having(
+            (AuthRequestRejected failure) => failure.code,
+            'code',
+            'recent_sign_in_required',
+          ),
+        ),
+      );
+      expect(await device.auth.accountExists(), isTrue);
+    }
+
+    test('nach „überall abmelden“', () async {
+      await steal();
+      await olga.client.auth.signOut(scope: SignOutScope.global);
+      await expectRefused(stolen);
+    });
+
+    test('nach einem neuen Passwort', () async {
+      await steal();
+      await olga.auth.signInWithPassword(
+        email: olgasMail,
+        password: olgasPassword,
+      );
+      olgasPassword = newOperationId();
+      await olga.auth.updatePassword(olgasPassword);
+      await expectRefused(stolen);
+    });
+
+    test('aus einer 200 Tage alten Sitzung, auch frisch verlängert', () async {
+      await steal();
+      await world().stack.sql(
+        "with old as (update auth.sessions set created_at = now() - interval '200 days' "
+        "where user_id = '${stolen.id}' returning id) select count(*) from old",
+      );
+      await expectRefused(stolen);
+      await stolen.client.auth.refreshSession();
+      await expectRefused(stolen);
+    });
+
+    test('nach der Anmeldung mit dem Passwort geht es', () async {
+      expect(stolen.auth.signedInEmail(), olgasMail);
+      await steal();
+      expect(await stolen.auth.deleteAccount(), AccountDeletionOutcome.deleted);
+    });
+  });
+
   test('mit einer Rolle in der Redaktion geht es nicht', () async {
     await expectLater(
       world().editor.auth.deleteAccount(),
@@ -169,6 +241,25 @@ void deletionContract(World Function() world) {
       ),
       '1',
     );
+  });
+
+  test('der Anmeldedienst behält weder Nummer noch Adresse', () async {
+    for (final String table in <String>[
+      'audit_log_entries',
+      'flow_state',
+      'sessions',
+      'identities',
+      'one_time_tokens',
+    ]) {
+      expect(
+        await count(
+          "auth.$table t where t::text like '%${vera.id}%' "
+          "or t::text ilike '%$email%'",
+        ),
+        '0',
+        reason: table,
+      );
+    }
   });
 
   test('noch einmal gesagt, bleibt es gelöscht', () async {
@@ -254,6 +345,48 @@ void deletionContract(World Function() world) {
     expect(await walter.collection.collectedFactIds(walter.id), <int>[factId]);
   });
 
+  test('auf Wunsch geht auch die Geschichte, und wer sie hat, behält die '
+      'Coins', () async {
+    final Device xenia = await world().person('xenia');
+    final SubmissionReceipt sent = await tell(xenia, 'Der Brunnen');
+    final Map<String, Object?> approved = await world().editor.command(
+      'approve_new_fact_submission',
+      <String, Object?>{
+        'p_id': sent.submissionId,
+        'p_expected_version': sent.version,
+        'p_quality_score': 2,
+        'p_translations': <Object?>[
+          <String, Object?>{
+            'language_code': 'en',
+            'title': 'The well',
+            'body': 'Whole carts were weighed here until 1931.',
+          },
+        ],
+        'p_corrections': null,
+        'p_reason': 'Belegt',
+      },
+    );
+    final int xeniasFact = (approved['fact_id']! as num).toInt();
+    Future<Fact?> seen() async => (await walter.facts.fetchFactById(
+      FactId(xeniasFact),
+    )).facts.firstOrNull;
+    await walter.collect((await seen())!);
+    final int coins = (await walter.progress.read(walter.id)).coinBalance;
+
+    expect(
+      await xenia.auth.deleteAccount(removeStories: true),
+      AccountDeletionOutcome.deleted,
+    );
+
+    expect(await seen(), isNull);
+    expect(await count('app.fact_texts where fact_id = $xeniasFact'), '0');
+    expect((await walter.progress.read(walter.id)).coinBalance, coins);
+    expect(
+      await walter.collection.collectedFactIds(walter.id),
+      contains(xeniasFact),
+    );
+  });
+
   test('was offen war, ist weg', () async {
     expect(
       await count("app.fact_submissions where id = '$openSubmission'"),
@@ -265,8 +398,27 @@ void deletionContract(World Function() world) {
   test(
     'was nur geschlossen ist, löscht der stündliche Lauf',
     () async {
-      final Device otto = await world().person('otto');
-      await world().stack.sql("select private.close_account('${otto.id}')");
+      final Device otto = Device(world().stack);
+      await otto.register(
+        email: world().emailOf('otto'),
+        password: password,
+        username: world().usernameOf('otto'),
+      );
+      final String ottosId = otto.id;
+      await world().stack.sql("select private.close_account('$ottosId')");
+      // Bis dahin sagt die Anmeldung, was los ist, statt ihn in ein totes
+      // Konto zu lassen.
+      await expectLater(
+        Device(world().stack).auth.signInWithPassword(
+          email: otto.auth.signedInEmail()!,
+          password: password,
+        ),
+        throwsA(isA<AuthAccountClosed>()),
+      );
+      await expectLater(
+        otto.client.auth.refreshSession(),
+        throwsA(isException),
+      );
       Future<void> emptyVault() => world().stack.sql(
         'with gone as (delete from vault.secrets '
         "where name in ('project_url', 'publishable_key') returning name) "
@@ -290,12 +442,12 @@ void deletionContract(World Function() world) {
       for (int attempt = 0; attempt < 15 && gone == '0'; attempt++) {
         await Future<void>.delayed(const Duration(seconds: 1));
         gone = await count(
-          "private.account_closures where user_id = '${otto.id}' "
+          "private.account_closures where user_id = '$ottosId' "
           'and login_deleted_at is not null',
         );
       }
       expect(gone, '1');
-      expect(await count("auth.users where id = '${otto.id}'"), '0');
+      expect(await count("auth.users where id = '$ottosId'"), '0');
       // Jede Abfrage startet die CLI, hier sind es gut zehn.
     },
     timeout: const Timeout(Duration(minutes: 3)),

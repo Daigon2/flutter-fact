@@ -68,6 +68,10 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// `ErrorCode.emailNotConfirmed` in `gotrue 2.27.2`.
   static const String emailNotConfirmedCode = 'email_not_confirmed';
 
+  /// GoTrues Kürzel für einen gesperrten Login. Gesperrt wird nur ein Konto,
+  /// das geschlossen ist und gerade gelöscht wird (P79).
+  static const String accountClosedCode = 'user_banned';
+
   /// Rückfallebene für falsche Zugangsdaten, wenn das Backend keinen Code
   /// liefert.
   ///
@@ -281,6 +285,9 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     if (code != null) {
       if (code == invalidCredentialsCode) {
         return AuthInvalidCredentials(code: code, stackTrace: stackTrace);
+      }
+      if (code == accountClosedCode) {
+        return AuthAccountClosed(code: code, stackTrace: stackTrace);
       }
       if (code == emailNotConfirmedCode) {
         return AuthEmailNotConfirmed(code: code, stackTrace: stackTrace);
@@ -578,6 +585,13 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// Das Kürzel der Function, solange das Konto eine aktive Rolle hat.
   static const String activeRoleCode = 'active_role';
 
+  /// Das Kürzel, wenn dem Server der Schlüssel oder die Migration fehlt. Er
+  /// prüft das, bevor er etwas tut.
+  static const String notConfiguredCode = 'not_configured';
+
+  @override
+  String? signedInEmail() => _auth.currentUser?.email;
+
   @override
   Future<bool> canDeleteAccount() async {
     try {
@@ -594,10 +608,13 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   /// geschlossen ist das Konto gleich, danach löscht die Function noch. Dauert
   /// es länger, sagt [accountExists], ob es geschlossen ist.
   @override
-  Future<AccountDeletionOutcome> deleteAccount() async {
+  Future<AccountDeletionOutcome> deleteAccount({
+    bool removeStories = false,
+  }) async {
     _signedInUserId();
     final Object? answer = await _askDeletion(<String, Object?>{
       'operation_id': newOperationId(),
+      if (removeStories) 'remove_stories': true,
     }, _timeout);
     return switch (answer) {
       {'state': 'deleted'} => AccountDeletionOutcome.deleted,
@@ -625,7 +642,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         throw AuthAccountHasRole(code: code, stackTrace: stackTrace);
       }
       final int? status = failure.status;
-      throw status != null && status < 500
+      throw status != null && status < 500 || code == notConfiguredCode
           ? AuthRequestRejected(code: code, stackTrace: stackTrace)
           : AuthBackendUnavailable(code: code, stackTrace: stackTrace);
     }

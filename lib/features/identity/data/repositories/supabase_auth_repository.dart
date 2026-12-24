@@ -81,7 +81,11 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<bool> canDeleteAccount() => _remote.canDeleteAccount();
 
   @override
-  Future<AccountDeletionOutcome> deleteAccount() => _remote.deleteAccount();
+  Future<AccountDeletionOutcome> deleteAccount({bool removeStories = false}) =>
+      _remote.deleteAccount(removeStories: removeStories);
+
+  @override
+  String? signedInEmail() => _remote.signedInEmail();
 
   @override
   Future<bool> accountExists() => _remote.accountExists();

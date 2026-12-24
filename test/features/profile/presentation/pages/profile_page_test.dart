@@ -920,11 +920,27 @@ void main() {
 
     Finder confirm() => find.widgetWithText(PrimaryButton, 'Endgültig löschen');
 
-    Future<void> confirmDeletion(WidgetTester tester) async {
-      await tester.ensureVisible(find.byType(CheckboxListTile));
-      await tester.tap(find.byType(CheckboxListTile));
+    Finder understood() => find.byType(CheckboxListTile).last;
+    Finder removeStories() => find.byType(CheckboxListTile).first;
+
+    Future<void> tapOn(WidgetTester tester, Finder target) async {
+      await tester.ensureVisible(target);
       await tester.pumpAndSettle();
+      await tester.tap(target, warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> typePassword(WidgetTester tester, String password) async {
+      await tester.ensureVisible(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), password);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> confirmDeletion(WidgetTester tester) async {
+      await tapOn(tester, understood());
+      await typePassword(tester, 'geheim');
       await tester.ensureVisible(confirm());
+      await tester.pumpAndSettle();
       await tester.tap(confirm());
     }
 
@@ -946,10 +962,7 @@ void main() {
 
       expect(find.textContaining('nicht rückgängig'), findsOneWidget);
       expect(find.textContaining('Sammlung'), findsOneWidget);
-      expect(
-        find.textContaining('Veröffentlichte Geschichten'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Sonst bleiben sie'), findsOneWidget);
 
       expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
       await tester.ensureVisible(confirm());
@@ -969,13 +982,90 @@ void main() {
     ) async {
       await pumpApp(tester, session: signedIn, inAppDeletion: true);
       await openDialog(tester);
-      await tester.tap(find.byType(CheckboxListTile));
-      await tester.pumpAndSettle();
+      await tapOn(tester, understood());
+      expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
+      await typePassword(tester, 'geheim');
       expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNotNull);
       await tapText(tester, 'Abbrechen');
       await tapText(tester, 'Konto löschen');
 
       expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
+      expect(find.text('geheim'), findsNothing);
+      expect(auth.signInCount, 0);
+    });
+
+    testWidgets('ein falsches Passwort löscht nichts, und man kann es '
+        'verbessern', (WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
+      await openDialog(tester);
+      auth.failure = const AuthInvalidCredentials();
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Das Passwort stimmt nicht.'), findsOneWidget);
+      expect(auth.deleteAccountCount, 0);
+
+      auth.failure = null;
+      await typePassword(tester, 'richtig');
+      expect(find.text('Das Passwort stimmt nicht.'), findsNothing);
+      await tapOn(tester, confirm());
+      expect(auth.lastPassword, 'richtig');
+      expect(auth.lastRemoveStories, isFalse);
+      expect(find.text('Dein Konto ist gelöscht'), findsOneWidget);
+    });
+
+    testWidgets('wer während der Prüfung abbricht, löscht nichts', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
+      await openDialog(tester);
+      auth.gate = Completer<void>();
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+      expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
+      await tapText(tester, 'Abbrechen');
+      auth.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(auth.deleteAccountCount, 0);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('auf Wunsch gehen die Geschichten mit', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
+      await openDialog(tester);
+      await tapOn(tester, removeStories());
+      expect(find.textContaining('auch wer sie gesammelt'), findsOneWidget);
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+
+      expect(auth.lastRemoveStories, isTrue);
+    });
+
+    testWidgets('„Passwort vergessen?“ schickt die Mail an das Konto', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
+      await openDialog(tester);
+      await tapText(tester, 'Passwort vergessen?');
+
+      expect(auth.passwordResetRequests, <String>['user-1@fact.test']);
+      expect(find.textContaining('eine E-Mail geschickt'), findsOneWidget);
+      expect(auth.deleteAccountCount, 0);
+    });
+
+    testWidgets('der Dialog ist barrierefrei', (WidgetTester tester) async {
+      holdPlatformViews(tester);
+      await pumpApp(
+        tester,
+        session: signedIn,
+        screen: _tall,
+        inAppDeletion: true,
+      );
+      await openDialog(tester);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     });
 
     testWidgets('bestätigt sperrt es die App, meldet ab und sagt es auf dem '
@@ -1145,9 +1235,9 @@ void main() {
           null,
           const AuthBackendUnavailable(),
         ]);
-        await tester.ensureVisible(find.byType(CheckboxListTile));
-        await tester.tap(find.byType(CheckboxListTile));
-        await tester.pumpAndSettle();
+        await tapOn(tester, removeStories());
+        await tapOn(tester, understood());
+        await typePassword(tester, 'geheim');
         final Finder button = find.widgetWithText(
           PrimaryButton,
           german ? 'Endgültig löschen' : 'Delete for good',

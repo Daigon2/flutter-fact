@@ -95,6 +95,32 @@ void main() {
       expect(body['operation_id'], matches(RegExp(r'^[0-9a-f-]{36}$')));
     });
 
+    test(
+      'der Wunsch zu den Geschichten geht nur mit, wenn er da ist',
+      () async {
+        final SupabaseAuthRemoteDataSource target = await signedIn(
+          (http.Request request) =>
+              reply(request, <String, dynamic>{'state': 'deleted'}),
+        );
+        await target.deleteAccount(removeStories: true);
+
+        final Map<String, dynamic> body =
+            jsonDecode(requests.single.body) as Map<String, dynamic>;
+        expect(body['remove_stories'], isTrue);
+      },
+    );
+
+    test('fehlt dem Server der Schlüssel, hat er nichts getan', () async {
+      final SupabaseAuthRemoteDataSource target = await signedIn(
+        (http.Request request) => refused(request, 503, 'not_configured'),
+      );
+
+      await expectLater(
+        target.deleteAccount(),
+        failsWith<AuthRequestRejected>('not_configured'),
+      );
+    });
+
     test('die Function heißt im Repository genauso', () {
       expect(
         File(

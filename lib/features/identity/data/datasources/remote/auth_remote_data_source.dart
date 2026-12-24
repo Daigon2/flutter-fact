@@ -73,7 +73,10 @@ abstract interface class AuthRemoteDataSource {
 
   /// Löscht das angemeldete Konto. Wirft [AuthFailure], siehe
   /// `AuthRepository.deleteAccount`.
-  Future<AccountDeletionOutcome> deleteAccount();
+  Future<AccountDeletionOutcome> deleteAccount({bool removeStories = false});
+
+  /// `AuthRepository.signedInEmail`.
+  String? signedInEmail();
 
   /// Ob es das angemeldete Konto noch gibt. Wirft [AuthFailure].
   Future<bool> accountExists();

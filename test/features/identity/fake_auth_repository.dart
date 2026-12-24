@@ -403,9 +403,19 @@ class FakeAuthRepository implements AuthRepository {
   /// Wie oft [deleteAccount] gerufen wurde.
   int deleteAccountCount = 0;
 
+  /// Ob zuletzt auch die veröffentlichten Geschichten gehen sollten.
+  bool? lastRemoveStories;
+
   @override
-  Future<AccountDeletionOutcome> deleteAccount() async {
+  String? signedInEmail() =>
+      _current.isSignedIn ? '${_current.userId}@fact.test' : null;
+
+  @override
+  Future<AccountDeletionOutcome> deleteAccount({
+    bool removeStories = false,
+  }) async {
     deleteAccountCount++;
+    lastRemoveStories = removeStories;
     await deleteAccountGate?.future;
     final problem = deleteAccountFailure;
     if (problem == null || deletesDespiteFailure) {

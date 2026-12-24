@@ -203,14 +203,19 @@ abstract interface class AuthRepository {
 
   /// Löscht das angemeldete Konto endgültig auf dem Server, P79.
   ///
-  /// Welches Konto, sagt allein die Sitzung. Meldet nicht ab und räumt am Gerät
-  /// nichts auf, das tut `lib/app/account/account_deletion.dart`. Wiederholen
-  /// ist harmlos.
+  /// Welches Konto, sagt allein die Sitzung, und ihre Anmeldung darf höchstens
+  /// zehn Minuten her sein. [removeStories] nimmt auch die veröffentlichten
+  /// Geschichten mit. Meldet nicht ab und räumt am Gerät nichts auf, das tut
+  /// `lib/app/account/account_deletion.dart`. Wiederholen ist harmlos.
   ///
-  /// Wirft [AuthAccountHasRole], solange das Konto eine Rolle hat, sonst eine
-  /// andere [AuthFailure]. Nach jeder anderen ist **offen**, ob das Konto noch
-  /// besteht; [accountExists] klärt das.
-  Future<AccountDeletionOutcome> deleteAccount();
+  /// Wirft [AuthAccountHasRole], solange das Konto eine Rolle hat, und
+  /// [AuthRequestRejected], wenn der Server den Auftrag abgelehnt und nichts
+  /// getan hat. Nach jeder anderen [AuthFailure] ist **offen**, ob das Konto
+  /// noch besteht; [accountExists] klärt das.
+  Future<AccountDeletionOutcome> deleteAccount({bool removeStories = false});
+
+  /// Die E-Mail-Adresse des angemeldeten Kontos, oder `null`.
+  String? signedInEmail();
 
   /// Ob es das angemeldete Konto auf dem Server noch gibt, P14.
   ///
@@ -358,9 +363,14 @@ final class _UnavailableAuthRepository implements AuthRepository {
   Future<bool> canDeleteAccount() async => false;
 
   @override
-  Future<AccountDeletionOutcome> deleteAccount() async {
+  Future<AccountDeletionOutcome> deleteAccount({
+    bool removeStories = false,
+  }) async {
     throw _notConfigured;
   }
+
+  @override
+  String? signedInEmail() => null;
 
   @override
   Future<bool> accountExists() async {

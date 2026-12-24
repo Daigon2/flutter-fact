@@ -7,25 +7,20 @@ import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/repositories/auth_repository.dart';
+import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/sign_out_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Ob die App das Löschen überhaupt anbieten darf (P79).
 ///
-/// **Der eine Schalter.** Dairen (D10, 21.12.2026): bis der neue Löschweg
-/// läuft, darf die App das Löschen nicht als betriebsbereit zeigen. Der Weg
-/// liegt als Vorschlag vor (`docs/rebuild/p79-vorschlag-konto-loeschen.md`).
-/// Nach seinem Ja, dem Einspielen und dem geplanten Lauf wird hier `true`
-/// gesetzt. Der Test `der Standard ist aus, solange der Vorschlag offen ist`
-/// in `test/app/account/account_deletion_test.dart` fällt dann absichtlich.
-///
-/// Auch danach fragt die App erst den Server, siehe
+/// **Der eine Schalter**, an seit dem 24.12.2026. Er darf vor dem Server an
+/// sein: die App fragt ihn erst, und solange die Function fehlt oder nicht
+/// eingerichtet ist, bleibt es beim Weg per E-Mail (D10), siehe
 /// [inAppAccountDeletionProvider].
-const bool inAppAccountDeletionLive = false;
+const bool inAppAccountDeletionLive = true;
 
-/// [inAppAccountDeletionLive] als Provider, damit Tests den Weg prüfen können,
-/// solange er in der App nicht erreichbar ist.
+/// [inAppAccountDeletionLive] als Provider, damit Tests ihn umlegen können.
 final Provider<bool> inAppAccountDeletionSwitchProvider = Provider<bool>(
   (ref) => inAppAccountDeletionLive,
 );
@@ -72,6 +67,10 @@ enum AccountDeletionStatus {
   /// der Server von selbst (P79).
   closed,
 
+  /// Wie [closed], aber am Gerät ließ sich nicht alles entfernen. Die Merkung
+  /// bleibt, der nächste Start räumt weiter auf.
+  leftoversOnDevice,
+
   /// Das Konto besteht nachweislich noch.
   notDeleted,
 
@@ -103,8 +102,17 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
   /// die Sitzung sofort weg, gewartet wird nur auf den Widerruf beim Server.
   static const Duration signOutLimit = Duration(seconds: 4);
 
+  /// Wie lange ein Auftrag ohne Antwort noch ankommen kann. Bis dahin beweist
+  /// ein Konto, das es noch gibt, nichts. Danach fragt die App von selbst.
+  static const Duration mayStillArrive = Duration(minutes: 1);
+
+  Timer? _onItsWay;
+
   @override
-  AccountDeletionStatus build() => AccountDeletionStatus.idle;
+  AccountDeletionStatus build() {
+    ref.onDispose(() => _onItsWay?.cancel());
+    return AccountDeletionStatus.idle;
+  }
 
   /// Die Meldung ist gelesen.
   void acknowledge() {
@@ -113,24 +121,69 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
     }
   }
 
-  /// Löscht das angemeldete Konto. Die Bestätigung holt der Aufrufer ein.
+  /// Meldet das angemeldete Konto mit [password] neu an, denn der Server löscht
+  /// nur nach einer Anmeldung der letzten zehn Minuten. Liefert den Schlüssel
+  /// der Meldung, oder `null`, wenn es weitergehen kann.
+  ///
+  /// Das Passwort geht nur an den Anmeldedienst und bleibt nirgends liegen.
+  Future<String?> confirmPassword(String password) async {
+    final AuthRepository auth = ref.read(authRepositoryProvider);
+    try {
+      await auth.signInWithPassword(
+        email: auth.signedInEmail() ?? '',
+        password: password,
+      );
+      return null;
+    } on AuthAccountClosed {
+      // Schon geschlossen, etwa von einem anderen Gerät. Dafür verlangt der
+      // Server keine frische Anmeldung mehr, und [delete] räumt hier auf.
+      return null;
+    } on AuthInvalidCredentials {
+      return 'profil.deleteWrongPassword';
+    } on Object catch (error) {
+      return authFailureTextKey(error);
+    }
+  }
+
+  /// Schickt eine Mail für ein neues Passwort an das angemeldete Konto.
+  /// Liefert den Schlüssel der Meldung, oder `null`, wenn sie unterwegs ist.
+  Future<String?> requestPasswordReset() async {
+    final AuthRepository auth = ref.read(authRepositoryProvider);
+    try {
+      await auth.requestPasswordReset(email: auth.signedInEmail() ?? '');
+      return null;
+    } on Object catch (error) {
+      return authFailureTextKey(error);
+    }
+  }
+
+  /// Löscht das angemeldete Konto, mit [removeStories] auch seine
+  /// veröffentlichten Geschichten. Die Bestätigung holt der Aufrufer ein.
   ///
   /// Tut nichts, solange [inAppAccountDeletionProvider] aus ist (P73): kein
   /// Aufruf am Profil vorbei soll einen Server erreichen, der es nicht kann.
-  Future<void> delete() async {
+  Future<void> delete({bool removeStories = false}) async {
     if (!ref.read(inAppAccountDeletionProvider)) return;
     final String? userId = ref.read(authSessionProvider).userId;
     if (userId == null || state == AccountDeletionStatus.running) {
       return;
     }
     state = AccountDeletionStatus.running;
-    final AccountDeletionStatus outcome = await _delete(userId);
-    if (ref.mounted) {
-      state = outcome;
+    AccountDeletionStatus outcome = AccountDeletionStatus.unknown;
+    try {
+      outcome = await _delete(userId, removeStories: removeStories);
+    } finally {
+      // Auch nach einem unerwarteten Fehler: sonst bliebe die App gesperrt.
+      if (ref.mounted) {
+        state = outcome;
+      }
     }
   }
 
-  Future<AccountDeletionStatus> _delete(String userId) async {
+  Future<AccountDeletionStatus> _delete(
+    String userId, {
+    required bool removeStories,
+  }) async {
     final AuthRepository auth = ref.read(authRepositoryProvider);
     final AccountDeletionMarker marker = ref.read(
       accountDeletionMarkerProvider,
@@ -157,17 +210,33 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
     await marker.write(userId);
     final AccountDeletionOutcome outcome;
     try {
-      outcome = await auth.deleteAccount();
+      outcome = await auth.deleteAccount(removeStories: removeStories);
     } on AuthAccountHasRole {
       await marker.clear();
       return AccountDeletionStatus.hasRole;
-    } on Object {
-      // Auch eine Absage kann von einem Server unterwegs stammen, der nicht
-      // weiß, was die Datenbank getan hat. Nachfragen hilft nur, wenn das
-      // Profil vorher da war: sonst sagt sein Fehlen nichts über den Login.
+    } on Object catch (error) {
+      // Eine Absage sagt, dass dieser Auftrag nichts getan hat, über einen
+      // früheren sagt sie nichts. Ohne Antwort kann er noch ankommen.
+      final bool isRefusal = error is AuthRequestRejected && !wasPending;
+      if (!isRefusal) {
+        _waitForArrival();
+      }
+      // Nachfragen hilft nur, wenn das Profil vorher da war: sonst sagt sein
+      // Fehlen nichts über den Login.
       return hadProfile ? _ask(userId) : AccountDeletionStatus.unknown;
     }
     return _finish(userId, outcome);
+  }
+
+  void _waitForArrival() {
+    _onItsWay?.cancel();
+    _onItsWay = Timer(
+      mayStillArrive,
+      () => reportDetached(
+        settlePending(),
+        origin: 'app.account.deletion_follow_up',
+      ),
+    );
   }
 
   Future<AccountDeletionStatus> _ask(String userId) async {
@@ -180,6 +249,9 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
     if (!exists) {
       return _finish(userId, AccountDeletionOutcome.closed);
     }
+    if (_onItsWay?.isActive ?? false) {
+      return AccountDeletionStatus.unknown;
+    }
     await ref.read(accountDeletionMarkerProvider).clear();
     return AccountDeletionStatus.notDeleted;
   }
@@ -191,6 +263,7 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
     String userId,
     AccountDeletionOutcome outcome,
   ) async {
+    _onItsWay?.cancel();
     // Fehlt die Merkung, weil das Konto auf einem anderen Gerät gelöscht wurde,
     // hielte der Wächter das hier für ein gewöhnliches Abmelden und hübe
     // unbestätigte Funde auf.
@@ -202,7 +275,15 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
           .timeout(signOutLimit, onTimeout: () {});
     }
     if (ref.mounted) {
-      await purgeAccountData(ref, userId);
+      try {
+        await purgeAccountData(ref, userId);
+      } on Object catch (error, stackTrace) {
+        reportDetached(
+          Future<void>.error(error, stackTrace),
+          origin: 'app.account.deletion_purge',
+        );
+        return AccountDeletionStatus.leftoversOnDevice;
+      }
     }
     return switch (outcome) {
       AccountDeletionOutcome.deleted => AccountDeletionStatus.deleted,
@@ -239,6 +320,9 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
       return;
     }
     if (exists) {
+      if (_onItsWay?.isActive ?? false) {
+        return;
+      }
       await marker.clear();
       state = AccountDeletionStatus.notDeleted;
       return;
@@ -255,9 +339,13 @@ class AccountDeletionNotifier extends Notifier<AccountDeletionStatus> {
       return;
     }
     state = AccountDeletionStatus.running;
-    final AccountDeletionStatus outcome = await _finish(pending, deletion);
-    if (ref.mounted) {
-      state = outcome;
+    AccountDeletionStatus outcome = AccountDeletionStatus.unknown;
+    try {
+      outcome = await _finish(pending, deletion);
+    } finally {
+      if (ref.mounted) {
+        state = outcome;
+      }
     }
   }
 }
