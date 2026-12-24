@@ -9,8 +9,15 @@
          erst mit dem Paket, das sie braucht. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- P121 (E-692): keine Sicherung. Die Sitzung liegt in derselben Datei
+         wie alles, was sich die App merkt (FlutterSharedPreferences.xml);
+         einzeln ausnehmen kann Android nur Dateien. allowBackup gilt bis
+         Android 11 für alles, ab 12 nur noch für die Cloud, die Übertragung
+         auf ein neues Handy regeln dort die dataExtractionRules. -->
     <application
         android:label="FACT"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
