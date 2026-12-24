@@ -1914,6 +1914,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.gone':
         'Vielleicht hast du sie auf einem anderen Gerät gelöscht.',
     'rally.plan.mapPlace': 'Karte rund um euren Treffpunkt',
+    'rally.plan.mapSpot': 'Karte rund um die Station',
     'rally.plan.mapRoute': 'Karte mit euren Stationen',
     // Ende Planer.
     'rally.meet.card.title': 'Rallye verabreden',
@@ -4535,6 +4536,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.goneTitle': 'This rally no longer exists',
     'rally.plan.gone': 'You may have deleted it on another device.',
     'rally.plan.mapPlace': 'Map around your meeting place',
+    'rally.plan.mapSpot': 'Map around the stop',
     'rally.plan.mapRoute': 'Map with your stops',
     // Ende Planer.
     'rally.meet.card.title': 'Plan a rally with friends',

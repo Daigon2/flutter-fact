@@ -81,8 +81,12 @@ class TourPin extends ConsumerStatefulWidget {
     required this.map,
     required this.top,
     required this.sheetHeight,
+    this.label = 'walk.map.start',
     super.key,
   });
+
+  /// Was der Vorleser zur Karte sagt, als Schlüssel der Texte.
+  final String label;
 
   /// Wohin die Nadel zeigt.
   final MapSpotPicker picker;
@@ -199,7 +203,7 @@ class _TourPinState extends ConsumerState<TourPin> {
       return Semantics(
         key: TourPin.mapKey,
         container: true,
-        label: strings.text('walk.map.start'),
+        label: strings.text(widget.label),
         customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
           for (final (MapSpotDirection direction, String key)
               in <(MapSpotDirection, String)>[

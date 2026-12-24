@@ -15,7 +15,7 @@ import 'package:fact_app/features/rally/presentation/widgets/planner_station_vie
 import 'package:fact_app/features/rally/presentation/widgets/planner_stations.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -309,11 +309,25 @@ void main() {
         find.byKey(StationsList.moveKey(2, isEarlier: true)),
       );
       await tester.pumpAndSettle();
+      Color undoInk() => tester
+          .renderObject<RenderParagraph>(
+            find
+                .descendant(
+                  of: find.byKey(PlannerOverview.undoKey),
+                  matching: find.byType(RichText),
+                )
+                .last,
+          )
+          .text
+          .style!
+          .color!;
+      expect(undoInk().a, lessThan(0.6), reason: 'Noch gesperrt, also grau.');
       final double top = tester
           .getTopLeft(find.byKey(StationsList.rowKey(1)))
           .dy;
       await screen.tap(StationsList.moveKey(2, isEarlier: true));
       expect(tester.getTopLeft(find.byKey(StationsList.rowKey(1))).dy, top);
+      expect(undoInk().a, 1);
       final List<int> after = <int>[before[1], before[0], ...before.skip(2)];
       expect(screen.stations, after);
       expect(

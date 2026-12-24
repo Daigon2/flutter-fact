@@ -1114,6 +1114,7 @@ void main() {
         'rally.plan.goneTitle',
         'rally.plan.gone',
         'rally.plan.mapPlace',
+        'rally.plan.mapSpot',
         'rally.plan.mapRoute',
         // Ende Planer.
         'rally.meet.card.title',

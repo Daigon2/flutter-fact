@@ -256,11 +256,14 @@ class _RallyPlannerLayersState extends ConsumerState<RallyPlannerLayers> {
             map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
             top: widget.top,
             sheetHeight: sheet,
+            label: step == PlannerStep.spot
+                ? 'rally.plan.mapSpot'
+                : 'rally.plan.mapPlace',
           ),
         // Ein Satz statt hunderter Punkte, und nur auf der freien Karte: Eine
         // Vorlesehilfe fände darunter sonst das Blatt nicht. Die Fahne hat
         // ihren eigenen.
-        if (step != PlannerStep.pin)
+        if (step != PlannerStep.pin && step != PlannerStep.spot)
           Positioned(
             top: widget.top,
             left: 0,
@@ -273,7 +276,7 @@ class _RallyPlannerLayersState extends ConsumerState<RallyPlannerLayers> {
                   .text(
                     showsRoute
                         ? 'rally.plan.mapRoute'
-                        : _isAboutPlace(step)
+                        : draft.hasStart && _isAboutPlace(step)
                         ? 'rally.plan.mapPlace'
                         : 'walk.map.city',
                   ),

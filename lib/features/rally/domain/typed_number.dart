@@ -15,6 +15,12 @@ final RegExp _englishThousands = RegExp(
   r'^[+-]?[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$',
 );
 
+final RegExp _half = RegExp(r'^[+-]?([0-9]([0-9.,]*[0-9])?[.,])?$');
+
+/// Könnte aus [text] mit der nächsten Ziffer noch eine Zahl werden? Nach dem
+/// Komma von „12,5“ ist noch nichts falsch.
+bool isHalfNumber(String text) => _half.hasMatch(text.trim());
+
 /// [text] als Zahl, `null`, wenn es keine ist. „1.200“ sind auf Deutsch
 /// tausendzweihundert und auf Englisch 1,2.
 num? readDigits(String text, String languageCode) {

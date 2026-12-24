@@ -351,7 +351,9 @@ class RoundQuietButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
-    final Color ink = color ?? colors.ink;
+    final Color ink = (color ?? colors.ink).withValues(
+      alpha: onPressed == null ? 0.5 : null,
+    );
     final TextStyle style = FactTypography.emphasis.copyWith(
       fontSize: 14.5,
       color: ink,
@@ -361,7 +363,7 @@ class RoundQuietButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         foregroundColor: ink,
         backgroundColor: ground,
-        disabledForegroundColor: ink.withValues(alpha: 0.5),
+        disabledForegroundColor: ink,
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         side: BorderSide(color: borderColor ?? colors.border2, width: 1.5),

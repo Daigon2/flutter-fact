@@ -21,6 +21,7 @@ import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
+import 'package:fact_app/map/domain/map_spot_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -43,14 +44,14 @@ void main() {
 
   RallyPlannerNotifier planner() => app.read(rallyPlannerProvider.notifier);
 
-  Future<void> show(WidgetTester tester) async {
+  Future<void> show(WidgetTester tester, {MapSpotPicker? picker}) async {
     final PlannerPhone phone = await PlannerPhone.of(<PlanFact>[
       for (final Fact fact in _facts) planFactOf(fact, _strings)!,
     ]);
     app = await showRallyWidget(
       tester,
-      const Material(
-        child: RallyPlannerLayers(top: 40, sheetHeight: 400, picker: null),
+      Material(
+        child: RallyPlannerLayers(top: 40, sheetHeight: 400, picker: picker),
       ),
       overrides: <Override>[
         ...phone.overrides,
@@ -171,6 +172,40 @@ void main() {
     expect(app.read(rallyPlannerProvider).step, PlannerStep.station);
     expect(app.read(rallyPlannerProvider).station, 2);
     expect(zoom(), greaterThan(route));
+  });
+
+  testWidgets('Der Vorleser hört, was auf der Karte zu sehen ist, und nur '
+      'einmal (P146)', (WidgetTester tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    final MapSpotPicker picker = MapSpotPicker(map.camera!);
+    addTearDown(picker.dispose);
+    List<String> spoken() => <String>[
+      for (final String label in <String>[
+        'Karte mit den Geschichten der Stadt',
+        'Karte rund um euren Treffpunkt',
+        'Karte rund um deinen Start',
+        'Karte rund um die Station',
+        'Karte mit euren Stationen',
+      ])
+        for (final Element _ in find.bySemanticsLabel(label).evaluate()) label,
+    ];
+    await show(tester, picker: picker);
+    planner()
+      ..chooseOccasion(PlanOccasion.justSo, titleOf: plainTitleOf)
+      ..next();
+    await tester.pump();
+    expect(app.read(rallyPlannerProvider).step, PlannerStep.place);
+    // Noch gibt es keinen Treffpunkt.
+    expect(spoken(), contains('Karte mit den Geschichten der Stadt'));
+
+    planner().show(PlannerStep.pin);
+    await tester.pump();
+    expect(spoken(), <String>['Karte rund um euren Treffpunkt']);
+    planner().show(PlannerStep.spot);
+    await tester.pump();
+    expect(spoken(), <String>['Karte rund um die Station']);
+    await tester.pump(const Duration(seconds: 5));
+    handle.dispose();
   });
 
   testWidgets('Beim Dazunehmen liegen die Orte zur Wahl als Punkte dabei', (
