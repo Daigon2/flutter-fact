@@ -69,6 +69,8 @@ void main() {
       // (J13), Tutorial-Schritt 4 (J10) und die Jagd außerhalb jeder Stadt
       // (J18).
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
+        'auth.newPw.doneTitle',
+        'auth.newPw.doneBody',
         'signup.cityMissing',
         'signup.cityMissingMany',
         'imprint.country',

@@ -49,6 +49,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Dieser Link ist abgelaufen oder wurde schon benutzt. Gib deine E-Mail ein und tippe auf „Vergessen?“, dann bekommst du einen neuen.',
     'auth.resetLink.otherDevice':
         'Öffne den Link auf dem Handy, auf dem du ihn angefordert hast. Oder gib hier deine E-Mail ein und tippe auf „Vergessen?“.',
+    // Nach dem Speichern des neuen Passworts (P121, E-564).
+    'auth.newPw.doneTitle': 'Dein neues Passwort gilt',
+    'auth.newPw.doneBody':
+        'Melde dich ab jetzt überall damit an. Auf diesem Handy bist du schon angemeldet.',
     // Bestätigungsmail noch einmal senden (P117, J112). Die PWA kennt den Knopf
     // nicht. „Wenn …“ mit Absicht: der Server verrät nicht, ob es das Konto
     // gibt.
@@ -1579,6 +1583,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This link has expired or was already used. Enter your email and tap “Forgot?” to get a new one.',
     'auth.resetLink.otherDevice':
         'Open the link on the phone where you requested it, or enter your email here and tap “Forgot?”.',
+    'auth.newPw.doneTitle': 'Your new password is set',
+    'auth.newPw.doneBody':
+        'Use it to sign in from now on. You’re already signed in on this phone.',
     'login.confirmResend': 'Send the email again',
     'login.confirmResendWait': 'Send again in {n} s',
     'login.confirmResent':
