@@ -671,7 +671,7 @@ Zusätzlich zu 1.3. „Leitung“ heißt jede der bis zu drei.
 |---|---|---|---|---|
 | Titel, Termin, Limit, Tempo, Teams, Einteilung, Gästeliste, später Beitritt | Leitung | „läuft schon“ | „läuft schon“ | „vorbei“ |
 | Person einem Team zuordnen, mischen, ausgleichen | Leitung | nur `MoveMember` wie in 1.3 | nein | nein |
-| eigenes Team wählen (`ChooseTeam`) | jede Person, wenn die Einteilung „selbst“ ist | nein | nein | nein |
+| eigenes Team wählen (`ChooseTeam`) | jede Person, wenn die Einteilung „selbst“ ist; jedes Teamhandy | nur ein Ersatz fürs Teamhandy | nein | nein |
 | Team umbenennen | Leitung | Leitung | nein | nein |
 | Leitung ernennen, abgeben | Leitung | Leitung | Leitung | nein |
 | Station schließen | nein, dann den Plan ändern | Leitung | nein | nein |
@@ -747,10 +747,10 @@ Es wird nie in UTC umgerechnet, also rutscht nichts über Mitternacht und auch n
 - Wir schicken keine Erinnerung und keine Nachricht, wenn sich der Termin ändert. Der geteilte Text enthält deshalb
   Datum, Uhrzeit und Treffpunkt, und nach einer Änderung bietet die App das Teilen noch einmal an.
 
-**Teamhandy (J141, Weg 2).** Für Kindergeburtstag und Schulklasse: Je Team ein Handy, gehalten von einer Person ab 16.
-Beim Beitritt wählt man ein freies Team statt einen Namen einzutippen. Der Platz heißt wie das Team, es gibt keine Namen,
-keine Gästeliste, kein Los und je Team genau einen Platz. Die Naht ist `RoundNaming` mit `people` und `teams`; bei
-Antwort 1 fehlen nur diese beiden Zielgruppen in `RallyAudience.offered`.
+**Teamhandy (J141, J241).** Die Vorgabe für alle: Je Team ein Handy, gehalten von einer Person ab 16. Man tritt ohne Namen bei
+und wählt danach ein freies Team, je Team genau ein Handy. Gästeliste und Los gibt es auch hier, aber nur als Namen auf der Liste der
+Spielleitung (E-827). Sie verteilt erst die Namen, dann wählen die Handys. Einzelheiten und alle Randfälle stehen in `nv1-rallye.md`
+6.10. Die Naht ist `RoundNaming` mit `teams` und `people`.
 
 ### 2.5 Punkte
 
@@ -980,7 +980,8 @@ Handlungen der Leitung warten mit Absicht nicht: „Station schließen“ zehn M
 | `PlanHasErrors` | `22023 plan not playable`, `detail` je Station | springt zur ersten Meldung |
 | `PlanLimit`, `RoundLimit` | `54000 plan limit`, `54000 open round limit` | was man löschen oder absagen kann |
 | `NotOnGuestList` | `22023 not on guest list` | „Dieser Name steht nicht auf der Liste oder ist schon vergeben. Frag die Spielleitung.“ |
-| `TeamTaken` | `55000 team taken` | nur Teamhandy: „Dieses Team hat schon ein Handy“ |
+| `TeamTaken` | `55000 team taken` | nur Teamhandy: „Dieses Team hat schon ein Handy“. Schweigt es seit drei Minuten, fragt die App, ob dieses übernehmen soll |
+| `AppointmentPast` | `22023 appointment in the past` | „Dieser Tag ist am Treffpunkt schon vorbei. Wähl einen anderen.“ |
 | `LeadLimit`, `LeadNeedsAccount` | `54000`, `42501` | Satz, Knopf verschwindet |
 | `ResultIsFinal` | `55000 result is final` | „Das Ergebnis steht fest.“ |
 
@@ -1087,7 +1088,7 @@ speichert nur eigene Namen. Eine andere Antwort ändert acht Zeilen Text je Spra
 - **Produkt: „Es regnet, wir müssen abkürzen.“** Stationen schließen, dann „Auflösen“.
 - **Schummler: „Ich leite, lese alles mit und spiele danach mit.“** Geht nicht, 2.3. **„Mein Kumpel leitet ohne Team und
   sagt mir die Antworten.“** Bleibt möglich, wie bei jeder Schnitzeljagd. Coins ändern sich dadurch nicht.
-- **Eltern: „Stehen die Namen der Kinder irgendwo?“** Beim Teamhandy gibt es keine. Fragen wie „Wie heißt Charlies Hund?“
+- **Eltern: „Stehen die Namen der Kinder irgendwo?“** Nur auf der Liste der Leitung, bis die Rallye vorbei ist (J293). Fragen wie „Wie heißt Charlies Hund?“
   kann die Leitung schreiben, sie verschwinden 30 Tage nach dem Ende aus der Runde und bleiben in ihrem Plan.
 - **Datenschutz: „Die Leitung tippt fremde Namen ein.“** Nur Vornamen empfehlen, nie anzeigen, nie in die nächste Runde
   übernehmen, mit der Runde löschen, auf Wunsch sofort (`EraseRound`).

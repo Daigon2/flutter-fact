@@ -45,10 +45,14 @@ import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_coin.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/progression/application/level_symbol.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
 import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/gestures.dart';
@@ -204,7 +208,9 @@ class MapTopChrome extends ConsumerStatefulWidget {
         mapCardSmallestHeight;
     final double buttonBottom =
         MediaQuery.paddingOf(context).top + compassTop + compassSize;
-    return highestTop < buttonBottom ? modeToggleSideBand : inset;
+    return highestTop < buttonBottom
+        ? math.max(modeToggleSideBand, inset)
+        : inset;
   }
 
   /// Name der Stadt unter der Kartenmitte, `screen-map.jsx:3114`.
@@ -465,13 +471,22 @@ class _MapTopChromeState extends ConsumerState<MapTopChrome> {
                           ),
                           child: AnchorTarget(
                             anchorId: DiscoveryAnchors.city,
-                            child: MapCityPill(
-                              palette: palette,
-                              name: cityName,
-                              onTap: onCityTap,
-                              tooltip: strings.text(
-                                'map.cityListAria',
-                                params: <String, String>{'city': cityName},
+                            // Auf Handys wird der Name nur so groß, wie Platz
+                            // ist. Auf einem Tablet ist immer Platz, und er
+                            // wüchse bis unter die Standortmeldung (P143).
+                            child: MediaQuery.withClampedTextScaling(
+                              maxScaleFactor:
+                                  isBigScreen(MediaQuery.sizeOf(context))
+                                  ? 2
+                                  : double.infinity,
+                              child: MapCityPill(
+                                palette: palette,
+                                name: cityName,
+                                onTap: onCityTap,
+                                tooltip: strings.text(
+                                  'map.cityListAria',
+                                  params: <String, String>{'city': cityName},
+                                ),
                               ),
                             ),
                           ),

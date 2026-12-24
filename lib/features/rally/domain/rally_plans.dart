@@ -45,6 +45,35 @@ abstract interface class RallyPlans {
   Future<void> delete(PlanId id, String operationId);
 }
 
+/// Die Voreinstellung ohne Server: Jeder Aufruf sagt [RallySwitchedOff].
+const RallyPlans unavailableRallyPlans = _UnavailableRallyPlans();
+
+class _UnavailableRallyPlans implements RallyPlans {
+  const _UnavailableRallyPlans();
+
+  @override
+  Future<List<SavedPlan>> list() async => throw const RallySwitchedOff();
+
+  @override
+  Future<SavedPlan> read(PlanId id) async => throw const RallySwitchedOff();
+
+  @override
+  Future<SavedPlan> create(RallyPlan plan, String operationId) async =>
+      throw const RallySwitchedOff();
+
+  @override
+  Future<SavedPlan> save(
+    PlanId id,
+    RallyPlan plan,
+    String operationId, {
+    required int basedOn,
+  }) async => throw const RallySwitchedOff();
+
+  @override
+  Future<void> delete(PlanId id, String operationId) async =>
+      throw const RallySwitchedOff();
+}
+
 /// Kennung eines Plans.
 final class PlanId {
   /// Erzeugt die Kennung aus dem Wert des Servers.

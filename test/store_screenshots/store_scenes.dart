@@ -10,6 +10,7 @@ import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_intro_story.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_section.dart';
@@ -185,7 +186,8 @@ Future<void> settleStoreScene(
     case StoreScene.ranking:
       final Element section = elementWhere(
         root,
-        (Widget widget) => widget is ProfileSection && widget.icon == '🏆',
+        (Widget widget) =>
+            widget is ProfileSection && widget.icon == AppSymbols.trophy,
       )!;
       await Scrollable.ensureVisible(section, alignment: 0.3);
       _tap(section);

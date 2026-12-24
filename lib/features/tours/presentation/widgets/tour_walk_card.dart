@@ -79,11 +79,16 @@ class TourWalkCard extends StatelessWidget {
       header: true,
       child: WholeWordText(title, style: _title),
     );
+    final ({double left, double right}) sides = mapCardSides(
+      screenWidth: media.size.width,
+      screenHeight: media.size.height,
+      inset: sideInset,
+    );
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        sideInset,
+        sides.left,
         0,
-        sideInset,
+        sides.right,
         mapCardBottom(media.padding.bottom),
       ),
       child: ConstrainedBox(

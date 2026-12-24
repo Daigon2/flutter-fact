@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/identity/presentation/widgets/flag_mark.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
@@ -109,8 +111,8 @@ class SplashLanguageRow extends StatelessWidget {
   /// `minWidth: 56` des Kopfhörer-Knopfs.
   static const double audioMinWidth = 56;
 
-  /// Schriftgröße des Kopfhörer-Emojis, `fontSize: 24`.
-  static const double audioEmojiSize = 24;
+  /// Kantenlänge des Kopfhörers.
+  static const double audioSymbolSize = 32;
 
   /// Texte der aktiven Sprache, für den Audio-Knopf.
   final AppStrings strings;
@@ -253,13 +255,15 @@ class SplashLanguageRow extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 4,
           children: <Widget>[
-            // `fontSize: 24`, ohne feste Zeilenhöhe: die Quelle setzt keine,
-            // und eine gekappte Zeile schneidet dem Emoji die Oberkante ab.
-            const Text('🎧', style: TextStyle(fontSize: audioEmojiSize)),
+            const TonedSymbol(
+              AppSymbols.headphones,
+              size: audioSymbolSize,
+              isDark: true,
+            ),
             _TwoLineFloor(
               child: Text(
                 label,
-                // Mittig, damit eine umgebrochene Beschriftung unter dem Emoji
+                // Mittig, damit eine umgebrochene Beschriftung unter dem Zeichen
                 // sitzt statt links wegzulaufen. Bei einer Zeile ist das nicht
                 // zu sehen.
                 textAlign: TextAlign.center,
@@ -326,7 +330,7 @@ class SplashLanguageRow extends StatelessWidget {
 ///
 /// Die Untergrenze des Knopfes ist seine eigene min-content-Breite. Sie fällt
 /// klein aus, weil [_TwoLineFloor] der Beschriftung eine zweite Zeile erlaubt;
-/// als harte Grenze bleibt das Emoji. Gemessen mit echten Schriften:
+/// als harte Grenze bleibt das Zeichen. Gemessen mit echten Schriften:
 /// Inhaltsbreite 99,7 Pixel, Untergrenze 65,3.
 ///
 /// Ergebnis bei Systemschriftgröße 1.0: bei 411 und bei 390 logischen Pixeln

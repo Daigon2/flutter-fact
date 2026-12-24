@@ -279,9 +279,7 @@ class _MapLevelInfo extends StatelessWidget {
           Row(
             spacing: 8,
             children: <Widget>[
-              ExcludeSemantics(
-                child: Text(tier.icon, style: const TextStyle(fontSize: 22)),
-              ),
+              TonedSymbol(levelSymbolFor(info.level), size: 30),
               Flexible(
                 child: Text(
                   strings.text(

@@ -3,6 +3,7 @@ library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -45,21 +46,39 @@ class TourStopLine extends ConsumerWidget {
     final String? hook = fact == null
         ? null
         : tourStopHook(fact, strings.language);
+    final TextStyle lineStyle =
+        (hook == null
+                ? tourHeading(colors, size: 14)
+                : tourText(colors, size: 12))
+            .copyWith(color: inks?.distance);
+    final Widget line = WholeWordText(
+      fact == null
+          ? distance
+          : '${tourStopCategory(fact, strings)}'
+                '${distance.isEmpty ? '' : ' · $distance'}',
+      style: lineStyle,
+    );
+    final double lineHeight = MediaQuery.textScalerOf(
+      context,
+    ).scale(lineStyle.fontSize!);
     final Widget text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        WholeWordText(
-          fact == null
-              ? distance
-              : '${FactCategory.ofId(fact.categoryId).emoji} '
-                    '${tourStopCategory(fact, strings)}'
-                    '${distance.isEmpty ? '' : ' · $distance'}',
-          style:
-              (hook == null
-                      ? tourHeading(colors, size: 14)
-                      : tourText(colors, size: 12))
-                  .copyWith(color: inks?.distance),
-        ),
+        if (fact == null)
+          line
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SymbolIcon(
+                FactCategory.ofId(fact.categoryId).symbol,
+                size: lineHeight * 1.4,
+                colors: SymbolColors.ink(lineStyle.color ?? colors.ink),
+              ),
+              SizedBox(width: lineHeight * 0.4),
+              Flexible(child: line),
+            ],
+          ),
         if (hook != null)
           Text(
             hook,

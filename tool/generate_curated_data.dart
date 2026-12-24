@@ -426,6 +426,8 @@ const double _minTourStartGapInMeters = 150;
 /// englischem Namen, zwei zu nahen Orten und einer Stadt, die
 /// `window.WalletCities` nicht kennt. Ein Tippfehler im Stadtnamen fiele in der
 /// App sonst nie auf, die Liste wäre dort einfach leer.
+///
+/// Nicht übernommen: `emoji`. Alle Orte tragen dasselbe Zeichen (P140).
 String _renderTourStarts(String source, _Report report) {
   final value = _JsLiteral.read(source, 'window.TOUR_STARTS');
   final cities = _JsLiteral.read(source, 'window.WalletCities');
@@ -448,7 +450,6 @@ String _renderTourStarts(String source, _Report report) {
     for (final raw in list) {
       if (raw case {
         'id': final String id,
-        'emoji': final String emoji,
         'lat': final num lat,
         'lng': final num lng,
         'name': final Map<String, Object?> names,
@@ -475,7 +476,7 @@ String _renderTourStarts(String source, _Report report) {
         }
         placed.add((id, lat, lng));
         rows.writeln(
-          '    (id: ${_dartString(id)}, emoji: ${_dartString(emoji)}, '
+          '    (id: ${_dartString(id)}, '
           'nameDe: ${_dartString(name('de', 'deutscher'))}, '
           'nameEn: ${_dartString(name('en', 'englischer'))}, '
           'latitude: ${_dartDouble(lat)}, longitude: ${_dartDouble(lng)}),',
@@ -492,10 +493,9 @@ String _renderTourStarts(String source, _Report report) {
 
   return '''
 ${_fileHeaderComment('tour-starts.jsx')}
-/// Ein bekannter Startpunkt, wörtlich wie in der Quelle.
+/// Ein bekannter Startpunkt, Namen und Ort wie in der Quelle.
 typedef TourStartRecord = ({
   String id,
-  String emoji,
   String nameDe,
   String nameEn,
   double latitude,

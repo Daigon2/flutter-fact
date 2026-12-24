@@ -5,6 +5,8 @@
 /// Antwort eines anderen Teams.
 library;
 
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
@@ -70,6 +72,7 @@ final class RoundSnapshot {
     this.stations = const <RoundStation>[],
     this.ranking = const <RoundRank>[],
     this.reward,
+    this.planned,
   });
 
   /// Die Runde.
@@ -93,10 +96,10 @@ final class RoundSnapshot {
   /// Wo es losgeht.
   final RoundPoint startPoint;
 
-  /// Die Spieldauer.
-  final Duration limit;
+  /// Die Spieldauer, `null` ohne Zeitlimit. Das gibt es nur geplant.
+  final Duration? limit;
 
-  /// Ein Team oder zwei.
+  /// Ein Team oder zwei, geplant bis zu acht.
   final int teamCount;
 
   /// Wie viele Stationen es gibt, auch bevor man sie sieht.
@@ -133,6 +136,32 @@ final class RoundSnapshot {
   /// Der Bonus. Nur in einer beendeten Runde.
   final RoundReward? reward;
 
+  /// Der geplante Teil, `null` beim Schnellstart.
+  final PlannedRound? planned;
+
+  /// Steht die Person hier nur im Kalender? Eine geplante Runde ist erst dann
+  /// ihre laufende, wenn sie gestartet ist und die Person ein Team hat.
+  /// Vorher darf sie nebenher alles andere spielen.
+  bool get isAppointment =>
+      planned != null &&
+      (state == RoundState.open ||
+          state == RoundState.running && me.team == null);
+
+  /// Ist die Person gerade in dieser Runde und in keiner anderen?
+  bool get isActive =>
+      !isAppointment &&
+      (state == RoundState.open || state == RoundState.running);
+
+  /// Für welches Team dieses Handy spielt oder spielen soll, und wer sonst.
+  RoundMember? phoneOf(int team) {
+    for (final RoundMember member in present) {
+      if (member.team == team) {
+        return member;
+      }
+    }
+    return null;
+  }
+
   /// Die Person an diesem Handy.
   RoundMember get me => members.firstWhere((RoundMember m) => m.isMe);
 
@@ -142,8 +171,8 @@ final class RoundSnapshot {
       if (member.isPresent) member,
   ];
 
-  /// Das eigene Team. Leer vor dem Start, und ab Stufe 2 bei einer Leitung,
-  /// die nicht mitspielt.
+  /// Das eigene Team. Leer vor dem Start im Schnellstart, und geplant, solange
+  /// jemand keins hat, etwa eine Leitung, die nicht mitspielt.
   int? get myTeam => me.team;
 
   /// Die erste nicht erledigte Station, oder `null`, wenn es keine gibt.
@@ -170,19 +199,25 @@ final class RoundSnapshot {
   ///
   /// Der Gastgeber immer, alle anderen, wenn es keinen gibt oder er sich
   /// [RoundRules.leadSilence] lang nicht gemeldet hat. [now] ist Serverzeit.
+  /// Eine Verabredung startet nur die Leitung: Die hat FACT vorher tagelang zu,
+  /// und sonst ginge es am Abend davor los (J294).
   bool mayStart(DateTime now) =>
       state == RoundState.open &&
       (me.isLead ||
-          !present.any(
-            (RoundMember m) =>
-                m.isLead && now.difference(m.lastSeen) < RoundRules.leadSilence,
-          ));
+          planned == null &&
+              !present.any(
+                (RoundMember m) =>
+                    m.isLead &&
+                    now.difference(m.lastSeen) < RoundRules.leadSilence,
+              ));
 
   /// Wann der Server das nächste Mal von selbst etwas ändert. Wer die Runde
   /// zeigt, liest eine Sekunde danach neu.
   DateTime? get dueAt => switch (state) {
-    RoundState.open => createdAt.add(RoundRules.waitingRoomLife),
-    RoundState.running => endsAt?.add(RoundRules.overtime),
+    RoundState.open =>
+      planned == null ? createdAt.add(RoundRules.waitingRoomLife) : null,
+    RoundState.running =>
+      endsAt?.add(RoundRules.overtime) ?? startedAt?.add(PlanRules.longestRun),
     RoundState.finished || RoundState.cancelled => null,
   };
 
@@ -210,16 +245,18 @@ final class RoundMember {
     required this.isMe,
     required this.isPresent,
     required this.lastSeen,
+    this.isThere = true,
   });
 
   /// Ihre Kennung in dieser Runde.
   final MemberId id;
 
   /// Ihr Name. Leer heißt „Mitspieler“: das Konto ist gelöscht, oder der
-  /// Gastgeber hat die Person entfernt.
+  /// Gastgeber hat die Person entfernt. Bei einem Handy je Team hat niemand
+  /// einen.
   final String? name;
 
-  /// Ihr Team, ab 1.
+  /// Ihr Team, ab 1. In einer Verabredung das vorgesehene.
   final int? team;
 
   /// Darf sie die Runde leiten?
@@ -233,6 +270,11 @@ final class RoundMember {
 
   /// Ihr letztes Lebenszeichen in Serverzeit.
   final DateTime lastSeen;
+
+  /// Bekommt sie beim Start ein Team? In einer Verabredung, wer in den letzten
+  /// Stunden geöffnet hat und nicht woanders spielt, oder wen die Leitung von
+  /// Hand abgehakt hat.
+  final bool isThere;
 }
 
 /// Wie weit ein Team ist. Mehr erfährt das andere nicht.

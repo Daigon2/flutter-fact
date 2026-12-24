@@ -7,6 +7,9 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
@@ -53,6 +56,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../../support/fake_notifiers.dart';
+import '../../../../support/symbols.dart';
 import '../../../../support/text_contrast.dart';
 import '../../../../support/unbroken_words.dart';
 
@@ -335,18 +339,6 @@ void main() {
     });
   });
 
-  testWidgets('E-115: jede Pille zeigt genau ein Sinnbild', (
-    WidgetTester tester,
-  ) async {
-    // Das Emoji steckt im übersetzten Text. Ein zweites daneben stand bis P46
-    // da, die PWA hat ihres inzwischen entfernt (`screen-challenge.jsx:501`).
-    await pump(tester);
-
-    for (final String icon in <String>['🗺', '📍', '🎮', '📸']) {
-      expect(find.text(icon), findsNothing, reason: icon);
-    }
-  });
-
   group('Der Kopf', () {
     testWidgets('zeigt den dunklen Kasten mit drei Pillen', (
       WidgetTester tester,
@@ -358,12 +350,20 @@ void main() {
         find.text(stringsOf().text('challenge.hero.descSolo')),
         findsOneWidget,
       );
-      for (final String key in <String>[
-        'challenge.pills.routes',
-        'challenge.pills.stops',
-        'challenge.pills.photo',
+      // E-115: genau ein Zeichen je Pille, und keines mehr im Text (P140).
+      for (final (AppSymbol symbol, String key) in <(AppSymbol, String)>[
+        (BookSymbols.footprints, 'challenge.pills.routes'),
+        (AppSymbols.puzzlePiece, 'challenge.pills.stops'),
+        (AppSymbols.route, 'challenge.pills.photo'),
       ]) {
-        expect(find.text(stringsOf().text(key)), findsOneWidget, reason: key);
+        expect(
+          find.descendant(
+            of: findSymbolText(stringsOf().text(key)),
+            matching: findSymbol(symbol),
+          ),
+          findsOneWidget,
+          reason: key,
+        );
       }
     });
 

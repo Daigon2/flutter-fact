@@ -4,6 +4,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -303,6 +304,9 @@ class _SplashPageState extends ConsumerState<SplashPage>
             child: Padding(
               padding:
                   layout.contentPadding +
+                  EdgeInsets.symmetric(
+                    horizontal: sideRoom(MediaQuery.sizeOf(context).width),
+                  ) +
                   EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

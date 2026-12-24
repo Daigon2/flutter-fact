@@ -37,6 +37,7 @@ library;
 
 import 'dart:ui' as ui;
 
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/map_colors.dart';
 import 'package:fact_app/core/widgets/balloon_painter.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
@@ -127,11 +128,12 @@ const int factGoldGroundShadowNearAlpha = 0x66;
 /// Siehe [factGoldGroundShadowNearAlpha].
 const int factGoldGroundShadowFarAlpha = 0x1A;
 
-/// Die Deckkraft des Emojis auf einem goldenen Ballon, `opacity: 0.8`.
-const double factGoldEmojiOpacity = 0.8;
-
-/// Wie stark das Emoji entfärbt wird, `filter: grayscale(0.38)`.
-const double factGoldEmojiGrayscale = 0.38;
+/// Die Farben des Zeichens auf dem goldenen Kopf, in jeder Kategorie dieselben:
+/// Gold heißt gesammelt, die Kategorie sagt noch das Zeichen (P140).
+const SymbolColors factGoldSymbolColors = SymbolColors(
+  main: Color(0xFF4A3A12),
+  light: Color(0x8C4A3A12),
+);
 
 /// Der Durchmesser des grünen Hakens, `width:14px;height:14px`.
 const double factGoldCheckDiameter = 14;
@@ -328,7 +330,8 @@ void paintFactBalloon(
       canvas,
       color: style.color,
       darkColor: style.darkColor,
-      glyph: style.emoji,
+      paintMark: (Canvas canvas, Offset head) =>
+          _paintMark(canvas, style, metrics, head, style.symbolColors),
       metrics: metrics,
       spinDegrees: spinDegrees,
       floatProgress: floatProgress,
@@ -356,7 +359,7 @@ void paintFactBalloon(
         headRadius,
         const Color(0x4DFFFFFF),
       );
-      paintBalloonGlyph(canvas, style.emoji, headCenter, metrics.emojiSize);
+      _paintMark(canvas, style, metrics, headCenter, style.symbolColors);
     }
   }
   canvas.restore();
@@ -372,6 +375,21 @@ void paintFactBalloon(
     farAlpha: collected ? factGoldGroundShadowFarAlpha : 0x11,
   );
 }
+
+/// Setzt das Zeichen der Kategorie in den Kopf.
+void _paintMark(
+  Canvas canvas,
+  FactCategoryStyle style,
+  FactBalloonMetrics metrics,
+  Offset headCenter,
+  SymbolColors colors,
+) => paintSymbol(
+  canvas,
+  style.symbol,
+  center: headCenter,
+  size: metrics.symbolSize,
+  colors: colors,
+);
 
 /// Zeichnet allein den goldenen Kopf eines gesammelten Ballons, mit seinen
 /// Schatten, um [headCenter].
@@ -402,7 +420,7 @@ void _paintGoldHead(
   );
   // `rgba(240,220,150,0.55)` beim goldenen, sonst wie jeder Ballon.
   paintBalloonBorder(canvas, headCenter, headRadius, factGoldBorderColor);
-  _paintGoldEmoji(canvas, style.emoji, headCenter, metrics.emojiSize);
+  _paintMark(canvas, style, metrics, headCenter, factGoldSymbolColors);
   _paintCollectedCheck(canvas, headCenter, headRadius);
 }
 
@@ -494,19 +512,19 @@ void _paintCollectedCheck(Canvas canvas, Offset headCenter, double headRadius) {
     ..drawCircle(center, outer, Paint()..color = const Color(0xFFFFFFFF))
     ..drawCircle(center, inner, Paint()..color = factGoldCheckColor);
 
-  final TextPainter painter = TextPainter(
-    text: const TextSpan(
-      text: '✓',
-      style: TextStyle(
-        fontSize: 9,
-        height: 1,
-        fontWeight: FontWeight.w900,
-        color: Color(0xFFFFFFFF),
-      ),
-    ),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  painter.paint(canvas, center - Offset(painter.width / 2, painter.height / 2));
+  // Gezeichnet und keine Schrift: `✓` fehlt in den Schriften der App.
+  canvas.drawPath(
+    Path()
+      ..moveTo(center.dx - 3.1, center.dy + 0.2)
+      ..lineTo(center.dx - 0.9, center.dy + 2.4)
+      ..lineTo(center.dx + 3.2, center.dy - 2.2),
+    Paint()
+      ..color = const Color(0xFFFFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.9
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round,
+  );
 }
 
 /// Die Sättigungsmatrix von CSS, `filter: saturate(s)`.
@@ -519,11 +537,6 @@ ColorFilter _saturationFilter(double s) => ColorFilter.matrix(<double>[
   0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s, 0, 0, //
   0, 0, 0, 1, 0, //
 ]);
-
-/// Die Entfärbungsmatrix von CSS, `filter: grayscale(g)`.
-///
-/// `grayscale(g)` ist in der Spezifikation dasselbe wie `saturate(1 - g)`.
-ColorFilter _grayscaleFilter(double g) => _saturationFilter(1 - g);
 
 /// Der Ring um den Kopf des Fakts, der unten in der Karte steht (P65).
 ///
@@ -552,25 +565,4 @@ void _paintTargetRing(Canvas canvas, Offset headCenter, double headRadius) {
       headRadius + 3,
       Paint()..color = FactMapColors.targetRingInner,
     );
-}
-
-/// Das Zeichen auf dem goldenen Ballon, blasser und entsättigt.
-void _paintGoldEmoji(
-  Canvas canvas,
-  String glyph,
-  Offset center,
-  double fontSize,
-) {
-  // `opacity: 0.8` und `filter: grayscale(0.38)` auf dem inneren Element.
-  // **Eine eigene Ebene ist hier nötig und beim Kopf nicht:** ein
-  // `colorFilter` am `Paint` wirkt nur auf einen Zeichenbefehl, und ein
-  // `TextPainter` malt mehrere. Die Deckkraft trägt die Ebene selbst.
-  canvas.saveLayer(
-    Rect.fromCircle(center: center, radius: fontSize),
-    Paint()
-      ..colorFilter = _grayscaleFilter(factGoldEmojiGrayscale)
-      ..color = const Color(0xFF000000).withValues(alpha: factGoldEmojiOpacity),
-  );
-  paintBalloonGlyph(canvas, glyph, center, fontSize);
-  canvas.restore();
 }

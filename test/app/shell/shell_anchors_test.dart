@@ -103,11 +103,11 @@ void main() {
       final wallet = registry.rectOf(ShellTab.collection.anchorId)!;
       final challenge = registry.rectOf(ShellTab.challenges.anchorId)!;
 
-      // Vier gleich breite Knöpfe in einer 800 Pixel breiten Testansicht,
-      // abzüglich 2 x 12 Seitenabstand der Leiste, 2 x 1 Rahmen und
-      // 2 x 6 Innenabstand: (800 - 24 - 2 - 12) / 4 = 190,5.
-      expect(wallet.width, closeTo(190.5, 0.01));
-      expect(challenge.width, closeTo(190.5, 0.01));
+      // Vier gleich breite Knöpfe. Die Testansicht ist 800 breit, dort hört die
+      // Leiste bei 520 auf (P143). Abzüglich 2 x 1 Rahmen und 2 x 6
+      // Innenabstand: (520 - 2 - 12) / 4 = 126,5.
+      expect(wallet.width, closeTo(126.5, 0.01));
+      expect(challenge.width, closeTo(126.5, 0.01));
       // Nebeneinander, in der Reihenfolge von `ShellTab`.
       expect(challenge.left, closeTo(wallet.right, 0.01));
       expect(wallet.top, challenge.top);

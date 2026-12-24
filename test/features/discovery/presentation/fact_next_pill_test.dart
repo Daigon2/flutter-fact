@@ -3,6 +3,8 @@ import 'package:fact_app/features/discovery/presentation/fact_next_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/symbols.dart';
+
 /// Die eingeklappte Karte „Nächster Fakt“ als reines Widget, P27c.
 /// `screen-map.jsx:5953-5980`.
 void main() {
@@ -54,7 +56,7 @@ void main() {
     expect(
       find.descendant(
         of: head,
-        matching: find.text(factCategoryStylesByKey['hist']!.emoji),
+        matching: findSymbol(factCategoryStylesByKey['hist']!.symbol),
       ),
       findsOneWidget,
     );

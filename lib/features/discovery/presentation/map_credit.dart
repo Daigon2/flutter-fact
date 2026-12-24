@@ -78,7 +78,12 @@ class _MapCreditState extends State<MapCredit>
     if (_fitsIn(cardLeft - MapCredit.sideGap - MapAttribution.sideInset)) {
       return (
         bottom: MapCredit.gap,
-        right: width - cardLeft + MapCredit.sideGap,
+        // Beim Drehen ist die Breite schon neu und die Lage der Pille noch alt
+        // (P143). Dann käme hier etwas Negatives heraus.
+        right: math.max(
+          MapAttribution.sideInset,
+          width - cardLeft + MapCredit.sideGap,
+        ),
         maxHeight: MapCredit.maxHeight,
       );
     }
