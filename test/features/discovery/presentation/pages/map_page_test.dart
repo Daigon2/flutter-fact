@@ -1100,7 +1100,7 @@ void main() {
         (Widget w) =>
             w is SingleChildRenderObjectWidget &&
             switch (w.child) {
-              Stack(:final List<Widget> children) =>
+              Visibility(child: Stack(:final List<Widget> children)) =>
                 children.single.key == const ValueKey<String>('figur'),
               _ => false,
             },

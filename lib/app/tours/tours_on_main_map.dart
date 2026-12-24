@@ -2,6 +2,8 @@
 /// Jagd.
 library;
 
+import 'package:fact_app/app/city/city_flows.dart';
+import 'package:fact_app/app/shell/planning_mode.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
@@ -15,6 +17,8 @@ import 'package:fact_app/features/discovery/presentation/notifiers/location_acce
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/tour_stop_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_guide.dart';
@@ -23,7 +27,8 @@ import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/presentation/tour_overlay.dart';
 import 'package:fact_app/features/tours/presentation/tour_underway.dart';
-import 'package:fact_app/features/tours/presentation/widgets/tour_start_options.dart';
+import 'package:fact_app/map/domain/map_spot_picker.dart';
+import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,10 +36,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Siehe Bibliothek.
 class ToursOnMainMap extends ConsumerWidget {
   /// Erzeugt die Ebene.
-  const ToursOnMainMap({required this.onPickOnMap, super.key});
-
-  /// Öffnet die Karte zum Zeigen.
-  final PickTourStart onPickOnMap;
+  const ToursOnMainMap({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,15 +62,25 @@ class ToursOnMainMap extends ConsumerWidget {
         ref.read(tourPlanningProvider.notifier).open();
       }
     });
-    return TourOverlay(
-      map: _link(ref),
-      isPlanning: ref.watch(mapModeProvider) == MapMode.tour,
-      onClose: () => _explore(ref),
-      onPickOnMap: onPickOnMap,
-      onPlanAgain: () =>
-          ref.read(mapModeProvider.notifier).select(MapMode.tour),
-      onAskLocation: () =>
-          reportDetached(_askLocation(ref), origin: 'tours.ask_location'),
+    final bool isPlanning = ref.watch(mapIsPlanningTourProvider);
+    return PlanningModeScope(
+      isPlanning: isPlanning,
+      child: TourOverlay(
+        map: _link(ref),
+        isPlanning: isPlanning,
+        mapTop: MapTopChrome.planningMapTop,
+        pinMap: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
+        attribution: const MapAttribution(),
+        onClose: () => _explore(ref),
+        onShowCities: () => reportDetached(
+          openCityOverview(context, ref),
+          origin: 'tours.show_cities',
+        ),
+        onPlanAgain: () =>
+            ref.read(mapModeProvider.notifier).select(MapMode.tour),
+        onAskLocation: () =>
+            reportDetached(_askLocation(ref), origin: 'tours.ask_location'),
+      ),
     );
   }
 

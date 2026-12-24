@@ -1,21 +1,25 @@
+import 'package:fact_app/app/shell/planning_mode.dart';
+import 'package:fact_app/core/widgets/step_sheet.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
+import 'package:fact_app/features/tours/presentation/tour_dots.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
-import 'package:fact_app/features/tours/presentation/widgets/tour_wish_sheet.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/tours/tour_answers.dart';
 import '../../features/tours/tour_fixtures.dart';
 import '../../support/app_fonts.dart';
 import 'tour_map_harness.dart';
@@ -57,30 +61,44 @@ void main() {
     // Auch wer den Modus auf anderem Weg stellt, sieht kein Blatt.
     phone.select(MapMode.tour);
     await tester.pump();
-    expect(find.byType(TourWishSheet), findsNothing);
+    expect(find.byType(StepSheet), findsNothing);
     expect(phone.device.read, isEmpty);
     expect(phone.container.exists(activeTourProvider), isFalse);
   });
 
-  testWidgets('ein Tipp auf „Rundgang“, ein Tipp auf „Planen“', (tester) async {
+  testWidgets('von „Rundgang“ durch drei Fragen bis zum Losgehen', (
+    tester,
+  ) async {
     await phone.pump(tester);
     await phone.walkTo(tester, 0);
     expect(find.text('Entdecken'), findsOneWidget);
-    await tester.tap(find.text('Rundgang'));
-    await tester.pump();
-    expect(find.byType(TourWishSheet), findsOneWidget);
-    await tester.tap(find.byKey(TourWishSheet.planKey));
-    await tester.pump();
+    Future<void> tap(String text) async {
+      await tester.tap(find.text(text));
+      await phone.settleSheet(tester);
+    }
+
+    await tap('Rundgang');
+    expect(find.text('Worauf hast du Lust?'), findsOneWidget);
+    expect(phone.container.read(planningModeProvider), isTrue);
+    await tap('Weiter');
+    await tap('Hier, wo ich bin');
+    await tap('Weiter');
     expect(phone.container.read(activeTourProvider), isA<TourProposed>());
 
     // Zurück bei „Entdecken“ erinnert ein Punkt an die Route.
-    phone.select(MapMode.factFinder);
-    await tester.pump();
-    expect(find.byType(TourWishSheet), findsNothing);
+    await tap('Entdecken');
+    expect(find.byType(StepSheet), findsNothing);
+    expect(phone.container.read(planningModeProvider), isFalse);
     expect(
       tester.widget<MapModeToggle>(find.byType(MapModeToggle)).tourReady,
       isTrue,
     );
+
+    await tap('Rundgang');
+    await tap('Losgehen');
+    expect(find.byType(StepSheet), findsNothing);
+    expect(find.byType(TourWalkCard), findsOneWidget);
+    expect(phone.container.read(planningModeProvider), isFalse);
   });
 
   testWidgets('die Knöpfe des Umschalters sind 48 hoch', (tester) async {
@@ -105,30 +123,47 @@ void main() {
     await phone.pump(tester);
     phone.select(MapMode.tour);
     await tester.pump();
-    expect(find.byType(TourWishSheet), findsOneWidget);
+    expect(find.byType(StepSheet), findsOneWidget);
     phone.container.read(huntSwitch.notifier).set(isRunning: true);
-    await tester.pump();
-    await tester.pump();
-    expect(find.byType(TourWishSheet), findsNothing);
+    await phone.settleSheet(tester);
+    expect(find.byType(StepSheet), findsNothing);
     expect(phone.container.read(mapModeProvider), MapMode.factFinder);
   });
 
-  testWidgets('RG6: die Vorschau hat die Karte für sich', (tester) async {
+  testWidgets('beim Einrichten gehört die Karte dem Rundgang', (tester) async {
     await phone.pump(tester);
     await phone.walkTo(tester, 0);
     bool isShown(String id) => phone.map.overlays.containsKey(id);
     await phone.paintUntil(tester, () => isShown(factOverlayId));
     expect(isShown(factOverlayId), isTrue);
     phone.select(MapMode.tour);
-    await tester.pump();
-    expect(isShown(factOverlayId), isTrue);
-    phone.planning.plan();
+    await phone.settleSheet(tester);
+    await phone.paintUntil(tester, () => isShown(tourDotsOverlayId));
+    expect(phone.map.overlays.keys, <String>[tourDotsOverlayId]);
+    phone.planning.answerAll();
     await phone.paintUntil(tester, () => isShown(tourStopsOverlayId));
-    expect(phone.map.overlays.keys, <String>[tourStopsOverlayId]);
+    expect(isShown(factOverlayId), isFalse);
     phone.select(MapMode.factFinder);
-    await tester.pump();
-    expect(isShown(factOverlayId), isTrue);
-    expect(isShown(tourStopsOverlayId), isFalse);
+    await phone.settleSheet(tester);
+    expect(phone.map.overlays.keys, <String>[factOverlayId]);
+  });
+
+  testWidgets('der Nachweis der Karte ist beim Einrichten zu sehen', (
+    tester,
+  ) async {
+    await phone.pump(tester);
+    phone.select(MapMode.tour);
+    await phone.settleSheet(tester);
+    final double sheet = tester.getTopLeft(find.byKey(StepSheet.surfaceKey)).dy;
+    expect(
+      tester
+          .widgetList(find.byType(MapAttribution))
+          .map((Widget credit) => tester.getRect(find.byWidget(credit)).bottom)
+          .where((double bottom) => bottom <= sheet),
+      hasLength(1),
+    );
+    // Und eine Vorlesehilfe findet ihn einmal, nicht zweimal.
+    expect(find.semantics.byLabel(RegExp('OpenStreetMap')), findsOneWidget);
   });
 
   testWidgets('RG6: beim Planen springt nichts auf', (tester) async {
@@ -160,7 +195,10 @@ void main() {
       // Nur eine Karte unten.
       expect(find.byType(LocationPrimeCard), findsNothing);
       expect(phone.permission.requests, 0);
-      await tester.tap(find.text('📍 Mein Standort'));
+      await phone.settleSheet(tester);
+      phone.planning.next();
+      await phone.settleSheet(tester);
+      await tester.tap(find.text('Standort freigeben'));
       await tester.pump();
       expect(phone.permission.requests, 1);
     });
@@ -196,8 +234,10 @@ void main() {
       await phone.pump(tester);
       await tester.pump();
       phone.select(MapMode.tour);
-      await tester.pump();
-      await tester.tap(find.text('📍 Mein Standort'));
+      await phone.settleSheet(tester);
+      phone.planning.next();
+      await phone.settleSheet(tester);
+      await tester.tap(find.text('Standort freigeben'));
       await tester.pump();
       expect(phone.permission.requests, 0);
       expect(phone.permission.openedFor, hasLength(1));
