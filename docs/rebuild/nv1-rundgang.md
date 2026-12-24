@@ -185,7 +185,7 @@ Diese Regeln gehen vor, wo der Prototyp etwas anderes tut. Fertige Routen entfal
   792), bleibt er dort. Umhängen würde den Weg verlängern.
 - **Zu wenig Zeit ist nicht zu wenige Geschichten (E-432).** Bei 30 Minuten blieben 189 von 264
   Startpunkten unter drei Stopps, 182 davon hatten mit mehr Zeit genug. Der Planer probiert darum
-  60, 90, 120, 180 und 240 Minuten, soweit länger als gewünscht:
+  Längeres in Zehnerschritten bis 240 Minuten (seit P133, vorher nur 60, 90, 120, 180 und 240):
   `TooFewStories(found, enoughFromMinutes)`. Nur bei `null` steht der Satz über zu wenige Geschichten.
 - **`TourPlan` trägt alles, was `editTour` braucht:** Start, Minuten, Themen, Stopps in Reihenfolge und
   die entfernten Nummern. „+ 1“ holt nichts Entferntes zurück. Erst „Neu planen“ vergisst sie.

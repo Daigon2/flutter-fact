@@ -28,6 +28,8 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'Kleidung für deinen Avatar, Rahmen, Sticker und Extras',
       now: 'Kleidung für deinen Avatar, Rahmen und Extras',
     ),
+    // P133: kürzer, und so spricht auch jemand.
+    'tour.genre.people.label': (was: 'Persönlichkeit', now: 'Menschen'),
   },
   AppLanguage.en: <String, ({String was, String now})>{
     'audio.dialog.activate': (was: 'Activate', now: 'Turn on'),

@@ -2,32 +2,28 @@
 /// (RG5, RG6; `docs/rebuild/nv1-rundgang.md` 4c).
 library;
 
-import 'package:fact_app/features/city/application/current_city_providers.dart';
+import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
-import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_candidates.dart';
+import 'package:fact_app/features/tours/application/tour_first_choice.dart';
+import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planner.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/application/tour_start_spots.dart';
+import 'package:fact_app/features/tours/domain/value_objects/tour_choice.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Der Regler geht von einer halben Stunde bis vier Stunden, in Zehnern. Fünf
-/// füllt der Planer nicht mehr.
+/// Der Regler geht von einer halben Stunde bis [tourLongestMinutes].
 const int tourShortestMinutes = 30;
-
-/// Siehe [tourShortestMinutes].
-const int tourLongestMinutes = 240;
-
-/// Ein Tipp auf Plus oder Minus.
-const int tourMinutesStep = 10;
 
 /// Die Schnellwahl.
 const List<int> tourMinutesPresets = <int>[60, 90, 120, 180];
@@ -65,6 +61,7 @@ final class TourPlanning {
   const TourPlanning({
     this.step = TourStep.wish,
     this.minutes = 90,
+    this.wantsHighlights = false,
     this.topics = const <FactTopic>{},
     this.start,
     this.startName,
@@ -82,7 +79,10 @@ final class TourPlanning {
   /// Die gewünschte Zeit.
   final int minutes;
 
-  /// Die gewünschten Themen, leer heißt alle.
+  /// Ob Highlights gewählt sind.
+  final bool wantsHighlights;
+
+  /// Die gewünschten Themen. Ist auch [wantsHighlights] aus, heißt leer alles.
   final Set<FactTopic> topics;
 
   /// Der gewählte Startpunkt. `null` heißt eigener Standort, und ohne
@@ -117,6 +117,7 @@ final class TourPlanning {
   TourPlanning copyWith({
     TourStep? step,
     int? minutes,
+    bool? wantsHighlights,
     Set<FactTopic>? topics,
     TooFewStories? tooFew,
     TourPlanningNotice? notice,
@@ -126,6 +127,7 @@ final class TourPlanning {
   }) => TourPlanning(
     step: step ?? this.step,
     minutes: minutes ?? this.minutes,
+    wantsHighlights: wantsHighlights ?? this.wantsHighlights,
     topics: topics ?? this.topics,
     start: start,
     startName: startName,
@@ -139,6 +141,7 @@ final class TourPlanning {
   /// Eine Kopie mit anderem Startpunkt, zurück auf dem Planungsblatt.
   TourPlanning startingAt(TourStart? start, {String? name}) => TourPlanning(
     minutes: minutes,
+    wantsHighlights: wantsHighlights,
     topics: topics,
     start: start,
     startName: name,
@@ -162,20 +165,21 @@ enum TourProposalStand {
   outdated,
 }
 
-/// Alles, was gerade Stopp werden kann. Leer, solange die Fakten laden.
-final Provider<List<Fact>> tourCandidatesProvider = Provider<List<Fact>>(
-  (ref) => tourCandidates(
-    ref.watch(allFactsProvider).value ?? const <Fact>[],
-    collected: ref.watch(collectedFactsProvider).toSet(),
-  ),
-);
-
 /// Besitzer von [TourPlanning].
 class TourPlanningNotifier extends Notifier<TourPlanning> {
+  /// Ob Highlights und Themen noch von allein gewählt werden dürfen. Nach der
+  /// ersten eigenen Wahl nicht mehr, bis der nächste Rundgang ansteht.
+  bool _isFirstChoiceDue = true;
+
+  /// Wartet auf die Fakten, um [_chooseFirst] nachzuholen.
+  ProviderSubscription<AsyncValue<List<Fact>>>? _awaitedFacts;
+
   @override
   TourPlanning build() {
     // Ein anderes Konto fängt von vorn an.
     ref.watch(tourAccountProvider);
+    _isFirstChoiceDue = true;
+    _awaitedFacts = null;
     return const TourPlanning();
   }
 
@@ -187,13 +191,50 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
       state = TourPlanning(
         step: TourStep.route,
         minutes: plan.minutes,
+        wantsHighlights: plan.highlights.isNotEmpty,
         topics: plan.topics,
         start: plan.start.kind == TourStartKind.own ? null : plan.start,
         startName: isKnown ? state.startName : null,
         hasEdits: state.hasEdits || plan.removed.isNotEmpty,
       );
+      _isFirstChoiceDue = false;
     } else {
       state = state.copyWith(step: TourStep.wish);
+      _chooseFirst();
+    }
+  }
+
+  /// Wählt vor, was [tourFirstChoice] sagt. Laden die Fakten noch, dann sobald
+  /// sie da sind.
+  void _chooseFirst() {
+    if (!ref.read(allFactsProvider).hasValue) {
+      _awaitedFacts ??= ref.listen(allFactsProvider, (
+        _,
+        AsyncValue<List<Fact>> next,
+      ) {
+        if (next.hasValue) {
+          _awaitedFacts?.close();
+          _awaitedFacts = null;
+          _chooseFirst();
+        }
+      });
+      return;
+    }
+    // Ein wiederhergestellter Vorschlag bringt seinen eigenen Wunsch mit.
+    if (ref.read(activeTourProvider) is TourProposed) {
+      return;
+    }
+    if (_isFirstChoiceDue) {
+      _isFirstChoiceDue = false;
+      final TourFirstChoice first = tourFirstChoice(ref);
+      state = state.copyWith(
+        wantsHighlights: first.wantsHighlights,
+        topics: first.topics,
+      );
+    } else if (state.wantsHighlights &&
+        !ref.read(tourOffersHighlightsProvider)) {
+      // Das Feld ist weg, also ließe es sich nicht mehr abwählen.
+      state = state.copyWith(wantsHighlights: false);
     }
   }
 
@@ -230,14 +271,23 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
     ),
   );
 
+  /// Wählt Highlights an oder ab.
+  void toggleHighlights() {
+    _isFirstChoiceDue = false;
+    _wish(state.copyWith(wantsHighlights: !state.wantsHighlights));
+  }
+
   /// Wählt ein Thema an oder ab.
-  void toggleTopic(FactTopic topic) => _wish(
-    state.copyWith(
-      topics: state.topics.contains(topic)
-          ? state.topics.difference(<FactTopic>{topic})
-          : <FactTopic>{...state.topics, topic},
-    ),
-  );
+  void toggleTopic(FactTopic topic) {
+    _isFirstChoiceDue = false;
+    _wish(
+      state.copyWith(
+        topics: state.topics.contains(topic)
+            ? state.topics.difference(<FactTopic>{topic})
+            : <FactTopic>{...state.topics, topic},
+      ),
+    );
+  }
 
   /// Beginnt am eigenen Standort.
   void chooseOwn() => _wish(state.startingAt(null));
@@ -266,11 +316,19 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
       return;
     }
     switch (planTour(
-      TourWish(start: start, minutes: state.minutes, topics: state.topics),
+      TourWish(
+        start: start,
+        minutes: state.minutes,
+        topics: state.topics,
+        highlights: state.wantsHighlights
+            ? ref.read(tourHighlightIdsProvider)
+            : const <FactId>{},
+      ),
       ref.read(tourCandidatesProvider),
     )) {
       case TourPlanned(plan: final TourPlan plan):
         ref.read(activeTourProvider.notifier).propose(plan);
+        _rememberChoice();
         state = state.copyWith(
           step: stays ? null : TourStep.route,
           notice: notice,
@@ -280,6 +338,21 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
         state = state.copyWith(step: TourStep.wish, tooFew: tooFew);
     }
   }
+
+  /// Die Wahl gilt beim nächsten Rundgang wieder.
+  void _rememberChoice() => reportDetached(
+    ref
+        .read(tourChoiceStoreForAccountProvider(ref.read(tourAccountProvider)))
+        .write(
+          TourChoice(
+            hasHighlights: state.wantsHighlights,
+            topics: <String>{
+              for (final FactTopic topic in state.topics) topic.name,
+            },
+          ),
+        ),
+    origin: 'tours.tour_choice_store',
+  );
 
   /// „Hier neu planen“, wenn der Startpunkt zu weit weg ist.
   void replanHere() {
@@ -297,12 +370,13 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
     final TourSetOff result = ref.read(activeTourProvider.notifier).setOff();
     if (result.started) {
       state = TourPlanning(leftOut: result.alreadyCollected);
+      _isFirstChoiceDue = true;
     } else if (result.alreadyCollected > 0) {
       plan(notice: TourPlanningNotice.allCollected);
     }
   }
 
-  /// Nimmt einen Stopp heraus. Der letzte bleibt.
+  /// Nimmt einen Stopp heraus, bis [tourMinStops] übrig sind.
   void remove(FactId id) => _edit(RemoveTourStop(id));
 
   /// „+ 1 Stopp“.
@@ -364,6 +438,7 @@ final Provider<TourProposalStand> tourProposalStandProvider =
       };
       if (!hasSameStart ||
           wish.minutes != plan.minutes ||
+          wish.wantsHighlights != plan.highlights.isNotEmpty ||
           !_sameSet(wish.topics, plan.topics)) {
         return TourProposalStand.outdated;
       }
@@ -390,7 +465,12 @@ final _replannedProvider = Provider.autoDispose.family<Set<FactId>?, TourPlan>((
     return <FactId>{for (final Fact stop in plan.stops) stop.id};
   }
   final TourProposal again = planTour(
-    TourWish(start: plan.start, minutes: plan.minutes, topics: plan.topics),
+    TourWish(
+      start: plan.start,
+      minutes: plan.minutes,
+      topics: plan.topics,
+      highlights: plan.highlights,
+    ),
     ref.watch(tourCandidatesProvider),
   );
   return again is TourPlanned
@@ -405,8 +485,7 @@ typedef TourSpotChoice = ({TourStartSpot spot, int stories});
 /// mit Geschichten ringsum, die meisten zuerst, dann nach Kennung.
 final Provider<List<TourSpotChoice>> tourSpotChoicesProvider =
     Provider<List<TourSpotChoice>>((ref) {
-      final City? city =
-          ref.watch(positionCityProvider) ?? ref.watch(currentCityProvider);
+      final City? city = ref.watch(tourCityProvider);
       if (city == null) {
         return const <TourSpotChoice>[];
       }
