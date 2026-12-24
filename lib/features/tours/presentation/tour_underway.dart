@@ -4,6 +4,8 @@ library;
 
 import 'dart:async';
 
+import 'package:fact_app/core/anchors/anchor_id.dart';
+import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -77,6 +79,7 @@ class TourUnderway extends ConsumerStatefulWidget {
     required this.map,
     required this.onPlanAgain,
     required this.onAskLocation,
+    this.cardAnchor,
     super.key,
   });
 
@@ -88,6 +91,9 @@ class TourUnderway extends ConsumerStatefulWidget {
 
   /// Fragt nach dem Standort oder öffnet die Einstellungen.
   final VoidCallback onAskLocation;
+
+  /// Unter welcher Kennung sich meldet, was unten steht.
+  final AnchorId? cardAnchor;
 
   /// „Auslassen“.
   static const Key skipKey = Key('tour-skip');
@@ -231,7 +237,13 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
           if (walk != null && widget.map.wayTo == null)
             TourWalkLine(walk: walk),
           if (bottom != null)
-            Align(alignment: Alignment.bottomCenter, child: bottom),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: switch (widget.cardAnchor) {
+                null => bottom,
+                final AnchorId id => AnchorTarget(anchorId: id, child: bottom),
+              },
+            ),
         ],
       ),
     );

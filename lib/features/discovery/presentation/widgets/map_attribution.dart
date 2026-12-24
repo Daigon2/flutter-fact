@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fact_app/core/anchors/anchor_id.dart';
+import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -28,29 +30,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `map_credit_button.dart` (E-248).
 class MapAttribution extends ConsumerStatefulWidget {
   /// Erzeugt den Nachweis.
-  const MapAttribution({super.key});
+  const MapAttribution({this.anchorId, super.key});
+
+  /// Unter welcher Kennung sich meldet, was von ihm zu sehen ist.
+  final AnchorId? anchorId;
 
   /// So lange steht der Text, bevor er zum „i“ wird. Kürzer erlauben es die
   /// Regeln der OSM Foundation nicht.
   static const Duration readingTime = Duration(seconds: 5);
 
-  /// Die Kartendaten, in der Kurzform, die OpenStreetMap selbst nennt.
-  static const String dataCredit = '© OpenStreetMap';
+  /// Die Kartendaten, in der Kurzform, die OpenStreetMap selbst nennt. Mit
+  /// festem Leerzeichen: das Zeichen steht nie allein am Zeilenende.
+  static const String dataCredit = '©\u00A0OpenStreetMap';
 
   /// Das Kachelschema. Seine Lizenz verlangt die Nennung.
-  static const String schemaCredit = '© OpenMapTiles';
+  static const String schemaCredit = '©\u00A0OpenMapTiles';
 
   /// Der Dienst hinter dem Fußweg zu einem Ziel (P41) und über einen ganzen
   /// Rundgang (P142). Seine Bedingungen verlangen die Nennung, sobald ein Weg
   /// von ihm zu sehen ist; OpenStreetMap als Quelle der Daten steht ohnehin da.
-  static const String routeCredit = '© openrouteservice by HeiGIT';
+  static const String routeCredit = '©\u00A0openrouteservice by HeiGIT';
 
-  /// Abstand über der Tab-Leiste.
-  static const double bottomGap = 4;
-
-  /// So hoch darf er höchstens werden, wo über ihm Karten und Pillen stehen.
-  /// Die beginnen 70 über der Tab-Leiste (`FactTeaserCard.bottomOffsetFor`).
-  static const double maxHeight = 60;
+  /// So groß ist das „i“.
+  static const double infoSize = 22;
 
   static const EdgeInsets _padding = EdgeInsets.symmetric(
     horizontal: 4,
@@ -61,6 +63,36 @@ class MapAttribution extends ConsumerStatefulWidget {
   /// (`FloatingTabBar.sideInset`).
   static const double sideInset = 12;
 
+  static final TextStyle _style = FactTypography.bodyText.copyWith(
+    fontSize: 10,
+    height: 1.3,
+  );
+
+  static String _label({required bool showsRoute}) =>
+      '${showsRoute ? '$routeCredit · ' : ''}$dataCredit · $schemaCredit';
+
+  /// Ob auch der längste Text in der Schrift des Geräts in [room] passt.
+  static bool fitsIn(BuildContext context, Size room) {
+    final double width = room.width - _padding.horizontal;
+    if (width <= 0) {
+      return false;
+    }
+    final TextPainter painter = TextPainter(
+      text: TextSpan(
+        text: _label(showsRoute: true),
+        style: DefaultTextStyle.of(context).style.merge(_style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout(maxWidth: width);
+    final bool fits =
+        painter.height <= room.height - _padding.vertical &&
+        painter.minIntrinsicWidth <= width;
+    painter.dispose();
+    return fits;
+  }
+
   @override
   ConsumerState<MapAttribution> createState() => _MapAttributionState();
 }
@@ -68,6 +100,10 @@ class MapAttribution extends ConsumerStatefulWidget {
 class _MapAttributionState extends ConsumerState<MapAttribution> {
   bool _isOpen = true;
   Timer? _closing;
+
+  /// Text und „i“ teilen sich eine Kennung. Beim Wechsel zieht sie um, statt
+  /// sich doppelt anzumelden.
+  final GlobalKey _visible = GlobalKey();
 
   @override
   void initState() {
@@ -147,17 +183,12 @@ class _MapAttributionState extends ConsumerState<MapAttribution> {
       return _InfoButton(
         label: strings.text('map.attribution.show'),
         onTap: _show,
+        visibleKey: _visible,
+        anchorId: widget.anchorId,
       );
     }
-    final String label =
-        '${showsRoute ? '${MapAttribution.routeCredit} · ' : ''}'
-        '${MapAttribution.dataCredit} · '
-        '${MapAttribution.schemaCredit}';
-    final TextStyle style = FactTypography.bodyText.copyWith(
-      fontSize: 10,
-      height: 1.3,
-      color: colors.ink2,
-    );
+    final String label = MapAttribution._label(showsRoute: showsRoute);
+    final TextStyle style = MapAttribution._style.copyWith(color: colors.ink2);
     return Semantics(
       link: true,
       container: true,
@@ -176,7 +207,9 @@ class _MapAttributionState extends ConsumerState<MapAttribution> {
               alignment: Alignment.bottomLeft,
               widthFactor: 1,
               heightFactor: 1,
-              child: DecoratedBox(
+              child: _Visible(
+                key: _visible,
+                anchorId: widget.anchorId,
                 decoration: BoxDecoration(
                   color: colors.surface.withValues(alpha: 0.9),
                   borderRadius: const BorderRadius.all(Radius.circular(6)),
@@ -189,6 +222,7 @@ class _MapAttributionState extends ConsumerState<MapAttribution> {
                   child: Text(
                     label,
                     textScaler: TextScaler.noScaling,
+                    textWidthBasis: TextWidthBasis.longestLine,
                     style: style.copyWith(
                       fontSize: fittingFontSize(
                         context,
@@ -214,10 +248,17 @@ class _MapAttributionState extends ConsumerState<MapAttribution> {
 
 /// Das „i“, das den Nachweis wieder aufklappt.
 class _InfoButton extends StatelessWidget {
-  const _InfoButton({required this.label, required this.onTap});
+  const _InfoButton({
+    required this.label,
+    required this.onTap,
+    required this.visibleKey,
+    required this.anchorId,
+  });
 
   final String label;
   final VoidCallback onTap;
+  final GlobalKey visibleKey;
+  final AnchorId? anchorId;
 
   @override
   Widget build(BuildContext context) {
@@ -235,13 +276,15 @@ class _InfoButton extends StatelessWidget {
           dimension: 48,
           child: Align(
             alignment: Alignment.bottomLeft,
-            child: DecoratedBox(
+            child: _Visible(
+              key: visibleKey,
+              anchorId: anchorId,
               decoration: BoxDecoration(
                 color: colors.surface.withValues(alpha: 0.9),
                 shape: BoxShape.circle,
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(3),
+              child: SizedBox.square(
+                dimension: MapAttribution.infoSize,
                 child: Icon(
                   Icons.info_outline_rounded,
                   size: 16,
@@ -253,5 +296,28 @@ class _InfoButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Der helle Grund, gemessen unter [anchorId]. Die Tippfläche darum ist größer.
+class _Visible extends StatelessWidget {
+  const _Visible({
+    required this.anchorId,
+    required this.decoration,
+    required this.child,
+    super.key,
+  });
+
+  final AnchorId? anchorId;
+  final BoxDecoration decoration;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget box = DecoratedBox(decoration: decoration, child: child);
+    return switch (anchorId) {
+      null => box,
+      final AnchorId id => AnchorTarget(anchorId: id, child: box),
+    };
   }
 }
