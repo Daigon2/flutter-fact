@@ -36,6 +36,13 @@ class FakeLocationPermissionService implements LocationPermissionService {
   /// Wie oft das System gefragt wurde.
   int requests = 0;
 
+  /// Wie lange die Person vor der Frage sitzt. Null heißt: das System hat gar
+  /// nicht gefragt und antwortet sofort.
+  Duration thinksFor = Duration.zero;
+
+  final StreamController<void> _serviceChanges =
+      StreamController<void>.broadcast();
+
   /// Für welchen Grund die Einstellungen geöffnet wurden.
   final List<DeviceLocationAccess> openedFor = <DeviceLocationAccess>[];
 
@@ -46,8 +53,20 @@ class FakeLocationPermissionService implements LocationPermissionService {
   Future<DeviceLocationAccess> checkAccess() async => access;
 
   @override
+  Stream<void> serviceChanges() => _serviceChanges.stream;
+
+  /// Jemand schaltet die Ortung des Geräts, danach gilt [next].
+  void switchService(DeviceLocationAccess next) {
+    access = next;
+    _serviceChanges.add(null);
+  }
+
+  @override
   Future<DeviceLocationAccess> requestAccess() async {
     requests++;
+    if (thinksFor > Duration.zero) {
+      await Future<void>.delayed(thinksFor);
+    }
     access = answer;
     return answer;
   }

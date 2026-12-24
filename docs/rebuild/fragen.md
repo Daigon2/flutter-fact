@@ -940,6 +940,24 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   **Empfehlung:** ja.
 - **J217 Ein endgültiges Nein neben „Verbessern lassen“?** Heute bekommt auch Werbung „Überarbeite
   sie und schick sie wieder ab“. **Empfehlung:** ja, braucht eine kleine Änderung am Server.
+- **J218 Tablets im Play Store vorerst ausschließen?** Die App läuft dort, aber mit winziger
+  Schrift und gedehnten Seiten. **Empfehlung:** ja, das lässt sich jederzeit zurücknehmen.
+- **J219 Darf die Ortung in Reisebuch und Profil nach zwei Minuten ruhen?** Nicht bei Audio,
+  Rundgang, Rallye, Schnitzeljagd oder gekaufter Spur. **Empfehlung:** ja, aber erst nach einer
+  Messung am echten Handy, wie viel Akku es spart und wie lange die Ortung danach braucht.
+- **J222 „Passwort ändern“ im Profil?** Heute muss man sich dafür abmelden und „Vergessen?“
+  antippen. **Empfehlung:** ja.
+- **J223 `fun_fact` ist als Name gesperrt,** weil „fact“ als eigenes Wort zählt. **Empfehlung:** so
+  lassen.
+- **J226 Text, wenn das Konto schon geschlossen, aber noch nicht ganz gelöscht ist (P79)?** Er steht
+  im Entwurf PR #130. **Empfehlung:** so lassen.
+- **J227 Mit dem Konto verschwinden auch alle Sperren gegen diese Person.** Wer sie blockiert
+  hatte, sieht ihre namenlosen Geschichten wieder. **Empfehlung:** in Ordnung.
+- **J228 Liest einmal in der Woche jemand die Geschichten gelöschter Konten auf Namen im Text
+  durch?** **Empfehlung:** ja, das Löschen wartet nicht darauf.
+- **J229 Die Seite zum Löschen verspricht, dass „jeder Verweis“ verschwindet.** Eine Kontonummer ohne
+  Person bleibt an veröffentlichten Geschichten. **Empfehlung:** den Satz ändern, sobald Dairen D74
+  und D78 beantwortet hat.
 - **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
   gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
   **Empfehlung:** C, kein neues Paket nötig.

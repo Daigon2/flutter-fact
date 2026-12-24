@@ -255,18 +255,61 @@ void main() {
     ]);
   });
 
-  testWidgets('Ortung aus: derselbe Text, Tipp in die Ortungseinstellungen', (
+  testWidgets('Ortung aus: eigener Satz, Tipp in die Ortungseinstellungen', (
     tester,
   ) async {
     await pumpLayer(tester, access: DeviceLocationAccess.serviceOff);
 
-    expect(find.text(strings.text('map.gps.denied')), findsOneWidget);
+    // E-677: „erlauben“ wäre falsch, erlaubt war es ja.
+    expect(find.text(strings.text('map.gps.denied')), findsNothing);
+    expect(find.text(strings.text('map.gps.serviceOff')), findsOneWidget);
     await tester.tap(find.byType(GpsStatusPill));
     await tester.pump();
     expect(permissions.openedFor, <DeviceLocationAccess>[
       DeviceLocationAccess.serviceOff,
     ]);
   });
+
+  testWidgets('nur ungefähr erlaubt: ein Satz, und der Tipp fragt nach dem '
+      'genauen Standort (E-676)', (tester) async {
+    permissions.answer = DeviceLocationAccess.granted;
+    await pumpLayer(tester, access: DeviceLocationAccess.approximate);
+
+    expect(find.text(strings.text('map.gps.searching')), findsNothing);
+    expect(find.text(strings.text('map.gps.approximate')), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byType(GpsStatusPill)),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+
+    await tester.tap(find.byType(GpsStatusPill));
+    await tester.pumpAndSettle();
+    expect(permissions.requests, 1);
+    expect(find.text(strings.text('map.gps.approximate')), findsNothing);
+  });
+
+  for (final AppLanguage language in AppLanguage.values) {
+    for (final DeviceLocationAccess access in <DeviceLocationAccess>[
+      DeviceLocationAccess.approximate,
+      DeviceLocationAccess.serviceOff,
+    ]) {
+      testWidgets('dreifache Schrift auf 320 Pixeln: der Satz zu '
+          '${access.name} passt (${language.code})', (tester) async {
+        tester.view
+          ..physicalSize = const Size(320, 640)
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(top: 24, bottom: 100);
+        tester.platformDispatcher.textScaleFactorTestValue = 3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpLayer(tester, access: access, language: language);
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(GpsStatusPill), findsOneWidget);
+        expectNoBrokenWords(tester, within: find.byType(GpsStatusPill));
+      });
+    }
+  }
 
   testWidgets('mit Position verschwindet die Pille', (tester) async {
     final StreamingFakeLocationService positions =
@@ -302,6 +345,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GpsStatusPill), findsNothing);
+
+    // E-677: unterwegs ausgeschaltet. Die Figur steht noch da, der Hinweis
+    // kommt trotzdem, und er geht von selbst.
+    permissions.switchService(DeviceLocationAccess.serviceOff);
+    await tester.pump(LocationAccessNotifier.serviceSettles);
+    await tester.pump();
+    expect(find.text(strings.text('map.gps.serviceOff')), findsOneWidget);
+
+    permissions.switchService(DeviceLocationAccess.granted);
+    await tester.pump(LocationAccessNotifier.serviceSettles);
+    await tester.pump();
+    expect(find.byType(GpsStatusPill), findsNothing);
+    expect(positions.hasListener, isTrue);
   });
 
   testWidgets('die Pille rückt mit der Statusleiste nach unten (E-113)', (

@@ -1,5 +1,6 @@
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
@@ -164,9 +165,9 @@ class PuzzleView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _Message(
-          text: strings.text(
-            failed ? 'puzzle.loadFailed' : 'puzzle.notInLanguage',
-          ),
+          text: failed
+              ? ref.watch(failedTextProvider('puzzle.loadFailed'))
+              : strings.text('puzzle.notInLanguage'),
         ),
         if (failed)
           PrimaryButton(

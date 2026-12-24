@@ -204,7 +204,10 @@ void main() {
     await tester.tap(find.byKey(ShowcaseCard.pickKey('collector')));
     await tester.pumpAndSettle();
     expect(
-      find.text('Your showcase couldn’t be saved. Are you online?'),
+      find.text(
+        'Your showcase couldn’t be saved. '
+        'That’s on our side, not your connection.',
+      ),
       findsWidgets,
     );
   });
