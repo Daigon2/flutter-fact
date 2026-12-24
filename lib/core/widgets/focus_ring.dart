@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+import 'dart:ui' show FlutterView;
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
@@ -195,7 +197,8 @@ class _RingPainter extends CustomPainter {
 }
 
 /// Die Reihenfolge von Flutter, nur ohne das, was gerade kein Finger trifft:
-/// andere Tabs, weggeklappte Leisten, gesperrte Seiten.
+/// andere Tabs, weggeklappte Leisten, gesperrte Seiten, Ballons hinter einer
+/// Karte oder neben dem Bildschirm.
 class ReachableFocusPolicy extends ReadingOrderTraversalPolicy {
   /// Erzeugt sie.
   ReachableFocusPolicy();
@@ -210,7 +213,9 @@ class ReachableFocusPolicy extends ReadingOrderTraversalPolicy {
   ], currentNode);
 
   static bool _isReachable(FocusNode node) {
-    RenderObject? at = node.context?.findRenderObject();
+    final BuildContext? context = node.context;
+    final RenderObject? box = context?.findRenderObject();
+    RenderObject? at = box;
     while (at != null) {
       if (at is RenderOffstage && at.offstage ||
           at is RenderIgnorePointer && at.ignoring ||
@@ -219,6 +224,49 @@ class ReachableFocusPolicy extends ReadingOrderTraversalPolicy {
       }
       at = at.parent;
     }
-    return true;
+    // Was in einer Liste steckt, rollt beim Wählen noch hervor.
+    return context == null ||
+        box is! RenderBox ||
+        !box.hasSize ||
+        Scrollable.maybeOf(context) != null ||
+        _isInSight(box, View.of(context));
+  }
+
+  /// Liegt [box] auf dem Bildschirm und frei? Neun Stellen genügen: Was nur an
+  /// einem Zipfel hervorschaut, darf fehlen. Nimmt [box] selbst an keiner davon
+  /// einen Finger an, etwa ein kleines Zeichen mit viel Luft, bleibt es dabei.
+  static bool _isInSight(RenderBox box, FlutterView view) {
+    final Rect seen = (box.localToGlobal(Offset.zero) & box.size).intersect(
+      Offset.zero & view.physicalSize / view.devicePixelRatio,
+    );
+    if (seen.width <= 0 || seen.height <= 0) {
+      return false;
+    }
+    bool isCovered = false;
+    for (final double x in const <double>[0, -0.8, 0.8]) {
+      for (final double y in const <double>[0, -0.8, 0.8]) {
+        final Offset at = seen.topLeft + Alignment(x, y).alongSize(seen.size);
+        if (!box.hitTest(BoxHitTestResult(), position: box.globalToLocal(at))) {
+          continue;
+        }
+        isCovered = true;
+        final HitTestResult result = HitTestResult();
+        WidgetsBinding.instance.hitTestInView(result, at, view.viewId);
+        if (result.path.any(
+          (HitTestEntry entry) => _isWithin(entry.target, box),
+        )) {
+          return true;
+        }
+      }
+    }
+    return !isCovered;
+  }
+
+  static bool _isWithin(HitTestTarget target, RenderBox box) {
+    RenderObject? at = target is RenderObject ? target : null;
+    while (at != null && at != box) {
+      at = at.parent;
+    }
+    return at == box;
   }
 }

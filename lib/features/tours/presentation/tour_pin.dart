@@ -109,11 +109,13 @@ class _TourPinState extends ConsumerState<TourPin> {
   /// So weit reicht die Karte unter das Blatt, wegen dessen runder Ecken.
   static const double _overlap = 28;
 
-  /// Meldet sich die Karte bis dahin nicht, ist sie trotzdem zu sehen.
-  static const Duration _patience = Duration(milliseconds: 1500);
+  /// Meldet sich die Karte bis dahin nicht, ist sie trotzdem zu sehen. Am
+  /// Emulator braucht sie knapp zwei Sekunden (P146).
+  static const Duration _patience = Duration(seconds: 4);
 
   late final MapHost _host;
   late final StreamSubscription<MapCameraView> _settled;
+  late final StreamSubscription<void> _drawn;
   late final Timer _waiting;
 
   /// Die Höhe gilt, wie sie beim Erscheinen war. Sonst rutschte der Ort unter
@@ -125,10 +127,11 @@ class _TourPinState extends ConsumerState<TourPin> {
   void initState() {
     super.initState();
     _host = ref.read(mapHostProvider);
-    _settled = widget.picker.settled.listen((MapCameraView view) {
-      _moveMainMap(view, isCalm: true);
-      _show();
-    });
+    _settled = widget.picker.settled.listen(
+      (MapCameraView view) => _moveMainMap(view, isCalm: true),
+    );
+    // Nicht schon, wenn die Kamera steht: Da ist die Fläche noch leer.
+    _drawn = widget.picker.drawn.listen((_) => _show());
     _waiting = Timer(_patience, _show);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -144,6 +147,7 @@ class _TourPinState extends ConsumerState<TourPin> {
   void dispose() {
     _waiting.cancel();
     unawaited(_settled.cancel());
+    unawaited(_drawn.cancel());
     super.dispose();
   }
 

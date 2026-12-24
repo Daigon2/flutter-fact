@@ -125,6 +125,33 @@ void main() {
     }
   });
 
+  testWidgets('was hinter etwas anderem oder neben dem Bildschirm liegt, lässt '
+      'Tab aus (P146)', (WidgetTester tester) async {
+    await show(
+      tester,
+      Stack(
+        children: <Widget>[
+          Positioned(top: 0, child: button('frei', () {})),
+          Positioned(top: 100, child: button('verdeckt', () {})),
+          Positioned(top: 190, child: button('halb', () {})),
+          Positioned(top: 900, child: button('unten raus', () {})),
+          Positioned(
+            top: 100,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {},
+              child: const SizedBox(width: 300, height: 100),
+            ),
+          ),
+        ],
+      ),
+    );
+    for (final String name in <String>['frei', 'halb', 'frei']) {
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(ring(tester), tester.getRect(find.byKey(Key(name))));
+    }
+  });
+
   testWidgets('über einer Seite bleibt Tab in dem, was oben liegt', (
     WidgetTester tester,
   ) async {
@@ -132,7 +159,7 @@ void main() {
       tester,
       Stack(
         children: <Widget>[
-          button('unten', () {}),
+          Positioned(top: 0, child: button('unten', () {})),
           Positioned(
             top: 200,
             child: FocusTrap(

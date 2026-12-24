@@ -686,7 +686,8 @@ void main() {
 
     testWidgets('E-869: abends sagt die Seite es, eine eigene Uhrzeit geht '
         'noch, eine vergangene nicht', (tester) async {
-      tester.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+      // Das Handy steht auf zwölf Stunden, Deutsch zeigt trotzdem 24 (P146).
+      tester.platformDispatcher.alwaysUse24HourFormatTestValue = false;
       addTearDown(tester.platformDispatcher.clearAlwaysUse24HourTestValue);
       now = DateTime.utc(2027, 1, 16, 18, 25);
       await askWhen(tester);

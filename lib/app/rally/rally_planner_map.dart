@@ -142,6 +142,9 @@ class RallyPlannerLayers extends ConsumerStatefulWidget {
 class _RallyPlannerLayersState extends ConsumerState<RallyPlannerLayers> {
   late final MapHost _host;
   late final StreamSubscription<MapOverlayPointTap> _taps;
+
+  /// Wartet auf die Karte, `null`, sobald sie steht.
+  StreamSubscription<MapCameraView>? _arriving;
   bool _isCalm = false;
 
   /// Worauf die Karte zuletzt gefahren ist.
@@ -152,6 +155,12 @@ class _RallyPlannerLayersState extends ConsumerState<RallyPlannerLayers> {
     super.initState();
     _host = ref.read(mapHostProvider);
     _taps = _host.pointTaps.listen(_tapped);
+    if (_host.camera == null) {
+      _arriving = _host.cameraChanges.listen((_) {
+        unawaited(_arriving?.cancel());
+        setState(() => _arriving = null);
+      });
+    }
   }
 
   @override
@@ -163,6 +172,7 @@ class _RallyPlannerLayersState extends ConsumerState<RallyPlannerLayers> {
   @override
   void dispose() {
     unawaited(_taps.cancel());
+    unawaited(_arriving?.cancel());
     super.dispose();
   }
 
@@ -373,7 +383,9 @@ class _RallyPlannerLayersState extends ConsumerState<RallyPlannerLayers> {
   ) {
     final double? sheet = widget.sheetHeight;
     final MapViewport? viewport = _host.viewport;
-    if (sheet == null || viewport == null) {
+    // Die Fläche ist gemessen, bevor die Karte steht. Eine Fahrt dazwischen
+    // verfiele, und die Karte bliebe am Standort stehen (P146).
+    if (sheet == null || viewport == null || _host.camera == null) {
       return;
     }
     final TourMapStage stage = (

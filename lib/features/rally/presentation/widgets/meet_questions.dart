@@ -262,7 +262,7 @@ class WhenQuestionState extends State<WhenQuestion> {
       context: context,
       initialTime: TimeOfDay(hour: start ~/ 60, minute: start % 60),
       initialEntryMode: TimePickerEntryMode.input,
-      builder: _calm,
+      builder: _calmClock,
     );
     if (time == null || !mounted) {
       return;
@@ -281,6 +281,22 @@ class WhenQuestionState extends State<WhenQuestion> {
   /// Die Auswahl von Flutter läuft bei sehr großer Schrift über.
   static Widget _calm(BuildContext context, Widget? child) =>
       MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!);
+
+  /// Die Felder zeigen 24 Stunden, sobald die Sprache es so will, geprüft wird
+  /// aber nach der Einstellung am Handy. Steht die auf zwölf, galt auf Deutsch
+  /// keine Uhrzeit nach zwölf (P146).
+  static Widget _calmClock(BuildContext context, Widget? child) {
+    final bool isWanted = MediaQuery.alwaysUse24HourFormatOf(context);
+    final TimeOfDayFormat shown = MaterialLocalizations.of(
+      context,
+    ).timeOfDayFormat(alwaysUse24HourFormat: isWanted);
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        alwaysUse24HourFormat: hourFormat(of: shown) != HourFormat.h,
+      ),
+      child: _calm(context, child),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -369,12 +385,14 @@ class WhenQuestionState extends State<WhenQuestion> {
               ),
             ]),
           ),
-          if (problem != null || times.isEmpty && away == 0)
+          if (problem != null || times.isEmpty && away == 0) ...<Widget>[
+            const SizedBox(height: 10),
             QuestionNote(
               key: _note,
               problem ?? strings.text('rally.meet.when.late'),
               isProblem: problem != null,
             ),
+          ],
         ],
       ],
     );

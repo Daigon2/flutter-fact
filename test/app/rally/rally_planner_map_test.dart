@@ -17,6 +17,7 @@ import 'package:fact_app/features/rally/domain/plan_occasion.dart';
 import 'package:fact_app/features/tours/presentation/tour_dots.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
+import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_camera_intent.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
@@ -128,6 +129,29 @@ void main() {
     ]);
     expect(map.lines[tourRouteLineId], isNotNull);
   });
+
+  testWidgets(
+    'Die Karte braucht länger als das Blatt: Sie fährt, sobald sie da '
+    'ist (P146)',
+    (WidgetTester tester) async {
+      final MapCameraView late = map.camera!;
+      map.camera = null;
+      await show(tester);
+      await paint(tester);
+      // Ohne Karte verfiele die Fahrt.
+      expect(map.intents, isEmpty);
+
+      map.look(late);
+      await tester.pump();
+      await tester.pump();
+      expect(map.intents.whereType<MapCameraOneShot>(), hasLength(1));
+
+      map.look(late);
+      await tester.pump();
+      await tester.pump();
+      expect(map.intents, hasLength(1));
+    },
+  );
 
   testWidgets('Eine Nummer führt zu ihrer Station, und die Karte fährt hin', (
     WidgetTester tester,
