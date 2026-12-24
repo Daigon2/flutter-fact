@@ -6028,6 +6028,7 @@ eine Fundstelle.
 | E-696 | **Beim Erzählen zerfielen Wörter bei großer Schrift, und „Meine Geschichten“ lief über.** | 2 | behoben (P121) |
 | E-697 | **Räumte Android die App aus dem Speicher, stand man danach auf der Karte.** Einfache Seiten kommen wieder, die Liste steht in `restored_pages.dart`. | 2 | behoben (P121) |
 | E-720 | **Eine Antwort 429 oder 403 bei der Erneuerung der Sitzung meldet die Person ab.** Das SDK hält beide für endgültig. | 2 | offen, Vorschlag: eigener HTTP-Client |
+| E-721 | **Die Karte zum Einsammeln versprach Gästen weiter 50 Coins** (Rest von E-502, Fund des Nachtests). | 2 | behoben (P121) |
 | E-740 | **Im Plan der Rallye hätte ein wiederholtes Speichern den Stand eines zweiten Geräts überschrieben.** Kommt die Antwort nicht an, meldet die Wiederholung jetzt einen Konflikt. | 1 | behoben (P126), gilt auch für die Datenbank (R19) |
 | E-741 | **Der Prototyp rechnet das Zeitlimit einer Rallye falsch:** in der Reihenfolge des Plans samt Rückweg. Es zählt das langsamste Team bis zur letzten Station. | 2 | im Neubau behoben (P126) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |

@@ -578,8 +578,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   ohne Server spielbar (Plan, 6.8). R8, R10 und der Server-Teil von R11 liegen als
   Entwurf bei Dairen (PR 121, nie selbst mergen; D42 bis D45, D51, D55 bis D57). Vor dem
   Einschalten: E-463 lösen, stündliches Aufräumen, Gastkonten (R9). Stufe 2: R13 fertig (Pläne und
-  ihre Prüfungen, ohne Bildschirme). R14 bis R18 brauchen erst die Freigabe einer Skizze (E10), sie
-  ist in Arbeit. Dann R14 und R16, R15 und R17, R18.
+  ihre Prüfungen, ohne Bildschirme). R14 bis R18 warten auf die Freigabe der Skizze (E10), sie
+  liegt Janek seit 24.12.2026 vor (J240 bis J246). R14 erst nach P133, weil es dasselbe Blatt
+  benutzt. Dann R14 und R16, R15 und R17, R18.
 - [ ] **P127 Fotos im Creator, Bildrätsel** (D23, J58, J128). Plan `nv1-fotos.md`, Fälle
   `nv1-fotos-faelle.md`. F4 und F5 fertig, F6 bis F8 warten auf J149. Server als Entwurf bei Dairen (PR 124 und
   125, nie selbst mergen; D46, D47, D59 bis D62).

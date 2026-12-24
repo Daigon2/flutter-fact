@@ -949,6 +949,20 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   antippen. **Empfehlung:** ja.
 - **J223 `fun_fact` ist als Name gesperrt,** weil „fact“ als eigenes Wort zählt. **Empfehlung:** so
   lassen.
+- **J240 Geplante Rallye: Welcher Weg zum Planen (P126)?** Die Skizze hat Janek am 24.12.2026
+  bekommen. A: Frage für Frage. B: fertiger Vorschlag zum Ausbessern. C: Orte auf der Karte
+  antippen. **Empfehlung:** A, derselbe Ablauf wie beim Rundgang.
+- **J241 Ein Handy je Team als Vorgabe, auch bei Erwachsenen?** **Empfehlung:** ja, umstellbar.
+- **J242 Welche Anlässe?** **Empfehlung:** Geburtstag, Firma oder Verein, Junggesellenabschied,
+  Klasse oder Kinder, einfach so.
+- **J243 Darf die Spielleitung unterwegs Nachrichten schicken?** **Empfehlung:** ja, vier fertige
+  Sätze und ein eigener bis 160 Zeichen, ohne Antwort. Braucht eine Regel auf dem Server.
+- **J244 Darf man die Zeit im laufenden Spiel verlängern?** **Empfehlung:** ja, um 15 Minuten,
+  höchstens zweimal. Braucht eine Regel auf dem Server.
+- **J245 Sehen Teams unterwegs die Punkte der anderen?** **Empfehlung:** nein, das hebt sich das
+  Finale auf.
+- **J246 Wer bekommt die Coins bei einem Handy je Team?** **Empfehlung:** die Person, mit deren
+  Konto gespielt wird, und die App sagt es vor dem Start.
 - **J235 Wann warnt der Rallye-Planer, dass das Zeitlimit nicht reicht?** **Empfehlung, so gebaut:**
   wenn das langsamste Team seine letzte Station nicht mehr schafft.
 - **J226 Text, wenn das Konto schon geschlossen, aber noch nicht ganz gelöscht ist (P79)?** Er steht
