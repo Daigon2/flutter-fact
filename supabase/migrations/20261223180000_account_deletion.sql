@@ -1,0 +1,369 @@
+begin;
+-- P79: ein Konto löschen, nach dem Vertrag aus P105 und Dairens Entscheidung D10.
+-- Anleitung, offene Fragen und die Liste der Daten: docs/rebuild/p79-vorschlag-konto-loeschen.md.
+--
+-- 1. close_my_account schließt das eigene Konto. Ab da kann es nichts mehr, auch mit
+--    einem noch gültigen Token nicht, und Name und Platz in der Rangliste sind weg.
+-- 2. Die Edge Function delete-account löscht die Dateien, ruft erase_closed_account,
+--    löscht den Login über die Admin-API und ruft finish_account_erasure.
+-- 3. Bricht das ab, holt es ein geplanter Lauf nach (list_open_erasures).
+--
+-- Stehen bleibt eine leere Profilzeile. Veröffentlichte Geschichten und die Arbeit
+-- in der Redaktion zeigen weiter auf sie, zu einer Person führt sie nicht mehr.
+--
+-- Rückweg, solange kein Konto geschlossen ist: die Rümpfe von is_registered,
+-- command_begin, append_only und guard_initial_username aus 20261021225158,
+-- 20261021225153 und 20261222120000 einspielen, die zehn Trigger aus Abschnitt 2 ohne
+-- Argument anlegen, den Fremdschlüssel profiles_id_fkey wieder anlegen, dann den
+-- Trigger an auth.users, die neuen Funktionen, private.account_closures und
+-- profiles.closed_at löschen. Danach gibt es für schon Gelöschte keinen Rückweg mehr.
+
+-- 1. Zustand ----------------------------------------------------------------------------
+alter table app.profiles add column closed_at timestamptz;
+alter table app.profiles add constraint closed_profile_is_hidden check(closed_at is null or (username is null and not show_in_rankings));
+-- Sonst ließe sich der Login nicht löschen, solange die leere Zeile steht. Dass kein
+-- Login ohne die Daten verschwindet, prüft statt dessen guard_login_deletion.
+alter table app.profiles drop constraint profiles_id_fkey;
+grant update(closed_at,public_handle) on app.profiles to fact_runtime;
+
+-- Wer sein Konto gelöscht hat, ohne Namen und Adresse. Sie wird gebraucht, solange es
+-- Sicherungen gibt: nach einer Wiederherstellung werden diese Konten wieder geschlossen.
+create table private.account_closures (
+ user_id uuid primary key references app.profiles on delete restrict,
+ closed_at timestamptz not null default clock_timestamp(),
+ -- app: in der App. request: Auftrag per E-Mail. restore: nach einer Wiederherstellung.
+ via text not null check(via in ('app','request','restore')),
+ -- Wann der Auftrag kam, für die Frist von einem Monat.
+ requested_on date,
+ last_run_at timestamptz,
+ erased_at timestamptz,
+ login_deleted_at timestamptz,
+ -- Wann jemand die gebliebenen Geschichten auf Hinweise zur Person gelesen hat.
+ stories_read_on date,
+ check(login_deleted_at is null or erased_at is not null)
+);
+create index account_closures_open on private.account_closures(last_run_at) where login_deleted_at is null;
+alter table private.account_closures enable row level security;
+revoke all on private.account_closures from public,anon,authenticated,service_role;
+grant select,insert,update(last_run_at) on private.account_closures to fact_runtime;
+create policy runtime_account_closures on private.account_closures to fact_runtime using(true) with check(true);
+
+-- 2. Wächter ----------------------------------------------------------------------------
+-- Ändern darf hier weiter niemand etwas. Löschen geht nur dort, wo der Trigger sagt, in
+-- welchen Feldern ein Konto steht, und nur für Zeilen eines geschlossenen Kontos. Die
+-- Ausnahme hängt am Konto, nicht an der Rolle: für ein offenes gibt es keinen Weg.
+create or replace function private.append_only() returns trigger language plpgsql set search_path='' as $$
+begin
+ if tg_op='DELETE' and tg_nargs>0 and exists(select 1 from unnest(tg_argv) field
+  join app.profiles p on p.id=(to_jsonb(old)#>>string_to_array(field,','))::uuid where p.closed_at is not null) then return old; end if;
+ raise exception using errcode='55000',message='append-only record';
+end $$;
+-- Ein Anlass nennt bei Geschichten die Redakteurin und nicht, wer bezahlt wurde. Weg darf
+-- er, wenn niemand mehr etwas daraus bekommen hat; Ansprüche schützt append_only.
+create function private.guard_reward_source() returns trigger language plpgsql set search_path='' as $$
+begin
+ if tg_op='DELETE' and not exists(select 1 from private.reward_cause_claims c where c.source_id=old.id) then return old; end if;
+ raise exception using errcode='55000',message='append-only record';
+end $$;
+revoke execute on function private.guard_reward_source() from public,anon,authenticated,service_role;
+
+drop trigger audit_append_only on private.audit_log;
+create trigger audit_append_only before update or delete on private.audit_log for each row execute function private.append_only('actor_id','changes,player_id');
+drop trigger receipts_append_only on private.command_receipts;
+create trigger receipts_append_only before update or delete on private.command_receipts for each row execute function private.append_only('actor_id');
+drop trigger reward_claim_immutable on private.reward_claims;
+create trigger reward_claim_immutable before update or delete on private.reward_claims for each row execute function private.append_only('user_id');
+drop trigger reward_cause_claims_immutable on private.reward_cause_claims;
+create trigger reward_cause_claims_immutable before update or delete on private.reward_cause_claims for each row execute function private.append_only('user_id');
+drop trigger wallet_journal_immutable on private.wallet_entries;
+create trigger wallet_journal_immutable before update or delete on private.wallet_entries for each row execute function private.append_only('user_id');
+drop trigger progress_journal_immutable on private.progress_entries;
+create trigger progress_journal_immutable before update or delete on private.progress_entries for each row execute function private.append_only('user_id');
+drop trigger daily_answer_immutable on app.daily_answers;
+create trigger daily_answer_immutable before update or delete on app.daily_answers for each row execute function private.append_only('user_id');
+drop trigger puzzle_attempt_immutable on app.puzzle_attempts;
+create trigger puzzle_attempt_immutable before update or delete on app.puzzle_attempts for each row execute function private.append_only('user_id');
+drop trigger puzzle_hint_purchase_immutable on app.puzzle_hint_purchases;
+create trigger puzzle_hint_purchase_immutable before update or delete on app.puzzle_hint_purchases for each row execute function private.append_only('user_id');
+drop trigger reward_sources_immutable on private.reward_sources;
+create trigger reward_sources_immutable before update or delete on private.reward_sources for each row execute function private.guard_reward_source();
+
+grant create on schema private to fact_runtime;
+set local role fact_runtime;
+-- Rumpf aus 20261021225158, neu ist closed_at. Daran hängt jede schreibende Funktion.
+create or replace function private.is_registered() returns boolean language sql stable security definer set search_path='' as $$
+ select private.request_actor() is not null and not coalesce((private.request_claims()->>'is_anonymous')::boolean,false)
+ and exists(select 1 from app.profiles p where p.id=private.request_actor() and p.closed_at is null)
+$$;
+-- Rumpf aus 20261021225158, neu ist die erste Sperre: ein laufender Befehl hält das
+-- Schließen auf, und einer, der dahinter wartet, findet das Konto geschlossen.
+create or replace function private.command_begin(p_operation uuid,p_command text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare r private.command_receipts;
+begin
+ perform pg_catalog.pg_advisory_xact_lock_shared(pg_catalog.hashtextextended('fact.account:'||private.request_actor()::text,0));
+ if not private.is_registered() then raise exception using errcode='42501',message='registered account required'; end if;
+ if p_operation is null then raise exception using errcode='22023',message='operation_id required'; end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(private.request_actor()::text||p_operation::text,0));
+ select * into r from private.command_receipts where actor_id=private.request_actor() and operation_id=p_operation;
+ if found then
+  if r.command<>p_command or r.payload_hash is distinct from encode(sha256(convert_to(p_payload::text,'UTF8')),'hex') then raise exception using errcode='22023',message='operation_id payload conflict'; end if;
+  return r.result;
+ end if;
+ return null;
+end $$;
+-- Rumpf aus 20261222120000, neu ist der erste Block.
+create or replace function private.guard_initial_username() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if new.closed_at is not null then
+  if new.username is not null then raise exception using errcode='55000',message='account closed'; end if;
+  return new;
+ end if;
+ if old.username is not null then raise exception using errcode='55000',message='username already assigned; rename disabled'; end if;
+ if new.username is null or lower(new.username) !~ '^[a-z0-9_]{3,24}$' then raise exception using errcode='22023',message='username requires 3-24 ASCII letters, digits or underscore'; end if;
+ if not private.username_allowed(new.username) then raise exception using errcode='23514',message='username not allowed'; end if;
+ new.username:=lower(new.username);
+ new.username_set_at:=clock_timestamp(); new.username_changed_at:=null;
+ new.updated_at:=clock_timestamp(); new.version:=old.version+1;
+ return new;
+end $$;
+-- Hält fest, was vorher der Fremdschlüssel tat: „Delete user“ im Dashboard geht nur für
+-- ein geleertes Konto, sonst bliebe alles andere unbemerkt liegen.
+create function private.guard_login_deletion() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if exists(select 1 from app.profiles p where p.id=old.id) and not exists(select 1 from private.account_closures c where c.user_id=old.id and c.erased_at is not null) then
+  raise exception using errcode='55000',message='close and erase the account first'; end if;
+ return old;
+end $$;
+revoke execute on function private.guard_login_deletion() from public;
+grant execute on function private.guard_login_deletion() to postgres;
+set local role postgres;
+create trigger fact_auth_deletion before delete on auth.users for each row execute function private.guard_login_deletion();
+set local role fact_runtime;
+revoke execute on function private.guard_login_deletion() from postgres;
+set local role postgres;
+
+-- 3. Schließen --------------------------------------------------------------------------
+-- Der eine Weg, auf dem ein Konto zugeht. Antwortet mit einem Wort statt einem Fehler,
+-- weil ihn auch ein Mensch im SQL-Editor ruft: closed, already closed, active role
+-- (erst die Rolle entziehen) oder no account.
+create function private.close_account(p_user uuid,p_via text default 'request',p_requested_on date default null) returns text language plpgsql security invoker set search_path='' as $$
+begin
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('fact.account:'||p_user::text,0));
+ if exists(select 1 from private.account_closures where user_id=p_user) then return 'already closed'; end if;
+ if not exists(select 1 from app.profiles where id=p_user) then return 'no account'; end if;
+ if exists(select 1 from private.user_roles where user_id=p_user and revoked_at is null) then return 'active role'; end if;
+ -- Aus der Warteschlange der Redaktion, sonst erschiene noch, was gerade gelöscht wird.
+ -- Wartet auf eine Freigabe, die schon läuft. Vor dem Profil, in deren Reihenfolge.
+ update app.fact_submissions set state='withdrawn',version=version+1,updated_at=clock_timestamp() where author_id=p_user and state='submitted';
+ update app.profiles set closed_at=clock_timestamp(),username=null,username_set_at=null,
+  show_in_rankings=false,public_handle=gen_random_uuid(),version=version+1,updated_at=clock_timestamp() where id=p_user;
+ insert into private.account_closures(user_id,via,requested_on) values(p_user,p_via,p_requested_on);
+ return 'closed';
+end $$;
+revoke execute on function private.close_account(uuid,text,date) from public,anon,authenticated,service_role;
+grant execute on function private.close_account(uuid,text,date) to fact_runtime;
+
+set local role fact_runtime;
+create function private.close_my_account(p_operation uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+declare actor uuid:=private.request_actor(); outcome text; c private.account_closures; v_run boolean;
+begin
+ if actor is null or coalesce((private.request_claims()->>'is_anonymous')::boolean,false) then raise exception using errcode='42501',message='account required'; end if;
+ if p_operation is null then raise exception using errcode='22023',message='operation_id required'; end if;
+ outcome:=private.close_account(actor,'app');
+ if outcome='no account' then raise exception using errcode='42501',message='account required'; end if;
+ if outcome='active role' then raise exception using errcode='55000',message='active role must be revoked before account deletion'; end if;
+ select * into c from private.account_closures where user_id=actor for update;
+ -- Höchstens ein Lauf je 15 Sekunden und Konto. Wer öfter fragt, bekommt nur den Stand.
+ v_run:=c.login_deleted_at is null and (c.last_run_at is null or c.last_run_at<clock_timestamp()-interval '15 seconds');
+ if v_run then update private.account_closures set last_run_at=clock_timestamp() where user_id=actor; end if;
+ return jsonb_build_object('api_version',1,'server_time',clock_timestamp(),'data',jsonb_build_object(
+  'account_id',actor,'state',case when c.login_deleted_at is null then 'closed' else 'deleted' end,'run',v_run));
+end $$;
+-- Nimmt die offenen Fälle, nicht nur zum Lesen: wer sie bekommt, hat fünf Minuten Zeit.
+-- Zuletzt Versuchte stehen hinten, damit ein hängender Fall die anderen nicht aufhält.
+create function private.list_open_erasures() returns jsonb language plpgsql security definer set search_path='' as $$
+declare result jsonb;
+begin
+ with due as (
+  select user_id from private.account_closures
+  where login_deleted_at is null and (last_run_at is null or last_run_at<clock_timestamp()-interval '5 minutes')
+  order by last_run_at nulls first,closed_at limit 20 for update skip locked
+ ), taken as (update private.account_closures c set last_run_at=clock_timestamp() from due where c.user_id=due.user_id returning c.user_id)
+ select coalesce(jsonb_agg(user_id),'[]'::jsonb) into result from taken;
+ return result;
+end $$;
+revoke execute on function private.close_my_account(uuid),private.list_open_erasures() from public,anon,authenticated,service_role;
+grant execute on function private.close_my_account(uuid) to authenticated;
+grant execute on function private.list_open_erasures() to service_role;
+set local role postgres;
+revoke create on schema private from fact_runtime;
+
+-- 4. Leeren ------------------------------------------------------------------------------
+-- Diese Funktionen gehören postgres, damit fact_runtime, unter der alle Befehle der App
+-- laufen, weiter nirgends im Journal löschen darf.
+
+-- In diesen Spalten darf die leere Kontonummer stehen bleiben. Jede andere mit einem
+-- Verweis auf ein Konto muss nach dem Leeren leer sein, auch eine, die es heute noch
+-- nicht gibt. Wer hier etwas einträgt, entscheidet, was wir der Person versprechen:
+-- docs/legal/konto-loeschen.de.md.
+create function private.account_columns_kept() returns text[] language sql immutable set search_path='' as $$
+ select array[
+  -- Der Eintrag über das Löschen selbst.
+  'private.account_closures.user_id',
+  -- Veröffentlichte Geschichten bleiben, samt Bild und ihrer Einreichung ohne Inhalt,
+  -- auf die ihre erste Fassung zeigt.
+  'app.facts.author_id','app.media_assets.owner_id','app.fact_submissions.author_id',
+  -- Arbeit in der Redaktion: was geschah, bleibt nachvollziehbar, wer es war, nicht.
+  'private.fact_revisions.published_by','app.fact_submissions.reviewer_id','app.content_reports.resolved_by',
+  'app.daily_stories.created_by','app.daily_story_versions.created_by','app.daily_schedule.planned_by',
+  'private.audit_log.actor_id','private.user_roles.user_id','private.user_roles.granted_by',
+  -- An der Quittung einer Freigabe hängen die Münzen einer anderen Person.
+  'private.command_receipts.actor_id','private.reward_sources.command_actor',
+  -- Gehört zum offenen Vorschlag #121, wieder Arbeit in der Redaktion.
+  'app.rally_member_reports.resolved_by'
+ ]
+$$;
+create function private.account_leftovers(p_user uuid) returns setof text language plpgsql stable security invoker set search_path='' as $$
+declare r record; hit boolean;
+begin
+ for r in select distinct n.nspname,c.relname,a.attname from pg_catalog.pg_constraint k
+   join pg_catalog.pg_class c on c.oid=k.conrelid join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+   join pg_catalog.pg_attribute a on a.attrelid=k.conrelid and a.attnum=any(k.conkey)
+  where k.contype='f' and n.nspname in ('app','private') and k.confrelid in ('app.profiles'::regclass,'auth.users'::regclass)
+   and concat_ws('.',n.nspname,c.relname,a.attname)<>all(private.account_columns_kept()) order by 1,2,3 loop
+  execute format('select exists(select 1 from %I.%I where %I=$1)',r.nspname,r.relname,r.attname) into hit using p_user;
+  if hit then return next concat_ws('.',r.nspname,r.relname,r.attname); end if;
+ end loop;
+end $$;
+
+-- Hier hängen sich die anderen Teile der App ein. Ein Teil bringt eine Funktion
+-- private.<name>(p_user uuid) mit, die nur seine eigenen Tabellen leert, prüft nicht, ob
+-- das Konto zu ist, und darf beliebig oft laufen. Ihr Name kommt in diese Liste. Sie läuft
+-- vor allem anderen, Einreichungen, Quittungen und Münzen stehen dann noch. Die vier
+-- Namen gehören zu den offenen Vorschlägen #119, #125, #121 und #126; solange es eine
+-- Funktion nicht gibt, wird sie übergangen. Gehört sie fact_runtime, braucht postgres das
+-- Recht, sie auszuführen. Fehlt es, bricht das Leeren laut ab.
+create function private.erase_feature_data(p_user uuid) returns void language plpgsql security invoker set search_path='' as $$
+declare step text;
+begin
+ for step in select unnest(array['erase_account_comments','erase_photo_person','rally_erase_person','erase_account_place_questions']) loop
+  if to_regprocedure(format('private.%I(uuid)',step)) is not null then execute format('select private.%I($1)',step) using p_user; end if;
+ end loop;
+end $$;
+
+set local role fact_runtime;
+do $$
+declare step text;
+begin
+ foreach step in array array['erase_account_comments','erase_photo_person','erase_account_place_questions'] loop
+  if to_regprocedure(format('private.%I(uuid)',step)) is not null then execute format('grant execute on function private.%I(uuid) to postgres',step); end if;
+ end loop;
+end $$;
+set local role postgres;
+
+create function private.erase_closed_account(p_user uuid) returns void language plpgsql security definer set search_path='' as $$
+declare sources uuid[]; left_over text;
+begin
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('fact.account:'||p_user::text,0));
+ if not exists(select 1 from private.account_closures where user_id=p_user) then raise exception using errcode='55000',message='account not closed'; end if;
+ -- Wartet auf Blocks und Meldungen anderer, die gerade entstehen.
+ perform 1 from app.profiles where id=p_user for update;
+ perform private.erase_feature_data(p_user);
+
+ delete from app.user_blocks where blocker_id=p_user or blocked_id=p_user;
+ delete from app.content_reports where reporter_id=p_user or player_id=p_user;
+ delete from app.user_equipment where user_id=p_user;
+ delete from app.user_cosmetic_items where user_id=p_user;
+ delete from app.user_medal_showcase where user_id=p_user;
+ delete from app.user_medals where user_id=p_user;
+ delete from app.player_customizations where user_id=p_user;
+ delete from app.puzzle_hint_purchases where user_id=p_user;
+ delete from app.puzzle_attempts where user_id=p_user;
+ delete from app.daily_answers where user_id=p_user;
+ delete from app.daily_account_settings where user_id=p_user;
+ delete from app.collected_facts where user_id=p_user;
+ delete from app.saved_facts where user_id=p_user;
+
+ delete from app.wallet_balances where user_id=p_user;
+ delete from app.progress_totals where user_id=p_user;
+ delete from private.progress_entries where user_id=p_user;
+ delete from private.wallet_entries where user_id=p_user;
+ -- Vorschlag #121: ein bezahltes Ergebnis hängt an seiner Buchung und geht erst nach ihr.
+ if to_regclass('app.rally_round_results') is not null then execute 'delete from app.rally_round_results where user_id=$1' using p_user; end if;
+ delete from private.reward_claims where user_id=p_user;
+ sources:=array(select source_id from private.reward_cause_claims where user_id=p_user);
+ delete from private.reward_cause_claims where user_id=p_user;
+ delete from private.reward_sources s where s.id=any(sources) and not exists(select 1 from private.reward_cause_claims c where c.source_id=s.id);
+
+ delete from private.story_author_credits where fact_id in (select id from app.facts where author_id=p_user);
+ -- Eine Fassung ist unveränderlich und zeigt auf ihre Einreichung. Deshalb bleibt von
+ -- einer freigegebenen die Zeile, ihr Inhalt geht.
+ update app.fact_submissions s set draft_payload='{}',review_note=null
+  where s.author_id=p_user and exists(select 1 from private.fact_revisions r where r.submission_id=s.id);
+ delete from app.fact_submissions s where s.author_id=p_user and not exists(select 1 from private.fact_revisions r where r.submission_id=s.id);
+ -- Hochgeladenes, das nirgends verwendet wird. Bilder einer Redakteurin gehören zum Bestand.
+ delete from app.media_assets m where m.owner_id=p_user and m.frozen_at is null and not exists(select 1 from private.user_roles where user_id=p_user)
+  and not exists(select 1 from app.fact_media f where f.media_id=m.id) and not exists(select 1 from app.puzzle_texts t where t.photo_media_id=m.id)
+  and not exists(select 1 from app.media_assets t where t.thumbnail_asset_id=m.id);
+
+ delete from private.command_receipts r where r.actor_id=p_user
+  and not exists(select 1 from private.reward_sources s where s.command_actor=r.actor_id and s.command_operation=r.operation_id);
+ -- Wer nie eine Rolle hatte, verliert jeden Eintrag. Sonst bleibt, was Redaktion war.
+ delete from private.audit_log a where a.actor_id=p_user and (not exists(select 1 from private.user_roles where user_id=p_user)
+  or a.entity_type='account_preferences' or (a.entity_type='submission' and a.action in ('submit','withdraw')));
+ delete from private.audit_log a where a.entity_type='content_report' and a.changes->>'player_id'=p_user::text;
+ delete from app.account_preferences where user_id=p_user;
+ update app.profiles set created_at=closed_at,updated_at=clock_timestamp() where id=p_user;
+
+ -- Lieber gar nichts löschen als „gelöscht“ sagen, und etwas steht noch da.
+ select string_agg(l,', ') into left_over from private.account_leftovers(p_user) l;
+ if left_over is not null then raise exception using errcode='55000',message='account data left: '||left_over; end if;
+ update private.account_closures set erased_at=clock_timestamp() where user_id=p_user;
+end $$;
+
+-- Dateien, die dem Konto gehören, je Bucket höchstens 1000 zusammen. Löschen kann sie nur
+-- die Storage-API. In der CI läuft kein Dateispeicher, dann gibt es auch keine Dateien.
+create function private.account_files(p_user uuid) returns jsonb language plpgsql stable security invoker set search_path='' as $$
+declare result jsonb;
+begin
+ if to_regclass('storage.objects') is null then return '{}'; end if;
+ execute 'select coalesce(jsonb_object_agg(bucket_id,names),''{}'') from (select bucket_id,jsonb_agg(name order by name) as names
+  from (select bucket_id,name from storage.objects where owner_id=$1::text or owner=$1 order by bucket_id,name limit 1000) o group by bucket_id) b' into result using p_user;
+ return result;
+end $$;
+create function private.list_account_files(p_user uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if not exists(select 1 from private.account_closures where user_id=p_user) then raise exception using errcode='55000',message='account not closed'; end if;
+ return private.account_files(p_user);
+end $$;
+
+create function private.finish_account_erasure(p_user uuid) returns void language plpgsql security definer set search_path='' as $$
+begin
+ if not exists(select 1 from private.account_closures where user_id=p_user and erased_at is not null) then raise exception using errcode='55000',message='account data not erased'; end if;
+ if exists(select 1 from auth.users where id=p_user) then raise exception using errcode='55000',message='login still exists'; end if;
+ if private.account_files(p_user)<>'{}'::jsonb then raise exception using errcode='55000',message='files left'; end if;
+ update private.account_closures set login_deleted_at=coalesce(login_deleted_at,clock_timestamp()) where user_id=p_user;
+end $$;
+
+revoke execute on function private.account_columns_kept(),private.account_leftovers(uuid),private.erase_feature_data(uuid),private.erase_closed_account(uuid),
+ private.account_files(uuid),private.list_account_files(uuid),private.finish_account_erasure(uuid) from public,anon,authenticated,service_role;
+-- service_role darf in private weiter keine Tabelle lesen, nur diese vier Funktionen ausführen.
+grant usage on schema private to service_role;
+grant execute on function private.erase_closed_account(uuid),private.list_account_files(uuid),private.finish_account_erasure(uuid) to service_role;
+
+-- 5. Vertrag -----------------------------------------------------------------------------
+create function public.close_my_account(p_operation uuid) returns jsonb language sql security invoker set search_path='' as $$ select private.close_my_account(p_operation) $$;
+create function public.erase_closed_account(p_user uuid) returns void language sql security invoker set search_path='' as $$ select private.erase_closed_account(p_user) $$;
+create function public.finish_account_erasure(p_user uuid) returns void language sql security invoker set search_path='' as $$ select private.finish_account_erasure(p_user) $$;
+create function public.list_open_erasures() returns jsonb language sql security invoker set search_path='' as $$ select private.list_open_erasures() $$;
+create function public.list_account_files(p_user uuid) returns jsonb language sql stable security invoker set search_path='' as $$ select private.list_account_files(p_user) $$;
+comment on function public.close_my_account(uuid) is 'P79: schließt das Konto aus dem Token, endgültig. Die App ruft das nie selbst, sondern die Edge Function delete-account. 42501 ohne Konto oder als Gast, 55000 mit aktiver Rolle, 22023 ohne operation_id. Wiederholen ist harmlos; state ist closed oder deleted, run sagt, ob dieser Aufruf den Rest erledigen soll.';
+comment on function public.erase_closed_account(uuid) is 'P79, nur für den Server: löscht alles, was ein geschlossenes Konto hinterlassen hat, in einer Transaktion und beliebig oft. 55000, wenn das Konto offen ist oder in einer unbekannten Spalte noch etwas steht.';
+comment on function public.finish_account_erasure(uuid) is 'P79, nur für den Server: schließt den Fall ab. 55000, solange Daten, Login oder Dateien da sind.';
+comment on function public.list_open_erasures() is 'P79, nur für den Server: nimmt bis zu 20 offene Fälle, deren letzter Lauf mindestens fünf Minuten her ist.';
+comment on function public.list_account_files(uuid) is 'P79, nur für den Server: bis zu 1000 Dateien eines geschlossenen Kontos, je Bucket eine Liste.';
+revoke execute on function public.close_my_account(uuid),public.erase_closed_account(uuid),public.finish_account_erasure(uuid),
+ public.list_open_erasures(),public.list_account_files(uuid) from public,anon,authenticated,service_role;
+grant execute on function public.close_my_account(uuid) to authenticated;
+grant execute on function public.erase_closed_account(uuid),public.finish_account_erasure(uuid),public.list_open_erasures(),public.list_account_files(uuid) to service_role;
+commit;
