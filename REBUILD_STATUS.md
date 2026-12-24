@@ -6145,6 +6145,15 @@ eine Fundstelle.
 | E-908 | **Weitere Texte sagen am Tablet „Handy“,** etwa 11 Stellen in `app_strings_supplement.dart` (Anmeldung, Standort, Kamera, Foto, Uhrzeit). | 4 | offen (J325) |
 | E-915 | **Store-Bild 5 zeigte ein fremdes Foto ohne den Namen des Fotografen.** Jetzt steht unten am Rand der Nachweis (J328), Text aus `city_pictures.dart`. Urheber und Lizenz des Hintergrundfotos der dunklen Reihe fehlen weiter, sie bleibt gesperrt. | 2 | behoben |
 | E-916 | **Der Pfeil „›“ klebte am langen Titel der Geschichte des Tages,** ebenso bei „Schon gelesen“ und den Kapiteln. `RowArrow` bringt den Abstand mit und steht auf der Mitte der Zeile. | 4 | behoben (P145) |
+| E-919 | **„Fragen überall offen“ hätte den Tempo-Bonus gekostet,** weil die Tempoprüfung auch ohne Weg dazwischen griff. | 2 | behoben (R15) |
+| E-920 | **1,4 galt nicht neben 1,5, obwohl 0,1 Abstand erlaubt war** (Fließkomma). Verglichen wird jetzt in Tausendsteln. | 2 | behoben (R15) |
+| E-921 | **Eine Station ohne Frage bekam beim Tauschen des Orts wieder eine Frage von FACT.** | 2 | behoben (R15) |
+| E-922 | **Stationen ohne Frage zählten im Ergebnis und in der Höchstpunktzahl mit** und standen als „offen“ da. Jetzt „dort gewesen“. | 2 | behoben (R15) |
+| E-923 | **Ein neuer Vorschlag im Planer hätte alle eigenen Fragen gelöscht,** ausgelöst durch Dauer, Treffpunkt oder Anlass. Eigenes bleibt jetzt stehen. | 1 | behoben (R15) |
+| E-924 | **Zu langer eingefügter Text verschwand ohne Hinweis.** Er wird jetzt gekürzt. | 3 | behoben (R15) |
+| E-925 | **Zwei vertauschte Buchstaben galten als zwei Fehler,** auch in der Gästeliste. | 3 | behoben (R15) |
+| E-926 | **Wechselte die Art der Frage bei offener Lösung, stürzte das Tippen ab.** Der gewöhnliche Weg war nicht betroffen. | 3 | behoben (R15) |
+| E-927 | **Die Vorschau zeigte bei Fragen von FACT immer ein Textfeld,** auch bei einer Auswahl. | 3 | behoben (R15) |
 | E-931 | **Ein Foto, das schon hochgeladen, aber noch nicht eingereicht ist, löscht der Server erst mit dem nächsten Abschicken,** wenn man es vom Entwurf nimmt, sonst nach 30 Tagen. Sehen kann es bis dahin niemand sonst. | 3 | offen |
 | E-932 | **Der Entwurf #125 lässt beim Entfernen den Ablehnungsgrund stehen.** Ein zurückgezogenes Foto sähe aus wie von der Redaktion entfernt, die App bietet dort deshalb keinen Knopf an. | 4 | offen (D120) |
 | E-933 | **Die Datei eines entfernten Fotos löscht der Entwurf #125 erst bei der nächsten Fotoprüfung,** ohne den stündlichen Lauf (D61) vielleicht nie. Lesen kann sie niemand mehr. | 3 | offen (D120), vor dem Einschalten |

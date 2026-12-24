@@ -110,6 +110,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 24.12.2026, eigene Fragen, Fotos entfernen, Tastatur (P126 R15, P127, P145)
+
+Eine Rallye kann eigene Fragen, Texte und Nachrichten haben, der Weg einer schnellen Runde lässt sich speichern.
+Das eigene Foto geht jederzeit wieder weg (E-816). Knöpfe sind jetzt `TapArea` statt `GestureDetector`, sonst
+erreicht die Tastatur sie nicht; `keyboard_test.dart` passt auf. Der Server zu alldem ist nur Vorschlag.
+**Überraschend:** Ein neuer Vorschlag im Planer hätte alle eigenen Fragen gelöscht (E-923), und 1,4 galt nicht als
+„0,1 neben 1,5“ (E-920). Wer Zahlen von Menschen vergleicht, rechnet in ganzen Tausendsteln.
+
 ### 24.12.2026, die Rallye leiten, auflösen und selbst planen (P126 R14, R17, R18, P145)
 
 Planer, Leitung unterwegs und Finale stehen hinter dem Schalter `rally` und laufen im Probebetrieb. Der Server
@@ -131,10 +139,3 @@ Die Skizze der geplanten Rallye, die Symbole D und die Highlights sind freigegeb
 kommt P143. Zwei neue Leitplanken stehen in `queue.md` (E13, E14). **Überraschend:** Zwei Teile im Kiosk
 konnte niemand kaufen, und kein Test sah es, weil keiner Preisliste und Levelkurve zusammen rechnet.
 Und eine Funktion, die `fact_runtime` gehört, ersetzt nur `fact_runtime`: Rolle setzen wie in `20261223117000`.
-
-### 24.12.2026, eigene Fotos zu eigenen Geschichten (P127, F6 bis F8, F11, F14)
-
-Aufnehmen, zuschneiden, abschicken, in der Redaktion prüfen, in der Geschichte zeigen und melden, hinter dem Schalter `creator-photo`. Das JPEG wird aus den
-Bildpunkten neu geschrieben, damit kein Aufnahmeort mitgeht. Es fehlen F9 (Server, PR 125), F13
-(Texte), ein Knopf zum Entfernen (E-816) und ein echtes Handy. **Überraschend:** `image_picker` lässt die
-Originale samt Aufnahmeort liegen und fragt auf iOS ab Werk nach allen Fotos. Beides ist abgestellt.

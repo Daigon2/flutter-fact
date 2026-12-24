@@ -1218,6 +1218,21 @@ Regeln gelten für ihn genauso.
   gebaut:** ja, man sieht ohne Lesen, wer weiter ist.
 - **J299 Im Kiosk zeigt jede Ware sich selbst in ihrer Farbe. Passt das?** **Empfehlung, so gebaut:** ja.
 
+### J330 bis J335 Eigene Fragen in der Rallye (P126, R15)
+Alle nach der Empfehlung gebaut, bis auf J335.
+- **J330 Wie streng prüfen wir Wort-Antworten auf eigene Fragen?** **Empfehlung:** großzügig. Artikel,
+  Akzente und „ue“ für „ü“ sind egal, ab fünf Buchstaben zählt ein Vertipper nicht, Ziffern müssen stimmen.
+  Wer eine Rallye plant, tippt nur eine Schreibweise.
+- **J331 Wer liest die Nachricht nach einer Station?** **Empfehlung:** jedes Team, das dort fertig ist, auch
+  nach einer falschen Antwort. Sie führt oft zum nächsten Ort.
+- **J332 Sehen alle nach dem Ende die Lösungen eigener Fragen?** **Empfehlung:** ja, darüber redet man danach.
+  Lösungen von FACT bleiben verborgen.
+- **J333 Sollen eigene Fragen durch den Wortfilter?** **Empfehlung:** nein, solange nur Eingeladene sie sehen.
+  Man kann sie melden. Werden Rallyes öffentlich, kommen Filter und Prüfung dazu.
+- **J334 Wer darf den Weg einer schnellen Runde speichern?** **Empfehlung:** alle mit Konto, die dabei waren.
+- **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
+  keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
+
 ### J336 und J337 Eigenes Foto entfernen (P127, E-816)
 - **J336 Kein Netz beim Entfernen: gleich sagen oder später nachholen?** **Empfehlung, so gebaut:**
   gleich sagen. Vorgemerkt stünde das Foto für andere weiter da, während die App „weg“ sagt.
