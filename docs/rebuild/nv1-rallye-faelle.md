@@ -376,7 +376,7 @@ schließen). „Normal“ heißt: wie im Plan 4.2 bis 4.7 beschrieben, nichts Be
 | Frage | Naht | Bei anderer Antwort |
 |---|---|---|
 | J140 Gäste | `RoundAccess` mit zwei Werten: `openNeedsAccount`, `joinNeedsAccount` | 1 (alle mit Konto): beide wahr, R9 entfällt. 3 (niemand): beide falsch, R9 bleibt nötig |
-| J141 ab 16 | ein Baustein `RoundAgeNotice` auf der Beitrittsseite | Text und Haken |
+| J141 ab 16 | ein eigener Hinweis auf der Beitrittsseite, unter dem Hinweis für Gäste | Text und Haken |
 | J142 Coins | `RoundReward` im Stand | nur Server und Texte |
 | J143 Positionen | kein Feld, kein Weg | Stufe 2 bekäme ein Feld je Team, Stufe 1 bleibt |
 | J144 QR und Link | `RoundInvite` (Code, Link oder keiner) und die Stelle `RoundCodePicture` | R4 läuft mit Code und Text. Das Paket `qr` füllt nur `RoundCodePicture`, der Link nur `RoundInvite.link` |

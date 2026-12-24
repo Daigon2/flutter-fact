@@ -863,7 +863,7 @@ sperren (kleinere Kennung zuerst), sonst blockieren sich zwei Leute, die gegenl�
   dabei“ (`wasRemoved`).
 - `map` und `attribution` wie beim Creator, `placeNear` und `cityName` aus Fakten und Städten, `nameSuggestion` aus dem Profil,
   `hasHuntWaiting` aus der Jagd, `onReport` über das Meldeblatt und danach `ReportMember`.
-- Noch leer: `linkOf` und `pictureOf` (J144), `RoundAgeNotice` (J141).
+- Noch leer: `linkOf` und `pictureOf` (J144). Für die Frage nach dem Alter (J141) steht nur ein Kommentar in `join_round_page.dart`.
 - `currentRoundProvider` behält nach einer Absage den Stand, bis `DismissResult` durch ist, und nach einer Entfernung
   `wasRemoved`, bis `acknowledgeRemoval()` kommt.
 
