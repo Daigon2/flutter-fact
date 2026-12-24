@@ -18,6 +18,7 @@ import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/presentation/tour_dots.dart';
 import 'package:fact_app/features/tours/presentation/tour_texts.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_look.dart';
@@ -31,13 +32,21 @@ const double tourAwayMeters = 800;
 /// Vier Zeilen, jede führt zu ihrer Frage, darunter die drei Hinweise.
 class TourOverview extends ConsumerWidget {
   /// Erzeugt sie.
-  const TourOverview({required this.wish, required this.proposal, super.key});
+  const TourOverview({
+    required this.wish,
+    required this.proposal,
+    required this.walk,
+    super.key,
+  });
 
   /// Die Antworten.
   final TourPlanning wish;
 
   /// Der Vorschlag.
   final TourProposed proposal;
+
+  /// Der echte Weg dazu. Ohne ihn stehen die geschätzten Zahlen da.
+  final TourWalk? walk;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,7 +55,8 @@ class TourOverview extends ConsumerWidget {
     final TourPlanningNotifier planning = ref.read(
       tourPlanningProvider.notifier,
     );
-    final int walked = plan.totalMinutes.round();
+    final TourWalk? walk = this.walk;
+    final double minutes = walk?.minutes ?? plan.totalMinutes;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -69,26 +79,29 @@ class TourOverview extends ConsumerWidget {
               (
                 'time',
                 // Wird es kürzer als gewünscht, steht beides da.
-                plan.fallsShort
+                minutes < plan.minutes * tourShortfallShare
                     ? strings.text(
                         'walk.minutes',
                         params: <String, String>{
                           'n': strings.text(
                             'walk.result.ofTotal',
                             params: <String, String>{
-                              'n': '$walked',
+                              'n': '${minutes.round()}',
                               'total': '${plan.minutes}',
                             },
                           ),
                         },
                       )
-                    : tourMinutes(plan.minutes, strings),
+                    : tourMinutes(
+                        walk == null ? plan.minutes : minutes.round(),
+                        strings,
+                      ),
                 TourStep.minutes,
               ),
               (
                 'stops',
                 '${plan.stops.length} · '
-                    '${distanceText(plan.walkInMeters, strings.language)}',
+                    '${distanceText(walk?.meters ?? plan.walkInMeters, strings.language)}',
                 TourStep.stops,
               ),
             ])
@@ -98,17 +111,40 @@ class TourOverview extends ConsumerWidget {
             onTap: () => planning.edit(step),
           ),
         const SizedBox(height: 8),
-        for (final String note in const <String>['proposal', 'meters', 'open'])
+        for (final (String note, bool isNews) in <(String, bool)>[
+          (strings.text('walk.note.proposal'), false),
+          // Der echte Weg kommt nach. Der Satz sagt es auch dem, der die
+          // neuen Zahlen oben nicht sieht.
+          (_basis(plan, walk, strings), walk != null),
+          (strings.text('walk.note.open'), false),
+        ])
           Padding(
             padding: const EdgeInsets.only(bottom: 3),
-            child: WholeWordText(
-              strings.text('walk.note.$note'),
-              style: tourText(context.factColors, size: 13),
+            child: Semantics(
+              container: isNews,
+              liveRegion: isNews,
+              child: WholeWordText(
+                note,
+                style: tourText(context.factColors, size: 13),
+              ),
             ),
           ),
       ],
     );
   }
+
+  /// Woher Meter und Minuten kommen, oder dass es deutlich länger dauert.
+  static String _basis(TourPlan plan, TourWalk? walk, AppStrings strings) =>
+      walk == null
+      ? strings.text('walk.note.meters')
+      : walk.isMuchLongerThan(plan.minutes)
+      ? strings.text(
+          'walk.note.longer',
+          params: <String, String>{
+            'n': '${walk.minutes.round() - plan.minutes}',
+          },
+        )
+      : strings.text('walk.note.onFoot');
 
   static String _topics(TourPlan plan, AppStrings strings) {
     final List<String> chosen = <String>[

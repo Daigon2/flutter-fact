@@ -10,6 +10,7 @@ import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planner.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_minutes_question.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_overview.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_start_question.dart';
@@ -21,13 +22,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Was das Einrichten gerade zeigt.
 final class TourPlannerView {
   /// Erzeugt es.
-  const TourPlannerView({required this.wish, required this.proposal});
+  const TourPlannerView({
+    required this.wish,
+    required this.proposal,
+    required this.walk,
+  });
 
   /// Die Antworten und das offene Blatt.
   final TourPlanning wish;
 
   /// Der gespeicherte Vorschlag.
   final TourProposed? proposal;
+
+  /// Der echte Weg zum Vorschlag, wenn er bekannt ist und hier gilt.
+  final TourWalk? walk;
 
   /// Die Route, die zu sehen ist: der Entwurf, sonst der Vorschlag. Reicht es
   /// für keine, dann auch keine.
@@ -172,7 +180,7 @@ class TourPlannerSheet extends ConsumerWidget {
           TourStep.overview =>
             proposal == null
                 ? const SizedBox.shrink()
-                : TourOverview(wish: wish, proposal: proposal),
+                : TourOverview(wish: wish, proposal: proposal, walk: view.walk),
           TourStep.stops =>
             proposal == null
                 ? const SizedBox.shrink()

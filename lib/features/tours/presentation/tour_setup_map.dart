@@ -7,7 +7,6 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
-import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_city.dart';
@@ -15,6 +14,7 @@ import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/presentation/tour_camera.dart';
 import 'package:fact_app/features/tours/presentation/tour_dots.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
@@ -23,7 +23,6 @@ import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_overlay_tap.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_position_rect.dart';
-import 'package:fact_app/map/domain/map_route_line.dart';
 import 'package:fact_app/map/domain/map_viewport.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +43,7 @@ class TourSetupMap extends ConsumerStatefulWidget {
   const TourSetupMap({
     required this.wish,
     required this.plan,
+    required this.walk,
     required this.top,
     required this.sheetHeight,
     super.key,
@@ -54,6 +54,9 @@ class TourSetupMap extends ConsumerStatefulWidget {
 
   /// Die Route, die zu sehen ist.
   final TourPlan? plan;
+
+  /// Ihr echter Weg, wenn er bekannt ist und hier gilt.
+  final TourWalk? walk;
 
   /// Bis hierhin liegt oben etwas über der Karte.
   final double top;
@@ -68,6 +71,7 @@ class TourSetupMap extends ConsumerStatefulWidget {
 class _TourSetupMapState extends ConsumerState<TourSetupMap>
     with SingleTickerProviderStateMixin {
   late final MapHost _host;
+  late final TourWalks _walks;
   late final StreamSubscription<MapOverlayPointTap> _taps;
   late final AnimationController _growth = AnimationController(
     vsync: this,
@@ -93,6 +97,8 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
   void initState() {
     super.initState();
     _host = ref.read(mapHostProvider);
+    _walks = ref.read(tourWalksProvider.notifier)..begin();
+    _askForWalk();
     ref.listenManual<TourFix?>(tourFixProvider, (_, TourFix? fix) {
       _home = fix?.position ?? _home;
       _aimSoon();
@@ -113,15 +119,17 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
     super.didChangeDependencies();
     _isCalm = MediaQuery.disableAnimationsOf(context);
     if (_path == null) {
-      _follow(widget.plan);
+      _follow(grows: true);
     }
   }
 
   @override
   void didUpdateWidget(TourSetupMap old) {
     super.didUpdateWidget(old);
-    if (!identical(old.plan, widget.plan)) {
-      _follow(widget.plan);
+    _askForWalk();
+    final bool isOtherPlan = !identical(old.plan, widget.plan);
+    if (isOtherPlan || !identical(old.walk, widget.walk)) {
+      _follow(grows: isOtherPlan);
     }
     if (old.wish.step != widget.wish.step) {
       _around = null;
@@ -133,6 +141,7 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
   @override
   void dispose() {
     unawaited(_taps.cancel());
+    _walks.follow(null);
     _growth.dispose();
     if (_path != null) {
       _host.removeRouteLine(tourRouteLineId);
@@ -144,17 +153,20 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
     super.dispose();
   }
 
-  static List<MapPosition> _ringOf(TourPlan plan) => <MapPosition>[
-    plan.start.position,
-    for (final Fact stop in plan.stops) tourStopPosition(stop),
-    plan.start.position,
-  ];
+  /// Nur zum fertigen Vorschlag. Am Zeitregler genügt die Schätzung (P142).
+  void _askForWalk() => _walks.follow(switch (widget.wish.step) {
+    TourStep.overview ||
+    TourStep.stops when widget.wish.draft == null => widget.plan,
+    _ => null,
+  });
 
-  /// Die Linie zeigt [plan]. Was gleich bleibt, bleibt liegen, ab der ersten
-  /// anderen Stelle wächst sie neu.
-  void _follow(TourPlan? plan) {
+  /// Die Linie zeigt die Route. Was gleich bleibt, bleibt liegen, ab der ersten
+  /// anderen Stelle wächst sie neu, wenn sie das soll ([grows]). Kommt nur der
+  /// echte Weg nach, liegt er gleich ganz da.
+  void _follow({required bool grows}) {
     final List<MapPosition>? before = _path;
-    if (plan == null) {
+    final List<MapPosition>? next = widget.walk?.path ?? widget.plan?.ring;
+    if (next == null) {
       _growth.stop();
       _path = null;
       if (before != null) {
@@ -162,7 +174,6 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
       }
       return;
     }
-    final List<MapPosition> next = _ringOf(plan);
     int same = 0;
     if (before != null) {
       final int drawn = _growth.isAnimating ? _tip().$1 : before.length;
@@ -175,7 +186,7 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
     }
     _path = next;
     _from = math.max(1, same);
-    if (_isCalm || _from == next.length) {
+    if (!grows || _isCalm || _from == next.length) {
       _growth.value = 1;
       _paint();
     } else {
@@ -223,21 +234,10 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
         ? (path.length, path.last)
         : _tip();
     _host.setRouteLine(
-      MapRouteLine.styled(
-        id: tourRouteLineId,
-        segments: <List<MapPosition>>[
-          <MapPosition>[...path.take(whole), if (whole < path.length) tip],
-        ],
-        strokes: <MapLineStroke>[
-          const MapLineStroke(name: 'edge', color: 0xFFFFFFFF, width: 9),
-          MapLineStroke(
-            name: 'line',
-            color: FactColors.light.red.toARGB32(),
-            width: 5,
-            dash: const <double>[1.4, 1.1],
-          ),
-        ],
-      ),
+      tourLine(tourRouteLineId, <MapPosition>[
+        ...path.take(whole),
+        if (whole < path.length) tip,
+      ]),
     );
   }
 
@@ -296,10 +296,17 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
         );
       }
     } else if (plan != null) {
-      final List<MapPosition> ring = _ringOf(plan);
-      // Unter dem Finger bleibt die Karte stehen, solange die Route passt.
-      if (!widget.wish.isDragging || !_isInFrame(ring)) {
-        _fit(ring, stage, maxZoom: _routeMaxZoom);
+      final TourWalk? walk = widget.walk;
+      final List<MapPosition> points = <MapPosition>[
+        ...plan.ring,
+        ...?walk?.path,
+      ];
+      // Unter dem Finger, und wenn nur der echte Weg nachkommt, bleibt die
+      // Karte stehen, solange alles passt.
+      final bool mayStay =
+          widget.wish.isDragging || (walk != null && _isSameSheet(stage));
+      if (!mayStay || !_isInFrame(points)) {
+        _fit(points, stage, maxZoom: _routeMaxZoom);
       }
     } else if (widget.wish.start?.position case final MapPosition start) {
       _fit(tourAround(start, _aroundMeters), stage, maxZoom: _routeMaxZoom);
@@ -323,7 +330,7 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
   bool _isNew(List<MapPosition> points, TourMapStage stage) {
     final ({List<MapPosition> points, double sheet})? last = _aimed;
     if (last != null &&
-        (last.sheet - stage.sheet).abs() < _sheetSlack &&
+        _isSameSheet(stage) &&
         last.points.length == points.length &&
         !Iterable<int>.generate(
           points.length,
@@ -333,6 +340,11 @@ class _TourSetupMapState extends ConsumerState<TourSetupMap>
     _aimed = (points: points, sheet: stage.sheet);
     return true;
   }
+
+  bool _isSameSheet(TourMapStage stage) => switch (_aimed) {
+    final aimed? => (aimed.sheet - stage.sheet).abs() < _sheetSlack,
+    null => false,
+  };
 
   bool _isInFrame(List<MapPosition> points) {
     final MapPositionRect? frame = MapPositionRect.enclosingOrNull(

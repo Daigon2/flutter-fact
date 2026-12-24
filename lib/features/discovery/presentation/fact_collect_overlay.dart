@@ -424,6 +424,13 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // P125: der Rundgang.
     ref
       ..listenManual<TourTargets>(tourTargetsProvider, _onTourTargets)
+      ..listenManual<bool>(tourIsWalkingProvider, (_, bool isWalking) {
+        // Der Weg zurück hängt an keinem Stopp und ginge sonst nie weg.
+        if (!isWalking && (_teaser?.isForTour ?? false)) {
+          _onCardFactChange(null);
+          setState(() => _teaser = null);
+        }
+      })
       ..listenManual<TourStopRequest?>(tourStopRequestProvider, (
         TourStopRequest? previous,
         TourStopRequest? next,
@@ -904,34 +911,46 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
 
   /// Die Karte des Rundgangs bittet um Weg oder Sammeln.
   void _onTourStopRequest(TourStopRequest request) {
-    final MapOverlayPoint? point = _latestOverlay?.points
-        .where((MapOverlayPoint point) => point.id == '${request.factId}')
+    MapOverlayPoint? pointOf(int factId) => _latestOverlay?.points
+        .where((MapOverlayPoint point) => point.id == '$factId')
         .firstOrNull;
-    if (point == null) {
+    switch (request) {
+      case TourStopCollect(:final int factId):
+        if (pointOf(factId) case final MapOverlayPoint point) {
+          _handleTap(
+            factId: point.id,
+            factPosition: point.position,
+            style: factBalloonCategoryOf(point.styleId),
+          );
+        }
+      case TourStopWay(:final int factId):
+        if (pointOf(factId) case final MapOverlayPoint point) {
+          _toggleTourWay(
+            point.id,
+            point.position,
+            factBalloonCategoryOf(point.styleId),
+          );
+        }
+      case TourHomeWay(:final MapPosition start):
+        _toggleTourWay(tourHomeWayId, start, null);
+    }
+  }
+
+  void _toggleTourWay(String id, MapPosition to, FactCategoryStyle? style) {
+    if (ref.read(factWayProvider)?.factId == id) {
+      _onCardFactChange(null);
+      setState(() => _teaser = null);
       return;
     }
-    final FactCategoryStyle? style = factBalloonCategoryOf(point.styleId);
-    switch (request) {
-      case TourStopCollect():
-        _handleTap(
-          factId: point.id,
-          factPosition: point.position,
-          style: style,
-        );
-      case TourStopWay() when ref.read(factWayProvider)?.factId == point.id:
-        _onCardFactChange(null);
-        setState(() => _teaser = null);
-      case TourStopWay():
-        _onCardFactChange(point.id);
-        _startWay(
-          _FactTeaser(
-            factId: point.id,
-            position: point.position,
-            style: style ?? unknownFactCategoryStyle,
-            isForTour: true,
-          ),
-        );
-    }
+    _onCardFactChange(id);
+    _startWay(
+      _FactTeaser(
+        factId: id,
+        position: to,
+        style: style ?? unknownFactCategoryStyle,
+        isForTour: true,
+      ),
+    );
   }
 
   /// Ob die App im Vordergrund ist (P29, „nur wenn sichtbar“).

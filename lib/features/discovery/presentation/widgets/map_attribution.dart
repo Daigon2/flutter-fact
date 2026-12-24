@@ -6,6 +6,7 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/services/links/legal_links.dart';
 import 'package:fact_app/services/links/link_providers.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +46,8 @@ class MapAttribution extends ConsumerWidget {
   /// OpenStreetMap“), deshalb steht es hier mit.
   static const String schemaCredit = '© OpenMapTiles';
 
-  /// Der Dienst hinter dem Fußweg (P41). Seine Bedingungen verlangen die
+  /// Der Dienst hinter dem Fußweg zu einem Ziel (P41) und über einen ganzen
+  /// Rundgang (P142). Seine Bedingungen verlangen die
   /// Nennung, sobald ein Weg von ihm zu sehen ist; OpenStreetMap als Quelle der
   /// Daten steht ohnehin da.
   static const String routeCredit = '© openrouteservice by HeiGIT';
@@ -96,11 +98,13 @@ class MapAttribution extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    final bool showsRoute = ref.watch(
+    final bool showsWay = ref.watch(
       wayRouteProvider.select(
         (WayRoute route) => route.kind == WayRouteKind.onFoot,
       ),
     );
+    final bool showsRoute =
+        ref.watch(tourWalkOnMapProvider) != null || showsWay;
     final String label =
         '${showsRoute ? '$routeCredit · ' : ''}'
         '${strings.text('map.attribution.osm')} · $tileProvider · '

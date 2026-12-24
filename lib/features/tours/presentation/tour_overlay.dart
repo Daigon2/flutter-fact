@@ -12,6 +12,7 @@ import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/presentation/tour_pin.dart';
 import 'package:fact_app/features/tours/presentation/tour_planner_sheet.dart';
 import 'package:fact_app/features/tours/presentation/tour_setup_map.dart';
@@ -179,10 +180,12 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     );
     final TourPlanning wish = ref.watch(tourPlanningProvider);
     final ActiveTour? tour = ref.watch(tourOnMapProvider);
+    final TourWalk? walk = ref.watch(tourWalkOnMapProvider);
     if (isOpen) {
       _view = TourPlannerView(
         wish: wish,
         proposal: tour is TourProposed ? tour : null,
+        walk: walk,
       );
     }
     _providePicker();
@@ -208,6 +211,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
           TourSetupMap(
             wish: view.wish,
             plan: view.plan,
+            walk: view.walk,
             top: top,
             sheetHeight: sheet != null && sheet.page == view.page
                 ? sheet.height

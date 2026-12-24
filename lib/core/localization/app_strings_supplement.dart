@@ -195,11 +195,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'FACT zeigt dir Geschichten in deiner Nähe und prüft beim Sammeln, ob du vor Ort bist. Dafür braucht die App deinen Standort.',
     'map.locPrime.detailsLink': 'Was mit deinem Standort passiert',
     // Alle Fälle, in denen der Standort den Server erreicht, dieselben wie in
-    // Abschnitt 4 der Datenschutzerklärung: Sammeln, Fußweg (P41), eigene
-    // Geschichte (P83, E-238). Wer den Standort an einer weiteren Stelle
+    // Abschnitt 4 der Datenschutzerklärung: Sammeln, Fußweg (P41), Rundgang
+    // (P142), eigene Geschichte (P83, E-238). Wer den Standort an einer weiteren Stelle
     // verschickt, muss diesen Text vorher ändern. Vorläufig, J84.
     'map.locPrime.details':
-        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht.\n\nBeim Sammeln prüfen wir damit, ob du vor Ort bist.\n\nSolange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet.\n\nEine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht.\n\nBeim Sammeln prüfen wir damit, ob du vor Ort bist.\n\nSolange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet. Planst du einen Rundgang, geht auch dessen Startpunkt dorthin.\n\nEine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
     // Tutorial, Schritt 4 nur über das Reisebuch (P47, J10).
     'tour.journal.body':
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
@@ -1622,6 +1622,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.note.proposal':
         'Die Route ist ein Vorschlag. Achte unterwegs auf Verkehr und Wege.',
     'walk.note.meters': 'Die Meter sind aus der Luftlinie geschätzt.',
+    'walk.note.onFoot': 'Strecke und Zeit gelten für den echten Fußweg.',
+    'walk.note.longer':
+        'Zu Fuß dauert das etwa {n} Minuten länger, als du wolltest. Nimm '
+        'Stopps heraus, wenn es kürzer sein soll.',
     'walk.note.open':
         'Lass die App beim Gehen offen, sonst springen die Geschichten nicht auf.',
     'walk.stopsGone':
@@ -1779,7 +1783,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'FACT shows you stories nearby and checks that you’re there when you collect one. For that, the app needs your location.',
     'map.locPrime.detailsLink': 'What happens with your location',
     'map.locPrime.details':
-        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it.\n\nWhen you collect a story, we use it to check that you are really there.\n\nWhile you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route.\n\nA story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
+        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it.\n\nWhen you collect a story, we use it to check that you are really there.\n\nWhile you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route. When you plan a tour, its starting point goes there too.\n\nA story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
     'tour.journal.body':
         'Your travel book keeps every story you\'ve collected.',
     'challenge.hotspot.noCityHere':
@@ -2967,6 +2971,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.note.proposal':
         'This route is a suggestion. Watch out for traffic and paths.',
     'walk.note.meters': 'Distances are estimated from straight lines.',
+    'walk.note.onFoot': 'Distance and time are for the real walking route.',
+    'walk.note.longer':
+        'On foot this takes about {n} minutes longer than you wanted. Remove '
+        'stops if you want it shorter.',
     'walk.note.open':
         'Keep the app open while you walk, or the stories won\'t pop up.',
     'walk.stopsGone': 'Some stories are gone. We updated your route and time.',

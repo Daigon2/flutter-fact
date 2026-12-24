@@ -1,7 +1,9 @@
 import 'package:fact_app/app/shell/planning_mode.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
+import 'package:fact_app/features/discovery/domain/walking_routes.dart';
 import 'package:fact_app/features/discovery/presentation/fact_overlay.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
@@ -9,14 +11,18 @@ import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
+import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/presentation/tour_dots.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
 import 'package:fact_app/features/tours/presentation/tour_pin.dart';
+import 'package:fact_app/features/tours/presentation/tour_underway.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
+import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/location_permission_service.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -233,6 +239,139 @@ void main() {
     await phone.walkTo(tester, 201);
     await tester.pump(const Duration(seconds: 3));
     expect(phone.opened, <int>[1]);
+  });
+
+  group('der echte Weg (P142)', () {
+    final Finder credit = find.textContaining(MapAttribution.routeCredit);
+    final Finder estimated = find.textContaining('Luftlinie geschätzt');
+
+    /// Bis zur Übersicht, mit einem Fakt [farthest] Meter weit weg.
+    Future<void> toOverview(
+      WidgetTester tester, {
+      double farthest = 800,
+    }) async {
+      phone.facts = <Fact>[
+        for (int i = 1; i <= 3; i++) factAt(i, north: i * 200),
+        factAt(4, north: farthest),
+      ];
+      await phone.pump(tester);
+      await phone.walkTo(tester, 0.4);
+      phone.select(MapMode.tour);
+      await phone.settleSheet(tester);
+      expect(phone.routes.calls, isEmpty);
+      phone.planning.answerAll();
+      await phone.settleSheet(tester);
+      await tester.pump(tourWalkPause);
+    }
+
+    TourPlan plan() =>
+        (phone.container.read(activeTourProvider)! as TourProposed).plan;
+
+    final List<WalkingPoint> streets = <WalkingPoint>[
+      for (final double east in const <double>[0, 200, 0])
+        (
+          latitude: tourStopPosition(factAt(1, north: 400)).latitude,
+          longitude: tourStopPosition(factAt(1, east: east)).longitude,
+        ),
+    ];
+
+    testWidgets('eine Frage für alles, der Start gerundet, mit Nennung', (
+      tester,
+    ) async {
+      await toOverview(tester);
+      final WalkingQuestion question = phone.routes.calls.single.question;
+      final WalkingPoint home = coarseWalkingPoint((
+        latitude: plan().start.position.latitude,
+        longitude: plan().start.position.longitude,
+      ));
+      expect(question.from, home);
+      expect(question.to, home);
+      expect(question.via, <WalkingPoint>[
+        for (final Fact stop in plan().stops)
+          (
+            latitude: tourStopPosition(stop).latitude,
+            longitude: tourStopPosition(stop).longitude,
+          ),
+      ]);
+      expect(credit, findsNothing);
+      phone.routes.calls.single.answer(streets);
+      await phone.settleSheet(tester);
+      expect(credit, findsWidgets);
+      expect(estimated, findsNothing);
+
+      // Er überlebt das Losgehen, ohne neue Frage.
+      phone.planning.setOff();
+      await phone.settleSheet(tester);
+      expect(
+        phone.map.lines[tourWalkLineId]!.segments.single,
+        hasLength(streets.length + 2),
+      );
+      expect(phone.map.lines, isNot(contains(tourRouteLineId)));
+      expect(credit, findsOneWidget);
+      // „Weg zeigen“ hat die Karte für sich.
+      await tester.tap(find.byKey(TourUnderway.wayKey));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(phone.map.lines, isNot(contains(tourWalkLineId)));
+      expect(phone.map.lines, contains(factWayLineId));
+      expect(phone.routes.calls, hasLength(2));
+      await tester.tap(find.byKey(TourUnderway.wayKey));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(phone.map.lines, contains(tourWalkLineId));
+      phone.tour.finish();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(phone.map.lines, isEmpty);
+      expect(credit, findsNothing);
+    });
+
+    testWidgets('ohne Antwort bleibt die Schätzung, ohne ein Wort', (
+      tester,
+    ) async {
+      for (final NoRouteReason reason in NoRouteReason.values) {
+        phone.routes.calls.clear();
+        await toOverview(tester);
+        phone.routes.calls.single.fail(reason);
+        await phone.settleSheet(tester);
+        expect(estimated, findsOneWidget);
+        expect(credit, findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+        phone = TourMapHarness();
+      }
+    });
+
+    testWidgets('zu, bevor die Frage hinausging: sie bleibt da', (
+      tester,
+    ) async {
+      phone.facts = <Fact>[
+        for (int i = 1; i <= 4; i++) factAt(i, north: i * 200),
+      ];
+      await phone.pump(tester);
+      await phone.walkTo(tester, 0);
+      phone.select(MapMode.tour);
+      await phone.settleSheet(tester);
+      phone.planning.answerAll();
+      await tester.pump();
+      phone.select(MapMode.factFinder);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(phone.routes.calls, isEmpty);
+    });
+
+    testWidgets('über zehn Kilometer am Stück fragt niemand', (tester) async {
+      await phone.pump(tester);
+      final AskTourWalk ask = phone.container.read(askTourWalkProvider)!;
+      expect(
+        ask(<MapPosition>[
+          center.position,
+          tourStopPosition(factAt(1, north: 10050)),
+          center.position,
+        ]),
+        isNull,
+      );
+      expect(phone.routes.calls, isEmpty);
+    });
   });
 
   group('Standort', () {
