@@ -6095,6 +6095,8 @@ eine Fundstelle.
 | E-827 | **Ein Handy je Team schloss Gästeliste und Los aus** (Fälle 2.4). Seit J241 ist es die Vorgabe, also verteilt die Leitung die Namen, und die Handys bleiben namenlos. | 1 | behoben (P126, R16) |
 | E-833 | **Das Feld „Highlights“ erschien erst ab drei Orten in einer Stadt,** obwohl der Planer ohnehin auffüllt. | 3 | behoben (P133) |
 | E-834 | **Die App weiß nicht, dass ein Haus geschlossen ist.** Neue Pinakothek voraussichtlich bis 2029, Goethes Wohnhaus seit November 2026. Von außen lohnen sich beide. | 4 | offen |
+| E-841 | **Den Schriften der App fehlen `✓` und `▾`, `№` gibt es nur in Nunito SemiBold.** Der Buchrücken setzt „№ 1“ in JetBrains Mono, im Testbild steht dort ein Kästchen. Auf dem Gerät müsste eine Systemschrift einspringen, ungeprüft. | 4 | offen |
+| E-842 | **`trophy_catalog.dart` trägt noch Emojis, kein Bildschirm benutzt es.** Löschen oder beim Einbau umstellen. | 4 | offen |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
