@@ -96,6 +96,9 @@ class AuthCheckbox extends StatelessWidget {
     final colors = context.factColors;
     return Semantics(
       checked: checked,
+      // Sonst nimmt `excludeSemantics` dem Vorleser den Tipp, und niemand
+      // stimmte den Bedingungen zu (P121, E-566).
+      onTap: onChanged,
       // Kein `button: true`: für einen Screenreader ist das ein Kontrollkästchen
       // und keine Aktion. Die Quelle sagt beides nicht, sie benutzt ein `<div>`
       // mit `onClick`; damit ist der Zustand dort gar nicht ansagbar.

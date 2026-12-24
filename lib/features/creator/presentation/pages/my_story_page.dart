@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -95,7 +96,9 @@ class MyStoryPage extends ConsumerWidget {
             PrimaryButton(
               key: retryKey,
               label: strings.text('creator.locationRetry'),
-              onPressed: () => ref.invalidate(myStoryProvider(key)),
+              onPressed: () => ref
+                  .read(loadRecoveryProvider)
+                  .retryNow(also: myStoryProvider(key)),
             ),
         ],
       );

@@ -285,6 +285,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
         ),
     ];
     return Semantics(
+      container: true,
       button: true,
       expanded: _expanded,
       child: GestureDetector(

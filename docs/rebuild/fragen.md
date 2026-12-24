@@ -883,6 +883,21 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J181 Goldener Ballon nach jedem Start: überholt durch E12 (Janek, 23.12.2026).** Die Geschichte
   des Tages bekommt einen festen goldenen Kreis (P134). Bis der gebaut ist, steht der Ballon nach
   jedem Start da, solange sie ungelesen ist.
+- **J182 „Beliebt“ im Kiosk?** So heißt die mittlere Preisstufe, gemessen ist nichts.
+  **Empfehlung:** das Wort weglassen, bis die App es wirklich weiß.
+- **J183 Heißt eine Rallye mit Freunden auf Englisch „round“ oder „game“?** **Empfehlung, so
+  gebaut:** „round“.
+- **J184 Ein Name je Sache auch auf Deutsch?** Eine Kategorie heißt mal „Fun-Fact“, mal
+  „Kurioses“. Die Schwierigkeit heißt in der Jagd „Besucher, Entdecker, Urgestein“, im Rätsel
+  „leicht, mittel, schwer“. **Empfehlung:** „Kurioses“ und überall leicht, mittel, schwer.
+- **J185 Schätzrätsel sagen „wer am nächsten dran ist, gewinnt“**, dabei spielt man allein. Das
+  steht in elf Rätseln der Datenbank. **Empfehlung:** Die neuen Rätsel aus der Pipeline nennen
+  stattdessen, wie nah man dran sein muss.
+- **J186 Mails in der Sprache des Kontos?** Heute stehen Deutsch und Englisch in einer Mail.
+  **Empfehlung:** für den Start so lassen.
+- **Zu E-567:** In zwei von Janeks eigenen englischen Sätzen (P47) sind nur Wörter getauscht:
+  „Your travel book keeps every story you've collected.“ und „Crack the clues, solve puzzles on
+  the spot and collect stories as you go.“
 - **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
   gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
   **Empfehlung:** C, kein neues Paket nötig.

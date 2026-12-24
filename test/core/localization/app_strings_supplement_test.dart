@@ -69,6 +69,19 @@ void main() {
       // (J13), Tutorial-Schritt 4 (J10) und die Jagd außerhalb jeder Stadt
       // (J18).
       expect(supplementTextsFor(AppLanguage.de).keys.toSet(), {
+        'auth.newPw.doneTitle',
+        'auth.newPw.doneBody',
+        'signup.cityMissing',
+        'signup.cityMissingMany',
+        'imprint.country',
+        'audio.voice.numbered',
+        'audio.voice.online',
+        'audio.voice.accent.AT',
+        'audio.voice.accent.CH',
+        'audio.voice.accent.GB',
+        'audio.voice.accent.US',
+        'audio.voice.accent.AU',
+        'audio.voice.accent.IN',
         // Trennlinie auf Anmeldung und Registrierung (P46, E-125).
         'auth.divider.or',
         // Stadt-Intro (P131e).
@@ -279,6 +292,7 @@ void main() {
         'map.cityOrb.aria',
         'map.cities.empty',
         'map.cities.failed',
+        'map.stories.failed',
         'map.teaser.gpsTooInaccurate',
         // P101: Karte zu einem schon gesammelten Fakt.
         'map.teaser.collected',
@@ -1117,17 +1131,18 @@ void main() {
   });
 
   group('P47, der Wortlaut von Janek', () {
+    // Englisch nur die Wörter aus der Wortliste ersetzt (P121, E-567).
     // `map.locPrime.bodyTrue` stand hier bis P83 mit Janeks Satz aus J13. Der
     // war falsch (E-238) und ist ersetzt, die Wache dafür steht in der
     // Gruppe „P83“ unten.
     const Map<String, (String, String)> decided = <String, (String, String)>{
       'tour.journal.body': (
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
-        "Your Travel Book keeps every story you've collected.",
+        "Your travel book keeps every story you've collected.",
       ),
       'challenge.hero.descSolo': (
         'Entschlüssele Hinweise, löse Rätsel direkt vor Ort und sammle dabei Fakten.',
-        'Crack the clues, solve riddles on the spot and collect facts as you go.',
+        'Crack the clues, solve puzzles on the spot and collect stories as you go.',
       ),
       'tour.hunt.title': ('Schnitzeljagd', 'Scavenger hunt'),
       'challenge.hotspot.noCityHere': (
@@ -1507,4 +1522,18 @@ void main() {
       });
     },
   );
+
+  test('Tipps kosten keine Coins, die Coin-Blase behauptet das auch nicht '
+      '(P121, E-568)', () {
+    final String de = AppStrings.of(
+      AppLanguage.de,
+    ).text('map.coinsWithAccount');
+    final String en = AppStrings.of(
+      AppLanguage.en,
+    ).text('map.coinsWithAccount');
+    expect(de, isNot(contains('Tipps')));
+    expect(de, contains('gelöste Rätsel'));
+    expect(en, isNot(contains('hint')));
+    expect(en, contains('solving puzzles'));
+  });
 }

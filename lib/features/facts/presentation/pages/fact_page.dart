@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
@@ -153,8 +154,9 @@ class FactPage extends ConsumerStatefulWidget {
   /// `minHeight: 52` des Sammelknopfs, `:878`.
   static const double collectButtonMinHeight = 52;
 
-  /// `minHeight: 44` für Vorlesen und Mehr/Weniger, `:553`, `:589`.
-  static const double minTapHeight = 44;
+  /// Vorlesen und Mehr/Weniger. Die Quelle hat 44 (`:553`, `:589`); Android
+  /// verlangt 48, und seit E-566 sind beide für Vorleser eigene Knöpfe.
+  static const double minTapHeight = 48;
 
   /// Abstand der Knöpfe zur sicheren Fläche.
   ///
@@ -684,8 +686,9 @@ class _FactPageState extends ConsumerState<FactPage> {
                 PrimaryButton(
                   key: FactPage.retryKey,
                   label: strings.text('creator.locationRetry'),
-                  onPressed: () =>
-                      ref.invalidate(fetchedFactProvider(widget.factId)),
+                  onPressed: () => ref
+                      .read(loadRecoveryProvider)
+                      .retryNow(also: fetchedFactProvider(widget.factId)),
                 ),
               ],
             ),
@@ -1339,6 +1342,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           FactPage.backButtonSize +
           FactPage.navigationGap,
       child: Semantics(
+        container: true,
         button: true,
         label: strings.text(isSaved ? 'fact.unsaveAria' : 'fact.saveAria'),
         child: GestureDetector(
@@ -1388,6 +1392,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       top: _buttonTop(context),
       right: FactPage.navigationRowInset - FactPage.tapInset,
       child: Semantics(
+        container: true,
         button: true,
         label: strings.text('fact.shareAria'),
         child: Builder(
@@ -1498,6 +1503,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       top: _buttonTop(context),
       left: FactPage.navigationRowInset - FactPage.tapInset,
       child: Semantics(
+        container: true,
         button: true,
         label: strings.text('fact.back'),
         child: GestureDetector(
@@ -1754,28 +1760,29 @@ class _FactPageState extends ConsumerState<FactPage> {
       grounds: const <Color>[Color(0xFFFFFFFF)],
     );
     final Color foreground = showPause ? const Color(0xFFFFFFFF) : palette.ink;
+    void onTap() {
+      final FactSpeechNotifier notifier = ref.read(factSpeechProvider.notifier);
+      if (showPause) {
+        reportDetached(notifier.pause(), origin: 'facts.speech.pause');
+        return;
+      }
+      if (showResume) {
+        reportDetached(notifier.resume(), origin: 'facts.speech.resume');
+        return;
+      }
+      _speak(fact);
+    }
+
     return Semantics(
       button: true,
       container: true,
+      onTap: onTap,
       label: semanticLabel,
       excludeSemantics: true,
       child: GestureDetector(
         key: FactPage.listenKey,
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          final FactSpeechNotifier notifier = ref.read(
-            factSpeechProvider.notifier,
-          );
-          if (showPause) {
-            reportDetached(notifier.pause(), origin: 'facts.speech.pause');
-            return;
-          }
-          if (showResume) {
-            reportDetached(notifier.resume(), origin: 'facts.speech.resume');
-            return;
-          }
-          _speak(fact);
-        },
+        onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: FactPage.minTapHeight),
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1844,8 +1851,11 @@ class _FactPageState extends ConsumerState<FactPage> {
       if (distance != null)
         _pill(
           Icons.straighten,
-          '${distanceText(distance, language)} '
-          '${strings.text('fact.away')}',
+          // Genauer ist keine Ortung, und „0 m entfernt“ sagt niemand (E-560).
+          distance < 10
+              ? strings.text('map.cities.here')
+              : '${distanceText(distance, language)} '
+                    '${strings.text('fact.away')}',
           palette,
         ),
     ];
@@ -2053,6 +2063,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   ) {
     final bool expanded = _showMore;
     return Semantics(
+      container: true,
       button: true,
       expanded: expanded,
       child: GestureDetector(

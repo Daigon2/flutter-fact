@@ -11,6 +11,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
+import 'package:fact_app/features/discovery/presentation/map_stories_missing.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
@@ -51,8 +52,21 @@ class LocationStatusLayer extends ConsumerWidget {
       origin: 'discovery.location_status.settings',
     );
 
+    // Mit der Erklärkarte unten wartet der Hinweis, bei großer Schrift füllt
+    // jede von beiden den Schirm. Der Rundgang wartet mit einer eigenen Karte.
+    final bool storiesMissing =
+        ref.watch(storiesMissingProvider) &&
+        !ref.watch(mapHasTourProvider) &&
+        !showsLocationPrimeCard(
+          phase: phase,
+          held: ref.watch(locationPrimeHeldProvider),
+          huntActive: huntActive,
+        );
+
     final Widget? pillView = switch (pill) {
       GpsPill.none => null,
+      // Ohne Geschichten ist die Suche nach dem Standort Nebensache.
+      GpsPill.searching when storiesMissing => null,
       GpsPill.searching => GpsStatusPill(
         text: strings.text('map.gps.searching'),
         palette: palette,
@@ -75,10 +89,12 @@ class LocationStatusLayer extends ConsumerWidget {
 
     final EdgeInsets safe = MediaQuery.paddingOf(context);
     final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
+    // Der Hinweis auf fehlende Geschichten braucht mehr als den Streifen.
+    final bool fitsStrip = isLarge && !storiesMissing;
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        if (pillView != null)
+        if (pillView != null || storiesMissing)
           Positioned(
             // Wie das Chrome der Karte unter der Statusleiste, sonst läge die
             // Pille auf dem Kompass (E-113).
@@ -89,12 +105,29 @@ class LocationStatusLayer extends ConsumerWidget {
             top: isLarge
                 ? mapCardHeaderHeight + 12
                 : safe.top + GpsStatusPill.top,
-            height: isLarge ? mapCardFreeStrip - 16 : null,
+            height: fitsStrip ? mapCardFreeStrip - 16 : null,
             left: 14,
             right: isLarge ? 74 : 14,
-            child: isLarge
-                ? Align(alignment: Alignment.topCenter, child: pillView)
-                : Center(child: pillView),
+            bottom: fitsStrip
+                ? null
+                : LocationPrimeCard.bottomOffsetFor(safe.bottom),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: fitsStrip
+                  ? pillView
+                  // Bei großer Schrift höher als der Platz.
+                  : SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 10,
+                        children: <Widget>[
+                          ?pillView,
+                          if (storiesMissing)
+                            MapStoriesMissing(palette: palette),
+                        ],
+                      ),
+                    ),
+            ),
           ),
       ],
     );

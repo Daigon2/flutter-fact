@@ -663,7 +663,7 @@ void main() {
     repository.ownByAccount['konto-1'] = far;
     await pumpSection(tester, language: AppLanguage.en);
 
-    for (final String label in <String>['Week', 'All-time', 'Global']) {
+    for (final String label in <String>['This week', 'All time', 'Global']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     expect(find.text('120 points'), findsNWidgets(2));

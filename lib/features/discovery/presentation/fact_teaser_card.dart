@@ -328,6 +328,7 @@ class FactTeaserCard extends StatelessWidget {
       ),
     );
     final Widget tappable = Semantics(
+      container: true,
       button: true,
       child: GestureDetector(
         // Opak, damit auch die Lücken zwischen den Texten treffen: die
@@ -449,6 +450,7 @@ class FactTeaserCard extends StatelessWidget {
   /// Beschriftung mit dem Tipp-Knoten der Karte, und eine Vorlesehilfe fände
   /// den Knopf „Karte einklappen“ nicht als eigenen Knopf.
   Widget _collapseTarget() => Semantics(
+    onTap: onCollapse,
     container: true,
     button: true,
     label: collapseLabel,

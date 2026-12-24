@@ -267,7 +267,7 @@ void main() {
       await cameraAt(tester, 8);
 
       expect(
-        find.bySemanticsLabel('Vienna, 1 story. Tap to fly there'),
+        find.bySemanticsLabel('Vienna, 1 story. Tap to go there'),
         findsOneWidget,
       );
     });

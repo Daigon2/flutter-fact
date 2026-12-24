@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
 import 'package:fact_app/features/progression/domain/repositories/leaderboard_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final rankingVisibilityProvider = AsyncNotifierProvider.autoDispose
     .family<RankingVisibilityNotifier, RankingVisibility, String>(
       RankingVisibilityNotifier.new,
+      retry: leaveToLoadRecovery,
     );
 
 /// Der Stand des Schalters.
@@ -41,7 +43,10 @@ class RankingVisibilityNotifier extends AsyncNotifier<RankingVisibility> {
 
   @override
   Future<RankingVisibility> build() async => RankingVisibility(
-    visible: await ref.watch(leaderboardRepositoryProvider).isVisible(account),
+    visible: await loadWithRecovery(
+      ref,
+      () => ref.watch(leaderboardRepositoryProvider).isVisible(account),
+    ),
   );
 
   /// Speichert [visible]. Bis zur Antwort bleibt der bestätigte Stand stehen.

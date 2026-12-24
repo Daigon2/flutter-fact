@@ -18,7 +18,6 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
-import 'package:fact_app/features/daily/presentation/daily_number_text.dart';
 import 'package:fact_app/services/share/share_links.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,7 +112,7 @@ String _line(
         : strings.text(
             'daily.img.estimate',
             params: <String, String>{
-              'd': dailyNumberText(off, strings.language.code),
+              'd': strings.number(off),
               'unit': question.unit ?? '',
             },
           );

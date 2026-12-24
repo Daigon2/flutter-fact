@@ -91,6 +91,7 @@ List<String> accountScopedKeys(String userId) => <String>[
   // P117: der letzte bekannte Stand, den die App ohne Netz zeigt.
   KeyValueLastStandingStore.progressKeyFor(userId),
   KeyValueLastStandingStore.medalsKeyFor(userId),
+  KeyValueLastStandingStore.outfitKeyFor(userId),
   KeyValueLastUsernameStore.storageKeyFor(userId),
   KeyValueLastCityCountStore.storageKeyFor(userId),
   // P123: wo zuletzt im Reisebuch gelesen wurde.

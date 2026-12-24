@@ -525,6 +525,7 @@ class LibraryChaptersView extends ConsumerWidget {
       );
     }
     return Semantics(
+      container: true,
       button: true,
       child: GestureDetector(
         onTap: open == null ? null : () => open(chapter.categoryKey),

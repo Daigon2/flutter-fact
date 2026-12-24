@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
@@ -156,6 +157,8 @@ class DailySession extends Notifier<DailySessionState> {
   /// Konto und Sprache.
   final DailyKey key;
 
+  late LoadRecovery _recovery;
+
   @override
   DailySessionState build() {
     // Beim Schließen merken, wann man zuletzt drin war (`:571`). Vorher
@@ -168,6 +171,8 @@ class DailySession extends Notifier<DailySessionState> {
       final DateTime closed = clock();
       scheduleMicrotask(() => resume.closedAt(closed));
     });
+    _recovery = ref.read(loadRecoveryProvider);
+    ref.onDispose(() => _recovery.forget(this));
     unawaited(Future<void>.microtask(_load));
     return const DailySessionState();
   }
@@ -216,8 +221,14 @@ class DailySession extends Notifier<DailySessionState> {
         );
   }
 
-  /// Lädt den Feed noch einmal.
-  Future<void> reload() => _load();
+  /// Lädt den Feed noch einmal. Ein Tipp darauf holt auch alles andere nach,
+  /// was ohne Netz liegen blieb.
+  Future<void> reload() {
+    _recovery
+      ..forget(this)
+      ..retryNow();
+    return _load();
+  }
 
   /// Tippt auf eine Möglichkeit.
   Future<void> choose(String choiceId) =>
@@ -278,6 +289,7 @@ class DailySession extends Notifier<DailySessionState> {
           phase: DailyPhase.failed,
           loadFailure: failure,
         );
+        _recovery.waitFor(this, () => unawaited(_load()));
       }
       return;
     }

@@ -436,7 +436,7 @@ void main() {
     expect(find.textContaining('The picture won’t load'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
     expect(
-      find.bySemanticsLabel(RegExp('only if you can see the picture')),
+      find.bySemanticsLabel(RegExp('able to see the picture')),
       findsOneWidget,
     );
     semantics.dispose();

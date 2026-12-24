@@ -743,6 +743,12 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     if (user == null || wanted is! String || wanted.isEmpty) {
       return;
     }
+    // Google und Apple schreiben den bürgerlichen Namen unter denselben
+    // Schlüssel. Der wird nie von selbst zum öffentlichen Benutzernamen.
+    if (user.appMetadata['providers'] case final List<dynamic> providers
+        when providers.any((Object? provider) => provider != 'email')) {
+      return;
+    }
     final String operation = newOperationId();
     await _translateDataFailures(() async {
       final List<Map<String, dynamic>> rows = await _client

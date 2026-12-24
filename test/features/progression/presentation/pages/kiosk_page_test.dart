@@ -11,6 +11,7 @@ import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
 import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -147,6 +148,48 @@ void main() {
     expect(kiosk.calls.where((String c) => c.startsWith('equip:')), isEmpty);
   });
 
+  testWidgets('ein Preis über tausend steht mit Komma da (P121, E-560)', (
+    tester,
+  ) async {
+    kiosk.catalogs[anna] = const KioskCatalog(
+      level: 1,
+      coinBalance: 2000,
+      items: <KioskItem>[
+        KioskItem(
+          id: 'id-shirt_gold',
+          key: 'shirt_gold',
+          slot: 'shirt',
+          price: 1500,
+          minLevel: 1,
+        ),
+      ],
+    );
+    await pump(tester, language: AppLanguage.en, coins: 2000);
+    expect(find.text('🪙 2,000'), findsOneWidget);
+    expect(find.textContaining('1,500 coins'), findsOneWidget);
+    await tapButton(tester, 'shirt', 'shirt_gold');
+    expect(find.textContaining('for 1,500 coins?'), findsOneWidget);
+    expect(find.textContaining('1500'), findsNothing);
+  });
+
+  testWidgets('der Rückknopf heißt „Zurück“, denn hierher führen viele Wege '
+      '(P121, E-563)', (tester) async {
+    await pump(tester);
+    expect(find.text('‹ Profil'), findsNothing);
+    await tester.tap(find.text('‹ Zurück'));
+    expect(events, <String>['close']);
+  });
+
+  testWidgets('ein Knopf im Hinweiskasten ist ein eigener Knopf für '
+      'Vorleser (P121, E-566)', (tester) async {
+    await pump(tester, account: null);
+    final SemanticsNode node = tester.getSemantics(find.text('Anmelden'));
+    expect(node.label, 'Anmelden');
+    tester.semantics.tap(find.semantics.byLabel('Anmelden'));
+    await tester.pump();
+    expect(events, <String>['sign-in']);
+  });
+
   testWidgets('P44c: Einband und Rahmen probiert die Figur nicht an', (
     tester,
   ) async {
@@ -238,7 +281,7 @@ void main() {
     await pump(tester, language: AppLanguage.en);
     expect(
       tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
-      'Whatever you buy here, your avatar wears on the map with every step.',
+      'Your avatar wears whatever you buy here, everywhere you go on the map.',
     );
     await tester.tap(find.byKey(KioskPage.tabKey('map')));
     await tester.pumpAndSettle();
@@ -265,7 +308,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('🪙 1000'), findsNothing);
+    expect(find.textContaining('🪙 1.000'), findsNothing);
     expect(find.text('T-Shirt'), findsOneWidget);
     await tester.tap(find.text('T-Shirt'));
     await tester.pumpAndSettle();
@@ -284,7 +327,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    expect(find.text('🪙 1000'), findsOneWidget);
+    expect(find.text('🪙 1.000'), findsOneWidget);
     await tester.tap(find.text('T-Shirt'));
     await tester.pumpAndSettle();
 
@@ -293,7 +336,7 @@ void main() {
       find.text('T-Shirt Marineblau für 100 Coins kaufen?'),
       findsOneWidget,
     );
-    expect(find.text('Du hast 1000 Coins.'), findsOneWidget);
+    expect(find.text('Du hast 1.000 Coins.'), findsOneWidget);
     await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     await tester.tap(find.byKey(KioskPage.sheetActionKey));
     await tester.pumpAndSettle();
@@ -382,7 +425,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapButton(tester, 'shirt', 'shirt_gold');
     expect(
-      find.text('Dir fehlen noch 1380 Coins. Sammle 28 weitere Geschichten.'),
+      find.text('Dir fehlen noch 1.380 Coins. Sammle 28 weitere Geschichten.'),
       findsOneWidget,
     );
     expect(find.byKey(KioskPage.sheetActionKey), findsNothing);
@@ -464,7 +507,7 @@ void main() {
     await tester.tap(find.text('Mantel'));
     await tester.pumpAndSettle();
     expect(
-      find.text('🔒 Ab Level 5 · Einheimischer · 🪙 2500'),
+      find.text('🔒 Ab Level 5 · Einheimischer · 🪙 2.500'),
       findsOneWidget,
     );
     await tapButton(tester, 'coat', 'coat_explorer');
@@ -496,12 +539,12 @@ void main() {
   testWidgets('englisch und dunkel', (tester) async {
     await pump(tester, language: AppLanguage.en, theme: FactTheme.dark());
     expect(find.text('Shop'), findsOneWidget);
-    await tester.tap(find.text('Shirt'));
+    await tester.tap(find.text('T-shirt'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Navy T-shirt'), findsOneWidget);
     expect(
       find.text(
-        'Whatever you buy here, your avatar wears on the map with every step.',
+        'Your avatar wears whatever you buy here, everywhere you go on the map.',
       ),
       findsOneWidget,
     );

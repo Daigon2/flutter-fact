@@ -754,12 +754,18 @@ void main() {
       required String? name,
       required String? profileUsername,
       String userId = 'u-77',
+      List<String> providers = const <String>['email'],
     }) async {
       final source = dataSource((request) {
         if (request.url.path.endsWith('/token')) {
           final json = sessionJson(userId);
           (json['user'] as Map<String, dynamic>)['user_metadata'] =
               <String, dynamic>{'name': ?name};
+          (json['user']
+              as Map<String, dynamic>)['app_metadata'] = <String, dynamic>{
+            'provider': providers.first,
+            'providers': providers,
+          };
           return reply(request, json);
         }
         if (request.method == 'GET') {
@@ -790,6 +796,24 @@ void main() {
       await source.claimPendingUsername();
 
       expect(requests, isEmpty);
+    });
+
+    test('der Name aus dem Google-Konto ist kein Benutzername', () async {
+      // Google schreibt den bürgerlichen Namen unter denselben Schlüssel, auch
+      // in ein Konto, das mit E-Mail begann. Öffentlich wird er nie von selbst.
+      for (final List<String> providers in <List<String>>[
+        <String>['google'],
+        <String>['email', 'google'],
+        <String>['apple'],
+      ]) {
+        final source = await signedIn(
+          name: 'Janine',
+          profileUsername: null,
+          providers: providers,
+        );
+        await source.claimPendingUsername();
+        expect(requests, isEmpty, reason: '$providers');
+      }
     });
 
     test('hat das Profil schon einen Namen, wird nur gelesen', () async {

@@ -194,6 +194,8 @@ class MapDailyCard extends ConsumerWidget {
             ),
             if (onHide case final VoidCallback hide)
               Semantics(
+                container: true,
+                onTap: hide,
                 button: true,
                 label: strings.text('daily.card.hide'),
                 excludeSemantics: true,

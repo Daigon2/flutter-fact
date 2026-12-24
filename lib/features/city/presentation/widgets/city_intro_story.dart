@@ -406,6 +406,7 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
         child: _index == 0
             ? const SizedBox.expand()
             : Semantics(
+                container: true,
                 button: true,
                 label: strings.text('common.back'),
                 onTap: _previous,
@@ -416,6 +417,7 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
         child: _index == _cards.length - 1
             ? const SizedBox.expand()
             : Semantics(
+                container: true,
                 button: true,
                 label: strings.text('tour.v3.next'),
                 onTap: _next,

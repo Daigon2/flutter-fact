@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/domain/repositories/then_and_now_repository.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -10,10 +11,12 @@ final Provider<ThenAndNowRepository> thenAndNowRepositoryProvider =
 
 /// Das Damals-Bild zu einem Fakt, gefragt beim Öffnen der Fakt-Seite.
 ///
-/// Ohne Wiederholung: scheitert die Frage, fehlt der Knopf, und beim nächsten
-/// Öffnen wird neu gefragt.
+/// Scheitert die Frage, fehlt der Knopf, bis sie nachgeholt ist.
 final thenAndNowProvider = FutureProvider.autoDispose
     .family<ThenAndNow?, FactId>(
-      (Ref ref, FactId id) => ref.watch(thenAndNowRepositoryProvider).of(id),
-      retry: (_, _) => null,
+      (Ref ref, FactId id) => loadWithRecovery(
+        ref,
+        () => ref.watch(thenAndNowRepositoryProvider).of(id),
+      ),
+      retry: leaveToLoadRecovery,
     );

@@ -10,11 +10,13 @@ import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_email_draft.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_check_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/username_suggestion.dart';
+import 'package:fact_app/features/identity/presentation/state/home_city_choices.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_checkbox.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
@@ -147,7 +149,13 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   static const String _privacyMark = '\u{E000}';
 
   final TextEditingController _username = TextEditingController();
-  final TextEditingController _email = TextEditingController();
+
+  /// Beginnt mit dem, was schon einmal getippt wurde ([AuthEmailDraft]).
+  late final TextEditingController _email =
+      TextEditingController(text: ref.read(authEmailDraftProvider))
+        ..addListener(
+          () => ref.read(authEmailDraftProvider.notifier).typed(_email.text),
+        );
   final TextEditingController _password = TextEditingController();
   final TextEditingController _citySearch = TextEditingController();
 
@@ -285,6 +293,25 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     // Der Satz am Feld hängt am Text, nicht nur am Zustand der Prüfung.
     setState(() {});
   }
+
+  /// Was unter der Suche steht, wenn keine Stadt passt (P121, E-562): welche es
+  /// gibt, und dass es auch ohne geht. „Keine Stadt gefunden“ allein klang, als
+  /// kenne die App London nicht.
+  static String _noCityText(AppStrings strings, List<City> cities) =>
+      cities.length <= homeCityChoicesLimit
+      ? strings.text(
+          'signup.cityMissing',
+          params: <String, String>{
+            'cities': <String>[
+              for (final City city in cities)
+                city.nameIn(strings.language.code),
+            ].join(', '),
+          },
+        )
+      : strings.text(
+          'signup.cityMissingMany',
+          params: <String, String>{'n': strings.number(cities.length)},
+        );
 
   /// Ein Tap auf eine Stadt. Ein zweiter nimmt sie zurück, das Feld ist
   /// freiwillig.
@@ -435,7 +462,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               label: strings.text('signup.homeCity'),
               optionalSuffix: strings.text('signup.optional'),
               searchPlaceholder: strings.text('signup.citySearchPlaceholder'),
-              noMatchLabel: strings.text('onboarding.noCityFound'),
+              noMatchLabel: _noCityText(strings, cities),
             ),
           Padding(
             padding: const EdgeInsets.only(

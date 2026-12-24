@@ -209,6 +209,7 @@ class _FilterButton extends StatelessWidget {
       ],
     );
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       label: label,

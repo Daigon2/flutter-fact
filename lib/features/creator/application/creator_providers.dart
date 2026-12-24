@@ -8,6 +8,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart';
 import 'package:fact_app/features/creator/domain/story_place.dart';
@@ -82,8 +83,11 @@ final FutureProvider<StoryTerms> _termsLoadProvider =
       final String? account = ref.watch(creatorAccountProvider);
       return account == null
           ? StoryTerms.none
-          : ref.watch(submissionRepositoryProvider).terms(account);
-    }, retry: (int retryCount, Object error) => null);
+          : loadWithRecovery(
+              ref,
+              () => ref.watch(submissionRepositoryProvider).terms(account),
+            );
+    }, retry: leaveToLoadRecovery);
 
 /// Was der Server zu Name und Münzen sagt (P111). Bis zur Antwort, nach einem
 /// Fehler und bei einem Server vor P108 [StoryTerms.none]: dann gibt es keinen
@@ -797,15 +801,16 @@ final FutureProviderFamily<List<MySubmission>, String> _submissionsOfProvider =
       String account,
     ) async {
       ref.read(myStoriesRefreshProvider)._noteLoad();
-      final List<MySubmission> stories = await ref
-          .watch(submissionRepositoryProvider)
-          .mine(account);
+      final List<MySubmission> stories = await loadWithRecovery(
+        ref,
+        () => ref.watch(submissionRepositoryProvider).mine(account),
+      );
       if (ref.mounted) {
         ref.read(storiesOnMapRefreshProvider)._noteList(account, stories);
       }
       _retryDiscards(ref);
       return stories;
-    });
+    }, retry: leaveToLoadRecovery);
 
 /// Nach einem geglückten Laden ist Netz da.
 void _retryDiscards(Ref ref) {
@@ -918,15 +923,16 @@ final FutureProviderFamily<List<MySubmission>, String> _waitingOfProvider =
     ) async {
       final StoriesOnMapRefresh refresh = ref.read(storiesOnMapRefreshProvider)
         .._noteLoad();
-      final List<MySubmission> stories = await ref
-          .watch(submissionRepositoryProvider)
-          .waiting(account);
+      final List<MySubmission> stories = await loadWithRecovery(
+        ref,
+        () => ref.watch(submissionRepositoryProvider).waiting(account),
+      );
       if (ref.mounted) {
         refresh._noteStories(account, stories);
       }
       _retryDiscards(ref);
       return stories;
-    });
+    }, retry: leaveToLoadRecovery);
 
 /// Die eigenen Geschichten, die als blasser Ballon auf der Karte stehen (P107).
 /// Leer für den Gast, ohne Netz und solange der Server keinen Ort nennt;
@@ -1038,16 +1044,19 @@ final FutureProviderFamily<MyStory, ({String account, String id})>
 myStoryProvider = FutureProvider.autoDispose
     .family<MyStory, ({String account, String id})>(
       (Ref ref, ({String account, String id}) key) async {
-        final MyStory story = await ref
-            .watch(submissionRepositoryProvider)
-            .story(key.account, key.id);
+        final MyStory story = await loadWithRecovery(
+          ref,
+          () => ref
+              .watch(submissionRepositoryProvider)
+              .story(key.account, key.id),
+        );
         if (ref.mounted) {
           ref.read(myStoriesRefreshProvider)._noteStory(key.account, story);
         }
         return story;
       },
       // Wer wartet, bekommt nach dem ersten Fehlschlag „Nochmal versuchen“.
-      retry: (int retryCount, Object error) => null,
+      retry: leaveToLoadRecovery,
     );
 
 /// Womit der Creator aufgeht, wenn er nicht einfach den Entwurf zeigt.

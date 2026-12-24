@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -97,7 +98,9 @@ class BlockedPeoplePage extends ConsumerWidget {
           const SizedBox(height: 16),
           PrimaryButton(
             label: strings.text('rally.ui.retry'),
-            onPressed: () => ref.invalidate(myBlocksProvider(account)),
+            onPressed: () => ref
+                .read(loadRecoveryProvider)
+                .retryNow(also: myBlocksProvider(account)),
           ),
         ],
         data: (List<BlockedEntry> blocks) => blocks.isEmpty
