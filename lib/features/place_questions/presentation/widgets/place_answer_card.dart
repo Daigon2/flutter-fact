@@ -195,12 +195,14 @@ class _PlaceAnswerCardState extends ConsumerState<PlaceAnswerCard> {
           else
             Text(strings.text('placeQuestions.fromStory'), style: style),
           if (link != null)
-            Semantics(
-              link: true,
-              child: PlaceTextButton(
-                label: source.name ?? link.host,
-                icon: Icons.open_in_new_rounded,
-                onPressed: () => unawaited(_open(link)),
+            MergeSemantics(
+              child: Semantics(
+                link: true,
+                child: PlaceTextButton(
+                  label: source.name ?? link.host,
+                  icon: Icons.open_in_new_rounded,
+                  onPressed: () => unawaited(_open(link)),
+                ),
               ),
             )
           else if (source.name case final String name)

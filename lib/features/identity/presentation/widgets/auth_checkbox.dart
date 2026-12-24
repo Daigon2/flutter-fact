@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -156,7 +157,7 @@ class AuthCheckbox extends StatelessWidget {
     if (labelSpans case final List<InlineSpan> spans) {
       return Text.rich(TextSpan(children: spans), style: style);
     }
-    return Text(label, style: style);
+    return WholeWordText(label, style: style);
   }
 
   Widget _box(FactColors colors, {required bool isStill}) {

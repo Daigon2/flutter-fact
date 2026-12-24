@@ -304,7 +304,7 @@ class _NextBar extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 10,
             children: <Widget>[
-              Text(
+              WholeWordText(
                 strings.text('daily.next'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 17.5),
@@ -313,7 +313,7 @@ class _NextBar extends ConsumerWidget {
               // kleinen Geräten ein Drittel der Seite ein.
               if (city != null &&
                   MediaQuery.textScalerOf(context).scale(10) <= 14)
-                Text(
+                WholeWordText(
                   city.toUpperCase(),
                   style: FactTypography.mono.copyWith(
                     fontWeight: FontWeight.w600,
@@ -321,9 +321,11 @@ class _NextBar extends ConsumerWidget {
                     letterSpacing: 0.9,
                   ),
                 ),
-              const ExcludeSemantics(
-                child: Text('→', style: TextStyle(fontSize: 17.5)),
-              ),
+              // Der Pfeil fiele dann in eine eigene Zeile (P121, E-622).
+              if (MediaQuery.textScalerOf(context).scale(10) <= 14)
+                const ExcludeSemantics(
+                  child: Text('→', style: TextStyle(fontSize: 17.5)),
+                ),
             ],
           ),
         ),
@@ -347,7 +349,7 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(
+            WholeWordText(
               text,
               textAlign: TextAlign.center,
               style: FactTypography.bodyText.copyWith(
@@ -385,7 +387,7 @@ class _EndCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
+          WholeWordText(
             strings.text('daily.feed.end'),
             textAlign: TextAlign.center,
             style: FactTypography.emphasis.copyWith(
@@ -621,7 +623,7 @@ class _CardViewState extends ConsumerState<_CardView>
               if (state.storyGone)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
+                  child: WholeWordText(
                     strings.text('daily.gone'),
                     style: FactTypography.bodyText.copyWith(
                       color: colors.ink3Text,
@@ -629,7 +631,7 @@ class _CardViewState extends ConsumerState<_CardView>
                   ),
                 ),
               if (!card.isReadCard) ...<Widget>[
-                Text(
+                WholeWordText(
                   strings
                       .text('daily.fmt.${question.format.code}')
                       .toUpperCase(),
@@ -802,7 +804,7 @@ class _CardViewState extends ConsumerState<_CardView>
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          WholeWordText(
             reveal.body,
             style: FactTypography.bodyEmphasis.copyWith(
               fontSize: 16,
@@ -812,7 +814,7 @@ class _CardViewState extends ConsumerState<_CardView>
           ),
           if (reveal.source.isNotEmpty) ...<Widget>[
             const SizedBox(height: 8),
-            Text(
+            WholeWordText(
               '${strings.text('daily.source')}: ${reveal.source}',
               style: FactTypography.mono.copyWith(
                 fontSize: 11,
@@ -917,7 +919,7 @@ class _CardViewState extends ConsumerState<_CardView>
                           child: WholeWordText(choice.label, style: style),
                         ),
                         if (badge != null)
-                          Text(
+                          WholeWordText(
                             badge,
                             style: FactTypography.emphasis.copyWith(
                               fontSize: 12,
@@ -1007,7 +1009,7 @@ class _CardViewState extends ConsumerState<_CardView>
                   children: <Widget>[
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: WholeWordText(
                         shown == null ? '?' : strings.number(shown),
                         style: FactTypography.displayTitle.copyWith(
                           fontSize: 40,
@@ -1018,7 +1020,7 @@ class _CardViewState extends ConsumerState<_CardView>
                       ),
                     ),
                     if (question.unit case final String unit)
-                      Text(
+                      WholeWordText(
                         unit,
                         textAlign: TextAlign.center,
                         style: FactTypography.bodyText.copyWith(
@@ -1104,15 +1106,15 @@ class _CardViewState extends ConsumerState<_CardView>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(strings.number(min), style: scale()),
-            Text(strings.number(max), style: scale()),
+            WholeWordText(strings.number(min), style: scale()),
+            WholeWordText(strings.number(max), style: scale()),
           ],
         ),
         if (!answered) ...<Widget>[
           if (_guess == null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(
+              child: WholeWordText(
                 strings.text('daily.estimate.hint'),
                 textAlign: TextAlign.center,
                 style: FactTypography.bodyText.copyWith(
@@ -1199,7 +1201,7 @@ class _CardViewState extends ConsumerState<_CardView>
           )
         : null;
     if (record.correct ?? false) {
-      return Text(
+      return WholeWordText(
         <String>['✓ ${strings.text('daily.stamp.right')}', ?compared].join(' '),
         style: FactTypography.emphasis.copyWith(
           fontSize: 15,
@@ -1224,7 +1226,7 @@ class _CardViewState extends ConsumerState<_CardView>
         params: <String, String>{'a': label(reveal.correctChoiceId) ?? ''},
       ),
     };
-    return Text(
+    return WholeWordText(
       text,
       style: FactTypography.bodyText.copyWith(fontSize: 14, color: colors.ink2),
     );
@@ -1289,7 +1291,7 @@ class _StatsView extends ConsumerWidget {
             ),
           ),
         ];
-    Widget value(String text) => Text(
+    Widget value(String text) => WholeWordText(
       text,
       style: FactTypography.displayTitle.copyWith(
         fontSize: 22,
@@ -1325,7 +1327,7 @@ class _StatsView extends ConsumerWidget {
                         isAhead: i > stats.todayIndex,
                       ),
                       const SizedBox(height: 5),
-                      Text(
+                      WholeWordText(
                         i < letters.length ? letters[i] : '',
                         style: FactTypography.mono.copyWith(
                           fontSize: 11,
@@ -1362,7 +1364,7 @@ class _StatsView extends ConsumerWidget {
                             child: Column(
                               children: <Widget>[
                                 value(number.value),
-                                Text(
+                                WholeWordText(
                                   number.label,
                                   textAlign: TextAlign.center,
                                   style: labelStyle,
@@ -1382,7 +1384,7 @@ class _StatsView extends ConsumerWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: <Widget>[
                               value(number.value),
-                              Text(number.label, style: labelStyle),
+                              WholeWordText(number.label, style: labelStyle),
                             ],
                           ),
                       ],

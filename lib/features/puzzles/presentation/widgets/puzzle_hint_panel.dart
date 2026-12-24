@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle_hint.dart';
@@ -88,19 +89,19 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
+                  WholeWordText(
                     '💡 ${strings.text('puzzle.tip')} ${hint.number}',
                     style: body.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  Text(hint.text ?? '', style: body),
+                  WholeWordText(hint.text ?? '', style: body),
                 ],
               ),
             ),
         if (hints != null && hints.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 16),
-            child: Text(
+            child: WholeWordText(
               strings.text('puzzle.hint.none'),
               textAlign: TextAlign.center,
               style: body.copyWith(color: colors.ink2),
@@ -111,7 +112,7 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
             padding: const EdgeInsets.only(top: 12),
             child: Semantics(
               liveRegion: true,
-              child: Text(
+              child: WholeWordText(
                 puzzleHintFailureText(failure, strings),
                 textAlign: TextAlign.center,
                 style: body.copyWith(color: colors.redText),
@@ -139,7 +140,7 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
                     borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                 ),
-                child: Text(
+                child: WholeWordText(
                   '💡 ${_label(hints, next, strings)}',
                   textAlign: TextAlign.center,
                   style: body.copyWith(color: colors.ink2),
@@ -166,7 +167,7 @@ class _PuzzleHintPanelState extends ConsumerState<PuzzleHintPanel> {
           if (PuzzleRewardRule.hintLowersReward(next?.number ?? 1))
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
+              child: WholeWordText(
                 strings.text(
                   'puzzle.hint.lowersReward',
                   params: const <String, String>{

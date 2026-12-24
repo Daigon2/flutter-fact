@@ -247,6 +247,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // vorläufig.
     'map.teaser.collected':
         'Schon gesammelt. Vor Ort kannst du die Geschichte wieder öffnen.',
+    // Ein Ballon in der Nähe, nur für Vorleser (P121, E-616). Dahinter steht,
+    // was auch auf der Karte zum Ballon steht. Wortlaut vorläufig.
+    'map.balloon.label': 'Geschichte: {category}, {distance}, {state}',
+    'map.balloon.collected': 'schon gesammelt',
+    'map.balloon.open': 'noch nicht gesammelt',
     // Wie weit der gezeigte Weg noch ist (P41). Die PWA sagt nicht, dass ihre
     // Zahl die Luftlinie ist, auch neben einem Fußweg nicht.
     'map.way.onFoot': '{distance} zu Fuß',
@@ -1719,6 +1724,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.cities.empty': 'No city is live yet. Check back soon.',
     'map.cities.failed':
         "We can't load the cities right now. Check your connection.",
+    'map.balloon.label': 'Story: {category}, {distance}, {state}',
+    'map.balloon.collected': 'already collected',
+    'map.balloon.open': 'not collected yet',
     'map.stories.failed':
         "We can't load the stories right now. They'll appear as soon as the connection is back.",
     // Siehe den deutschen Eintrag `map.teaser.gpsTooInaccurate`.

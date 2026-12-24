@@ -150,7 +150,7 @@ class ProfileSettingRow extends StatelessWidget {
   );
 
   Widget _texts(FactColors colors) {
-    final Widget title = Text(
+    final Widget title = WholeWordText(
       label,
       key: labelKey,
       style: _labelStyle.copyWith(color: colors.ink),
@@ -169,18 +169,23 @@ class ProfileSettingRow extends StatelessWidget {
           title,
         if (value case final String shown) ...<Widget>[
           const SizedBox(height: 2),
-          Text(
-            shown,
-            semanticsLabel: valueSemantics,
-            style: FactTypography.mono.copyWith(
-              fontSize: 13,
-              color: valueColor ?? colors.ink3Text,
+          KeepWordsWhole(
+            child: Text(
+              shown,
+              semanticsLabel: valueSemantics,
+              style: FactTypography.mono.copyWith(
+                fontSize: 13,
+                color: valueColor ?? colors.ink3Text,
+              ),
             ),
           ),
         ],
         if (subtitle case final String sub) ...<Widget>[
           const SizedBox(height: 1),
-          Text(sub, style: _subtitleStyle.copyWith(color: colors.ink3Text)),
+          WholeWordText(
+            sub,
+            style: _subtitleStyle.copyWith(color: colors.ink3Text),
+          ),
         ],
       ],
     );
@@ -287,13 +292,13 @@ class ProfileChoice<T> extends StatelessWidget {
               widthFactor: 1,
               heightFactor: 1,
               child: switch (icons[value]) {
-                null => Text(label, style: style),
+                null => WholeWordText(label, style: style),
                 final String icon => Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 4,
                   children: <Widget>[
-                    ExcludeSemantics(child: Text(icon, style: style)),
-                    Flexible(child: Text(label, style: style)),
+                    ExcludeSemantics(child: WholeWordText(icon, style: style)),
+                    Flexible(child: WholeWordText(label, style: style)),
                   ],
                 ),
               },

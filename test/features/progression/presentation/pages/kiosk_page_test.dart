@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -271,7 +272,7 @@ void main() {
     tester,
   ) async {
     String sub() =>
-        tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data!;
+        tester.widget<WholeWordText>(find.byKey(KioskPage.categorySubKey)).text;
     await pump(tester);
     expect(
       sub(),
@@ -299,19 +300,19 @@ void main() {
   testWidgets('P44d: englisch ebenso', (tester) async {
     await pump(tester, language: AppLanguage.en);
     expect(
-      tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
+      tester.widget<WholeWordText>(find.byKey(KioskPage.categorySubKey)).text,
       'Your avatar wears whatever you buy here, everywhere you go on the map.',
     );
     await tester.tap(find.byKey(KioskPage.tabKey('map')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
+      tester.widget<WholeWordText>(find.byKey(KioskPage.categorySubKey)).text,
       'Trails and effects that show up while you walk and collect.',
     );
     await tester.tap(find.byKey(KioskPage.tabKey('book')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
+      tester.widget<WholeWordText>(find.byKey(KioskPage.categorySubKey)).text,
       'A cover applies to every volume.',
     );
   });

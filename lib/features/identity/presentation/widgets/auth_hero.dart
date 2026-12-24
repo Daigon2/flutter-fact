@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/widgets.dart';
 
@@ -40,7 +41,7 @@ class AuthHero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
+          WholeWordText(
             kicker.toUpperCase(),
             style: FactTypography.mono.copyWith(
               fontSize: 11,
@@ -51,23 +52,26 @@ class AuthHero extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) => Text(
-              title,
-              style: keepingWordsWhole(
-                context,
-                title,
-                FactTypography.displayTitle.copyWith(
-                  fontSize: titleFontSize,
-                  color: colors.ink,
-                  height: 1.05,
-                  letterSpacing: FactTypography.displayTracking(titleFontSize),
+            builder: (BuildContext context, BoxConstraints constraints) =>
+                WholeWordText(
+                  title,
+                  style: keepingWordsWhole(
+                    context,
+                    title,
+                    FactTypography.displayTitle.copyWith(
+                      fontSize: titleFontSize,
+                      color: colors.ink,
+                      height: 1.05,
+                      letterSpacing: FactTypography.displayTracking(
+                        titleFontSize,
+                      ),
+                    ),
+                    maxWidth: constraints.maxWidth,
+                  ),
                 ),
-                maxWidth: constraints.maxWidth,
-              ),
-            ),
           ),
           const SizedBox(height: 10),
-          Text(
+          WholeWordText(
             body,
             style: FactTypography.bodyText.copyWith(
               fontSize: 14,

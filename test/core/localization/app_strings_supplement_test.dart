@@ -298,6 +298,10 @@ void main() {
         'map.teaser.gpsTooInaccurate',
         // P101: Karte zu einem schon gesammelten Fakt.
         'map.teaser.collected',
+        // Nahe Ballons für Vorleser (P121, E-616).
+        'map.balloon.label',
+        'map.balloon.collected',
+        'map.balloon.open',
         'username.hintOnce',
         'username.problem.space',
         'username.problem.characters',

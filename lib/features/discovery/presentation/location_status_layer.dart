@@ -16,6 +16,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/location_acce
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -87,6 +88,9 @@ class LocationStatusLayer extends ConsumerWidget {
     };
 
     final EdgeInsets safe = MediaQuery.paddingOf(context);
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
+    // Der Hinweis auf fehlende Geschichten braucht mehr als den Streifen.
+    final bool fitsStrip = isLarge && !storiesMissing;
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -94,23 +98,35 @@ class LocationStatusLayer extends ConsumerWidget {
           Positioned(
             // Wie das Chrome der Karte unter der Statusleiste, sonst läge die
             // Pille auf dem Kompass (E-113).
-            top: safe.top + GpsStatusPill.top,
+            //
+            // Bei großer Schrift ist sie höher und breiter. Dann steht sie links
+            // neben dem Kompass in dem Streifen, den die Karten unten frei
+            // lassen (E-615).
+            top: isLarge
+                ? mapCardHeaderHeight + 12
+                : safe.top + GpsStatusPill.top,
+            height: fitsStrip ? mapCardFreeStrip - 16 : null,
             left: 14,
-            right: 14,
-            bottom: LocationPrimeCard.bottomOffsetFor(safe.bottom),
+            right: isLarge ? 74 : 14,
+            bottom: fitsStrip
+                ? null
+                : LocationPrimeCard.bottomOffsetFor(safe.bottom),
             child: Align(
               alignment: Alignment.topCenter,
-              // Bei großer Schrift höher als der Platz.
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 10,
-                  children: <Widget>[
-                    ?pillView,
-                    if (storiesMissing) MapStoriesMissing(palette: palette),
-                  ],
-                ),
-              ),
+              child: fitsStrip
+                  ? pillView
+                  // Bei großer Schrift höher als der Platz.
+                  : SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 10,
+                        children: <Widget>[
+                          ?pillView,
+                          if (storiesMissing)
+                            MapStoriesMissing(palette: palette),
+                        ],
+                      ),
+                    ),
             ),
           ),
       ],

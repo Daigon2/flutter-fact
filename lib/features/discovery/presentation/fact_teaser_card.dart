@@ -42,6 +42,8 @@ library;
 import 'dart:math' as math;
 
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/rolling_area.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:flutter/widgets.dart';
 
@@ -57,16 +59,19 @@ String factTeaserUpperCase(String text) => text.toUpperCase().replaceAllMapped(
 /// Nur dieser Ton: die Karte zum Ballon benutzt keinen anderen, und die
 /// übrigen drei wären Vorrat (ADR-002).
 abstract final class FactTeaserPalette {
-  /// `linear-gradient(135deg,#C82A06 0%,#E8430D 40%,#FF7A2E 100%)`.
+  /// `linear-gradient(135deg,#C82A06 0%,#E8430D 40%,#FF7A2E 100%)`, die
+  /// Mitte und das helle Ende so weit abgedunkelt, dass weiße Schrift überall
+  /// 4,5 : 1 hat. In der Quelle waren es rechts 2,6 : 1 (E-617).
   static const LinearGradient gradient = LinearGradient(
     // 135° in CSS läuft von links oben nach rechts unten.
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0xFFC82A06), Color(0xFFE8430D), Color(0xFFFF7A2E)],
+    colors: <Color>[Color(0xFFC82A06), Color(0xFFD83808), Color(0xFFD14600)],
     stops: <double>[0, 0.4, 1],
   );
 
-  /// `glow: rgba(255,196,120,0.35)`, der Lichtfleck oben rechts.
+  /// `glow: rgba(255,196,120,0.35)`, der Lichtfleck. In der Quelle liegt er
+  /// oben rechts unter der Münzzahl, hier unten rechts, wo kein Text steht.
   static const Color glow = Color.fromRGBO(255, 196, 120, 0.35);
 
   /// `shadow: 0 10px 26px rgba(168,37,8,0.42)`.
@@ -76,11 +81,9 @@ abstract final class FactTeaserPalette {
     blurRadius: 26,
   );
 
-  /// `accent: #FFE066`, die Münzzahl.
-  static const Color accent = Color(0xFFFFE066);
-
-  /// `rgba(255,255,255,0.88)`, die Kategorie in der Kopfzeile (`:2018`).
-  static const Color label = Color.fromRGBO(255, 255, 255, 0.88);
+  /// Alle Schrift. Die Quelle nimmt für die Kategorie 88 % Weiß und für die
+  /// Münzzahl `#FFE066`; das Gelb kam auf 1,9 : 1 (E-617).
+  static const Color text = Color(0xFFFFFFFF);
 
   /// `rgba(255,255,255,0.92)`, der Pfeil zum Einklappen (`:2032`).
   static const Color chevron = Color.fromRGBO(255, 255, 255, 0.92);
@@ -172,6 +175,9 @@ class FactTeaserCard extends StatelessWidget {
 
   /// `cubic-bezier(.2,.8,.2,1)`, die Kurve von `nfbCardIn` und `nfbPillIn`.
   static const Curve nfbCurve = Cubic(0.2, 0.8, 0.2, 1);
+
+  /// Der Lichtfleck, Kennung für Tests.
+  static const Key glowKey = Key('fact-teaser-glow');
 
   /// Schlüssel der Verschiebung beim Erscheinen, für den Test.
   static const Key entranceKey = ValueKey<String>('fact-teaser-entrance');
@@ -269,7 +275,8 @@ class FactTeaserCard extends StatelessWidget {
         children: <Widget>[
           if (maxHeight.isFinite && _hasLargeText(context))
             Flexible(
-              child: SingleChildScrollView(
+              child: RollingArea(
+                barColor: RollingArea.onColor,
                 physics: const ClampingScrollPhysics(),
                 child: text,
               ),
@@ -293,28 +300,31 @@ class FactTeaserCard extends StatelessWidget {
         borderRadius: radius,
         child: Stack(
           children: <Widget>[
-            // Der Lichtfleck, `top:-45, right:-35, 140 × 140` (`:2015`).
-            const Positioned(
-              top: -45,
-              right: -35,
-              width: 140,
-              height: 140,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: <Color>[
-                        FactTeaserPalette.glow,
-                        Color(0x00FFC478),
-                      ],
-                      // `transparent 70%`.
-                      stops: <double>[0, 0.7],
+            // Der Lichtfleck (`:2015`), kleiner als die 140 der Quelle. Bei großer
+            // Schrift steht auch unten Text, dann fehlt er.
+            if (!_hasLargeText(context))
+              const Positioned(
+                key: glowKey,
+                bottom: -65,
+                right: -45,
+                width: 110,
+                height: 110,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: <Color>[
+                          FactTeaserPalette.glow,
+                          Color(0x00FFC478),
+                        ],
+                        // `transparent 70%`.
+                        stops: <double>[0, 0.7],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
             content,
           ],
         ),
@@ -391,7 +401,7 @@ class FactTeaserCard extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 11 * 0.2,
-                color: FactTeaserPalette.label,
+                color: FactTeaserPalette.text,
               ),
             ),
           ),
@@ -402,13 +412,13 @@ class FactTeaserCard extends StatelessWidget {
         Text(
           '$coins 🪙',
           maxLines: 1,
-          // `JetBrains Mono, 9.5, 700, letterSpacing .18em`, Akzentfarbe.
+          // `JetBrains Mono, 9.5, 700, letterSpacing .18em`, in der Quelle gelb.
           // Hier 11 wie die Kategorie daneben (P123).
           style: FactTypography.mono.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 11 * 0.18,
-            color: FactTeaserPalette.accent,
+            color: FactTeaserPalette.text,
             shadows: const <Shadow>[FactTeaserPalette.coinShadow],
           ),
         ),
@@ -462,25 +472,28 @@ class FactTeaserCard extends StatelessWidget {
   /// paar Wörter (E-349).
   Widget _body(BuildContext context) {
     final bool whole = wholeLine || _hasLargeText(context);
+    // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
+    final TextStyle lineStyle = FactTypography.emphasis.copyWith(
+      fontSize: 14,
+      height: 1.25,
+      letterSpacing: 14 * -0.005,
+      color: const Color(0xFFFFFFFF),
+      shadows: const <Shadow>[FactTeaserPalette.lineShadow],
+    );
     return Row(
       children: <Widget>[
         _balloonHead(),
         const SizedBox(width: bodyGap),
         Expanded(
-          child: Text(
-            line,
-            // `WebkitLineClamp: 2`.
-            maxLines: whole ? null : 2,
-            overflow: whole ? null : TextOverflow.ellipsis,
-            // `Nunito, 900, 14, lineHeight 1.25, letterSpacing -0.005em`.
-            style: FactTypography.emphasis.copyWith(
-              fontSize: 14,
-              height: 1.25,
-              letterSpacing: 14 * -0.005,
-              color: const Color(0xFFFFFFFF),
-              shadows: const <Shadow>[FactTeaserPalette.lineShadow],
-            ),
-          ),
+          child: whole
+              ? WholeWordText(line, style: lineStyle)
+              : Text(
+                  line,
+                  // `WebkitLineClamp: 2`.
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: lineStyle,
+                ),
         ),
       ],
     );
@@ -520,7 +533,7 @@ class FactTeaserCard extends StatelessWidget {
   Widget _wayLength(String length) => Padding(
     // Bündig mit der Zeile neben dem Ballonkopf.
     padding: const EdgeInsets.only(top: 4, left: headSize + bodyGap),
-    child: Text(
+    child: WholeWordText(
       length,
       style: FactTypography.emphasis.copyWith(
         fontSize: 13,
@@ -548,7 +561,7 @@ class FactTeaserCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Flexible(
-            child: Text(
+            child: WholeWordText(
               factTeaserUpperCase(cta),
               // `JetBrains Mono, 11, 700, letterSpacing .18em`.
               style: FactTypography.mono.copyWith(

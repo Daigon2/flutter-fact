@@ -26,6 +26,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.d
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_switch_line.dart';
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_ghost_button.dart';
@@ -1302,6 +1303,22 @@ void main() {
       expect(firstLaunch.hasLaunched(), isTrue);
       expect(find.byType(MapPage), findsOneWidget);
       expect(find.byType(SignupPage), findsNothing);
+    });
+
+    testWidgets('bei großer Schrift steht „Anmelden“ gleich unter dem Hinweis '
+        '(P121, E-622)', (tester) async {
+      auth.signUpCreatesSession = false;
+      await pumpSignup(tester);
+      await fillForm(tester);
+      await submit(tester);
+      double link() => tester.getTopLeft(find.byType(AuthSwitchLine)).dy;
+      double name() => tester.getTopLeft(find.byType(UsernameField)).dy;
+      expect(link(), greaterThan(name()));
+
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      expect(link(), lessThan(name()));
     });
 
     testWidgets('ohne Sitzung erscheint der Bestätigungshinweis in einer '

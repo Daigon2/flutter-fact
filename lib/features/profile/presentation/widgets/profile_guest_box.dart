@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 
@@ -56,7 +57,7 @@ class ProfileGuestBox extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            WholeWordText(
               strings.text('profil.guestSigninTitle'),
               textAlign: TextAlign.center,
               style: FactTypography.emphasis.copyWith(
@@ -66,7 +67,7 @@ class ProfileGuestBox extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            WholeWordText(
               strings.text('profil.guestBenefits'),
               textAlign: TextAlign.center,
               style: FactTypography.bodyText.copyWith(

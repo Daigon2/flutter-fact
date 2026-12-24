@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_by_mail_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/delete_account_dialog.dart';
@@ -303,7 +304,7 @@ class ProfilePage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 22),
               ],
-              Text(
+              WholeWordText(
                 strings.text('profil.settings'),
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 18,
@@ -382,20 +383,25 @@ class ProfilePage extends ConsumerWidget {
           divider,
           _themeRow(ref, strings, colors, isDark: isDark),
           divider,
-          ProfileSettingRow(
-            icon: '🔠',
-            label: strings.text('profil.textSize'),
-            trailing: ProfileChoice<TextSize>(
-              options: <TextSize, String>{
-                TextSize.normal: strings.text('profil.textSizeNormal'),
-                TextSize.large: strings.text('profil.textSizeLarge'),
-              },
-              // `fontSize: val === 'large' ? 15 : 13`.
-              fontSizes: const <TextSize, double>{TextSize.large: 15},
-              selected: ref.watch(textSizeProvider),
-              onSelected: (TextSize size) => reportDetached(
-                ref.read(textSizeProvider.notifier).select(size),
-                origin: 'profile.text_size',
+          Builder(
+            builder: (BuildContext context) => ProfileSettingRow(
+              icon: '🔠',
+              label: strings.text('profil.textSize'),
+              trailing: ProfileChoice<TextSize>(
+                options: <TextSize, String>{
+                  TextSize.normal: strings.text('profil.textSizeNormal'),
+                  TextSize.large: strings.text('profil.textSizeLarge'),
+                },
+                // `fontSize: val === 'large' ? 15 : 13`.
+                fontSizes: const <TextSize, double>{TextSize.large: 15},
+                selected: ref.watch(textSizeProvider),
+                onSelected: (TextSize size) => reportDetached(
+                  _holdingStill(
+                    context,
+                    () => ref.read(textSizeProvider.notifier).select(size),
+                  ),
+                  origin: 'profile.text_size',
+                ),
               ),
             ),
           ),
@@ -660,7 +666,7 @@ class ProfilePage extends ConsumerWidget {
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
-      Text(
+      WholeWordText(
         strings.text('profil.privacy'),
         style: FactTypography.heading.copyWith(fontSize: 14, color: colors.ink),
       ),
@@ -723,7 +729,7 @@ class ProfilePage extends ConsumerWidget {
       ],
       // P83: die Hilfe fragt nach der Version (`docs/legal/support.de.md`).
       const SizedBox(height: 8),
-      Text(
+      WholeWordText(
         strings.text(
           'profil.version',
           params: <String, String>{'version': appVersion},
@@ -817,7 +823,7 @@ class _LegalRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(
+                      WholeWordText(
                         label,
                         style: FactTypography.heading.copyWith(
                           fontSize: 14,
@@ -825,7 +831,7 @@ class _LegalRow extends StatelessWidget {
                         ),
                       ),
                       if (subtitle case final String sub)
-                        Text(
+                        WholeWordText(
                           sub,
                           style: FactTypography.bodyText.copyWith(
                             fontSize: 12.5,
@@ -840,6 +846,29 @@ class _LegalRow extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Führt [change] aus und rollt so nach, dass [context] stehen bleibt, wo es
+/// stand. Wächst die Schrift, wächst auch alles darüber, und die eben
+/// getippte Zeile spränge aus dem Blick (P121, E-622).
+Future<void> _holdingStill(
+  BuildContext context,
+  Future<void> Function() change,
+) async {
+  final ScrollPosition position = Scrollable.of(context).position;
+  double top() =>
+      (context.findRenderObject()! as RenderBox).localToGlobal(Offset.zero).dy;
+  final double before = top();
+  await change();
+  await WidgetsBinding.instance.endOfFrame;
+  if (context.mounted && position.hasContentDimensions) {
+    position.jumpTo(
+      (position.pixels + top() - before).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
       ),
     );
   }

@@ -41,6 +41,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/domain/map_daily.dart';
@@ -49,6 +50,7 @@ import 'package:fact_app/features/discovery/domain/map_daily_speech_store.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:fact_app/map/domain/map_host.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_screen_point.dart';
@@ -485,17 +487,48 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
             ),
           ),
           if (said != null)
-            // `.db-bubble`: 80 px über dem Fuß, mittig, höchstens 190 breit.
-            Positioned(
-              left: (MapDailyBalloon.width - _SpeechBubble.maxWidth) / 2,
-              width: _SpeechBubble.maxWidth,
-              bottom: 80,
-              child: _SpeechBubble(
-                text: said,
-                still: MediaQuery.disableAnimationsOf(context),
+            _speechBubble(
+              said,
+              foot: Offset(
+                at.xInScreenPixels / ratio,
+                at.yInScreenPixels / ratio,
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// `.db-bubble`: 80 px über dem Fuß, mittig, höchstens 190 breit.
+  ///
+  /// Bei großer Schrift brach das die Wörter auseinander, und die Blase wuchs
+  /// oben aus dem Bildschirm (E-614). Dann ist sie so breit, wie links vom
+  /// Kompass Platz ist, und bleibt unter Stadt und Coins.
+  Widget _speechBubble(String text, {required Offset foot}) {
+    final bool still = MediaQuery.disableAnimationsOf(context);
+    if (MediaQuery.textScalerOf(context).scale(10) <= 14) {
+      return Positioned(
+        left: (MapDailyBalloon.width - _SpeechBubble.maxWidth) / 2,
+        width: _SpeechBubble.maxWidth,
+        bottom: 80,
+        child: _SpeechBubble(text: text, still: still),
+      );
+    }
+    const double margin = 12;
+    const double compass = 72;
+    final double width = MediaQuery.sizeOf(context).width - margin - compass;
+    return Positioned(
+      left: margin - (foot.dx - MapDailyBalloon.width / 2),
+      width: width,
+      bottom: 80,
+      height: math.max(64, foot.dy - 80 - mapCardHeaderHeight),
+      child: _SpeechBubble(
+        text: text,
+        still: still,
+        tailShift: (foot.dx - margin - width / 2).clamp(
+          20 - width / 2,
+          width / 2 - 20,
+        ),
       ),
     );
   }
@@ -530,51 +563,85 @@ class _MapDailyBalloonState extends ConsumerState<MapDailyBalloon>
 /// Ein eigener Knoten für den Screenreader, der beim Erscheinen vorgelesen
 /// wird (E-153). Blendet in 0,25 s ein, bei reduzierter Bewegung sofort.
 class _SpeechBubble extends StatelessWidget {
-  const _SpeechBubble({required this.text, required this.still});
+  const _SpeechBubble({
+    required this.text,
+    required this.still,
+    this.tailShift,
+  });
 
   final String text;
   final bool still;
+
+  /// Wie weit die Spitze neben der Mitte sitzt. Gesetzt heißt: der Platz ist
+  /// begrenzt, und die Blase wird höchstens so groß wie er.
+  final double? tailShift;
 
   /// `max-width: 190px`.
   static const double maxWidth = 190;
 
   static const Color _bg = Color(0xFF1A1208);
   static const Color _ink = Color(0xFFFDF5E8);
+  static const EdgeInsets _padding = EdgeInsets.symmetric(
+    horizontal: 11,
+    vertical: 8,
+  );
+  static final TextStyle _style = FactTypography.bodyText.copyWith(
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+    color: _ink,
+  );
 
   @override
   Widget build(BuildContext context) {
+    final double? shift = tailShift;
+    final Widget box = Container(
+      padding: _padding,
+      decoration: const BoxDecoration(
+        color: _bg,
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Color(0x4D000000),
+            offset: Offset(0, 6),
+            blurRadius: 18,
+          ),
+        ],
+      ),
+      child: shift == null
+          ? Text(text, textAlign: TextAlign.center, style: _style)
+          : LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints room) => Text(
+                text,
+                textAlign: TextAlign.center,
+                textScaler: TextScaler.noScaling,
+                style: _style.copyWith(
+                  fontSize: fittingFontSize(
+                    context,
+                    text,
+                    _style,
+                    maxWidth: room.maxWidth,
+                    maxHeight: room.maxHeight,
+                  ),
+                ),
+              ),
+            ),
+    );
+    const Widget tail = CustomPaint(
+      size: Size(12, 6),
+      painter: _TailPainter(_bg),
+    );
     final Widget body = Semantics(
       container: true,
       liveRegion: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-            decoration: const BoxDecoration(
-              color: _bg,
-              borderRadius: BorderRadius.all(Radius.circular(12)),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x4D000000),
-                  offset: Offset(0, 6),
-                  blurRadius: 18,
-                ),
+        children: shift == null
+            ? <Widget>[box, tail]
+            : <Widget>[
+                Flexible(child: box),
+                Transform.translate(offset: Offset(shift, 0), child: tail),
               ],
-            ),
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: FactTypography.bodyText.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                height: 1.3,
-                color: _ink,
-              ),
-            ),
-          ),
-          const CustomPaint(size: Size(12, 6), painter: _TailPainter(_bg)),
-        ],
       ),
     );
     return Align(

@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
 
 /// Die Kopfzeile einer Leseseite: Zurück-Knopf und Titel, im Aufbau wie die
@@ -67,7 +68,7 @@ class PageBackHeader extends StatelessWidget {
                         ),
                         border: Border.all(color: colors.border2),
                       ),
-                      child: Text(
+                      child: WholeWordText(
                         backLabel,
                         style: FactTypography.emphasis.copyWith(
                           fontSize: 13,
@@ -81,7 +82,7 @@ class PageBackHeader extends StatelessWidget {
             ),
             Semantics(
               header: true,
-              child: Text(
+              child: WholeWordText(
                 title,
                 style: FactTypography.emphasis.copyWith(
                   fontSize: 20,

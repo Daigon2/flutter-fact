@@ -1,4 +1,5 @@
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/widgets.dart';
 
 /// Das Goethe-Zitat des Startbildschirms, `screen-auth.jsx:409-414`.
@@ -34,7 +35,7 @@ class SplashQuote extends StatelessWidget {
       children: <Widget>[
         // `fontStyle: 'italic', fontSize: 15, lineHeight: 1.4`,
         // `color: 'rgba(255,255,255,0.75)'`.
-        Text(
+        WholeWordText(
           quote,
           textAlign: TextAlign.center,
           style: FactTypography.bodyText.copyWith(
@@ -46,7 +47,7 @@ class SplashQuote extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         // `fontSize: 11, color: 'rgba(255,255,255,0.55)'`.
-        Text(
+        WholeWordText(
           author,
           textAlign: TextAlign.center,
           style: FactTypography.mono.copyWith(

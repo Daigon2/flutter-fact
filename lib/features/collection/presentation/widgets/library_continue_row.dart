@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,7 +74,7 @@ class LibraryContinueRow extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text(
+                                WholeWordText(
                                   strings.text('wallet.continue').toUpperCase(),
                                   style: FactTypography.mono.copyWith(
                                     fontWeight: FontWeight.w600,
@@ -85,10 +86,8 @@ class LibraryContinueRow extends ConsumerWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                ClampedText(
                                   title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: FactTypography.heading.copyWith(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 15,

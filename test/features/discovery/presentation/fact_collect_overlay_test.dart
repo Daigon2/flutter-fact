@@ -3035,7 +3035,8 @@ void main() {
       expect(find.bySemanticsLabel(de.text('daily.card.hide')), findsOne);
       expect(
         tester.getSize(find.byKey(MapDailyCard.hideKey)).width,
-        greaterThanOrEqualTo(44),
+        // P121, E-621: 48 statt 44, das Kreuz steht, wo es stand.
+        greaterThanOrEqualTo(48),
       );
       await tester.tap(find.byKey(MapDailyCard.hideKey));
       expect(hides, 1);

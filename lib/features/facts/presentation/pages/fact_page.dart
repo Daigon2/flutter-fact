@@ -7,7 +7,9 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
@@ -677,7 +679,7 @@ class _FactPageState extends ConsumerState<FactPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
+                WholeWordText(
                   strings.text('fact.loadFailed'),
                   style: FactTypography.bodyText.copyWith(color: palette.ink),
                 ),
@@ -707,7 +709,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     child: SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(40),
-        child: Text(
+        child: WholeWordText(
           strings.text('fact.notFound'),
           style: FactTypography.bodyText.copyWith(color: palette.ink),
         ),
@@ -963,7 +965,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           borderRadius: const BorderRadius.all(Radius.circular(14)),
           boxShadow: const <BoxShadow>[_collectButtonShadow],
         ),
-        child: Text(
+        child: WholeWordText(
           strings.text('collect.offlineHint'),
           textAlign: TextAlign.center,
           style: FactTypography.bodyText.copyWith(
@@ -1014,7 +1016,7 @@ class _FactPageState extends ConsumerState<FactPage> {
             borderRadius: const BorderRadius.all(Radius.circular(16)),
             boxShadow: const <BoxShadow>[_collectButtonShadow],
           ),
-          child: Text(
+          child: WholeWordText(
             label,
             textAlign: TextAlign.center,
             style: FactTypography.emphasis.copyWith(
@@ -1047,7 +1049,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: const <BoxShadow>[_collectButtonShadow],
         ),
-        child: Text(
+        child: WholeWordText(
           label,
           textAlign: TextAlign.center,
           style: FactTypography.heading.copyWith(
@@ -1304,7 +1306,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         color: const Color(0xEB140806),
         borderRadius: BorderRadius.circular(22),
       ),
-      child: Text(
+      child: WholeWordText(
         text,
         textAlign: TextAlign.center,
         style: FactTypography.heading.copyWith(
@@ -1663,15 +1665,16 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// Kein Gegenstück in der PWA, die kennt kein Archiv. Er erklärt, warum
   /// Teilen und Merken fehlen und der Ort nicht mehr auf der Karte steht.
   /// Wortlaut vorläufig, offen in J79.
-  Widget _archivedNote(FactDetailPalette palette, AppStrings strings) => Text(
-    strings.text('fact.archivedNote'),
-    key: FactPage.archivedNoteKey,
-    style: FactTypography.bodyText.copyWith(
-      fontSize: 13,
-      height: 1.4,
-      color: palette.ink2,
-    ),
-  );
+  Widget _archivedNote(FactDetailPalette palette, AppStrings strings) =>
+      WholeWordText(
+        strings.text('fact.archivedNote'),
+        key: FactPage.archivedNoteKey,
+        style: FactTypography.bodyText.copyWith(
+          fontSize: 13,
+          height: 1.4,
+          color: palette.ink2,
+        ),
+      );
 
   /// `:353-369`.
   /// Der Name der Kategorie, bei einer unbekannten der vom Server.
@@ -1752,6 +1755,12 @@ class _FactPageState extends ConsumerState<FactPage> {
           ? 'audio.listenResume'
           : 'audio.listenAria',
     );
+    // Weiß auf der reinen Kategoriefarbe reicht nicht, bei Mythen 4,0 : 1.
+    // Abgedunkelt wird nur so weit wie nötig (E-617).
+    final Color active = readableInkOn(
+      look.color,
+      grounds: const <Color>[Color(0xFFFFFFFF)],
+    );
     final Color foreground = showPause ? const Color(0xFFFFFFFF) : palette.ink;
     void onTap() {
       final FactSpeechNotifier notifier = ref.read(factSpeechProvider.notifier);
@@ -1781,10 +1790,10 @@ class _FactPageState extends ConsumerState<FactPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             // `showPause ? cat.color : card2`, `:554-556`.
-            color: showPause ? look.color : palette.card,
+            color: showPause ? active : palette.card,
             border: Border.fromBorderSide(
               BorderSide(
-                color: showPause ? look.color : palette.border,
+                color: showPause ? active : palette.border,
                 width: 1.5,
               ),
             ),
@@ -1795,14 +1804,14 @@ class _FactPageState extends ConsumerState<FactPage> {
             children: <Widget>[
               // `⏸` und `🎧`, `:560`. Emoji und kein `Icons`-Symbol: die
               // Quelle zeichnet den Knopf so.
-              Text(
+              WholeWordText(
                 showPause ? '⏸' : '🎧',
                 style: const TextStyle(fontSize: 18, height: 1),
               ),
               // `gap: 8`, `:552`.
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
+                child: WholeWordText(
                   label,
                   style: FactTypography.heading.copyWith(
                     fontSize: 15,
@@ -1872,7 +1881,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           Icon(icon, size: 16, color: palette.ink2, applyTextScaling: true),
           const SizedBox(width: 5),
           Flexible(
-            child: Text(
+            child: WholeWordText(
               text,
               style: FactTypography.bodyText.copyWith(
                 fontSize: 13,
@@ -2007,7 +2016,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             ExcludeSemantics(
-              child: Text(
+              child: WholeWordText(
                 distance == null ? '📍' : '🚶',
                 style: const TextStyle(fontSize: 22, height: 1.2),
               ),
@@ -2018,7 +2027,7 @@ class _FactPageState extends ConsumerState<FactPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
+                  WholeWordText(
                     strings.text(
                       hasMore ? 'fact.teaserRest' : 'fact.teaserCollect',
                     ),
@@ -2028,7 +2037,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  WholeWordText(
                     line,
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 15,
@@ -2069,7 +2078,7 @@ class _FactPageState extends ConsumerState<FactPage> {
           padding: const EdgeInsets.symmetric(vertical: 10),
           margin: const EdgeInsets.only(bottom: 8),
           alignment: Alignment.centerLeft,
-          child: Text(
+          child: WholeWordText(
             strings.text(expanded ? 'fact.showLess' : 'fact.showMore'),
             style: FactTypography.heading.copyWith(
               fontSize: 15,
@@ -2107,7 +2116,7 @@ class _FactPageState extends ConsumerState<FactPage> {
               ),
             ),
             Expanded(
-              child: Text(
+              child: WholeWordText(
                 strings.text('fact.inTravelBook'),
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 14,
@@ -2125,23 +2134,25 @@ class _FactPageState extends ConsumerState<FactPage> {
     return Padding(
       // `margin: '0 0 10px'`, `:407`.
       padding: const EdgeInsets.only(bottom: 10),
-      child: Text.rich(
-        TextSpan(
-          children: <InlineSpan>[
-            for (final CitedSegment segment in parseCitedText(text))
-              switch (segment) {
-                CitedRun(:final String text) => TextSpan(text: text),
-                CitedReference() => _citationSpan(
-                  segment,
-                  sourceCount,
-                  palette,
-                ),
-              },
-          ],
+      child: KeepWordsWhole(
+        child: Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              for (final CitedSegment segment in parseCitedText(text))
+                switch (segment) {
+                  CitedRun(:final String text) => TextSpan(text: text),
+                  CitedReference() => _citationSpan(
+                    segment,
+                    sourceCount,
+                    palette,
+                  ),
+                },
+            ],
+          ),
+          style: bodyStyle,
+          // Linksbündig und nicht im Blocksatz der PWA: Flutter trennt keine
+          // Silben, dadurch rissen Lücken auf (E-132).
         ),
-        style: bodyStyle,
-        // Linksbündig und nicht im Blocksatz der PWA: Flutter trennt keine
-        // Silben, dadurch rissen Lücken auf (E-132).
       ),
     );
   }

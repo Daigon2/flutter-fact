@@ -1,6 +1,7 @@
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:flutter/material.dart';
@@ -59,7 +60,7 @@ class MapStoriesMissing extends ConsumerWidget {
           children: <Widget>[
             Semantics(
               liveRegion: true,
-              child: Text(
+              child: WholeWordText(
                 strings.text('map.stories.failed'),
                 textAlign: TextAlign.center,
                 style: FactTypography.bodyText.copyWith(
@@ -78,8 +79,9 @@ class MapStoriesMissing extends ConsumerWidget {
                 disabledForegroundColor: palette.laterText,
                 textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
               ),
-              child: Text(
+              child: WholeWordText(
                 strings.text(isLoading ? 'rally.ui.loading' : 'rally.ui.retry'),
+                style: FactTypography.emphasis.copyWith(fontSize: 15),
                 textAlign: TextAlign.center,
               ),
             ),
