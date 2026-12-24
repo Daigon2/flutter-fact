@@ -553,8 +553,9 @@ class MapCameraHost implements MapHost {
     }
   }
 
-  /// So lange braucht die Karte des Systems, bis sie eine neue Größe
-  /// übernommen hat. Vorher antwortete sie noch mit den alten Plätzen.
+  /// So lange bekommt die Karte des Systems Zeit, eine neue Größe zu
+  /// übernehmen; vorher antwortete sie noch mit den alten Plätzen. Geschätzt,
+  /// am Gerät nicht gemessen.
   static const Duration resizeSettles = Duration(milliseconds: 300);
 
   Timer? _resizeTimer;
