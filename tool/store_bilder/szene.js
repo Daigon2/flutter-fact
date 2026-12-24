@@ -150,7 +150,7 @@ add(ballon(F[0], F[1] + 8, 98 * g, 76 * g, TAB ? 'kult' : 'geo', {ziel: true, sc
 // Sammelknopf
 {
   const [x, y] = TAB ? auf(P3, ...(T7 ? [600, 1649] : [800, 2289])) : auf(P3, 540, 2008), by = A ? y : TAB ? y + 10 : y - 32;
-  add(box(x + 14, by, 990, 166, -3, 'border-radius:46px;background:#DC360D;box-shadow:0 18px 0 #A62508;display:grid;place-items:center;font:900 50px Nunito;color:#fff;white-space:nowrap', `<span>${APP.texte[L].sammeln}</span>`));
+  add(box(x + 14, by, 990, 166, -3, 'border-radius:46px;background:#DC360D;box-shadow:0 18px 0 #A62508;display:flex;align-items:center;justify-content:center;gap:14px;font:900 50px Nunito;color:#fff;white-space:nowrap', `<svg width="62" height="62" viewBox="-31 -31 62 62">${zeichen(APP.haken, 62)}</svg><span>${APP.texte[L].sammeln}</span>`));
   add(muenze(3176, by - 182, 84, 14)); add(T7 ? muenze(2262, by - 150, 50, -14, .8) : muenze(3000, by - 226, 54, -14, .8));
   add(muenze(3330, 1300 + dy, 46, 22, .9));
 }

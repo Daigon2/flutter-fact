@@ -21,6 +21,7 @@ import 'dart:io';
 
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 
 /// Kantenlänge des Zeichens im Verhältnis zum Ballon, `symbolInBalloon`.
@@ -39,12 +40,12 @@ const ({int from, int to, int edge, int stamp}) storeCoin = (
 const Map<String, Map<String, String>> storeTexts =
     <String, Map<String, String>>{
       'de': <String, String>{
-        'sammeln': '✓ Fakt sammeln · +50 Coins · +10 XP',
+        'sammeln': 'Fakt sammeln · +50 Coins · +10 XP',
         'aufgabe': 'Aufgabe',
         'wahr': 'Wahr oder nicht?',
       },
       'en': <String, String>{
-        'sammeln': '✓ Collect story · +50 coins · +10 XP',
+        'sammeln': 'Collect story · +50 coins · +10 XP',
         'aufgabe': 'Your task',
         'wahr': 'True or false?',
       },
@@ -79,6 +80,10 @@ String storeSymbolScript() {
         SymbolTone.light.name: 'none',
       },
       'teile': _parts(AppSymbols.coin),
+    },
+    'haken': <String, Object>{
+      'toene': <String, String>{SymbolTone.main.name: '#FFFFFF'},
+      'teile': _parts(TextSymbols.check),
     },
     'texte': storeTexts,
   };

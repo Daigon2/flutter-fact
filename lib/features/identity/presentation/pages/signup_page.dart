@@ -4,6 +4,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -478,6 +479,7 @@ class _SignupPageState extends ConsumerState<SignupPage> with RestorationMixin {
             hint: strings.text('username.hintOnce'),
             checkingBadge: strings.text('username.checking'),
             takenBadge: strings.text('username.taken'),
+            availableLabel: strings.text('username.available'),
             notAllowedBadge: strings.text('username.notAllowed'),
             problem: switch (usernameProblemKey(_username.text)) {
               final String key => strings.text(key),
@@ -563,6 +565,7 @@ class _SignupPageState extends ConsumerState<SignupPage> with RestorationMixin {
             label: strings.text(
               submitting ? 'onboarding.loading' : 'splash.createAccountCta',
             ),
+            trailing: submitting ? null : TextSymbols.arrow,
             onPressed: submitting ? null : _submit,
             // `padding: '15px', fontSize: 17` überschreiben die Maße von
             // `.btn`.

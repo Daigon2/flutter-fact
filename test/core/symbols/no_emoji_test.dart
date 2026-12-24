@@ -49,8 +49,6 @@ void main() {
     // Die Mannschaften der Rallye.
     'play_parts.dart': <String>['🦁', '🦊', '🦉', '🐻', '🦔', '🦦', '🦅', '🦡'],
   };
-  // Haken und Kreuz in einfacher Form sind Schriftzeichen.
-  final RegExp letterlike = RegExp('[✓✗]');
   final RegExp emoji = RegExp(
     '[\u{1F000}-\u{1FAFF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]',
     unicode: true,
@@ -71,7 +69,7 @@ void main() {
           for (final DartStringLiteral literal in dartStringLiterals(
             file.readAsStringSync(),
           ))
-            if (emoji.hasMatch(literal.value.replaceAll(letterlike, '')) &&
+            if (emoji.hasMatch(literal.value) &&
                 !(kept[file.uri.pathSegments.last]?.contains(literal.value) ??
                     false))
               '${file.path}:${literal.line} ${literal.value}',

@@ -29,6 +29,7 @@ import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
+import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/card_with_action.dart';
@@ -480,17 +481,16 @@ class _HuntPillState extends ConsumerState<HuntPill> {
             _skipConfirm(strings, index),
           TextButton(
             onPressed: () => setState(() => _expanded = false),
-            style: TextButton.styleFrom(
-              foregroundColor: const Color(0xD9FFFFFF),
-              minimumSize: const Size.fromHeight(44),
-              textStyle: FactTypography.heading.copyWith(
+            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+            child: SymbolText(
+              strings.text('common.close'),
+              symbol: TextSymbols.chevronUp,
+              textAlign: TextAlign.center,
+              style: FactTypography.heading.copyWith(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
+                color: const Color(0xD9FFFFFF),
               ),
-            ),
-            child: Text(
-              '▲ ${strings.text('common.close')}',
-              textAlign: TextAlign.center,
             ),
           ),
         ],

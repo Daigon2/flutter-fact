@@ -82,7 +82,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Sammeln ohne Netz (P117, J115), auf der Karte und in der Akte.
     'collect.offlineHint':
         'Ohne Netz kommt der Fund ins Reisebuch, Coins gibt es dafür nicht.',
-    'fact.collectPlain': '✓ Fakt sammeln',
+    'fact.collectPlain': 'Fakt sammeln',
     // Woran es lag, hinter jedem Text aus `failed_text.dart` (P121, E-681).
     'failed.offline': 'Hast du gerade Netz?',
     'failed.ourSide': 'Das liegt an uns, nicht an deinem Netz.',
@@ -2362,7 +2362,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'The server didn’t answer. Are you online? If so, try again.',
     'collect.offlineHint':
         'Without a connection, this goes into your travel book but doesn’t earn any coins.',
-    'fact.collectPlain': '✓ Collect story',
+    'fact.collectPlain': 'Collect story',
     'standing.unknownAria': '{what}: not known yet',
     'standing.stale':
         'Couldn’t refresh just now. These are your numbers from last time.',
