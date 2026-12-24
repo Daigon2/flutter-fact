@@ -133,6 +133,14 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     für Korrekturen neben dem Melden von Missbrauch.
   - *so lassen:* Gastmodus, kurze Geschichten, eigenes Tempo, sichtbare Quellen, Orte einreichen.
 
+- [ ] **P150 Fertige Touren und Rallyes von FACT** (Janek, 25.12.2026), nach P147. Themen zum
+  direkten Anklicken, etwa eine düstere Tour oder eine Brauerei-Tour, die Janek vorher selbst abläuft.
+  Offen ist, ob es das braucht oder ob Nutzer lieber selbst filtern. **Ablauf:** 1. Münchner Fakten der
+  Pipeline ansehen: Welche Themen tragen einen guten Weg? 2. Personas und Beispiele anderer Anbieter,
+  3. Konzept mit Empfehlung, 4. Skizze. Der technische Unterbau steht im Entwurf #127 (Themenroute = feste
+  Stoppliste der Redaktion, J137, D40). Zehn ist ein Beispiel, keine feste Zahl (E13). **Später, nicht
+  jetzt:** Touren von Nutzern, teilen, Likes, Empfehlungen.
+
 ### Fundament
 
 - [x] **P01 CI repariert.** Der Job `schema` in `.github/workflows/gates.yml`
