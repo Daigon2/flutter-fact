@@ -1,0 +1,189 @@
+import 'package:fact_app/app/rally/rally_play_tab.dart';
+import 'package:fact_app/app/rally/rally_trial.dart';
+import 'package:fact_app/app/rally/rally_trial_strip.dart';
+import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/entities/round_action.dart';
+import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/presentation/pages/join_round_page.dart';
+import 'package:fact_app/features/rally/presentation/pages/plan_round_page.dart';
+import 'package:fact_app/features/rally/presentation/widgets/meet_guest.dart';
+import 'package:fact_app/features/rally/presentation/widgets/meet_host.dart';
+import 'package:fact_app/features/rally/presentation/widgets/meet_host_sheet.dart';
+import 'package:fact_app/features/rally/presentation/widgets/meet_questions.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../features/rally/support/in_memory_rally_world.dart';
+import '../../features/rally/support/planned_game.dart';
+import '../../features/rally/support/rally_game.dart';
+import 'rally_app.dart';
+
+/// Die Verabredung in der ganzen App (R16), mit und ohne Probebetrieb.
+void main() {
+  late InMemoryRallyWorld world;
+  late PlannedGame game;
+  setUp(() {
+    world = InMemoryRallyWorld();
+    game = PlannedGame(world);
+  });
+
+  void size(WidgetTester tester) {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('Probebetrieb: verabreden, drei Gespielte bringen Handys mit, '
+      'das eigene spielt auch, los', (tester) async {
+    size(tester);
+    final RallyTrial trial = RallyTrial(server: world.server)
+      ..learn(rallyFacts);
+    final RallyApp app = RallyApp(
+      tester,
+      await game.account('Anna'),
+      trial: trial,
+      // Runden und Pläne gehören derselben Person, wie in der App.
+      rounds: (_) => trial.phoneOf('Anna', languageCode: 'de'),
+    );
+    await app.show();
+    await app.go(const ChallengesRoute().location);
+    await app.tap(find.byKey(RallyPlayTab.planKey));
+    expect(app.path, const RallyPlanRoute().location);
+    expect(find.text('Lauras Geburtstag'), findsOneWidget);
+
+    await app.tap(find.byKey(PhonesQuestion.keyOf(RoundNaming.teams)));
+    for (int i = 0; i < 3; i++) {
+      await app.tap(find.byKey(PlanRoundPage.nextKey));
+    }
+    await app.tap(find.byKey(PlanRoundPage.nextKey));
+    expect(app.path, startsWith('/rally/meet/'));
+
+    // Die Karte unter „Spielen“ führt wieder her.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(app.path, const ChallengesRoute().location);
+    await app.tapText('rally.meet.home.open');
+    await app.tap(find.byKey(MeetHost.goKey));
+
+    await app.tap(find.byKey(MeetHost.rowKey(MeetEdit.mine)));
+    await app.tap(find.byKey(MeetHostSheet.teamKey(1)));
+    await app.tap(find.byKey(RallyTrialStrip.toggleKey));
+    for (int i = 0; i < 3; i++) {
+      await app.tap(find.byKey(RallyTrialStrip.addKey));
+      await tester.pump(trial.pace);
+      await tester.pumpAndSettle();
+    }
+    expect(app.text('rally.meet.connect.all'), findsOneWidget);
+    await app.tap(find.byKey(MeetHost.nextKey));
+    expect(app.path, const RallyRoundRoute().location);
+    expect(app.round!.teams, hasLength(4));
+    expect(app.round!.me.team, 1);
+    trial.dispose();
+    await app.close();
+  });
+
+  testWidgets('Probebetrieb: sich einladen lassen und das Team wählen', (
+    tester,
+  ) async {
+    size(tester);
+    final RallyTrial trial = RallyTrial(server: world.server)
+      ..learn(rallyFacts);
+    final RallyApp app = RallyApp(
+      tester,
+      await game.account('Anna'),
+      trial: trial,
+      // Runden und Pläne gehören derselben Person, wie in der App.
+      rounds: (_) => trial.phoneOf('Anna', languageCode: 'de'),
+    );
+    await app.show();
+    await app.go(const RallyJoinRoute().location);
+    await app.tap(find.byKey(RallyTrialStrip.toggleKey));
+    await app.tap(find.byKey(RallyTrialStrip.meetingKey));
+    final String said = tester
+        .widget<Text>(find.textContaining('Dein Code: '))
+        .data!;
+    await tester.enterText(
+      find.byKey(JoinRoundPage.codeKey),
+      said.split(' ').last,
+    );
+    await tester.pumpAndSettle();
+    await app.tap(find.byKey(JoinRoundPage.joinKey));
+    expect(app.path, startsWith('/rally/meet/'));
+    await app.tap(find.byKey(MeetGuest.teamKey(2)));
+    await tester.pump(trial.pace);
+    await tester.pumpAndSettle();
+    expect(app.path, const RallyRoundRoute().location);
+    expect(app.round!.me.team, 2);
+    trial.dispose();
+    await app.close();
+  });
+
+  testWidgets('die Leitung ohne eigenes Handy sieht nach dem Ende das '
+      'Ergebnis', (tester) async {
+    size(tester);
+    final RallyPlayer tom = await game.account('Tom');
+    final RoundSnapshot round = await game.openPlanned(
+      tom,
+      settings: const RoundSettings(title: 'Fest', teamCount: 2),
+    );
+    final RallyPlayer eva = await game.joined('Eva', round);
+    final RallyPlayer ben = await game.joined('Ben', round);
+    await eva.act(const ChooseTeam(1));
+    await ben.act(const ChooseTeam(2));
+    await tom.act(const StartRound());
+    final RallyApp app = RallyApp(tester, tom);
+    await app.show();
+    await app.go(RallyMeetRoute(id: round.id.value).location);
+    expect(app.text('rally.meet.run.title'), findsOneWidget);
+    await app.tap(find.byKey(MeetHost.endKey));
+    await app.tap(find.byKey(confirmRoundKey));
+    expect(app.path, const RallyRoundRoute().location);
+    expect(app.round!.state, RoundState.finished);
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Löwen'), findsWidgets);
+    await app.close();
+  });
+
+  testWidgets('ein getrenntes Teamhandy findet zurück zur Wahl', (
+    tester,
+  ) async {
+    size(tester);
+    final RallyPlayer tom = await game.account('Tom');
+    final RoundSnapshot round = await game.openPlanned(
+      tom,
+      settings: const RoundSettings(title: 'Fest', teamCount: 2),
+    );
+    final RallyPlayer eva = await game.joined('Eva', round);
+    final RallyPlayer ben = await game.joined('Ben', round);
+    await eva.act(const ChooseTeam(1));
+    await ben.act(const ChooseTeam(2));
+    await tom.act(const StartRound());
+    final RallyApp app = RallyApp(tester, eva);
+    await app.show();
+    await app.go(const RallyRoundRoute().location);
+    final RoundMember phone = (await tom.appointment()).phoneOf(1)!;
+    await tom.act(MoveMember(phone.id, null));
+    await tester.pumpAndSettle();
+    expect(app.text('rally.meet.late.replaced'), findsOneWidget);
+    await app.tapText('rally.meet.late.pick');
+    await app.tap(find.byKey(MeetGuest.teamKey(1)));
+    expect(app.path, const RallyRoundRoute().location);
+    expect(app.round!.me.team, 1);
+    await app.close();
+  });
+
+  testWidgets('ohne fertigen Plan steht unter „Spielen“ nichts davon', (
+    tester,
+  ) async {
+    size(tester);
+    final RallyApp app = RallyApp(tester, await game.account('Anna'));
+    await app.show();
+    await app.go(const ChallengesRoute().location);
+    expect(find.byKey(RallyPlayTab.friendsKey), findsOneWidget);
+    expect(find.byKey(RallyPlayTab.planKey), findsNothing);
+    await app.close();
+  });
+}

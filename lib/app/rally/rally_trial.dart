@@ -304,7 +304,7 @@ final class RallyTrial {
           settings: RoundSettings(
             title: title,
             teamCount: 2,
-            appointment: RoundAppointment(DateTime.now()),
+            appointment: RoundAppointment(_server.now),
           ),
           guests: const <String>['Mia', 'Ben', 'Lea', 'Tom', 'Ida', 'Emil'],
           name: mate.name,
