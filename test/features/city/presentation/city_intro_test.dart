@@ -383,7 +383,7 @@ void main() {
           await tapSide(tester, 0.8);
         }
       }
-      expect(find.text("Let's go →"), findsOneWidget);
+      expect(find.text('Let’s go →'), findsOneWidget);
     });
 
     testWidgets('jede Karte mit Stadtbild trägt den Nachweis', (tester) async {
@@ -421,14 +421,14 @@ void main() {
       expect(result, target);
     });
 
-    testWidgets("ohne nahen Fakt heißt er „Los geht's“ und schließt nur", (
+    testWidgets('ohne nahen Fakt heißt er „Los geht’s“ und schließt nur', (
       tester,
     ) async {
       await pumpIntro(tester);
       for (var i = 0; i < 4; i++) {
         await tapSide(tester, 0.8);
       }
-      await tester.tap(find.text("Los geht's →"));
+      await tester.tap(find.text('Los geht’s →'));
       await tester.pumpAndSettle();
       expect(closed, isTrue);
       expect(result, isNull);
@@ -445,7 +445,7 @@ void main() {
         await tapSide(tester, 0.8);
       }
       expect(find.byKey(const Key('von-aussen')), findsOneWidget);
-      expect(find.text("Los geht's →"), findsNothing);
+      expect(find.text('Los geht’s →'), findsNothing);
 
       await pumpIntro(
         tester,
@@ -572,9 +572,9 @@ void main() {
         expect(tester.takeException(), isNull, reason: 'Karte $i');
         await tapSide(tester, 0.8);
       }
-      await tester.ensureVisible(find.text("Los geht's →"));
+      await tester.ensureVisible(find.text('Los geht’s →'));
       await tester.pumpAndSettle();
-      expect(find.text("Los geht's →").hitTestable(), findsOneWidget);
+      expect(find.text('Los geht’s →').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

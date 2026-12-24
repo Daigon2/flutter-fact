@@ -26,7 +26,7 @@ void main() {
     final Control balloon = balloonsOf(tester).single;
     expect(
       balloon.data.label,
-      'Geschichte: Geografie, 57 m, noch nicht gesammelt. '
+      'Geschichte: Geografie & Natur, 57 m, noch nicht gesammelt. '
       'Früher stand der Markt woanders',
     );
     expect(balloon.data.flagsCollection.isButton, isTrue);
@@ -51,7 +51,7 @@ void main() {
     );
     expect(
       balloonsOf(tester).single.data.label,
-      startsWith('Story: Geography, 57 m, not collected yet'),
+      startsWith('Story: Geography & nature, 57 m, not collected yet'),
     );
     await leaveMainScreen(tester, app);
   });

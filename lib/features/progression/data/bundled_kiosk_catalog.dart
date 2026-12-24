@@ -7,9 +7,10 @@ import 'package:fact_app/features/progression/domain/kiosk.dart';
 /// Gäste trotzdem zu sehen ist, steht hier, was die Migration
 /// `20261219090000_kiosk_level_rewards` zum Verkauf stellt: die 28 aktiven
 /// Teile, in der Reihenfolge von `get_kiosk` (Platz, Preis, Schlüssel). Ohne
-/// Kennung, denn kaufen kann ein Gast nicht. `bundled_kiosk_catalog_test`
-/// vergleicht die Liste mit der Migration; ändert sich ein Preis dort, wird
-/// der Test rot. Ein Preis, den jemand später ohne Migration ändert, fällt
+/// Kennung, denn kaufen kann ein Gast nicht. Drei Level kommen aus
+/// `20261223118000_kiosk_levels` (P144). `supabase_kiosk_repository_test`
+/// vergleicht die Liste mit beiden Migrationen; ändert sich ein Preis dort,
+/// wird der Test rot. Ein Preis, den jemand später ohne Migration ändert, fällt
 /// nicht auf, kostet aber nichts: nach dem Anmelden zeigt die App den
 /// Serverpreis, und gekauft wird nur zu dem (40001). Frage D30.
 const KioskCatalog bundledGuestKioskCatalog = KioskCatalog(
@@ -30,7 +31,7 @@ const KioskCatalog bundledGuestKioskCatalog = KioskCatalog(
       key: 'cover_gilded',
       slot: 'cover',
       price: 2000,
-      minLevel: 7,
+      minLevel: 5,
     ),
     KioskItem(id: '', key: 'eyes_sun', slot: 'eyes', price: 250),
     KioskItem(id: '', key: 'frame_ocean', slot: 'frame', price: 300),
@@ -56,7 +57,7 @@ const KioskCatalog bundledGuestKioskCatalog = KioskCatalog(
       key: 'title_legende',
       slot: 'title',
       price: 2500,
-      minLevel: 9,
+      minLevel: 6,
     ),
     KioskItem(id: '', key: 'trail_dots', slot: 'trail', price: 600),
     KioskItem(
@@ -64,7 +65,7 @@ const KioskCatalog bundledGuestKioskCatalog = KioskCatalog(
       key: 'trail_gold',
       slot: 'trail',
       price: 2000,
-      minLevel: 6,
+      minLevel: 5,
     ),
   ],
 );

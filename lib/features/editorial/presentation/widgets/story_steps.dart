@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/chip_label.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/domain/story_draft.dart'
     show creatorCategoryIds;
@@ -136,6 +137,7 @@ class StoryReader extends ConsumerWidget {
     required this.story,
     required this.parts,
     required this.left,
+    this.photo,
     super.key,
   });
 
@@ -147,6 +149,9 @@ class StoryReader extends ConsumerWidget {
 
   /// Wie viele mit dieser noch zu lesen sind.
   final int left;
+
+  /// Was es zum Foto zu sagen gibt.
+  final Widget? photo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -240,6 +245,7 @@ class StoryReader extends ConsumerWidget {
             style: editorialText(colors, 17).copyWith(color: ink),
           ),
         ],
+        ?photo,
         EditorialLabel(strings.text('editorial.source')),
         StoryWords(
           story.source.isEmpty
@@ -551,6 +557,7 @@ class LastLookStep extends ConsumerStatefulWidget {
     required this.onChange,
     required this.onCategory,
     required this.onFix,
+    this.photo,
     super.key,
   });
 
@@ -571,6 +578,9 @@ class LastLookStep extends ConsumerStatefulWidget {
 
   /// Den Text der gezeigten Sprache ausbessern.
   final void Function({required bool isTranslation}) onFix;
+
+  /// Was es zum Foto zu sagen gibt.
+  final Widget? photo;
 
   @override
   ConsumerState<LastLookStep> createState() => _LastLookStepState();
@@ -654,6 +664,7 @@ class _LastLookStepState extends ConsumerState<LastLookStep> {
             ),
           ),
         ),
+        ?widget.photo,
         const SizedBox(height: 16),
         EditorialRow(
           title: category == null
@@ -726,7 +737,7 @@ class EditorialChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return ChoiceChip(
-      label: EditorialChipLabel(label),
+      label: ChipLabel(label),
       selected: isChosen,
       onSelected: (_) => onChosen(),
       showCheckmark: false,

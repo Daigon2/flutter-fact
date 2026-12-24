@@ -843,7 +843,7 @@ lässt die Hinweise weg, schlägt er an.
 | Geplant | Gebaut | Warum |
 |---|---|---|
 | Karte auf dem Weg zum Umsehen | stehende Karte mit Nadel, dazu „Weg in Karten-App zeigen“ | die Karte ist die aus dem Editor für Geschichten, eine zweite bewegliche neben der Hauptkarte wäre teuer |
-| Grund für fehlenden Zielbonus | steht nicht da | E-476 |
+| Grund für fehlenden Zielbonus | ein Satz unter der eigenen Zeile im Endstand | E-476 |
 | Abruf der Coins als Knopf | geschieht von selbst | niemand soll 20 Coins liegen lassen, weil er einen Knopf übersah |
 
 **Funde**
@@ -852,7 +852,7 @@ lässt die Hinweise weg, schlägt er an.
   heute wieder“ (`rally-play.jsx:1916`). Nachträglich bekommt ein Gast nichts. Dazu heißen Coins dort Münzen.
 - **E-476** Warum ein Team keinen Zielbonus bekam, weiß nur der Server, und der Stand sagt es nicht. Der Prototyp rechnete es auf dem
   Handy aus. Vorschlag an Dairen mit R8: ein Feld `speed_refused` je Zeile der Rangliste (`too_fast`, `too_many_reported`,
-  `skipped`). Bis dahin zeigt die App keinen Grund.
+  `skipped`). Die App zeigt den Grund, sobald er im Stand steht (`RoundRank.speedRefused`), im Probebetrieb schon jetzt.
 - **E-477** Die Wache zu J35 verbot Wörter wie „Freunde“ in jedem Text der App. Mit der Rallye stimmte sie nicht mehr, R7 hat sie
   gelöscht.
 

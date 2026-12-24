@@ -20,6 +20,7 @@ class ReportReasonList extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     required this.strings,
+    this.isPhoto = false,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class ReportReasonList extends StatelessWidget {
   /// Die Texte.
   final AppStrings strings;
 
+  /// Ob es um ein Foto geht. Was daran nicht stimmt, ist der Ort.
+  final bool isPhoto;
+
   @override
   Widget build(BuildContext context) => RadioGroup<ReportReason>(
     groupValue: selected,
@@ -47,7 +51,11 @@ class ReportReasonList extends StatelessWidget {
             value: reason,
             contentPadding: EdgeInsets.zero,
             title: WholeWordText(
-              strings.text('moderation.reason.${reason.wireName}'),
+              strings.text(
+                isPhoto && reason == ReportReason.incorrect
+                    ? 'moderation.reason.wrongPlace'
+                    : 'moderation.reason.${reason.wireName}',
+              ),
               style: FactTypography.bodyText.copyWith(
                 fontSize: 15,
                 color: context.factColors.ink,

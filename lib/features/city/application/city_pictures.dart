@@ -60,7 +60,7 @@ const List<CityPicture> _pictures = <CityPicture>[
   ),
   CityPicture(
     id: 'rom_1',
-    title: "A Panoramic View from Castel Sant'Angelo",
+    title: 'A Panoramic View from Castel Sant’Angelo',
     author: 'JiansheRdN',
     license: CityPictureLicense.cc0,
     source:

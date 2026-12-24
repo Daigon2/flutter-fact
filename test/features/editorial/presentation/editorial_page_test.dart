@@ -8,12 +8,12 @@ import 'package:fact_app/features/editorial/presentation/widgets/give_back_sheet
 import 'package:fact_app/features/editorial/presentation/widgets/story_steps.dart';
 import 'package:fact_app/features/editorial/presentation/widgets/story_texts_form.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
 import '../../../support/keyboard.dart';
+import '../../../support/text_layout.dart';
 import '../../../support/unbroken_words.dart';
 import '../editorial_fixtures.dart';
 import 'editorial_harness.dart';
@@ -575,17 +575,7 @@ void main() {
         Future<void> check(String where) async {
           expect(tester.takeException(), isNull, reason: where);
           expectNoBrokenWords(tester);
-          // Ein Chip hat von Haus aus eine Zeile und blendet den Rest aus.
-          for (final RenderParagraph label
-              in tester.renderObjectList<RenderParagraph>(
-                find.descendant(
-                  of: find.byType(RawChip),
-                  matching: find.byType(RichText),
-                ),
-              )) {
-            expect(label.softWrap, isTrue, reason: where);
-            expect(label.didExceedMaxLines, isFalse, reason: where);
-          }
+          expect(labelsCutOff(), isEmpty, reason: where);
           await expectMeetsGuidelines(tester);
         }
 

@@ -38,6 +38,38 @@ void main() {
       .stations
       .firstWhere((RoundStation each) => each.no == no);
 
+  group('E-497: ausgeschaltet', () {
+    testWidgets('unterwegs: der Stand bleibt, der Knopf fragt neu', (
+      tester,
+    ) async {
+      final InMemoryRallyWorld world = InMemoryRallyWorld();
+      final RallyPlayer player = (await RallyGame(world).running(1)).first;
+      final PagePhone page = await PagePhone.open(tester, player);
+      world.server.isSwitchedOff = true;
+      await tester.pumpAndSettle();
+      expect(find.text(de.text('rally.sync.off')), findsOneWidget);
+      expect(find.byKey(RoundPageKeys.cannotReach), findsOneWidget);
+
+      world.server.isSwitchedOff = false;
+      await page.tapOn(find.text(de.text('rally.round.retry')));
+      expect(find.text(de.text('rally.sync.off')), findsNothing);
+      await page.close();
+    });
+
+    testWidgets('ohne Stand: ein Satz und derselbe Knopf', (tester) async {
+      final InMemoryRallyWorld world = InMemoryRallyWorld();
+      final RallyPlayer player = (await RallyGame(world).running(1)).first;
+      world.server.isSwitchedOff = true;
+      final PagePhone page = await PagePhone.open(tester, player);
+      expect(find.text(de.text('rally.sync.off')), findsOneWidget);
+
+      world.server.isSwitchedOff = false;
+      await page.tapOn(find.text(de.text('rally.round.retry')));
+      expect(find.byKey(RoundPageKeys.cannotReach), findsOneWidget);
+      await page.close();
+    });
+  });
+
   testWidgets('der Kopf geht über die ganze Breite', (tester) async {
     final RallyPlayer player = (await game.running(1)).first;
     final PagePhone page = await PagePhone.open(tester, player);
