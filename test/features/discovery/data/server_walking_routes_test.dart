@@ -82,6 +82,27 @@ void main() {
     expect(request.headers['apikey'], 'sb_publishable_test');
   });
 
+  test('ein ganzer Rundgang ist eine Frage, beide Enden gerundet', () async {
+    final WalkingQuestion question = WalkingQuestion.tour(
+      start: (latitude: 48.13512345, longitude: 11.58198765),
+      stops: <WalkingPoint>[
+        (latitude: 48.136123, longitude: 11.583456),
+        (latitude: 48.137, longitude: 11.584),
+      ],
+    );
+    await expectLater(routes.find(question)!.path, finds);
+    expect(jsonDecode(requests.single.body), <String, Object?>{
+      'from': <String, Object?>{'lat': 48.1351, 'lng': 11.582},
+      'stops': <Object?>[
+        <String, Object?>{'lat': 48.136123, 'lng': 11.583456},
+        <String, Object?>{'lat': 48.137, 'lng': 11.584},
+        // Wieder daheim: genauso grob wie der Aufbruch.
+        <String, Object?>{'lat': 48.1351, 'lng': 11.582},
+      ],
+    });
+    expect('$question', isNot(contains('48')));
+  });
+
   test('ein nicht eingerichteter Dienst wird bis zum Neustart nicht mehr '
       'gefragt', () async {
     answer = () => refusal(503, 'not_configured');

@@ -1,4 +1,4 @@
-/// Was der Tagesballon schon gesagt hat (P56), je Gerät wie in der PWA:
+/// Was der Tageskreis schon gesagt hat (P56), je Gerät wie in der PWA:
 /// `fact_daily_intro_seen` und `fact_daily_bubble_day`
 /// (`daily-story.jsx:19-20`, `:350-360`).
 library;

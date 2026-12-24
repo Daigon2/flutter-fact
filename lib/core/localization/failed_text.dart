@@ -27,6 +27,7 @@ const Set<String> failedTextKeys = <String>{
   'ranking.failed',
   'showcase.saveFailed',
   'standing.unknown',
+  'walk.loadFailed',
   'wallet.myStoriesFailed',
 };
 

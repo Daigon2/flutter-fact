@@ -285,7 +285,12 @@ class FactTeaserCard extends StatelessWidget {
             text,
           Padding(
             padding: const EdgeInsets.fromLTRB(13, 0, 13, 11),
-            child: _pill(),
+            // Auf einem kleinen Telefon nähme die Handlung bei dreifacher
+            // Schrift die ganze Karte ein, samt Text und Pfeil (E-760).
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 2.3,
+              child: _pill(),
+            ),
           ),
         ],
       ),

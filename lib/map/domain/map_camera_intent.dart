@@ -228,6 +228,7 @@ final class MapCameraOneShot extends MapCameraIntent {
     required super.motion,
     required super.origin,
     this.yieldsToRunningAnimation = false,
+    this.keepsPitch = false,
     super.resumesFollow,
     super.freesCamera,
   });
@@ -248,6 +249,14 @@ final class MapCameraOneShot extends MapCameraIntent {
   /// erkennt, und das wäre schlechter: eine zweite Absicht mit derselben
   /// Eigenschaft müsste dann das Gate ändern statt ihr eigenes Feld zu setzen.
   final bool yieldsToRunningAnimation;
+
+  /// Ob die Karte nach dieser Fahrt so geneigt bleibt, wie die Fahrt es sagt.
+  ///
+  /// Sonst neigt der Host sie nach jedem Zoom selbst. Wer seinen Ausschnitt für
+  /// eine flache Karte rechnet, verlöre ihn dabei (E-750). Es gilt, bis die
+  /// nächste Fahrt ohne dieses Feld kommt. Ändert die sonst nichts, gibt sie nur
+  /// die Neigung wieder frei.
+  final bool keepsPitch;
 
   @override
   int get rank => 3;

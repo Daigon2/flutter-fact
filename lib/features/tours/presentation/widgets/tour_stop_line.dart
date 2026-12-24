@@ -30,7 +30,7 @@ class TourStopLine extends ConsumerWidget {
   /// Der Stopp, `null`, wenn es ihn nicht mehr gibt.
   final Fact? fact;
 
-  /// Die Entfernung oder ein Wort zum Stand.
+  /// Die Entfernung oder ein Wort zum Stand, leer ohne Standort.
   final String distance;
 
   /// Die Farben von Anreißer und Entfernung auf der grünen Karte. Sonst gelten
@@ -52,7 +52,8 @@ class TourStopLine extends ConsumerWidget {
           fact == null
               ? distance
               : '${FactCategory.ofId(fact.categoryId).emoji} '
-                    '${tourStopCategory(fact, strings)} · $distance',
+                    '${tourStopCategory(fact, strings)}'
+                    '${distance.isEmpty ? '' : ' · $distance'}',
           style:
               (hook == null
                       ? tourHeading(colors, size: 14)

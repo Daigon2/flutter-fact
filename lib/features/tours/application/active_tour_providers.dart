@@ -349,7 +349,12 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
                 if (saved.topics.contains(topic.name)) topic,
             },
             highlights: saved.hasHighlights
-                ? ref.read(tourHighlightIdsProvider)
+                // Nicht aus dem Provider der Kennungen: Der steht, während die
+                // Fakten eintreffen, womöglich noch auf dem alten Stand.
+                ? tourHighlightsIn(
+                    loaded.value,
+                    ref.read(tourHighlightRecordsProvider),
+                  )
                 : const <FactId>{},
             stops: <Fact>[for (final int id in saved.stops) ?stops[id]],
             removed: saved.removed.map(FactId.new).toSet(),

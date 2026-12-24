@@ -14,6 +14,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// So weit wächst die Frage höchstens mit. Sie ist schon groß, und bei
+/// Schrift 3,0 bliebe auf einem kleinen Handy sonst keine Antwort zu sehen.
+const double _titleMaxScale = 1.4;
+
 /// Ein Blatt am unteren Rand, das eine Frage nach der anderen zeigt.
 ///
 /// Es kennt keine Frage und kein Feature. Wer es benutzt, sagt mit [page],
@@ -38,6 +42,8 @@ class StepSheet extends ConsumerStatefulWidget {
     this.action,
     this.kind = StepSheetKind.question,
     this.mapTop = 0,
+    this.above,
+    this.onHeight,
     super.key,
   });
 
@@ -73,6 +79,14 @@ class StepSheet extends ConsumerStatefulWidget {
   /// Bis wohin oben etwas über der Karte liegt, ab der Statusleiste gezählt.
   final double mapTop;
 
+  /// Sitzt auf der Oberkante und fährt mit ihr mit, etwa der Kartennachweis.
+  final Widget? above;
+
+  /// Meldet nach jedem Wechsel von [page], wie hoch das Blatt samt Rand unten
+  /// wird, und noch einmal, wenn sich das ändert. Es ist die Höhe am Ende der
+  /// Fahrt, damit eine Karte dahinter zugleich losfahren kann.
+  final ValueChanged<double>? onHeight;
+
   /// So lange dauern Höhe und Wechsel des Inhalts.
   static const Duration duration = Duration(milliseconds: 300);
 
@@ -105,6 +119,13 @@ class _StepSheetState extends ConsumerState<StepSheet>
     vsync: this,
     value: 0,
   );
+
+  final GlobalKey _page = GlobalKey();
+  final GlobalKey _foot = GlobalKey();
+
+  /// Was [StepSheet.onHeight] zuletzt gehört hat.
+  ({int page, double height})? _reported;
+  bool _isMeasuring = false;
 
   /// 1 vorwärts, -1 zurück, 0 beim ersten Blatt.
   int _direction = 0;
@@ -142,6 +163,32 @@ class _StepSheetState extends ConsumerState<StepSheet>
     }
     setState(_startPause);
     answer();
+  }
+
+  /// Misst nach dem Bild. [under] ist der Rand unter dem Inhalt.
+  void _measureSoon(double under) {
+    if (widget.onHeight == null || _isMeasuring) {
+      return;
+    }
+    _isMeasuring = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isMeasuring = false;
+      if (!mounted) {
+        return;
+      }
+      double heightOf(GlobalKey key) =>
+          (key.currentContext?.findRenderObject() as RenderBox?)?.size.height ??
+          0;
+      final double height =
+          StepSheet._headerHeight + heightOf(_page) + heightOf(_foot) + under;
+      final ({int page, double height})? before = _reported;
+      if (before == null ||
+          before.page != widget.page ||
+          (before.height - height).abs() > 0.5) {
+        _reported = (page: widget.page, height: height);
+        widget.onHeight?.call(height);
+      }
+    });
   }
 
   void _endDrag() {
@@ -202,6 +249,7 @@ class _StepSheetState extends ConsumerState<StepSheet>
           constraints.maxHeight,
           under,
         );
+        _measureSoon(under);
         return Align(
           alignment: Alignment.bottomCenter,
           child: AnimatedBuilder(
@@ -214,7 +262,22 @@ class _StepSheetState extends ConsumerState<StepSheet>
             child: _StepSheetScope(
               room: room,
               once: _once,
-              child: _surface(context, room, under),
+              child: NotificationListener<SizeChangedLayoutNotification>(
+                onNotification: (_) {
+                  _measureSoon(under);
+                  return true;
+                },
+                child: widget.above == null
+                    ? _surface(context, room, under)
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          widget.above!,
+                          Flexible(child: _surface(context, room, under)),
+                        ],
+                      ),
+              ),
             ),
           ),
         );
@@ -265,6 +328,7 @@ class _StepSheetState extends ConsumerState<StepSheet>
                 ),
                 if (widget.action case final Widget action)
                   IgnorePointer(
+                    key: _foot,
                     ignoring: isPaused,
                     child: ConstrainedBox(
                       // Bei sehr großer Schrift und wenig Höhe rollt auch der
@@ -283,7 +347,7 @@ class _StepSheetState extends ConsumerState<StepSheet>
                           // Der rote Knopf hat unten noch seine Kante.
                           18,
                         ),
-                        child: action,
+                        child: SizeChangedLayoutNotifier(child: action),
                       ),
                     ),
                   ),
@@ -325,36 +389,42 @@ class _StepSheetState extends ConsumerState<StepSheet>
         // beim Rollen unter dem Knopf durch.
         child: Material(
           type: MaterialType.transparency,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Semantics(
-                container: true,
-                header: true,
-                liveRegion: true,
-                child: WholeWordText(
-                  widget.title,
-                  style: FactTypography.emphasis.copyWith(
-                    fontSize: room.titleSize,
-                    height: 1.15,
-                    color: context.factColors.ink,
+          child: SizeChangedLayoutNotifier(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Semantics(
+                  container: true,
+                  header: true,
+                  liveRegion: true,
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: _titleMaxScale,
+                    child: WholeWordText(
+                      widget.title,
+                      style: FactTypography.emphasis.copyWith(
+                        fontSize: room.titleSize,
+                        height: 1.15,
+                        color: context.factColors.ink,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: room.isDense ? 10 : 14),
-              ...widget.children,
-            ],
+                SizedBox(height: room.isDense ? 10 : 14),
+                ...widget.children,
+              ],
+            ),
           ),
         ),
       ),
     );
+    final Widget measured = KeyedSubtree(key: _page, child: page);
     return isStill
-        ? page
+        ? measured
         : AnimatedSize(
             duration: StepSheet.duration,
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
-            child: page,
+            child: measured,
           );
   }
 }

@@ -16,7 +16,7 @@ void main() {
         if (file is File && file.path.endsWith('.dart'))
           ..._silentButtons(file),
     ]..sort();
-    expect(silent, _known);
+    expect(silent, isEmpty);
   });
 
   // E-619: ohne eigenen Kasten verschmilzt der Zustand mit dem Text daneben.
@@ -34,10 +34,9 @@ void main() {
 }
 
 /// Ein Link **im** Text eines Material-Knopfs: der Knopf ist schon ein Kasten
-/// und nimmt den Link in sich auf. Dazu der Ballon aus [_known].
+/// und nimmt den Link in sich auf.
 const List<String> _knownMerging = <String>[
   'lib/core/widgets/picture_credit.dart',
-  'lib/features/discovery/presentation/map_daily_balloon.dart',
   'lib/features/profile/presentation/pages/profile_page.dart',
 ];
 
@@ -63,11 +62,6 @@ List<String> _mergingStates(File file) {
 }
 
 final RegExp _merged = RegExp(r'MergeSemantics\(\s*child: $');
-
-/// Der goldene Ballon der Tagesgeschichte wird mit P134 neu gebaut.
-const List<String> _known = <String>[
-  'lib/features/discovery/presentation/map_daily_balloon.dart',
-];
 
 final RegExp _start = RegExp(r'\bSemantics\(');
 

@@ -110,6 +110,78 @@ test('more than ten kilometres is no walk', async () => {
   );
 });
 
+/** `count` points, each `metres` north of the one before, the first that far from FROM. */
+const north = (count: number, metres = 100): { lat: number; lng: number }[] =>
+  Array.from({ length: count }, (_, i) => ({
+    lat: FROM.lat + ((i + 1) * metres * 180) / (Math.PI * 6371000),
+    lng: FROM.lng,
+  }));
+
+test('a whole tour is one question to the provider', async () => {
+  const { ask, provider } = setup(walkingRouteHandler, FakeProvider.json(GOOD));
+  const answer = await ask({ from: FROM, stops: [TO, { lat: 48.14, lng: 11.57 }, FROM] });
+  assert.equal(answer.status, 200);
+  assert.equal(((await answer.json()) as { path: unknown[] }).path.length, 3);
+  assert.equal(provider.requests.length, 1);
+  assert.deepEqual(JSON.parse(provider.requests[0].body ?? ''), {
+    // Home again is as coarse as setting off: it is the same front door.
+    coordinates: [[11.5755, 48.1375], [11.58, 48.142], [11.57, 48.14], [11.5755, 48.1375]],
+    instructions: false,
+  });
+});
+
+test('a question with a destination goes out as before, even to where one stands', async () => {
+  const { ask, provider } = setup(walkingRouteHandler, FakeProvider.json(GOOD));
+  await ask({ from: FROM, to: FROM });
+  assert.deepEqual(JSON.parse(provider.requests[0].body ?? '').coordinates, [
+    [11.5755, 48.1375],
+    [11.57555, 48.13751],
+  ]);
+});
+
+test('one to twenty-one stops, also with every digit a phone knows', async () => {
+  const { ask, provider } = setup(walkingRouteHandler, FakeProvider.json(GOOD));
+  for (const [count, status] of [[0, 400], [1, 200], [21, 200], [22, 400]] as const) {
+    assert.equal((await ask({ from: FROM, stops: north(count) })).status, status, `${count}`);
+  }
+  assert.equal(JSON.parse(provider.requests[1].body ?? '').coordinates.length, 22);
+  const long = { lat: -48.13751234567891, lng: -111.57554912345678 };
+  assert.equal((await ask({ from: long, stops: Array(21).fill(long) })).status, 200);
+});
+
+test('no leg of a tour is longer than ten kilometres', async () => {
+  const { ask, provider } = setup(walkingRouteHandler, FakeProvider.json(GOOD));
+  assert.equal((await ask({ from: FROM, stops: north(3, 9_999.9) })).status, 200);
+  const [near, far] = [north(1), north(1, 10_101)];
+  for (const stops of [north(1, 10_001), [...near, ...far, ...near]]) {
+    const answer = await ask({ from: FROM, stops });
+    assert.equal(answer.status, 422);
+    assert.deepEqual(await answer.json(), { error: 'too_far' });
+  }
+  assert.equal(provider.requests.length, 1);
+});
+
+test('stops or a destination, never both and never something else', async () => {
+  const { ask, provider } = setup(walkingRouteHandler, FakeProvider.json(GOOD));
+  const bad: unknown[] = [
+    { from: FROM, to: TO, stops: [TO] },
+    { from: FROM, to: TO, stops: null },
+    { stops: [TO] },
+    { from: FROM, stops: TO },
+    { from: FROM, stops: '[]' },
+    { from: FROM, stops: null },
+    { from: FROM, stops: [TO, null] },
+    { from: FROM, stops: [{ ...TO, name: 'home' }] },
+    { from: FROM, stops: [{ lat: 91, lng: 11.5 }] },
+  ];
+  for (const body of bad) {
+    const answer = await ask(body);
+    assert.equal(answer.status, 400, JSON.stringify(body));
+    assert.deepEqual(await answer.json(), { error: 'invalid_request' });
+  }
+  assert.equal(provider.requests.length, 0);
+});
+
 test('no route between two points is its own answer', async () => {
   for (const code of [2009, 2010, 2016]) {
     const { ask } = setup(

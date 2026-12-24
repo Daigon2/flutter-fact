@@ -1,6 +1,5 @@
 import 'package:fact_app/app/onboarding/tutorial_overlay.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
-import 'package:fact_app/features/discovery/presentation/map_daily_balloon.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/location_status_views.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/widgets.dart';
@@ -67,14 +66,8 @@ String? _whyNotHit(MainScreen screen, String name) => switch (name) {
     'steht nur im Vorlesebaum, ein Finger tippt auf die Karte',
   'Deine Figur jubeln lassen' =>
     'steht auf der Karte und lässt sich mit ihr verschieben',
-  'Geschichte des Tages öffnen' =>
-    'der Ballon steht auf der Karte, die Karte unten öffnet dasselbe',
   _ => null,
 };
-
-/// Der goldene Ballon der Tagesgeschichte wird mit P134 neu gebaut. Er hat
-/// keine Tipp-Aktion, und seine Blase liegt unter der Pille zum Standort.
-const String _dailyBalloon = 'Geschichte des Tages öffnen';
 
 class _Findings {
   _Findings(this.screen);
@@ -99,9 +92,8 @@ class _Findings {
         in front == null
             ? controlsOnScreen(tester)
             : controlsWithin(tester, front)) {
-      if (control.name != _dailyBalloon &&
-          (control.name.isEmpty ||
-              !control.canBeTriggered && !control.isDisabled)) {
+      if (control.name.isEmpty ||
+          !control.canBeTriggered && !control.isDisabled) {
         silent.add('$control');
       }
       final String key = '${control.name} ${control.data.role}';
@@ -130,10 +122,7 @@ class _Findings {
     };
     text.visitAncestorElements((Element parent) {
       isInFront = isInFront || front.contains(parent.widget);
-      isApart =
-          isApart ||
-          parent.widget is FloatingTabBar ||
-          parent.widget is MapDailyBalloon;
+      isApart = isApart || parent.widget is FloatingTabBar;
       return true;
     });
     return isInFront && !isApart;
