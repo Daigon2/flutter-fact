@@ -18,6 +18,7 @@ List<RouteBase> get $appRoutes => [
   $rallyRoundRoute,
   $dailyRoute,
   $creatorRoute,
+  $editorialRoute,
   $myStoryRoute,
   $kioskRoute,
   $loginRoute,
@@ -600,6 +601,33 @@ mixin $CreatorRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/creator');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $editorialRoute => GoRouteData.$route(
+  path: '/editorial',
+  hasOverriddenOnExit: false,
+  factory: $EditorialRoute._fromState,
+);
+
+mixin $EditorialRoute on GoRouteData {
+  static EditorialRoute _fromState(GoRouterState state) =>
+      const EditorialRoute();
+
+  @override
+  String get location => GoRouteData.$location('/editorial');
 
   @override
   void go(BuildContext context) => context.go(location);
