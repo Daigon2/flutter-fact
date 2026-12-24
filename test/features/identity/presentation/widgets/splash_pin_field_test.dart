@@ -1,4 +1,5 @@
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/identity/presentation/widgets/bubble_pin.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pin_field.dart';
 import 'package:flutter/widgets.dart';
@@ -31,11 +32,11 @@ void main() {
           )
           .toList(),
       <List<Object>>[
-        <Object>[0.02, -52.0, BubblePinCategory.hist, 34.0, 1600, 0],
-        <Object>[0.30, -88.0, BubblePinCategory.fun, 26.0, 2100, 600],
-        <Object>[0.62, -78.0, BubblePinCategory.myth, 30.0, 1850, 300],
-        <Object>[0.88, -40.0, BubblePinCategory.geo, 26.0, 1950, 900],
-        <Object>[-0.02, 44.0, BubblePinCategory.arch, 22.0, 2200, 1200],
+        <Object>[0.02, -52.0, FactCategory.hist, 34.0, 1600, 0],
+        <Object>[0.30, -88.0, FactCategory.fun, 26.0, 2100, 600],
+        <Object>[0.62, -78.0, FactCategory.myth, 30.0, 1850, 300],
+        <Object>[0.88, -40.0, FactCategory.geo, 26.0, 1950, 900],
+        <Object>[-0.02, 44.0, FactCategory.arch, 22.0, 2200, 1200],
       ],
     );
   });
@@ -47,20 +48,18 @@ void main() {
   });
 
   test('die Kategorie-Farben sind dieselben wie in FactColors', () {
-    // Die Farben stehen in `BubblePinCategory` als Literale, weil die Quelle sie
-    // auf diesem Bildschirm als Literale schreibt. Dieser Test macht aus der
-    // Dopplung eine geprüfte Dopplung: liefe eine der beiden Seiten weg, wäre
-    // es hier rot.
+    // Die Kategorie trägt ihre Farbe als Zahl, `FactColors` als `Color`. Liefe
+    // eine der beiden Seiten weg, wäre es hier rot.
     //
     // Nebenbefund, deshalb doppelt geprüft: die fünf Kategorie-Farben sind in
     // beiden Themes identisch. Ein Theme-Zugriff wäre hier also ohnehin
     // wirkungslos.
     for (final colors in <FactColors>[FactColors.light, FactColors.dark]) {
-      expect(BubblePinCategory.hist.color, colors.catHist);
-      expect(BubblePinCategory.myth.color, colors.catMyth);
-      expect(BubblePinCategory.fun.color, colors.catFun);
-      expect(BubblePinCategory.geo.color, colors.catGeo);
-      expect(BubblePinCategory.arch.color, colors.catArch);
+      expect(Color(FactCategory.hist.colorArgb), colors.catHist);
+      expect(Color(FactCategory.myth.colorArgb), colors.catMyth);
+      expect(Color(FactCategory.fun.colorArgb), colors.catFun);
+      expect(Color(FactCategory.geo.colorArgb), colors.catGeo);
+      expect(Color(FactCategory.arch.colorArgb), colors.catArch);
     }
   });
 
@@ -133,7 +132,7 @@ void main() {
   test('die Blasenhöhe zählt Stiel und Bodenschatten mit', () {
     // `size` in der Tabelle ist der Durchmesser der Blase, nicht die Höhe des
     // ganzen Pins. Wer das verwechselt, verschiebt alle fünf um elf Pixel.
-    const pin = BubblePin(category: BubblePinCategory.hist, size: 36);
+    const pin = BubblePin(category: FactCategory.hist, size: 36);
 
     expect(pin.totalHeight, 36 + BubblePin.stemHeight + 4);
     expect(BubblePin.stemHeight, 7);

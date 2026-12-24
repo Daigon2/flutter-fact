@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/identity/presentation/widgets/bubble_pin.dart';
 import 'package:flutter/widgets.dart';
 
@@ -31,7 +32,7 @@ class SplashPinSpec {
   final double top;
 
   /// Kategorie und damit Farbe und Zeichen.
-  final BubblePinCategory category;
+  final FactCategory category;
 
   /// Außendurchmesser der Blase.
   final double size;
@@ -58,7 +59,7 @@ const List<SplashPinSpec> splashPins = <SplashPinSpec>[
   SplashPinSpec(
     left: 0.02,
     top: -52,
-    category: BubblePinCategory.hist,
+    category: FactCategory.hist,
     size: 34,
     duration: Duration(milliseconds: 1600),
     delay: Duration.zero,
@@ -66,7 +67,7 @@ const List<SplashPinSpec> splashPins = <SplashPinSpec>[
   SplashPinSpec(
     left: 0.30,
     top: -88,
-    category: BubblePinCategory.fun,
+    category: FactCategory.fun,
     size: 26,
     duration: Duration(milliseconds: 2100),
     delay: Duration(milliseconds: 600),
@@ -74,7 +75,7 @@ const List<SplashPinSpec> splashPins = <SplashPinSpec>[
   SplashPinSpec(
     left: 0.62,
     top: -78,
-    category: BubblePinCategory.myth,
+    category: FactCategory.myth,
     size: 30,
     duration: Duration(milliseconds: 1850),
     delay: Duration(milliseconds: 300),
@@ -82,7 +83,7 @@ const List<SplashPinSpec> splashPins = <SplashPinSpec>[
   SplashPinSpec(
     left: 0.88,
     top: -40,
-    category: BubblePinCategory.geo,
+    category: FactCategory.geo,
     size: 26,
     duration: Duration(milliseconds: 1950),
     delay: Duration(milliseconds: 900),
@@ -90,7 +91,7 @@ const List<SplashPinSpec> splashPins = <SplashPinSpec>[
   SplashPinSpec(
     left: -0.02,
     top: 44,
-    category: BubblePinCategory.arch,
+    category: FactCategory.arch,
     size: 22,
     duration: Duration(milliseconds: 2200),
     delay: Duration(milliseconds: 1200),

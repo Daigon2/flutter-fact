@@ -46,7 +46,7 @@ It is live since 24.12.2026 (database was empty, dump taken before). The drafts 
 `20261223116000_reserved_names.sql` (24.12.2026) only adds eight blocked user names, such as `redaktion` and `fact`.
 `20261223117000_answer_quotes.sql` (24.12.2026) replaces one function, see D98.
 `20261223118000_kiosk_levels.sql` (24.12.2026) lowers the minimum level of three shop items, because nobody could reach them
-(Janek's decision J203). Prices stay.
+(Janek's decision J203). Prices stay. Both are live since 24.12.2026 (database was empty, dump taken before).
 
 - **D70:** undo a decision, `reopen_submission` and `restore_fact`. Recommendation: both, with a
   reason and an audit entry.
@@ -137,8 +137,8 @@ once they are on, so they need more thought.
 - **D64:** may account deletion (P105) call `private.erase_account_place_questions(user)` before the delete in `auth.users`, and may the
   scheduled run from D48 and D61 also call `private.forget_old_place_questions(now())`? Recommendation: yes to both.
 - **D40:** start points and themed routes as content in five tables, and no server state for the tour of a person? The row "Tours" in
-  `docs/architecture/offline-and-sync.md` should then say "on the phone only". Recommendation: yes, after Janek's
-  answer to J187 (P140): with drawn symbols the column `emoji` goes away before the merge.
+  `docs/architecture/offline-and-sync.md` should then say "on the phone only". Recommendation: yes. The column
+  `emoji` is gone from the draft since 24.12.2026, the app draws its own symbols (P140).
 - **D41:** the new field `stops` in `walking-route`: a whole tour in one request, not up to twelve. The old question works as
   before. Janek decided on 24.12.2026 to use it (J161, P142): the code is in `main` and deployed, the draft #127 no longer needs
   to carry it. Nothing to do.
@@ -169,6 +169,13 @@ once they are on, so they need more thought.
   `get_story_photo` and the file stop being served at once. The app needs it for a "Remove photo" button.
 - **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
   Recommendation: yes, add 120 in the draft before the merge.
+- **D104 to D106 (rally, not in draft #121 yet, nothing is live):** full text in `docs/rebuild/nv1-rallye.md`, 5.7.
+  - **D104:** extra columns and calls for planned rounds: `audience` and `lead_plays` on `rally_rounds`, `p_guests` and
+    `p_name` on `rally_open_planned`, `p_take_over` on `rally_choose_team`, new error `22023 appointment in the past`.
+    Recommendation: yes.
+  - **D105:** one bonus per team, paid to the account whose phone holds the team when the round ends. Recommendation: yes.
+  - **D106:** delete the guest list in the closing transaction instead of after 30 days, also when a round is cancelled.
+    Recommendation: yes. The app already tells people that the list is gone after the rally.
 
 That makes seven drafts. **Suggested order:** #130 (account deletion, needed for version 1), #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).

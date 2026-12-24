@@ -1,3 +1,4 @@
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,6 +9,11 @@ import 'package:flutter/widgets.dart';
 /// Systems **multipliziert**: wer am Telefon große Schrift eingestellt hat,
 /// behält sie, und „Groß“ kommt obendrauf. Texte mit fester Größe
 /// (`TextScaler.noScaling`, vor allem auf der Karte) bleiben unverändert.
+///
+/// Auf einem Tablet kommt [bigScreenTextFactor] dazu, ebenfalls obendrauf
+/// (P143). Bewusst nur die Schrift und kein Zoom über alles: Knöpfe wachsen
+/// mit ihrem Text, und jede Seite ist auf große Schrift geprüft. Ein Zoom
+/// verschöbe dagegen alles, was über der Karte an einem Ort liegt.
 class AppTextScale extends StatelessWidget {
   /// [size] kommt aus `textSizeProvider`.
   const AppTextScale({required this.size, required this.child, super.key});
@@ -23,11 +29,13 @@ class AppTextScale extends StatelessWidget {
     // `MediaQuery` steht immer im Baum, auch bei „Normal“: käme er erst mit
     // der Umschaltung dazu, baute Flutter alles darunter neu auf, und jeder
     // Zustand der App wäre weg.
+    final MediaQueryData media = MediaQuery.of(context);
     return MediaQuery(
-      data: MediaQuery.of(context).copyWith(
+      data: media.copyWith(
         textScaler: MultipliedTextScaler(
-          base: MediaQuery.textScalerOf(context),
-          factor: size.factor,
+          base: media.textScaler,
+          factor:
+              size.factor * (isBigScreen(media.size) ? bigScreenTextFactor : 1),
         ),
       ),
       child: child,

@@ -328,10 +328,10 @@ void main() {
       // Über die Verzögerung hinaus, damit die Zahl auch sichtbar ist.
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(find.text('+10 🪙'), findsOneWidget);
+      expect(find.text('+10'), findsOneWidget);
       // **Die Gegenprobe gegen die 12 der Quelle.** Sie ist der Defekt, den
       // dieser Nachbau ausdrücklich nicht erbt (E-06, Anzeigehälfte).
-      expect(find.text('+12 🪙'), findsNothing);
+      expect(find.text('+12'), findsNothing);
     });
 
     testWidgets('eine andere Zahl steht auch anders da', (tester) async {
@@ -340,8 +340,8 @@ void main() {
       await pumpBurst(tester, coinAmount: 50);
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(find.text('+50 🪙'), findsOneWidget);
-      expect(find.text('+10 🪙'), findsNothing);
+      expect(find.text('+50'), findsOneWidget);
+      expect(find.text('+10'), findsNothing);
     });
 
     testWidgets('bei reduzierter Bewegung steht nur die Zahl da, ohne Flug', (

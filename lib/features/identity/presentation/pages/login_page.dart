@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -375,7 +376,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             label: strings.text('onboarding.email'),
             placeholder: strings.text('onboarding.emailPlaceholder'),
             controller: _email,
-            icon: '✉',
+            icon: BookSymbols.envelope,
             keyboardType: TextInputType.emailAddress,
             // Die Zeile mit „Vergessen?“ bringt ihren Abstand selbst mit.
             spacingBelow: 0,
@@ -385,7 +386,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             label: strings.text('onboarding.password'),
             placeholder: LoginPage.passwordPlaceholder,
             controller: _password,
-            icon: '🔒',
+            icon: BookSymbols.lock,
             obscureText: !_passwordVisible,
             autofillHints: const <String>[AutofillHints.password],
             trailing: _passwordVisibilityToggle(strings),

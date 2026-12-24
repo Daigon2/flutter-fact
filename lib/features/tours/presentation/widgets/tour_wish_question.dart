@@ -5,6 +5,8 @@ import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -217,7 +219,7 @@ class _Tile extends StatelessWidget {
                       child: const SizedBox.square(dimension: 16),
                     )
                   else
-                    Icon(Icons.star_rounded, size: 20, color: ink),
+                    InkSymbol(BookSymbols.star, size: 20, color: ink),
                   Expanded(
                     child: WholeWordText(
                       label,

@@ -43,6 +43,7 @@ import '../../features/rally/support/rally_phone.dart';
 import '../../features/rally/support/rally_world.dart';
 import '../../support/accessibility.dart';
 import '../../support/app_fonts.dart';
+import '../../support/symbols.dart';
 import 'rally_app.dart';
 
 final AppStrings _de = AppStrings.of(AppLanguage.de);
@@ -103,6 +104,7 @@ void main() {
             onOpenFact: opened.add,
             waitingRoom: (_) => const SizedBox(),
             onCreateAccount: () {},
+            onPickTeam: (_) {},
           ),
         ),
       ],
@@ -174,6 +176,20 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, find.byKey(RallyStationFact.collectKey));
     expect(collection.factIds, <int>[1]);
+    await close(tester);
+  });
+
+  testWidgets('ohne Standort: der Satz mit der Nadel, der Knopf ruht', (
+    tester,
+  ) async {
+    final List<RallyPlayer> all = await game.running(1);
+    await show(tester, all.first);
+    await all.first.arrive(1, reported: true);
+    await all.first.answer(1);
+    await tester.pumpAndSettle();
+
+    expect(findSymbolText(_de.text('fact.gpsRequired')), findsOneWidget);
+    expect(collectButton(tester).onPressed, isNull);
     await close(tester);
   });
 

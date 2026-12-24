@@ -1,3 +1,5 @@
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -68,6 +70,7 @@ class PrimaryButton extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
     this.fontSize = 16,
     this.letterSpacing,
+    this.symbol,
     super.key,
   });
 
@@ -94,6 +97,9 @@ class PrimaryButton extends StatefulWidget {
 
   /// Laufweite in logischen Pixeln, falls der Aufrufer eine setzt.
   final double? letterSpacing;
+
+  /// Ein Zeichen vor der Beschriftung.
+  final AppSymbol? symbol;
 
   @override
   State<PrimaryButton> createState() => _PrimaryButtonState();
@@ -138,6 +144,13 @@ class _PrimaryButtonState extends State<PrimaryButton> {
 
     final onPressed = widget.onPressed;
     final enabled = onPressed != null;
+    final style = FactTypography.emphasis.copyWith(
+      fontSize: widget.fontSize,
+      color: enabled
+          ? const Color(0xFFFFFFFF)
+          : readableInkOn(colors.ink3Text, grounds: <Color>[colors.surface3]),
+      letterSpacing: widget.letterSpacing,
+    );
 
     return Semantics(
       button: true,
@@ -172,20 +185,19 @@ class _PrimaryButtonState extends State<PrimaryButton> {
               ),
               child: Padding(
                 padding: widget.padding,
-                child: WholeWordText(
-                  widget.label,
-                  textAlign: TextAlign.center,
-                  style: FactTypography.emphasis.copyWith(
-                    fontSize: widget.fontSize,
-                    color: enabled
-                        ? const Color(0xFFFFFFFF)
-                        : readableInkOn(
-                            colors.ink3Text,
-                            grounds: <Color>[colors.surface3],
-                          ),
-                    letterSpacing: widget.letterSpacing,
+                child: switch (widget.symbol) {
+                  null => WholeWordText(
+                    widget.label,
+                    textAlign: TextAlign.center,
+                    style: style,
                   ),
-                ),
+                  final AppSymbol symbol => SymbolText(
+                    widget.label,
+                    symbol: symbol,
+                    textAlign: TextAlign.center,
+                    style: style,
+                  ),
+                },
               ),
             ),
           ),

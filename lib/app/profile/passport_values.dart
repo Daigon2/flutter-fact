@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
+import 'package:fact_app/features/progression/application/level_symbol.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
 import 'package:fact_app/features/progression/domain/level_rewards.dart';
@@ -42,7 +43,7 @@ ProfileLevelFacts? passportLevel(WidgetRef ref) {
       ? null
       : ref.watch(levelRewardsProvider(account)).valueIfCurrent;
   return ProfileLevelFacts(
-    icon: tier.icon,
+    icon: levelSymbolFor(tier.level),
     name: nameOf(tier),
     number: tier.level,
     xp: xp,

@@ -6,6 +6,8 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/editorial/application/editorial_photos.dart';
@@ -153,10 +155,11 @@ class EditorialCategoryBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(shape: BoxShape.circle, color: look.color),
-      child: Icon(
-        categoryId == null ? Icons.question_mark : look.icon,
-        size: size * 0.55,
-        color: Colors.white,
+      alignment: Alignment.center,
+      child: SymbolIcon(
+        categoryId == null ? AppSymbols.questionMark : look.symbol,
+        size: size * symbolInBalloon,
+        colors: look.symbolColors,
       ),
     );
   }

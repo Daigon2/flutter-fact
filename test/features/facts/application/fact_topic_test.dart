@@ -83,16 +83,19 @@ void main() {
     }
   });
 
-  test('die Sinnbilder sind die der Quelle', () {
-    expect(FactTopic.values.map((FactTopic genre) => genre.emoji), <String>[
-      '📜',
-      '👤',
-      '🏛',
-      '🐉',
-      '🎯',
-      '🌳',
-      '🎨',
-    ]);
+  test('jedes Thema trägt das Zeichen seiner ersten Kategorie (P140)', () {
+    expect(
+      FactTopic.values.map((FactTopic genre) => genre.look),
+      <FactCategory>[
+        FactCategory.hist,
+        FactCategory.pers,
+        FactCategory.arch,
+        FactCategory.myth,
+        FactCategory.fun,
+        FactCategory.nat,
+        FactCategory.kult,
+      ],
+    );
   });
 
   test('die Beschriftungen kommen aus dem Tour-Wörterbuch', () {

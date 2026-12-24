@@ -344,6 +344,15 @@ abstract base class _OnlyOpen implements RallyRounds {
   final List<String> operations = <String>[];
 
   @override
+  Future<RoundSnapshot> openPlanned(
+    PlannedRoundRequest request,
+    String operationId,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<List<RoundSnapshot>> appointments() => throw UnimplementedError();
+
+  @override
   Future<RoundSnapshot?> current() async => null;
 
   @override

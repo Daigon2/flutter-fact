@@ -389,7 +389,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.fullReward': 'Ohne Tipp bringt dir das Rätsel {n} Coins.',
     // P121, E-637: nach einem Neustart, wenn schon einer verbraucht ist.
     'puzzle.oneTryLeft': 'Du hast noch einen Versuch.',
-    'puzzle.hint.buy': 'Tipp anzeigen (🪙 {price})',
+    'puzzle.hint.buy': 'Tipp anzeigen für {price}',
     'puzzle.hint.none': 'Zu diesem Rätsel gibt es keinen Tipp.',
     'puzzle.hint.priceChanged':
         'Der Preis hat sich gerade geändert. Bezahlt hast du nichts.',
@@ -1547,6 +1547,247 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Stellen etwas anderes oder kennt den Fall nicht.
     'rally.team.1': 'Löwen',
     'rally.team.2': 'Füchse',
+    // Geplante Runde (R16).
+    'rally.team.3': 'Eulen',
+    'rally.team.4': 'Bären',
+    'rally.team.5': 'Igel',
+    'rally.team.6': 'Otter',
+    'rally.team.7': 'Falken',
+    'rally.team.8': 'Dachse',
+    'rally.meet.card.title': 'Rallye verabreden',
+    'rally.meet.card.body':
+        'Mit Termin, Gästeliste und Teams. Zum Beispiel für einen Geburtstag.',
+    'rally.meet.next': 'Weiter',
+    'rally.meet.done': 'Fertig',
+    'rally.meet.failed': 'Das hat nicht geklappt.',
+    'rally.meet.plan.title': 'Welche Rallye soll es sein?',
+    'rally.meet.plan.place': '{stations}, Treffpunkt {place}',
+    'rally.meet.plan.none': 'Dafür brauchst du zuerst eine fertige Rallye.',
+    'rally.meet.phones.title': 'Wer braucht ein Handy?',
+    'rally.meet.phones.team': 'Ein Handy je Team',
+    'rally.meet.phones.teamBody':
+        'Nur ein Handy je Team braucht FACT. Alle anderen spielen einfach mit, auch Kinder.',
+    'rally.meet.phones.own': 'Alle mit eigenem Handy',
+    'rally.meet.phones.ownBody': 'Jede Person lädt FACT und gibt den Code ein.',
+    'rally.meet.phones.coins':
+        'Coins bekommt, wer mit seinem Konto spielt. Bei einem Handy je Team ist das nur das Konto auf diesem Handy.',
+    'rally.meet.phones.fixed':
+        'Umstellen geht nicht mehr, es ist schon jemand beigetreten.',
+    'rally.meet.when.title': 'Wann trefft ihr euch?',
+    'rally.meet.when.today': 'Heute',
+    'rally.meet.when.tomorrow': 'Morgen',
+    'rally.meet.when.otherDay': 'Anderer Tag',
+    'rally.meet.when.open': 'Steht noch nicht fest',
+    'rally.meet.when.clock': 'Um wie viel Uhr?',
+    'rally.meet.when.otherTime': 'Andere Uhrzeit',
+    'rally.meet.when.noTime': 'Uhrzeit ist noch offen',
+    'rally.meet.guests.title': 'Wer kommt?',
+    'rally.meet.guests.bodyTeams':
+        'Vornamen reichen. Damit lost FACT die Teams aus. Jedes Teamhandy sieht nur die Namen seines Teams, und nach der Rallye ist die Liste weg.',
+    'rally.meet.guests.bodyLead':
+        'Vornamen reichen. Damit lost FACT die Teams aus. Die Liste siehst nur du, und nach der Rallye ist sie weg.',
+    'rally.meet.guests.bodyOwn':
+        'Vornamen reichen. So siehst du, wer schon beigetreten ist. Die Liste siehst nur du, und nach der Rallye ist sie weg.',
+    'rally.meet.guests.placeholder': 'Mia',
+    'rally.meet.guests.field': 'Namen, mit Komma getrennt',
+    'rally.meet.guests.add': 'Hinzufügen',
+    'rally.meet.guests.count.one': 'Ein Name auf der Liste',
+    'rally.meet.guests.count.other': '{n} Namen auf der Liste',
+    'rally.meet.guests.skip': 'Weiter ohne Liste',
+    'rally.meet.guests.twice':
+        '{name} steht schon da. Bei zwei gleichen Namen hilft der Anfang vom Nachnamen.',
+    'rally.meet.guests.full': 'Mehr als {n} Namen passen nicht auf die Liste.',
+    'rally.meet.guests.remove': '{name} von der Liste nehmen',
+    'rally.meet.guests.none': 'Noch keine Namen',
+    'rally.meet.teams.title': 'Wie viele Teams?',
+    'rally.meet.teams.body':
+        'Etwa vier Leute je Team passen gut. Ändern geht bis zum Start.',
+    'rally.meet.teams.count.one': 'Ein Team',
+    'rally.meet.teams.count.other': '{n} Teams',
+    'rally.meet.name.title': 'Wie heißt eure Rallye?',
+    'rally.meet.name.field': 'Name der Rallye',
+    'rally.meet.name.mine': 'Dein Vorname',
+    'rally.meet.name.mineHint': 'Den sehen alle, die mitspielen.',
+    'rally.meet.name.bad': 'So kann die Rallye nicht heißen.',
+    'rally.meet.create': 'Rallye anlegen',
+    'rally.meet.fail.plan':
+        'Diese Rallye wurde gerade geändert. Wähl sie noch einmal aus.',
+    'rally.meet.fail.errors':
+        'An dieser Rallye fehlt noch etwas, so lässt sie sich nicht spielen.',
+    'rally.meet.fail.limit':
+        'Du hast schon {n} offene Verabredungen. Sag erst eine davon ab.',
+    'rally.meet.fail.past':
+        'Dieser Tag ist am Treffpunkt schon vorbei. Wähl einen anderen.',
+    'rally.meet.fail.notListed':
+        'Dieser Name steht nicht auf der Liste oder ist schon vergeben. Frag die Spielleitung.',
+    'rally.meet.fail.taken': 'Dieses Team hat schon ein Handy.',
+    'rally.meet.fail.elsewhere':
+        'Du spielst gerade in einer anderen Runde. Geh dort zuerst raus.',
+    'rally.meet.home.title': 'Deine Rallye',
+    'rally.meet.home.guestTitle': 'Eure Rallye',
+    'rally.meet.home.inDays.one': 'In einem Tag',
+    'rally.meet.home.inDays.other': 'In {n} Tagen',
+    'rally.meet.home.past': 'Der Termin ist vorbei',
+    'rally.meet.home.pastBody':
+        'Wähl einen neuen Tag, oder startet einfach jetzt.',
+    'rally.meet.home.noDate': 'Termin steht noch nicht fest',
+    'rally.meet.home.at': '{day}, {time} Uhr',
+    'rally.meet.home.localTime': 'Uhrzeit am Treffpunkt',
+    'rally.meet.home.place': 'Treffpunkt: {place}',
+    'rally.meet.home.open': 'Ansehen',
+    'rally.meet.home.running': 'Läuft gerade',
+    'rally.meet.home.leading': 'Du leitest',
+    'rally.meet.invite.title': 'Lad die anderen ein',
+    'rally.meet.invite.teams':
+        'Den Code braucht nur, wer das Handy für ein Team mitbringt.',
+    'rally.meet.invite.own': 'Alle, die mitspielen, brauchen diesen Code.',
+    'rally.meet.invite.send': 'Einladung verschicken',
+    'rally.meet.invite.again':
+        'FACT erinnert niemanden von selbst. Änderst du den Termin, schick die Einladung noch einmal.',
+    'rally.meet.share.intro': 'Du bist eingeladen: {title}',
+    'rally.meet.share.when': 'Wann: {when}',
+    'rally.meet.share.where': 'Treffpunkt: {place}',
+    'rally.meet.share.teams':
+        'Ein Handy je Team reicht. Bringst du es mit? Dann hol dir FACT, tippe auf „Spielen“ und dann auf „Mit Code beitreten“. Der Code ist {code}.',
+    'rally.meet.share.own':
+        'Hol dir FACT, tippe auf „Spielen“ und dann auf „Mit Code beitreten“. Der Code ist {code}.',
+    'rally.meet.row.when': 'Termin',
+    'rally.meet.row.guests': 'Gästeliste',
+    'rally.meet.row.phones': 'Handys',
+    'rally.meet.row.teams': 'Eure Teams',
+    'rally.meet.row.split': 'Einteilung',
+    'rally.meet.row.change': '{label}: {value}. Ändern',
+    'rally.meet.split.title': 'Wer kommt in welches Team?',
+    'rally.meet.split.draw': 'Das Los entscheidet',
+    'rally.meet.split.drawBody': 'FACT mischt alle, die am Treffpunkt sind.',
+    'rally.meet.split.choose': 'Alle suchen es sich aus',
+    'rally.meet.split.chooseBody': 'Wer keins wählt, kommt ins kleinste Team.',
+    'rally.meet.split.fixed': 'Du teilst ein',
+    'rally.meet.split.fixedBody':
+        'Verteil die Leute vorher oder am Treffpunkt.',
+    'rally.meet.split.leadPlays': 'Ich spiele selbst mit',
+    'rally.meet.split.leadPlaysBody':
+        'Dann bekommst du beim Start auch ein Team.',
+    'rally.meet.joined.none': 'Noch niemand beigetreten',
+    'rally.meet.joined.one': 'Ein Handy beigetreten',
+    'rally.meet.joined.other': '{n} Handys beigetreten',
+    'rally.meet.go': 'Wir sind am Treffpunkt',
+    'rally.meet.cancel': 'Rallye absagen',
+    'rally.meet.cancelTitle': 'Rallye absagen?',
+    'rally.meet.cancelBody':
+        'Wer beigetreten ist, sieht die Absage beim nächsten Öffnen. Die Gästeliste ist dann gelöscht.',
+    'rally.meet.missing.title': 'Wer fehlt?',
+    'rally.meet.missing.body':
+        'Tipp an, wer nicht da ist. Alle anderen bekommen ein Team.',
+    'rally.meet.missing.bodyOwn':
+        'Wer FACT heute geöffnet hat, gilt als da. Tipp an, wenn das nicht stimmt.',
+    'rally.meet.missing.all': 'Alle {n} sind da',
+    'rally.meet.missing.some': '{n} von {total} sind da',
+    'rally.meet.missing.notJoined': 'Noch nicht beigetreten: {names}',
+    'rally.meet.missing.few':
+        'Für zwei Teams braucht ihr mindestens zwei Leute.',
+    'rally.meet.missing.fewTeams':
+        'Für {n} Teams sind zu wenige da. Nimm weniger Teams.',
+    'rally.meet.missing.here': '{name}, ist da',
+    'rally.meet.missing.away': '{name}, fehlt',
+    'rally.meet.missing.draw': 'Teams auslosen',
+    'rally.meet.split.show': 'Zu den Teams',
+    'rally.meet.split.fit':
+        'Passt etwas nicht? Tipp eine Person an und setz sie in ein anderes Team.',
+    'rally.meet.split.without': 'Noch ohne Team',
+    'rally.meet.split.nobody': 'Noch niemand',
+    'rally.meet.split.again': 'Neu auslosen',
+    'rally.meet.split.againBody':
+        'Alle Teams werden neu gemischt, auch was du selbst verschoben hast.',
+    'rally.meet.split.move': 'Wohin mit {name}?',
+    'rally.meet.split.toPhones': 'Weiter zu den Handys',
+    'rally.meet.connect.title': 'Ein Handy für jedes Team',
+    'rally.meet.connect.body':
+        'In FACT auf „Spielen“ tippen, dann auf „Mit Code beitreten“. Danach wählt jedes Handy sein Team.',
+    'rally.meet.connect.waiting': 'Wartet auf ein Handy',
+    'rally.meet.connect.ready': 'Handy ist dabei',
+    'rally.meet.connect.all': 'Alle Teams sind bereit',
+    'rally.meet.connect.some': '{n} von {total} Teams haben ein Handy',
+    'rally.meet.connect.mine': 'Mein Handy spielt für ein Team',
+    'rally.meet.connect.mineNone': 'Doch keins, ich leite nur',
+    'rally.meet.connect.free': 'Handy von Team {team} trennen?',
+    'rally.meet.connect.freeBody':
+        'Danach kann ein anderes Handy für dieses Team weiterspielen. Stationen und Punkte bleiben.',
+    'rally.meet.connect.freeYes': 'Trennen',
+    'rally.meet.start': 'Rallye starten',
+    'rally.meet.start.needNet': 'Zum Starten brauchst du Netz.',
+    'rally.meet.start.withoutTitle': 'Ohne {teams} starten?',
+    'rally.meet.start.withoutPhones':
+        'Dort fehlt noch ein Handy. Wer in diesen Teams ist, kommt in die anderen.',
+    'rally.meet.start.withoutPeople': 'Dort ist noch niemand.',
+    'rally.meet.start.withoutYes': 'Ohne sie starten',
+    'rally.meet.start.wait': 'Noch warten',
+    'rally.meet.start.twoPhones':
+        'Zum Start brauchen mindestens zwei Teams ein Handy.',
+    'rally.meet.start.twoPeople':
+        'Zum Start müssen in mindestens zwei Teams Leute sein.',
+    'rally.meet.and': '{a} und {b}',
+    'rally.meet.run.title': 'Die Rallye läuft',
+    'rally.meet.run.body':
+        'Die Teams sind unterwegs. Hier siehst du, wie weit sie sind.',
+    'rally.meet.run.progress': '{done} von {total} Stationen',
+    'rally.meet.run.finished': 'Im Ziel',
+    'rally.meet.run.noPhone': 'Kein Handy verbunden',
+    'rally.meet.run.spareCode':
+        'Bei einem Team ist das Handy leer? Mit dem Code {code} springt ein anderes ein.',
+    'rally.meet.run.spare':
+        'Handy leer? Ein anderes tritt mit diesem Code bei und wählt das Team.',
+    'rally.meet.guest.hello': 'Du bist dabei, {name}',
+    'rally.meet.guest.helloPhone': 'Dieses Handy ist dabei',
+    'rally.meet.guest.bring':
+        'Öffne FACT am Treffpunkt noch einmal. Dann wählst du hier euer Team. Ein voller Akku hilft.',
+    'rally.meet.guest.bringOwn':
+        'Öffne FACT am Treffpunkt noch einmal. Dann weiß {lead}, dass du da bist.',
+    'rally.meet.guest.meanwhile':
+        'Bis dahin kannst du FACT ganz normal benutzen.',
+    'rally.meet.guest.draw': 'Gleich wird gelost',
+    'rally.meet.guest.drawBody':
+        'Sobald {lead} die Teams verteilt hat, wählst du hier eures.',
+    'rally.meet.guest.choose': 'Für welches Team spielt dieses Handy?',
+    'rally.meet.guest.chooseOwn': 'In welches Team willst du?',
+    'rally.meet.guest.takenRow': 'Hat schon ein Handy',
+    'rally.meet.guest.playsFor': 'Dieses Handy spielt für',
+    'rally.meet.guest.youPlayFor': 'Du spielst bei',
+    'rally.meet.guest.soon': 'Es geht los, sobald {lead} startet.',
+    'rally.meet.guest.share': 'Gebt das Handy unterwegs ruhig herum.',
+    'rally.meet.guest.other': 'Anderes Team wählen',
+    'rally.meet.guest.coins':
+        'Fakten und Coins landen auf dem Konto, das auf diesem Handy angemeldet ist.',
+    'rally.meet.guest.noCoins':
+        'Auf diesem Handy ist kein Konto angemeldet. Mitspielen geht trotzdem, nur Coins gibt es keine.',
+    'rally.meet.guest.leave': 'Doch nicht dabei',
+    'rally.meet.guest.leaveTitle': 'Doch nicht mitspielen?',
+    'rally.meet.guest.leaveBody':
+        'Dein Platz wird frei. Mit dem Code kannst du wieder beitreten.',
+    'rally.meet.guest.leaveYes': 'Ja, absagen',
+    'rally.meet.guest.host': 'die Spielleitung',
+    'rally.meet.late.title': 'Die Rallye läuft schon',
+    'rally.meet.late.body':
+        'Springt dieses Handy für ein anderes ein? Dann wähl das Team.',
+    'rally.meet.late.take': '{team} übernehmen?',
+    'rally.meet.late.takeBody':
+        'Das andere Handy meldet sich nicht mehr. Dieses hier spielt dann mit allen Punkten weiter.',
+    'rally.meet.late.takeYes': 'Übernehmen',
+    'rally.meet.late.active':
+        'Für dieses Team spielt gerade noch ein anderes Handy. Ist es ausgefallen, versuch es in drei Minuten wieder oder frag {lead}.',
+    'rally.meet.late.elsewhere': 'Zur anderen Runde',
+    'rally.meet.late.replaced': 'Ein anderes Handy spielt jetzt für euer Team',
+    'rally.meet.late.replacedBody':
+        'Soll dieses wieder übernehmen? Dann wähl euer Team noch einmal.',
+    'rally.meet.late.pick': 'Team wählen',
+    'rally.meet.over.gone': 'Diese Rallye gibt es nicht mehr.',
+    'rally.meet.trial.plan': 'Lauras Geburtstag',
+    'rally.meet.trial.invite': 'Zu einer Verabredung einladen lassen',
+    'rally.meet.join.phone':
+        'Dieses Handy spielt für ein ganzes Team. Einen Namen brauchst du nicht, das Team wählst du gleich.',
+    'rally.meet.join.people':
+        'Du kannst schon jetzt beitreten und bis dahin alles andere spielen.',
+    // Ende geplante Runde.
     'rally.round.loading': 'Deine Runde wird geladen …',
     'rally.round.needsNet': 'Deine Runde erscheint, sobald du Netz hast.',
     'rally.round.retry': 'Noch mal versuchen',
@@ -2306,7 +2547,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.lowersReward': 'Each hint lowers your reward by {n} coins.',
     'puzzle.hint.fullReward': 'Without a hint, the puzzle earns you {n} coins.',
     'puzzle.oneTryLeft': 'You have one more try.',
-    'puzzle.hint.buy': 'Show a hint (🪙 {price})',
+    'puzzle.hint.buy': 'Show a hint for {price}',
     'puzzle.hint.none': 'There’s no hint for this puzzle.',
     'puzzle.hint.priceChanged':
         'The price has just changed. You haven’t paid anything.',
@@ -3305,6 +3546,244 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Stellen etwas anderes oder kennt den Fall nicht.
     'rally.team.1': 'Lions',
     'rally.team.2': 'Foxes',
+    // Geplante Runde (R16).
+    'rally.team.3': 'Owls',
+    'rally.team.4': 'Bears',
+    'rally.team.5': 'Hedgehogs',
+    'rally.team.6': 'Otters',
+    'rally.team.7': 'Falcons',
+    'rally.team.8': 'Badgers',
+    'rally.meet.card.title': 'Plan a rally with friends',
+    'rally.meet.card.body':
+        'With a date, a guest list and teams. For a birthday, for example.',
+    'rally.meet.next': 'Next',
+    'rally.meet.done': 'Done',
+    'rally.meet.failed': 'That didn’t work.',
+    'rally.meet.plan.title': 'Which rally would you like?',
+    'rally.meet.plan.place': '{stations}, meet at {place}',
+    'rally.meet.plan.none': 'You need a finished rally for this first.',
+    'rally.meet.phones.title': 'Who needs a phone?',
+    'rally.meet.phones.team': 'One phone per team',
+    'rally.meet.phones.teamBody':
+        'Only one phone per team needs FACT. Everyone else just plays along, kids too.',
+    'rally.meet.phones.own': 'Everyone with their own phone',
+    'rally.meet.phones.ownBody': 'Each person gets FACT and enters the code.',
+    'rally.meet.phones.coins':
+        'Coins go to whoever plays with their account. With one phone per team, that’s only the account on that phone.',
+    'rally.meet.phones.fixed':
+        'You can’t change this any more, someone has already joined.',
+    'rally.meet.when.title': 'When are you meeting?',
+    'rally.meet.when.today': 'Today',
+    'rally.meet.when.tomorrow': 'Tomorrow',
+    'rally.meet.when.otherDay': 'Another day',
+    'rally.meet.when.open': 'Not decided yet',
+    'rally.meet.when.clock': 'What time?',
+    'rally.meet.when.otherTime': 'Another time',
+    'rally.meet.when.noTime': 'Time still open',
+    'rally.meet.guests.title': 'Who’s coming?',
+    'rally.meet.guests.bodyTeams':
+        'First names are enough. FACT uses them to draw the teams. Each team’s phone only sees its own team’s names, and the list is gone after the rally.',
+    'rally.meet.guests.bodyLead':
+        'First names are enough. FACT uses them to draw the teams. Only you can see the list, and it’s gone after the rally.',
+    'rally.meet.guests.bodyOwn':
+        'First names are enough. They show you who has joined. Only you can see the list, and it’s gone after the rally.',
+    'rally.meet.guests.placeholder': 'Emma',
+    'rally.meet.guests.field': 'Names, separated by commas',
+    'rally.meet.guests.add': 'Add',
+    'rally.meet.guests.count.one': 'One name on the list',
+    'rally.meet.guests.count.other': '{n} names on the list',
+    'rally.meet.guests.skip': 'Continue without a list',
+    'rally.meet.guests.twice':
+        '{name} is already there. If two people share a name, add the start of the surname.',
+    'rally.meet.guests.full': 'The list holds {n} names at most.',
+    'rally.meet.guests.remove': 'Take {name} off the list',
+    'rally.meet.guests.none': 'No names yet',
+    'rally.meet.teams.title': 'How many teams?',
+    'rally.meet.teams.body':
+        'About four people per team works well. You can change it until the start.',
+    'rally.meet.teams.count.one': 'One team',
+    'rally.meet.teams.count.other': '{n} teams in all',
+    'rally.meet.name.title': 'What’s your rally called?',
+    'rally.meet.name.field': 'Rally name',
+    'rally.meet.name.mine': 'Your first name',
+    'rally.meet.name.mineHint': 'Everyone who plays can see it.',
+    'rally.meet.name.bad': 'The rally can’t be called that.',
+    'rally.meet.create': 'Create the rally',
+    'rally.meet.fail.plan': 'This rally has just been changed. Pick it again.',
+    'rally.meet.fail.errors':
+        'Something is still missing from this rally, so it can’t be played yet.',
+    'rally.meet.fail.limit':
+        'You already have {n} open rallies. Cancel one of them first.',
+    'rally.meet.fail.past':
+        'That day is already over at the meeting point. Pick another one.',
+    'rally.meet.fail.notListed':
+        'That name isn’t on the list or is already taken. Ask the host.',
+    'rally.meet.fail.taken': 'This team already has a phone.',
+    'rally.meet.fail.elsewhere':
+        'You’re playing in another round right now. Leave that one first.',
+    'rally.meet.home.title': 'Your rally',
+    'rally.meet.home.guestTitle': 'Your team rally',
+    'rally.meet.home.inDays.one': 'In one day',
+    'rally.meet.home.inDays.other': 'In {n} days',
+    'rally.meet.home.past': 'The date has passed',
+    'rally.meet.home.pastBody': 'Pick a new day, or just start now.',
+    'rally.meet.home.noDate': 'No date yet',
+    'rally.meet.home.at': '{day}, {time}',
+    'rally.meet.home.localTime': 'Local time at the meeting point',
+    'rally.meet.home.place': 'Meet at {place}',
+    'rally.meet.home.open': 'View',
+    'rally.meet.home.running': 'Running now',
+    'rally.meet.home.leading': 'You’re the host',
+    'rally.meet.invite.title': 'Invite the others',
+    'rally.meet.invite.teams':
+        'Only the people bringing a phone for a team need the code.',
+    'rally.meet.invite.own': 'Everyone who plays needs this code.',
+    'rally.meet.invite.send': 'Send the invitation',
+    'rally.meet.invite.again':
+        'FACT doesn’t send reminders. If you change the date, send the invitation again.',
+    'rally.meet.share.intro': 'You’re invited: {title}',
+    'rally.meet.share.when': 'When: {when}',
+    'rally.meet.share.where': 'Where: {place}',
+    'rally.meet.share.teams':
+        'One phone per team is enough. Are you bringing it? Then get FACT, tap “Play” and then “Join with a code”. The code is {code}.',
+    'rally.meet.share.own':
+        'Get FACT, tap “Play” and then “Join with a code”. The code is {code}.',
+    'rally.meet.row.when': 'Date',
+    'rally.meet.row.guests': 'Guest list',
+    'rally.meet.row.phones': 'Phones',
+    'rally.meet.row.teams': 'Your teams',
+    'rally.meet.row.split': 'Team split',
+    'rally.meet.row.change': '{label}: {value}. Change',
+    'rally.meet.split.title': 'Who goes in which team?',
+    'rally.meet.split.draw': 'Draw lots',
+    'rally.meet.split.drawBody': 'FACT shuffles everyone at the meeting point.',
+    'rally.meet.split.choose': 'Everyone picks their own',
+    'rally.meet.split.chooseBody':
+        'Anyone who doesn’t pick joins the smallest team.',
+    'rally.meet.split.fixed': 'You decide',
+    'rally.meet.split.fixedBody':
+        'Sort people into teams beforehand or at the meeting point.',
+    'rally.meet.split.leadPlays': 'I’m playing too',
+    'rally.meet.split.leadPlaysBody':
+        'Then you get a team at the start as well.',
+    'rally.meet.joined.none': 'Nobody has joined yet',
+    'rally.meet.joined.one': 'One phone has joined',
+    'rally.meet.joined.other': '{n} phones have joined',
+    'rally.meet.go': 'We’re at the meeting point',
+    'rally.meet.cancel': 'Cancel the rally',
+    'rally.meet.cancelTitle': 'Cancel the rally?',
+    'rally.meet.cancelBody':
+        'Anyone who has joined will see it the next time they open FACT. The guest list will be deleted.',
+    'rally.meet.missing.title': 'Who’s missing?',
+    'rally.meet.missing.body':
+        'Tap anyone who isn’t here. Everyone else gets a team.',
+    'rally.meet.missing.bodyOwn':
+        'Anyone who has opened FACT today counts as here. Tap a name if that’s wrong.',
+    'rally.meet.missing.all': 'All {n} are here',
+    'rally.meet.missing.some': '{n} of {total} are here',
+    'rally.meet.missing.notJoined': 'Not joined yet: {names}',
+    'rally.meet.missing.few': 'You need at least two people for two teams.',
+    'rally.meet.missing.fewTeams':
+        'There aren’t enough people for {n} teams. Choose fewer teams.',
+    'rally.meet.missing.here': '{name}, here',
+    'rally.meet.missing.away': '{name}, missing',
+    'rally.meet.missing.draw': 'Draw the teams',
+    'rally.meet.split.show': 'On to the teams',
+    'rally.meet.split.fit':
+        'Not quite right? Tap a person and move them to another team.',
+    'rally.meet.split.without': 'No team yet',
+    'rally.meet.split.nobody': 'Nobody yet',
+    'rally.meet.split.again': 'Draw again',
+    'rally.meet.split.againBody':
+        'All teams are shuffled again, including anyone you moved yourself.',
+    'rally.meet.split.move': 'Where should {name} go?',
+    'rally.meet.split.toPhones': 'On to the phones',
+    'rally.meet.connect.title': 'One phone for each team',
+    'rally.meet.connect.body':
+        'In FACT, tap “Play”, then “Join with a code”. After that, each phone picks its team.',
+    'rally.meet.connect.waiting': 'Waiting for a phone',
+    'rally.meet.connect.ready': 'Phone connected',
+    'rally.meet.connect.all': 'All teams are ready',
+    'rally.meet.connect.some': '{n} of {total} teams have a phone',
+    'rally.meet.connect.mine': 'My phone plays for a team',
+    'rally.meet.connect.mineNone': 'None, I’m just hosting',
+    'rally.meet.connect.free': 'Disconnect the phone of team {team}?',
+    'rally.meet.connect.freeBody':
+        'Then another phone can take over for this team. Stops and points stay.',
+    'rally.meet.connect.freeYes': 'Disconnect',
+    'rally.meet.start': 'Start the rally',
+    'rally.meet.start.needNet': 'You need a connection to start.',
+    'rally.meet.start.withoutTitle': 'Start without {teams}?',
+    'rally.meet.start.withoutPhones':
+        'There’s still a phone missing. Anyone in those teams joins the others.',
+    'rally.meet.start.withoutPeople': 'Nobody is there yet.',
+    'rally.meet.start.withoutYes': 'Start without them',
+    'rally.meet.start.wait': 'Wait a bit',
+    'rally.meet.start.twoPhones':
+        'At least two teams need a phone before you can start.',
+    'rally.meet.start.twoPeople':
+        'There need to be people in at least two teams before you can start.',
+    'rally.meet.and': '{a} and {b}',
+    'rally.meet.run.title': 'The rally is on',
+    'rally.meet.run.body':
+        'The teams are on their way. Here you can see how far they’ve got.',
+    'rally.meet.run.progress': '{done} of {total} stops',
+    'rally.meet.run.finished': 'Finished',
+    'rally.meet.run.noPhone': 'No phone connected',
+    'rally.meet.run.spareCode':
+        'A team’s phone is out of battery? Another one can take over with the code {code}.',
+    'rally.meet.run.spare':
+        'Phone out of battery? Join with this code on another one and pick the team.',
+    'rally.meet.guest.hello': 'You’re in, {name}',
+    'rally.meet.guest.helloPhone': 'This phone is in',
+    'rally.meet.guest.bring':
+        'Open FACT again at the meeting point. Then you pick your team here. A full battery helps.',
+    'rally.meet.guest.bringOwn':
+        'Open FACT again at the meeting point. That tells {lead} you’re there.',
+    'rally.meet.guest.meanwhile': 'Until then you can use FACT as usual.',
+    'rally.meet.guest.draw': 'The draw is coming up',
+    'rally.meet.guest.drawBody':
+        'Once {lead} has sorted the teams, you pick yours here.',
+    'rally.meet.guest.choose': 'Which team is this phone playing for?',
+    'rally.meet.guest.chooseOwn': 'Which team do you want to join?',
+    'rally.meet.guest.takenRow': 'Already has a phone',
+    'rally.meet.guest.playsFor': 'This phone is playing for',
+    'rally.meet.guest.youPlayFor': 'You’re playing for',
+    'rally.meet.guest.soon': 'It begins as soon as {lead} starts it.',
+    'rally.meet.guest.share': 'Feel free to pass the phone around on the way.',
+    'rally.meet.guest.other': 'Pick another team',
+    'rally.meet.guest.coins':
+        'Facts and coins go to the account signed in on this phone.',
+    'rally.meet.guest.noCoins':
+        'No account is signed in on this phone. You can still play, you just won’t get coins.',
+    'rally.meet.guest.leave': 'Can’t make it',
+    'rally.meet.guest.leaveTitle': 'Not playing after all?',
+    'rally.meet.guest.leaveBody':
+        'Your spot opens up. You can join again with the code.',
+    'rally.meet.guest.leaveYes': 'Yes, drop out',
+    'rally.meet.guest.host': 'the host',
+    'rally.meet.late.title': 'The rally has already started',
+    'rally.meet.late.body':
+        'Is this phone taking over from another one? Then pick the team.',
+    'rally.meet.late.take': 'Take over {team}?',
+    'rally.meet.late.takeBody':
+        'The other phone has gone quiet. This one carries on with all the points.',
+    'rally.meet.late.takeYes': 'Take over',
+    'rally.meet.late.active':
+        'Another phone is still playing for this team. If it’s broken down, try again in three minutes or ask {lead}.',
+    'rally.meet.late.elsewhere': 'Go to the other round',
+    'rally.meet.late.replaced': 'Another phone is now playing for your team',
+    'rally.meet.late.replacedBody':
+        'Want this one to take over again? Then pick your team once more.',
+    'rally.meet.late.pick': 'Pick a team',
+    'rally.meet.over.gone': 'This rally is gone.',
+    'rally.meet.trial.plan': 'Laura’s birthday',
+    'rally.meet.trial.invite': 'Get invited to a planned rally',
+    'rally.meet.join.phone':
+        'This phone plays for a whole team. No name needed, you pick the team next.',
+    'rally.meet.join.people':
+        'You can join now and play anything else until then.',
+    // Ende geplante Runde.
     'rally.round.loading': 'Loading your round…',
     'rally.round.needsNet': 'Your round will show up as soon as you’re online.',
     'rally.round.retry': 'Try again',
