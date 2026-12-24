@@ -944,8 +944,8 @@ Netz bekommt, sieht die Pille und die Karte unter „Spielen“ und wird nicht u
   Ein Test hält beide Texte zusammen.
 - **E-478** Der große Knopf der App brach bei größter Schrift im Wort. Behoben an der Quelle (`WholeWordText`), dazu in Jagd-Pille,
   laufender Jagd, Meldeblatt und der Rückfrage zum Abmelden.
-- **E-479** Noch offen: Der Kopf des Profils („Mein Profil“) bricht bei dreifacher Schrift auf 320 dp mitten im Wort, und auf der Karte
-  verdeckt eine Pille dort einen Teil des Kartennachweises. Beides gab es schon vor der Rallye.
+- **E-479** Behoben, beides außerhalb der Rallye: „Mein Profil“ bleibt seit P121 bei größter Schrift ganz, und der Kartennachweis
+  liegt seit E-752 bis E-754 frei über der Pille. `main_screens_large_text_test.dart` und `map_attribution_free_test.dart` prüfen es.
 
 ### 6.9 Pläne (R13)
 
