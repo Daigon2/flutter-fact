@@ -2,19 +2,21 @@
 /// (RG5, RG6; `docs/rebuild/nv1-rundgang.md` 4c).
 library;
 
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
-import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_content_providers.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planner.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
-import 'package:fact_app/features/tours/application/tour_start_spots.dart';
+import 'package:fact_app/features/tours/domain/entities/themed_tour_route.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,8 +91,8 @@ final class TourPlanning {
   /// brauchbare Ortung, dass noch nichts gewählt ist.
   final TourStart? start;
 
-  /// Wie ein gesuchter Ort oder Kartenpunkt heißt. Lebt nur hier: der
-  /// Suchtext wird nie gespeichert.
+  /// Wie der gewählte Ort heißt. Lebt nur hier: der Suchtext wird nie
+  /// gespeichert.
   final String? startName;
 
   /// Warum der letzte Versuch nichts ergab.
@@ -99,7 +101,8 @@ final class TourPlanning {
   /// Ein einmaliger Satz.
   final TourPlanningNotice? notice;
 
-  /// Ob jemand Stopps herausgenommen oder dazugeholt hat.
+  /// Ob jemand Stopps herausgenommen, dazugeholt oder eine Themenroute gewählt
+  /// hat.
   final bool hasEdits;
 
   /// Der neue Wunsch, der auf ein Ja wartet, weil er [hasEdits] überschriebe.
@@ -244,7 +247,42 @@ class TourPlanningNotifier extends Notifier<TourPlanning> {
 
   /// Beginnt bei [start].
   void choose(TourStart start, {String? name}) =>
-      _wish(state.startingAt(start, name: name));
+      _wish(state.startingAt(start, name: name ?? _spotName(start)));
+
+  /// Startpunkte vom Server kennt `tourStartSpotOf` nicht.
+  String? _spotName(TourStart start) {
+    final City? city = ref.read(tourCityProvider);
+    if (start.spotId == null || city == null) {
+      return null;
+    }
+    return ref
+        .read(tourStartSpotsProvider(city.slug))
+        .where((TourStartSpot spot) => spot.id == start.spotId)
+        .firstOrNull
+        ?.nameIn(ref.read(appLanguageProvider).code);
+  }
+
+  /// Nimmt die Themenroute [choice] als Vorschlag, in der Reihenfolge der
+  /// Redaktion. Eine, die jemand schon kennt, ändert nichts.
+  void takeRoute(ThemedRouteChoice choice) {
+    if (choice.isKnown) {
+      return;
+    }
+    // Die Zeit folgt der Route und nicht umgekehrt, gerundet für den Regler.
+    TourPlan lasting(int minutes) =>
+        TourPlan(start: choice.start, minutes: minutes, stops: choice.stops);
+    final double needed = lasting(tourLongestMinutes).totalMinutes;
+    final int minutes = ((needed / tourMinutesStep).ceil() * tourMinutesStep)
+        .clamp(tourShortestMinutes, tourLongestMinutes);
+    ref.read(activeTourProvider.notifier).propose(lasting(minutes));
+    state = TourPlanning(
+      step: TourStep.route,
+      minutes: minutes,
+      start: choice.start,
+      startName: _spotName(choice.start),
+      hasEdits: true,
+    );
+  }
 
   /// Öffnet die Wahl des Startpunkts.
   void openStart() => state = state.copyWith(step: TourStep.start);
@@ -401,12 +439,16 @@ final _replannedProvider = Provider.autoDispose.family<Set<FactId>?, TourPlan>((
 /// Ein bekannter Startpunkt mit den freien Geschichten ringsum.
 typedef TourSpotChoice = ({TourStartSpot spot, int stories});
 
-/// Die Startpunkte der Stadt, in der jemand steht, sonst der Kartenmitte. Nur
-/// mit Geschichten ringsum, die meisten zuerst, dann nach Kennung.
+/// Die Stadt, in der jemand steht, sonst die der Kartenmitte.
+final Provider<City?> tourCityProvider = Provider<City?>(
+  (ref) => ref.watch(positionCityProvider) ?? ref.watch(currentCityProvider),
+);
+
+/// Die Startpunkte dieser Stadt. Nur mit Geschichten ringsum, die meisten
+/// zuerst, dann nach Kennung.
 final Provider<List<TourSpotChoice>> tourSpotChoicesProvider =
     Provider<List<TourSpotChoice>>((ref) {
-      final City? city =
-          ref.watch(positionCityProvider) ?? ref.watch(currentCityProvider);
+      final City? city = ref.watch(tourCityProvider);
       if (city == null) {
         return const <TourSpotChoice>[];
       }
@@ -415,8 +457,8 @@ final Provider<List<TourSpotChoice>> tourSpotChoicesProvider =
           tourStopPosition(fact),
       ];
       return <TourSpotChoice>[
-        for (final TourStartSpot spot in tourStartSpotsForCity(
-          FactCity(city.slug),
+        for (final TourStartSpot spot in ref.watch(
+          tourStartSpotsProvider(city.slug),
         ))
           if (_storiesAround(spot.start.position, stories) case final int count
               when count > 0)
@@ -452,4 +494,72 @@ final tourSpotsNearProvider = Provider.autoDispose
                 distance(a).compareTo(distance(b)),
           );
       return enough.take(3).toList();
+    });
+
+/// Eine Themenroute mit dem, was für diese Person davon übrig ist (R2).
+final class ThemedRouteChoice {
+  /// Erzeugt die Wahl.
+  const ThemedRouteChoice({
+    required this.route,
+    required this.start,
+    required this.stops,
+    required this.collected,
+  });
+
+  /// Die Route der Redaktion, mit Namen und Beschreibung.
+  final ThemedTourRoute route;
+
+  /// Wo sie beginnt und endet.
+  final TourStart start;
+
+  /// Die Stopps, die noch zu sammeln sind, in Gehreihenfolge.
+  final List<Fact> stops;
+
+  /// So viele sind schon gesammelt.
+  final int collected;
+
+  /// „Diese Route kennst du schon“.
+  bool get isKnown => stops.isEmpty;
+}
+
+/// Die Themenrouten der Stadt, leer solange etwas davon fehlt.
+final Provider<List<ThemedRouteChoice>> themedRouteChoicesProvider =
+    Provider<List<ThemedRouteChoice>>((ref) {
+      final City? city = ref.watch(tourCityProvider);
+      if (city == null) {
+        return const <ThemedRouteChoice>[];
+      }
+      final Map<String, TourStart> starts = <String, TourStart>{
+        for (final TourStartSpot spot in ref.watch(
+          tourStartSpotsProvider(city.slug),
+        ))
+          spot.id: spot.start,
+      };
+      final Map<int, Fact> open = <int, Fact>{
+        for (final Fact fact in ref.watch(tourCandidatesProvider))
+          fact.id.value: fact,
+      };
+      final Set<FactId> collected = ref.watch(collectedFactsProvider).toSet();
+      final List<ThemedRouteChoice> choices = <ThemedRouteChoice>[];
+      for (final ThemedTourRoute route
+          in ref.watch(themedTourRoutesProvider(city.slug)).value ??
+              const <ThemedTourRoute>[]) {
+        final TourStart? start = starts[route.startId];
+        final ThemedRouteChoice? choice = start == null
+            ? null
+            : ThemedRouteChoice(
+                route: route,
+                start: start,
+                stops: <Fact>[for (final int id in route.factIds) ?open[id]],
+                collected: route.factIds
+                    .where((int id) => collected.contains(FactId(id)))
+                    .length,
+              );
+        // Kennt die App keinen der Fakten, etwa weil sie noch laden, gibt es
+        // nichts zu zeigen.
+        if (choice != null && choice.stops.length + choice.collected > 0) {
+          choices.add(choice);
+        }
+      }
+      return choices;
     });

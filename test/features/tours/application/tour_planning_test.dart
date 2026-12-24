@@ -15,6 +15,7 @@ import 'package:fact_app/features/tours/application/tour_planner.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/application/tour_start_spots.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/domain/map_position.dart';

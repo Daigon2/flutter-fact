@@ -24,6 +24,7 @@ import 'daily_contract.dart';
 import 'guest_contract.dart';
 import 'puzzle_contract.dart';
 import 'support/world.dart';
+import 'tour_contract.dart';
 
 void main() {
   late World world;
@@ -35,4 +36,5 @@ void main() {
   group('Rätsel:', () => puzzleContract(() => world));
   group('Geschichte des Tages:', () => dailyContract(() => world));
   group('Eigene Geschichten:', () => creatorContract(() => world));
+  group('Rundgang:', () => tourContract(() => world));
 }

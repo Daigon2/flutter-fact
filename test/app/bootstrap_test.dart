@@ -87,6 +87,8 @@ import 'package:fact_app/features/settings/domain/audio_mode_store.dart';
 import 'package:fact_app/features/settings/domain/audio_settings.dart';
 import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_content_providers.dart';
+import 'package:fact_app/features/tours/application/tour_start_spots.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
@@ -352,6 +354,36 @@ void main() {
           ),
         );
       }
+    });
+
+    test('P125: ohne Schalter bleiben die mitgelieferten Startpunkte, mit ihm '
+        'fragt die App Supabase', () {
+      final off = ProviderContainer(overrides: _overrides());
+      addTearDown(off.dispose);
+      expect(off.read(tourContentRepositoryProvider), same(bundledTourContent));
+
+      final on = ProviderContainer(
+        overrides: [
+          ..._overrides(),
+          newFeaturesProvider.overrideWithValue(<NewFeature>{
+            NewFeature.walkingTour,
+          }),
+          supabaseConfigProvider.overrideWithValue(
+            const SupabaseConfig(url: '', publishableKey: ''),
+          ),
+        ],
+      );
+      addTearDown(on.dispose);
+      expect(
+        () => on.read(tourContentRepositoryProvider),
+        throwsA(
+          isA<Object>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Supabase ist nicht konfiguriert'),
+          ),
+        ),
+      );
     });
 
     test('P84: bindet moderationRepositoryProvider an Supabase', () {
