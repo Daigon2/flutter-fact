@@ -10,6 +10,7 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 // `Matrix4` liegt in `vector_math` und wird von `flutter/painting.dart` nicht
@@ -33,7 +34,6 @@ import 'package:flutter/rendering.dart' show Matrix4;
 // | Wert | `coinMakeEl` | der Nutzer sieht | Fundstelle |
 // |---|---|---|---|
 // | Kopfdurchmesser | 28 | **26** | `:2252`, `:2257-2258` |
-// | Emoji-Schriftgröße | 15 | **10,01** = 26·0,7·0,55 | `:2261-2264` |
 // | Bodenschatten-Breite | 22 | **23,4** = 26·0,9 | `:2269` |
 // | Weicher Schlagschatten | 12 px / 0,45 | **10 px / 0,40** | `:2315` |
 //
@@ -60,16 +60,6 @@ const double factBalloonHeadGrowthExponent = 1.5;
 
 /// Breite des Rahmens um den Kopf, nach innen (`screen-map.jsx:1854`).
 const double factBalloonBorderWidth = 2;
-
-/// Wie groß der innere Kasten im Verhältnis zum Kopf ist.
-///
-/// `screen-map.jsx:2261`: `const innerPx = sizePx * 0.7;`.
-const double factBalloonInnerFraction = 0.7;
-
-/// Wie groß die Schrift im Verhältnis zum inneren Kasten ist.
-///
-/// `screen-map.jsx:2264`: `innerEl.style.fontSize = (innerPx * 0.55)`.
-const double factBalloonEmojiFraction = 0.55;
 
 /// Breite des Stiels (`screen-map.jsx:1862`).
 const double factBalloonStemWidth = 2;
@@ -297,9 +287,9 @@ final class FactBalloonMetrics {
       (factBalloonNearHeadDiameter - factBalloonRestingHeadDiameter) *
           math.pow(emphasis, factBalloonHeadGrowthExponent);
 
-  /// Schriftgröße des Zeichens im Kopf, `line-height: 1`.
-  double get emojiSize =>
-      headDiameter * factBalloonInnerFraction * factBalloonEmojiFraction;
+  /// Kantenlänge des Zeichens im Kopf. Das Emoji der Quelle füllte nur 38,5 %
+  /// des Kopfes (`:2261-2264`) und war in Ruhe kaum zu erkennen (P140).
+  double get symbolSize => headDiameter * symbolInBalloon;
 
   /// Breite des Bodenschattens.
   double get groundShadowWidth =>
@@ -363,8 +353,9 @@ final class FactBalloonMetrics {
 // Pinsel
 // -----------------------------------------------------------------------------
 
-/// Zeichnet einen Ballon in [color] mit [glyph] in die linke obere Ecke von
-/// [canvas], so groß wie [FactBalloonMetrics.size].
+/// Zeichnet einen Ballon in [color] in die linke obere Ecke von [canvas], so
+/// groß wie [FactBalloonMetrics.size]. [paintMark] malt das Zeichen um die Mitte
+/// des Kopfes.
 ///
 /// [floatProgress] hebt den Kopf, der Bodenschatten folgt von selbst. [rise]
 /// hebt ihn um Punkte, und die Schnur reicht mit: so wirkt der Ballon gehalten,
@@ -373,9 +364,7 @@ void paintBalloon(
   Canvas canvas, {
   required Color color,
   required Color darkColor,
-  required String glyph,
-  TextStyle glyphStyle = const TextStyle(color: Color(0xFF000000)),
-  double glyphScale = 1,
+  required void Function(Canvas canvas, Offset headCenter) paintMark,
   FactBalloonMetrics metrics = FactBalloonMetrics.resting,
   double spinDegrees = 0,
   double floatProgress = 0,
@@ -399,13 +388,7 @@ void paintBalloon(
   canvas.drawCircle(headCenter, headRadius, Paint()..color = color);
   // `border: 2px solid rgba(255,255,255,0.3)`.
   paintBalloonBorder(canvas, headCenter, headRadius, const Color(0x4DFFFFFF));
-  paintBalloonGlyph(
-    canvas,
-    glyph,
-    headCenter,
-    metrics.emojiSize * glyphScale,
-    style: glyphStyle,
-  );
+  paintMark(canvas, headCenter);
   canvas.restore();
   paintBalloonStem(canvas, color, metrics, lift: rise);
   if (!hasGround) {
@@ -581,31 +564,6 @@ void _paintHeadShadows(
       headRadius,
       Paint()..color = darkColor,
     );
-}
-
-/// Setzt das Zeichen mittig in den Kopf.
-///
-/// `line-height: 1`, waagerecht und senkrecht zentriert
-/// (`screen-map.jsx:1856-1860`, Größe aus `:2264`). Die Farbe im [TextStyle]
-/// ist ohne Wirkung, weil ein Emoji seine eigenen Farben mitbringt; sie steht
-/// trotzdem da, weil ein `TextStyle` ohne Farbe je nach Umgebung eine geerbte
-/// bekäme, und dieser Pinsel hat keine Umgebung.
-void paintBalloonGlyph(
-  Canvas canvas,
-  String glyph,
-  Offset center,
-  double fontSize, {
-  TextStyle style = const TextStyle(color: Color(0xFF000000)),
-}) {
-  final TextPainter painter = TextPainter(
-    text: TextSpan(
-      text: glyph,
-      style: style.copyWith(fontSize: fontSize, height: 1),
-    ),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  painter.paint(canvas, center - Offset(painter.width / 2, painter.height / 2));
-  painter.dispose();
 }
 
 /// Zeichnet die Ellipse am Boden.

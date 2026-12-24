@@ -25,6 +25,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
@@ -200,9 +201,10 @@ class _FactWayTargetPinState extends ConsumerState<FactWayTargetPin> {
             BoxShadow(color: Color(0xFFFFFFFF), spreadRadius: 3),
           ],
         ),
-        child: Text(
-          way.style.emoji,
-          style: const TextStyle(fontSize: 17, height: 1),
+        child: SymbolIcon(
+          way.style.symbol,
+          size: FactWayTargetPin.headDiameter * symbolInBalloon,
+          colors: way.style.symbolColors,
         ),
       ),
       Container(

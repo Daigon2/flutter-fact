@@ -160,7 +160,7 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
   });
 
   /// Die Zahl, die im Münzflug aufsteigt und rechts oben auf der Karte zum
-  /// Ballon steht (P27b, `{points} 🪙`).
+  /// Ballon steht (P27b).
   ///
   /// **Erforderlich**, und die Begründung samt der drei gemessenen,
   /// widersprüchlichen Zahlen steht an [FactCollectBurst.coinAmount]. Die
@@ -1551,6 +1551,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       categoryName: _categoryNameOf(teaser.factId, teaser.style, strings),
       // Gäste bekommen nie welche (E-721).
       coins: collected || offline || isGuest ? null : widget.coinAmount,
+      coinsLabel: strings.text('fact.coinsLabel'),
       wholeLine: offline,
       line: collected
           ? strings.text('map.teaser.collected')

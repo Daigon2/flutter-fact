@@ -11,17 +11,20 @@
 /// Zeichenkette; welche es gibt, entscheidet dieses Feature.
 library;
 
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// Emoji und Farben einer Kategorie.
+/// Zeichen und Farben einer Kategorie.
 @immutable
 final class FactCategoryStyle {
   /// Erzeugt einen Kategoriestil.
   const FactCategoryStyle({
     required this.key,
-    required this.emoji,
+    required this.symbol,
+    required this.symbolColors,
     required this.color,
     required this.darkColor,
   });
@@ -32,7 +35,10 @@ final class FactCategoryStyle {
   final String key;
 
   /// Das Zeichen im Kopf des Ballons.
-  final String emoji;
+  final AppSymbol symbol;
+
+  /// Die Farben des Zeichens auf [color].
+  final SymbolColors symbolColors;
 
   /// Die Kategoriefarbe: Kopf, Stiel und Bodenschatten.
   final Color color;
@@ -47,15 +53,16 @@ final class FactCategoryStyle {
   bool operator ==(Object other) =>
       other is FactCategoryStyle &&
       other.key == key &&
-      other.emoji == emoji &&
+      other.symbol == symbol &&
+      other.symbolColors == symbolColors &&
       other.color == color &&
       other.darkColor == darkColor;
 
   @override
-  int get hashCode => Object.hash(key, emoji, color, darkColor);
+  int get hashCode => Object.hash(key, symbol, symbolColors, color, darkColor);
 
   @override
-  String toString() => 'FactCategoryStyle($key, $emoji)';
+  String toString() => 'FactCategoryStyle($key)';
 }
 
 /// Der Stil für eine Kategorie, die diese App-Version nicht kennt.
@@ -75,7 +82,8 @@ final List<FactCategoryStyle> factCategoryStyles =
       for (final FactCategory category in FactCategory.values)
         FactCategoryStyle(
           key: category.id,
-          emoji: category.emoji,
+          symbol: category.symbol,
+          symbolColors: SymbolColors.argb(category.symbolArgb),
           color: Color(category.colorArgb),
           darkColor: Color(category.darkColorArgb),
         ),

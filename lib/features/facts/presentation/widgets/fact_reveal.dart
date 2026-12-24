@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -397,10 +398,10 @@ class _FactRevealState extends ConsumerState<FactReveal>
           BoxShadow(color: widget.look.darkColor, offset: const Offset(0, 8)),
         ],
       ),
-      child: Text(
-        widget.look.emoji,
-        textScaler: TextScaler.noScaling,
-        style: const TextStyle(fontSize: 48, height: 1),
+      child: SymbolIcon(
+        widget.look.symbol,
+        size: 96 * symbolInBalloon,
+        colors: widget.look.symbolColors,
       ),
     ),
   );

@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
@@ -47,6 +48,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../services/share/fake_link_sharer.dart';
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../../../support/text_contrast.dart';
 import '../../../../support/unbroken_words.dart';
 import '../../fake_saved_facts_repository.dart';
@@ -351,7 +353,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(FactStoryHead.coinKey),
-          matching: find.byIcon(FactCategory.arch.icon),
+          matching: findSymbol(AppSymbols.gate),
         ),
         findsOneWidget,
       );
@@ -1079,12 +1081,11 @@ void main() {
       tester,
     ) async {
       // Gegenprobe zu einer fest verdrahteten Kategorie: "Natur" ist grün mit
-      // Blatt, "Architektur" blau mit Turm.
+      // Trieb, "Architektur" blau mit Stadttor.
       await pumpFact(tester, fact: factFixture(category: 'nat'));
 
       // Einmal in der Kapsel, dazu das Zeichen auf der Münze im Kopf.
-      expect(find.text('🌿'), findsOneWidget);
-      expect(find.byIcon(FactCategory.nat.icon), findsOneWidget);
+      expect(findSymbol(AppSymbols.sprout), findsNWidgets(2));
       final Text label = tester.widget<Text>(
         find.text(stringsOf().text('cat.nat')),
       );
@@ -1114,10 +1115,8 @@ void main() {
         );
 
         expect(find.text(name), findsOneWidget);
-        expect(find.text('👤'), findsOneWidget);
-        expect(find.byIcon(FactCategory.pers.icon), findsOneWidget);
-        expect(find.text('🏛'), findsNothing);
-        expect(find.byIcon(FactCategory.hist.icon), findsNothing);
+        expect(findSymbol(AppSymbols.bust), findsNWidgets(2));
+        expect(findSymbol(AppSymbols.column), findsNothing);
         expect(
           find.text(AppStrings.of(language).text('cat.hist')),
           findsNothing,
@@ -1137,7 +1136,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Raumfahrt'), findsOneWidget);
-      expect(find.text('📍'), findsWidgets);
+      expect(findSymbol(AppSymbols.signpost), findsWidgets);
     });
 
     testWidgets('ohne Kennung und ohne Namen steht „Weitere“ da', (

@@ -1,5 +1,6 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/symbols.dart';
 
 /// Die Karte zum angetippten Ballon als reines Widget, ohne Provider.
 ///
@@ -61,6 +63,7 @@ void main() {
                 style: factCategoryStylesByKey['hist']!,
                 categoryName: categoryName,
                 coins: coins,
+                coinsLabel: 'Coins',
                 line: line,
                 cta: cta,
                 collapseLabel: 'Karte einklappen',
@@ -85,10 +88,16 @@ void main() {
       // Das Zeichen kommt aus der Kategorietabelle und steht hier nicht als
       // abgeschriebene Zeichenkette: sonst prüfte der Test die Tabelle gegen
       // sich selbst. `textTransform: 'uppercase'` am Element (`:2018`).
-      final String emoji = factCategoryStylesByKey['hist']!.emoji;
-      expect(find.text('$emoji HISTORISCH'), findsOneWidget);
-      // `{points} 🪙` (`:2023`), die Zahl kommt herein.
-      expect(find.text('50 🪙'), findsOneWidget);
+      expect(find.text('HISTORISCH'), findsOneWidget);
+      expect(
+        findSymbol(factCategoryStylesByKey['hist']!.symbol),
+        findsNWidgets(2),
+      );
+      // `{points} 🪙` (`:2023`), die Zahl kommt herein, die Münze ist gemalt.
+      expect(find.text('50'), findsOneWidget);
+      expect(find.byType(AppCoin), findsOneWidget);
+      // Gesprochen wird das Wort, das die Münze nur zeigt.
+      expect(find.bySemanticsLabel(RegExp('50 Coins')), findsOneWidget);
     });
 
     testWidgets('die Münzzahl ist die übergebene und keine feste', (
@@ -96,8 +105,8 @@ void main() {
     ) async {
       await pumpCard(tester, coins: 12);
 
-      expect(find.text('12 🪙'), findsOneWidget);
-      expect(find.text('50 🪙'), findsNothing);
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('50'), findsNothing);
     });
 
     testWidgets('kein „ד mehr, stattdessen der Pfeil zum Einklappen', (
@@ -123,7 +132,7 @@ void main() {
       expect(
         find.descendant(
           of: head,
-          matching: find.text(factCategoryStylesByKey['hist']!.emoji),
+          matching: findSymbol(factCategoryStylesByKey['hist']!.symbol),
         ),
         findsOneWidget,
       );
@@ -373,6 +382,7 @@ void main() {
               style: factCategoryStylesByKey['hist']!,
               categoryName: 'Historisch',
               coins: 50,
+              coinsLabel: 'Coins',
               line: 'Du bist da',
               cta: 'Einsammeln',
               collapseLabel: 'Karte einklappen',
@@ -416,6 +426,7 @@ void main() {
                   style: factCategoryStylesByKey['hist']!,
                   categoryName: 'Historisch',
                   coins: 50,
+                  coinsLabel: 'Coins',
                   line: line,
                   cta: 'Zurück zu mir',
                   wayLength: '1,2 km Luftlinie',
@@ -480,6 +491,7 @@ void main() {
               style: factCategoryStylesByKey['hist']!,
               categoryName: 'Historisch',
               coins: 50,
+              coinsLabel: 'Coins',
               line: 'Zeile',
               cta: 'Weg zeigen',
               collapseLabel: 'Karte einklappen',
