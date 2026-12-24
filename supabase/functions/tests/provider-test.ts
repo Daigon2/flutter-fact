@@ -139,6 +139,15 @@ const sources = readdirSync(root, { recursive: true, encoding: 'utf8' })
   .map((path) => path.replaceAll('\\', '/'))
   .filter((path) => path.endsWith('.ts') && !path.startsWith('tests/'));
 
+// Node reads `value as number <= 0` as a comparison, the edge runtime as the start of
+// type arguments. There the function did not even start, and no test here saw it.
+test('no comparison right behind a type, the edge runtime cannot read it', () => {
+  for (const path of sources) {
+    const text = readFileSync(join(root, path), 'utf8');
+    assert.doesNotMatch(text, /\bas (?:number|string|boolean|unknown|bigint)\s*</, path);
+  }
+});
+
 test('no function writes to the log', () => {
   assert.ok(sources.length >= 6);
   for (const path of sources) {
