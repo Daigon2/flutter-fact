@@ -834,7 +834,7 @@ Nach deinem Ja schreibe ich die Migration.
 
 ## An Janek
 
-### J136 bis J181 Alles nach v1, dazu Fragen aus dem Abschlusstest
+### J136 bis J189 Alles nach v1, dazu Fragen aus dem Abschlusstest
 Diese Fragen stehen mit Lage, Möglichkeiten und Empfehlung in den Plänen und werden nur dort
 gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die sich ändern lässt.
 
@@ -883,6 +883,14 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J181 Goldener Ballon nach jedem Start: überholt durch E12 (Janek, 23.12.2026).** Die Geschichte
   des Tages bekommt einen festen goldenen Kreis (P134). Bis der gebaut ist, steht der Ballon nach
   jedem Start da, solange sie ungelesen ist.
+- **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
+  gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
+  **Empfehlung:** C, kein neues Paket nötig.
+- **J188 Neue Motive?** Laterne statt Totenkopf bei „Dunkel & Kriminell“, weil dort auch der
+  9. November steht. Schüssel statt Bierkrug, weil es mehrere Städte gibt. Stadttor statt Tokyo
+  Tower bei „Architektur“. **Empfehlung:** ja.
+- **J189 Emojis bei Stickern, Herz und Podestplätzen behalten?** **Empfehlung:** vorerst ja,
+  Medaillen und Stufen aber zeichnen.
 
 ### J135 Zurückwischen auf dem iPhone bei Fakt, Rätsel und Geschichte des Tages
 **Lage (P123):** Die drei Seiten schieben sich jetzt wie im Prototyp von unten herein. Das Wischen

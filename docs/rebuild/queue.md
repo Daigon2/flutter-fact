@@ -542,6 +542,12 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu
   klären: wer diese Texte schreibt und prüft, was sie kosten, und dass der Ton heute beim
   Sperren des Bildschirms endet (J15).
+- [?] **P140 Symbole statt Emojis** (E11). 224 Stellen zeigen ein Emoji als Symbol, auf dem
+  iPhone sehen sie anders aus als auf Android, und im Ballon sind sie nur 10 Punkte groß. Die
+  klickbare Skizze mit drei Varianten liegt Janek vor (J187 bis J189). Empfehlung: eigene
+  Zeichen für Karte, Kategorien und Medaillen, Material Icons für die Bedienung. Erst nach der
+  Auswahl bauen, in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
+  Rundgang und Rallye.
 - [ ] **P124 bis P131 Alles, was der Prototyp noch voraus hat** (Janek, 23.12.2026).
   Regeln für diese Pakete:
   - Ablauf je Teil: Prototyp ausprobieren und Logikfehler suchen, Plan kritisch
