@@ -1191,6 +1191,17 @@ noch hier. Wenn du ihn behalten willst, kopiere ihn jetzt. Danach ist er weg.“
 
 **Empfehlung, so gebaut:** so lassen.
 
+### J266 Wortlaut im Rundgang
+**Lage (P133 S3):** Zwei neue Sätze: „Hier kennst du schon fast alles.“, wenn ringsum kaum neue
+Geschichten liegen, und „Drei Stopps bleiben mindestens.“ beim Streichen.
+**Empfehlung, so gebaut:** beide so lassen.
+
+### Beantwortet am 24.12.2026: J161, J265, J267
+- **J161 = b (Janek):** Der ganze Rundgang samt Startpunkt und Rückweg darf über unseren Server an
+  openrouteservice gehen. Der Datenschutztext bekommt dafür einen Satz mehr (P142).
+- **J265 (nach Empfehlung):** Der Mindestabstand der Stopps gibt nach, wenn viel Zeit übrig bleibt.
+- **J267 (nach Empfehlung):** Im Rundgang heißt das Thema „Menschen“ statt „Persönlichkeiten“.
+
 ### J103 Wann wechselt die Adresssuche zu openrouteservice?
 **Lage (P109):** Beide Dienste sind eingebaut, gewählt wird beim Bauen der App. Wie gut
 der neue in Dörfern und bei Hausnummern trifft, weiß noch niemand.
@@ -1209,7 +1220,7 @@ zeigt „Weg zeigen“ für den Rest des Tages die Luftlinie. Geld kostet es nic
 **Lage (P41, P109):** HeiGIT in Heidelberg betreibt openrouteservice. Die Bedingungen
 verbieten gewerbliche Nutzung nicht, erlauben sie aber auch nicht ausdrücklich. Offen
 sind auch der Vertrag zur Datenverarbeitung, was dort protokolliert wird und wie der
-Dienst genannt werden muss.
+Dienst genannt werden muss, auch ob der Hinweis nach fünf Sekunden hinter ein „i“ klappen darf (E-753).
 
 **Empfehlung:** ja, vor dem Start, eine kurze Mail von dir. Ich schreibe den Entwurf.
 

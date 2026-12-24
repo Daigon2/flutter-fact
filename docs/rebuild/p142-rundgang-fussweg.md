@@ -25,7 +25,7 @@ zeigt sich erst mit dem Schlüssel. Bis die Function eingespielt ist, bleibt es 
 | „Losgehen“ | der Weg bleibt auf der Karte, bis der letzte Stopp erledigt ist. Bei „Weg zeigen“ macht er Platz |
 | App neu gestartet | der Weg fehlt unterwegs, er wird nicht gespeichert |
 | Rückweg | „Weg zeigen“ wie bei einem Stopp, sonst Entfernung und Richtung. „Hier beenden“ ist der zweite Knopf |
-| Weg zu sehen | Kartennachweis nennt „© openrouteservice by HeiGIT“ |
+| Weg erscheint | der Kartennachweis klappt auf und nennt „© openrouteservice by HeiGIT“, nach fünf Sekunden wird er wieder zum „i“ |
 | Schalter `walking-tour` aus | nichts davon |
 
 **Was hinausgeht:** der Startpunkt auf vier Nachkommastellen (rund zehn Meter), am Anfang und am Ende gleich, und die Orte

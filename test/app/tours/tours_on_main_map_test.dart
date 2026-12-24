@@ -326,6 +326,31 @@ void main() {
       expect(credit, findsNothing);
     });
 
+    testWidgets('kommt der Weg spät, klappt der Nachweis mit dem Dienst wieder '
+        'auf', (tester) async {
+      await toOverview(tester);
+      await tester.pump(MapAttribution.readingTime);
+      await tester.pump();
+      expect(find.textContaining('OpenStreetMap'), findsNothing);
+      phone.routes.calls.single.answer(streets);
+      await tester.pump();
+      await tester.pump();
+      final double sheet = tester
+          .getTopLeft(find.byKey(StepSheet.surfaceKey))
+          .dy;
+      expect(
+        credit.evaluate().where(
+          (Element text) =>
+              tester.getRect(find.byWidget(text.widget)).bottom <= sheet,
+        ),
+        hasLength(1),
+      );
+      await tester.pump(MapAttribution.readingTime);
+      await tester.pump();
+      expect(credit, findsNothing);
+      expect(phone.map.lines, contains(tourRouteLineId));
+    });
+
     testWidgets('ohne Antwort bleibt die Schätzung, ohne ein Wort', (
       tester,
     ) async {
