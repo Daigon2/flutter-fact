@@ -1554,6 +1554,195 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.team.6': 'Otter',
     'rally.team.7': 'Falken',
     'rally.team.8': 'Dachse',
+    // Der Planer (P126, R14).
+    'rally.plan.card.title': 'Rallye planen',
+    'rally.plan.load': 'Stationen werden geladen …',
+    'rally.plan.loadFailed':
+        'Die Stationen sind gerade nicht zu erreichen. Deine Antworten bleiben auf diesem Handy.',
+    'rally.plan.stationCount.one': 'Eine Station',
+    'rally.plan.stationCount.other': '{n} Stationen',
+    'rally.plan.peopleCount.one': 'Eine Person',
+    'rally.plan.peopleCount.other': '{n} Leute',
+    'rally.plan.occasion.title': 'Was ist der Anlass?',
+    'rally.plan.occasion.birthday': 'Geburtstag',
+    'rally.plan.occasion.birthdayBody': 'Für alle, die mitfeiern',
+    'rally.plan.occasion.company': 'Firma oder Verein',
+    'rally.plan.occasion.companyBody': 'Das Los kann die Abteilungen mischen',
+    'rally.plan.occasion.bachelorParty': 'Junggesellenabschied',
+    'rally.plan.occasion.bachelorPartyBody':
+        'Weniger Stationen, mehr Luft dazwischen',
+    'rally.plan.occasion.kids': 'Klasse oder Kinder',
+    'rally.plan.occasion.kidsBody':
+        'Je Team hält eine erwachsene Person das Handy',
+    'rally.plan.occasion.justSo': 'Einfach so',
+    'rally.plan.occasion.justSoBody': 'Kein besonderer Anlass',
+    'rally.plan.name.birthday': 'Geburtstagsrallye',
+    'rally.plan.name.company': 'Teamrallye',
+    'rally.plan.name.bachelorParty': 'Junggesellenrallye',
+    'rally.plan.name.kids': 'Kinderrallye',
+    'rally.plan.name.justSo': 'Unsere Rallye',
+    'rally.plan.people.title': 'Wie viele kommen?',
+    'rally.plan.people.unit': 'Leute',
+    'rally.plan.people.even': '{teams} mit je {n} Leuten.',
+    'rally.plan.people.uneven': '{teams} mit {n} oder {more} Leuten.',
+    'rally.plan.people.alone': '{teams} mit je einer Person.',
+    'rally.plan.people.roughly': 'Genau musst du es noch nicht wissen.',
+    'rally.plan.people.few':
+        'Für Teams braucht ihr mindestens vier Leute. Zu zweit oder zu dritt spielt ihr einfach gleich los.',
+    'rally.plan.people.quick': 'Gleich losspielen',
+    'rally.plan.people.most': 'Mehr als {n} Leute passen nicht in eine Rallye.',
+    'rally.plan.place.title': 'Wo trefft ihr euch?',
+    'rally.plan.place.elsewhereBody':
+        'Adresse suchen oder auf der Karte zeigen',
+    'rally.plan.place.fewTitle': 'Zu wenig los hier',
+    'rally.plan.place.few.one':
+        'Rund um {place} gibt es erst eine Station. Für eine Rallye brauchst du mindestens drei.',
+    'rally.plan.place.few.other':
+        'Rund um {place} gibt es erst {n} Stationen. Für eine Rallye brauchst du mindestens drei.',
+    'rally.plan.place.few.none':
+        'Rund um {place} gibt es noch keine Stationen. Such dir einen anderen Treffpunkt aus.',
+    'rally.plan.place.there': 'diesen Punkt',
+    'rally.plan.place.emptyTitle': 'Hier gibt es noch keine Stationen',
+    'rally.plan.place.empty':
+        'In {city} hat FACT noch keine Geschichten mit Fragen. Such einen Treffpunkt in einer anderen Stadt.',
+    'rally.plan.place.emptyHere':
+        'In dieser Gegend hat FACT noch keine Geschichten mit Fragen. Such einen Treffpunkt woanders.',
+    'rally.plan.search.title': 'Wo ist der Treffpunkt?',
+    'rally.plan.pin.title': 'Zeig auf den Treffpunkt',
+    'rally.plan.pin.here': 'Hier treffen wir uns',
+    'rally.plan.pin.good':
+        'Schieb die Karte, bis die Fahne passt. Hier gibt es genug Stationen.',
+    'rally.plan.pin.few':
+        'Schieb die Karte weiter. Hier gibt es zu wenige Stationen für eine Rallye.',
+    'rally.plan.pin.move':
+        'Schieb die Karte, bis die Fahne am Treffpunkt steht.',
+    'rally.plan.time.title': 'Wie lange soll es dauern?',
+    'rally.plan.time.clock':
+        'Ihr trefft euch um {meet}, startet gegen {start} und seid etwa um {end} zurück.',
+    'rally.plan.time.open':
+        'Rechnet eine Viertelstunde dazu, bis alle da sind.',
+    'rally.plan.time.fewer':
+        'Mehr passende Stationen gibt es hier in der Nähe nicht.',
+    'rally.plan.time.none':
+        'Dafür liegen hier zu wenige Stationen beieinander. Zieh den Regler oder nimm einen anderen Treffpunkt.',
+    'rally.plan.time.spoken': '{minutes}, {stations}, {distance} zu Fuß',
+    'rally.plan.time.onFoot': '{distance} zu Fuß',
+    'rally.plan.sum': '{distance} zu Fuß, rund {n} Minuten mit den Fragen',
+    'rally.plan.row.title': 'Name',
+    'rally.plan.row.occasion': 'Anlass',
+    'rally.plan.row.stations': 'Stationen',
+    'rally.plan.row.people': 'Leute',
+    'rally.plan.row.place': 'Treffpunkt',
+    'rally.plan.row.when': 'Termin',
+    'rally.plan.row.time': 'Dauer',
+    'rally.plan.row.phones': 'Handys',
+    'rally.plan.row.peopleTeams': '{n}, in {teams}',
+    'rally.plan.row.unnamed': 'Auf der Karte gewählt',
+    'rally.plan.row.unset': 'Noch offen',
+    'rally.plan.undo': 'Rückgängig',
+    'rally.plan.copy': 'Kopieren',
+    'rally.plan.copyTitle': '{title} (Kopie)',
+    'rally.plan.delete': 'Rallye löschen',
+    'rally.plan.deleteTitle': 'Rallye löschen?',
+    'rally.plan.deleteBody':
+        'Sie ist dann auf all deinen Geräten weg. Was du damit schon verabredet hast, bleibt.',
+    'rally.plan.discard': 'Entwurf verwerfen',
+    'rally.plan.discardTitle': 'Entwurf verwerfen?',
+    'rally.plan.discardBody':
+        'Er liegt nur auf diesem Handy und lässt sich danach nicht zurückholen.',
+    'rally.plan.save': 'Speichern',
+    'rally.plan.invite': 'Gäste einladen',
+    'rally.plan.later': 'Später',
+    'rally.plan.signIn': 'Anmelden',
+    'rally.plan.fixFirst': 'Bevor du einlädst, muss das noch passen.',
+    'rally.plan.state.sending': 'Wird gespeichert …',
+    'rally.plan.state.waitingTitle': 'Kein Netz',
+    'rally.plan.state.waiting':
+        'Deine Änderungen liegen auf diesem Handy. Sobald du wieder Netz hast, speichert FACT sie von selbst.',
+    'rally.plan.state.accountTitle': 'Dafür brauchst du ein Konto',
+    'rally.plan.state.account':
+        'Dein Plan liegt schon auf diesem Handy. Nach dem Anmelden geht es genau hier weiter.',
+    'rally.plan.state.conflictTitle': 'Woanders geändert',
+    'rally.plan.state.conflict':
+        'Auf einem anderen Gerät hast du diese Rallye auch geändert. Welche Fassung soll gelten?',
+    'rally.plan.state.mine': 'Diese als Kopie behalten',
+    'rally.plan.state.theirs': 'Die andere nehmen',
+    'rally.plan.state.goneTitle': 'Woanders gelöscht',
+    'rally.plan.state.gone':
+        'Auf einem anderen Gerät hast du diese Rallye gelöscht. Hier ist sie noch da.',
+    'rally.plan.state.goneKeep': 'Als neue Rallye speichern',
+    'rally.plan.state.goneDrop': 'Auch hier löschen',
+    'rally.plan.state.fullTitle': 'Kein Platz mehr',
+    'rally.plan.state.full':
+        'Du hast schon {n} Rallyes gespeichert. Lösch eine davon. Bis dahin liegt diese auf diesem Handy.',
+    'rally.plan.state.refusedTitle': 'Das ließ sich nicht speichern',
+    'rally.plan.done.title': 'Deine Rallye steht',
+    'rally.plan.done.body':
+        'Du findest sie unter „Spielen“ auf jedem Handy mit deinem Konto. Änderungen speichert FACT ab jetzt von selbst.',
+    'rally.plan.station.title': 'Station {n}',
+    'rally.plan.station.from': 'Frage von FACT',
+    'rally.plan.station.secret':
+        'Die Lösung steht hier nicht. Vielleicht spielst du ja selbst mit.',
+    'rally.plan.station.gone':
+        'Diese Geschichte gibt es nicht mehr. Nimm einen anderen Ort oder lass die Station weg.',
+    'rally.plan.station.goneShort': 'Gibt es nicht mehr',
+    'rally.plan.station.swap': 'Anderen Ort nehmen',
+    'rally.plan.station.earlier': 'Früher dran',
+    'rally.plan.station.later': 'Später dran',
+    'rally.plan.station.remove': 'Station entfernen',
+    'rally.plan.station.earlierOf': 'Station {n} früher',
+    'rally.plan.station.laterOf': 'Station {n} später',
+    'rally.plan.station.moved': 'Jetzt Station {n}',
+    'rally.plan.station.add': 'Station dazunehmen',
+    'rally.plan.swap.title': 'Welcher Ort stattdessen?',
+    'rally.plan.add.title': 'Welche Station kommt dazu?',
+    'rally.plan.add.none': 'In der Nähe gibt es keine weiteren Stationen.',
+    'rally.plan.add.full': 'Mehr als {n} Stationen gehen nicht.',
+    'rally.plan.add.away': '{category}, {distance} von eurem Weg',
+    'rally.plan.swap.away': '{category}, {distance} von der alten Stelle',
+    'rally.plan.issue.title': 'Gib deiner Rallye noch einen Namen.',
+    'rally.plan.issue.none': 'Deine Rallye hat noch keine Stationen.',
+    'rally.plan.issue.few.one':
+        'Mit nur einer Station ist es schnell vorbei. Drei oder mehr machen mehr Spaß.',
+    'rally.plan.issue.few.other':
+        'Mit nur {n} Stationen ist es schnell vorbei. Drei oder mehr machen mehr Spaß.',
+    'rally.plan.issue.many':
+        'Mehr als {n} Stationen gehen nicht. Nimm ein paar heraus.',
+    'rally.plan.issue.gone':
+        'Die Geschichte an Station {n} gibt es nicht mehr.',
+    'rally.plan.issue.puzzle': 'Die Frage an Station {n} gibt es nicht mehr.',
+    'rally.plan.issue.repeated':
+        'Station {n} stellt dieselbe Frage wie Station {other}.',
+    'rally.plan.issue.close':
+        'Station {n} liegt fast an derselben Stelle wie Station {other}.',
+    'rally.plan.issue.entry':
+        'An Station {n} musst du vielleicht hinein. Schau vorher, wann dort offen ist.',
+    'rally.plan.issue.open': 'An Station {n} fehlt noch etwas.',
+    'rally.plan.issue.crowded':
+        'Ihr seid mehr Teams als Stationen. Manche laufen dann hintereinander her.',
+    'rally.plan.issue.unfair':
+        'Bei {teams} Teams laufen manche deutlich weiter als andere. Eine andere Zahl von Teams hilft.',
+    'rally.plan.issue.limit':
+        'Das langsamste Team braucht etwa {minutes} Minuten, länger als euer Zeitlimit.',
+    'rally.plan.issue.long':
+        'Das langsamste Team ist etwa {minutes} Minuten unterwegs. Plant eine Pause ein.',
+    'rally.plan.list.title': 'Deine Rallyes',
+    'rally.plan.list.new': 'Neue Rallye planen',
+    'rally.plan.list.newBody': 'Fünf kurze Fragen, dann steht ein Vorschlag.',
+    'rally.plan.list.drafts': 'Noch nicht gespeichert',
+    'rally.plan.list.saved': 'Gespeichert',
+    'rally.plan.list.offline':
+        'Du bist offline. Hier steht, was auf diesem Handy liegt.',
+    'rally.plan.list.full':
+        'Du hast {n} Rallyes gespeichert, mehr passen nicht. Lösch eine, dann kannst du eine neue planen.',
+    'rally.plan.list.changed': 'Änderungen noch nicht gespeichert',
+    'rally.plan.list.unfinished': 'Da fehlen noch Antworten',
+    'rally.plan.goneTitle': 'Diese Rallye gibt es nicht mehr',
+    'rally.plan.gone':
+        'Vielleicht hast du sie auf einem anderen Gerät gelöscht.',
+    'rally.plan.mapPlace': 'Karte rund um euren Treffpunkt',
+    'rally.plan.mapRoute': 'Karte mit euren Stationen',
+    // Ende Planer.
     'rally.meet.card.title': 'Rallye verabreden',
     'rally.meet.card.body':
         'Mit Termin, Gästeliste und Teams. Zum Beispiel für einen Geburtstag.',
@@ -3711,6 +3900,191 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.team.6': 'Otters',
     'rally.team.7': 'Falcons',
     'rally.team.8': 'Badgers',
+    // Der Planer (P126, R14).
+    'rally.plan.card.title': 'Plan a rally',
+    'rally.plan.load': 'Loading the stops…',
+    'rally.plan.loadFailed':
+        'The stops can’t be reached right now. Your answers stay on this phone.',
+    'rally.plan.stationCount.one': 'One stop',
+    'rally.plan.stationCount.other': '{n} stops',
+    'rally.plan.peopleCount.one': 'One person',
+    'rally.plan.peopleCount.other': '{n} people',
+    'rally.plan.occasion.title': 'What’s the occasion?',
+    'rally.plan.occasion.birthday': 'Birthday',
+    'rally.plan.occasion.birthdayBody': 'For everyone at the party',
+    'rally.plan.occasion.company': 'Company or club',
+    'rally.plan.occasion.companyBody': 'A random draw can mix the departments',
+    'rally.plan.occasion.bachelorParty': 'Bachelor or hen party',
+    'rally.plan.occasion.bachelorPartyBody':
+        'Fewer stops, more time in between',
+    'rally.plan.occasion.kids': 'School class or kids',
+    'rally.plan.occasion.kidsBody': 'One adult per team holds the phone',
+    'rally.plan.occasion.justSo': 'Just for fun',
+    'rally.plan.occasion.justSoBody': 'No special reason',
+    'rally.plan.name.birthday': 'Birthday rally',
+    'rally.plan.name.company': 'Team rally',
+    'rally.plan.name.bachelorParty': 'Party rally',
+    'rally.plan.name.kids': 'Kids’ rally',
+    'rally.plan.name.justSo': 'Our rally',
+    'rally.plan.people.title': 'How many are coming?',
+    'rally.plan.people.unit': 'people',
+    'rally.plan.people.even': '{teams} of {n}.',
+    'rally.plan.people.uneven': '{teams} of {n} or {more}.',
+    'rally.plan.people.alone': '{teams} of one.',
+    'rally.plan.people.roughly': 'You don’t need the exact number yet.',
+    'rally.plan.people.few':
+        'You need at least four people for teams. With two or three, just start playing right away.',
+    'rally.plan.people.quick': 'Start playing now',
+    'rally.plan.people.most': 'A rally has room for {n} people at most.',
+    'rally.plan.place.title': 'Where are you meeting?',
+    'rally.plan.place.elsewhereBody':
+        'Search for an address or point on the map',
+    'rally.plan.place.fewTitle': 'Not enough going on here',
+    'rally.plan.place.few.one':
+        'There’s only one stop around {place}. A rally needs at least three.',
+    'rally.plan.place.few.other':
+        'There are only {n} stops around {place}. A rally needs at least three.',
+    'rally.plan.place.few.none':
+        'There are no stops around {place} yet. Pick another place to meet.',
+    'rally.plan.place.there': 'this point',
+    'rally.plan.place.emptyTitle': 'No stops here yet',
+    'rally.plan.place.empty':
+        'FACT doesn’t have any stories with questions in {city} yet. Look for a meeting place in another city.',
+    'rally.plan.place.emptyHere':
+        'FACT doesn’t have any stories with questions around here yet. Look for a meeting place somewhere else.',
+    'rally.plan.search.title': 'Where’s the meeting place?',
+    'rally.plan.pin.title': 'Point to the meeting place',
+    'rally.plan.pin.here': 'We’re meeting here',
+    'rally.plan.pin.good':
+        'Move the map until the flag is right. There are enough stops here.',
+    'rally.plan.pin.few':
+        'Keep moving the map. There aren’t enough stops here for a rally.',
+    'rally.plan.pin.move':
+        'Move the map until the flag is on your meeting place.',
+    'rally.plan.time.title': 'How long should it take?',
+    'rally.plan.time.clock':
+        'You meet at {meet}, set off around {start} and are back at about {end}.',
+    'rally.plan.time.open': 'Add a quarter of an hour until everyone’s there.',
+    'rally.plan.time.fewer': 'There aren’t any more suitable stops nearby.',
+    'rally.plan.time.none':
+        'There aren’t enough stops close together for this. Move the slider or choose another meeting place.',
+    'rally.plan.time.spoken': '{minutes}, {stations}, {distance} on foot',
+    'rally.plan.time.onFoot': '{distance} on foot',
+    'rally.plan.sum':
+        '{distance} on foot, about {n} minutes with the questions',
+    'rally.plan.row.title': 'Name',
+    'rally.plan.row.occasion': 'Occasion',
+    'rally.plan.row.stations': 'Stops',
+    'rally.plan.row.people': 'People',
+    'rally.plan.row.place': 'Meeting place',
+    'rally.plan.row.when': 'Date',
+    'rally.plan.row.time': 'Length',
+    'rally.plan.row.phones': 'Phones',
+    'rally.plan.row.peopleTeams': '{n}, in {teams}',
+    'rally.plan.row.unnamed': 'Chosen on the map',
+    'rally.plan.row.unset': 'Still open',
+    'rally.plan.undo': 'Undo',
+    'rally.plan.copy': 'Make a copy',
+    'rally.plan.copyTitle': '{title} (copy)',
+    'rally.plan.delete': 'Delete rally',
+    'rally.plan.deleteTitle': 'Delete this rally?',
+    'rally.plan.deleteBody':
+        'It will be gone from all your devices. Anything you’ve already arranged with it stays.',
+    'rally.plan.discard': 'Discard draft',
+    'rally.plan.discardTitle': 'Discard this draft?',
+    'rally.plan.discardBody':
+        'It’s only on this phone and can’t be brought back afterwards.',
+    'rally.plan.save': 'Save',
+    'rally.plan.invite': 'Invite guests',
+    'rally.plan.later': 'Later',
+    'rally.plan.signIn': 'Sign in',
+    'rally.plan.fixFirst': 'This needs sorting out before you invite anyone.',
+    'rally.plan.state.sending': 'Saving…',
+    'rally.plan.state.waitingTitle': 'No connection',
+    'rally.plan.state.waiting':
+        'Your changes are on this phone. FACT saves them by itself as soon as you’re back online.',
+    'rally.plan.state.accountTitle': 'You need an account for this',
+    'rally.plan.state.account':
+        'Your plan is already on this phone. After signing in, you carry on right here.',
+    'rally.plan.state.conflictTitle': 'Changed somewhere else',
+    'rally.plan.state.conflict':
+        'You’ve changed this rally on another device too. Which version do you want to use?',
+    'rally.plan.state.mine': 'Keep this one as a copy',
+    'rally.plan.state.theirs': 'Use the other one',
+    'rally.plan.state.goneTitle': 'Deleted somewhere else',
+    'rally.plan.state.gone':
+        'You deleted this rally on another device. It’s still here.',
+    'rally.plan.state.goneKeep': 'Save as a new rally',
+    'rally.plan.state.goneDrop': 'Delete it here too',
+    'rally.plan.state.fullTitle': 'No room left',
+    'rally.plan.state.full':
+        'You already have {n} saved rallies. Delete one of them. Until then, this one stays on this phone.',
+    'rally.plan.state.refusedTitle': 'This couldn’t be saved',
+    'rally.plan.done.title': 'Your rally is ready',
+    'rally.plan.done.body':
+        'You’ll find it under “Play” on every phone with your account. From now on, FACT saves changes by itself.',
+    'rally.plan.station.title': 'Stop {n}',
+    'rally.plan.station.from': 'Question from FACT',
+    'rally.plan.station.secret':
+        'The answer isn’t shown here. You might be playing too.',
+    'rally.plan.station.gone':
+        'This story is no longer available. Choose another place or leave this stop out.',
+    'rally.plan.station.goneShort': 'No longer available',
+    'rally.plan.station.swap': 'Choose another place',
+    'rally.plan.station.earlier': 'Move earlier',
+    'rally.plan.station.later': 'Move later',
+    'rally.plan.station.remove': 'Remove stop',
+    'rally.plan.station.earlierOf': 'Move stop {n} earlier',
+    'rally.plan.station.laterOf': 'Move stop {n} later',
+    'rally.plan.station.moved': 'Now stop {n}',
+    'rally.plan.station.add': 'Add a stop',
+    'rally.plan.swap.title': 'Which place instead?',
+    'rally.plan.add.title': 'Which stop would you like to add?',
+    'rally.plan.add.none': 'There are no more stops nearby.',
+    'rally.plan.add.full': '{n} stops is the maximum.',
+    'rally.plan.add.away': '{category}, {distance} from your route',
+    'rally.plan.swap.away': '{category}, {distance} from the old spot',
+    'rally.plan.issue.title': 'Give your rally a name.',
+    'rally.plan.issue.none': 'Your rally doesn’t have any stops yet.',
+    'rally.plan.issue.few.one':
+        'With just one stop, it’s over quickly. Three or more are more fun.',
+    'rally.plan.issue.few.other':
+        'With just {n} stops, it’s over quickly. Three or more are more fun.',
+    'rally.plan.issue.many': '{n} stops is the maximum. Take a few out.',
+    'rally.plan.issue.gone': 'The story at stop {n} is no longer available.',
+    'rally.plan.issue.puzzle':
+        'The question at stop {n} is no longer available.',
+    'rally.plan.issue.repeated':
+        'Stop {n} asks the same question as stop {other}.',
+    'rally.plan.issue.close':
+        'Stop {n} is almost in the same place as stop {other}.',
+    'rally.plan.issue.entry':
+        'You may need to go inside at stop {n}. Check the opening hours first.',
+    'rally.plan.issue.open': 'Something is still missing at stop {n}.',
+    'rally.plan.issue.crowded':
+        'You have more teams than stops. Some will be following each other.',
+    'rally.plan.issue.unfair':
+        'With {teams} teams, some walk much further than others. A different number of teams helps.',
+    'rally.plan.issue.limit':
+        'The slowest team needs about {minutes} minutes, longer than your time limit.',
+    'rally.plan.issue.long':
+        'The slowest team will be out for about {minutes} minutes. Plan a break.',
+    'rally.plan.list.title': 'Your rallies',
+    'rally.plan.list.new': 'Plan a new rally',
+    'rally.plan.list.newBody':
+        'Five short questions and you’ll have a suggestion.',
+    'rally.plan.list.drafts': 'Not saved yet',
+    'rally.plan.list.saved': 'Saved',
+    'rally.plan.list.offline': 'You’re offline. This is what’s on this phone.',
+    'rally.plan.list.full':
+        'You have {n} saved rallies and there’s no room for more. Delete one to plan a new one.',
+    'rally.plan.list.changed': 'Changes not saved yet',
+    'rally.plan.list.unfinished': 'Some answers are still missing',
+    'rally.plan.goneTitle': 'This rally no longer exists',
+    'rally.plan.gone': 'You may have deleted it on another device.',
+    'rally.plan.mapPlace': 'Map around your meeting place',
+    'rally.plan.mapRoute': 'Map with your stops',
+    // Ende Planer.
     'rally.meet.card.title': 'Plan a rally with friends',
     'rally.meet.card.body':
         'With a date, a guest list and teams. For a birthday, for example.',

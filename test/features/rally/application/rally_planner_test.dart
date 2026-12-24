@@ -271,6 +271,26 @@ void main() {
     expect(saved.plan.settings.appointment!.minuteOfDay, 14 * 60);
   });
 
+  testWidgets('Hier geplant, gespeichert, wieder geöffnet: Es bleibt einer', (
+    WidgetTester tester,
+  ) async {
+    await answerAll();
+    await planner().save();
+    final String id = (await phone.server.list()).single.id.value;
+    planner().retitle('Noch schnell anders');
+
+    await planner().open(id);
+    expect(plan().title, 'Noch schnell anders');
+    expect(app().read(planDraftsProvider), hasLength(1));
+
+    await tester.pump(planSaveDelay);
+    await tester.pump();
+    await planner().open(id);
+    expect(plan().title, 'Noch schnell anders');
+    expect(app().read(planDraftsProvider), hasLength(1));
+    expect(await phone.server.list(), hasLength(1));
+  });
+
   testWidgets('Ohne Netz: planen geht, gespeichert wird später', (
     WidgetTester tester,
   ) async {

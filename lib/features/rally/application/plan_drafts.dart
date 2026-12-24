@@ -98,7 +98,12 @@ final planDraftProvider = Provider.family<DraftEntry?, String>(
 );
 
 DraftEntry? _entryOf(List<DraftEntry> entries, String key) =>
-    entries.where((DraftEntry each) => each.draft.key == key).firstOrNull;
+    entries.where((DraftEntry each) => _isNamed(each.draft, key)).firstOrNull;
+
+/// Ein hier entstandener Plan behält seine Kennung, bekommt vom Server aber
+/// noch eine. Beide meinen ihn.
+bool _isNamed(PlanDraft draft, String key) =>
+    draft.key == key || draft.base?.id.value == key;
 
 /// Führt [planDraftsProvider].
 class PlanDraftsNotifier extends Notifier<List<DraftEntry>> {
@@ -200,24 +205,27 @@ class PlanDraftsNotifier extends Notifier<List<DraftEntry>> {
     _due.remove(key)?.cancel();
     _set(<DraftEntry>[
       for (final DraftEntry each in state)
-        if (each.draft.key != key) each,
+        if (!_isNamed(each.draft, key)) each,
     ]);
   }
 
   /// Bei [DraftState.conflict]: die Fassung vom anderen Gerät.
   void takeTheirs(String key) {
-    final SavedPlan? theirs = entryOf(key)?.theirs;
-    if (theirs != null) {
-      _put(DraftEntry(PlanDraft.of(theirs)));
+    final DraftEntry? entry = entryOf(key);
+    if (entry?.theirs case final SavedPlan theirs) {
+      _put(DraftEntry(entry!.draft.withPlan(theirs.plan).withSaved(theirs)));
     }
   }
 
-  /// Bei [DraftState.conflict] und [DraftState.gone]: der eigene Inhalt als
-  /// neuer Plan. Gibt seine Kennung.
-  String keepAsNew(String key, {String? title}) {
+  /// Der eigene Inhalt von [key] als neuer Plan, etwa bei [DraftState.conflict]
+  /// und [DraftState.gone]. Bei [isCopy] bleibt der alte daneben stehen. Gibt
+  /// die neue Kennung.
+  String keepAsNew(String key, {String? title, bool isCopy = false}) {
     final RallyPlan plan = entryOf(key)!.draft.plan;
     final String copy = newOperationId();
-    discard(key);
+    if (!isCopy) {
+      discard(key);
+    }
     _put(
       DraftEntry(
         PlanDraft(
@@ -412,7 +420,7 @@ class PlanDraftsNotifier extends Notifier<List<DraftEntry>> {
     _set(<DraftEntry>[
       if (isChange || isNew) entry,
       for (final DraftEntry each in state)
-        if (each.draft.key != key) each else if (!isChange) entry,
+        if (!_isNamed(each.draft, key)) each else if (!isChange) entry,
     ]);
   }
 

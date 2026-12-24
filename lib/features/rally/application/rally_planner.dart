@@ -11,6 +11,7 @@ import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/plan_facts.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
+import 'package:fact_app/features/rally/application/round_planning.dart';
 import 'package:fact_app/features/rally/domain/entities/plan_draft.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
@@ -22,6 +23,7 @@ import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/plan_suggester.dart';
 import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
+import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -163,7 +165,11 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
     if (key == null) {
       _begin();
     } else if (known != null && known.isLocal) {
-      state = RallyPlanner(key: key, step: _firstOpen(known.draft));
+      state = RallyPlanner(
+        key: known.draft.key,
+        step: _firstOpen(known.draft),
+        isEditing: known.draft.isComplete,
+      );
     } else {
       await _load(key);
     }
@@ -197,14 +203,36 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
             onTimeout: () => throw const RallyOffline(),
           );
       if (ref.mounted) {
-        _drafts.open(PlanDraft.of(saved));
-        state = RallyPlanner(key: key, step: PlannerStep.overview);
+        _show(saved);
       }
     } on RallyFailure catch (failure) {
-      if (ref.mounted) {
+      if (!ref.mounted) {
+        return;
+      }
+      // Ohne Netz gilt, was die Liste noch weiß. Hat ein anderes Gerät den Plan
+      // geändert, fragt die App beim Speichern.
+      final SavedPlan? listed = failure is RallyOffline
+          ? ref
+                .read(allPlansProvider)
+                .value
+                ?.where((SavedPlan each) => each.id.value == key)
+                .firstOrNull
+          : null;
+      if (listed == null) {
         state = RallyPlanner(key: key, failure: failure);
+      } else {
+        _show(listed);
       }
     }
+  }
+
+  void _show(SavedPlan saved) {
+    _drafts.open(PlanDraft.of(saved));
+    state = RallyPlanner(
+      key: _drafts.entryOf(saved.id.value)!.draft.key,
+      step: PlannerStep.overview,
+      isEditing: true,
+    );
   }
 
   /// Wo es bei einem angefangenen Entwurf weitergeht.
@@ -262,23 +290,38 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
     _plan.copyWith(settings: _plan.settings.copyWith(teamCount: count)),
   );
 
+  /// Wie viele Stationen es um [at] für diese Rallye gäbe.
+  int stationsAt(RoundPoint at) => _suggestedAt(at).$2.length;
+
+  (CityId?, List<PlanStation>) _suggestedAt(RoundPoint at) {
+    final PlanFacts? facts = _facts;
+    final CityId? city = facts?.cityAt(at);
+    return (
+      city,
+      city == null
+          ? const <PlanStation>[]
+          : suggestStations(
+              _plan.copyWith(cityId: city, start: OwnPlace(at)),
+              facts!.inCity(city),
+            ),
+    );
+  }
+
   /// Dort treffen sich alle. Gibt es ringsum zu wenig, bleibt die Frage offen.
   void choosePlace(OwnPlace place) {
-    final PlanFacts? facts = _facts;
     final OwnPlace named = OwnPlace(
       place.point,
       name: _cut(RoundName.clean(place.name)),
     );
-    if (facts == null) {
+    if (_facts == null) {
       _change(_plan.copyWith(start: named), hasStart: true);
       _go(PlannerStep.when);
       return;
     }
-    final CityId? city = facts.cityAt(named.point);
+    final (CityId? city, List<PlanStation> stations) = _suggestedAt(
+      named.point,
+    );
     final RallyPlan wish = _plan.copyWith(cityId: city, start: named);
-    final List<PlanStation> stations = city == null
-        ? const <PlanStation>[]
-        : suggestStations(wish, facts.inCity(city));
     if (stations.length < PlanRules.fewStations) {
       state = state._to(
         PlannerStep.place,
@@ -463,6 +506,21 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> {
         (_drafts.entryOf(state.key)?.draft.isSaved ?? false)) {
       _go(PlannerStep.done);
     }
+  }
+
+  /// Bringt den Plan für eine Verabredung auf den Stand des Servers. `null`,
+  /// wenn noch etwas fehlt oder im Weg steht, das zeigt dann die Übersicht.
+  Future<PlanId?> readyForGuests() async {
+    await _drafts.save(state.key);
+    final PlanDraft? draft = ref.mounted
+        ? _drafts.entryOf(state.key)?.draft
+        : null;
+    return draft == null || draft.hasChanges ? null : draft.base?.id;
+  }
+
+  /// Öffnet eine Kopie, die [title] heißt.
+  void copy(String title) {
+    follow(_drafts.keepAsNew(state.key, title: title, isCopy: true));
   }
 
   /// Macht mit dem Entwurf [key] weiter, etwa der Kopie nach einem Konflikt.

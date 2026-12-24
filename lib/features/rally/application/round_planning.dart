@@ -7,6 +7,7 @@ import 'package:fact_app/features/rally/application/open_appointment.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
 import 'package:fact_app/features/rally/application/round_sending.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
@@ -170,9 +171,20 @@ class RoundPlanningNotifier extends Notifier<RoundPlanning> {
     return const RoundPlanning();
   }
 
-  /// Aus welchem Plan. Sein Titel ist der Vorschlag für die Runde.
-  void choosePlan(SavedPlan plan) =>
-      state = state._with(plan: plan, title: plan.plan.title);
+  /// Aus welchem Plan. Sein Titel ist der Vorschlag für die Runde. Was der
+  /// Planer schon gefragt hat, gilt gleich mit (R14).
+  void choosePlan(SavedPlan plan) {
+    final PlanSettings settings = plan.plan.settings;
+    state = settings.people == null
+        ? state._with(plan: plan, title: plan.plan.title)
+        : state._with(
+            plan: plan,
+            title: plan.plan.title,
+            naming: settings.naming,
+            appointment: () => settings.appointment,
+            pickedTeams: settings.teamCount,
+          );
+  }
 
   /// Wer ein Handy braucht.
   void chooseNaming(RoundNaming naming) => state = state._with(naming: naming);

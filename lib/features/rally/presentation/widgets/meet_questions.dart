@@ -28,7 +28,12 @@ import 'package:flutter/services.dart';
 /// Ein Satz unter einer Frage.
 class QuestionNote extends StatelessWidget {
   /// Erzeugt ihn.
-  const QuestionNote(this.text, {this.isProblem = false, super.key});
+  const QuestionNote(
+    this.text, {
+    this.isProblem = false,
+    this.isLive = false,
+    super.key,
+  });
 
   /// Der Satz.
   final String text;
@@ -36,12 +41,15 @@ class QuestionNote extends StatelessWidget {
   /// Stimmt etwas nicht? Dann rot, und der Vorleser sagt es sofort.
   final bool isProblem;
 
+  /// Liest der Vorleser ihn auch sonst vor, sobald er sich ändert?
+  final bool isLive;
+
   @override
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     return Semantics(
       container: true,
-      liveRegion: isProblem,
+      liveRegion: isProblem || isLive,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: WholeWordText(

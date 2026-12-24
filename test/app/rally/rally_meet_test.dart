@@ -12,6 +12,7 @@ import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/pages/join_round_page.dart';
 import 'package:fact_app/features/rally/presentation/pages/plan_round_page.dart';
+import 'package:fact_app/features/rally/presentation/pages/rally_planner_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/lead_run_sheet.dart';
 import 'package:fact_app/features/rally/presentation/widgets/lead_run_view.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_guest.dart';
@@ -74,8 +75,12 @@ void main() {
       );
     }
     await app.tap(find.byKey(RallyPlayTab.planKey));
+    // Neben den eigenen steht der fertige Beispielplan des Probebetriebs.
+    expect(app.path, const RallyPlansRoute().location);
+    await app.tap(find.text('Lauras Geburtstag'));
+    await app.tap(find.byKey(RallyPlannerPage.nextKey));
+    // Er weiß noch nichts von Leuten und Termin, also fragt die Seite alles.
     expect(app.path, const RallyPlanRoute().location);
-    expect(find.text('Lauras Geburtstag'), findsOneWidget);
 
     await app.tap(find.byKey(PhonesQuestion.keyOf(RoundNaming.teams)));
     for (int i = 0; i < 3; i++) {
@@ -238,15 +243,16 @@ void main() {
     await app.close();
   });
 
-  testWidgets('ohne fertigen Plan steht unter „Spielen“ nichts davon', (
+  testWidgets('ohne Plan führt „Rallye planen“ gleich zur ersten Frage', (
     tester,
   ) async {
     size(tester);
     final RallyApp app = RallyApp(tester, await game.account('Anna'));
     await app.show();
     await app.go(const ChallengesRoute().location);
-    expect(find.byKey(RallyPlayTab.friendsKey), findsOneWidget);
-    expect(find.byKey(RallyPlayTab.planKey), findsNothing);
+    await app.tap(find.byKey(RallyPlayTab.planKey));
+    expect(app.path, const RallyPlannerRoute(id: 'new').location);
+    expect(app.text('rally.plan.occasion.title'), findsOneWidget);
     await app.close();
   });
 }
