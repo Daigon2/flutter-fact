@@ -21,6 +21,13 @@ const int creatorMinBody = 80;
 /// Höchstlänge des Titels, `maxLength={120}` am Feld der Quelle.
 const int creatorMaxTitle = 120;
 
+/// Höchstlänge des Textes, gleich der Regel auf dem Server
+/// (`private.submission_rules`, P121).
+const int creatorMaxBody = 10000;
+
+/// Höchstlänge des Ortsnamens, gleich der Grenze auf dem Server (P121).
+const int creatorMaxPlaceName = 200;
+
 /// Obergrenze der Nutzlast in Bytes, wie `octet_length(p_payload::text)` sie
 /// misst.
 const int submissionPayloadLimit = 65536;
@@ -180,9 +187,9 @@ final class SubmissionAttempt {
     isSubmitOpen: isOpen,
   );
 
-  /// Ob dieser Versuch schon eine Aussage zur Stadt an [place] trägt, und
-  /// welche.
-  ({String? cityId})? cityAt(StoryPlace place) {
+  /// Ob dieser Versuch schon mit [place] unterwegs war, und welche Stadt und
+  /// welchen Namen er dafür nannte.
+  ({String? cityId, String? placeName})? sentAt(StoryPlace place) {
     final Object? sent = jsonDecode(payload);
     if (sent is! Map<String, Object?> ||
         sent['latitude'] != place.latitude ||
@@ -190,7 +197,11 @@ final class SubmissionAttempt {
       return null;
     }
     final Object? city = sent['city_id'];
-    return (cityId: city is String ? city : null);
+    final Object? name = sent['place_name'];
+    return (
+      cityId: city is String ? city : null,
+      placeName: name is String ? name : null,
+    );
   }
 
   /// Für den Gerätespeicher.
@@ -450,7 +461,8 @@ final class StoryDraft {
     if (trimmedTitle.isEmpty) {
       return StoryDraftProblem.title;
     }
-    if (trimmedTitle.runes.length > creatorMaxTitle) {
+    if (trimmedTitle.runes.length > creatorMaxTitle ||
+        bodyLength > creatorMaxBody) {
       return StoryDraftProblem.tooLong;
     }
     return null;
@@ -463,7 +475,12 @@ final class StoryDraft {
       return missing;
     }
     final int bytes = jsonbTextBytes(
-      payload(languageCode: languageCode, cityId: cityId, canShowName: true),
+      payload(
+        languageCode: languageCode,
+        cityId: cityId,
+        canShowName: true,
+        canNamePlace: true,
+      ),
     );
     return bytes > submissionPayloadLimit ? StoryDraftProblem.tooLong : null;
   }
@@ -483,19 +500,34 @@ final class StoryDraft {
   ///
   /// Der Name geht nur als Ja hinaus und nur, wenn der Schalter in der Vorschau
   /// zu sehen war ([canShowName]). Ein fehlendes Feld heißt dort nein (P108).
+  ///
+  /// Der Name der Stelle geht nur mit, wenn der Server ihn annimmt
+  /// ([canNamePlace], P121): einer davor könnte die Geschichte sonst nie
+  /// freigeben. Auch er ändert sich zwischen zwei Versuchen nicht.
   Map<String, Object?> payload({
     required String languageCode,
     String? cityId,
     bool canShowName = false,
+    bool canNamePlace = false,
   }) {
     final StoryPlace(:double latitude, :double longitude) = place!;
     final String citation = source.trim();
-    final ({String? cityId})? before = attempt?.cityAt(place!);
+    final ({String? cityId, String? placeName})? before = attempt?.sentAt(
+      place!,
+    );
+    final String placeName = String.fromCharCodes(
+      (place!.name ?? '').trim().runes.take(creatorMaxPlaceName),
+    );
     return <String, Object?>{
       'city_id': ?(before == null ? cityId : before.cityId),
       if (creatorCategoryIds.contains(categoryId)) 'category_id': categoryId,
       'latitude': latitude,
       'longitude': longitude,
+      'place_name': ?(before != null
+          ? before.placeName
+          : canNamePlace && placeName.isNotEmpty
+          ? placeName
+          : null),
       'texts': <Object?>[
         <String, Object?>{
           'language_code': this.languageCode ?? languageCode,
@@ -527,6 +559,21 @@ final class StoryDraft {
     attempt: attempt,
     revision: _isCleared(title, body, source) ? null : revision,
     showsAuthorName: showsAuthorName && !_isCleared(title, body, source),
+  );
+
+  /// Der Entwurf, als in [languageCode] geschrieben (P121, E-663). Wer die App
+  /// auf Englisch hat und deutsch erzählt, sagt es hier.
+  StoryDraft inLanguage(String languageCode) => StoryDraft(
+    step: step,
+    title: title,
+    body: body,
+    languageCode: languageCode,
+    categoryId: categoryId,
+    source: source,
+    place: place,
+    attempt: attempt,
+    revision: revision,
+    showsAuthorName: showsAuthorName,
   );
 
   /// Wer Titel, Text und Quelle geleert hat, schreibt danach etwas Neues: es

@@ -61,7 +61,20 @@ final FutureProvider<MapOverlay> factOverlayProvider =
       // und Regel 8 lässt ihn nicht an diesen Provider heran. Geladen wird
       // deshalb in `features/facts/application/fact_providers.dart`, ein
       // Abruf für beide; hier bleibt allein die Umformung zur Überlagerung.
-      final Future<List<Fact>> facts = ref.watch(allFactsProvider.future);
+      //
+      // **Was schon da ist, gilt weiter, während neu geladen wird (E-665).**
+      // Nach einem Kontowechsel holt [allFactsProvider] die Fakten neu. Wartete
+      // diese Überlagerung darauf, blieben so lange die alten Ballons liegen,
+      // mit den Haken des vorigen Kontos.
+      final List<Fact>? held = ref.watch(
+        allFactsProvider.select(
+          (AsyncValue<List<Fact>> facts) =>
+              facts.isLoading ? facts.value : null,
+        ),
+      );
+      final Future<List<Fact>>? loading = held == null
+          ? ref.watch(allFactsProvider.future)
+          : null;
       final DiagnosticSink diagnostics = ref.watch(diagnosticSinkProvider);
       // **`watch` und nicht `read`.** Ein Sammelvorgang muss den Ballon
       // golden machen, und dafür muss diese Überlagerung neu entstehen. Der
@@ -74,7 +87,7 @@ final FutureProvider<MapOverlay> factOverlayProvider =
           .map((FactId id) => id.value)
           .toSet();
       return factOverlayOf(
-        await facts,
+        held ?? await loading!,
         diagnostics: diagnostics,
         collected: collected,
       );

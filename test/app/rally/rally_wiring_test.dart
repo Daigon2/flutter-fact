@@ -17,6 +17,7 @@ import 'package:fact_app/features/challenges/presentation/widgets/challenge_setu
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pause_view.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_pill.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_result_view.dart';
+import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/data/key_value_round_queue_store.dart';
@@ -394,6 +395,26 @@ void main() {
 
     expect(app.round!.id, second.id);
     expect((await anna.look()).stations.first.state, StationState.right);
+    await app.close();
+  });
+
+  testWidgets('die Rückfrage zum Abmelden nennt, was nur am Handy liegt '
+      '(P121, E-634)', (tester) async {
+    size(tester);
+    final RallyApp app = RallyApp(
+      tester,
+      await game.account('Anna'),
+      hunt: _hunt(),
+    );
+    await app.show();
+    await app.container.read(readDaysProvider.notifier).markRead();
+    await app.go(const ProfileRoute().location);
+    await app.tapText('profil.signOut');
+
+    expect(app.text('profil.signOutLoses.hunt'), findsOneWidget);
+    expect(find.textContaining('Lese-Serie (1 Tag)'), findsOneWidget);
+    expect(find.textContaining('Reiseliste'), findsNothing);
+    await app.confirmSignOut();
     await app.close();
   });
 

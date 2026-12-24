@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
@@ -29,6 +30,8 @@ Future<void> showLevelPathSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     // Über der Tab-Leiste, wie das Blatt der Quelle über allem liegt
     // (`zIndex: 300`, `:1207`).
     useRootNavigator: true,
@@ -104,6 +107,28 @@ class _LevelPathSheetState extends ConsumerState<LevelPathSheet> {
     final List<KioskItem> kiosk =
         ref.watch(kioskCatalogProvider(account)).valueIfCurrent?.items ??
         const <KioskItem>[];
+    // Bei großer Schrift rollt der Satz mit, sonst bliebe für die Stufen kein
+    // Platz (E-620).
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
+    final Widget? note = rewards != null || account == null
+        ? Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: WholeWordText(
+              // P121: „Noch 9 Geschichten“ gilt für einen Gast
+              // nur mit diesem Satz.
+              account == null
+                  ? strings.text('level.guestNote')
+                  : strings.text(
+                      'level.pathSub',
+                      params: <String, String>{'xp': '$xpPerStory'},
+                    ),
+              style: FactTypography.bodyText.copyWith(
+                fontSize: 13,
+                color: colors.ink3Text,
+              ),
+            ),
+          )
+        : null;
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
@@ -123,33 +148,14 @@ class _LevelPathSheetState extends ConsumerState<LevelPathSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
+                      WholeWordText(
                         strings.text('level.pathTitle'),
                         style: FactTypography.emphasis.copyWith(
                           fontSize: 20,
                           color: colors.ink,
                         ),
                       ),
-                      if (rewards != null || account == null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            // P121: „Noch 9 Geschichten“ gilt für einen Gast
-                            // nur mit diesem Satz.
-                            account == null
-                                ? strings.text('level.guestNote')
-                                : strings.text(
-                                    'level.pathSub',
-                                    params: <String, String>{
-                                      'xp': '$xpPerStory',
-                                    },
-                                  ),
-                            style: FactTypography.bodyText.copyWith(
-                              fontSize: 13,
-                              color: colors.ink3Text,
-                            ),
-                          ),
-                        ),
+                      if (note != null && !isLarge) note,
                     ],
                   ),
                 ),
@@ -167,6 +173,11 @@ class _LevelPathSheetState extends ConsumerState<LevelPathSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  if (note != null && isLarge)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: note,
+                    ),
                   for (final LevelTier tier in levelTiers)
                     LevelPathRow(
                       key: tier.level == level ? _currentRow : null,
@@ -381,14 +392,14 @@ class LevelPathRow extends StatelessWidget {
                     runSpacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
-                      Text(
+                      WholeWordText(
                         _name,
                         style: FactTypography.emphasis.copyWith(
                           fontSize: 16,
                           color: colors.ink,
                         ),
                       ),
-                      Text(
+                      WholeWordText(
                         strings.text(
                           'level.label',
                           params: <String, String>{'n': '${tier.level}'},
@@ -413,7 +424,7 @@ class LevelPathRow extends StatelessWidget {
                               Radius.circular(999),
                             ),
                           ),
-                          child: Text(
+                          child: WholeWordText(
                             strings.text('level.you'),
                             style: FactTypography.emphasis.copyWith(
                               fontSize: 11,
@@ -425,7 +436,7 @@ class LevelPathRow extends StatelessWidget {
                   ),
                   if (known) const SizedBox(height: 2),
                   if (known)
-                    Text(
+                    WholeWordText(
                       done
                           ? strings.text('level.reached')
                           : strings.text(
@@ -482,7 +493,7 @@ class _TitleChip extends StatelessWidget {
         borderRadius: const BorderRadius.all(Radius.circular(999)),
         border: Border.all(color: colors.border2),
       ),
-      child: Text(
+      child: WholeWordText(
         label,
         style: FactTypography.bodyText.copyWith(
           fontSize: 12,

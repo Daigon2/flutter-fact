@@ -190,6 +190,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // J23 in `docs/rebuild/fragen.md`.
     'ranking.points.one': '{n} Punkt',
     'ranking.points.other': '{n} Punkte',
+    // P121, E-636: wofür es Punkte gibt, stand nirgends.
+    'ranking.pointsNote':
+        'Jede gesammelte Geschichte bringt {n} Punkte, Rätsel keine.',
+    'ranking.weekNote':
+        'Jeden Montag beginnt die Woche für alle wieder bei null.',
     'ranking.failed':
         'Die Rangliste lässt sich gerade nicht laden. Prüf deine Verbindung.',
     'ranking.cardGone': 'Diese Person steht nicht mehr in der Rangliste.',
@@ -242,6 +247,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // vorläufig.
     'map.teaser.collected':
         'Schon gesammelt. Vor Ort kannst du die Geschichte wieder öffnen.',
+    // Ein Ballon in der Nähe, nur für Vorleser (P121, E-616). Dahinter steht,
+    // was auch auf der Karte zum Ballon steht. Wortlaut vorläufig.
+    'map.balloon.label': 'Geschichte: {category}, {distance}, {state}',
+    'map.balloon.collected': 'schon gesammelt',
+    'map.balloon.open': 'noch nicht gesammelt',
     // Wie weit der gezeigte Weg noch ist (P41). Die PWA sagt nicht, dass ihre
     // Zahl die Luftlinie ist, auch neben einem Fußweg nicht.
     'map.way.onFoot': '{distance} zu Fuß',
@@ -353,6 +363,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.next': 'Noch einen Tipp anzeigen',
     'puzzle.hint.lowersReward':
         'Jeder Tipp senkt deine Belohnung um {n} Coins.',
+    // P121, E-636: der Betrag, von dem abgezogen wird.
+    'puzzle.hint.fullReward': 'Ohne Tipp bringt dir das Rätsel {n} Coins.',
+    // P121, E-637: nach einem Neustart, wenn schon einer verbraucht ist.
+    'puzzle.oneTryLeft': 'Du hast noch einen Versuch.',
     'puzzle.hint.buy': 'Tipp anzeigen (🪙 {price})',
     'puzzle.hint.none': 'Zu diesem Rätsel gibt es keinen Tipp.',
     'puzzle.hint.priceChanged':
@@ -494,13 +508,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.name.teamplayer': 'Teamspieler',
     'medal.name.earlybird': 'Frühaufsteher',
     'medal.name.nightowl': 'Nachteule',
-    'medal.unit.collector': 'Geschichten',
-    'medal.unit.globetrotter': 'Städte mit 10+ Geschichten',
-    'medal.unit.riddler': 'Rätsel ohne große Hinweise',
-    'medal.unit.walker': 'km mit FACT',
-    'medal.unit.teamplayer': 'Gruppenrunden',
-    'medal.unit.earlybird': 'Geschichten vor 8 Uhr',
-    'medal.unit.nightowl': 'Geschichten nach 22 Uhr',
+    'medal.unit.collector.one': 'Geschichte',
+    'medal.unit.collector.other': 'Geschichten',
+    'medal.unit.globetrotter.one': 'Stadt mit 10+ Geschichten',
+    'medal.unit.globetrotter.other': 'Städte mit 10+ Geschichten',
+    'medal.unit.riddler.one': 'Rätsel ohne große Hinweise',
+    'medal.unit.riddler.other': 'Rätsel ohne große Hinweise',
+    'medal.unit.walker.one': 'km mit FACT',
+    'medal.unit.walker.other': 'km mit FACT',
+    'medal.unit.teamplayer.one': 'Gruppenrunde',
+    'medal.unit.teamplayer.other': 'Gruppenrunden',
+    'medal.unit.earlybird.one': 'Geschichte vor 8 Uhr',
+    'medal.unit.earlybird.other': 'Geschichten vor 8 Uhr',
+    'medal.unit.nightowl.one': 'Geschichte nach 22 Uhr',
+    'medal.unit.nightowl.other': 'Geschichten nach 22 Uhr',
     'medal.tier.bronze': 'Bronze',
     'medal.tier.silver': 'Silber',
     'medal.tier.gold': 'Gold',
@@ -513,6 +534,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Hier zählen nur Geschichten, die du mit deinem Konto und mit Netz '
         'gesammelt hast. Deshalb kann die Zahl kleiner sein als in deinem '
         'Buch.',
+    // P121, E-635: die Grenzen aus `private.medal_values`, Ortszeit der
+    // Stadt.
+    'medal.earlybirdNote':
+        'Es zählt die Uhr der Stadt, in der du sammelst: von Mitternacht bis '
+        '8 Uhr.',
+    'medal.nightowlNote':
+        'Es zählt die Uhr der Stadt, in der du sammelst: von 22 Uhr bis '
+        'Mitternacht.',
     'medal.loadFailed':
         'Die Medaillen ließen sich nicht laden. Hast du gerade Netz?',
     // P62: die Vitrine speichert auf dem Server und kann scheitern; die PWA
@@ -531,6 +560,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.hint.title': 'Hier weiß ich was',
     'creator.hint.body':
         'Kennst du die Geschichte hinter einem Ort? Schreib sie auf.',
+    // P121: ein angefangener Entwurf, Absagen des Servers.
+    'creator.hint.draftTitle': 'Noch nicht abgeschickt',
+    'creator.hint.draft':
+        'Deine Geschichte „{title}“ wartet auf dich. Schreib sie zu Ende.',
+    'creator.hint.draftUntitled':
+        'Deine angefangene Geschichte wartet auf dich. Schreib sie zu Ende.',
+    'creator.tooShort':
+        'Deine Geschichte ist noch zu kurz zum Senden. Erzähl ein bisschen '
+        'mehr.',
+    'creator.limitReached':
+        'Heute hast du schon viele Geschichten geschickt. Diese bleibt hier '
+        'gespeichert, schick sie morgen ab.',
     'creator.submitFailed':
         'Das Senden hat nicht geklappt. Dein Entwurf bleibt gespeichert, '
         'versuch es gleich noch einmal.',
@@ -597,6 +638,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.write.placeholder': 'Schreib es so, wie du es erzählen würdest.',
     'creator.write.start': 'Ein paar ehrliche Sätze reichen.',
     'creator.write.missing': 'Noch ein, zwei Sätze, dann geht es weiter.',
+    'creator.write.care':
+        'Bitte keine Telefonnummern oder Adressen von Privatleuten, und stell '
+        'niemanden bloß.',
     'creator.write.next': 'Weiter',
     'creator.name.question': 'Wie heißt deine Geschichte?',
     'creator.name.placeholder': 'z. B. Das Klavier im Hof',
@@ -605,6 +649,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.name.sourcePlaceholder': 'Selbst erlebt, von Oma, aus einem Buch',
     'creator.name.sourceShown':
         'Deine Antwort steht später als Quelle bei der Geschichte.',
+    'creator.name.language': 'In welcher Sprache ist sie geschrieben?',
     'creator.name.balloon': 'Welcher Ballon passt?',
     'creator.name.balloonOpen': 'Lass es offen, dann wählt die Redaktion.',
     'creator.name.missing': 'Ein Titel fehlt noch.',
@@ -617,8 +662,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.sent.tag': 'Wird geprüft',
     'creator.sent.title': 'Deine Geschichte ist unterwegs.',
     'creator.sent.body':
-        'Als Nächstes liest sie die Redaktion. Den Stand findest du unter '
-        '„Meine Geschichten“ im Reisebuch.',
+        'Unsere Redaktion liest sie als Nächstes. Danach erscheint sie auf der '
+        'Karte, oder sie kommt mit einem Hinweis zu dir zurück. Was daraus '
+        'wurde, steht im Reisebuch unter „Meine Geschichten“. Eine Nachricht '
+        'bekommst du nicht.',
     'creator.sent.earlier':
         'Schon das erste Senden hatte geklappt, und die Redaktion hat sie '
         'inzwischen freigegeben, in der früheren Fassung. Was du danach geändert '
@@ -683,6 +730,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.state.rejected':
         'Noch passt etwas nicht. Überarbeite sie und schick sie wieder ab.',
     'creator.state.withdrawn': 'Sie wird nicht mehr geprüft.',
+    'creator.state.live': 'So steht sie auf der Karte.',
+    'creator.state.edited':
+        'So steht sie auf der Karte. Die Redaktion hat den Text etwas geändert.',
+    'creator.state.takenDown':
+        'Die Redaktion hat sie heruntergenommen. Wer sie schon gesammelt hat, '
+        'kann sie weiter lesen.',
     // P111: der Name an der Geschichte und was eine Freigabe bringt.
     'creator.byline.label': 'Mit meinem Namen',
     'creator.byline.off': 'Ohne Namen',
@@ -713,6 +766,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryDraft': 'Nicht abgeschickt',
     'wallet.myStoryRejected': 'Zurück an dich',
     'wallet.myStoryWithdrawn': 'Zurückgezogen',
+    'wallet.myStoryTakenDown': 'Nicht mehr auf der Karte',
     'wallet.myStoriesFailed':
         'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
     // P44b: der Kiosk kauft auf dem Server. Die PWA bucht im Gerät, kennt
@@ -809,6 +863,16 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das E-Mail-Programm ließ sich nicht öffnen. Schreib uns bitte an {address}.',
     'profil.deleteMailSubject': 'Konto löschen',
     'profil.deleteMailBody': 'Bitte löscht mein FACT-Konto.\n\nMein Username: ',
+    // Was beim Abmelden verloren geht, weil es nur am Gerät liegt (P121,
+    // E-634). Vorläufig, Frage J200.
+    'profil.signOutLoses':
+        'Das liegt nur auf diesem Handy und wird beim Abmelden gelöscht:',
+    'profil.signOutLoses.streak.one': 'deine Lese-Serie ({n} Tag)',
+    'profil.signOutLoses.streak.other': 'deine Lese-Serie ({n} Tage)',
+    'profil.signOutLoses.hunt': 'deine offene Schnitzeljagd',
+    'profil.signOutLoses.trip.one': 'deine Reiseliste ({n} Stadt)',
+    'profil.signOutLoses.trip.other': 'deine Reiseliste ({n} Städte)',
+    'profil.signOutLoses.draft': 'die Geschichte, die du gerade schreibst',
     // P90: Mindestalter 16 bei der Registrierung (J69). Die PWA fragt das
     // Alter nicht ab (E-242). Vorläufig, Frage J82.
     'signup.ageConfirm': 'Ich bin mindestens 16 Jahre alt.',
@@ -830,6 +894,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.spam': 'Werbung oder Spam',
     'moderation.reason.personal_data': 'Private Angaben über andere',
     'moderation.reason.impersonation': 'Gibt sich als jemand anderes aus',
+    'moderation.reason.incorrect': 'Das stimmt nicht',
     'moderation.reason.other': 'Etwas anderes',
     'moderation.detailsLabel': 'Was sollen wir noch wissen? (freiwillig)',
     'moderation.send': 'Melden',
@@ -1656,6 +1721,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'FACT isn\'t here yet. Move the map to one of our cities and start there.',
     'ranking.points.one': '{n} point',
     'ranking.points.other': '{n} points',
+    'ranking.pointsNote':
+        'Every story you collect earns {n} points. Puzzles don’t earn any.',
+    'ranking.weekNote': 'Every Monday the weekly list starts again from zero.',
     'ranking.failed':
         "We can't load the leaderboard right now. Check your connection.",
     'ranking.cardGone': 'This person is no longer on the leaderboard.',
@@ -1682,6 +1750,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.cities.empty': 'No city is live yet. Check back soon.',
     'map.cities.failed':
         "We can't load the cities right now. Check your connection.",
+    'map.balloon.label': 'Story: {category}, {distance}, {state}',
+    'map.balloon.collected': 'already collected',
+    'map.balloon.open': 'not collected yet',
     'map.stories.failed':
         "We can't load the stories right now. They'll appear as soon as the connection is back.",
     // Siehe den deutschen Eintrag `map.teaser.gpsTooInaccurate`.
@@ -1758,6 +1829,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.ask': 'Show a hint',
     'puzzle.hint.next': 'Show another hint',
     'puzzle.hint.lowersReward': 'Each hint lowers your reward by {n} coins.',
+    'puzzle.hint.fullReward': 'Without a hint, the puzzle earns you {n} coins.',
+    'puzzle.oneTryLeft': 'You have one more try.',
     'puzzle.hint.buy': 'Show a hint (🪙 {price})',
     'puzzle.hint.none': 'There’s no hint for this puzzle.',
     'puzzle.hint.priceChanged':
@@ -1823,13 +1896,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.name.teamplayer': 'Team Player',
     'medal.name.earlybird': 'Early Bird',
     'medal.name.nightowl': 'Night Owl',
-    'medal.unit.collector': 'stories',
-    'medal.unit.globetrotter': 'cities with 10+ stories',
-    'medal.unit.riddler': 'puzzles without big hints',
-    'medal.unit.walker': 'km with FACT',
-    'medal.unit.teamplayer': 'group rounds',
-    'medal.unit.earlybird': 'stories before 8 am',
-    'medal.unit.nightowl': 'stories after 10 pm',
+    'medal.unit.collector.one': 'story',
+    'medal.unit.collector.other': 'stories',
+    'medal.unit.globetrotter.one': 'city with 10+ stories',
+    'medal.unit.globetrotter.other': 'cities with 10+ stories',
+    'medal.unit.riddler.one': 'puzzle without big hints',
+    'medal.unit.riddler.other': 'puzzles without big hints',
+    'medal.unit.walker.one': 'km with FACT',
+    'medal.unit.walker.other': 'km with FACT',
+    'medal.unit.teamplayer.one': 'group round',
+    'medal.unit.teamplayer.other': 'group rounds',
+    'medal.unit.earlybird.one': 'story before 8 am',
+    'medal.unit.earlybird.other': 'stories before 8 am',
+    'medal.unit.nightowl.one': 'story after 10 pm',
+    'medal.unit.nightowl.other': 'stories after 10 pm',
     'medal.tier.bronze': 'Bronze',
     'medal.tier.silver': 'Silver',
     'medal.tier.gold': 'Gold',
@@ -1838,6 +1918,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.collectorNote':
         'Only stories you collected with your account and while online count '
         'here. That’s why the number can be lower than in your book.',
+    'medal.earlybirdNote':
+        'What counts is the local time in the city where you collect: from '
+        'midnight to 8 am.',
+    'medal.nightowlNote':
+        'What counts is the local time in the city where you collect: from '
+        '10 pm to midnight.',
     'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
     'showcase.saveFailed': 'Your showcase couldn’t be saved. Are you online?',
     'creator.guest.title': 'Do you know a story?',
@@ -1846,6 +1932,16 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.guest.signIn': 'Sign in or create an account',
     'creator.hint.title': 'I know a story about this place',
     'creator.hint.body': 'Do you know the story behind a place? Write it down.',
+    'creator.hint.draftTitle': 'Not sent yet',
+    'creator.hint.draft':
+        'Your story “{title}” is waiting for you. Finish it whenever you like.',
+    'creator.hint.draftUntitled':
+        'The story you started is waiting for you. Finish it whenever you like.',
+    'creator.tooShort':
+        'Your story is still too short to send. Tell us a little more.',
+    'creator.limitReached':
+        'You’ve already sent a lot of stories today. This one stays saved '
+        'here, so send it tomorrow.',
     'creator.submitFailed':
         'Sending didn’t work. Your draft is saved, so just try again in a '
         'moment.',
@@ -1906,6 +2002,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.write.placeholder': 'Write it the way you would tell it.',
     'creator.write.start': 'A few honest sentences are enough.',
     'creator.write.missing': 'Another sentence or two and you’re set.',
+    'creator.write.care':
+        'Please leave out phone numbers and private addresses, and don’t show '
+        'anyone up.',
     'creator.write.next': 'Next',
     'creator.name.question': 'What’s your story called?',
     'creator.name.placeholder': 'e.g. The Piano in the Yard',
@@ -1915,6 +2014,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'I was there, Grandma told me, I read it in a book',
     'creator.name.sourceShown':
         'Your answer will appear with the story as its source.',
+    'creator.name.language': 'What language is it written in?',
     'creator.name.balloon': 'Which balloon fits?',
     'creator.name.balloonOpen': 'Leave it open and our editors will choose.',
     'creator.name.missing': 'It still needs a title.',
@@ -1926,8 +2026,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.sent.tag': 'Under review',
     'creator.sent.title': 'Your story is on its way.',
     'creator.sent.body':
-        'Our editors will read it next. You can follow its status under “My '
-        'stories” in your travel book.',
+        'Our editors will read it next. Then it goes on the map, or it comes '
+        'back to you with a note. You’ll find the outcome in your travel book '
+        'under “My stories”. We won’t send you a message.',
     'creator.sent.earlier':
         'Your first attempt did go through, and our editors have approved it '
         'since, in the earlier version. The changes you made after that are not '
@@ -1984,6 +2085,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.state.rejected':
         'Something isn’t quite right yet. Revise it and send it again.',
     'creator.state.withdrawn': 'It’s no longer being reviewed.',
+    'creator.state.live': 'This is how it appears on the map.',
+    'creator.state.edited':
+        'This is how it appears on the map. Our editors changed the wording a '
+        'little.',
+    'creator.state.takenDown':
+        'Our editors took it down. Anyone who had already collected it can '
+        'still read it.',
     'creator.byline.label': 'Show my name',
     'creator.byline.off': 'No name',
     'creator.byline.onUnnamed': 'With your username',
@@ -2010,6 +2118,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryDraft': 'Not sent',
     'wallet.myStoryRejected': 'Back to you',
     'wallet.myStoryWithdrawn': 'Withdrawn',
+    'wallet.myStoryTakenDown': 'No longer on the map',
     'wallet.myStoriesFailed':
         'Your stories couldn’t be loaded. Are you online?',
     'kiosk.guestHint':
@@ -2091,6 +2200,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "Couldn't open your email app. Please write to us at {address}.",
     'profil.deleteMailSubject': 'Delete account',
     'profil.deleteMailBody': 'Please delete my FACT account.\n\nMy username: ',
+    'profil.signOutLoses':
+        'This is stored only on this phone and will be deleted when you sign out:',
+    'profil.signOutLoses.streak.one': 'your reading streak ({n} day)',
+    'profil.signOutLoses.streak.other': 'your reading streak ({n} days)',
+    'profil.signOutLoses.hunt': 'your unfinished scavenger hunt',
+    'profil.signOutLoses.trip.one': 'your trip list ({n} city)',
+    'profil.signOutLoses.trip.other': 'your trip list ({n} cities)',
+    'profil.signOutLoses.draft': 'the story you’re writing',
     'signup.ageConfirm': 'I am at least 16 years old.',
     'signup.errConfirmAge':
         'Please confirm that you are at least 16 years old.',
@@ -2107,6 +2224,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.spam': 'Advertising or spam',
     'moderation.reason.personal_data': 'Private details about others',
     'moderation.reason.impersonation': 'Pretends to be someone else',
+    'moderation.reason.incorrect': 'This isn’t true',
     'moderation.reason.other': 'Something else',
     'moderation.detailsLabel': 'Anything else we should know? (optional)',
     'moderation.send': 'Report',

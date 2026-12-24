@@ -16,6 +16,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/rally/application/current_round.dart';
 import 'package:fact_app/features/rally/application/rally_providers.dart';
 import 'package:fact_app/features/rally/application/round_actions.dart';
@@ -78,6 +79,20 @@ final Provider<bool> roundIsActiveProvider = Provider<bool>(
   },
 );
 
+/// Kommt der Bonus einer Runde an, liest die App das Guthaben neu, auch wenn
+/// die Runde nicht mehr offen ist (E-631). Die Antwort nennt keines.
+final Provider<void> rallyRewardProvider = Provider<void>((Ref ref) {
+  ref.listen<RoundReward?>(
+    currentRoundProvider.select((CurrentRound now) => now.snapshot?.reward),
+    (RoundReward? before, RoundReward? now) {
+      final String? account = ref.read(progressionAccountProvider);
+      if (before is RewardWaiting && now is RewardPaid && account != null) {
+        ref.invalidate(progressProvider(account));
+      }
+    },
+  );
+});
+
 /// Was die Rallye ohne offene Seite tut. `app.dart` hört zu.
 final Provider<void> rallyBackgroundProvider = Provider<void>((Ref ref) {
   if (!ref.watch(rallyIsOnProvider)) {
@@ -85,7 +100,9 @@ final Provider<void> rallyBackgroundProvider = Provider<void>((Ref ref) {
   }
   // Antworten von vor einem Neustart gehen auch dann hinaus, wenn niemand die
   // Runde öffnet.
-  ref.listen<RoundActions>(roundActionsProvider, (_, _) {});
+  ref
+    ..listen<RoundActions>(roundActionsProvider, (_, _) {})
+    ..listen<void>(rallyRewardProvider, (_, _) {});
 
   // Nur die erste Antwort nach dem Start öffnet die Seite. Wer danach auf der
   // Karte ist oder erst später Netz bekommt, wird nicht mehr unterbrochen.

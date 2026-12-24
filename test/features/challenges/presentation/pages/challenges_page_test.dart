@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -12,6 +13,7 @@ import 'package:fact_app/features/challenges/application/active_hunt_providers.d
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/value_objects/hunt_duration.dart';
+import 'package:fact_app/features/challenges/presentation/notifiers/hunt_start_providers.dart';
 import 'package:fact_app/features/challenges/presentation/pages/challenges_page.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_bubble.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/challenge_genre_filter.dart';
@@ -100,6 +102,7 @@ void main() {
     Stream<DevicePosition>? positions,
     CityPoint? knownPosition,
     List<FactId> collected = const <FactId>[],
+    int? seed,
   }) async {
     tester.view
       ..physicalSize = size * 3
@@ -141,6 +144,8 @@ void main() {
           huntRunProvider.overrideWith(() => SeededHuntRunNotifier(seededRun)),
           if (account != null)
             progressionAccountProvider.overrideWithValue(account),
+          if (seed != null)
+            huntRandomProvider.overrideWithValue(math.Random(seed)),
         ],
         child: MaterialApp.router(
           theme: theme ?? FactTheme.light(),
@@ -1157,6 +1162,26 @@ void main() {
           );
         });
       }
+
+      testWidgets('„Die Stadt entscheidet“: vom selben Ort jedes Mal eine '
+          'andere Jagd (P121, E-633)', (WidgetTester tester) async {
+        final Set<String> routes = <String>{};
+        for (int seed = 0; seed < 4; seed++) {
+          await pump(tester, facts: _munichFacts(), seed: seed);
+          await start(tester);
+          routes.add(
+            ProviderScope.containerOf(
+                  tester.element(find.byType(ChallengesPage)),
+                )
+                .read(huntRunProvider)!
+                .stops
+                .map((HuntRunStop stop) => stop.stop.fact.id.value)
+                .join(' '),
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+        expect(routes.length, greaterThan(1));
+      });
 
       testWidgets('die Jagd beginnt nicht bei etwas schon Gesammeltem '
           '(P121, E-557)', (WidgetTester tester) async {

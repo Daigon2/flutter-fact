@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/facts/application/fact_catalog_stats.dart';
 import 'package:flutter/widgets.dart';
 
@@ -129,31 +130,33 @@ class SplashStatsStrip extends StatelessWidget {
 
   Widget _cell(String value, String label) {
     return Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: FactTypography.emphasis.copyWith(
-              fontSize: 20,
-              height: 1,
-              color: const Color(0xFFFFFFFF),
+      child: MergeSemantics(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            WholeWordText(
+              value,
+              textAlign: TextAlign.center,
+              style: FactTypography.emphasis.copyWith(
+                fontSize: 20,
+                height: 1,
+                color: const Color(0xFFFFFFFF),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: FactTypography.mono.copyWith(
-              // Seit Oktober 11 statt 8 Punkt und 65 statt 45 Prozent
-              // Deckkraft (`screen-auth.jsx:424`), lesbarer.
-              fontSize: 11,
-              color: const Color.fromRGBO(255, 255, 255, 0.65),
-              letterSpacing: 0.2,
+            const SizedBox(height: 4),
+            WholeWordText(
+              label.toUpperCase(),
+              textAlign: TextAlign.center,
+              style: FactTypography.mono.copyWith(
+                // Seit Oktober 11 statt 8 Punkt und 65 statt 45 Prozent
+                // Deckkraft (`screen-auth.jsx:424`), lesbarer.
+                fontSize: 11,
+                color: const Color.fromRGBO(255, 255, 255, 0.65),
+                letterSpacing: 0.2,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

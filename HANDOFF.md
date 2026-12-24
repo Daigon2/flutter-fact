@@ -110,10 +110,11 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
-### 24.12.2026, drei von sechs Testern, und alle Vorschläge für die Datenbank (P121)
+### 24.12.2026, fünf von sechs Testern, und alle Vorschläge für die Datenbank (P121)
 
-Noten 3, 3 und 4. Die Funde der ersten beiden sind behoben, die sechs Vorschläge für die neuen
-Teile liegen als Entwürfe bei Dairen (PR 119, 121, 124 bis 127, nie selbst mergen).
+Noten 3, 3, 4, 3 und 2, für die Redaktion eine 6: Sie hat keine Oberfläche (P141, Skizze liegt
+Janek vor). Die Funde dieser fünf sind behoben. Sechs Vorschläge für neue Teile liegen als
+Entwürfe bei Dairen (PR 119, 121, 124 bis 127, nie selbst mergen).
 **Überraschend:** Nach einem Start im Funkloch blieb die Karte für immer leer, weil Riverpod
 nach zwei Minuten still aufgibt (E-553). Wer etwas lädt, nimmt deshalb `loadWithRecovery`. Und
 ein `Semantics` ohne `container: true` verschmilzt mit seinem Nachbarn: Mit Vorlesehilfe ließ

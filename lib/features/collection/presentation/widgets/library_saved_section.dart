@@ -11,6 +11,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/dashed_border_painter.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/collection/application/library_city_key.dart';
 import 'package:fact_app/features/collection/application/library_providers.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
@@ -54,7 +55,7 @@ class LibrarySavedSection extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
             child: Row(
               children: <Widget>[
-                Text(
+                WholeWordText(
                   strings.text('wallet.savedLabel').toUpperCase(),
                   style: FactTypography.mono.copyWith(
                     fontWeight: FontWeight.w600,
@@ -66,7 +67,7 @@ class LibrarySavedSection extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(child: Container(height: 1, color: colors.border)),
                 const SizedBox(width: 8),
-                Text(
+                WholeWordText(
                   '${saved.length}',
                   style: FactTypography.heading.copyWith(
                     fontWeight: FontWeight.w900,
@@ -93,7 +94,7 @@ class LibrarySavedSection extends ConsumerWidget {
                   color: colors.surface,
                   borderRadius: _radius,
                 ),
-                child: Text(
+                child: WholeWordText(
                   strings.text('wallet.savedEmpty'),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 14,
@@ -160,7 +161,7 @@ class _SavedRow extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
+                    ClampedText(
                       fact
                               .contentFor(
                                 language.code,
@@ -168,8 +169,6 @@ class _SavedRow extends ConsumerWidget {
                               )
                               .title ??
                           '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: FactTypography.heading.copyWith(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
@@ -178,7 +177,7 @@ class _SavedRow extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    WholeWordText(
                       city == null ? state : '$city · $state',
                       style: FactTypography.bodyText.copyWith(
                         fontSize: 12,

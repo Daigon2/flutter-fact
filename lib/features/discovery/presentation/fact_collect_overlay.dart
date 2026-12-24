@@ -1082,6 +1082,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           FactBalloonOverlay(
             key: _balloonLayerKey,
             onBalloonTap: _onBalloonTap,
+            labels: _balloonLabels(),
           ),
         // Über den Ballons, wie in der Quelle (`z-index: MAP_AVATAR_Z - 50`,
         // `sm:2664`), und unter Münzflug und Karte.
@@ -1089,7 +1090,12 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
         // P30: die Figur vor allen Pins und unter Münzflug und Karte, siehe
         // [FactCollectOverlay.userMarker].
         if (widget.userMarker case final Widget marker)
-          _YieldsTapsTo(layer: _balloonLayerKey, child: marker),
+          _YieldsTapsTo(
+            layer: _balloonLayerKey,
+            // Ein eigener Stapel: die Figur setzt ihre Lage mit `Positioned`,
+            // und das versteht nur ein Stapel direkt darüber (E-610).
+            child: Stack(fit: StackFit.expand, children: <Widget>[marker]),
+          ),
         // P54: der Tagesballon neben der Figur, über ihr und unter Münzflug
         // und Karte unten.
         ?widget.dailyBalloon,
@@ -1500,7 +1506,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             ),
       ),
       style: teaser.style,
-      categoryName: _categoryNameOf(teaser, strings),
+      categoryName: _categoryNameOf(teaser.factId, teaser.style, strings),
       coins: collected || withoutCoins ? null : widget.coinAmount,
       wholeLine: withoutCoins,
       line: collected
@@ -1576,10 +1582,46 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     return null;
   }
 
+  /// Was ein Vorleser zu den nahen Ballons sagt: Kategorie, Entfernung, ob
+  /// gesammelt, und den Satz, der auch auf der Karte zum Ballon steht (E-616).
+  ///
+  /// Während einer Jagd ohne diesen Satz, er verriete das Ziel.
+  Map<String, String> _balloonLabels() {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final List<FactId> collected = ref.watch(collectedFactsProvider);
+    final bool hunting = ref.watch(huntRunningProvider);
+    return <String, String>{
+      for (final FactProximityPoint point
+          in ref.watch(factProximityProvider).points)
+        point.id: <String>[
+          strings.text(
+            'map.balloon.label',
+            params: <String, String>{
+              'category': _categoryNameOf(point.id, point.style, strings),
+              'distance': distanceText(
+                point.distanceInMeters,
+                strings.language,
+              ),
+              'state': strings.text(
+                _isCollected(point.id, collected)
+                    ? 'map.balloon.collected'
+                    : 'map.balloon.open',
+              ),
+            },
+          ),
+          if (!hunting) ?_hookOf(point.id),
+        ].join('. '),
+    };
+  }
+
   /// Der Name der Kategorie in der Kopfzeile der Karte (`:5945`), bei einer
   /// unbekannten Kategorie der vom Server.
-  String _categoryNameOf(_FactTeaser teaser, AppStrings strings) {
-    final Fact? fact = _factOf(teaser.factId);
+  String _categoryNameOf(
+    String factId,
+    FactCategoryStyle style,
+    AppStrings strings,
+  ) {
+    final Fact? fact = _factOf(factId);
     final String? label = fact == null
         ? null
         : unlistedCategoryLabel(
@@ -1587,7 +1629,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             languageCode: strings.language.code,
             fallbackLanguageCode: AppLanguage.fallback.code,
           );
-    return label ?? strings.text(FactCategory.ofId(teaser.style.key).nameKey);
+    return label ?? strings.text(FactCategory.ofId(style.key).nameKey);
   }
 
   static String? _nonBlank(String? value) =>

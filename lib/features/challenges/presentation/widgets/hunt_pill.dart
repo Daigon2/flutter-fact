@@ -26,11 +26,14 @@ import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/card_with_action.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/rolling_area.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_run.dart';
 import 'package:fact_app/features/challenges/domain/hunt_navigation_aids.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_direction_arrow.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -109,25 +112,33 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     }
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: const Alignment(-0.7071, -0.7071),
-          end: const Alignment(0.7071, 0.7071),
-          colors: <Color>[colors.red, _dark],
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: mapCardMaxHeight(
+          screenHeight: MediaQuery.sizeOf(context).height,
+          bottomOffset: math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
         ),
-        borderRadius: BorderRadius.circular(HuntPill.cornerRadius),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: colors.red.withValues(alpha: 0.4),
-            offset: const Offset(0, 6),
-            blurRadius: 20,
-          ),
-        ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(HuntPill.cornerRadius),
-        child: run.isFinished ? _finished(strings) : _running(strings, run),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: const Alignment(-0.7071, -0.7071),
+            end: const Alignment(0.7071, 0.7071),
+            colors: <Color>[colors.red, _dark],
+          ),
+          borderRadius: BorderRadius.circular(HuntPill.cornerRadius),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: colors.red.withValues(alpha: 0.4),
+              offset: const Offset(0, 6),
+              blurRadius: 20,
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(HuntPill.cornerRadius),
+          child: run.isFinished ? _finished(strings) : _running(strings, run),
+        ),
       ),
     );
   }
@@ -178,29 +189,30 @@ class _HuntPillState extends ConsumerState<HuntPill> {
               2 * _buttonSidePadding;
           final bool oneRow =
               flag + words + buttonWidth + 2 * gap <= constraints.maxWidth;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Row(
-                spacing: gap,
-                children: <Widget>[
-                  if (flag + words + gap <= constraints.maxWidth)
-                    const ExcludeSemantics(
-                      child: Text('🏁', style: TextStyle(fontSize: 26)),
+          return CardWithAction(
+            content: Row(
+              spacing: gap,
+              children: <Widget>[
+                if (flag + words + gap <= constraints.maxWidth)
+                  const ExcludeSemantics(
+                    child: Text('🏁', style: TextStyle(fontSize: 26)),
+                  ),
+                Expanded(child: texts),
+                if (oneRow)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth - flag - words - 2 * gap,
                     ),
-                  Expanded(child: texts),
-                  if (oneRow)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: constraints.maxWidth - flag - words - 2 * gap,
-                      ),
-                      child: button,
-                    ),
-                ],
-              ),
-              if (!oneRow) ...<Widget>[const SizedBox(height: 10), button],
-            ],
+                    child: button,
+                  ),
+              ],
+            ),
+            action: oneRow
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: button,
+                  ),
           );
         },
       ),
@@ -217,32 +229,42 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     final double? distance = user?.distanceInMetersTo(station);
     final bool canOpen =
         distance != null && distance <= HuntPill.arrivalRadiusMeters;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _collapsedRow(
-          strings: strings,
-          run: run,
-          sentenceKey: !canOpen
-              ? 'hunt.pill.findNext'
-              : distance <= HuntPill.atStopRadiusMeters
-              ? 'hunt.pill.atStop'
-              : 'hunt.pill.nearStop',
-          distance: aids.showsDistance ? distance : null,
-          bearing: aids.showsArrow ? user?.bearingInDegreesTo(station) : null,
-        ),
-        if (canOpen)
-          Padding(
+    final Widget row = _collapsedRow(
+      strings: strings,
+      run: run,
+      sentenceKey: !canOpen
+          ? 'hunt.pill.findNext'
+          : distance <= HuntPill.atStopRadiusMeters
+          ? 'hunt.pill.atStop'
+          : 'hunt.pill.nearStop',
+      distance: aids.showsDistance ? distance : null,
+      bearing: aids.showsArrow ? user?.bearingInDegreesTo(station) : null,
+    );
+    final Widget? openPuzzle = !canOpen
+        ? null
+        : Padding(
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
             child: _button(
               key: HuntPill.openPuzzleKey,
               label: '🧩 ${strings.text('hunt.pill.openPuzzle')}',
               onTap: () => widget.onOpenPuzzle(run.currentStopIndex),
             ),
-          ),
-        if (_expanded) _details(strings, run),
-      ],
+          );
+    // Zugeklappt bleibt „Rätsel öffnen“ stehen und nur die Zeile darüber
+    // rollt. Aufgeklappt rollt alles, die Hinweise stehen unter dem Knopf.
+    if (_expanded) {
+      return RollingArea(
+        barColor: RollingArea.onColor,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[row, ?openPuzzle, _details(strings, run)],
+        ),
+      );
+    }
+    return CardWithAction(
+      content: row,
+      action: openPuzzle,
+      barColor: RollingArea.onColor,
     );
   }
 
@@ -259,7 +281,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
     final List<Widget> way = <Widget>[
       if (bearing != null) HuntDirectionArrow(bearingDegrees: bearing),
       if (distance != null)
-        Text(
+        WholeWordText(
           distanceText(distance, strings.language),
           style: FactTypography.mono.copyWith(
             fontSize: 12,
@@ -347,7 +369,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                       horizontal: 10,
                       vertical: 6,
                     ),
-                    child: Text(
+                    child: WholeWordText(
                       // Bei großer Schrift bliebe sonst kein Platz für den Satz.
                       isLarge ? '💡' : '💡 ${strings.text('hunt.pill.hints')}',
                       style: FactTypography.emphasis.copyWith(
@@ -387,7 +409,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                   ExcludeSemantics(
                     child: Padding(
                       padding: const EdgeInsets.only(top: 1),
-                      child: Text(
+                      child: WholeWordText(
                         '1',
                         style: FactTypography.mono.copyWith(
                           fontSize: 12,
@@ -398,7 +420,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
                     ),
                   ),
                   Expanded(
-                    child: Text(
+                    child: WholeWordText(
                       _stationHint(run, strings),
                       style: FactTypography.bodyText.copyWith(
                         fontSize: 14,

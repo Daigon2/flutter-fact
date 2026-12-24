@@ -447,7 +447,7 @@ class PuzzleSheet extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
+        WholeWordText(
           // `textTransform: 'uppercase'`, `:149`. Die Großschreibung steht in
           // der Quelle am Element und nicht im Text, deshalb hier und nicht
           // in der Ergänzungs-Map.
@@ -505,7 +505,7 @@ class PuzzleSheet extends ConsumerWidget {
         // je nach Frage woanders.
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
+          WholeWordText(
             strings.text(
               'puzzle.riddleN',
               params: <String, String>{'n': '$number'},
@@ -574,7 +574,7 @@ class PuzzleSheet extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
+          WholeWordText(
             // `textTransform: 'uppercase'`, `:192`.
             strings.text('puzzle.task').toUpperCase(),
             key: taskLabelKey,
@@ -592,7 +592,7 @@ class PuzzleSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: taskLabelBottomSpacing),
-          Text(
+          WholeWordText(
             puzzle.question,
             key: questionKey,
             // `fontSize: 16, lineHeight: 1.5` stehen an der Karte (`:187`)

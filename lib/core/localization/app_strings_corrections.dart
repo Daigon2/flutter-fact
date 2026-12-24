@@ -12,10 +12,23 @@ import 'package:fact_app/core/localization/app_language.dart';
 /// `app_strings_corrections_test.dart` rot, und jemand entscheidet neu. So
 /// überstimmt hier nichts unbemerkt.
 ///
-/// Zum Start stehen hier nur englische Texte: ein Wort je Sache (story, puzzle,
-/// hint, stop, shop, avatar, leaderboard, email) und was übersetzt klang.
+/// Englisch: ein Wort je Sache (story, puzzle, hint, stop, shop, avatar,
+/// leaderboard, email) und was übersetzt klang. Deutsch: nur, was nicht stimmt.
 const Map<AppLanguage, Map<String, ({String was, String now})>>
 correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>>{
+  AppLanguage.de: <String, ({String was, String now})>{
+    // P121, E-639: die Sticker sind noch Entwürfe und nicht zu kaufen. Wohin
+    // einer klebt, steht an ihm selbst (`kiosk.stickerOn`).
+    'kiosk.catBookSub': (
+      was:
+          'Ein Einband gilt für alle Bände. Sticker kleben auf dem Band ihrer Stadt.',
+      now: 'Ein Einband gilt für alle Bände.',
+    ),
+    'profil.kioskTileSub': (
+      was: 'Kleidung für deinen Avatar, Rahmen, Sticker und Extras',
+      now: 'Kleidung für deinen Avatar, Rahmen und Extras',
+    ),
+  },
   AppLanguage.en: <String, ({String was, String now})>{
     'audio.dialog.activate': (was: 'Activate', now: 'Turn on'),
     'audio.dialog.title': (
@@ -248,6 +261,11 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
           'Your avatar wears whatever you buy here, everywhere you go on the map.',
     ),
     'kiosk.catBook': (was: 'Travel Book', now: 'Travel book'),
+    'kiosk.catBookSub': (
+      was:
+          'A cover applies to every volume. Stickers go on the volume of their city.',
+      now: 'A cover applies to every volume.',
+    ),
     'kiosk.slot.shirt': (was: 'Shirt', now: 'T-shirt'),
     'login.errEmailNotConfirmed': (
       was: 'Please confirm your e-mail first.',
@@ -329,6 +347,10 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     'profil.guestSigninTitle': (
       was: 'An account unlocks more',
       now: 'Get more with an account',
+    ),
+    'profil.kioskTileSub': (
+      was: 'Outfits for your avatar, frames, stickers and extras',
+      now: 'Outfits for your avatar, frames and extras',
     ),
     'profil.myProfile': (was: 'My Profile', now: 'My profile'),
     'profil.signOutConfirmBody': (

@@ -6,6 +6,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(53);
+-- Kurze Texte und viele Einreichungen: die Grenzen prüft 99_geschichten_danach.
+select private.configure_submission_rules(1000, 0, 10000, 120, 30000, 1, 'Test');
 
 insert into auth.users (instance_id, id, aud, role, email, created_at,
   updated_at, is_anonymous, raw_app_meta_data, raw_user_meta_data)

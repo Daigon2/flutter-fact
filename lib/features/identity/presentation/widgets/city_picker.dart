@@ -1,6 +1,7 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/identity/presentation/state/home_city_choices.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
@@ -173,9 +174,9 @@ class CityPicker extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AuthLabel(text: label, suffix: optionalSuffix),
+          AuthLabel(text: label, suffix: optionalSuffix, namesField: true),
           const SizedBox(height: AuthLabel.bottomSpacing),
-          _searchBox(colors),
+          _searchBox(context, colors),
           const SizedBox(height: searchBottomSpacing),
           // `ValueListenableBuilder` und kein `setState` beim Aufrufer: das
           // Suchfeld filtert nur diese Liste, ein Neubau des ganzen Formulars
@@ -189,7 +190,8 @@ class CityPicker extends StatelessWidget {
     );
   }
 
-  Widget _searchBox(FactColors colors) {
+  Widget _searchBox(BuildContext context, FactColors colors) {
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
     final inputStyle = FactTypography.bodyText.copyWith(
       fontSize: searchFontSize,
       color: colors.ink,
@@ -215,27 +217,41 @@ class CityPicker extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              const Opacity(
-                opacity: magnifierOpacity,
-                child: Text(
-                  magnifierGlyph,
-                  style: TextStyle(fontSize: magnifierFontSize),
+              const ExcludeSemantics(
+                child: Opacity(
+                  opacity: magnifierOpacity,
+                  child: WholeWordText(
+                    magnifierGlyph,
+                    style: TextStyle(fontSize: magnifierFontSize),
+                  ),
                 ),
               ),
               const SizedBox(width: searchGap),
               Expanded(
-                child: TextField(
-                  controller: searchController,
-                  style: inputStyle,
-                  cursorColor: colors.red,
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: searchPadding.top + searchBorderWidth,
+                child: Semantics(
+                  label: label,
+                  child: TextField(
+                    controller: searchController,
+                    style: inputStyle,
+                    cursorColor: colors.red,
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: searchPadding.top + searchBorderWidth,
+                      ),
+                      // Bei großer Schrift bliebe sonst nur „Mind…“ übrig (P121, E-620).
+                      hintText: isLarge ? null : searchPlaceholder,
+                      hint: isLarge
+                          ? OneLineHint(
+                              searchPlaceholder,
+                              style: inputStyle.copyWith(
+                                color: colors.ink3Text,
+                              ),
+                            )
+                          : null,
+                      hintStyle: inputStyle.copyWith(color: colors.ink3Text),
                     ),
-                    hintText: searchPlaceholder,
-                    hintStyle: inputStyle.copyWith(color: colors.ink3Text),
                   ),
                 ),
               ),
@@ -257,7 +273,7 @@ class CityPicker extends StatelessWidget {
                               alignment: Alignment.centerRight,
                               widthFactor: 1,
                               heightFactor: 1,
-                              child: Text(
+                              child: WholeWordText(
                                 clearGlyph,
                                 style: FactTypography.bodyText.copyWith(
                                   fontSize: clearFontSize,
@@ -285,7 +301,7 @@ class CityPicker extends StatelessWidget {
     if (matches.isEmpty) {
       return Padding(
         padding: cardPadding,
-        child: Text(
+        child: WholeWordText(
           noMatchLabel,
           style: FactTypography.bodyText.copyWith(
             fontSize: 14,
@@ -359,30 +375,35 @@ class CityPicker extends StatelessWidget {
               ]
             : const <BoxShadow>[],
       ),
-      child: const Text(markGlyph, style: TextStyle(fontSize: markFontSize)),
+      child: const WholeWordText(
+        markGlyph,
+        style: TextStyle(fontSize: markFontSize),
+      ),
     );
   }
 
   Widget _label(FactColors colors, City city) {
-    return Text.rich(
-      TextSpan(
-        children: <InlineSpan>[
-          TextSpan(text: city.nameIn(languageCode)),
-          // Der Ländercode gehört in dieselbe Zeile, nur kleiner.
-          if (city.countryCode case final String country)
-            TextSpan(
-              text: ' $country',
-              style: FactTypography.mono.copyWith(
-                fontSize: countryFontSize,
-                color: colors.ink3Text,
+    return KeepWordsWhole(
+      child: Text.rich(
+        TextSpan(
+          children: <InlineSpan>[
+            TextSpan(text: city.nameIn(languageCode)),
+            // Der Ländercode gehört in dieselbe Zeile, nur kleiner.
+            if (city.countryCode case final String country)
+              TextSpan(
+                text: ' $country',
+                style: FactTypography.mono.copyWith(
+                  fontSize: countryFontSize,
+                  color: colors.ink3Text,
+                ),
               ),
-            ),
-        ],
-      ),
-      style: FactTypography.heading.copyWith(
-        fontSize: nameFontSize,
-        color: colors.ink,
-        height: 1.1,
+          ],
+        ),
+        style: FactTypography.heading.copyWith(
+          fontSize: nameFontSize,
+          color: colors.ink,
+          height: 1.1,
+        ),
       ),
     );
   }
@@ -406,7 +427,7 @@ class CityPicker extends StatelessWidget {
       // (`pubspec.yaml`), die Engine nimmt für 700 den nächstliegenden Schnitt.
       // Einen siebten Schnitt für eine Glyphe zu schneiden wäre der falsche
       // Preis.
-      child: Text(
+      child: WholeWordText(
         badgeGlyph,
         style: FactTypography.bodyText.copyWith(
           fontSize: badgeFontSize,

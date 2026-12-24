@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
 import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/daily/domain/repositories/daily_repository.dart';
@@ -27,6 +29,9 @@ final class FakeDailyRepository implements DailyRepository {
 
   /// Wirft bei jeder Abgabe, solange gesetzt.
   DailyFailure? actionFailure;
+
+  /// Hält die Antwort auf eine Abgabe auf, solange gesetzt.
+  Completer<void>? hold;
 
   /// Geschichten, die es nicht mehr gibt.
   final Set<String> goneVersions = <String>{};
@@ -77,6 +82,7 @@ final class FakeDailyRepository implements DailyRepository {
       number: number,
       recordedAt: recordedAt,
     ));
+    await hold?.future;
     _check(versionId);
     final DailyOutcome? known = _byOperation[operationId];
     if (known != null) {
@@ -107,6 +113,7 @@ final class FakeDailyRepository implements DailyRepository {
       number: number,
       recordedAt: null,
     ));
+    await hold?.future;
     _check(versionId);
     return _outcome(versionId, action, choiceId, number, revealFactId);
   }

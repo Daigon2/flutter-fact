@@ -11,6 +11,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(36);
+-- Kurze Texte und viele Einreichungen: die Grenzen prüft 99_geschichten_danach.
+select private.configure_submission_rules(1000, 0, 10000, 120, 30000, 1, 'Test');
 
 -- 1. Was öffentlich ist, gibt es auf Englisch ----------------------------------
 set local role anon;

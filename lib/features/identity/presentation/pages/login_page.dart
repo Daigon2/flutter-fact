@@ -5,6 +5,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
@@ -419,7 +420,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     return SplashPressable(
       onPressed: _togglePasswordVisibility,
       child: AuthField.trailingTapArea(
-        Text(
+        WholeWordText(
           strings
               .text(_passwordVisible ? 'login.pwHide' : 'login.pwShow')
               .toUpperCase(),

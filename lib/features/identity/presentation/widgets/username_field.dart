@@ -196,6 +196,7 @@ class UsernameField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.factColors;
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
     final inputStyle = FactTypography.bodyText.copyWith(
       fontSize: inputFontSize,
       color: colors.ink,
@@ -205,7 +206,7 @@ class UsernameField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AuthLabel(text: label),
+          AuthLabel(text: label, namesField: true),
           const SizedBox(height: AuthLabel.bottomSpacing),
           Stack(
             children: <Widget>[
@@ -228,31 +229,43 @@ class UsernameField extends StatelessWidget {
                     ),
                   ),
                 ),
-                child: TextField(
-                  controller: controller,
-                  onChanged: onChanged,
-                  style: inputStyle,
-                  cursorColor: colors.red,
-                  // `autoCapitalize="none"` und `autoCorrect="off"`.
-                  textCapitalization: TextCapitalization.none,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  // `maxLength` als Formatierer und nicht als
-                  // `TextField.maxLength`: letzteres zeichnet einen Zähler unter
-                  // das Feld, den die Quelle nicht hat. Die Begrenzung selbst
-                  // ist dieselbe.
-                  inputFormatters: <TextInputFormatter>[
-                    LengthLimitingTextInputFormatter(maxLength),
-                  ],
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.only(
-                      top: contentPadding.top,
-                      bottom: contentPadding.bottom,
+                child: Semantics(
+                  label: label,
+                  child: TextField(
+                    controller: controller,
+                    onChanged: onChanged,
+                    style: inputStyle,
+                    cursorColor: colors.red,
+                    // `autoCapitalize="none"` und `autoCorrect="off"`.
+                    textCapitalization: TextCapitalization.none,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    // `maxLength` als Formatierer und nicht als
+                    // `TextField.maxLength`: letzteres zeichnet einen Zähler unter
+                    // das Feld, den die Quelle nicht hat. Die Begrenzung selbst
+                    // ist dieselbe.
+                    inputFormatters: <TextInputFormatter>[
+                      LengthLimitingTextInputFormatter(maxLength),
+                    ],
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.only(
+                        top: contentPadding.top,
+                        bottom: contentPadding.bottom,
+                      ),
+                      // Bei großer Schrift bliebe sonst nur „Mind…“ übrig (P121, E-620).
+                      hintText: isLarge ? null : placeholder,
+                      hint: isLarge
+                          ? OneLineHint(
+                              placeholder,
+                              style: inputStyle.copyWith(
+                                color: colors.ink3Text,
+                              ),
+                            )
+                          : null,
+                      hintStyle: inputStyle.copyWith(color: colors.ink3Text),
                     ),
-                    hintText: placeholder,
-                    hintStyle: inputStyle.copyWith(color: colors.ink3Text),
                   ),
                 ),
               ),

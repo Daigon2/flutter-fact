@@ -898,6 +898,48 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **Zu E-567:** In zwei von Janeks eigenen englischen Sätzen (P47) sind nur Wörter getauscht:
   „Your travel book keeps every story you've collected.“ und „Crack the clues, solve puzzles on
   the spot and collect stories as you go.“
+- **J195 Liste „Geschichten in der Nähe“ für Menschen, die nichts sehen?** Nahe Ballons lassen
+  sich jetzt vorlesen, weiter entfernte nicht. **Empfehlung:** ja, als eigener Schritt mit Skizze.
+- **J196 Soll der Knopf „Audio-Guide“ auf dem Startbild zeigen, dass er an ist?** **Empfehlung:**
+  ja, „Audio-Guide an“, und ein zweiter Tipp schaltet ihn aus.
+- **J197 „Spielen“ und „1/2“ im roten Kopf sind etwas blass** (4,2 zu 1 statt 4,5). **Empfehlung:**
+  mit P133 dunkler machen.
+- **J198 Der goldene Ballon hat für Vorlesehilfen keine Aktion**, und seine Blase kann unter der
+  Standort-Anzeige liegen. **Empfehlung:** mit dem goldenen Kreis lösen (P134).
+- **J199 Der Kartennachweis wächst ab 200 Prozent nur so weit, wie er Platz hat.**
+  **Empfehlung:** so lassen.
+- **J200 Lese-Serie nach dem Abmelden behalten?** Heute wird sie gelöscht, und der Dialog sagt es.
+  **Empfehlung:** auf dem Handy unter dem Konto aufheben, dann ist sie nach dem Anmelden wieder
+  da. Auf einem neuen Handy beginnt sie trotzdem bei null.
+- **J201 Pausen in der Jagd als Spielzeit zählen?** **Empfehlung:** Pausen über drei Stunden nicht.
+- **J202 Zählt eine Geschichte um 2 Uhr nachts für „Nachteule“?** Heute zählt sie als
+  „Frühaufsteher“. **Empfehlung:** Nachteule von 22 bis 4 Uhr, Frühaufsteher von 4 bis 8 Uhr.
+- **J203 Coins und Level** (`docs/rebuild/p121-vorschlag-coins-und-level.md`): Zwei Dinge im Kiosk
+  kann heute niemand bekommen, und ab Woche zwei gibt es kaum etwas zu verdienen. A: drei
+  Level senken. B: Rätsel besser bezahlen. C: Coins für die Geschichte des Tages.
+  **Empfehlung:** A sofort, C nach dem Start.
+- **J204 Zum Start etwa fünf Geschichten zurückhalten** und jede Woche neue bringen?
+  **Empfehlung:** ja.
+- **J207 Höchstens zehn eingereichte Geschichten in 24 Stunden je Konto?** Gilt auch für die
+  Redaktion, und Zurückgezogenes zählt mit. **Empfehlung:** ja.
+- **J208 Höchstens 10000 Zeichen je Geschichte?** Die Grenze ist neu. **Empfehlung:** ja.
+- **J209 Die Person liest den Grund wörtlich, wenn ihre Geschichte heruntergenommen wird.**
+  **Empfehlung:** ja, und die Redaktionsseite sagt es direkt am Feld.
+- **J210 Soll der Name der Stelle unter der Geschichte stehen?** **Empfehlung:** ja, die
+  Redaktion bestätigt ihn bei der Freigabe.
+- **J211 Passen die neuen Texte rund um eigene Geschichten?** Sie stehen im Protokoll des PR.
+  **Empfehlung:** ja.
+- **J213 Wie soll die Redaktion arbeiten (P141)?** A: in der App, eine Geschichte nach der
+  anderen. B: Liste in der App, je Geschichte eine lange Seite. C: zwei Spalten am Computer.
+  **Empfehlung:** A. C später dazu, wenn an vielen Abenden mehr als zehn Geschichten warten.
+- **J214 Abends nur entscheiden und später am Stück übersetzen?** Bis dahin steht die Geschichte
+  nicht auf der Karte. **Empfehlung:** ja.
+- **J215 Soll eine KI die Übersetzung vorschlagen?** **Empfehlung:** ohne anfangen, mit Kopieren
+  in die eigene Übersetzer-App. Bei etwa zehn Geschichten in der Woche neu entscheiden.
+- **J216 Zehn Sekunden „Rückgängig“ nach jeder Entscheidung?** Danach ist sie endgültig.
+  **Empfehlung:** ja.
+- **J217 Ein endgültiges Nein neben „Verbessern lassen“?** Heute bekommt auch Werbung „Überarbeite
+  sie und schick sie wieder ab“. **Empfehlung:** ja, braucht eine kleine Änderung am Server.
 - **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
   gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
   **Empfehlung:** C, kein neues Paket nötig.

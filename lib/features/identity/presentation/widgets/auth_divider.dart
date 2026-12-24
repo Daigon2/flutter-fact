@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/widgets.dart';
 
 /// Die Trennlinie mit "oder" in der Mitte,
@@ -38,7 +39,7 @@ class AuthDivider extends StatelessWidget {
         children: <Widget>[
           line,
           const SizedBox(width: gap),
-          Text(
+          WholeWordText(
             label.toUpperCase(),
             style: FactTypography.mono.copyWith(
               fontSize: fontSize,

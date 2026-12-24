@@ -159,6 +159,114 @@ void main() {
     });
   });
 
+  group('„Zufällige Route“ (P121, E-633)', () {
+    HuntPlan drawn(
+      int seed, {
+      MapPosition start = _marienplatz,
+      HuntDuration duration = HuntDuration.thirty,
+      PuzzleDifficulty difficulty = PuzzleDifficulty.mittel,
+      Set<FactId> known = const <FactId>{},
+    }) => generateHuntRoute(
+      facts: facts,
+      difficulty: difficulty,
+      duration: duration,
+      startNear: start,
+      known: known,
+      random: math.Random(seed),
+    )!;
+
+    String route(HuntPlan hunt) =>
+        hunt.stops.map((HuntStop s) => s.fact.id.value).join(' ');
+
+    for (final HuntDuration duration in HuntDuration.values) {
+      for (final PuzzleDifficulty difficulty in PuzzleDifficulty.values) {
+        test('${duration.minutes} Minuten, ${difficulty.code}: vom '
+            'Marienplatz aus immer wieder eine andere', () {
+          final Set<String> routes = <String>{
+            for (int seed = 0; seed < 20; seed++)
+              route(drawn(seed, duration: duration, difficulty: difficulty)),
+          };
+          expect(routes.length, greaterThanOrEqualTo(5));
+        });
+      }
+    }
+
+    test('auch die erste Station wechselt, ohne weiten Weg dorthin', () {
+      final Set<FactId> first = <FactId>{};
+      for (int seed = 0; seed < 20; seed++) {
+        final HuntPlan hunt = drawn(seed);
+        first.add(hunt.stops.first.fact.id);
+        expect(
+          _marienplatz.distanceInMetersTo(hunt.stops.first.position),
+          lessThanOrEqualTo(huntFirstStopNearInMeters),
+        );
+      }
+      expect(first.length, greaterThanOrEqualTo(3));
+    });
+
+    test('derselbe Zufall gibt dieselbe Jagd', () {
+      expect(route(drawn(3)), route(drawn(3)));
+    });
+
+    test('sie ist nie schlechter als die feste: gleich viele Stationen, '
+        'gleich viel Neues, nie länger als gewählt', () {
+      final math.Random random = math.Random(5);
+      for (final HuntDuration duration in HuntDuration.values) {
+        for (final MapPosition start in starts(_marienplatz, 1500)) {
+          final Set<FactId> known = <FactId>{
+            for (final Fact fact in facts)
+              if (random.nextDouble() < 0.4) fact.id,
+          };
+          final HuntPlan fixed = generateHuntRoute(
+            facts: facts,
+            difficulty: PuzzleDifficulty.mittel,
+            duration: duration,
+            startNear: start,
+            known: known,
+          )!;
+          final HuntPlan hunt = drawn(
+            random.nextInt(1000),
+            start: start,
+            duration: duration,
+            known: known,
+          );
+          int fresh(HuntPlan plan) => plan.stops
+              .where((HuntStop s) => !known.contains(s.fact.id))
+              .length;
+          expect(hunt.stops.length, greaterThanOrEqualTo(fixed.stops.length));
+          expect(fresh(hunt), greaterThanOrEqualTo(fresh(fixed)));
+          final double walk = huntFirstWalkMinutes(hunt, start);
+          final double counted = isFirstWalkWithin(walk, duration) ? walk : 0;
+          expect(
+            counted + huntMinutesFromFirstStop(hunt.stops),
+            lessThanOrEqualTo(duration.minutes),
+          );
+          if (!isHuntShorterThanAsked(fixed, start)) {
+            expect(isHuntShorterThanAsked(hunt, start), isFalse);
+          }
+        }
+      }
+    });
+
+    test('liegt die Stadt weit weg, bleibt die nächste Station die erste', () {
+      const MapPosition pasing = MapPosition(
+        latitude: 48.1499,
+        longitude: 11.4614,
+      );
+      final HuntPlan fixed = plan(
+        pasing,
+        HuntDuration.thirty,
+        PuzzleDifficulty.mittel,
+      );
+      for (int seed = 0; seed < 10; seed++) {
+        expect(
+          drawn(seed, start: pasing).stops.first.fact.id,
+          fixed.stops.first.fact.id,
+        );
+      }
+    });
+  });
+
   test('aus Pasing steht der Weg zur ersten Station nicht in den 30 '
       'Minuten', () {
     const MapPosition pasing = MapPosition(

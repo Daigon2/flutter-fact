@@ -3,12 +3,14 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/kiosk_nudge_provider.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/kiosk.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/progression/presentation/pages/kiosk_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -61,6 +63,7 @@ void main() {
     AppLanguage language = AppLanguage.de,
     FakeKioskRepository? repository,
     KioskFigureBuilder? figureBuilder,
+    Widget? Function(String itemKey)? effectPreview,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 1800) * 3
@@ -79,6 +82,8 @@ void main() {
             _Progress(coins, repository ?? kiosk, offline: progressOffline),
           ),
           kioskRepositoryProvider.overrideWithValue(repository ?? kiosk),
+          if (effectPreview != null)
+            kioskEffectPreviewProvider.overrideWithValue(effectPreview),
         ],
         // Ein echter Router: das Kaufblatt schließt mit `context.pop()`
         // (ADR-004).
@@ -248,11 +253,26 @@ void main() {
     expect(inRow('Klebt auf deinem Band München'), findsOneWidget);
   });
 
+  testWidgets('das Kaufblatt zeigt Spur und Funkeln, wie die Karte sie '
+      'zeichnet (E-639)', (tester) async {
+    await pump(
+      tester,
+      effectPreview: (String key) =>
+          key == 'shirt_navy' ? null : Text('Vorschau $key'),
+    );
+    await tester.tap(find.byKey(KioskPage.tabKey('map')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Spur'));
+    await tester.pumpAndSettle();
+    await tapButton(tester, 'trail', 'trail_dots');
+    expect(find.text('Vorschau trail_dots'), findsOneWidget);
+  });
+
   testWidgets('P44d: unter jeder Abteilung die Erklärung der PWA', (
     tester,
   ) async {
     String sub() =>
-        tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data!;
+        tester.widget<WholeWordText>(find.byKey(KioskPage.categorySubKey)).text;
     await pump(tester);
     expect(
       sub(),
@@ -262,8 +282,8 @@ void main() {
       ('map', 'Spuren und Effekte, die beim Gehen und Sammeln erscheinen.'),
       (
         'book',
-        'Ein Einband gilt für alle Bände. Sticker kleben auf dem Band ihrer '
-            'Stadt.',
+        // P121, E-639: Sticker sind noch Entwürfe, der Kiosk hat keine.
+        'Ein Einband gilt für alle Bände.',
       ),
       ('profile', 'Rahmen und Titel stehen in deinem Profil.'),
     ]) {
@@ -280,21 +300,20 @@ void main() {
   testWidgets('P44d: englisch ebenso', (tester) async {
     await pump(tester, language: AppLanguage.en);
     expect(
-      tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
+      tester.widget<WholeWordText>(find.byKey(KioskPage.categorySubKey)).text,
       'Your avatar wears whatever you buy here, everywhere you go on the map.',
     );
     await tester.tap(find.byKey(KioskPage.tabKey('map')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
+      tester.widget<WholeWordText>(find.byKey(KioskPage.categorySubKey)).text,
       'Trails and effects that show up while you walk and collect.',
     );
     await tester.tap(find.byKey(KioskPage.tabKey('book')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<Text>(find.byKey(KioskPage.categorySubKey)).data,
-      'A cover applies to every volume. Stickers go on the volume of their '
-      'city.',
+      tester.widget<WholeWordText>(find.byKey(KioskPage.categorySubKey)).text,
+      'A cover applies to every volume.',
     );
   });
 

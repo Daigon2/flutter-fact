@@ -1,5 +1,11 @@
 import 'package:fact_app/features/progression/domain/entities/ranked_player.dart';
 
+/// Punkte für eine gesammelte Geschichte, die Regel `discover`.
+///
+/// **Nur für den Satz über der Liste.** Gezählt wird auf dem Server; ändert
+/// eine Migration die Regel, fällt `leaderboard_test.dart`.
+const int scorePerStory = 10;
+
 /// Eine Zeile der Rangliste.
 final class LeaderboardRow {
   /// Erzeugt eine Zeile.

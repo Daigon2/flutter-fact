@@ -30,6 +30,8 @@ Future<void> showPlayerCardSheet(
   bool isOwn = false,
 }) => showModalBottomSheet<void>(
   context: context,
+  // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
   useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,

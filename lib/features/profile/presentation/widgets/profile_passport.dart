@@ -261,7 +261,7 @@ class ProfilePassport extends StatelessWidget {
                     _numbers(),
                     if (isSignedIn && facts.note != null) ...<Widget>[
                       const SizedBox(height: 12),
-                      Text(
+                      WholeWordText(
                         facts.note!,
                         textAlign: TextAlign.center,
                         style: FactTypography.bodyText.copyWith(
@@ -325,13 +325,11 @@ class ProfilePassport extends StatelessWidget {
                 spacing: 8,
                 children: <Widget>[
                   Flexible(
-                    child: Text(
+                    child: ClampedText(
                       name,
                       semanticsLabel: name == '–'
                           ? _unknown(strings.text('username.label'))
                           : null,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: FactTypography.displayTitle.copyWith(
                         fontSize: 20,
                         // 1.1 der Quelle schneidet Unterlängen an, weil
@@ -346,10 +344,8 @@ class ProfilePassport extends StatelessWidget {
               ),
               if (isSignedIn && facts.title != null) ...<Widget>[
                 const SizedBox(height: 4),
-                Text(
+                ClampedText(
                   facts.title!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: FactTypography.heading.copyWith(
                     fontSize: 14,
                     color: _gold,
@@ -358,7 +354,7 @@ class ProfilePassport extends StatelessWidget {
               ],
               if (!isSignedIn) ...<Widget>[
                 const SizedBox(height: 4),
-                Text(
+                WholeWordText(
                   strings.text('profil.notSignedIn'),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 13,
@@ -461,7 +457,7 @@ class ProfilePassport extends StatelessWidget {
     builder: (BuildContext context, BoxConstraints constraints) {
       final List<(String, int?, String)> all = <(String, int?, String)>[
         ('📖', facts.facts, 'profil.facts'),
-        ('📸', facts.created, 'profil.created'),
+        ('📝', facts.created, 'profil.created'),
         ('🏅', facts.medals, 'profil.medals'),
         ('🪙', facts.coins, 'profil.coins'),
       ];
@@ -529,21 +525,14 @@ class ProfilePassport extends StatelessWidget {
             style: const TextStyle(fontSize: 16),
           ),
           const SizedBox(height: 2),
-          Text(
+          ClampedText(
             _numberText(value),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: labelKey == 'profil.coins'
                 ? _valueStyle.copyWith(color: _gold)
                 : _valueStyle,
           ),
           const SizedBox(height: 4),
-          Text(
-            label.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _numberLabel,
-          ),
+          ClampedText(label.toUpperCase(), style: _numberLabel),
         ],
       ),
     );
@@ -611,7 +600,7 @@ class ProfilePassport extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(
+                            WholeWordText(
                               level?.name ?? '–',
                               style: FactTypography.emphasis.copyWith(
                                 fontSize: 15,
@@ -620,14 +609,14 @@ class ProfilePassport extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 3),
-                            Text(
+                            WholeWordText(
                               level == null ? 'LEVEL' : 'LEVEL ${level.number}',
                               style: _numberLabel,
                             ),
                           ],
                         ),
                         if (level != null)
-                          Text(
+                          WholeWordText(
                             xp,
                             style: FactTypography.mono.copyWith(
                               fontSize: 12,
@@ -650,7 +639,7 @@ class ProfilePassport extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: <Widget>[
-                  Text(
+                  WholeWordText(
                     next,
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 12,
@@ -658,7 +647,7 @@ class ProfilePassport extends StatelessWidget {
                     ),
                   ),
                   if (onOpenLevels != null)
-                    Text(
+                    WholeWordText(
                       '${strings.text('level.pathLink')} ›',
                       style: FactTypography.bodyText.copyWith(
                         fontSize: 12,

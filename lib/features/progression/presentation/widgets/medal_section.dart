@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_grayscale_filter.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/progression/application/medal_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
@@ -86,7 +87,7 @@ class MedalSection extends ConsumerWidget {
             child: Row(
               children: <Widget>[
                 Expanded(
-                  child: Text(
+                  child: WholeWordText(
                     strings.text('medal.title'),
                     style: FactTypography.emphasis.copyWith(
                       fontSize: 18,
@@ -95,7 +96,7 @@ class MedalSection extends ConsumerWidget {
                   ),
                 ),
                 if (board != null)
-                  Text(
+                  WholeWordText(
                     '${board.earnedCount} / ${board.shownCount}',
                     key: countKey,
                     style: FactTypography.mono.copyWith(
@@ -109,7 +110,7 @@ class MedalSection extends ConsumerWidget {
         else
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
+            child: WholeWordText(
               strings.text('medal.intro'),
               style: FactTypography.bodyText.copyWith(
                 fontSize: 14,
@@ -154,7 +155,7 @@ class MedalSection extends ConsumerWidget {
 
   static Widget _note(String text, FactColors colors) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Text(
+    child: WholeWordText(
       text,
       style: FactTypography.bodyText.copyWith(fontSize: 14, color: colors.ink2),
     ),
@@ -162,6 +163,9 @@ class MedalSection extends ConsumerWidget {
 }
 
 /// Zwei Spalten, `gridTemplateColumns: '1fr 1fr'`.
+bool _isLarge(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 14;
+
 class _MedalGrid extends StatelessWidget {
   const _MedalGrid({required this.board, required this.strings});
 
@@ -172,7 +176,10 @@ class _MedalGrid extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints constraints) {
       const double gap = 10;
-      final double width = (constraints.maxWidth - gap) / 2;
+      // Bei großer Schrift passt „Geschichtensammler“ nicht in die halbe Breite.
+      final double width = _isLarge(context)
+          ? constraints.maxWidth
+          : (constraints.maxWidth - gap) / 2;
       return Wrap(
         spacing: gap,
         runSpacing: gap,
@@ -231,7 +238,7 @@ class _MedalCard extends StatelessWidget {
               spacing: 6,
               children: <Widget>[
                 MedalBadge(medal: medal),
-                Text(
+                WholeWordText(
                   name,
                   textAlign: TextAlign.center,
                   style: FactTypography.heading.copyWith(
@@ -240,7 +247,7 @@ class _MedalCard extends StatelessWidget {
                     height: 1.2,
                   ),
                 ),
-                Text(
+                WholeWordText(
                   MedalLook.tierName(strings, medal.tier),
                   // Nicht in der Stufenfarbe wie `color: c` in der Quelle:
                   // Silber misst auf Creme 2,5 : 1, Bronze 3,3 : 1 (E-163).
@@ -261,7 +268,7 @@ class _MedalCard extends StatelessWidget {
                         : MedalLook.color(next),
                   ),
                 ),
-                Text(
+                WholeWordText(
                   MedalLook.progress(strings, medal),
                   textAlign: TextAlign.center,
                   style: FactTypography.bodyText.copyWith(
@@ -295,7 +302,7 @@ class MedalBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool on = medal.isEarned;
     final Color tierColor = MedalLook.color(medal.tier);
-    final Widget glyph = Text(
+    final Widget glyph = WholeWordText(
       MedalLook.glyph(medal),
       style: TextStyle(fontSize: (size * 0.46).roundToDouble(), height: 1),
     );
@@ -347,6 +354,8 @@ Future<void> _showMedalSheet(
   AppStrings strings,
 ) => showModalBottomSheet<void>(
   context: context,
+  // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
   isScrollControlled: true,
   backgroundColor: context.factColors.surface2,
   shape: const RoundedRectangleBorder(
@@ -354,7 +363,14 @@ Future<void> _showMedalSheet(
   ),
   builder: (BuildContext sheetContext) {
     final FactColors colors = sheetContext.factColors;
-    final String unit = MedalLook.unit(strings, medal);
+    // Was die Zahl allein nicht sagt: die Sammlung im Buch zählt mehr
+    // (E-502), und früh und spät gelten nach der Uhr der Stadt (E-635).
+    final String? note = switch (medal.key) {
+      'collector' => 'medal.collectorNote',
+      'earlybird' => 'medal.earlybirdNote',
+      'nightowl' => 'medal.nightowlNote',
+      _ => null,
+    };
     return SafeArea(
       child: SingleChildScrollView(
         key: MedalSection.sheetKey,
@@ -372,7 +388,7 @@ Future<void> _showMedalSheet(
                     children: <Widget>[
                       Semantics(
                         header: true,
-                        child: Text(
+                        child: WholeWordText(
                           MedalLook.name(strings, medal),
                           style: FactTypography.heading.copyWith(
                             fontSize: 20,
@@ -381,13 +397,17 @@ Future<void> _showMedalSheet(
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      WholeWordText(
                         strings
                             .text(
                               'medal.detailNow',
                               params: <String, String>{
                                 'value': '${medal.value}',
-                                'unit': unit,
+                                'unit': MedalLook.unit(
+                                  strings,
+                                  medal,
+                                  medal.value,
+                                ),
                               },
                             )
                             .trimRight(),
@@ -403,7 +423,7 @@ Future<void> _showMedalSheet(
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 14, 0, 12),
-              child: Text(
+              child: WholeWordText(
                 strings.text('medal.intro'),
                 style: FactTypography.bodyText.copyWith(
                   fontSize: 14,
@@ -412,11 +432,11 @@ Future<void> _showMedalSheet(
                 ),
               ),
             ),
-            if (medal.key == 'collector')
+            if (note != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  strings.text('medal.collectorNote'),
+                child: WholeWordText(
+                  strings.text(note),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 14,
                     color: colors.ink3Text,
@@ -428,7 +448,11 @@ Future<void> _showMedalSheet(
               _TierRow(
                 tier: tier,
                 threshold: medal.thresholds[tier.index],
-                unit: unit,
+                unit: MedalLook.unit(
+                  strings,
+                  medal,
+                  medal.thresholds[tier.index],
+                ),
                 reached: medal.reached(tier.index),
                 strings: strings,
               ),
@@ -485,7 +509,7 @@ class _TierRow extends StatelessWidget {
             decoration: BoxDecoration(color: tierColor, shape: BoxShape.circle),
           ),
           Expanded(
-            child: Text(
+            child: WholeWordText(
               MedalLook.tierNameOf(strings, tier),
               style: FactTypography.heading.copyWith(
                 fontSize: 15,
@@ -493,7 +517,7 @@ class _TierRow extends StatelessWidget {
               ),
             ),
           ),
-          Text(
+          WholeWordText(
             '$threshold $unit'.trimRight(),
             style: FactTypography.bodyText.copyWith(
               fontSize: 14,
@@ -505,7 +529,7 @@ class _TierRow extends StatelessWidget {
             child: ExcludeSemantics(
               child: SizedBox(
                 width: 24,
-                child: Text(
+                child: WholeWordText(
                   reached ? '✓' : '·',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -561,6 +585,7 @@ class _CityExpertsState extends State<_CityExperts> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Semantics(
+              container: true,
               expanded: _open,
               child: InkWell(
                 key: MedalSection.citiesToggleKey,
@@ -581,7 +606,7 @@ class _CityExpertsState extends State<_CityExperts> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(
+                            WholeWordText(
                               strings.text('medal.cityTitle'),
                               style: FactTypography.heading.copyWith(
                                 fontSize: 16,
@@ -589,7 +614,7 @@ class _CityExpertsState extends State<_CityExperts> {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            WholeWordText(
                               started.isEmpty
                                   ? strings.text('medal.cityNoneYet')
                                   : strings.plural(
@@ -627,7 +652,7 @@ class _CityExpertsState extends State<_CityExperts> {
             if (_open) ...<Widget>[
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                child: Text(
+                child: WholeWordText(
                   strings.text(
                     'medal.citySub',
                     params: <String, String>{'pct': '${board.citySteps.last}'},
@@ -643,6 +668,7 @@ class _CityExpertsState extends State<_CityExperts> {
                 _CityRow(city: city, board: board, strings: strings),
               if (untouched.isNotEmpty) ...<Widget>[
                 Semantics(
+                  container: true,
                   expanded: _moreOpen,
                   child: Material(
                     color: colors.surface3,
@@ -662,7 +688,7 @@ class _CityExpertsState extends State<_CityExperts> {
                           children: <Widget>[
                             const ExcludeSemantics(child: Text('🧭')),
                             Expanded(
-                              child: Text(
+                              child: WholeWordText(
                                 strings.plural(
                                   'medal.cityMoreN',
                                   untouched.length,
@@ -703,7 +729,7 @@ class _CityExpertsState extends State<_CityExperts> {
                                   BorderSide(color: colors.border2),
                                 ),
                               ),
-                              child: Text(
+                              child: WholeWordText(
                                 '${city.nameIn(language)} · ${city.total}',
                                 style: FactTypography.heading.copyWith(
                                   fontSize: 13,
@@ -755,6 +781,24 @@ class _CityRow extends StatelessWidget {
           params: <String, String>{'pct': '$next'},
         ),
     ].join(' · ');
+    final bool isLarge = _isLarge(context);
+    final Widget seal = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: const BoxDecoration(
+        color: Color(0x29D4A017),
+        borderRadius: BorderRadius.all(Radius.circular(999)),
+        border: Border.fromBorderSide(BorderSide(color: Color(0x99D4A017))),
+      ),
+      child: WholeWordText(
+        '🏅 ${strings.text('medal.seal')}',
+        style: FactTypography.heading.copyWith(
+          fontSize: 12,
+          color: Theme.of(context).brightness == Brightness.light
+              ? const Color(0xFF7A5A00)
+              : const Color(0xFFF6DD84),
+        ),
+      ),
+    );
     return Container(
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -775,7 +819,8 @@ class _CityRow extends StatelessWidget {
                 width: 3,
               ),
             ),
-            child: Text(
+            // Fester Kreis: die Zahl wächst nur, bis sie ihn füllt.
+            child: WholeWordText(
               '${city.percent}%',
               style: FactTypography.heading.copyWith(
                 fontSize: 12,
@@ -787,7 +832,7 @@ class _CityRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
+                WholeWordText(
                   city.nameIn(strings.language.code),
                   style: FactTypography.heading.copyWith(
                     fontSize: 15,
@@ -795,7 +840,7 @@ class _CityRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                WholeWordText(
                   line,
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 13,
@@ -803,29 +848,14 @@ class _CityRow extends StatelessWidget {
                     height: 1.35,
                   ),
                 ),
+                if (city.sealed && isLarge) ...<Widget>[
+                  const SizedBox(height: 6),
+                  seal,
+                ],
               ],
             ),
           ),
-          if (city.sealed)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: const BoxDecoration(
-                color: Color(0x29D4A017),
-                borderRadius: BorderRadius.all(Radius.circular(999)),
-                border: Border.fromBorderSide(
-                  BorderSide(color: Color(0x99D4A017)),
-                ),
-              ),
-              child: Text(
-                '🏅 ${strings.text('medal.seal')}',
-                style: FactTypography.heading.copyWith(
-                  fontSize: 12,
-                  color: Theme.of(context).brightness == Brightness.light
-                      ? const Color(0xFF7A5A00)
-                      : const Color(0xFFF6DD84),
-                ),
-              ),
-            ),
+          if (city.sealed && !isLarge) seal,
         ],
       ),
     );
