@@ -1319,7 +1319,6 @@ class _MapPageState extends ConsumerState<MapPage> {
       ref,
       factId: id,
       fix: fix,
-      isMounted: () => mounted,
       messenger: ScaffoldMessenger.maybeOf(context),
     );
   }

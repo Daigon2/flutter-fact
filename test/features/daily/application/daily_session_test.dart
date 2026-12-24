@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
@@ -86,6 +88,63 @@ void main() {
       await c.read(dailySessionProvider(guestKey).notifier).skip();
       await settle();
       expect(c.read(readDaysProvider), hasLength(1));
+    });
+  });
+
+  group('wer das Blatt vor der Antwort schließt (E-631)', () {
+    Future<ProviderContainer> answerAndLeave(DailyKey key) async {
+      final ProviderContainer c = container(account: key.account)
+        ..listen(dailyFeedProvider(key), (_, _) {});
+      final ProviderSubscription<DailySessionState> page = c.listen(
+        dailySessionProvider(key),
+        (_, _) {},
+      );
+      await settle();
+      final Completer<void> answer = server.hold = Completer<void>();
+      unawaited(c.read(dailySessionProvider(key).notifier).choose('c2'));
+      await settle();
+      page.close();
+      await settle();
+      server.excludes.clear();
+      answer.complete();
+      await settle();
+      return c;
+    }
+
+    test('hat als Gast trotzdem geantwortet und gelesen', () async {
+      final ProviderContainer c = await answerAndLeave(guestKey);
+      expect(guestStore.read().single.storyId, 'h');
+      expect(c.read(readDaysProvider), hasLength(1));
+      expect(server.excludes, isNotEmpty, reason: 'der Ballon lädt neu');
+      expect(c.exists(dailySessionProvider(guestKey)), isFalse);
+    });
+
+    test('hat mit Konto den Tag für die Serie', () async {
+      final ProviderContainer c = await answerAndLeave(accountKey);
+      expect(c.read(readDaysProvider), hasLength(1));
+      expect(server.excludes, isNotEmpty, reason: 'der Ballon lädt neu');
+    });
+
+    test('schenkt den Tag nicht dem nächsten Konto', () async {
+      String? account = accountKey.account;
+      final ProviderContainer c = ProviderContainer(
+        overrides: [
+          dailyRepositoryProvider.overrideWithValue(server),
+          dailyGuestStoreProvider.overrideWithValue(guestStore),
+          dailyAccountProvider.overrideWith((ref) => account),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(dailySessionProvider(accountKey), (_, _) {});
+      await settle();
+      final Completer<void> answer = server.hold = Completer<void>();
+      unawaited(c.read(dailySessionProvider(accountKey).notifier).choose('c2'));
+      await settle();
+      account = 'konto-b';
+      c.invalidate(dailyAccountProvider);
+      answer.complete();
+      await settle();
+      expect(c.read(readDaysProvider), isEmpty);
     });
   });
 

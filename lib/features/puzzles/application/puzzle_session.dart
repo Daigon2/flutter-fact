@@ -237,6 +237,9 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
           );
     _openAttempt = attempt;
     _emit(isSubmitting: true, clearFailure: true, clearResult: true);
+    final Object standing = ref
+        .read(progressProvider(key.account).notifier)
+        .standing;
     try {
       final PuzzleAnswerResult result = await ref
           .read(puzzleRepositoryProvider)
@@ -256,6 +259,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
             coinBalance: result.coinBalance,
             xp: result.xp,
             score: result.score,
+            sentAt: standing,
           );
       final bool usedAttempt = !result.correct && !result.alreadySolved;
       _emit(

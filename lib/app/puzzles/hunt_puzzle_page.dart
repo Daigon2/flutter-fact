@@ -197,7 +197,6 @@ class _HuntPuzzlePageState extends ConsumerState<HuntPuzzlePage> {
       ref,
       factId: factId.value,
       fix: ref.read(userLocationProvider).fix,
-      isMounted: () => mounted,
       messenger: ScaffoldMessenger.maybeOf(context),
       onConfirmed: (CollectOutcome outcome) => reportDetached(
         hunt.addFactCoins(factId.value, outcome.creditedCoins),

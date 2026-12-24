@@ -561,7 +561,6 @@ class _FactDetail extends StatelessWidget {
             ref,
             factId: factId,
             fix: fix,
-            isMounted: () => context.mounted,
             messenger: ScaffoldMessenger.maybeOf(context),
             // P129b, P130: jetzt darf man hier auch schreiben und fragen.
             onConfirmed: (_) {

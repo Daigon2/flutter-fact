@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fact_app/app/puzzles/hunt_puzzle_page.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -161,6 +163,31 @@ void main() {
     await answer(tester, '16');
 
     expect(run().coinsEarned, 7);
+  });
+
+  testWidgets('E-631: wer weitergeht, bevor der Server das Sammeln bestätigt, '
+      'sieht die Coins trotzdem', (tester) async {
+    newContainer();
+    await container.read(huntRunProvider.notifier).start(_plan);
+    final ProviderSubscription<ProgressSnapshot?> shown = container.listen(
+      knownProgressProvider,
+      (_, _) {},
+    );
+    repository.onSubmit = (_) async => right();
+    final Completer<void> server = collection.hold = Completer<void>();
+    await pumpStop(tester, 0);
+    await answer(tester, '16');
+    final int before = shown.read()!.coinBalance;
+    expect(before, isNot(100));
+
+    await tester.tap(find.byKey(HuntPuzzlePage.nextKey));
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(shown.read()!.coinBalance, before);
+    server.complete();
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(shown.read()!.coinBalance, 100);
+    expect(run().stops[0].coinsEarned, 20);
   });
 
   testWidgets('falsch ohne Rest: verpasst, den Fakt gibt es trotzdem', (
@@ -363,9 +390,13 @@ class _Collection implements CollectionRepository {
   int coins = 10;
   final List<int> factIds = <int>[];
 
+  /// Hält die Antwort auf, solange gesetzt.
+  Completer<void>? hold;
+
   @override
   Future<CollectOutcome> collect(CollectAttempt attempt) async {
     factIds.add(attempt.factId);
+    await hold?.future;
     return CollectOutcome(
       factId: attempt.factId,
       confirmedAtUtc: attempt.measuredAtUtc,
