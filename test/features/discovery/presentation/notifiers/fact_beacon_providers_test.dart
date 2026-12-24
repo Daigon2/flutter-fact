@@ -267,7 +267,7 @@ void main() {
       await Future<void>.delayed(factBeaconSpeechDelay);
       await pumpEventQueue();
 
-      expect(speech.spoken.single, "Alter Peter, 40 metres, at 12 o'clock.");
+      expect(speech.spoken.single, 'Alter Peter, 40 metres, at 12 o’clock.');
     });
 
     test('auf Englisch geht das englische Kennzeichen mit', () async {

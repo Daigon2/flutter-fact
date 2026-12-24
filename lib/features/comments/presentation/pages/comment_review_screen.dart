@@ -4,7 +4,9 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/chip_label.dart';
 import 'package:fact_app/core/widgets/keyboard_scroll_padding.dart';
+import 'package:fact_app/core/widgets/labelled_field.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/comments/application/comment_providers.dart';
 import 'package:fact_app/features/comments/application/comment_review.dart';
@@ -150,11 +152,12 @@ class _CommentReviewScreenState extends ConsumerState<CommentReviewScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Wrap(
         spacing: 8,
+        runSpacing: 4,
         children: <Widget>[
           for (final CommentQueue queue in CommentQueue.values)
             ChoiceChip(
               key: CommentReviewScreen.queueKey(queue),
-              label: Text(strings.text('comments.review.${queue.name}')),
+              label: ChipLabel(strings.text('comments.review.${queue.name}')),
               selected: queue == _queue,
               onSelected: (_) => setState(() => _queue = queue),
               showCheckmark: false,
@@ -499,21 +502,23 @@ class _ReasonSheetState extends ConsumerState<_ReasonSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            TextField(
-              key: CommentReviewScreen.noteKey,
-              controller: _note,
-              onChanged: (_) => setState(() {}),
-              minLines: 2,
-              maxLines: 5,
-              scrollPadding: keyboardScrollPadding(context),
-              style: FactTypography.bodyText.copyWith(color: colors.ink),
-              decoration: InputDecoration(
-                labelText: strings.text('comments.review.note'),
-                border: const OutlineInputBorder(),
-                counterText: '$_length/$commentNoteMaxLength',
-                counterStyle: FactTypography.bodyText.copyWith(
-                  fontSize: 12.5,
-                  color: isTooLong ? colors.redText : colors.ink2,
+            LabelledField(
+              label: strings.text('comments.review.note'),
+              field: TextField(
+                key: CommentReviewScreen.noteKey,
+                controller: _note,
+                onChanged: (_) => setState(() {}),
+                minLines: 2,
+                maxLines: 5,
+                scrollPadding: keyboardScrollPadding(context),
+                style: FactTypography.bodyText.copyWith(color: colors.ink),
+                decoration: InputDecoration(
+                  border: const OutlineInputBorder(),
+                  counterText: '$_length/$commentNoteMaxLength',
+                  counterStyle: FactTypography.bodyText.copyWith(
+                    fontSize: 12.5,
+                    color: isTooLong ? colors.redText : colors.ink2,
+                  ),
                 ),
               ),
             ),

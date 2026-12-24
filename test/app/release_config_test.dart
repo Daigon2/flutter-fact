@@ -63,6 +63,23 @@ void main() {
   });
 
   group('Android, Sicherung des Handys (P121, E-692)', () {
+    test('Q8: für Fotos braucht die App auf Android kein Recht (P127)', () {
+      final String manifest = read('android/app/src/main/AndroidManifest.xml');
+      final Set<String> rights = <String>{
+        for (final RegExpMatch match in RegExp(
+          'uses-permission android:name="android.permission.([A-Z_]+)"',
+        ).allMatches(manifest))
+          match.group(1)!,
+      };
+      // Stünde `CAMERA` hier, verlangte `image_picker` eine Erlaubnis. Ohne den
+      // Eintrag öffnet es einfach die Kamera-App.
+      expect(rights, <String>{
+        'INTERNET',
+        'ACCESS_FINE_LOCATION',
+        'ACCESS_COARSE_LOCATION',
+      });
+    });
+
     test('die App lässt sich nicht sichern', () {
       final String manifest = read('android/app/src/main/AndroidManifest.xml');
       expect(manifest, contains('android:allowBackup="false"'));
@@ -167,11 +184,10 @@ void main() {
       expect(plist, isNot(contains('NSUserTrackingUsageDescription')));
     });
 
-    test('ein Bild lässt sich sichern, gelesen werden Fotos nicht (P131f)', () {
+    test('ein Bild lässt sich sichern (P131f)', () {
       // „Bild sichern“ im Teilen-Menü beendet die App, wenn der Satz fehlt.
       const String key = 'NSPhotoLibraryAddUsageDescription';
       expect(plist, contains('<key>$key</key>'));
-      expect(plist, isNot(contains('NSPhotoLibraryUsageDescription')));
       for (final String lang in <String>['de', 'en']) {
         expect(
           read('ios/Runner/$lang.lproj/InfoPlist.strings'),
@@ -179,6 +195,42 @@ void main() {
           reason: lang,
         );
       }
+    });
+
+    test('eigene Fotos: Kamera und Auswahl, sonst nichts (P127)', () {
+      for (final String key in <String>[
+        'NSCameraUsageDescription',
+        // Die App fragt das nie. Apple verlangt den Satz, weil `image_picker`
+        // die Schnittstelle enthält.
+        'NSPhotoLibraryUsageDescription',
+      ]) {
+        String? german;
+        for (final String lang in <String>['de', 'en']) {
+          final String? text = RegExp(
+            '"$key" = "([^"]+)";',
+          ).firstMatch(read('ios/Runner/$lang.lproj/InfoPlist.strings'))?[1];
+          expect(text, isNotNull, reason: '$lang $key');
+          if (lang == 'de') {
+            german = text;
+          } else {
+            expect(text, isNot(german));
+            expect(plist, contains('<key>$key</key>'));
+            expect(plist, contains('<string>$text</string>'));
+          }
+        }
+      }
+      // Fotos haben keinen Ton.
+      expect(plist, isNot(contains('NSMicrophoneUsageDescription')));
+    });
+
+    test('der Fotoordner kommt nicht in die iCloud-Sicherung (P127)', () {
+      final String swift = read('ios/Runner/AppDelegate.swift');
+      expect(swift, contains('fact/photo_backup'));
+      expect(swift, contains('isExcludedFromBackup = true'));
+      expect(
+        read('lib/services/photos/device_photo_files.dart'),
+        contains("'fact/photo_backup'"),
+      );
     });
 
     test('Deutsch und Englisch sind als Sprachen angemeldet', () {

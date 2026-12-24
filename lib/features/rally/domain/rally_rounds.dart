@@ -60,7 +60,7 @@ abstract interface class RallyRounds {
   Stream<RoundUpdate> watch(RoundId id);
 }
 
-/// Die Voreinstellung ohne Server: Jeder Aufruf sagt [RallyUnavailable].
+/// Die Voreinstellung ohne Server: Jeder Aufruf sagt [RallySwitchedOff].
 const RallyRounds unavailableRallyRounds = _UnavailableRallyRounds();
 
 class _UnavailableRallyRounds implements RallyRounds {
@@ -68,11 +68,11 @@ class _UnavailableRallyRounds implements RallyRounds {
 
   @override
   Future<RoundPreview> preview(RoundCode code) async =>
-      throw const RallyUnavailable();
+      throw const RallySwitchedOff();
 
   @override
   Future<RoundSnapshot> open(RoundRequest request, String operationId) async =>
-      throw const RallyUnavailable();
+      throw const RallySwitchedOff();
 
   @override
   Future<RoundSnapshot> join(
@@ -80,19 +80,19 @@ class _UnavailableRallyRounds implements RallyRounds {
     String name,
     String operationId, {
     bool leaveOther = false,
-  }) async => throw const RallyUnavailable();
+  }) async => throw const RallySwitchedOff();
 
   @override
-  Future<RoundSnapshot?> current() async => throw const RallyUnavailable();
+  Future<RoundSnapshot?> current() async => throw const RallySwitchedOff();
 
   @override
   Future<RoundReply> act(
     RoundId id,
     RoundAction action,
     String operationId,
-  ) async => throw const RallyUnavailable();
+  ) async => throw const RallySwitchedOff();
 
   @override
   Stream<RoundUpdate> watch(RoundId id) =>
-      Stream<RoundUpdate>.error(const RallyUnavailable());
+      Stream<RoundUpdate>.error(const RallySwitchedOff());
 }

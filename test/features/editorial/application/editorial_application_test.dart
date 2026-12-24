@@ -50,7 +50,8 @@ void main() {
 
   EditorialDecisions decisions() =>
       container.read(editorialDecisionsProvider.notifier);
-  List<StoryDecision> entries() => container.read(editorialDecisionsProvider);
+  List<EditorialDecision> entries() =>
+      container.read(editorialDecisionsProvider);
   StoryWorks works() => container.read(storyWorksProvider.notifier);
 
   Future<OpenStories> load() {
@@ -157,7 +158,7 @@ void main() {
     testWidgets('Rückgängig: nichts war je unterwegs', (tester) async {
       decisions().giveBack(openStory(), 'Woher?');
       await tester.pump(const Duration(seconds: 5));
-      expect(decisions().undo('op1')?.id, 's1');
+      expect(decisions().undo('op1'), isTrue);
       await tester.pump(const Duration(minutes: 1));
       expect(server.returned, isEmpty);
       expect(entries(), isEmpty);
@@ -166,7 +167,7 @@ void main() {
     testWidgets('danach ist es zu spät', (tester) async {
       decisions().giveBack(openStory(), 'Woher?');
       await tester.pump(const Duration(seconds: 11));
-      expect(decisions().undo('op1'), isNull);
+      expect(decisions().undo('op1'), isFalse);
       expect(entries(), hasLength(1));
     });
 
@@ -266,7 +267,7 @@ void main() {
       server.failWith = EditorialFailureKind.incomplete;
       decisions().giveBack(openStory(), 'Woher?');
       await tester.pump(const Duration(seconds: 11));
-      expect(decisions().undo('op1')?.id, 's1');
+      expect(decisions().undo('op1'), isTrue);
       expect(entries(), isEmpty);
     });
 
@@ -282,7 +283,7 @@ void main() {
         container.read(openStoriesProvider('anna')).value?.stories,
         isEmpty,
       );
-      expect(decisions().undo('op1'), isNull, reason: 'nichts zu holen');
+      expect(decisions().undo('op1'), isFalse, reason: 'nichts zu holen');
     });
 
     testWidgets('Rolle entzogen: danach steht es auch auf der Seite', (

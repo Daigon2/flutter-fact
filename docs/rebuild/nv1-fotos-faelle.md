@@ -201,6 +201,12 @@ G10: Nur einer der drei Standpunkt-Werte gesetzt: abgelehnt.
 Freigabe. E3: Foto zuerst frei: unsichtbar bis zum Text. E4: ausgeblendetes Foto wiederhergestellt oder entfernt. E5: Gast tippt „Melden“:
 Anmelden oder Support-Adresse. E6: zwei Leute entscheiden gleichzeitig: der zweite bekommt 40001 und den neuen Stand.
 
+**F14, Kopf der Geschichte und Meldeblatt.** A1: Bild der Redaktion vor Nutzerfoto vor Stadtbild vor Farbband. A2: Name nur vom Server,
+sonst „Foto aus der Community“. A3: Vorlesetext in der Sprache der App. A4: Blatt steht vor, während und nach dem Laden an derselben
+Stelle, auch bei Schrift 3,0. A5: offline, Datei weg oder kaputt: bisheriges Bild, keine Meldung. A6: Server ohne die Funktion: eine
+Anfrage bis zum nächsten Start. A7: dringend gemeldet, auch mit weggewischtem Blatt oder verlorener Antwort: Foto weg, Geschichte bleibt.
+A8: Kontowechsel und Block: erst die neue Antwort zählt. A9: Schalter aus: keine Anfrage, derselbe Kopf.
+
 **F12, Kommandozeile mit erfundenen Dateien.** W1 bis W8, jeweils abgelehnt mit Grund und Dateinamen: Ausschnitt fehlt, Toleranz fehlt, Fläche
 zu groß, Alternativtext fehlt, Liste unter fünf, Lizenz ohne Bearbeitung oder nur für die USA gemeinfrei, Standpunkt auf der Fahrbahn,
 Fotoaufgabe. W9: zweimal eingespielt ergibt ein Bild. W10: abgebrochen und wiederholt ergibt denselben Stand.

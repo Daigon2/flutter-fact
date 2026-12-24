@@ -394,8 +394,11 @@ class RoundActionsNotifier extends Notifier<RoundActions> {
   void _hold(RallyFailure failure) {
     state = state._with(isHeld: true);
     _retry?.cancel();
-    // Eine zu alte App bekommt auch in 15 Sekunden keine andere Antwort.
-    if (failure is! RallyUpdateRequired && ref.read(appForegroundProvider)) {
+    // Eine zu alte App bekommt auch in 15 Sekunden keine andere Antwort, eine
+    // ausgeschaltete Rallye ebenso wenig. Ihr nächster Stand weckt uns.
+    if (failure is! RallyUpdateRequired &&
+        failure is! RallySwitchedOff &&
+        ref.read(appForegroundProvider)) {
       _retry = Timer(RoundRules.retryOffline, _kick);
     }
   }

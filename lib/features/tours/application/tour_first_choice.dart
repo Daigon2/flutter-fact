@@ -6,7 +6,6 @@ import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
-import 'package:fact_app/features/tours/application/tour_candidates.dart';
 import 'package:fact_app/features/tours/application/tour_city.dart';
 import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
@@ -31,7 +30,8 @@ final tourChoiceStoreForAccountProvider =
 typedef TourFirstChoice = ({bool wantsHighlights, Set<FactTopic> topics});
 
 /// Womit das Blatt aufgeht: mit der letzten Wahl, soweit die Stadt sie hergibt.
-/// Beim ersten Rundgang mit Highlights, wenn genug in der Nähe sind.
+/// Beim ersten Rundgang mit Highlights, wenn sie allein für einen reichen.
+/// Sind es weniger, lassen sie sich trotzdem wählen.
 ///
 /// Nur aufrufen, wenn die Fakten da sind.
 TourFirstChoice tourFirstChoice(Ref ref) {
@@ -54,21 +54,23 @@ TourFirstChoice tourFirstChoice(Ref ref) {
   );
 }
 
-/// Ohne brauchbare Ortung zählt die ganze Stadt, und die hat genug.
+/// Ob in der Nähe [tourMinStops] Highlights liegen. Ohne brauchbare Ortung
+/// zählt die ganze Stadt.
 bool _hasHighlightsAround(Ref ref) {
   final TourFix? fix = ref.read(tourFixProvider);
-  if (fix == null || !fix.canStartAt(ref.read(tourClockProvider)())) {
-    return true;
-  }
-  final MapPosition here = fix.position;
+  final MapPosition? here =
+      fix != null && fix.canStartAt(ref.read(tourClockProvider)())
+      ? fix.position
+      : null;
   final Set<FactId> highlights = ref.read(tourHighlightIdsProvider);
   return ref
-          .read(tourCandidatesProvider)
+          .read(tourCityStoriesProvider)
           .where(
             (Fact fact) =>
                 highlights.contains(fact.id) &&
-                here.distanceInMetersTo(tourStopPosition(fact)) <=
-                    tourHighlightsAroundInMeters,
+                (here == null ||
+                    here.distanceInMetersTo(tourStopPosition(fact)) <=
+                        tourHighlightsAroundInMeters),
           )
           .take(tourMinStops)
           .length ==

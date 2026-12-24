@@ -17,6 +17,7 @@ import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/ended_session_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/sign_out_notifier.dart';
+import 'package:fact_app/services/photos/photo_providers.dart';
 import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -25,6 +26,7 @@ import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthClientOptions, SupabaseClient;
 
+import '../../features/creator/fake_photos.dart';
 import '../../features/identity/fake_auth_repository.dart';
 import '../../support/active_hunt_fixtures.dart';
 
@@ -55,8 +57,10 @@ void main() {
         ).where(
           (Override override) =>
               override.origin != authRepositoryProvider &&
+              override.origin != photoFilesProvider &&
               override.origin != readClockProvider,
         ),
+        photoFilesProvider.overrideWithValue(FakePhotoFiles()),
         supabaseClientProvider.overrideWithValue(client),
         authRepositoryProvider.overrideWithValue(auth),
         readClockProvider.overrideWithValue(() => DateTime(2026, 12, 24, 12)),

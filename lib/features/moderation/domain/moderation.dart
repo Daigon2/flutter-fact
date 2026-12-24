@@ -107,6 +107,34 @@ final class CommentTarget extends ModerationTarget {
   int get hashCode => Object.hash(CommentTarget, commentId);
 }
 
+/// Das Nutzerfoto an einer Geschichte (P127, F14). Es hat eine eigene Meldung:
+/// wer erst die Geschichte meldet, muss danach noch sagen können, dass er auf
+/// dem Foto zu sehen ist. Blockieren gibt es dazu nicht, das steht unter der
+/// Geschichte.
+final class PhotoTarget extends ModerationTarget {
+  /// Das Foto [photoId].
+  const PhotoTarget(this.photoId);
+
+  /// Die Kennung des Fotos.
+  final String photoId;
+
+  @override
+  BlockScope get scope => BlockScope.stories;
+
+  @override
+  String get wireType => 'photo';
+
+  @override
+  String get wireId => photoId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PhotoTarget && other.photoId == photoId;
+
+  @override
+  int get hashCode => Object.hash(PhotoTarget, photoId);
+}
+
 /// Ein eigener Block, wie der Server ihn nennt (P98).
 sealed class BlockedEntry {
   const BlockedEntry({required this.blockId});
@@ -158,6 +186,12 @@ final class BlockedStoryAuthor extends BlockedEntry {
 
 /// Die Gründe, die der Server annimmt, in der Reihenfolge der Auswahl.
 enum ReportReason {
+  /// Die meldende Person ist auf dem Foto. Nur für Fotos, blendet es aus.
+  depictsMe('depicts_me'),
+
+  /// Das Foto gehört der meldenden Person. Nur für Fotos, blendet es aus.
+  myPhoto('my_photo'),
+
   /// Beleidigend, hetzerisch oder herabsetzend.
   offensive('offensive'),
 
@@ -176,7 +210,8 @@ enum ReportReason {
   /// Gibt sich als jemand anderes aus, etwa als FACT-Team.
   impersonation('impersonation'),
 
-  /// Was dort steht, stimmt nicht (P121, E-657). Nur für Geschichten.
+  /// Was dort steht, stimmt nicht (P121, E-657). Nur für Geschichten, und für
+  /// Fotos, die einen anderen Ort zeigen.
   incorrect('incorrect'),
 
   /// Etwas anderes.
@@ -222,6 +257,17 @@ enum ReportReason {
           impersonation,
           other,
         ],
+        PhotoTarget() => const <ReportReason>[
+          depictsMe,
+          myPhoto,
+          incorrect,
+          offensive,
+          sexual,
+          violence,
+          spam,
+          personalData,
+          other,
+        ],
       };
 }
 
@@ -235,6 +281,9 @@ enum ReportOutcome {
 
   /// Dieses Konto hatte das Ziel schon gemeldet, die Meldung ist noch offen.
   alreadyReported,
+
+  /// Angekommen, und das Foto ist jetzt für alle ausgeblendet.
+  hidden,
 }
 
 /// Warum Melden oder Blockieren nicht ging.
