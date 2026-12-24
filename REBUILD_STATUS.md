@@ -6052,9 +6052,15 @@ eine Fundstelle.
 | E-751 | **Startorte ohne Entfernung standen zu hoch in ihrer Zeile.** | 3 | behoben (P133 S3) |
 | E-752 | **Die Karte zum Zeigen eines Orts sah aus wie eine fremde Karte.** Janek, 24.12.: Es gelten überall die Farben der Hauptkarte, nur die Straßen bleiben schmaler und die Namen sichtbar. | 2 | behoben |
 | E-753 | **Der Kartennachweis stand groß und dauerhaft auf jeder Karte.** Er zeigt jetzt fünf Sekunden „© OpenStreetMap · © OpenMapTiles“ und wird dann ein kleines „i“. Nur im Datenschutz genügt nicht, sagen die Regeln der OSM Foundation. Das „i“ der Bibliothek liegt außerhalb des Bildes; auf iOS ungeprüft. | 3 | behoben, iPhone ansehen |
+| E-754 | **Karten und Pillen standen 70 Punkte über der Tab-Leiste** (Janek, 24.12.). Die 70 sollten im Prototyp die Leiste überspringen, in der App ist ihre Höhe aber schon im Padding. Acht Stellen rechneten so, jetzt eine: 12 Punkte. Der Kartennachweis rückt über die Karte. | 2 | behoben |
 | E-755 | **Die Stoppliste nennt je Stück die Luftlinie, die Summe darüber gilt für den echten Weg.** Der Server gibt keine Längen je Teilstück zurück (P142). | 3 | offen, J269 |
 | E-760 | **Auf 320 × 568 mit Schrift 3,0 lief die Karte zum Fakt 6 px über**, schon vor P134. Ihre Handlung wächst jetzt bis 2,3. | 3 | behoben (P134) |
 | E-761 | **Ein weißer Ring allein verschwindet auf hellen Straßen und Häusern.** Um den Tageskreis liegt deshalb eine feine dunkle Linie, geprüft gegen jede Farbe beider Kartenstile. | 3 | behoben (P134) |
+| E-767 | **Beim Einreichen ist die Quelle freiwillig, die Freigabe verlangt eine.** Die Redaktion trägt sie nach. | 3 | behoben (P141) |
+| E-768 | **`42501` heißt am Server „keine Rolle“ und auch „Einreichung nicht zugänglich“.** Die App unterscheidet beides nur am Fehlertext. | 3 | offen, Hinweis an Dairen |
+| E-769 | **Der Server nennt die eigenen Rollen nicht.** Jedes normale Konto fragt deshalb einmal je Start vergeblich nach der Liste der Redaktion. | 3 | offen, D92 |
+| E-770 | **Flutter kürzt Beschriftungen in Chips und Feldern bei großer Schrift, und unser Prüfer sieht es bei Chips nicht.** In der Redaktion behoben, die Kommentarprüfung nutzt noch `ChoiceChip`. | 3 | teils behoben |
+| E-771 | **Zurückgezogen und neu eingereicht behält eine Geschichte ihre Kennung, nur `version` steigt.** Wer nur nach der Kennung filtert, versteckt sie. | 2 | behoben (P141) |
 | E-785 | **Reichte die Zeit nicht, nannte der Rundgang eine zu lange.** Er probierte nur 60, 90, 120, 180 und 240 Minuten; im Beispiel P7 genügen 40. | 3 | behoben (P133 S1) |
 | E-786 | **Kleine Städte haben kaum Highlights.** Ab acht Wikipedia-Sprachen bleiben in Passau 1, in Piran 2 und in Göttingen 3 empfohlene Orte. | 3 | offen (J262) |
 | E-790 | **Wurde der rote Knopf unter dem Finger gesperrt, blieb er eingedrückt** und warf eine Ausnahme. | 3 | behoben (P133 S2) |

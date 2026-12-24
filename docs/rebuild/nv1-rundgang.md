@@ -361,7 +361,7 @@ es bei Kontolöschung und Blockieren auf dem Server nichts Neues zu tun.
   payload conflict`, `40001 tour route state/version conflict`, `23514 approved complete text
   required in every app language`, `23514 route needs 3 to 20 published facts of its city`.
 
-**Fußweg über alle Stopps (D41, gebaut mit P142, noch nicht eingespielt):** `walking-route` nahm nur `from` und `to`. Ein Feld
+**Fußweg über alle Stopps (D41, gebaut mit P142, eingespielt am 24.12.2026):** `walking-route` nahm nur `from` und `to`. Ein Feld
 `stops` (1 bis 21 Punkte, sonst `400`, aufeinanderfolgende höchstens 10 km auseinander, sonst `422 too_far`) holte
 den ganzen Rundweg in **einer** Anfrage statt in bis zu zwölf. Bei 2000 freien Anfragen am Tag ist
 das der Unterschied zwischen rund 170 und 2000 Rundgängen, ohne Neuberechnungen. Zu prüfen

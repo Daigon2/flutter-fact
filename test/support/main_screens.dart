@@ -183,13 +183,14 @@ Future<ProviderContainer> showMainScreen(
   MapDailyInvite? Function(Ref ref)? dailyInvite,
   LocationService? location,
   TestRestorationData? restored,
+  double systemBottom = 24,
 }) async {
   holdPlatformViews(tester);
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1
-    ..padding = const FakeViewPadding(top: 24, bottom: 24)
-    ..viewPadding = const FakeViewPadding(top: 24, bottom: 24);
+    ..padding = FakeViewPadding(top: 24, bottom: systemBottom)
+    ..viewPadding = FakeViewPadding(top: 24, bottom: systemBottom);
   tester.platformDispatcher
     ..textScaleFactorTestValue = textScale
     ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
