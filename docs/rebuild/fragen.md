@@ -898,6 +898,16 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **Zu E-567:** In zwei von Janeks eigenen englischen Sätzen (P47) sind nur Wörter getauscht:
   „Your travel book keeps every story you've collected.“ und „Crack the clues, solve puzzles on
   the spot and collect stories as you go.“
+- **J195 Liste „Geschichten in der Nähe“ für Menschen, die nichts sehen?** Nahe Ballons lassen
+  sich jetzt vorlesen, weiter entfernte nicht. **Empfehlung:** ja, als eigener Schritt mit Skizze.
+- **J196 Soll der Knopf „Audio-Guide“ auf dem Startbild zeigen, dass er an ist?** **Empfehlung:**
+  ja, „Audio-Guide an“, und ein zweiter Tipp schaltet ihn aus.
+- **J197 „Spielen“ und „1/2“ im roten Kopf sind etwas blass** (4,2 zu 1 statt 4,5). **Empfehlung:**
+  mit P133 dunkler machen.
+- **J198 Der goldene Ballon hat für Vorlesehilfen keine Aktion**, und seine Blase kann unter der
+  Standort-Anzeige liegen. **Empfehlung:** mit dem goldenen Kreis lösen (P134).
+- **J199 Der Kartennachweis wächst ab 200 Prozent nur so weit, wie er Platz hat.**
+  **Empfehlung:** so lassen.
 - **J200 Lese-Serie nach dem Abmelden behalten?** Heute wird sie gelöscht, und der Dialog sagt es.
   **Empfehlung:** auf dem Handy unter dem Konto aufheben, dann ist sie nach dem Anmelden wieder
   da. Auf einem neuen Handy beginnt sie trotzdem bei null.

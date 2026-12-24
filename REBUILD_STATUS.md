@@ -5973,6 +5973,18 @@ eine Fundstelle.
 | E-603 | **Der Rückweg hätte den Standort genauer verraten als der Hinweg.** Der Start geht auf etwa zehn Meter gerundet an den Wegedienst, Ziele auf einen. Endet ein Rundgang am Start, wäre der genaue Punkt doch hinausgegangen. | 2 | behoben im Vorschlag P125 |
 | E-604 | **Ein Startpunkt, den nur der Server kennt, heißt nach einem Neustart „Punkt auf der Karte“.** `tourStartName` kennt nur die mitgelieferten. Tritt erst auf, wenn es Startpunkte auf dem Server gibt. | 3 | offen, P133 |
 | E-605 | **Archiviert die Redaktion alle Startpunkte einer Stadt, kommt die mitgelieferte Liste zurück.** Die App kann „leer“ nicht von „noch nicht gepflegt“ unterscheiden. | 3 | so gewollt, steht im Text für Dairen |
+| E-610 | **Zwei Layoutfehler bei großer Schrift**, gefunden beim Aufbau der Prüfbilder (mit E-611). | 3 | behoben (P121) |
+| E-612 | **Der Kartennachweis wuchs mit der Schrift und lag bei 200 Prozent über „Einsammeln“ und „Zum Kiosk“.** Er hat jetzt eine Höchsthöhe, und die Karten beginnen darüber. Die Lizenzangabe bleibt lesbar. | 1 | behoben (P121), J199 |
+| E-613 | **Die Karten von Jagd, Rundgang und Rallye konnten den ganzen Bildschirm verdecken.** Ein Stück Stadtkarte bleibt jetzt frei, der Inhalt rollt. | 2 | behoben (P121) |
+| E-614 | **Kiosk-Hinweis und Tageskarte schnitten bei großer Schrift Text ab** (mit E-615: Blase und Standort-Pille lagen übereinander). | 2 | behoben (P121) |
+| E-616 | **Nahe Ballons hatten für Vorlesehilfen weder Namen noch Aktion.** Sie nennen Kategorie, Entfernung und ob gesammelt. In der Jagd fehlt der Hook, er verriete das Ziel. | 1 | behoben (P121), J195 |
+| E-617 | **Weiße Schrift auf hellem Orange**, auf der Karte zum Ballon und auf „Pause“. | 2 | behoben (P121) |
+| E-618 | **Im Kiosk klebten Name, Preis und Knopf bei großer Schrift ineinander, und jeder Knopf hieß nur „Kaufen“.** Jetzt „Kaufen, Mütze“. | 2 | behoben (P121) |
+| E-619 | **Die Geschichte des Tages las sich vor wie ein einziger Schalter.** | 2 | behoben (P121) |
+| E-620 | **Lange Wörter brachen mitten im Wort um, auf fast jedem Bildschirm.** `WholeWordText` hält sie ganz und verkleinert nur, was sonst nicht passt. `main_screens_large_text_test.dart` prüft 37 Bildschirme bei 200 und 300 Prozent. | 2 | behoben (P121) |
+| E-621 | **Auswahl in der Jagd, Felder der Anmeldung und die Fläche hinter einem Blatt waren für Vorlesehilfen namenlos**, kleine Knöpfe zu klein zum Treffen. | 2 | behoben (P121) |
+| E-622 | **„Anmelden“ stand nach dem Registrieren weit unter dem Hinweis**, und beim Tippen auf „Groß“ sprang die Zeile weg. | 3 | behoben (P121) |
+| E-623 | **Nichts zeigte, dass eine Karte rollt.** Jetzt steht rechts ein Balken, und der wichtigste Knopf bleibt stehen. | 2 | behoben (P121) |
 | E-630 | **Ließ sich eine gespeicherte Jagd nicht fortsetzen, brach das Aufräumen in Testversionen ab**, und Beobachter hielten sie weiter für laufend. `ref.invalidate` lehnt einen Provider ab, der vom eigenen abhängt; jetzt über den Container. Im fertigen Build läuft diese Prüfung nicht. | 3 | behoben (P121) |
 | E-631 | **Tippte man in der Jagd weiter, bevor der Server das Sammeln bestätigt hatte, zeigte die App 50 Coins und 10 XP zu wenig**, bis zur nächsten Belohnung. Das Ergebnis hing an der Seite, die es abgeschickt hatte. Jetzt gehört es zum Konto, und ein älteres Lesen überschreibt keine neuere Buchung. Dasselbe Muster steckte in Rätsel, Rallye und Geschichte des Tages. | 2 | behoben (P121) |
 | E-632 | **Eine Jagd von gestern versteckte die Geschichte des Tages.** Nach drei Stunden Pause oder am neuen Tag nicht mehr. | 2 | behoben (P121) |
