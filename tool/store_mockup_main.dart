@@ -55,34 +55,27 @@ const FactCity _munich = FactCity(
   serverSlug: 'muenchen',
 );
 
-/// Wo die Figur auf der Karte steht: 61 m vor dem Ballon am Viktualienmarkt.
+/// Wo die Figur auf der Karte steht: auf dem Marienplatz, wie in den Aufnahmen
+/// der Karte. Der nächste Ballon ist das Rathaus, 63 m entfernt.
 ///
-/// Der ist damit der nächste. Näher dran legte die App schon die Karte zum
-/// Einsammeln über das Bild.
-final DevicePosition phoneMapStandpoint = DevicePosition(
-  latitude: 48.134774,
-  longitude: 11.575788,
-  accuracyInMeters: 6,
-  measuredAtUtc: storeNow,
-);
-
-/// Wo die Figur auf dem Kartenbild des Tablets steht: auf dem Marienplatz, das
-/// Rathaus mit dem Glockenspiel ist der nächste Ballon.
-final DevicePosition tabletMapStandpoint = DevicePosition(
+/// Näher dran legte die App schon die Karte zum Einsammeln über das Bild.
+final DevicePosition _mapStandpoint = DevicePosition(
   latitude: 48.13715,
   longitude: 11.57515,
   accuracyInMeters: 6,
   measuredAtUtc: storeNow,
 );
 
-/// Weitere Orte rund um den Viktualienmarkt, damit die Karte voll aussieht.
+/// Weitere Orte nördlich vom Marienplatz, damit die Karte voll aussieht.
+///
+/// `szene.js` malt ihre Ballons an diesen Stellen.
 ///
 /// Ort und Kategorie stehen so in den Beispieldaten des Projekts. Ihr Text ist
 /// auf keinem Bild zu sehen, deshalb trägt der Titel nur den Ortsnamen.
 final List<Fact> _moreMunich = <Fact>[
-  _place(102, 'hist', 48.1357, 11.5772, 'Schrannenhalle', _munich),
-  _place(103, 'arch', 48.13694, 11.577035, 'Altes Rathaus', _munich),
-  _place(104, 'myth', 48.135, 11.575, 'Weißwurstäquator', _munich),
+  _place(102, 'hist', 48.1394, 11.5757, 'Bayerischer Hof', _munich),
+  _place(103, 'arch', 48.1396, 11.5746, 'Fünf Höfe', _munich),
+  _place(104, 'kult', 48.1407, 11.575, 'Literaturhaus', _munich),
 ];
 
 /// Die anderen Bände im Regal: Städte, für die die App Farben und Einführung
@@ -182,14 +175,7 @@ Fact _place(
 ///
 /// Riverpod nimmt je Provider nur eine Ersetzung an. Die alte fällt deshalb
 /// heraus, erkannt an ihrem Namen in `toString`.
-///
-/// [mapStandpoint] ist der Ort der Figur auf der Karte, sonst
-/// [phoneMapStandpoint].
-List<Override> mockupOverrides(
-  StoreScene scene,
-  AppLanguage language, {
-  DevicePosition? mapStandpoint,
-}) {
+List<Override> mockupOverrides(StoreScene scene, AppLanguage language) {
   final List<int> collected = _collectedOn(scene);
   final Map<Object, Override> replaced = <Object, Override>{
     factRepositoryProvider: factRepositoryProvider.overrideWithValue(
@@ -210,7 +196,7 @@ List<Override> mockupOverrides(
     ),
     if (scene == StoreScene.map)
       locationServiceProvider: locationServiceProvider.overrideWithValue(
-        _MapLocation(mapStandpoint ?? phoneMapStandpoint),
+        _MapLocation(_mapStandpoint),
       ),
   };
   final List<Override> all = storeOverrides(

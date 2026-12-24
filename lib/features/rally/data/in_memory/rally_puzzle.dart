@@ -2,7 +2,6 @@
 library;
 
 import 'package:fact_app/features/rally/data/in_memory/answer_check.dart';
-import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
@@ -22,7 +21,7 @@ enum PuzzleGrading {
   /// Gezählt, ohne Angabe darf man sich um eins vertun.
   count,
 
-  /// Eine Schätzung. Nicht für den Schnellstart.
+  /// Eine Schätzung. Nicht für eine Runde, die Auflösung verriete die Lösung.
   estimate,
 
   /// Ein Foto. Nicht für eine Runde.
@@ -76,24 +75,7 @@ final class RallyPuzzle {
     this.expectedNumber,
     this.tolerance,
     this.isFindable = true,
-  }) : estimate = null;
-
-  /// Eine Schätzfrage, die die Leitung an den Ort eines Fakts geschrieben hat.
-  /// FACT selbst stellt in einer Runde keine (`nv1-rallye-faelle.md` 2.6).
-  const RallyPuzzle.ownEstimate({
-    required PlanNumber this.estimate,
-    required this.factId,
-    required this.cityId,
-    required this.point,
-    required this.texts,
-  }) : puzzleId = '',
-       versionId = '',
-       grading = PuzzleGrading.estimate,
-       type = 'schaetzung',
-       correctChoiceId = null,
-       expectedNumber = null,
-       tolerance = null,
-       isFindable = true;
+  });
 
   /// Das Rätsel über alle Fassungen hinweg. Ein Plan zeigt hierauf.
   final String puzzleId;
@@ -127,12 +109,6 @@ final class RallyPuzzle {
 
   /// So weit daneben gilt noch.
   final num? tolerance;
-
-  /// Der echte Wert einer eigenen Schätzfrage.
-  final PlanNumber? estimate;
-
-  /// Hat die Leitung die Frage geschrieben?
-  bool get isOwn => estimate != null;
 
   /// `false`, wenn die Redaktion es als unauffindbar markiert hat.
   final bool isFindable;
@@ -194,7 +170,8 @@ final class RallyPuzzle {
         }
         final num allowed =
             tolerance ?? (grading == PuzzleGrading.count ? 1 : 0);
-        return (given - expectedNumber!).abs() <= allowed;
+        // 1,4 liegt 0,1 neben 1,5, auch wenn das Fließkomma etwas mehr sagt.
+        return (given - expectedNumber!).abs() <= allowed + 1e-9;
       case PuzzleGrading.estimate || PuzzleGrading.photo:
         return null;
     }

@@ -4,7 +4,7 @@ import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 /// Die kleine Vorschau einer Ware, `screen-profil.jsx:550-594`.
 ///
@@ -102,6 +102,9 @@ SymbolColors kioskColorsOf(Color color, Color? second) => SymbolColors(
 bool _isPale(Color color) => color.computeLuminance() > 0.35;
 
 /// Ein Einband mit Rücken und Rahmenlinie.
+///
+/// Ein fast schwarzer verschwände im Dunkeln und bekommt dort eine helle
+/// Kante (E-877).
 class KioskBookCover extends StatelessWidget {
   /// Erzeugt ihn, [height] hoch.
   const KioskBookCover({
@@ -125,21 +128,31 @@ class KioskBookCover extends StatelessWidget {
     final Color line = _isPale(from)
         ? const Color(0x8C5C4A30)
         : const Color(0x99F6DD84);
+    final BorderRadius corners = BorderRadius.horizontal(
+      left: Radius.circular(height * 0.04),
+      right: Radius.circular(height * 0.09),
+    );
+    final bool needsEdge =
+        Theme.of(context).brightness == Brightness.dark &&
+        from.computeLuminance() < 0.05;
     return Container(
       width: height * 0.73,
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.horizontal(
-          left: Radius.circular(height * 0.04),
-          right: Radius.circular(height * 0.09),
-        ),
+        borderRadius: corners,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: <Color>[from, to],
         ),
       ),
+      foregroundDecoration: needsEdge
+          ? BoxDecoration(
+              borderRadius: corners,
+              border: Border.all(color: const Color(0x59FFFFFF)),
+            )
+          : null,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

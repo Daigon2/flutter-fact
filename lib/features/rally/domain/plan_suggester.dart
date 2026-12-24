@@ -92,12 +92,9 @@ List<StationFact> additionsFor(
   return <StationFact>[for (final (_, StationFact f) in fitting.take(most)) f];
 }
 
-/// Als wievielte Station (ab 1) [fact] den kleinsten Umweg macht.
-int bestPlaceFor(StationFact fact, RallyPlan plan, StationFacts facts) =>
-    math.min(
-      _detour(fact.point, _pathOf(plan, facts)).$2,
-      plan.stations.length + 1,
-    );
+/// Als wievielte Station (ab 1) ein Ort bei [at] den kleinsten Umweg macht.
+int bestPlaceFor(RoundPoint at, RallyPlan plan, StationFacts facts) =>
+    math.min(_detour(at, _pathOf(plan, facts)).$2, plan.stations.length + 1);
 
 /// Treffpunkt, Stationen, Ziel. Eine verschwundene Station zählt mit dem Ort
 /// davor, damit die Nummern stimmen.

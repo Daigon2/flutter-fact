@@ -31,6 +31,30 @@ void main() {
       expect(RoundAppointment(DateTime(2027, 1, 16)).daysFrom(today), -1);
     });
 
+    test('vorbei ist eine Uhrzeit, sobald sie schlägt, ein Tag erst am '
+        'nächsten (E-869)', () {
+      const PlannedRound round = PlannedRound(
+        settings: RoundSettings(title: 'x', teamCount: 2),
+        place: '',
+        cityOffset: Duration(hours: 1),
+      );
+      final DateTime cityNow = round.cityTimeAt(
+        DateTime.utc(2027, 1, 16, 18, 25, 59),
+      );
+      bool isPast(int day, [int? minute]) => RoundAppointment(
+        DateTime(2027, 1, day),
+        minuteOfDay: minute,
+      ).isPast(cityNow);
+
+      expect(isPast(16, 10 * 60), isTrue);
+      expect(isPast(16, 19 * 60 + 25), isTrue);
+      expect(isPast(16, 19 * 60 + 26), isFalse);
+      expect(isPast(16), isFalse);
+      expect(isPast(15), isTrue);
+      expect(isPast(15, 23 * 60), isTrue);
+      expect(isPast(17, 0), isFalse);
+    });
+
     test('der nächste zuerst, am selben Tag die ohne Uhrzeit zuletzt', () {
       final DateTime day = DateTime(2027, 5, 15);
       final RoundAppointment noon = RoundAppointment(day, minuteOfDay: 720);

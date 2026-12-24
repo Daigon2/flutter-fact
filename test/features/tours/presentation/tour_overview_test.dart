@@ -1,4 +1,5 @@
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/app_fonts.dart';
+import '../../../support/symbols.dart';
 import '../../../support/unbroken_words.dart';
 import '../fake_tour_walks.dart';
 import '../tour_answers.dart';
@@ -100,6 +102,28 @@ void main() {
           expect(long, findsNothing);
         }
         await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    testWidgets('J311: jeder Stopp trägt das Zeichen seiner Kategorie', (
+      tester,
+    ) async {
+      phone.facts = () async => <Fact>[
+        for (final (int i, FactCategory category)
+            in FactCategory.values.take(4).indexed)
+          Fact(
+            id: FactId(i + 1),
+            content: const FactText(title: 'Geheim'),
+            coordinates: factAt(i + 1, north: (i + 1) * 200).coordinates,
+            categoryId: category.id,
+            isApproved: true,
+          ),
+      ];
+      await overview(tester, size: const Size(390, 1600));
+      await openStops(tester);
+      expect(proposal().plan.stops, hasLength(4));
+      for (final FactCategory category in FactCategory.values.take(4)) {
+        expect(findSymbol(category.symbol), findsOneWidget);
       }
     });
 

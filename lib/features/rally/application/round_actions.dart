@@ -215,7 +215,7 @@ class RoundActionsNotifier extends Notifier<RoundActions> {
   /// Das Team ist an [station].
   void arrive(int station, ArrivalKind kind) => _add(
     ReportArrival(station, kind),
-    when: const <StationStep>{StationStep.ahead},
+    when: const <StationStep>{StationStep.ahead, StationStep.read},
   );
 
   /// Das Team antwortet an [station]. Die Bedeutung der Werte steht bei
@@ -242,6 +242,7 @@ class RoundActionsNotifier extends Notifier<RoundActions> {
     SkipStation(station),
     when: const <StationStep>{
       StationStep.ahead,
+      StationStep.read,
       StationStep.open,
       StationStep.secondTry,
     },

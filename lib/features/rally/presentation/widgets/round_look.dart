@@ -10,6 +10,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/page_back_header.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -513,7 +514,7 @@ class RoundPick extends StatelessWidget {
         button: true,
         inMutuallyExclusiveGroup: true,
         checked: isSelected,
-        child: GestureDetector(
+        child: TapArea(
           behavior: HitTestBehavior.opaque,
           onTap: onSelect,
           child: Container(

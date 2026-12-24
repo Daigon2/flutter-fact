@@ -223,7 +223,7 @@ extension on InMemoryRallyServer {
               at: news.at,
               by: news.by,
               station: station,
-              place: round.stations[station - 1].textIn(languageCode).place,
+              place: round.stations[station - 1].placeIn(languageCode),
             )
           else if (switch (news) {
             PointsAdjusted(:final int team) ||
@@ -253,11 +253,11 @@ extension on InMemoryRallyServer {
                 if (team.newsRead >= last.no) team.no,
             }),
       stations: List<LeadStation>.unmodifiable(<LeadStation>[
-        for (final (int i, RallyPuzzle puzzle) in round.stations.indexed)
+        for (final (int i, RoundStop stop) in round.stations.indexed)
           LeadStation(
             no: i + 1,
-            place: puzzle.textIn(languageCode).place,
-            point: puzzle.point,
+            place: stop.placeIn(languageCode),
+            point: stop.point,
             isClosed: planned.closed.contains(i + 1),
           ),
       ]),

@@ -2,6 +2,7 @@
 library;
 
 import 'package:fact_app/app/rally/rally_trial.dart';
+import 'package:fact_app/app/rally/rally_trial_plan.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -17,6 +18,15 @@ import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Die eigenen Texte des Beispielplans.
+TrialWords trialWordsIn(AppStrings strings) => (
+  title: strings.text('rally.meet.trial.plan'),
+  estimate: strings.text('rally.trial.estimate'),
+  question: strings.text('rally.trial.question'),
+  words: strings.text('rally.trial.words'),
+  note: strings.text('rally.trial.note'),
+);
 
 /// [child], im Probebetrieb mit einem Streifen darunter. In der echten App ist
 /// er nicht da.
@@ -84,8 +94,7 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
     final AppStrings strings = ref.read(appStringsProvider);
     final RoundCode? code = await trial.beInvitedToMeeting(
       languageCode: strings.language.code,
-      title: strings.text('rally.meet.trial.plan'),
-      estimate: strings.text('rally.trial.estimate'),
+      words: trialWordsIn(strings),
     );
     _say(code == null ? 'round.trial.nobody' : 'round.trial.invited', code);
   }

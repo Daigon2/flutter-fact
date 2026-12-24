@@ -49,7 +49,7 @@ class BlockedPeoplePage extends ConsumerWidget {
           children: <Widget>[
             PageBackHeader(
               title: strings.text('moderation.blocks.title'),
-              backLabel: '‹ ${strings.text('tab.profil')}',
+              backLabel: strings.text('tab.profil'),
               onClose: onClose,
             ),
             Expanded(

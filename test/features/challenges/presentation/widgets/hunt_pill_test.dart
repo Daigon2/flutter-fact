@@ -264,7 +264,10 @@ void main() {
           _plan(stopCount: 1),
           startedAt: _start,
         );
-        await pumpPill(tester, initialRun: run.skipStop(0, at: _start));
+        await pumpPill(
+          tester,
+          initialRun: run.solveStop(0, coins: 10, at: _start),
+        );
         final Rect title = tester.getRect(
           find.text('Schnitzeljagd geschafft!'),
         );
@@ -345,15 +348,33 @@ void main() {
     await pumpPill(
       tester,
       initialRun: HuntRun.start(
-        _plan(stopCount: 1),
+        _plan(stopCount: 2),
         startedAt: _start,
-      ).skipStop(0, at: _start),
+      ).skipStop(0, at: _start).solveStop(1, coins: 10, at: _start),
       onShowResult: () => shown++,
     );
     expect(find.textContaining('Schnitzeljagd geschafft!'), findsOneWidget);
     await tester.tap(find.byKey(HuntPill.resultKey));
     expect(shown, 1);
   });
+
+  for (final (AppLanguage language, String title) in <(AppLanguage, String)>[
+    (AppLanguage.de, 'Schnitzeljagd beendet'),
+    (AppLanguage.en, 'Scavenger hunt finished'),
+  ]) {
+    testWidgets('E-870: ohne gelöstes Rätsel „$title“', (tester) async {
+      await pumpPill(
+        tester,
+        language: language,
+        initialRun: HuntRun.start(
+          _plan(stopCount: 2),
+          startedAt: _start,
+        ).skipStop(0, at: _start).missStop(1, at: _start),
+      );
+      await tester.pump();
+      expect(find.text(title), findsOneWidget);
+    });
+  }
 
   group('Ausgeklappt', () {
     Future<void> expand(WidgetTester tester) async {

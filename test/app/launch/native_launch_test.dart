@@ -83,6 +83,23 @@ void main() {
       }
     });
 
+    test('kein Theme lässt Android das ganze Fenster einrahmen (E-907)', () {
+      for (final String folder in <String>[
+        'values',
+        'values-night',
+        'values-v31',
+        'values-night-v31',
+      ]) {
+        expect(
+          read('$res/$folder/styles.xml').split('NormalTheme"').last,
+          matches(
+            RegExp('android:defaultFocusHighlightEnabled"[^>]*>false</item>'),
+          ),
+          reason: folder,
+        );
+      }
+    });
+
     test('beide Startwege zeigen die Marke', () {
       for (final path in <String>[
         '$res/drawable/launch_background.xml',

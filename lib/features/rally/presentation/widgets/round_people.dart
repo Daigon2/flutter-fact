@@ -5,12 +5,17 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:flutter/material.dart';
 
-/// Der Name auf dem Bildschirm. Ein gelöschtes Konto hat keinen mehr.
-String roundNameOf(RoundMember member, AppStrings strings) =>
-    member.name ?? strings.text('round.room.someone');
+/// Der Name auf dem Bildschirm. Bei einem Handy je Team hat niemand einen, es
+/// heißt dann wie sein Team (E-876). Ein gelöschtes Konto hat keinen mehr.
+String roundNameOf(RoundMember member, AppStrings strings) => switch (member) {
+  RoundMember(:final String name) => name,
+  RoundMember(:final int team, isPresent: true) => teamName(strings, team),
+  _ => strings.text('round.room.someone'),
+};
 
 /// Wer schon da ist.
 class RoundPeople extends StatelessWidget {
