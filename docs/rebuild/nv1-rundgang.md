@@ -1,5 +1,7 @@
 # Rundgang (Schritte 41 bis 44): was der Prototyp kann und wie wir ihn bauen
 
+> Das Einrichten (Abschnitte 4 und 4c, RG5) ersetzt `p133-einrichten.md`, siehe dort Abschnitt 9.
+
 Stand 23.12.2026, am selben Tag nachgeschärft (4a bis 4c, Fälle und Tests in `nv1-rundgang-faelle.md`). RG1 bis RG4 sind gebaut, was dabei anders wurde, steht in 7a. Quelle ist der Prototyp unter `02_Frontend/app/` (Stand `e24d67d`). `sm` steht für
 `screen-map.jsx`, `tp` für `tour-planner.js`. Janeks Entscheidungen vom 19.10.2026 heißen
 R5, R6 und R10 (`06_Planung/Grill_Runde5` und `Grill_Runde10`). Die beiden älteren

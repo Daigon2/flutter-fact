@@ -526,21 +526,18 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P132 Goldene Ränder in der Fußgängerzone** (E-548, Janek, 23.12.2026).
   Fußgängerstraßen und Plätze haben jetzt denselben Rand wie Straßen, kleine Fußwege sind
   schmal und ohne Rand, Zufahrten bleiben weg. Am echten Gerät noch anzusehen.
-- [?] **P133 Einrichten, Frage für Frage** (E11). Janek hat am 23.12.2026 die Variante
-  „Karte“ gewählt, die Freigabe der überarbeiteten Skizze steht noch aus
-  (https://claude.ai/artifact/CpvcFqfUN8c24dzHitU9vR, nur für Janek sichtbar). Danach Plan mit
-  `refine-feature`. Bis dahin an `tour_wish_sheet.dart`, `challenge_setup_view.dart` und
-  `quick_start_page.dart` nichts am Aussehen ändern. Der Weg hinein gehört dazu:
-  - Rundgang: Karte und Umschalter bleiben stehen, die Kamera geht in die Übersicht, das
-    Blatt fährt von unten hoch. Heute steht es ohne Bewegung da (E-549).
-  - Schnitzeljagd und Rallye: Die Seite kommt aus dem Tab „Spielen“ von unten, wie heute
-    Fakt und Rätsel (`sheetTransitionPage`), oben dieselbe Karte, unten die Frage.
-  - Zwischen zwei Fragen bleibt das Blatt stehen, nur der Inhalt rückt nach. Schließen,
-    nach unten ziehen und „Entdecken“ führen dorthin zurück, wo man herkam.
-- [?] **P134 Geschichte des Tages als Kreis** (E12). Wartet auf dieselbe Freigabe. Ersetzt
-  die Regeln „nur nach drei Stunden Pause“ und „weg nach 150 m“. Rechts unten steht schon
-  die Entfernung zur nächsten Geschichte, der Kreis sitzt darüber. Achtung: E-546 ändert
-  gerade dieselbe Stelle (`map_daily.dart`).
+- [ ] **P133 Einrichten, Frage für Frage** (E11). **Skizze von Janek freigegeben am
+  24.12.2026** (https://claude.ai/artifact/CpvcFqfUN8c24dzHitU9vR, nur für Janek sichtbar,
+  Variante „Karte“). Plan: `p133-einrichten.md`, alles Weitere steht dort.
+  - Neu seit dem 24.12.: Beim Planen verschwinden Stadt, Coins und Tab-Leiste, der Umschalter
+    rückt nach oben, das Blatt wird niedriger. Auf kleinen Handys war zu wenig Karte zu sehen.
+  - Pakete in dieser Reihenfolge: S1 Planer mit Highlights und S2 Blatt (nebeneinander),
+    S3 Rundgang, S4 Schnitzeljagd, S5 schnelle Rallye, S6 Selbst planen (als R14), S7 QR-Code
+    (nach R12), S8 Highlight-Feld (nach Dairen).
+  - Offen: J240 bis J246 und J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
+- [ ] **P134 Geschichte des Tages als Kreis** (E12), in derselben Skizze freigegeben. Plan:
+  `p134-tageskreis.md`. Ein Paket, unabhängig von P133. Berührt `map_page.dart` wie S3, deshalb
+  nicht gleichzeitig bauen.
 - [?] **P135 Rundgang zum Hören** (Janek, 23.12.2026), nach dem Start. Die Fakten sind zum
   Lesen gebaut, vorgelesen dauern sie 30 bis 40 Sekunden. Zum Hören bräuchte ein Platz
   einen eigenen, langen Text von etwa fünf Minuten, wie eine Podcast-Folge. Vorher zu

@@ -138,6 +138,9 @@ once they are on, so they need more thought.
   Janek has decided on the sentence in the privacy text (J161).
 - **D66:** where should "this is a highlight of the city" live? The new design of the tour setup (P133) needs it, and it is in no proposal yet.
   Recommendation: a flag at the fact with its own editor command, in a small migration once the design is final.
+  The design is final since 24.12.2026 (`p133-einrichten.md`, section 5). Until the field exists, the app ships a short list.
+- **D90:** may a rally with friends last 120 minutes? `private.rally_open_quick` in draft PR #121 accepts 30, 60 and 90 only.
+  Recommendation: yes, add 120 in the draft before the merge.
 
 That makes six drafts, and no more are planned. **Suggested order:** #124 (pictures), #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).

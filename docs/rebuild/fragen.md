@@ -847,7 +847,7 @@ gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die s
 | Rest | J158, J15 neu | `nv1-restliste.md` |
 
 **Ohne Janeks Ja geht nicht weiter:** J149 (Pakete `image_picker`, `image`, `path_provider`),
-J144 (Paket `qr`), J155 (Kosten für die KI), J161 und J150 (Wortlaut für den Datenschutz).
+J144 (Paket `qr`, am 23.12.2026 mit Ja beantwortet), J155 (Kosten für die KI), J161 und J150 (Wortlaut für den Datenschutz).
 Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 
 **Neu am 23.12.2026, abends:**
@@ -974,6 +974,9 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J229 Die Seite zum Löschen verspricht, dass „jeder Verweis“ verschwindet.** Eine Kontonummer ohne
   Person bleibt an veröffentlichten Geschichten. **Empfehlung:** den Satz ändern, sobald Dairen D74
   und D78 beantwortet hat.
+- **J260 Was zeigt „Station dazunehmen“ bei „Selbst planen“ (P133)?** Geschichten haben in der App
+  keinen Ortsnamen, nur Titel und Anreißer, und der Titel verrät manchmal die Lösung.
+  **Empfehlung:** Anreißer, Kategorie und Entfernung, den Titel nur bei „Ich leite nur“.
 - **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
   gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
   **Empfehlung:** C, kein neues Paket nötig.
