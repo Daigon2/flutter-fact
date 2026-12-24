@@ -19,6 +19,8 @@ import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -102,13 +104,7 @@ class BrokenScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                ExcludeSemantics(
-                  child: Text(
-                    '🧭',
-                    textAlign: TextAlign.center,
-                    style: FactTypography.heading.copyWith(fontSize: 42),
-                  ),
-                ),
+                const TonedSymbol(AppSymbols.compass, size: 54),
                 const SizedBox(height: 14),
                 Semantics(
                   header: true,

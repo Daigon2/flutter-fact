@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../../../support/text_contrast.dart';
 import '../../fake_kiosk_repository.dart';
 
@@ -190,20 +192,20 @@ void main() {
       find.textContaining('Jede gesammelte Geschichte bringt 10 XP.'),
       findsOneWidget,
     );
-    expect(find.text('🪙 +50'), findsOneWidget);
-    expect(find.text('🪙 +100'), findsOneWidget);
+    expect(findSymbolText('+50'), findsOneWidget);
+    expect(findSymbolText('+100'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('🔓 Entdecker-Mantel'),
+      findSymbolText('Entdecker-Mantel'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('🪙 +250'), findsOneWidget);
+    expect(findSymbolText('+250'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('🛍 Zum Kiosk'),
+      findSymbolText('Zum Kiosk'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    await tester.tap(find.text('🛍 Zum Kiosk'));
+    await tester.tap(findSymbolText('Zum Kiosk'));
     await tester.pumpAndSettle();
     expect(opened, 1);
     expect(find.byType(LevelPathSheet), findsNothing);
@@ -216,7 +218,7 @@ void main() {
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('🪙'), findsNothing);
+    expect(find.byType(AppCoin), findsNothing);
     expect(find.textContaining('Kiosk'), findsNothing);
     expect(find.textContaining('Coins'), findsNothing);
     // P121, Fund 1: „Noch 9 Geschichten“ stimmt nur mit diesem Satz.
@@ -225,7 +227,7 @@ void main() {
       findsOneWidget,
     );
     // Der Titel ist keine Münze und bleibt: „Titel „Legende““.
-    expect(find.text('🏷 Titel „Legende“'), findsOneWidget);
+    expect(findSymbolText('Titel „Legende“'), findsOneWidget);
   });
 
   testWidgets('auf Englisch mit englischen Namen und Texten', (tester) async {
@@ -234,7 +236,7 @@ void main() {
     expect(find.text('Day Tourist'), findsOneWidget);
     expect(find.text('You'), findsOneWidget);
     expect(find.text('1 story to go'), findsOneWidget);
-    expect(find.text('🏷 Title “Curious”'), findsOneWidget);
+    expect(findSymbolText('Title “Curious”'), findsOneWidget);
     expect(find.textContaining('Tagestourist'), findsNothing);
   });
 

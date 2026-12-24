@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings_supplement.dart';
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// P82: die statische Konfiguration der Release-Builds.
@@ -112,20 +113,33 @@ void main() {
     });
   });
 
-  // E-682: Android 16 dreht die App auf Tablets sonst trotz der Sperre.
-  test('Android-Manifest: die Hochkant-Sperre gilt auch auf Tablets', () {
+  // P143: Handys hochkant, Tablets dürfen sich drehen. Die Ausnahme aus P121
+  // (E-682) hielt Android 16 davon ab und darf nicht zurückkommen.
+  test('Android: nur Handys sind auf Hochkant gesperrt', () {
     final String manifest = read('android/app/src/main/AndroidManifest.xml');
     expect(manifest, contains('android:screenOrientation="portrait"'));
-    expect(
-      manifest,
-      matches(
-        RegExp(
-          r'<property\s+android:name="android\.window\.'
-          r'PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"\s+'
-          'android:value="true"',
-        ),
-      ),
+    expect(manifest, isNot(contains('RESTRICTED_RESIZABILITY')));
+    // Sonst baute Android die App beim Drehen neu auf, und alles wäre weg.
+    for (final String change in <String>[
+      'orientation',
+      'screenSize',
+      'smallestScreenSize',
+      'screenLayout',
+    ]) {
+      expect(
+        manifest,
+        matches(RegExp('android:configChanges="[^"]*\\b$change\\b')),
+      );
+    }
+
+    final String activity = read(
+      'android/app/src/main/kotlin/com/factguide/app/MainActivity.kt',
     );
+    expect(
+      activity,
+      contains('smallestScreenWidthDp >= ${bigScreenFrom.toInt()}'),
+    );
+    expect(activity, contains('SCREEN_ORIENTATION_PORTRAIT'));
   });
 
   group('Android-Manifest, Absturzberichte (P88)', () {

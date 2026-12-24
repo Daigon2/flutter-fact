@@ -17,23 +17,27 @@ import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_name_filter.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_scoring.dart';
 import 'package:fact_app/features/rally/data/round_news.dart';
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/guest_match.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/rally_plan_check.dart';
 import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/domain/station_order.dart';
+import 'package:fact_app/features/rally/domain/value_objects/name_folding.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
 import 'package:fact_app/kernel/city_id.dart';
 
+part 'in_memory_planned.dart';
 part 'in_memory_plans.dart';
 part 'in_memory_rally_phone.dart';
 part 'in_memory_round.dart';
@@ -227,7 +231,10 @@ final class InMemoryRallyServer {
 
   _Round? _activeRoundOf(RallyPerson person) {
     for (final _Round round in _roundsOf(person)) {
-      if (round.isActive && round.memberOf(person)!.isPresent) {
+      final _Member member = round.memberOf(person)!;
+      if (round.isActive &&
+          member.isPresent &&
+          !round.isAppointmentOf(member)) {
         return round;
       }
     }
@@ -240,13 +247,24 @@ final class InMemoryRallyServer {
     }
     _Round? latest;
     for (final _Round round in _roundsOf(person)) {
-      if (round.belongsTo(round.memberOf(person)!) &&
+      final _Member member = round.memberOf(person)!;
+      if (!round.isActive &&
+          round.belongsTo(member) &&
+          !_wasNeverIn(round, member) &&
           (latest == null || !round.closedAt!.isBefore(latest.closedAt!))) {
         latest = round;
       }
     }
     return latest;
   }
+
+  /// Stand sie nur im Kalender und lief ohne [member]? Dann geht ihn auch das
+  /// Ergebnis nichts an.
+  bool _wasNeverIn(_Round round, _Member member) =>
+      round.planned != null &&
+      round.state == RoundState.finished &&
+      member.team == null &&
+      !member.isLead;
 
   ({_Round round, _Member member}) _membership(RallyPerson person, RoundId id) {
     for (final _Round round in _roundsOf(person)) {
@@ -285,8 +303,9 @@ final class InMemoryRallyServer {
         }
       }
       if (member == null &&
+          round.planned == null &&
           round.state == RoundState.running &&
-          now.isAfter(round.startedAt!.add(round.limit ~/ 2))) {
+          now.isAfter(round.startedAt!.add(round.limit! ~/ 2))) {
         throw const RoundHalfOver();
       }
       return round;
@@ -322,6 +341,16 @@ final class InMemoryRallyServer {
       stationCount: round.stations.length,
       memberCount: round.present.length,
       isRunning: round.state == RoundState.running,
+      planned: switch (round.planned) {
+        null => null,
+        final _Planned planned => PlannedPreview(
+          title: planned.settings.title,
+          place: planned.place,
+          naming: planned.settings.naming,
+          appointment: planned.settings.appointment,
+          cityOffset: _cityOffset,
+        ),
+      },
     );
   }
 
@@ -451,16 +480,35 @@ final class InMemoryRallyServer {
     final _Round round = _roundByCode(person, code);
     _Member? member = round.memberOf(person);
     if (member == null || !member.isPresent) {
-      final _Round? other = _activeRoundOf(person);
+      final _Planned? planned = round.planned;
+      // Eine Verabredung verträgt sich mit allem, ein Teamhandy bekommt erst
+      // mit seinem Team etwas zu tun.
+      final _Round? other =
+          planned != null &&
+              (round.state == RoundState.open || planned.isTeamPhones)
+          ? null
+          : _activeRoundOf(person);
       if (other != null && !leaveOther) {
         throw AlreadyInRound(other.id);
       }
-      if (round.present.length >= RoundRules.maxPeople ||
-          (member == null &&
-              round.members.length >= RoundRules.maxDifferentPeople)) {
-        throw const RoundFull();
+      final (int most, int mostDifferent) = planned == null
+          ? (RoundRules.maxPeople, RoundRules.maxDifferentPeople)
+          : (PlanRules.maxPeople, PlanRules.maxDifferentPeople);
+      if (round.present.length >= most ||
+          (member == null && round.members.length >= mostDifferent)) {
+        throw RoundFull(most);
       }
-      final String free = _freeName(round, member, _checkedName(name));
+      // Ein Teamhandy heißt wie sein Team. Was hier ankommt, bleibt nirgends.
+      final String? free = planned != null && planned.isTeamPhones
+          ? null
+          : _freeName(round, member, _checkedName(name));
+      final ({_Guest guest, bool isExact})? entry =
+          planned == null || free == null ? null : _entryFor(planned, name);
+      if (entry == null && (planned?.settings.onlyGuests ?? false)) {
+        // Zählt wie ein falscher Code, sonst ließe sich die Liste erraten.
+        person._wrongCodes.add(now);
+        throw const NotOnGuestList();
+      }
       // Erst jetzt steht fest, dass er hier hineinkommt (E-472).
       if (other != null) {
         _leave(other, other.memberOf(person)!);
@@ -476,10 +524,20 @@ final class InMemoryRallyServer {
       } else {
         member
           ..name = free
-          ..leftAt = null;
+          ..leftAt = null
+          ..marked = null
+          ..enteredAt = now;
       }
-      if (round.state == RoundState.running && member.team == null) {
-        _assign(member, _smallestTeam(round));
+      if (entry != null) {
+        _takeEntry(entry, member);
+      }
+      if (planned != null && planned.isTeamPhones) {
+        // Vielleicht spielt inzwischen ein anderes für dieses Team.
+        member
+          ..team = null
+          ..seat = null;
+      } else if (round.state == RoundState.running && member.team == null) {
+        _assign(member, round.team(member.seat) ?? _smallestTeam(round));
       }
       member.lastSeen = now;
       round.version++;
@@ -572,15 +630,29 @@ final class InMemoryRallyServer {
     switch (action) {
       case StationAction():
         return _performAtStation(round, member, action);
-      case StartRound():
+      case final PlannedAction action:
+        final _Planned? planned = round.planned;
+        if (planned == null) {
+          throw const RoundRequestRejected('not a planned round');
+        }
+        return _performPlanned(round, planned, member, action);
+      case StartRound(:final bool withoutEmpty):
         if (round.state == RoundState.running) {
           return const Superseded();
         }
         _requireState(round, RoundState.open);
-        _requireStarter(round, member);
-        _start(round);
+        if (round.planned case final _Planned planned) {
+          _requireLead(member);
+          _startPlanned(round, planned, withoutEmpty: withoutEmpty);
+        } else {
+          _requireStarter(round, member);
+          _start(round);
+        }
         return const Applied();
       case SetTeamCount(:final int count):
+        if (round.planned != null) {
+          throw const RoundRequestRejected('use the settings');
+        }
         _requireState(round, RoundState.open);
         _requireStarter(round, member);
         _checkTeamCount(count);
@@ -599,12 +671,18 @@ final class InMemoryRallyServer {
           target
             ..isRemoved = true
             ..leftAt ??= now;
+          round.planned?.guestOf(target)?.member = null;
           _endIfDone(round);
         });
-      case MoveMember(member: final MemberId id, :final int team):
+      case MoveMember(member: final MemberId id, :final int? team):
+        if (round.planned case final _Planned planned) {
+          _requireActive(round);
+          _requireLead(member);
+          return _movePlanned(round, planned, id, team);
+        }
         _requireState(round, RoundState.running);
         _requireLead(member);
-        return _move(round, id, team);
+        return _move(round, id, team ?? 0);
       case CancelRound():
         if (!round.isActive) {
           return const Superseded();
@@ -715,10 +793,18 @@ final class InMemoryRallyServer {
     if (players.length < round.teamCount) {
       throw TeamEmpty(round.teamCount - players.length);
     }
-    for (int no = 1; no <= round.teamCount; no++) {
+    _lineUp(round, <int>[for (int no = 1; no <= round.teamCount; no++) no]);
+    for (final (int i, _Member player) in players.indexed) {
+      _assign(player, round.teams[i % round.teamCount]);
+    }
+  }
+
+  /// Startet die Uhr mit den Teams [numbers], noch ohne Leute.
+  void _lineUp(_Round round, List<int> numbers) {
+    for (final (int i, int no) in numbers.indexed) {
       final List<int> order = stationOrder(
-        team: no,
-        teamCount: round.teamCount,
+        team: i + 1,
+        teamCount: numbers.length,
         stationCount: round.stations.length,
       );
       round.teams.add(
@@ -726,9 +812,6 @@ final class InMemoryRallyServer {
           for (final int i in order) _Run(i + 1, round.stations[i]),
         ]),
       );
-    }
-    for (final (int i, _Member player) in players.indexed) {
-      _assign(player, round.teams[i % round.teamCount]);
     }
     round
       ..state = RoundState.running
@@ -743,18 +826,20 @@ final class InMemoryRallyServer {
         target = member;
       }
     }
-    if (target == null || no < 1 || no > round.teams.length) {
+    final _Team? to = round.team(no);
+    if (target == null || to == null) {
       throw const RoundRequestRejected('move');
     }
-    final _Team from = target.team!;
-    if (from.no == no) {
+    final _Team? from = target.team;
+    if (from == to) {
       return const Superseded();
     }
-    if (target.hasAnswered ||
-        round.present.where((_Member m) => m.team == from).length == 1) {
+    if (from != null &&
+        (target.hasAnswered ||
+            round.present.where((_Member m) => m.team == from).length == 1)) {
       throw const MoveNotPossible();
     }
-    _assign(target, round.teams[no - 1]);
+    _assign(target, to);
     round.version++;
     return const Applied();
   }
@@ -762,8 +847,11 @@ final class InMemoryRallyServer {
   void _leave(_Round round, _Member member) {
     member.leftAt = now;
     round.version++;
+    round.planned?.guestOf(member)?.member = null;
     if (member.isLead) {
       member.isLead = false;
+      // Namen, die sich die alte Leitung notiert hat, erbt niemand.
+      round.planned?.guests.clear();
       for (final _Member heir in round.present) {
         if (!heir.person!._isGuest) {
           heir.isLead = true;
@@ -780,6 +868,11 @@ final class InMemoryRallyServer {
         RoundClosing.everyoneLeft,
         now,
       );
+    } else if (round.planned != null &&
+        round.state == RoundState.open &&
+        round.lead == null) {
+      // Ohne Konto leitet niemand, und ohne Leitung startet sie nie.
+      round.close(RoundState.cancelled, RoundClosing.cancelledByLead, now);
     } else {
       _endIfDone(round);
     }
@@ -804,7 +897,8 @@ final class InMemoryRallyServer {
   }
 
   RoundReward? _rewardOf(_Round round, _Member member) {
-    if (round.state != RoundState.finished) {
+    if (round.state != RoundState.finished ||
+        round.planned != null && member.team == null) {
       return null;
     }
     if (member.isPaid) {
@@ -833,9 +927,10 @@ final class InMemoryRallyServer {
     if (!round.isActive) {
       return const TooLate();
     }
-    final _Team team = member.team!;
-    final _Run? run = team.runOf(action.station);
-    if (run == null) {
+    // Ohne Team ist nichts an der Reihe, etwa auf einem abgelösten Teamhandy.
+    final _Team? team = member.team;
+    final _Run? run = team?.runOf(action.station);
+    if (team == null || run == null) {
       throw const NotTheCurrentStation();
     }
     if (run.state.isSettled) {
@@ -952,13 +1047,18 @@ final class InMemoryRallyServer {
   void _settle(_Round round) {
     switch (round.state) {
       case RoundState.open:
-        final DateTime due = round.createdAt.add(RoundRules.waitingRoomLife);
+        final DateTime due = round.planned == null
+            ? round.createdAt.add(RoundRules.waitingRoomLife)
+            : _expiryOf(round);
         if (!now.isBefore(due)) {
           round.close(RoundState.cancelled, RoundClosing.expired, due);
         }
       case RoundState.running:
-        final DateTime due = round.endsAt!.add(RoundRules.overtime);
-        if (now.isAfter(due)) {
+        final DateTime? endsAt = round.endsAt;
+        final DateTime due = endsAt == null
+            ? round.startedAt!.add(PlanRules.longestRun)
+            : endsAt.add(RoundRules.overtime);
+        if (endsAt == null ? !now.isBefore(due) : now.isAfter(due)) {
           round.close(RoundState.finished, RoundClosing.timeUp, due);
         }
       case RoundState.finished || RoundState.cancelled:
@@ -966,10 +1066,17 @@ final class InMemoryRallyServer {
     }
   }
 
-  /// Schluss, sobald jedes Team mit Leuten fertig ist.
+  /// Schluss, sobald jedes Team mit Leuten fertig ist. Spielt jedes Team auf
+  /// einem Handy, zählen alle: Fehlt gerade eins, holt vielleicht jemand das
+  /// Ersatzhandy.
   void _endIfDone(_Round round) {
-    if (round.state == RoundState.running &&
-        round.present.every((_Member m) => m.team!.current == null)) {
+    if (round.state != RoundState.running) {
+      return;
+    }
+    final Set<_Team> teams = round.planned?.isTeamPhones ?? false
+        ? round.teams.toSet()
+        : <_Team>{for (final _Member m in round.present) ?m.team};
+    if (teams.isNotEmpty && teams.every((_Team t) => t.current == null)) {
       round.close(RoundState.finished, RoundClosing.everyoneFinished, now);
     }
   }

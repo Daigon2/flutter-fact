@@ -231,7 +231,6 @@ void main() {
 
     test('Sonderzeichen und Emoji der Quelle sind erhalten', () {
       expect(de.text('onboarding.quote'), '»Man sieht nur, was man weiß.«');
-      expect(de.text('audio.dialog.title'), '🎧 Audio-Guide aktivieren');
       expect(de.text('map.tour'), '🗺 Tour');
     });
 

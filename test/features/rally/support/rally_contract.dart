@@ -426,7 +426,7 @@ void rallyContract(FutureOr<RallyWorld> Function() world, {Timeout? timeout}) {
             started.members.where((RoundMember m) => m.team == team).length ==
             1,
       );
-      final Duration half = started.limit ~/ 2 - g.world.blur;
+      final Duration half = started.limit! ~/ 2 - g.world.blur;
       await g.pass(half);
       final RallyPlayer dora = await g.account('Dora');
       expect((await dora.phone.preview(started.code!)).isRunning, isTrue);
@@ -451,7 +451,7 @@ void rallyContract(FutureOr<RallyWorld> Function() world, {Timeout? timeout}) {
       final RoundMember before = (await all[1].look()).me;
       await all[1].leave();
       expect(await all[1].phone.current(), isNull);
-      await g.pass(started.limit * 0.7);
+      await g.pass(started.limit! * 0.7);
       expect((await all[1].phone.preview(started.code!)).memberCount, 3);
       final RoundSnapshot back = await all[1].join(started);
       expect(back.me.id, before.id);
@@ -550,7 +550,7 @@ void rallyContract(FutureOr<RallyWorld> Function() world, {Timeout? timeout}) {
       ) async {
         final List<RallyPlayer> running = await g.running(2);
         final RoundSnapshot target = await running.first.look();
-        await g.pass(target.limit * 0.7);
+        await g.pass(target.limit! * 0.7);
         final RallyPlayer anna = await g.account('Anna');
         final RoundSnapshot old = await g.open(anna);
         await expectLater(
@@ -1205,8 +1205,8 @@ void rallyContract(FutureOr<RallyWorld> Function() world, {Timeout? timeout}) {
       final RallyPlayer anna = all.first;
       await anna.arrive(1);
       final RoundSnapshot round = await anna.look();
-      expect(round.endsAt, round.startedAt!.add(round.limit));
-      await g.pass(round.limit + RoundRules.overtime - g.world.blur);
+      expect(round.endsAt, round.startedAt!.add(round.limit!));
+      await g.pass(round.limit! + RoundRules.overtime - g.world.blur);
       expect((await anna.answer(1)).outcome, isA<Applied>());
       await g.pass(g.world.blur + const Duration(seconds: 1));
       final RoundReply late = await anna.arrive(2);
@@ -1225,7 +1225,7 @@ void rallyContract(FutureOr<RallyWorld> Function() world, {Timeout? timeout}) {
     scenario('T27: das Ende trägt die fällige Zeit', (RallyGame g) async {
       final RallyPlayer anna = (await g.running(1)).first;
       final RoundSnapshot round = await anna.look();
-      await g.pass(round.limit + const Duration(hours: 5));
+      await g.pass(round.limit! + const Duration(hours: 5));
       final RoundSnapshot ended = await anna.look();
       expect(ended.state, RoundState.finished);
       expect(ended.closedBecause, RoundClosing.timeUp);

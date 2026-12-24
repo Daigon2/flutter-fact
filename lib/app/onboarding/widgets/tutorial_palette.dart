@@ -51,10 +51,4 @@ abstract final class TutorialPalette {
 
   /// Siehe [ringGlowNearPeak], der weiche Schein.
   static const Color ringGlowFarPeak = Color.fromRGBO(232, 56, 13, 0.55);
-
-  /// Der Muster-Ballon, Kategorie Geschichte (`CAT.hist`, `:62`).
-  static const Color demoBalloon = Color(0xFFE8380D);
-
-  /// Siehe [demoBalloon], die dunkle Kante.
-  static const Color demoBalloonDark = Color(0xFFA82508);
 }

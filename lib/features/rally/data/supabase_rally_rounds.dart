@@ -90,6 +90,17 @@ final class SupabaseRallyRounds implements RallyRounds {
       ) ??
       (throw const RoundNotFound());
 
+  /// Verabredungen kann der Vorschlag noch nicht, das ist R19 (`nv1-rallye.md`
+  /// 5.7). Bis dahin gibt es keine, und niemand fragt danach.
+  @override
+  Future<List<RoundSnapshot>> appointments() async => const <RoundSnapshot>[];
+
+  @override
+  Future<RoundSnapshot> openPlanned(
+    PlannedRoundRequest request,
+    String operationId,
+  ) async => throw const RallySwitchedOff();
+
   /// Ohne Sitzung steckt niemand in einer Runde. Die App fragt das bei jedem
   /// Start und nach einem Fehler alle 15 Sekunden wieder.
   @override
@@ -142,7 +153,7 @@ final class SupabaseRallyRounds implements RallyRounds {
           'remove',
           <String, Object?>{'member': member.value},
         ),
-        MoveMember(:final MemberId member, :final int team) => (
+        MoveMember(:final MemberId member, :final int team?) => (
           'move',
           <String, Object?>{'member': member.value, 'team': team},
         ),
@@ -182,6 +193,9 @@ final class SupabaseRallyRounds implements RallyRounds {
           'report',
           <String, Object?>{'member': member.value, 'reason': reason},
         ),
+        // Nur in einer Verabredung, siehe [appointments].
+        MoveMember(team: null) ||
+        PlannedAction() => throw const RallySwitchedOff(),
       };
 
   Future<Object?> _call(String function, Map<String, dynamic> params) async {

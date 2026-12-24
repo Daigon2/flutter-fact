@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 
 /// Münz- und Level-Blase der Kartenleiste, P35 (Schritt 19).
 ///
@@ -397,7 +399,7 @@ void main() {
       await pumpChrome(tester, xp: 70);
       await tapAndSettle(tester, levelBadge());
 
-      expect(find.text('🗺'), findsOneWidget);
+      expect(findSymbol(BookSymbols.level2), findsOneWidget);
       expect(find.text('Level 2 · Neugieriger'), findsOneWidget);
       expect(find.text('Noch 5 Geschichten bis Entdecker.'), findsOneWidget);
       final MapInfoProgressBar bar = tester.widget(

@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/play_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/application/hunt_plan.dart';
@@ -26,6 +27,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/app_fonts.dart';
 import '../../../../support/fake_notifiers.dart';
+import '../../../../support/symbols.dart';
 import '../../../../support/unbroken_words.dart';
 
 /// Die Jagd-Pille, `HuntPill` in `02_Frontend/app/screen-map.jsx:1668-1858`.
@@ -268,7 +270,10 @@ void main() {
         );
         final Rect button = tester.getRect(find.byKey(HuntPill.resultKey));
         expect(button.left, greaterThan(title.right));
-        expect(tester.getRect(find.text('🏁')).right, lessThan(title.left));
+        expect(
+          tester.getRect(findSymbol(PlaySymbols.finishFlag)).right,
+          lessThan(title.left),
+        );
       },
     );
   });

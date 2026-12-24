@@ -1,3 +1,6 @@
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
@@ -55,14 +58,13 @@ class _RallyStationMapState extends State<RallyStationMap> {
                 alignment: Alignment.center,
                 children: <Widget>[
                   Positioned.fill(child: MapSpotSurface(picker: _picker)),
-                  // Die Spitze der Nadel ist unten.
+                  // Die Spitze der Nadel liegt im Raster bei 19,5 von 24.
                   Transform.translate(
-                    offset: const Offset(0, -pin / 2),
-                    child: Icon(
-                      Icons.place,
-                      size: pin,
-                      color: context.factColors.red,
+                    offset: const Offset(
+                      0,
+                      -pin * (19.5 - symbolGrid / 2) / symbolGrid,
                     ),
+                    child: const TonedSymbol(AppSymbols.pin, size: pin),
                   ),
                 ],
               ),

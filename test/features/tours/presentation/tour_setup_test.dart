@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/core/widgets/step_sheet.dart';
 import 'package:fact_app/features/creator/domain/place_search.dart';
@@ -22,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
+import '../../../support/symbols.dart';
 import '../../../support/unbroken_words.dart';
 import '../tour_answers.dart';
 import '../tour_fixtures.dart';
@@ -115,6 +118,28 @@ void main() {
     await tap(tester, find.byKey(TourGoAction.goKey));
     expect(phone.state, isA<TourRunning>());
     expect(find.byType(StepSheet), findsNothing);
+  });
+
+  testWidgets('P143: Ein Tablet dreht sich mittendrin, die Antworten bleiben', (
+    tester,
+  ) async {
+    await phone.pump(tester, size: const Size(800, 1280));
+    await tapText(tester, 'Mythos');
+    await toMinutes(tester);
+    await drag(tester, 90);
+    tester.view.physicalSize = const Size(1280, 800) * 3;
+    await tester.pump();
+    await tester.pump(change);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Wie viel Zeit hast du?'), findsOneWidget);
+    expect(slider(tester).value, 90);
+    await tapText(tester, 'Weiter');
+    expect(find.text('Mythos'), findsOneWidget);
+    expect(find.text('90 Minuten'), findsOneWidget);
+    expect(
+      tester.getSize(find.text('Dein Rundgang')).width,
+      lessThan(PageColumn.reading),
+    );
   });
 
   testWidgets('bei der ersten Frage schließt die Zurück-Geste', (tester) async {
@@ -271,7 +296,7 @@ void main() {
       phone.firstFix = null;
       await phone.pump(tester);
       await tapText(tester, 'Weiter');
-      final Finder icon = find.byIcon(Icons.place_outlined).first;
+      final Finder icon = findSymbol(AppSymbols.pin).first;
       final StepChoice row = tester.widget<StepChoice>(
         find.ancestor(of: icon, matching: find.byType(StepChoice)),
       );

@@ -6,10 +6,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fact_app/features/rally/data/supabase_rally_rounds.dart';
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fake_async/fake_async.dart';
@@ -169,6 +171,37 @@ void main() {
       ).current(),
       isNull,
     );
+    expect(calls, isEmpty);
+  });
+
+  test('Verabredungen kennt der Server noch nicht, gefragt wird er nicht '
+      '(R19)', () async {
+    final SupabaseRallyRounds server = rounds(
+      (http.Request r) => _json(r, null),
+    );
+
+    expect(await server.appointments(), isEmpty);
+    await expectLater(
+      server.openPlanned(
+        const PlannedRoundRequest(
+          plan: PlanId('plan-1'),
+          planVersion: 1,
+          settings: RoundSettings(title: 'Geburtstag', teamCount: 2),
+          name: 'Lea',
+        ),
+        'vorgang-1',
+      ),
+      throwsA(isA<RallySwitchedOff>()),
+    );
+    for (final RoundAction action in const <RoundAction>[
+      EnterRound(),
+      MoveMember(MemberId('mia'), null),
+    ]) {
+      await expectLater(
+        server.act(_round, action, 'vorgang-2'),
+        throwsA(isA<RallySwitchedOff>()),
+      );
+    }
     expect(calls, isEmpty);
   });
 

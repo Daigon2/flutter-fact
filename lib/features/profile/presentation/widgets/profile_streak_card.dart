@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -95,13 +97,7 @@ class _ProfileStreakCardState extends State<ProfileStreakCard>
                   offset: Offset(0, _lift.value),
                   child: child,
                 ),
-            child: const ExcludeSemantics(
-              child: Text(
-                '🔥',
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(fontSize: 30),
-              ),
-            ),
+            child: const TonedSymbol(AppSymbols.flame, size: 38),
           ),
           const SizedBox(width: 12),
           Expanded(

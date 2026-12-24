@@ -92,7 +92,7 @@ void main() {
   });
 
   group('Die Level-Tabelle', () {
-    test('zehn Level mit den Namen und Symbolen der Quelle', () {
+    test('zehn Level mit den Namen der Quelle', () {
       // `storage.jsx:335-346`.
       expect(levelTiers.map((t) => t.xp).toList(), levelThresholds);
       expect(
@@ -101,7 +101,6 @@ void main() {
       );
       expect(levelTiers.first.nameDe, 'Tagestourist');
       expect(levelTiers.first.nameEn, 'Day Tourist');
-      expect(levelTiers.first.icon, '🎒');
       expect(levelTiers[3].nameDe, 'Stadtspürer');
       expect(levelTiers[3].nameEn, 'City Sleuth');
       expect(levelTiers.last.nameDe, 'Legende');
@@ -109,7 +108,6 @@ void main() {
       for (final tier in levelTiers) {
         expect(tier.nameDe, isNotEmpty);
         expect(tier.nameEn, isNotEmpty);
-        expect(tier.icon, isNotEmpty);
       }
     });
 

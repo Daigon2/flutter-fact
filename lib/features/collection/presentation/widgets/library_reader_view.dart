@@ -48,6 +48,9 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_tones.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
@@ -312,6 +315,13 @@ class LibraryReaderView extends ConsumerWidget {
         strings.text(FactCategory.ofId(look.key).nameKey);
 
     final Color fill = cityColor.withAlpha(categoryFillAlpha);
+    final Color ink = dark
+        ? palette.ink
+        : palette.cityInk(
+            cityDark,
+            ground: Color.alphaBlend(fill, palette.page),
+          );
+    final double symbolSize = MediaQuery.textScalerOf(context).scale(15);
 
     // Wird es eng, rutschen Vorlesen und Kategorie in die zweite Zeile. Bis
     // P123 blieb von der Kategorie dann nur „§ …“ übrig (E-360).
@@ -350,21 +360,26 @@ class LibraryReaderView extends ConsumerWidget {
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
-                    '${look.glyph} ${categoryName.toUpperCase()}',
-                    style: TextStyle(
-                      fontFamily: FactFont.display,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
-                      letterSpacing: 0.5,
-                      height: 1,
-                      color: dark
-                          ? palette.ink
-                          : palette.cityInk(
-                              cityDark,
-                              ground: Color.alphaBlend(fill, palette.page),
-                            ),
-                    ),
+                  child: Row(
+                    children: <Widget>[
+                      SymbolIcon(
+                        look.symbol,
+                        size: symbolSize,
+                        colors: SymbolColors.ink(ink),
+                      ),
+                      SizedBox(width: symbolSize * 0.27),
+                      Text(
+                        categoryName.toUpperCase(),
+                        style: TextStyle(
+                          fontFamily: FactFont.display,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          letterSpacing: 0.5,
+                          height: 1,
+                          color: ink,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -1008,10 +1023,10 @@ class _ListenButton extends StatelessWidget {
               border: Border.fromBorderSide(BorderSide(color: border)),
             ),
             // Ein Zeichen in einem festen Kreis: es wächst nicht mit.
-            child: const Text(
-              '🎧',
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(fontSize: 18, height: 1),
+            child: const TonedSymbol(
+              AppSymbols.headphones,
+              size: 25,
+              isDark: false,
             ),
           ),
         ),

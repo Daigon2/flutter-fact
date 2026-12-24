@@ -24,6 +24,7 @@ import 'package:fact_app/features/rally/application/round_actions.dart';
 import 'package:fact_app/features/rally/application/round_entry.dart';
 import 'package:fact_app/features/rally/data/supabase_rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,12 +36,15 @@ final Provider<bool> rallyIsOnProvider = Provider<bool>(
   (Ref ref) => ref.watch(newFeaturesProvider).contains(NewFeature.rally),
 );
 
-/// Die Einsetzungen für `bootstrap.dart`. Tests geben ein eigenes [rounds].
+/// Die Einsetzungen für `bootstrap.dart`. Tests geben ein eigenes [rounds] und
+/// eigene [plans].
 List<Override> rallyOverrides([
   RallyRounds Function(Ref ref) rounds = _roundsOf,
+  RallyPlans Function(Ref ref) plans = _plansOf,
 ]) => <Override>[
   ...roundSetupConnections,
   rallyRoundsProvider.overrideWith(rounds),
+  rallyPlansProvider.overrideWith(plans),
   groupRoundRunningProvider.overrideWith(
     (Ref ref) => ref.watch(roundIsActiveProvider),
   ),
@@ -76,6 +80,25 @@ RallyRounds _roundsOf(Ref ref) {
   );
 }
 
+/// Die eigenen Pläne. Den Planer dazu gibt es noch nicht (R14), im Probebetrieb
+/// liegt schon einer bereit.
+RallyPlans _plansOf(Ref ref) {
+  final RallyTrial? trial = ref.watch(rallyIsOnProvider)
+      ? ref.watch(rallyTrialProvider)
+      : null;
+  if (trial == null) {
+    return unavailableRallyPlans;
+  }
+  // Mit den Fakten kommt der Beispielplan, dann muss die Liste neu.
+  final List<Fact>? facts = ref.watch(allFactsProvider).value;
+  trial.learn(facts ?? const <Fact>[]);
+  return trial.plansOf(
+    ref.watch(rallyAccountProvider),
+    languageCode: ref.watch(appLanguageProvider).code,
+    title: ref.watch(appStringsProvider).text('rally.meet.trial.plan'),
+  );
+}
+
 /// Der Stand der eigenen Runde, `null` ohne Schalter.
 final Provider<CurrentRound?> ownRoundProvider = Provider<CurrentRound?>(
   (Ref ref) =>
@@ -83,12 +106,10 @@ final Provider<CurrentRound?> ownRoundProvider = Provider<CurrentRound?>(
 );
 
 /// Ist die Person in einer offenen oder laufenden Runde? Dann ruhen
-/// Schnitzeljagd und Rundgang (`nv1-rallye-faelle.md`, 1.8a).
+/// Schnitzeljagd und Rundgang (`nv1-rallye-faelle.md`, 1.8a). Eine Verabredung
+/// für später sperrt nichts.
 final Provider<bool> roundIsActiveProvider = Provider<bool>(
-  (Ref ref) => switch (ref.watch(ownRoundProvider)?.snapshot?.state) {
-    RoundState.open || RoundState.running => true,
-    RoundState.finished || RoundState.cancelled || null => false,
-  },
+  (Ref ref) => ref.watch(ownRoundProvider)?.snapshot?.isActive ?? false,
 );
 
 /// Kommt der Bonus einer Runde an, liest die App das Guthaben neu, auch wenn

@@ -1,7 +1,13 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_coin.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/book_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
@@ -243,6 +249,10 @@ class _FactRevealState extends ConsumerState<FactReveal>
     final String place = (widget.content.place ?? '').trim();
     final String snippet = factRevealSnippet(widget.content.body);
     final FactCollectReward? reward = widget.reward;
+    final double symbolSize = math.min(
+      MediaQuery.textScalerOf(context).scale(28),
+      48,
+    );
     return <Widget>[
       if (place.isNotEmpty)
         Container(
@@ -255,8 +265,9 @@ class _FactRevealState extends ConsumerState<FactReveal>
             ),
             borderRadius: const BorderRadius.all(Radius.circular(20)),
           ),
-          child: WholeWordText(
-            '📍 ${place.toUpperCase()}',
+          child: SymbolText(
+            place.toUpperCase(),
+            symbol: AppSymbols.pin,
             textAlign: TextAlign.center,
             style: FactTypography.mono.copyWith(
               fontSize: 11,
@@ -336,14 +347,21 @@ class _FactRevealState extends ConsumerState<FactReveal>
             runSpacing: 12,
             children: <Widget>[
               _badge(
-                '🪙',
+                SizedBox.square(
+                  dimension: symbolSize,
+                  child: Center(child: AppCoin(size: symbolSize * 0.86)),
+                ),
                 '+${reward.coins}',
                 strings.text('fact.coinsLabel'),
                 valueColor: const Color(0xFFF5C518),
                 border: const Color.fromRGBO(245, 197, 24, 0.5),
               ),
               _badge(
-                '⭐',
+                SymbolIcon(
+                  BookSymbols.star,
+                  size: symbolSize,
+                  colors: SymbolColors.ink(const Color(0xFFF5C518)),
+                ),
                 '+${reward.xp}',
                 strings.text('fact.xpLabel'),
                 valueColor: Colors.white,
@@ -397,16 +415,16 @@ class _FactRevealState extends ConsumerState<FactReveal>
           BoxShadow(color: widget.look.darkColor, offset: const Offset(0, 8)),
         ],
       ),
-      child: Text(
-        widget.look.emoji,
-        textScaler: TextScaler.noScaling,
-        style: const TextStyle(fontSize: 48, height: 1),
+      child: SymbolIcon(
+        widget.look.symbol,
+        size: 96 * symbolInBalloon,
+        colors: widget.look.symbolColors,
       ),
     ),
   );
 
   Widget _badge(
-    String icon,
+    Widget symbol,
     String value,
     String label, {
     required Color valueColor,
@@ -422,9 +440,7 @@ class _FactRevealState extends ConsumerState<FactReveal>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          ExcludeSemantics(
-            child: WholeWordText(icon, style: const TextStyle(fontSize: 22)),
-          ),
+          symbol,
           const SizedBox(height: 4),
           WholeWordText(
             value,

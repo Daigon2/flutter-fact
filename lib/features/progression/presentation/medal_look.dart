@@ -1,4 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/features/progression/domain/entities/medal_board.dart';
 import 'package:flutter/painting.dart';
 
@@ -7,18 +10,18 @@ import 'package:flutter/painting.dart';
 abstract final class MedalLook {
   /// Die sieben Medaillen, die diese App kennt. Alles andere zeigt den Titel
   /// aus der Datenbank und ein neutrales Symbol.
-  static const Map<String, String> glyphs = <String, String>{
-    'collector': '📖',
-    'globetrotter': '🧳',
-    'riddler': '🧩',
-    'walker': '👟',
-    'teamplayer': '🤝',
-    'earlybird': '🌅',
-    'nightowl': '🦉',
+  static const Map<String, AppSymbol> symbols = <String, AppSymbol>{
+    'collector': AppSymbols.book,
+    'globetrotter': AppSymbols.suitcase,
+    'riddler': AppSymbols.puzzlePiece,
+    'walker': AppSymbols.shoe,
+    'teamplayer': AppSymbols.team,
+    'earlybird': AppSymbols.sunrise,
+    'nightowl': AppSymbols.owl,
   };
 
   /// Symbol einer Medaille, die diese App nicht kennt.
-  static const String unknownGlyph = '🏅';
+  static const AppSymbol unknownSymbol = AppSymbols.medal;
 
   /// Grau ohne Stufe, `profMedalTierColor`.
   static const Color none = Color(0xFF9A9A9A);
@@ -41,14 +44,35 @@ abstract final class MedalLook {
     MedalTier.platinum => const Color(0xFFC8F0F6),
   };
 
-  /// Ob die App die Medaille kennt.
-  static bool isKnown(MedalProgress medal) => glyphs.containsKey(medal.key);
+  /// Farben des Symbols auf der Scheibe: graviert, dunkel im Ton der Stufe.
+  static SymbolColors engraved(MedalTier? tier) => switch (tier) {
+    null => const SymbolColors(
+      main: Color(0xFF9A948A),
+      light: Color(0x80B8B2A8),
+    ),
+    MedalTier.bronze => const SymbolColors(
+      main: Color(0xFF4A2A10),
+      light: Color(0xFFFFE9D2),
+    ),
+    MedalTier.silver => const SymbolColors(
+      main: Color(0xFF2E3A46),
+      light: Color(0xFFFFFFFF),
+    ),
+    MedalTier.gold => const SymbolColors(
+      main: Color(0xFF5E4300),
+      light: Color(0xFFFFF6D6),
+    ),
+    MedalTier.platinum => const SymbolColors(
+      main: Color(0xFF10444F),
+      light: Color(0xFFF0FDFF),
+    ),
+  };
 
-  /// Symbol der Medaille.
-  static String glyph(MedalProgress medal) => glyphOf(medal.key);
+  /// Ob die App die Medaille kennt.
+  static bool isKnown(MedalProgress medal) => symbols.containsKey(medal.key);
 
   /// Symbol zum Schlüssel [key], auch für die Vitrine anderer (P62).
-  static String glyphOf(String key) => glyphs[key] ?? unknownGlyph;
+  static AppSymbol symbolOf(String key) => symbols[key] ?? unknownSymbol;
 
   /// Name in der App-Sprache, sonst der Titel aus der Datenbank.
   static String name(AppStrings strings, MedalProgress medal) =>
@@ -58,14 +82,14 @@ abstract final class MedalLook {
   /// zeigt in der Rangliste den Titel der Datenbank, also immer Deutsch; hier
   /// gilt die App-Sprache.
   static String nameOf(AppStrings strings, String key, String title) =>
-      glyphs.containsKey(key) ? strings.text('medal.name.$key') : title;
+      symbols.containsKey(key) ? strings.text('medal.name.$key') : title;
 
   /// Name eines Stadtkenners, `medal.cityExpert`.
   static String cityExpert(AppStrings strings, String city) =>
       strings.text('medal.cityExpert', params: <String, String>{'city': city});
 
   /// Symbol des Stadtkenners, wie im Hinweis der Quelle (`app.jsx:291`).
-  static const String cityGlyph = '🏙️';
+  static const AppSymbol citySymbol = AppSymbols.city;
 
   /// Einheit zur Zahl [n], leer für eine unbekannte Medaille. Eins steht in
   /// der Einzahl (E-635).

@@ -5,6 +5,7 @@ import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
@@ -885,17 +886,13 @@ void main() {
     }
 
     testWidgets('die Münze bleibt 22 Pixel groß', (tester) async {
-      // Die Prägung skaliert bewusst nicht mit: eine mitwachsende Glyphe in
-      // einer festen Scheibe wäre abgeschnitten, nicht größer.
       useTextScale(tester, 2);
       await pumpChrome(tester, size: const Size(360, 844));
 
-      final disc = tester.getRect(
-        find
-            .ancestor(of: find.text('!'), matching: find.byType(Container))
-            .first,
+      expect(
+        tester.getSize(find.byType(AppCoin)),
+        const Size(MapCoinPill.discSize, MapCoinPill.discSize),
       );
-      expect(disc.size, const Size(MapCoinPill.discSize, MapCoinPill.discSize));
     });
 
     testWidgets(
