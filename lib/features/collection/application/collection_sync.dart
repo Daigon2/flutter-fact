@@ -33,7 +33,8 @@ class ConfirmedCollectionNotifier extends Notifier<Map<String, Set<int>>> {
 /// Gleicht die Sammlung auf dem Gerät mit dem Server ab (P09b).
 ///
 /// Läuft, sobald ein Konto angemeldet ist, und erneut bei jedem
-/// Kontowechsel, weil der Provider am Kontoschlüssel hängt. Die App-Wurzel
+/// Kontowechsel, weil der Provider am Kontoschlüssel hängt, und nach einer
+/// längeren Pause, falls ein zweites Gerät gesammelt hat (E-680). Die App-Wurzel
 /// hält ihn wach (`lib/app/app.dart`).
 ///
 /// 1. Die Sammlung des Servers (`collected_facts`) ist die Wahrheit.
@@ -75,6 +76,10 @@ Future<void> _syncCollection(Ref ref) async {
     collectionRepositoryProvider,
   );
   final void Function() finishLater = reloadLater(ref);
+  refreshAfterAbsence(ref);
+  // Vor dem Lesen: was danach dazukommt, ist gerade erst gesammelt und selbst
+  // unterwegs zum Server, mit Coins.
+  final Set<FactId> before = ref.read(collectedFactsProvider).toSet();
   final List<int> server = await repository.collectedFactIds(account);
   if (!ref.mounted) {
     return;
@@ -87,7 +92,6 @@ Future<void> _syncCollection(Ref ref) async {
     for (final FactId id in guestStore.readCollectedFacts()) id.value,
   ];
   final Set<int> known = server.toSet();
-  final Set<FactId> before = ref.read(collectedFactsProvider).toSet();
   final List<int> candidates = <int>[
     for (final FactId id in before) id.value,
     ...guest,

@@ -491,7 +491,10 @@ void main() {
       await preferences.writeString('fact_theme', 'dark');
       await preferences.writeString('fact_read_days', '2026-12-19');
       final container = ProviderContainer(
-        overrides: _overrides(preferences: preferences),
+        overrides: [
+          ..._overrides(preferences: preferences),
+          authSessionProvider.overrideWith(SignedOutSession.new),
+        ],
       );
       addTearDown(container.dispose);
 

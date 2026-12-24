@@ -38,7 +38,7 @@ class World {
       (_) => 'qxzj'[random.nextInt(4)],
     ).join();
     final World world = World._(stack, run);
-    world.editor = await world.person('redaktion');
+    world.editor = await world.person('herausgeber');
     world.solutions = <Solution>[
       for (final Map<String, Object?> row in await stack.sql('''
 with editor as (

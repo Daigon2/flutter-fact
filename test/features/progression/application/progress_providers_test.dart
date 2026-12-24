@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:fact_app/core/async/load_recovery.dart';
+import 'package:fact_app/core/lifecycle/app_foreground.dart';
 import 'package:fact_app/features/progression/application/progress_providers.dart';
 import 'package:fact_app/features/progression/domain/entities/progress_snapshot.dart';
 import 'package:fact_app/features/progression/domain/level.dart';
 import 'package:fact_app/features/progression/domain/repositories/progress_repository.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -287,6 +290,84 @@ void main() {
     await pumpEventQueue();
 
     expect(container.read(knownProgressProvider)?.coinBalance, 100);
+  });
+
+  group('nach einer längeren Pause (E-680)', () {
+    late DateTime now;
+    late int probes;
+
+    ProviderContainer play(String? account) {
+      now = DateTime.utc(2026, 12, 24, 12);
+      probes = 0;
+      final container = ProviderContainer(
+        overrides: [
+          progressRepositoryProvider.overrideWithValue(repository),
+          progressionAccountProvider.overrideWithValue(account),
+          loadRecoveryClockProvider.overrideWithValue(() => now),
+          loadRecoveryProbeProvider.overrideWithValue(() async {
+            probes++;
+            return true;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      container
+        ..listen(loadRecoveryProvider, (_, _) {})
+        ..listen(knownProgressProvider, (_, _) {});
+      return container;
+    }
+
+    Future<void> comeBack(ProviderContainer container) async {
+      final AppForegroundNotifier app = container.read(
+        appForegroundProvider.notifier,
+      )..apply(AppLifecycleState.paused);
+      now = now.add(LoadRecovery.longAbsence);
+      app.apply(AppLifecycleState.resumed);
+      await pumpEventQueue();
+    }
+
+    test('steht da, was am zweiten Gerät dazukam', () async {
+      final container = play('a');
+      await pumpEventQueue();
+      repository.byAccount['a'] = const ProgressSnapshot(
+        coinBalance: 200,
+        xp: 90,
+        score: 60,
+      );
+      await comeBack(container);
+
+      expect(container.read(knownProgressProvider)?.coinBalance, 200);
+      expect(repository.reads, <String>['a', 'a']);
+    });
+
+    test('fragt ein Gast nichts', () async {
+      final container = play(null);
+      await pumpEventQueue();
+      await comeBack(container);
+
+      expect(repository.reads, isEmpty);
+      expect(probes, 0);
+    });
+
+    test(
+      'überholt das Lesen keine Buchung, die währenddessen ankommt',
+      () async {
+        final container = play('a');
+        await pumpEventQueue();
+        final Completer<void> slow = repository.hold['a'] = Completer<void>();
+        await comeBack(container);
+        expect(repository.reads, hasLength(2));
+        expect(container.read(knownProgressProvider)?.coinBalance, 150);
+
+        container
+            .read(progressProvider('a').notifier)
+            .applyServerTotals(coinBalance: 250, xp: 70, score: 40);
+        slow.complete();
+        await pumpEventQueue();
+
+        expect(container.read(knownProgressProvider)?.coinBalance, 250);
+      },
+    );
   });
 
   test(

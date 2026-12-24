@@ -698,7 +698,10 @@ void main() {
     testWidgets('Ladefehler: Knopf lädt noch einmal', (tester) async {
       repository.loadError = const PuzzleUnavailable();
       await pumpView(tester);
-      expect(find.text(strings.text('puzzle.loadFailed')), findsOneWidget);
+      expect(
+        find.textContaining(strings.text('puzzle.loadFailed')),
+        findsOneWidget,
+      );
 
       repository.loadError = null;
       await tester.tap(find.byKey(PuzzleView.retryKey));

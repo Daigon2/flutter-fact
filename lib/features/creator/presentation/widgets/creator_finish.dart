@@ -8,6 +8,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/story_name_providers.dart';
@@ -132,9 +133,11 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
           if (trouble != null) ...<Widget>[
             Semantics(
               liveRegion: true,
-              child: Text(
-                strings.text(trouble),
-                style: creatorText(colors).copyWith(color: colors.redText),
+              child: KeepWordsWhole(
+                child: Text(
+                  strings.text(trouble),
+                  style: creatorText(colors).copyWith(color: colors.redText),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -190,20 +193,26 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  title.heading,
-                  style: FactTypography.heading.copyWith(
-                    fontSize: 16,
-                    height: 1.25,
-                    color: colors.ink,
+                KeepWordsWhole(
+                  child: Text(
+                    title.heading,
+                    style: FactTypography.heading.copyWith(
+                      fontSize: 16,
+                      height: 1.25,
+                      color: colors.ink,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(title.detail, style: creatorText(colors, 13)),
+                KeepWordsWhole(
+                  child: Text(title.detail, style: creatorText(colors, 13)),
+                ),
                 const SizedBox(height: 6),
-                Text(
-                  strings.text('creator.place.public'),
-                  style: creatorText(colors, 13),
+                KeepWordsWhole(
+                  child: Text(
+                    strings.text('creator.place.public'),
+                    style: creatorText(colors, 13),
+                  ),
                 ),
                 TextButton(
                   key: CreatorPreview.placeKey,
@@ -214,7 +223,9 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
                     padding: EdgeInsets.zero,
                     textStyle: FactTypography.emphasis.copyWith(fontSize: 14),
                   ),
-                  child: Text(strings.text('creator.place.change')),
+                  child: KeepWordsWhole(
+                    child: Text(strings.text('creator.place.change')),
+                  ),
                 ),
               ],
             ),
@@ -230,11 +241,21 @@ class _CreatorPreviewState extends ConsumerState<CreatorPreview> {
           ),
         ],
         const SizedBox(height: 16),
-        Text(strings.text('creator.look.editors'), style: creatorText(colors)),
+        KeepWordsWhole(
+          child: Text(
+            strings.text('creator.look.editors'),
+            style: creatorText(colors),
+          ),
+        ),
         // Beim Schreiben war dafür kein Platz (P121, E-661).
         if (hasCreatorLargeText(context)) ...<Widget>[
           const SizedBox(height: 12),
-          Text(strings.text('creator.write.care'), style: creatorText(colors)),
+          KeepWordsWhole(
+            child: Text(
+              strings.text('creator.write.care'),
+              style: creatorText(colors),
+            ),
+          ),
         ],
         if (coins > 0) ...<Widget>[
           const SizedBox(height: 12),
@@ -495,7 +516,12 @@ class _CreatorSentState extends ConsumerState<CreatorSent>
                           if (hasText) 'creator.sent.earlierText',
                         ])) ...<Widget>[
                       const SizedBox(height: 6),
-                      Text(strings.text(key), style: creatorText(colors, 15)),
+                      KeepWordsWhole(
+                        child: Text(
+                          strings.text(key),
+                          style: creatorText(colors, 15),
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -515,11 +541,13 @@ class _CreatorSentState extends ConsumerState<CreatorSent>
                     icon: Icon(_isCopied ? Icons.check : Icons.copy, size: 18),
                     label: Semantics(
                       liveRegion: _isCopied,
-                      child: Text(
-                        strings.text(
-                          _isCopied
-                              ? 'creator.sent.copied'
-                              : 'creator.sent.copy',
+                      child: KeepWordsWhole(
+                        child: Text(
+                          strings.text(
+                            _isCopied
+                                ? 'creator.sent.copied'
+                                : 'creator.sent.copy',
+                          ),
                         ),
                       ),
                     ),
@@ -557,31 +585,35 @@ Future<void> showStoryReturned(
     // Größer bräche „Geschichte“ bei 320 Punkten mitten im Wort.
     title: MediaQuery.withClampedTextScaling(
       maxScaleFactor: creatorHeadingMaxScale,
-      child: Text(
-        strings.text('creator.returned.title'),
-        style: FactTypography.heading.copyWith(fontSize: 21),
+      child: KeepWordsWhole(
+        child: Text(
+          strings.text('creator.returned.title'),
+          style: FactTypography.heading.copyWith(fontSize: 21),
+        ),
       ),
     ),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(strings.text('creator.returned.body')),
+        KeepWordsWhole(child: Text(strings.text('creator.returned.body'))),
         if (note != null) ...<Widget>[
           const SizedBox(height: 16),
-          Text(
-            strings.text('creator.story.note'),
-            style: FactTypography.emphasis,
+          KeepWordsWhole(
+            child: Text(
+              strings.text('creator.story.note'),
+              style: FactTypography.emphasis,
+            ),
           ),
           const SizedBox(height: 4),
-          Text(note),
+          CreatorNote(child: Text(note)),
         ],
       ],
     ),
     actions: <Widget>[
       TextButton(
         onPressed: () => context.pop(),
-        child: Text(strings.text('common.close')),
+        child: KeepWordsWhole(child: Text(strings.text('common.close'))),
       ),
     ],
   ),

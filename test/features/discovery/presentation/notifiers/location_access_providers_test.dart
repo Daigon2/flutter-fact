@@ -63,9 +63,29 @@ void main() {
     expect(container.read(locationAccessProvider), LocationPhase.active);
   });
 
-  test('ein Nein im System führt zu „Standort aus“', () async {
+  test('nach dem ersten Nein führt der Weg zurück zur Frage (E-678)', () async {
     permissions.access = DeviceLocationAccess.askable;
     permissions.answer = DeviceLocationAccess.askable;
+    final container = newContainer();
+    container.read(locationAccessProvider);
+    await pumpEventQueue();
+
+    await container.read(locationAccessProvider.notifier).allow();
+
+    expect(container.read(locationAccessProvider), LocationPhase.later);
+
+    // Beim zweiten Nein fragt Android nicht mehr.
+    permissions.answer = DeviceLocationAccess.denied;
+    container.read(locationAccessProvider.notifier).showCard();
+    await container.read(locationAccessProvider.notifier).allow();
+
+    expect(permissions.requests, 2);
+    expect(container.read(locationAccessProvider), LocationPhase.denied);
+  });
+
+  test('ein endgültiges Nein führt zu „Standort aus“', () async {
+    permissions.access = DeviceLocationAccess.askable;
+    permissions.answer = DeviceLocationAccess.denied;
     final container = newContainer();
     container.read(locationAccessProvider);
     await pumpEventQueue();
@@ -127,6 +147,243 @@ void main() {
 
     expect(container.read(locationAccessProvider), LocationPhase.active);
     expect(permissions.requests, 0);
+  });
+
+  group(
+    'Die Ortung des Geräts wird geschaltet, die App bleibt vorn (E-677)',
+    () {
+      testWidgets('aus und wieder an, ohne die App zu verlassen', (
+        tester,
+      ) async {
+        final container = newContainer();
+        container.read(locationAccessProvider);
+        await tester.pump();
+        expect(container.read(locationAccessProvider), LocationPhase.active);
+
+        permissions.switchService(DeviceLocationAccess.serviceOff);
+        await tester.pump(LocationAccessNotifier.serviceSettles);
+        await tester.pump();
+        expect(
+          container.read(locationAccessProvider),
+          LocationPhase.serviceOff,
+        );
+
+        permissions.switchService(DeviceLocationAccess.granted);
+        await tester.pump(LocationAccessNotifier.serviceSettles);
+        await tester.pump();
+        expect(container.read(locationAccessProvider), LocationPhase.active);
+        expect(permissions.requests, 0);
+      });
+
+      testWidgets('vor der ersten Frage eingeschaltet: die Frage kommt', (
+        tester,
+      ) async {
+        permissions.access = DeviceLocationAccess.serviceOff;
+        final container = newContainer();
+        container.read(locationAccessProvider);
+        await tester.pump();
+
+        permissions.switchService(DeviceLocationAccess.askable);
+        await tester.pump(LocationAccessNotifier.serviceSettles);
+        await tester.pump();
+        expect(container.read(locationAccessProvider), LocationPhase.primeCard);
+        expect(permissions.requests, 0);
+      });
+
+      testWidgets('„Standort erlauben“ bei ausgeschalteter Ortung: nach dem '
+          'Einschalten fragt das System', (tester) async {
+        permissions
+          ..access = DeviceLocationAccess.serviceOff
+          ..answer = DeviceLocationAccess.granted;
+        store = InMemoryLocationPrimeStore(LocationPrimeChoice.asked);
+        final container = newContainer();
+        container.read(locationAccessProvider);
+        await tester.pump();
+
+        permissions.switchService(DeviceLocationAccess.askable);
+        await tester.pump(LocationAccessNotifier.serviceSettles);
+        await tester.pump();
+        expect(permissions.requests, 1);
+        expect(container.read(locationAccessProvider), LocationPhase.active);
+      });
+
+      testWidgets('wer eben Nein gesagt hat, wird nach dem Umschalten nicht '
+          'gleich wieder gefragt', (tester) async {
+        permissions
+          ..access = DeviceLocationAccess.askable
+          ..answer = DeviceLocationAccess.askable;
+        final container = newContainer();
+        container.read(locationAccessProvider);
+        await tester.pump();
+        await container.read(locationAccessProvider.notifier).allow();
+        expect(permissions.requests, 1);
+
+        permissions.switchService(DeviceLocationAccess.serviceOff);
+        await tester.pump(LocationAccessNotifier.serviceSettles);
+        await tester.pump();
+        permissions.switchService(DeviceLocationAccess.askable);
+        await tester.pump(LocationAccessNotifier.serviceSettles);
+        await tester.pump();
+
+        expect(container.read(locationAccessProvider), LocationPhase.later);
+        expect(permissions.requests, 1);
+      });
+    },
+  );
+
+  group('Nur der ungefähre Standort (E-676)', () {
+    /// Wartet länger, als ein Mensch zum Lesen der Frage braucht.
+    const Duration reads = Duration(seconds: 2);
+
+    Future<ProviderContainer> startApproximate(WidgetTester tester) async {
+      permissions.access = DeviceLocationAccess.approximate;
+      final container = newContainer();
+      container.read(locationAccessProvider);
+      await tester.pump();
+      expect(container.read(locationAccessProvider), LocationPhase.approximate);
+      return container;
+    }
+
+    testWidgets('„Ungefähr“ in der ersten Frage ist kein Erfolg', (
+      tester,
+    ) async {
+      permissions
+        ..access = DeviceLocationAccess.askable
+        ..answer = DeviceLocationAccess.approximate;
+      final container = newContainer();
+      container.read(locationAccessProvider);
+      await tester.pump();
+
+      await container.read(locationAccessProvider.notifier).allow();
+      expect(container.read(locationAccessProvider), LocationPhase.approximate);
+    });
+
+    testWidgets('das System fragt nach dem genauen, und der gilt sofort', (
+      tester,
+    ) async {
+      final container = await startApproximate(tester);
+      permissions
+        ..answer = DeviceLocationAccess.granted
+        ..thinksFor = reads;
+
+      container.read(locationAccessProvider.notifier).turnOn().ignore();
+      await tester.pump();
+      // Ein zweiter Tipp, während die Frage steht, fragt nicht doppelt.
+      container.read(locationAccessProvider.notifier).turnOn().ignore();
+      await tester.pump(reads);
+
+      expect(container.read(locationAccessProvider), LocationPhase.active);
+      expect(permissions.requests, 1);
+      expect(permissions.openedFor, isEmpty);
+    });
+
+    testWidgets('wer bei „Ungefähr“ bleibt, wird nicht in die Einstellungen '
+        'geworfen; erst der nächste Tipp führt dorthin', (tester) async {
+      final container = await startApproximate(tester);
+      permissions
+        ..answer = DeviceLocationAccess.approximate
+        ..thinksFor = reads;
+      final LocationAccessNotifier notifier = container.read(
+        locationAccessProvider.notifier,
+      );
+
+      notifier.turnOn().ignore();
+      await tester.pump(reads);
+      expect(permissions.openedFor, isEmpty);
+      expect(container.read(locationAccessProvider), LocationPhase.approximate);
+
+      notifier.turnOn().ignore();
+      await tester.pump();
+      expect(permissions.requests, 1);
+      expect(permissions.openedFor, <DeviceLocationAccess>[
+        DeviceLocationAccess.approximate,
+      ]);
+    });
+
+    testWidgets('fragt das System nicht (iPhone, oder Android nach zweimal '
+        'Nein), öffnet schon der erste Tipp die Einstellungen', (tester) async {
+      final container = await startApproximate(tester);
+      permissions.answer = DeviceLocationAccess.approximate;
+
+      container.read(locationAccessProvider.notifier).turnOn().ignore();
+      await tester.pump();
+      expect(permissions.openedFor, <DeviceLocationAccess>[
+        DeviceLocationAccess.approximate,
+      ]);
+    });
+
+    testWidgets('in den Einstellungen genau erlaubt: beim Zurückkommen läuft '
+        'die Suche', (tester) async {
+      final container = await startApproximate(tester);
+      final AppForegroundNotifier foreground = container.read(
+        appForegroundProvider.notifier,
+      )..apply(AppLifecycleState.paused);
+      permissions.access = DeviceLocationAccess.granted;
+      foreground.apply(AppLifecycleState.resumed);
+      await tester.pump();
+
+      expect(container.read(locationAccessProvider), LocationPhase.active);
+      expect(permissions.requests, 0);
+    });
+  });
+
+  test('einschalten geht aus jedem Zustand auf seinem Weg', () async {
+    for (final (
+          DeviceLocationAccess access,
+          LocationPrimeChoice choice,
+          int requests,
+          List<DeviceLocationAccess> opened,
+        )
+        in <
+          (
+            DeviceLocationAccess,
+            LocationPrimeChoice,
+            int,
+            List<DeviceLocationAccess>,
+          )
+        >[
+          (
+            DeviceLocationAccess.askable,
+            LocationPrimeChoice.none,
+            1,
+            <DeviceLocationAccess>[],
+          ),
+          (
+            DeviceLocationAccess.askable,
+            LocationPrimeChoice.later,
+            1,
+            <DeviceLocationAccess>[],
+          ),
+          (
+            DeviceLocationAccess.denied,
+            LocationPrimeChoice.asked,
+            0,
+            <DeviceLocationAccess>[DeviceLocationAccess.denied],
+          ),
+          (
+            DeviceLocationAccess.serviceOff,
+            LocationPrimeChoice.asked,
+            0,
+            <DeviceLocationAccess>[DeviceLocationAccess.serviceOff],
+          ),
+          (
+            DeviceLocationAccess.granted,
+            LocationPrimeChoice.asked,
+            0,
+            <DeviceLocationAccess>[],
+          ),
+        ]) {
+      permissions = FakeLocationPermissionService()..access = access;
+      store = InMemoryLocationPrimeStore(choice);
+      final container = newContainer();
+      container.read(locationAccessProvider);
+      await pumpEventQueue();
+
+      await container.read(locationAccessProvider.notifier).turnOn();
+
+      expect(permissions.requests, requests, reason: '$access $choice');
+      expect(permissions.openedFor, opened, reason: '$access $choice');
+    }
   });
 
   test('die Einstellungen passen zum Grund', () async {

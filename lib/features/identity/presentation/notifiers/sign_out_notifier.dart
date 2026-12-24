@@ -1,4 +1,5 @@
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/ended_session_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,6 +36,9 @@ class SignOutNotifier extends Notifier<bool> {
     state = true;
     try {
       await ref.read(firstLaunchProvider.notifier).forget();
+      // Vor dem Abmelden: daran erkennt `account_data_wipe.dart`, dass hier
+      // jemand gehen will und nicht der Server die Sitzung beendet hat.
+      await ref.read(signedInAccountStoreProvider).clear();
       await ref.read(authRepositoryProvider).signOut();
     } finally {
       if (ref.mounted) {

@@ -53,17 +53,18 @@ void main() {
   });
 
   group('Nach der Systemabfrage', () {
-    test('erlaubt läuft, alles andere ist abgelehnt oder aus', () {
+    test('erlaubt läuft, jede andere Antwort hat ihren Zustand', () {
       expect(
         locationAfterRequest(LocationAccess.granted),
         LocationPhase.active,
       );
       expect(locationAfterRequest(LocationAccess.denied), LocationPhase.denied);
-      // Android meldet nach einem einzelnen Nein wieder „fragbar“. Für die
-      // Pille ist es trotzdem ein Nein, wie `err.code === 1` (`sm:4129`).
+      // P121, E-678: Android würde nach einem einzelnen Nein noch einmal
+      // fragen. Dann führt der Weg dorthin und nicht in die Einstellungen.
+      expect(locationAfterRequest(LocationAccess.askable), LocationPhase.later);
       expect(
-        locationAfterRequest(LocationAccess.askable),
-        LocationPhase.denied,
+        locationAfterRequest(LocationAccess.approximate),
+        LocationPhase.approximate,
       );
       expect(
         locationAfterRequest(LocationAccess.serviceOff),
@@ -76,7 +77,11 @@ void main() {
     test('in den Einstellungen erlaubt: die Ortung läuft', () {
       for (final LocationPhase current in LocationPhase.values) {
         expect(
-          locationAfterRecheck(current, LocationAccess.granted),
+          locationAfterRecheck(
+            current,
+            LocationAccess.granted,
+            LocationPrimeChoice.asked,
+          ),
           LocationPhase.active,
           reason: current.name,
         );
@@ -90,7 +95,11 @@ void main() {
         LocationPhase.denied,
       ]) {
         expect(
-          locationAfterRecheck(current, LocationAccess.askable),
+          locationAfterRecheck(
+            current,
+            LocationAccess.askable,
+            LocationPrimeChoice.asked,
+          ),
           current,
           reason: current.name,
         );
@@ -99,13 +108,72 @@ void main() {
 
     test('dauerhaft abgelehnt und Ortung aus kommen durch', () {
       expect(
-        locationAfterRecheck(LocationPhase.active, LocationAccess.denied),
+        locationAfterRecheck(
+          LocationPhase.active,
+          LocationAccess.denied,
+          LocationPrimeChoice.asked,
+        ),
         LocationPhase.denied,
       );
       expect(
-        locationAfterRecheck(LocationPhase.denied, LocationAccess.serviceOff),
+        locationAfterRecheck(
+          LocationPhase.denied,
+          LocationAccess.serviceOff,
+          LocationPrimeChoice.asked,
+        ),
         LocationPhase.serviceOff,
       );
+    });
+
+    test('nur noch ungefähr erlaubt kommt durch (E-676)', () {
+      for (final LocationPhase current in LocationPhase.values) {
+        expect(
+          locationAfterRecheck(
+            current,
+            LocationAccess.approximate,
+            LocationPrimeChoice.asked,
+          ),
+          LocationPhase.approximate,
+          reason: current.name,
+        );
+      }
+    });
+
+    test('Ortung wieder an, Frage noch offen: weiter wie beim Start', () {
+      // Sonst bliebe „ausgeschaltet“ stehen, obwohl sie an ist (E-677).
+      for (final (LocationPrimeChoice choice, LocationPhase next)
+          in <(LocationPrimeChoice, LocationPhase)>[
+            (LocationPrimeChoice.none, LocationPhase.primeCard),
+            (LocationPrimeChoice.later, LocationPhase.later),
+            (LocationPrimeChoice.asked, LocationPhase.requesting),
+          ]) {
+        expect(
+          locationAfterRecheck(
+            LocationPhase.serviceOff,
+            LocationAccess.askable,
+            choice,
+          ),
+          next,
+          reason: choice.name,
+        );
+      }
+    });
+
+    test('Freigabe weg, Frage wieder offen: niemand sucht weiter', () {
+      for (final LocationPhase current in <LocationPhase>[
+        LocationPhase.active,
+        LocationPhase.approximate,
+      ]) {
+        expect(
+          locationAfterRecheck(
+            current,
+            LocationAccess.askable,
+            LocationPrimeChoice.asked,
+          ),
+          LocationPhase.later,
+          reason: current.name,
+        );
+      }
     });
   });
 
@@ -114,17 +182,47 @@ void main() {
       LocationPhase phase, {
       bool hasFix = false,
       bool huntActive = false,
-    }) => gpsPillOf(phase: phase, hasFix: hasFix, huntActive: huntActive);
+      bool hasTour = false,
+    }) => gpsPillOf(
+      phase: phase,
+      hasFix: hasFix,
+      huntActive: huntActive,
+      hasTour: hasTour,
+    );
 
-    test('mit Position gibt es keine Pille, in keinem Zustand', () {
-      for (final LocationPhase phase in LocationPhase.values) {
+    test('mit Position sucht niemand mehr', () {
+      for (final LocationPhase phase in <LocationPhase>[
+        LocationPhase.checking,
+        LocationPhase.requesting,
+        LocationPhase.active,
+      ]) {
         expect(pill(phase, hasFix: true), GpsPill.none, reason: phase.name);
       }
     });
 
-    test('während einer Jagd gibt es keine Pille', () {
+    test('fällt der Standort weg, hilft die alte Position nicht (E-677)', () {
+      expect(pill(LocationPhase.serviceOff, hasFix: true), GpsPill.serviceOff);
+      expect(pill(LocationPhase.denied, hasFix: true), GpsPill.denied);
+      expect(
+        pill(LocationPhase.approximate, hasFix: true),
+        GpsPill.approximate,
+      );
+      expect(pill(LocationPhase.later, hasFix: true), GpsPill.offTap);
+    });
+
+    test('während einer Jagd nur, wenn der Standort fehlt', () {
       expect(pill(LocationPhase.active, huntActive: true), GpsPill.none);
-      expect(pill(LocationPhase.denied, huntActive: true), GpsPill.none);
+      expect(pill(LocationPhase.later, huntActive: true), GpsPill.none);
+      expect(
+        pill(LocationPhase.serviceOff, huntActive: true),
+        GpsPill.serviceOff,
+      );
+    });
+
+    test('neben einem Rundgang nie, dessen Karte sagt es selbst', () {
+      for (final LocationPhase phase in LocationPhase.values) {
+        expect(pill(phase, hasTour: true), GpsPill.none, reason: phase.name);
+      }
     });
 
     test('während die Erklärkarte dran ist, gibt es keine Pille', () {

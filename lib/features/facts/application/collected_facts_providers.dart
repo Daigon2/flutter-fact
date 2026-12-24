@@ -113,9 +113,17 @@ class CollectedFactsNotifier extends Notifier<List<FactId>> {
   /// Ersetzt die Sammlung nach dem Abgleich mit dem Server (P09b).
   ///
   /// Doppelte Einträge fallen weg, der erste bleibt. Die Oberfläche folgt
-  /// sofort, wie bei [collect].
+  /// sofort, wie bei [collect]. Kam nichts Neues, passiert nichts, aus demselben
+  /// Grund wie dort.
   Future<void> replaceAll(List<FactId> factIds) async {
-    state = List<FactId>.unmodifiable(factIds.toSet());
+    final List<FactId> next = List<FactId>.unmodifiable(factIds.toSet());
+    if (next.length == state.length &&
+        Iterable<int>.generate(
+          next.length,
+        ).every((int i) => next[i] == state[i])) {
+      return;
+    }
+    state = next;
     await ref.read(collectedFactsStoreProvider).replaceCollectedFacts(factIds);
   }
 }

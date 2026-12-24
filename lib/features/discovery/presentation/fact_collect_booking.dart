@@ -11,6 +11,7 @@
 library;
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -166,75 +167,73 @@ void bookFactCollect(
       : ref.read(progressProvider(account).notifier).standing;
   final AppStrings strings = ref.read(appStringsProvider);
   final void Function() syncLater = ref.read(collectionResyncProvider);
+  final Future<CollectOutcome?> booking = ref
+      .read(collectFactServiceProvider)
+      .collect(
+        factId: factId,
+        latitude: fix.latitude,
+        longitude: fix.longitude,
+        accuracyMeters: fix.accuracyInMeters,
+        measuredAtUtc: fix.measuredAtUtc,
+        // P77: liegt die Ortung nicht im Messfenster, einmal auf die
+        // nächste warten. Inzwischen ein anderes Konto: dann nicht, der Fund
+        // ginge sonst an das neue.
+        remeasure: () async {
+          final DevicePosition? next = await container
+              .read(userLocationProvider.notifier)
+              .nextFix();
+          return next == null ||
+                  container.read(progressionAccountProvider) != account
+              ? null
+              : collectFixOf(next);
+        },
+      );
+  ref.read(loadRecoveryProvider).holdDuring(booking);
   reportDetached(
-    ref
-        .read(collectFactServiceProvider)
-        .collect(
-          factId: factId,
-          latitude: fix.latitude,
-          longitude: fix.longitude,
-          accuracyMeters: fix.accuracyInMeters,
-          measuredAtUtc: fix.measuredAtUtc,
-          // P77: liegt die Ortung nicht im Messfenster, einmal auf die
-          // nächste warten. Inzwischen ein anderes Konto: dann nicht, der Fund
-          // ginge sonst an das neue.
-          remeasure: () async {
-            final DevicePosition? next = await container
-                .read(userLocationProvider.notifier)
-                .nextFix();
-            return next == null ||
-                    container.read(progressionAccountProvider) != account
-                ? null
-                : collectFixOf(next);
-          },
-        )
-        .then<void>(
-          (CollectOutcome? outcome) {
-            if (outcome != null) {
-              onConfirmed?.call(outcome);
-              if (outcome.alreadyClaimed) {
-                rejected = true;
-                _showCollectNotice(
-                  messenger,
-                  strings.text(collectAlreadyClaimedKey),
-                );
-              }
-            }
-            // Der Stand aus derselben Transaktion wie die Buchung. Ein
-            // Gast bekommt `null` und behält seine 0. Ist jemand anderes
-            // angemeldet, zeigt niemand diesen Stand, und er wird beim
-            // nächsten Anmelden gelesen.
-            if (outcome != null &&
-                container.read(progressionAccountProvider) == account) {
-              container
-                  .read(progressProvider(account).notifier)
-                  .applyServerTotals(
-                    coinBalance: outcome.coinBalance,
-                    xp: outcome.xp,
-                    score: outcome.score,
-                    sentAt: standing,
-                  );
-            }
-          },
-          onError: (Object error) {
+    booking.then<void>(
+      (CollectOutcome? outcome) {
+        if (outcome != null) {
+          onConfirmed?.call(outcome);
+          if (outcome.alreadyClaimed) {
             rejected = true;
-            if (error is! CollectFailure) {
-              throw error;
-            }
-            if (error is CollectUnavailable) {
-              syncLater();
-            }
-            sink.report(
-              DiagnosticEvent(factCollectRejectedEvent, <String, String>{
-                'failure': error.runtimeType.toString(),
-              }),
-            );
             _showCollectNotice(
               messenger,
-              strings.text(collectNoticeKey(error)),
+              strings.text(collectAlreadyClaimedKey),
             );
-          },
-        ),
+          }
+        }
+        // Der Stand aus derselben Transaktion wie die Buchung. Ein
+        // Gast bekommt `null` und behält seine 0. Ist jemand anderes
+        // angemeldet, zeigt niemand diesen Stand, und er wird beim
+        // nächsten Anmelden gelesen.
+        if (outcome != null &&
+            container.read(progressionAccountProvider) == account) {
+          container
+              .read(progressProvider(account).notifier)
+              .applyServerTotals(
+                coinBalance: outcome.coinBalance,
+                xp: outcome.xp,
+                score: outcome.score,
+                sentAt: standing,
+              );
+        }
+      },
+      onError: (Object error) {
+        rejected = true;
+        if (error is! CollectFailure) {
+          throw error;
+        }
+        if (error is CollectUnavailable) {
+          syncLater();
+        }
+        sink.report(
+          DiagnosticEvent(factCollectRejectedEvent, <String, String>{
+            'failure': error.runtimeType.toString(),
+          }),
+        );
+        _showCollectNotice(messenger, strings.text(collectNoticeKey(error)));
+      },
+    ),
     origin: 'discovery.collect.server',
   );
 }
