@@ -176,12 +176,18 @@ class LocationPrimeLayer extends ConsumerWidget {
       locationAccessProvider.notifier,
     );
     final EdgeInsets safe = MediaQuery.paddingOf(context);
+    final Size screen = MediaQuery.sizeOf(context);
+    final ({double left, double right}) sides = mapCardSides(
+      screenWidth: screen.width,
+      screenHeight: screen.height,
+      inset: 10,
+    );
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
         Positioned(
-          left: 10,
-          right: 10,
+          left: sides.left,
+          right: sides.right,
           // Höchstens bis unter die Uhr und den Kartennachweis, dann rollt der
           // Text darin.
           top: safe.top + MapAttribution.infoSize + 2 * MapCredit.gap,

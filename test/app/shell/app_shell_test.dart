@@ -170,6 +170,12 @@ void main() {
     });
 
     testWidgets('hält die Höhe aus chrome.jsx ein', (tester) async {
+      // Flach wie ein Handy quer: im Standardfenster gälte die größere
+      // Tabletschrift (P143), und schmal bräche die breite Testschrift um.
+      tester.view
+        ..physicalSize = const Size(800, 500)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await pumpApp(tester);
 
       // 6 + (2 + 30 + 3 + 12 + 2) + 6 Innenabstand, dazu 2x1 Rahmen ergibt

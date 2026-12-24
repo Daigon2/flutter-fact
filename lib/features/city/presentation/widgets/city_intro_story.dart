@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
@@ -217,11 +218,13 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
     // Karte übrig.
     final bool roomy = MediaQuery.sizeOf(context).height >= 640;
 
+    final double side = 12 + sideRoom(MediaQuery.sizeOf(context).width - 24);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        12,
+        side,
         math.max(safe.top + 12, roomy ? 78 : 24),
-        12,
+        side,
         math.max(safe.bottom + 12, roomy ? 60 : 24),
       ),
       child: CallbackShortcuts(

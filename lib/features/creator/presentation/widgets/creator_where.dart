@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/theme/big_screen.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
@@ -387,6 +388,7 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints box) {
           final Offset middle = box.biggest.center(Offset.zero);
+          final double side = 12 + sideRoom(box.maxWidth - 24);
           return Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
@@ -400,8 +402,8 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
               ),
               _balloon(middle),
               Positioned(
-                left: 12,
-                right: 12,
+                left: side,
+                right: side,
                 bottom: isSearching
                     ? math.max(keyboard, safe.bottom) + 4
                     : math.max(safe.bottom, 12) + 4,
@@ -437,8 +439,8 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
               ),
               Positioned(
                 top: safe.top + 8,
-                left: 12,
-                right: 12,
+                left: side,
+                right: side,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: math.max(
