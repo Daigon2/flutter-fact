@@ -864,6 +864,24 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.photo.state.rejected': 'Dein Foto haben wir nicht genommen.',
     'creator.photo.state.removed': 'Die Redaktion hat dein Foto entfernt.',
     'creator.photo.state.replaced': 'Wir zeigen hier ein anderes Bild.',
+    // E-816: das eigene Foto wieder wegnehmen.
+    'creator.photo.removeTitle': 'Foto entfernen?',
+    'creator.photo.removeBody':
+        'Deine Geschichte bleibt, nur das Foto verschwindet. Zurückholen lässt '
+        'es sich nicht.',
+    'creator.photo.removeOpen':
+        'Wer die Geschichte gerade offen hat, sieht es dort noch, bis sie '
+        'wieder zu ist.',
+    'creator.photo.removing': 'Foto wird entfernt …',
+    'creator.photo.removed': 'Dein Foto ist weg. Die Geschichte bleibt.',
+    'creator.photo.removeFailed':
+        'Das hat nicht geklappt. Dein Foto ist wohl noch da, versuch es bitte '
+        'noch einmal.',
+    'creator.photo.removeSending':
+        'Dein Foto geht gerade hinaus. Versuch es gleich noch einmal.',
+    'creator.photo.removeAccount':
+        'Du bist nicht mehr mit diesem Konto angemeldet. Melde dich an und '
+        'versuch es noch einmal.',
     'creator.photo.reason.person': 'Darauf ist jemand zu erkennen.',
     'creator.photo.reason.plate': 'Darauf ist ein Kennzeichen zu lesen.',
     'creator.photo.reason.wrongPlace': 'Es zeigt einen anderen Ort.',
@@ -3366,6 +3384,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.photo.state.rejected': 'We didn’t use your photo.',
     'creator.photo.state.removed': 'Our editors removed your photo.',
     'creator.photo.state.replaced': 'We’re showing a different picture here.',
+    'creator.photo.removeTitle': 'Remove this photo?',
+    'creator.photo.removeBody':
+        'Your story stays, only the photo goes. You can’t get it back.',
+    'creator.photo.removeOpen':
+        'Anyone who has the story open right now will still see it there until '
+        'they close it.',
+    'creator.photo.removing': 'Removing photo…',
+    'creator.photo.removed': 'Your photo is gone. The story stays.',
+    'creator.photo.removeFailed':
+        'That didn’t work. Your photo is probably still there, so please try '
+        'again.',
+    'creator.photo.removeSending':
+        'Your photo is being sent right now. Try again in a moment.',
+    'creator.photo.removeAccount':
+        'You’re no longer signed in to this account. Sign in and try again.',
     'creator.photo.reason.person': 'Someone can be recognized in it.',
     'creator.photo.reason.plate': 'A license plate can be read in it.',
     'creator.photo.reason.wrongPlace': 'It shows a different place.',
