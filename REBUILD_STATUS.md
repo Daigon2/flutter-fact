@@ -5974,6 +5974,8 @@ eine Fundstelle.
 | E-604 | **Ein Startpunkt, den nur der Server kennt, heißt nach einem Neustart „Punkt auf der Karte“.** `tourStartName` kennt nur die mitgelieferten. Tritt erst auf, wenn es Startpunkte auf dem Server gibt. | 3 | offen, P133 |
 | E-605 | **Archiviert die Redaktion alle Startpunkte einer Stadt, kommt die mitgelieferte Liste zurück.** Die App kann „leer“ nicht von „noch nicht gepflegt“ unterscheiden. | 3 | so gewollt, steht im Text für Dairen |
 | E-630 | **Ließ sich eine gespeicherte Jagd nicht fortsetzen, brach das Aufräumen in Testversionen ab**, und Beobachter hielten sie weiter für laufend. `ref.invalidate` lehnt einen Provider ab, der vom eigenen abhängt; jetzt über den Container. Im fertigen Build läuft diese Prüfung nicht. | 3 | behoben (P121) |
+| E-650 | **Die Lizenzseite war fliederfarben**, die Grundfarbe von Material. Sie ist die einzige Seite, die FACT nicht selbst baut. | 3 | behoben (P121) |
+| E-651 | **Der erste Eintrag der Lizenzseite hat keinen Namen.** Die Lizenzdatei von `maplibre_gl` enthält Flutters Trennlinie und zerfällt deshalb in zwei Einträge. Der Text ist vollständig. | 4 | bleibt, liegt am Paket |
 
 ## Wie Tests hier blind werden
 
