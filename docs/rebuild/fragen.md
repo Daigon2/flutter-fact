@@ -847,7 +847,7 @@ gepflegt. Gebaut wird nach der Empfehlung, jede sitzt hinter einer Stelle, die s
 | Rest | J158, J15 neu | `nv1-restliste.md` |
 
 **Ohne Janeks Ja geht nicht weiter:** J149 (Pakete `image_picker`, `image`, `path_provider`),
-J144 (Paket `qr`), J155 (Kosten für die KI), J161 und J150 (Wortlaut für den Datenschutz).
+J144 (Paket `qr`, am 23.12.2026 mit Ja beantwortet), J155 (Kosten für die KI), J161 und J150 (Wortlaut für den Datenschutz).
 Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 
 **Neu am 23.12.2026, abends:**
@@ -949,6 +949,22 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
   antippen. **Empfehlung:** ja.
 - **J223 `fun_fact` ist als Name gesperrt,** weil „fact“ als eigenes Wort zählt. **Empfehlung:** so
   lassen.
+- **J240 Geplante Rallye: Welcher Weg zum Planen (P126)?** Die Skizze hat Janek am 24.12.2026
+  bekommen. A: Frage für Frage. B: fertiger Vorschlag zum Ausbessern. C: Orte auf der Karte
+  antippen. **Empfehlung:** A, derselbe Ablauf wie beim Rundgang.
+- **J241 Ein Handy je Team als Vorgabe, auch bei Erwachsenen?** **Empfehlung:** ja, umstellbar.
+- **J242 Welche Anlässe?** **Empfehlung:** Geburtstag, Firma oder Verein, Junggesellenabschied,
+  Klasse oder Kinder, einfach so.
+- **J243 Darf die Spielleitung unterwegs Nachrichten schicken?** **Empfehlung:** ja, vier fertige
+  Sätze und ein eigener bis 160 Zeichen, ohne Antwort. Braucht eine Regel auf dem Server.
+- **J244 Darf man die Zeit im laufenden Spiel verlängern?** **Empfehlung:** ja, um 15 Minuten,
+  höchstens zweimal. Braucht eine Regel auf dem Server.
+- **J245 Sehen Teams unterwegs die Punkte der anderen?** **Empfehlung:** nein, das hebt sich das
+  Finale auf.
+- **J246 Wer bekommt die Coins bei einem Handy je Team?** **Empfehlung:** die Person, mit deren
+  Konto gespielt wird, und die App sagt es vor dem Start.
+- **J235 Wann warnt der Rallye-Planer, dass das Zeitlimit nicht reicht?** **Empfehlung, so gebaut:**
+  wenn das langsamste Team seine letzte Station nicht mehr schafft.
 - **J226 Text, wenn das Konto schon geschlossen, aber noch nicht ganz gelöscht ist (P79)?** Er steht
   im Entwurf PR #130. **Empfehlung:** so lassen.
 - **J227 Mit dem Konto verschwinden auch alle Sperren gegen diese Person.** Wer sie blockiert
@@ -958,6 +974,20 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 - **J229 Die Seite zum Löschen verspricht, dass „jeder Verweis“ verschwindet.** Eine Kontonummer ohne
   Person bleibt an veröffentlichten Geschichten. **Empfehlung:** den Satz ändern, sobald Dairen D74
   und D78 beantwortet hat.
+- **J247 Schnitzeljagd: lieber eine Station weniger, dafür öfter eine andere Route (E-725)?** Es
+  betrifft nur Leute, die neu starten, ohne zu spielen. **Empfehlung, so gebaut:** nein, die volle
+  Jagd geht vor.
+- **J261 Welche Orte sind Highlights (P133)?** Je Stadt „wie empfohlen“ oder die Nummern nennen,
+  Liste in `docs/rebuild/highlights-vorschlag.md`. **Empfehlung:** wie empfohlen. Solange die
+  Antwort fehlt, zeigt die App keine Highlights.
+- **J262 Dürfen kleine Städte auch weniger bekannte Orte bekommen (E-786)?** Passau, Piran und
+  Göttingen. **Empfehlung:** ja, bis zu fünf je Stadt, von Hand gewählt.
+- **J263 Soll die Überschrift einer Frage bei größter Schrift auf sehr kleinen Handys kleiner
+  werden (P133)?** Sie füllt dort das Blatt, die Antworten sieht man erst nach dem Rollen.
+  **Empfehlung:** nein, wer so große Schrift einstellt, braucht sie.
+- **J260 Was zeigt „Station dazunehmen“ bei „Selbst planen“ (P133)?** Geschichten haben in der App
+  keinen Ortsnamen, nur Titel und Anreißer, und der Titel verrät manchmal die Lösung.
+  **Empfehlung:** Anreißer, Kategorie und Entfernung, den Titel nur bei „Ich leite nur“.
 - **J187 Welche Symbole statt der Emojis (P140)?** A: Material Icons überall. B: alles selbst
   gezeichnet. C: eigene Zeichen für Karte, Kategorien und Medaillen, Material Icons für Knöpfe.
   **Empfehlung:** C, kein neues Paket nötig.

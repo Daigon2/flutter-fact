@@ -201,18 +201,15 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
             autofillHints: const <String>[AutofillHints.newPassword],
           ),
           const SizedBox(height: 10),
-          Opacity(
-            opacity: busy ? 0.6 : 1,
-            child: PrimaryButton(
-              label: strings.text(
-                busy ? 'onboarding.loading' : 'auth.newPw.save',
-              ),
-              // `unawaited`: der Notifier legt jeden Fehlschlag in seinen
-              // Zustand, dieses `Future` kann nicht scheitern.
-              onPressed: busy ? null : () => unawaited(_save()),
-              padding: const EdgeInsets.all(15),
-              fontSize: 17,
+          PrimaryButton(
+            label: strings.text(
+              busy ? 'onboarding.loading' : 'auth.newPw.save',
             ),
+            // `unawaited`: der Notifier legt jeden Fehlschlag in seinen
+            // Zustand, dieses `Future` kann nicht scheitern.
+            onPressed: busy ? null : () => unawaited(_save()),
+            padding: const EdgeInsets.all(15),
+            fontSize: 17,
           ),
           const SizedBox(height: 14),
           Center(

@@ -13,9 +13,16 @@ class _RecordingRepository implements CollectionRepository {
   /// So viele Aufrufe scheitern zuerst mit [CollectUnavailable].
   int unavailableTimes = 0;
 
+  /// Antwortet statt allem anderen, wenn gesetzt.
+  Object Function(CollectAttempt attempt)? answer;
+
   @override
   Future<CollectOutcome> collect(CollectAttempt attempt) async {
     attempts.add(attempt);
+    if (answer case final Object Function(CollectAttempt) answer) {
+      final Object result = answer(attempt);
+      return result is CollectFailure ? throw result : result as CollectOutcome;
+    }
     if (unavailableTimes > 0) {
       unavailableTimes--;
       throw const CollectUnavailable(code: 'SocketException');
@@ -210,6 +217,110 @@ void main() {
       );
       expect(repository.attempts, hasLength(1));
       expect(waited, isEmpty);
+    });
+  });
+
+  group('Zu langsames Netz (E-724)', () {
+    CollectOutcome booked({bool alreadyClaimed = false}) => CollectOutcome(
+      factId: 11,
+      confirmedAtUtc: DateTime.utc(2026, 12, 15, 18),
+      rewarded: !alreadyClaimed,
+      alreadyClaimed: alreadyClaimed,
+      creditedCoins: alreadyClaimed ? 0 : 50,
+      creditedXp: 0,
+      creditedScore: 0,
+      coinBalance: 50,
+      xp: 10,
+      score: 10,
+    );
+    int asked = 0;
+    setUp(() => asked = 0);
+    // Die Antwort braucht länger, als der Server eine Messung gelten lässt.
+    CollectFailure after29Seconds(CollectFailure failure) {
+      now = now.add(const Duration(seconds: 29));
+      elapsed += const Duration(seconds: 29);
+      return failure;
+    }
+
+    Future<CollectFix?> here() async {
+      asked++;
+      return (
+        latitude: 51.53,
+        longitude: 9.93,
+        accuracyMeters: 8.0,
+        measuredAtUtc: now,
+      );
+    }
+
+    for (final CollectFailure late in <CollectFailure>[
+      const CollectMeasurementStale(),
+      const CollectUnavailable(code: 'timeout', reachedServer: true),
+    ]) {
+      test('${late.runtimeType}: wer noch da ist, bekommt mit frischer Ortung '
+          'einen zweiten Versuch', () async {
+        String? first;
+        repository.answer = (CollectAttempt attempt) {
+          first ??= attempt.operationId;
+          return attempt.operationId == first ? after29Seconds(late) : booked();
+        };
+        final CollectOutcome? outcome = await collect(
+          scope(signedIn: true),
+          remeasure: here,
+        );
+        expect(outcome!.creditedCoins, 50);
+        expect(asked, 1);
+        expect(repository.attempts.last.measuredAtUtc, now);
+      });
+    }
+
+    test('kam der erste Versuch doch an, zählt dessen Buchung', () async {
+      int calls = 0;
+      repository.answer = (CollectAttempt attempt) => switch (++calls) {
+        1 => after29Seconds(const CollectMeasurementStale()),
+        2 => booked(alreadyClaimed: true),
+        _ => booked(),
+      };
+      final CollectOutcome? outcome = await collect(
+        scope(signedIn: true),
+        remeasure: here,
+      );
+      expect(outcome!.alreadyClaimed, isFalse);
+      expect(
+        repository.attempts.last.operationId,
+        repository.attempts.first.operationId,
+      );
+    });
+
+    test('scheitert auch der zweite, bleibt der erste Grund stehen', () async {
+      int calls = 0;
+      repository.answer = (CollectAttempt attempt) => ++calls == 1
+          ? after29Seconds(const CollectMeasurementStale())
+          : const CollectOutOfRange();
+      await expectLater(
+        collect(scope(signedIn: true), remeasure: here),
+        throwsA(isA<CollectMeasurementStale>()),
+      );
+      expect(repository.attempts, hasLength(2));
+    });
+
+    test('eine sofortige Ablehnung heißt falsche Uhr, da gibt es keinen '
+        'zweiten Versuch', () async {
+      repository.answer = (_) => const CollectMeasurementStale();
+      await expectLater(
+        collect(scope(signedIn: true), remeasure: here),
+        throwsA(isA<CollectMeasurementStale>()),
+      );
+      expect(asked, 0);
+      expect(repository.attempts, hasLength(1));
+    });
+
+    test('ganz ohne Netz wird nicht noch einmal geortet', () async {
+      repository.answer = (_) => const CollectUnavailable(code: 'offline');
+      await expectLater(
+        collect(scope(signedIn: true), remeasure: here),
+        throwsA(isA<CollectUnavailable>()),
+      );
+      expect(asked, 0);
     });
   });
 

@@ -107,6 +107,13 @@ final collectFactServiceProvider = Provider<CollectFactService>(
 ///   im Fenster liegt, rechnet der Dienst aus dem geprüften Alter plus der
 ///   seitdem monoton vergangenen Zeit. Ein Stellen der Uhr zwischen zwei
 ///   Versuchen ändert daran nichts.
+///
+/// ## Zu langsames Netz (E-724)
+///
+/// Kam der Aufruf zu spät an oder blieb die Antwort aus, war der Fund ohne
+/// Coins verloren, obwohl man noch davorsteht. Dann gibt es einmal eine neue
+/// Ortung und mit ihr einen zweiten Versuch. Doppelt bucht der Server nicht, er
+/// kennt je Konto und Fakt nur einen Fund.
 class CollectFactService {
   /// Erzeugt den Dienst.
   CollectFactService({
@@ -147,13 +154,13 @@ class CollectFactService {
       return null;
     }
     final String operationId = newOperationId();
-    CollectAttempt attemptOf(CollectFix fix) => CollectAttempt(
+    CollectAttempt attemptOf(CollectFix fix, {String? newId}) => CollectAttempt(
       factId: factId,
       latitude: fix.latitude,
       longitude: fix.longitude,
       accuracyMeters: fix.accuracyMeters,
       measuredAtUtc: fix.measuredAtUtc,
-      operationId: operationId,
+      operationId: newId ?? operationId,
     );
     CollectAttempt attempt = attemptOf((
       latitude: latitude,
@@ -175,6 +182,61 @@ class CollectFactService {
     if (rejected != null) {
       throw rejected;
     }
+    final Duration sentAt = _elapsed();
+    try {
+      return await _send(attempt, checkedAt);
+    } on CollectFailure catch (failure) {
+      final bool isLate = switch (failure) {
+        // Lehnt der Server sofort ab, geht die Uhr falsch. Das soll man gleich
+        // lesen, eine neue Ortung hülfe nicht.
+        CollectMeasurementStale() =>
+          checkedAt.difference(attempt.measuredAtUtc) + (_elapsed() - sentAt) >
+              CollectAttempt.maxMeasurementAge,
+        CollectUnavailable(:final bool reachedServer) => reachedServer,
+        _ => false,
+      };
+      final CollectFix? fresh = isLate && remeasure != null
+          ? await _remeasureOnce(remeasure)
+          : null;
+      if (fresh == null) {
+        rethrow;
+      }
+      final CollectAttempt second = attemptOf(fresh, newId: newOperationId());
+      if (second.precheck(nowUtc: _now()) != null) {
+        rethrow;
+      }
+      return await _secondChance(attempt, second) ?? (throw failure);
+    }
+  }
+
+  /// `null`, wenn auch [second] scheitert.
+  Future<CollectOutcome?> _secondChance(
+    CollectAttempt first,
+    CollectAttempt second,
+  ) async {
+    final CollectOutcome outcome;
+    try {
+      outcome = await _repository.collect(second);
+    } on CollectFailure {
+      return null;
+    }
+    if (!outcome.alreadyClaimed) {
+      return outcome;
+    }
+    // Dann kam [first] wohl doch noch an. Mit seiner Kennung antwortet der
+    // Server aus dem Journal und nennt die echte Buchung.
+    try {
+      return await _repository.collect(first);
+    } on CollectFailure {
+      return outcome;
+    }
+  }
+
+  /// Schickt [attempt] und wiederholt ihn ohne Netz nach [retryDelays].
+  Future<CollectOutcome> _send(
+    CollectAttempt attempt,
+    DateTime checkedAt,
+  ) async {
     // Ab hier die monotone Uhr: das geprüfte Alter plus die seitdem
     // vergangene Zeit, unabhängig davon, ob jemand die Geräteuhr stellt.
     final Duration ageWhenChecked = checkedAt.difference(attempt.measuredAtUtc);

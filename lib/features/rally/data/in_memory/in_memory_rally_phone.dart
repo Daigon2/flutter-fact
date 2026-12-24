@@ -1,7 +1,8 @@
 part of 'in_memory_rally_server.dart';
 
-/// Ein Handy an der Attrappe, samt Funkloch und verlorenen Antworten.
-final class InMemoryRallyPhone implements RallyRounds {
+/// Ein Handy an der Attrappe, samt Funkloch und verlorenen Antworten. Für Runden
+/// und Pläne dasselbe, denn beide hängen am selben Netz.
+final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
   InMemoryRallyPhone._(this._server, this.person, this.languageCode);
 
   final InMemoryRallyServer _server;
@@ -109,6 +110,40 @@ final class InMemoryRallyPhone implements RallyRounds {
           round.belongsTo(member) ? _snapshotOf(round, member) : null,
         );
       });
+
+  @override
+  Future<List<SavedPlan>> list() =>
+      _call(() => _server._plansOf(person, languageCode));
+
+  @override
+  Future<SavedPlan> read(PlanId id) => _call(
+    () => _server._savedPlan(_server._ownPlan(person, id), languageCode),
+  );
+
+  @override
+  Future<SavedPlan> create(RallyPlan plan, String operationId) => _call(
+    () => _server._savedPlan(
+      _server._createPlan(person, plan, operationId),
+      languageCode,
+    ),
+  );
+
+  @override
+  Future<SavedPlan> save(
+    PlanId id,
+    RallyPlan plan,
+    String operationId, {
+    required int basedOn,
+  }) => _call(
+    () => _server._savedPlan(
+      _server._savePlan(person, id, plan, operationId, basedOn: basedOn),
+      languageCode,
+    ),
+  );
+
+  @override
+  Future<void> delete(PlanId id, String operationId) =>
+      _call(() => _server._deletePlan(person, id, operationId));
 
   @override
   Stream<RoundUpdate> watch(RoundId id) {

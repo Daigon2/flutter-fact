@@ -132,13 +132,10 @@ class _ReasonSheetState extends ConsumerState<_ReasonSheet> {
             strings: strings,
           ),
           const SizedBox(height: 12),
-          Opacity(
-            opacity: reason == null ? 0.45 : 1,
-            child: PrimaryButton(
-              key: const Key('moderation-send'),
-              label: strings.text('moderation.send'),
-              onPressed: reason == null ? null : () => context.pop(reason),
-            ),
+          PrimaryButton(
+            key: const Key('moderation-send'),
+            label: strings.text('moderation.send'),
+            onPressed: reason == null ? null : () => context.pop(reason),
           ),
           TextButton(
             onPressed: () => context.pop(),

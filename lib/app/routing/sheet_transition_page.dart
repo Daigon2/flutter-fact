@@ -9,7 +9,7 @@
 /// den Knopf auf der Seite, auf Android auch weiter mit der Zurück-Geste.
 library;
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// Die drei Bewegungen der Quelle.
@@ -68,7 +68,9 @@ CustomTransitionPage<void> sheetTransitionPage({
           entrance: entrance,
           child: child,
         ),
-    child: child,
+    // Im Kartenreiter liegt das `Scaffold` der Shell darunter, über der Jagd
+    // nichts: dann unterstreicht Flutter jeden Text gelb (E-723).
+    child: Material(type: MaterialType.transparency, child: child),
   );
 }
 
