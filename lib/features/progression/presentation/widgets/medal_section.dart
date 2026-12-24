@@ -181,9 +181,14 @@ class _MedalGrid extends StatelessWidget {
     builder: (BuildContext context, BoxConstraints constraints) {
       const double gap = 10;
       // Bei großer Schrift passt „Geschichtensammler“ nicht in die halbe Breite.
-      final double width = _isLarge(context)
-          ? constraints.maxWidth
-          : (constraints.maxWidth - gap) / 2;
+      // P143: auf einem Tablet drei nebeneinander.
+      final int columns = _isLarge(context)
+          ? 1
+          : constraints.maxWidth < 600
+          ? 2
+          : 3;
+      final double width =
+          (constraints.maxWidth - gap * (columns - 1)) / columns;
       return Wrap(
         spacing: gap,
         runSpacing: gap,

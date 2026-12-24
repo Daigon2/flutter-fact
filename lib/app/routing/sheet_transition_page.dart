@@ -9,6 +9,7 @@
 /// den Knopf auf der Seite, auf Android auch weiter mit der Zurück-Geste.
 library;
 
+import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -70,7 +71,10 @@ CustomTransitionPage<void> sheetTransitionPage({
         ),
     // Im Kartenreiter liegt das `Scaffold` der Shell darunter, über der Jagd
     // nichts: dann unterstreicht Flutter jeden Text gelb (E-723).
-    child: Material(type: MaterialType.transparency, child: child),
+    child: Material(
+      type: MaterialType.transparency,
+      child: PageColumn(child: child),
+    ),
   );
 }
 

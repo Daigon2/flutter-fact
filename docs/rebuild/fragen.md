@@ -1176,6 +1176,16 @@ Regeln gelten für ihn genauso.
 ### J290 Bleiben die Länderflaggen an den Stadtkugeln Emojis (P140)?
 **Empfehlung, so gelassen:** ja. Eine Flagge steht für ein Land und ist kein Symbol.
 
+### J300 bis J302 Tablets (P143)
+- **J300 Soll es eine eigene iPad-Fassung geben?** Heute läuft auf dem iPad die iPhone-Fassung im kleinen
+  Fenster. Nach der Veröffentlichung lässt sich eine iPad-Fassung nicht zurücknehmen, und Apple will
+  dann eigene Bilder. **Empfehlung, so gebaut:** noch nicht. Erst auf einem echten iPad ansehen, dann
+  mit einem Update einschalten.
+- **J301 Dürfen sich Android-Tablets ins Querformat drehen?** **Empfehlung, so gebaut:** ja. Handys
+  bleiben hochkant.
+- **J302 Eigene Tablet-Bilder für Google Play, 7 und 10 Zoll?** Sie sind freiwillig, ohne sie wirbt Play
+  auf Tablets schlechter für die App. **Empfehlung:** ja, vor dem Start. Noch nicht gemacht.
+
 ### J298 und J299 Level und Waren in eigenen Zeichen (P140, Teil 3)
 - **J298 Die zehn Level sind eine wachsende Stadt, vom Zelt bis zur Burg. Passt das?** **Empfehlung, so
   gebaut:** ja, man sieht ohne Lesen, wer weiter ist.

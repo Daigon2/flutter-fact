@@ -80,6 +80,8 @@ abstract final class FactTheme {
       // Ohne das nimmt ein `AlertDialog` einen Rosaton, den Material aus dem
       // Seed-Rot ableitet (E-317). Dieselben Werte setzen die eigenen Dialoge.
       dialogTheme: DialogThemeData(
+        // P143: ohne Obergrenze zöge sich ein Satz über das ganze Tablet.
+        constraints: const BoxConstraints(minWidth: 280, maxWidth: 480),
         backgroundColor: tokens.surface2,
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(Radius.circular(20)),
