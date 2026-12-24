@@ -114,9 +114,14 @@ class _OwnerState extends State<_Owner> with RestorationMixin {
 /// Lässt vom aufgehobenen Stapel nur stehen, was [isRestoredPage] erlaubt.
 class RestoredPagesParser extends RouteInformationParser<RouteMatchList> {
   /// Erzeugt ihn um den Parser von go_router.
-  const RestoredPagesParser(this._router);
+  RestoredPagesParser(this._router);
 
   final RouteInformationParser<RouteMatchList> _router;
+
+  /// Nur die erste Anfrage kann aus dem Aufgehobenen kommen. Später liest
+  /// go_router denselben Stand bei jedem `refresh()` ein, etwa beim Anmelden,
+  /// und dann muss jede Seite stehen bleiben.
+  bool _hasStarted = false;
 
   @override
   Future<RouteMatchList> parseRouteInformationWithDependencies(
@@ -126,9 +131,10 @@ class RestoredPagesParser extends RouteInformationParser<RouteMatchList> {
     final Future<RouteMatchList> parsed = _router
         .parseRouteInformationWithDependencies(routeInformation, context);
     final Object? state = routeInformation.state;
-    // Jede Navigation in der laufenden App trägt einen `RouteInformationState`,
-    // der erste Start gar nichts.
-    if (state == null || state is RouteInformationState) {
+    final bool isStart = !_hasStarted;
+    _hasStarted = true;
+    // Ohne etwas Aufgehobenes steht hier der Startort von go_router.
+    if (!isStart || state == null || state is RouteInformationState) {
       return parsed;
     }
     return parsed.then((RouteMatchList stack) {

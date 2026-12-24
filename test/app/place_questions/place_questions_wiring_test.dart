@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:fact_app/app/account/account_data_wipe.dart';
-import 'package:fact_app/app/account/account_sign_out.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
@@ -26,6 +27,7 @@ import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/sign_out_notifier.dart';
 import 'package:fact_app/features/identity/presentation/pages/login_page.dart';
 import 'package:fact_app/features/place_questions/application/place_question_providers.dart';
 import 'package:fact_app/features/place_questions/data/key_value_place_question_store.dart';
@@ -257,10 +259,10 @@ void main() {
 
     auth.emit(AuthSession.signedIn(userId: anna));
     await tester.pumpAndSettle();
-    await tester.runAsync(
-      container.read(accountSignOutProvider.notifier).signOut,
-    );
-    await tester.pumpAndSettle();
+    unawaited(container.read(signOutProvider.notifier).signOut());
+    // Der Startbildschirm bewegt sich ohne Ende.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(keys.map(device.readString), everyElement(isNull));
     expect(find.text(server.answerText), findsNothing);
     expect(find.text('Und wann'), findsNothing);

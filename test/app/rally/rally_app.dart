@@ -183,10 +183,6 @@ final class RallyApp {
 
   /// Holt das Handy nach vorn.
   Future<void> show() async {
-    // Jedes Handy hat seinen eigenen Stand für das Aufräumen durch Android
-    // (P121, E-697). Im Test teilen sie sich sonst einen.
-    await tester.pumpWidget(const SizedBox());
-    await tester.restoreFrom(TestRestorationData.empty);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         key: ObjectKey(container),

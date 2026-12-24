@@ -155,6 +155,24 @@ void main() {
     });
   }
 
+  // Beim An- und Abmelden liest go_router seinen eigenen aufgehobenen Stand
+  // noch einmal ein. Das ist kein Neustart.
+  testWidgets('in der laufenden App bleibt jede Seite stehen, wenn sich die '
+      'Anmeldung ändert', (WidgetTester tester) async {
+    for (final (MainScreen screen, String path) in const <(MainScreen, String)>[
+      (MainScreen.creatorWrite, '/creator'),
+      (MainScreen.imprint, '/profile/imprint'),
+      (MainScreen.login, '/login'),
+    ]) {
+      container = await showMainScreen(tester, screen);
+      expect(location(), path);
+      container.read(appRouterProvider).refresh();
+      await tester.pump(const Duration(seconds: 1));
+      expect(location(), path);
+      await leaveMainScreen(tester, container);
+    }
+  });
+
   testWidgets('was unter einem Konto offen war, sieht ein Gast nicht', (
     WidgetTester tester,
   ) async {
