@@ -512,9 +512,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `20261223110000_base_data.sql`, Werkzeug `tool/import_pipeline_facts.dart`. Lokal liefen
   alle 50 fertigen Münchner Fakten und 77 Rätsel bis in die Lesesicht. Offen: J126, J128,
   J129, D38, D39.
-- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Tester 1 bis 4 von 6
-  sind durch (Gesamtnoten 3, 3, 4 und 3). Die 4 kommt von großer Schrift und Vorlesehilfe. Die
-  Funde von Tester 1 und 2 sind behoben, die von Tester 3 und 4 in Arbeit, Tester 5 läuft. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
+- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Tester 1 bis 5 von 6
+  sind durch (Gesamtnoten 3, 3, 4, 3 und 2, als Redaktion aber 6, siehe P141). Die 4 kommt von großer Schrift und Vorlesehilfe. Die
+  Funde von Tester 1, 2 und 4 sind behoben, die von Tester 3 und 5 in Arbeit, Tester 6 läuft. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
@@ -548,6 +548,13 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Zeichen für Karte, Kategorien und Medaillen, Material Icons für die Bedienung. Erst nach der
   Auswahl bauen, in vier Teilen: Kategorien und Karte, Rätsel und Jagd, Reisebuch und Profil,
   Rundgang und Rallye.
+- [?] **P141 Seite für die Redaktion** (Fund von Tester 5, 24.12.2026). Eingereichte Geschichten
+  kann heute niemand in einer Oberfläche lesen, freigeben oder ablehnen, es gibt nur die
+  Funktionen am Server. **Vorher das Einreichen nicht für alle öffnen.** Die klickbare
+  Skizze mit drei Varianten liegt Janek vor (J213 bis J217), gebaut wird nach der Auswahl (E10).
+  Empfehlung: in der App, eine Geschichte nach der anderen. Bauschritte: Zugriff und Regeln;
+  Liste und Einstieg im Profil; Lesen und Zurückgeben; Ballon, Übersetzung und Freigeben;
+  zehn Sekunden Rückgängig; Zwischenstand; Gemeldetes und Herunternehmen; Durchspielen am Gerät.
 - [ ] **P124 bis P131 Alles, was der Prototyp noch voraus hat** (Janek, 23.12.2026).
   Regeln für diese Pakete:
   - Ablauf je Teil: Prototyp ausprobieren und Logikfehler suchen, Plan kritisch

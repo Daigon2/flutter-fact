@@ -1203,6 +1203,7 @@ class _BuySheet extends ConsumerWidget {
             figure: figure,
             name: name,
             figure3d: _tryOnFigure(ref, item, figureBuilder),
+            effect: ref.watch(kioskEffectPreviewProvider)(item.key),
           ),
           const SizedBox(height: 14),
           Row(
@@ -1342,9 +1343,13 @@ class _TryOn extends StatelessWidget {
     required this.figure,
     required this.name,
     this.figure3d,
+    this.effect,
   });
 
   final Widget? figure3d;
+
+  /// Spur oder Funkeln, wie die Karte sie zeichnet (E-639).
+  final Widget? effect;
 
   final KioskItem item;
   final KioskLook? look;
@@ -1429,11 +1434,13 @@ class _TryOn extends StatelessWidget {
           ),
         ],
       ),
-      'trail' || 'sparkle' => Text(
-        look?.glyph ?? kioskSlotGlyph(item.slot),
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(fontSize: 56, color: look?.color),
-      ),
+      'trail' || 'sparkle' =>
+        effect ??
+            Text(
+              look?.glyph ?? kioskSlotGlyph(item.slot),
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(fontSize: 56, color: look?.color),
+            ),
       _ => Stack(
         clipBehavior: Clip.none,
         children: <Widget>[

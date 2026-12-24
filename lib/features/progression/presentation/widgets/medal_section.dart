@@ -354,7 +354,14 @@ Future<void> _showMedalSheet(
   ),
   builder: (BuildContext sheetContext) {
     final FactColors colors = sheetContext.factColors;
-    final String unit = MedalLook.unit(strings, medal);
+    // Was die Zahl allein nicht sagt: die Sammlung im Buch zählt mehr
+    // (E-502), und früh und spät gelten nach der Uhr der Stadt (E-635).
+    final String? note = switch (medal.key) {
+      'collector' => 'medal.collectorNote',
+      'earlybird' => 'medal.earlybirdNote',
+      'nightowl' => 'medal.nightowlNote',
+      _ => null,
+    };
     return SafeArea(
       child: SingleChildScrollView(
         key: MedalSection.sheetKey,
@@ -387,7 +394,11 @@ Future<void> _showMedalSheet(
                               'medal.detailNow',
                               params: <String, String>{
                                 'value': '${medal.value}',
-                                'unit': unit,
+                                'unit': MedalLook.unit(
+                                  strings,
+                                  medal,
+                                  medal.value,
+                                ),
                               },
                             )
                             .trimRight(),
@@ -412,11 +423,11 @@ Future<void> _showMedalSheet(
                 ),
               ),
             ),
-            if (medal.key == 'collector')
+            if (note != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  strings.text('medal.collectorNote'),
+                  strings.text(note),
                   style: FactTypography.bodyText.copyWith(
                     fontSize: 14,
                     color: colors.ink3Text,
@@ -428,7 +439,11 @@ Future<void> _showMedalSheet(
               _TierRow(
                 tier: tier,
                 threshold: medal.thresholds[tier.index],
-                unit: unit,
+                unit: MedalLook.unit(
+                  strings,
+                  medal,
+                  medal.thresholds[tier.index],
+                ),
                 reached: medal.reached(tier.index),
                 strings: strings,
               ),

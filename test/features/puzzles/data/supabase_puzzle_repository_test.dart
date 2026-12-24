@@ -519,7 +519,7 @@ void main() {
           'puzzle_id': id,
           'solved': solved ?? false,
           'locked_until': until,
-          'attempts_left': 1,
+          'attempts_left': (solved ?? false) == true ? null : 1,
         };
 
     test('liest gelöst und gesperrt, die Zeit in UTC', () async {
@@ -540,6 +540,7 @@ void main() {
           puzzleId: 'p2',
           isSolved: false,
           lockedUntilUtc: DateTime.utc(2026, 12, 17, 13, 30),
+          attemptsLeft: 1,
         ),
       ]);
     });

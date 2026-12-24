@@ -281,7 +281,6 @@ Future<void> _pumpAndBook(
       accuracyInMeters: 8,
       measuredAtUtc: DateTime.utc(2026, 12, 19, 12),
     ),
-    isMounted: () => mounted,
     messenger: ScaffoldMessenger.maybeOf(pageContext),
   );
   await tester.pump();

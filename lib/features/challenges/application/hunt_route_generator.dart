@@ -203,6 +203,11 @@ double huntMinutesFromFirstStop(List<HuntStop> stops) {
 /// so viel Neuem wie möglich, dauert dafür nie länger und hat höchstens eine
 /// Station weniger. Reicht das Neue nicht, kommen bekannte dazu.
 ///
+/// Mit [random] zieht sie den Weg aus (P121, E-633): „Zufällige Route: Die
+/// Stadt entscheidet“ gab vorher am selben Ort immer dieselbe Jagd. Gewürfelt
+/// wird nur, wo nichts verloren geht, siehe [_drawRoute]. Ohne [random] und mit
+/// [startNear] ist die Jagd fest.
+///
 /// `null` heißt: keine einzige Station bildbar, weil kein Fakt der Liste ein
 /// Rätsel, eine Koordinate und die gewählte Kategorie hat (`:226`). Eine **zu
 /// kurze** Jagd ist dagegen kein Fehlschlag: die Greedy-Schleife bricht ab, sobald kein
@@ -232,6 +237,7 @@ HuntPlan? generateHuntRoute({
   Set<FactCategory> categories = const <FactCategory>{},
   bool Function(FactPuzzle puzzle) isPlayable = _always,
   Set<FactId> known = const <FactId>{},
+  math.Random? random,
   String? seed,
 }) {
   // Die einzige Stelle, an der aus der Ansage eine Länge wird.
@@ -425,7 +431,21 @@ HuntPlan? generateHuntRoute({
     }
   }
   if (best != null) {
-    return HuntPlan(stops: best, difficulty: difficulty, duration: duration);
+    final List<HuntStop>? drawn = random == null || startNear == null
+        ? null
+        : _drawRoute(
+            candidates,
+            random: random,
+            startNear: startNear,
+            duration: duration,
+            known: known,
+            fixed: best,
+          );
+    return HuntPlan(
+      stops: drawn ?? best,
+      difficulty: difficulty,
+      duration: duration,
+    );
   }
   return HuntPlan(
     stops: _route(candidates, firstFresh, stopCount: 1, scale: 1, avoid: known),
@@ -434,18 +454,91 @@ HuntPlan? generateHuntRoute({
   );
 }
 
+/// So oft würfelt [_drawRoute], bevor es bei der festen Jagd bleibt.
+const int _drawAttempts = 40;
+
+/// Aus so vielen der besten Kandidaten zieht der Zufall.
+const int _drawFrom = 3;
+
+/// Eine zufällige Jagd, die [fixed] in nichts nachsteht: gleich viele
+/// Stationen, gleich viele neue, in der gewählten Zeit und nicht so kurz, dass
+/// die App es ansagen müsste. `null`, wenn sich keine findet.
+///
+/// Die erste Station kommt aus den nächsten innerhalb von
+/// [huntFirstStopNearInMeters]. Ist keine so nah, bleibt es bei der von
+/// [fixed]: niemand soll wegen eines Würfels weiter laufen.
+List<HuntStop>? _drawRoute(
+  List<_Candidate> candidates, {
+  required math.Random random,
+  required MapPosition startNear,
+  required HuntDuration duration,
+  required Set<FactId> known,
+  required List<HuntStop> fixed,
+}) {
+  int fresh(Iterable<Fact> facts) =>
+      facts.where((Fact fact) => !known.contains(fact.id)).length;
+  double away(_Candidate candidate) =>
+      startNear.distanceInMetersTo(_positionOf(candidate.fact));
+  Iterable<Fact> factsOf(List<HuntStop> stops) =>
+      stops.map((HuntStop stop) => stop.fact);
+
+  final Fact fixedFirst = fixed.first.fact;
+  final List<_Candidate> near = <_Candidate>[
+    for (final _Candidate candidate in candidates)
+      if (away(candidate) <= huntFirstStopNearInMeters &&
+          (known.contains(fixedFirst.id) || !known.contains(candidate.fact.id)))
+        candidate,
+  ]..sort((_Candidate a, _Candidate b) => away(a).compareTo(away(b)));
+  final List<_Candidate> starts = near.isEmpty
+      ? <_Candidate>[
+          candidates.firstWhere(
+            (_Candidate candidate) => candidate.fact.id == fixedFirst.id,
+          ),
+        ]
+      : near.take(_drawFrom).toList();
+
+  for (int attempt = 0; attempt < _drawAttempts; attempt++) {
+    final _Candidate first = starts[random.nextInt(starts.length)];
+    final double budget = _budget(walkingTimeInMinutes(away(first)), duration);
+    final double fullEnough = math.min(
+      budget * huntFullShare,
+      huntMinutesFromFirstStop(fixed),
+    );
+    for (final double scale in _scales) {
+      final List<HuntStop> stops = _route(
+        candidates,
+        first,
+        stopCount: fixed.length,
+        scale: scale,
+        avoid: known,
+        random: random,
+      );
+      final double minutes = huntMinutesFromFirstStop(stops);
+      if (stops.length == fixed.length &&
+          minutes <= budget &&
+          minutes >= fullEnough &&
+          fresh(factsOf(stops)) >= fresh(factsOf(fixed))) {
+        return stops;
+      }
+    }
+  }
+  return null;
+}
+
 /// Ein Versuch: aus welchen Kandidaten, ab welchem, und was er meidet.
 typedef _Way = ({List<_Candidate> from, _Candidate first, Set<FactId> avoid});
 
 /// Läuft von [firstCandidate] aus immer zur besten nächsten Station. Alle
 /// Entfernungen der Quelle gelten mal [scale]. Was in [avoid] steht, kommt nur
-/// dran, wenn sonst nichts in Reichweite liegt.
+/// dran, wenn sonst nichts in Reichweite liegt. Mit [random] ist es eine der
+/// [_drawFrom] besten statt immer der besten.
 List<HuntStop> _route(
   List<_Candidate> candidates,
   _Candidate firstCandidate, {
   required int stopCount,
   required double scale,
   required Set<FactId> avoid,
+  math.Random? random,
 }) {
   final double minDistance = huntMinDistanceInMeters * scale;
   final MapPosition start = _positionOf(firstCandidate.fact);
@@ -549,6 +642,15 @@ List<HuntStop> _route(
         best = reach;
         bestScore = score;
       }
+    }
+
+    if (random != null) {
+      final Map<_Reach, double> scores = <_Reach, double>{
+        for (final _Reach reach in inRange)
+          reach: _score(reach, usedTypes, scale),
+      };
+      inRange.sort((_Reach a, _Reach b) => scores[b]!.compareTo(scores[a]!));
+      best = inRange[random.nextInt(math.min(_drawFrom, inRange.length))];
     }
 
     final HuntStop stop = _pickStop(best.candidate, usedTypes);

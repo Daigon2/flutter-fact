@@ -6,6 +6,7 @@ import 'package:fact_app/features/progression/application/progress_providers.dar
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_session.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
+import 'package:fact_app/features/puzzles/presentation/puzzle_failure_text.dart';
 import 'package:fact_app/features/puzzles/presentation/puzzle_type_look.dart';
 import 'package:fact_app/kernel/puzzle_difficulty.dart';
 import 'package:flutter/material.dart';
@@ -131,6 +132,19 @@ class FactPuzzleSection extends ConsumerWidget {
             puzzleId: puzzle.id,
           )).select((PuzzleSession session) => session.isSolved),
         );
+    // Gesperrt sah es hier aus wie offen (P121, E-638).
+    final DateTime now = ref.watch(puzzleClockProvider)();
+    final DateTime? lockedUntil = account == null
+        ? null
+        : ref.watch(
+            puzzleSessionProvider((
+              account: account,
+              puzzleId: puzzle.id,
+            )).select(
+              (PuzzleSession session) =>
+                  session.isLockedAt(now) ? session.lockedUntilUtc : null,
+            ),
+          );
     final ({String icon, String label}) look = puzzleTypeMetaOf(
       puzzle.type,
       strings,
@@ -173,6 +187,14 @@ class FactPuzzleSection extends ConsumerWidget {
                       if (difficulty != null)
                         Text(
                           strings.text(difficulty),
+                          style: FactTypography.bodyText.copyWith(
+                            fontSize: 13,
+                            color: colors.ink2,
+                          ),
+                        ),
+                      if (lockedUntil != null)
+                        Text(
+                          puzzleLockText(lockedUntil, strings, now: now),
                           style: FactTypography.bodyText.copyWith(
                             fontSize: 13,
                             color: colors.ink2,

@@ -484,6 +484,10 @@ class _Answering extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // Nach einem Neustart weiß nur der Server noch, dass einer verbraucht
+        // ist (E-637). In derselben Sitzung sagt es `puzzle.tryAgain`.
+        if (session.result == null && session.attemptsLeft == 1)
+          _Note(strings.text('puzzle.oneTryLeft')),
         if (spot != null)
           _Note(
             strings.text(

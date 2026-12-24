@@ -215,6 +215,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
       startNear: point,
       categories: choice.categories,
       known: ref.read(collectedFactsProvider).toSet(),
+      random: ref.read(huntRandomProvider),
       isPlayable: (FactPuzzle puzzle) => isPuzzleWorthAStation(
         puzzle,
         languageCode: languageCode,

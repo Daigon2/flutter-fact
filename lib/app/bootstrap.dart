@@ -9,6 +9,7 @@ import 'package:fact_app/app/creator/place_search_choice.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
+import 'package:fact_app/app/kiosk/kiosk_effect_preview.dart';
 import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/licenses/bundled_licenses.dart';
@@ -100,6 +101,7 @@ import 'package:fact_app/features/progression/data/supabase_leaderboard_reposito
 import 'package:fact_app/features/progression/data/supabase_medal_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_showcase_repository.dart';
+import 'package:fact_app/features/progression/presentation/kiosk_look.dart';
 import 'package:fact_app/features/puzzles/application/puzzle_providers.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
@@ -656,6 +658,7 @@ List<Override> productionOverrides({
     mapCollectSparkleProvider.overrideWith(
       (ref) => collectSparkleOfItems(ref.watch(equippedItemKeysProvider)),
     ),
+    kioskEffectPreviewProvider.overrideWithValue(kioskEffectPreviewOf),
     libraryCoverProvider.overrideWith(
       (ref) => libraryCoverOfItems(ref.watch(equippedItemKeysProvider)),
     ),
