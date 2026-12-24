@@ -115,7 +115,7 @@ class StationResultCard extends ConsumerWidget {
         ),
         const SizedBox(height: 14),
         if (answer != null) ...<Widget>[
-          if (answer.by != round.me.id) ...<Widget>[
+          if (isFromMate(round, answer.by)) ...<Widget>[
             PlayText(
               strings.text(
                 'rally.play.r.byMate',

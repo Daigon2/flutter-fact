@@ -1268,6 +1268,8 @@ void main() {
         'rally.notice.lost',
         'rally.notice.ok',
         'rally.failure.offline',
+        // Leere Karte ohne Netz (P145, E-876).
+        'rally.map.offline',
         'rally.last.body',
         'rally.last.offline',
         'rally.done.title',

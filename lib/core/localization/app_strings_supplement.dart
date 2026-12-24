@@ -2104,6 +2104,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Eine Antwort konnten wir nicht mehr abgeben. Sie zählt nicht.',
     'rally.notice.ok': 'Verstanden',
     'rally.failure.offline': 'Keine Verbindung. Versuch es gleich noch mal.',
+    // P145, E-876.
+    'rally.map.offline': 'Ohne Netz bleibt die Karte oft leer.',
     'rally.last.body':
         'Die letzten Antworten kommen noch an. Gleich steht hier das Ergebnis.',
     'rally.last.offline': 'Das Ergebnis kommt, sobald du Netz hast.',
@@ -4357,6 +4359,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'We couldn’t hand in one of your answers. It doesn’t count.',
     'rally.notice.ok': 'Got it',
     'rally.failure.offline': 'No connection. Try again in a moment.',
+    'rally.map.offline': 'Without a connection, the map often stays empty.',
     'rally.last.body':
         'The last answers are still coming in. Your result will be here in a moment.',
     'rally.last.offline': 'Your result will show up as soon as you’re online.',
