@@ -87,7 +87,7 @@ void main() {
     );
     expect(
       container.read(signOutNoteProvider),
-      'Das liegt nur auf diesem Handy und wird beim Abmelden gelöscht:\n'
+      'Das ist nur auf diesem Gerät gespeichert und wird beim Abmelden gelöscht:\n'
       '• deine Lese-Serie (3 Tage)\n'
       '• deine offene Schnitzeljagd\n'
       '• deine Reiseliste (1 Stadt)\n'
@@ -102,7 +102,7 @@ void main() {
     );
     expect(
       container.read(signOutNoteProvider),
-      'This is stored only on this phone and will be deleted when you sign '
+      'This is stored only on this device and will be deleted when you sign '
       'out:\n'
       '• your reading streak (1 day)',
     );

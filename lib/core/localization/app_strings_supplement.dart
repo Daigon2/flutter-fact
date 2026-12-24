@@ -973,7 +973,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Was beim Abmelden verloren geht, weil es nur am Gerät liegt (P121,
     // E-634). Vorläufig, Frage J200.
     'profil.signOutLoses':
-        'Das liegt nur auf diesem Handy und wird beim Abmelden gelöscht:',
+        'Das ist nur auf diesem Gerät gespeichert und wird beim Abmelden gelöscht:',
     'profil.signOutLoses.streak.one': 'deine Lese-Serie ({n} Tag)',
     'profil.signOutLoses.streak.other': 'deine Lese-Serie ({n} Tage)',
     'profil.signOutLoses.hunt': 'deine offene Schnitzeljagd',
@@ -3261,7 +3261,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.deleteMailSubject': 'Delete account',
     'profil.deleteMailBody': 'Please delete my FACT account.\n\nMy username: ',
     'profil.signOutLoses':
-        'This is stored only on this phone and will be deleted when you sign out:',
+        'This is stored only on this device and will be deleted when you sign out:',
     'profil.signOutLoses.streak.one': 'your reading streak ({n} day)',
     'profil.signOutLoses.streak.other': 'your reading streak ({n} days)',
     'profil.signOutLoses.hunt': 'your unfinished scavenger hunt',
