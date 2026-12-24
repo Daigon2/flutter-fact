@@ -1,6 +1,6 @@
 ---
 id: OPS-DELETE-ACCOUNT-BY-HAND
-status: proposed
+status: accepted
 owner: operations
 scope:
   - backend
@@ -12,12 +12,12 @@ load_when:
 
 # Ein Konto von Hand löschen
 
-> **Vorschlag, noch nicht benutzbar.** Gehört zu
-> `docs/rebuild/p79-vorschlag-konto-loeschen.md`. Die Befehle gibt es erst, wenn
-> Dairen die Migration `20261223180000_account_deletion.sql` angenommen hat und
-> sie eingespielt ist.
+> Die Befehle gibt es, sobald die Migration `20261223119000_account_deletion.sql`
+> live ist. Wie das Löschen gebaut ist, steht in
+> `docs/rebuild/p79-vorschlag-konto-loeschen.md`.
 
-Für den Fall, dass jemand per E-Mail um das Löschen bittet (J67). Du brauchst nur
+Normalerweise löscht jede Person ihr Konto selbst in der App. Diese Seite ist für den
+Fall, dass jemand per E-Mail darum bittet (J67). Du brauchst nur
 das Supabase-Dashboard im Browser. Nichts davon lässt sich zurückholen, deshalb
 prüfst du in Schritt 2 genau, wen du vor dir hast.
 
@@ -27,19 +27,28 @@ Hochkommas davor und dahinter bleiben stehen.
 
 ## Schritt für Schritt
 
-**1. Kommt die Mail wirklich von der Person?** Steht als Absender die Adresse, mit
-der sie bei FACT angemeldet ist, reicht das. Sonst schreibst du an die Adresse des
-Kontos, fragst nach und wartest auf die Bestätigung. Ein Benutzername allein beweist
-nichts, den sieht jeder.
-
-**2. Kontonummer holen.** **Authentication**, dann **Users**. Die Adresse in die
+**1. Kontonummer holen.** **Authentication**, dann **Users**. Die Adresse in die
 Suche eingeben, die Zeile anklicken und **User UID** kopieren. Lies die Adresse
 danach noch einmal.
 
-**3. Konto schließen.** Das Datum ist der Tag, an dem die Mail kam.
+**2. Immer erst nachfragen.** Schreib eine neue Mail an die Adresse, die im Dashboard
+am Konto steht, auch wenn die Bitte von dort zu kommen scheint. Einen Absender kann
+jeder fälschen. Antworte deshalb nicht auf die Mail, sondern tippe die Adresse aus dem
+Dashboard ein. Ein Text dafür:
+
+> Wir haben eine Bitte bekommen, dein FACT-Konto zu löschen. Das lässt sich nicht
+> rückgängig machen. Antworte auf diese Mail mit „Ja, löschen“, dann machen wir es.
+> Schreib dazu, ob auch deine veröffentlichten Geschichten weg sollen. Sonst bleiben
+> sie ohne deinen Namen in der App. Wolltest du das gar nicht, musst du nichts tun.
+
+Erst wenn darauf ein Ja kommt, geht es weiter. Kommt nichts, bleibt das Konto. Hat die
+Person keinen Zugriff mehr auf ihre Adresse, löschst du nichts und fragst Janek.
+
+**3. Konto schließen.** Das Datum ist der Tag, an dem die erste Mail kam. Das letzte
+Wort ist `true`, wenn auch die Geschichten weg sollen, sonst `false`.
 
 ```sql
-select private.close_account('KONTONUMMER', 'request', '2026-12-24');
+select private.close_account('KONTONUMMER', 'request', '2026-12-24', false);
 ```
 
 | Antwort | Was das heißt |
@@ -47,17 +56,24 @@ select private.close_account('KONTONUMMER', 'request', '2026-12-24');
 | `closed` | Geschafft. Ab jetzt kann niemand das Konto mehr benutzen. |
 | `already closed` | Es war schon zu. Weiter mit Schritt 4. |
 | `active role` | Die Person hat noch Redaktionsrechte. Siehe unten. |
-| `no account` | Die Nummer stimmt nicht. Zurück zu Schritt 2. |
+| `no account` | Die Nummer stimmt nicht. Zurück zu Schritt 1. |
+
+Eine Entscheidung über die Geschichten lässt sich danach nicht mehr ändern.
 
 **4. Eine Stunde warten und nachsehen.** Daten, Dateien und Login löscht der
 stündliche Lauf.
 
 ```sql
-select closed_at, erased_at, login_deleted_at from private.account_closures where user_id = 'KONTONUMMER';
+select closed_at, erased_at, login_deleted_at, problem from private.account_closures where user_id = 'KONTONUMMER';
 ```
 
-Steht in `login_deleted_at` ein Datum, ist alles weg. Ist die Spalte nach zwei
+Steht in `login_deleted_at` ein Datum, ist das Konto gelöscht. Ist die Spalte nach zwei
 Stunden noch leer, geh zu „Wenn der Lauf es nicht schafft“.
+
+Steht dann in `problem` noch `sign_in_log`, durfte die Datenbank das Anmeldeprotokoll
+nicht leeren, und die Adresse steht dort noch. Sag Janek Bescheid. Unter
+**Authentication**, **Audit Logs** gehört dann **Write audit logs to the database**
+ausgeschaltet.
 
 **5. Der Person antworten**, dass ihr Konto gelöscht ist. Das muss spätestens einen
 Monat nach ihrer Mail geschehen.
@@ -73,8 +89,23 @@ update private.user_roles set revoked_at = now() where user_id = 'KONTONUMMER' a
 
 ## Wenn der Lauf es nicht schafft
 
-Dieselben Schritte gehen auch einzeln. Die Reihenfolge ist wichtig, und jeder
-Schritt weigert sich, solange der davor fehlt.
+Sieh zuerst nach, ob der Lauf überhaupt hinausgeht:
+
+```sql
+select private.request_deletion_sweep();
+```
+
+`sent` ist gut. `not set up` heißt, dass im Vault die Adresse oder der Schlüssel des
+Projekts fehlt, dann muss Claude ihn neu eintragen. Was die Function geantwortet hat,
+steht eine halbe Minute später hier. Erwartet ist 200 und `"open":0`:
+
+```sql
+select status_code, content from net._http_response order by id desc limit 1;
+```
+
+Die Spalte `problem` aus Schritt 4 nennt den Schritt, an dem es hängt: `files`, `data`,
+`login` oder `finish`. Dieselben Schritte gehen auch einzeln. Die Reihenfolge ist
+wichtig, und jeder Schritt weigert sich, solange der davor fehlt.
 
 1. Nach Dateien sehen. Steht in der Antwort etwas anderes als `{}`, löschst du genau
    diese Dateien unter **Storage** in dem genannten Ordner.
@@ -103,11 +134,12 @@ bleibt aber zu.
 
 ## Einmal in der Woche
 
-Fälle, die seit einem Tag hängen. Hier sollte nichts stehen:
+Fälle, die seit einem Tag hängen, oder bei denen das Anmeldeprotokoll nicht leer
+wurde. Hier sollte nichts stehen:
 
 ```sql
-select user_id, closed_at, last_run_at, erased_at from private.account_closures
-where login_deleted_at is null and closed_at < now() - interval '1 day';
+select user_id, closed_at, last_run_at, erased_at, problem from private.account_closures
+where (login_deleted_at is null and closed_at < now() - interval '1 day') or problem = 'sign_in_log';
 ```
 
 Veröffentlichte Geschichten gelöschter Konten, die noch niemand gelesen hat. Steht
@@ -128,15 +160,14 @@ update private.account_closures set stories_read_on = current_date where user_id
 ## Nach dem Einspielen einer Sicherung
 
 In einer alten Sicherung sind Konten wieder da, die seitdem gelöscht wurden. Deshalb
-gehört zu jeder nächtlichen Sicherung diese Liste, getrennt davon aufbewahrt:
+gehört zu jeder nächtlichen Sicherung diese Liste, getrennt davon aufbewahrt. Jede Zeile
+ist schon der fertige Befehl:
 
 ```sql
-select user_id from private.account_closures order by closed_at;
+select format('select private.close_account(%L, ''restore'', null, %L);', user_id, remove_stories)
+from private.account_closures order by closed_at;
 ```
 
-Nach dem Einspielen schließt du alle auf einmal, bevor die App wieder ans Netz geht.
-Der stündliche Lauf löscht sie dann noch einmal.
-
-```sql
-select u, private.close_account(u, 'restore') from unnest(array['KONTONUMMER', 'KONTONUMMER']::uuid[]) u;
-```
+Nach dem Einspielen führst du alle Zeilen der letzten Liste auf einmal aus, bevor die
+App wieder ans Netz geht. Der stündliche Lauf löscht die Konten dann noch einmal. War
+jemand davon früher in der Redaktion, nimmt der Befehl die Rolle gleich mit.

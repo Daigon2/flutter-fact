@@ -1,113 +1,106 @@
-# P79: deleting an account, a proposal (D10)
+# P79: deleting an account, as built (D10)
 
-For Dairen, 24.12.2026. **A proposal. Nothing is accepted and nothing is live.** Merging it to `main` applies
-`supabase/migrations/20261223180000_account_deletion.sql` to production, so please merge only after your yes. The app stays on
-"delete by e-mail" until `inAppAccountDeletionLive` is true, and even then it first asks the server whether it can. The contract is
-`p105-vertrag-konto-loeschen.md`. Deletion without the app, in small steps: `docs/operations/konto-loeschen-von-hand.md`.
+As of 24.12.2026. Janek decided to go ahead without waiting for a review and to take the recommendations for D74 to D79. **Built, not
+live yet:** the steps are at the end. The migration is `supabase/migrations/20261223119000_account_deletion.sql`, so it goes before the
+six open proposals. The contract is `p105-vertrag-konto-loeschen.md`. Doing it by hand: `docs/operations/konto-loeschen-von-hand.md`.
 
 ## How it works
 
-1. **Close.** The account loses its name, player card and rank, and waiting stories are withdrawn. From here on every command and
-   private read refuses, also with an old token.
+0. **In the app** the person reads what goes, chooses about published stories and enters the password. That is a real new sign-in.
+1. **Close.** Needs a sign-in of the last ten minutes. The account loses its name, player card and rank, and waiting stories are
+   withdrawn. All sessions end and the login is locked. From here on every command and private read refuses, also with an old token.
 2. **Files** the person uploaded go through the Storage API.
 3. **Erase.** One transaction empties everything that points to the account. If any column with a foreign key to an account still
-   holds it and is not on a list of 16 exceptions, nothing is erased and the error names the column.
-4. **Login** goes through the Admin API. **Finish** then checks data, files and login once more.
+   holds it and is not on a list of exceptions, nothing is erased and the error names the column.
+4. **Login** goes through the Admin API. **Finish** then empties the sign-in log and checks data, files and login once more.
 
-The Edge Function `delete-account` does all four in one call, 0.14 seconds locally. If a step fails it answers 202 "closed", and an
-hourly run does the rest. Every step can be repeated.
+The Edge Function `delete-account` does 1 to 4 in one call and checks its secret key before it closes anything. If a step fails it answers
+202 "closed", notes the step in `account_closures.problem`, and an hourly run does the rest. Every step can be repeated.
 
 | Data | Fate |
 |---|---|
 | Name, card, rank, settings, collection, saved facts, coins, points, medals, items, answers, hints | deleted, with the journals |
 | Drafts, waiting, rejected and withdrawn stories | deleted |
-| Published stories | stay without an author name; the submission behind them stays as an empty row |
+| Published stories, left in the app (default) | stay without an author name; the submission behind them stays as an empty row |
+| Published stories, removed on request | archived; text, sources, place, hints, pictures and the content of every revision are deleted. An empty number stays, because other people's finds and coins hang on it |
 | Own reports, reports about the person and the log line about them, all blocks in both directions | deleted |
 | Receipts and log lines | deleted; for former editors, their editorial work stays under the bare number |
-| Login, sessions, files | deleted |
+| Login, sessions, files, lines in the sign-in log | deleted |
 | Profile | one row: number, day of closing, a new random handle |
 
-## Your four questions from the contract
+## Decisions
 
-**D74. May `append_only()` let rows of a closed account go?** Recommendation: yes. Only `delete`, only on ten triggers that name the
-account column. `fact_revisions` and the configuration tables stay strict. *If no:* journals, answers and receipts stay under the
-number, and the privacy page has to say so.
+- **D74.** `append_only()` lets rows of a closed account go: only `delete`, only on ten triggers that name the account column. A revision
+  can only be emptied, and only for a story its author wanted removed.
+- **D75.** The foreign key from `profiles` to `auth.users` is gone. A trigger refuses to delete a login whose data is still there.
+- **D76.** The database starts the hourly run itself (`pg_cron`, `pg_net`). Address and **publishable** key are in the Vault. Supabase
+  suggests the secret key, but `pg_net` keeps every request readable in its queue. The run only touches accounts their owners have closed,
+  so the public key is enough. Without the two values the run does nothing and says so.
+- **D77.** Turn off "Write audit logs to the database". The rows of a deleted account go in any case. Still open: how long backups and
+  the provider's logs live.
+- **D78.** The bare number stays at published stories, and the privacy page says so.
+- **D79.** A feature that stores something about a person brings `private.<name>(p_user uuid)`, **grants it to `postgres` in its own
+  migration**, and adds its name in `erase_feature_data`. A command for guests checks for a closed account itself. An upload policy checks
+  `is_registered()`.
+- **J346.** The person chooses about published stories, off by default. The choice is stored when the account closes, so it survives an
+  abort and cannot be changed afterwards.
 
-**D75. May the foreign key from `profiles` to `auth.users` go?** Recommendation: yes. A new trigger refuses to delete a login whose
-data is still there, also from the dashboard. *If no:* the login cannot be deleted, only overwritten.
+**Why the sign-in is checked in the database.** `close_my_account` can be called without the Edge Function, so a check there would not
+help. The session has to exist in `auth.sessions` and be younger than ten minutes. Refreshing a token does not change that time. The claim
+`amr` would say something similar, but Supabase documents it as optional.
 
-**D76. Who runs the hourly job, and where does the list for restores live?** Recommendation: Supabase Cron with the publishable key,
-as in #125, because the run only touches accounts their owners have closed. Supabase now suggests the secret key from the Vault, but
-`pg_net` would keep it readable in its queue. The list is one query, stored next to the nightly dump (J73).
+## What the independent review found
 
-**D77. How long do backups and logs live?** The privacy page needs the numbers. One finding: after a deletion the address was still in
-**four rows of `auth.audit_log_entries`**, and we promise the opposite. Recommendation: turn off "Write audit logs to the database"
-under Authentication, Audit Logs, and decide about the rows already there.
+| Finding | Now |
+|---|---|
+| A token from an ended session, from before a password change or from a 200 day old session deleted the account | `42501 recent sign-in required`, tested against the real Auth service |
+| The address stayed in `auth.audit_log_entries`, the number in `auth.flow_state` | emptied in the last step; if `postgres` may not, the case ends with `problem = 'sign_in_log'` |
+| A secret key that does not work closed accounts and never emptied them | checked before closing |
+| A faked sender was enough by e-mail | always ask at the address stored in the account |
+| After a lost answer the app said "still there" and forgot | "not sure yet", it asks again after a minute and on every return |
+| A closed account could sign in and hung | sessions end, sign-in says the account is being deleted |
+| The hourly run said `done` even if nothing worked | `{"state":"open","open":n}` and the step per case |
+| An error while cleaning the device left the app locked | caught, the next start goes on |
+| After a restore, a former editor could not be closed again | `restore` takes the role along |
 
-## New ones
+## Together with the open proposals
 
-**D78. Is the bare account number acceptable at published stories?** Their first revision points to the submission and cannot change,
-so number and row stay. Nothing leads from the number to a person. Recommendation: yes, and the privacy page says it. *If no:*
-revisions need an exception too.
+Built with all six in the order of their timestamps, `p128-bilder` as `20261223119500`. 2,451 database tests and 170 function tests are
+green, but only after changes in four branches:
 
-**D79. Three rules for the other proposals.** Recommendation: yes to all.
-- A feature that stores something about a person brings `private.<name>(p_user uuid)`, lets `postgres` execute it, and adds its name in
-  `erase_feature_data`. The names from #119, #121, #125 and #126 are in there.
-- A command that guests may use checks for a closed account itself. **#121 does not:** see below.
-- An upload policy checks `is_registered()`. Without it, an old token could still upload in a test. #125 checks it.
+- **p128** needs an exception in `guard_fact_media`. Without it, a story with a picture cannot be removed and the account never empties.
+- **p129f, p127, p130d** each need `grant execute … to postgres` for their erasing function. Without it **every** deletion fails.
+- **p127** also has to name its files in `private.account_files`, because the server uploads them without an owner.
 
-## Where the contract was wrong
+A new table without a decision about deletion turns `99_konto_loeschen_weg.test.sql` red. The tables of the six are already in it.
 
-- Approved submissions cannot be deleted (see D78). An editor's receipts and reward sources carry **other people's** coins, so they stay.
-- A decision about a reported player keeps that player's number inside `audit_log.changes`, where no foreign key shows it.
-- A command checked just before closing could write after erasing. `command_begin` and `close_account` now share a lock per account.
-- A story already submitted could still have been approved after closing. The guard for names refused to remove one.
-- According to Supabase's documentation, a user who owns files cannot be deleted. Locally it worked and left the files, so they go first.
-- Errors are `{"error": …}` like in the other functions, not `{"code": …}`. `close_account_for` became `private.close_account`, only for the
-  SQL editor, with a date instead of a reason, so no address can slip in. The data export (section 6) is not in here.
+## What stays risky
 
-## Together with the six open proposals
-
-Tried with #124, #119, #127, #121, #125, #126 and then this one: 2,394 database tests, 168 function tests and 196 contract tests are green,
-with **two lines changed elsewhere**.
-
-- **#121**, `private.rally_actor`: a closed account counts as a guest there and could still join a round. Add to the condition
-  `or exists(select 1 from app.profiles p where p.id=private.request_actor() and to_jsonb(p)->>'closed_at' is not null)`.
-- **#126**, `99_ortsfragen.test.sql`, I14: the test also has to set `show_in_rankings = false`, because a closed profile is always hidden.
-
-Merge conflicts: only `00_katalog.test.sql`, `config.toml` and `server_contract.dart`, each a list. A new table without a decision about
-deletion turns `99_konto_loeschen_weg.test.sql` red. The tables of the six are already in it.
-
-## What was attacked
-
-107 database tests compare every row before and after. 33 of 34 deliberate defects were caught; the last one changes nothing, a foreign
-key already refuses it. Two sessions at once: close twice, erase twice, two runs, a command, an approval and a block against closing. With
-the locks nothing was left over, without them a saved fact was. Through the real Auth service: three deletions at once, old token, refresh,
-sign-in, a forced crash, the same address signing up again.
-
-## What is risky
-
-- **Not checked: the hosted project.** Auth, Storage and Edge Runtime were the local versions.
-- **Blocks against a deleted author go too**, as we promise. Whoever had blocked them sees their stories again.
+- **The hosted project is not checked.** Auth, Storage and Edge Runtime were the local versions. Whether `postgres` may empty the sign-in
+  log there shows with the first test account.
+- **A stolen token that is still valid can set a new password** without the old one (`secure_password_change = false`) and then delete the
+  account. Whoever can do that owns the account anyway.
+- **Blocks against a deleted author go too.** Whoever had blocked them sees their stories again.
 - **A name inside a published text stays** until someone reads it. The page for doing it by hand has the query.
+- **No mail says "done".** That would need our own mail service.
 
-## Before it goes live, by hand
+## Going live
 
-1. Merge, then `supabase functions deploy delete-account`. It needs no secret of its own, the platform provides the keys.
-2. Turn off the audit log in the database (D77).
-3. Create the job, with the address and publishable key of the project:
+With the CLI, from an up to date `main`:
 
-```sql
-create extension if not exists pg_cron; create extension if not exists pg_net;
-select cron.schedule('delete-accounts', '17 * * * *', $$ select net.http_post(
-  url := 'https://PROJECT.supabase.co/functions/v1/delete-account', body := '{"action":"sweep"}'::jsonb, timeout_milliseconds := 60000,
-  headers := '{"apikey":"PUBLISHABLE_KEY","content-type":"application/json"}'::jsonb) $$);
-```
+1. Set `FACT_PROJECT_URL` (`https://PROJECT.supabase.co`) and `FACT_PUBLISHABLE_KEY` as environment variables of this one shell, then
+   `npx supabase@2.116.0 db push`. It applies the migration and puts both values into the Vault. **It does the second only if a migration is
+   pending.** Without the variables nothing breaks, the hourly run just answers `not set up`.
+2. `npx supabase@2.116.0 functions deploy delete-account --use-api --project-ref PROJECT`. It needs no secret of its own.
+3. `select private.request_deletion_sweep();` has to say `sent`, and `net._http_response` 200 with `{"state":"done","open":0}`.
+4. Sign up a test account in the app, publish nothing, delete it. `login_deleted_at` has to be set and `problem` empty.
 
-4. Delete one test account in the live project. Then set `inAppAccountDeletionLive` to true and publish the legal pages.
+In the dashboard: **Authentication**, **Audit Logs**, turn off **Write audit logs to the database**.
 
-**Undo:** set the switch to false and remove the job with `cron.unschedule('delete-accounts')`; the e-mail way is back. The migration
-can only be undone while no account is closed, because a deleted login leaves a profile the old foreign key would refuse.
+The app needs no further step. It asks the function whether it is ready and stays on "delete by e-mail" until it says yes.
+
+**Undo:** `functions delete delete-account` brings the e-mail way back at once, and `select cron.unschedule('delete-accounts');` ends the
+run. The migration can only be undone while no account is closed, because a deleted login leaves a profile the old foreign key would refuse.
 
 **Try it in five minutes:**
 
