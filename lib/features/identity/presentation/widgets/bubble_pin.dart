@@ -1,47 +1,8 @@
 import 'dart:ui' as ui;
 
+import 'package:fact_app/core/symbols/symbol_painter.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/widgets.dart';
-
-/// Kategorien, die der Startbildschirm als Pin zeigt.
-///
-/// Werte aus `02_Frontend/app/screen-map.jsx:199-205` (`CAT`). Die PWA kennt
-/// dort zehn Kategorien, der Startbildschirm nutzt fünf
-/// (`screen-auth.jsx:285-291`). Hier stehen nur diese fünf: eine Aufzählung mit
-/// fünf ungenutzten Werten würde vortäuschen, die Kategorienliste wäre hier
-/// vollständig. Der vollständige Satz gehört zu `features/facts`.
-///
-/// Die Farben stehen als Literale, weil die Quelle sie auf diesem Bildschirm
-/// als Literale schreibt und ihn themenunabhängig zeichnet. `FactColors.catHist`
-/// bis `catArch` tragen dieselben Werte, in beiden Themes identisch; ein Test
-/// nagelt diese Gleichheit fest, damit die Dopplung nicht auseinanderlaufen
-/// kann.
-enum BubblePinCategory {
-  /// `hist`, Historisch.
-  hist('🏛', Color(0xFFE8380D), Color(0xFFA82508)),
-
-  /// `myth`, Mythos.
-  myth('⚡', Color(0xFFA855F7), Color(0xFF7C3AC0)),
-
-  /// `fun`, Fun-Fact.
-  fun('😄', Color(0xFFF5C518), Color(0xFFC49A0A)),
-
-  /// `geo`, Geografie.
-  geo('🗺', Color(0xFF00C2A8), Color(0xFF007A6B)),
-
-  /// `arch`, Architektur.
-  arch('🗼', Color(0xFF3B82F6), Color(0xFF1D4ED8));
-
-  const BubblePinCategory(this.emoji, this.color, this.dark);
-
-  /// Das Zeichen in der Blase, `CAT[x].emoji`.
-  final String emoji;
-
-  /// Grundfarbe der Blase, `CAT[x].color`.
-  final Color color;
-
-  /// Tiefere Variante für Kante und Stiel, `CAT[x].dk`.
-  final Color dark;
-}
 
 /// Der Blasen-Pin aus `02_Frontend/app/screen-map.jsx:265-289`.
 ///
@@ -67,7 +28,7 @@ class BubblePin extends StatelessWidget {
   static const double groundShadowHeight = 4;
 
   /// Die Kategorie, aus der Farbe und Zeichen kommen.
-  final BubblePinCategory category;
+  final FactCategory category;
 
   /// Außendurchmesser der Blase in logischen Pixeln.
   final double size;
@@ -85,7 +46,7 @@ class BubblePin extends StatelessWidget {
         SizedBox(
           width: 3,
           height: stemHeight,
-          child: ColoredBox(color: category.dark),
+          child: ColoredBox(color: Color(category.darkColorArgb)),
         ),
         _groundShadow(),
       ],
@@ -93,6 +54,7 @@ class BubblePin extends StatelessWidget {
   }
 
   Widget _bubble() {
+    final Color color = Color(category.colorArgb);
     return Container(
       width: size,
       height: size,
@@ -109,7 +71,7 @@ class BubblePin extends StatelessWidget {
         gradient: RadialGradient(
           center: const Alignment(-0.30, -0.40),
           radius: 0.9553,
-          colors: <Color>[category.color.withAlpha(0xEE), category.color],
+          colors: <Color>[color.withAlpha(0xEE), color],
         ),
         border: const Border.fromBorderSide(
           BorderSide(color: Color(0xFFFFFFFF), width: 3),
@@ -128,15 +90,16 @@ class BubblePin extends StatelessWidget {
             offset: Offset(0, 6),
             blurRadius: 16,
           ),
-          BoxShadow(color: category.dark, offset: const Offset(0, 4)),
+          BoxShadow(
+            color: Color(category.darkColorArgb),
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
-      child: Text(
-        category.emoji,
-        // Ein Bild in einem Ballon fester Größe, keine Schrift: bei großer
-        // Systemschrift wuchs es über den Rand hinaus (P123).
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(fontSize: size * 0.46, height: 1),
+      child: SymbolIcon(
+        category.symbol,
+        size: size * symbolInBalloon,
+        colors: SymbolColors.argb(category.symbolArgb),
       ),
     );
   }

@@ -4,6 +4,7 @@
 /// Kultur, Dunkles und Kirche „Historisch“ (E-81, J34).
 library;
 
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:flutter/material.dart';
 
@@ -15,23 +16,8 @@ extension FactCategoryColors on FactCategory {
   /// Die dunkle Schwester, für den harten Schatten der Kachel.
   Color get darkColor => Color(darkColorArgb);
 
-  /// Das Zeichen auf der Münze im Kopf einer Geschichte. Keine Emojis als
-  /// Symbole (E11); Ballon und Pille tragen sie noch.
-  IconData get icon => switch (this) {
-    FactCategory.hist => Icons.account_balance,
-    FactCategory.myth => Icons.bolt,
-    FactCategory.fun => Icons.sentiment_very_satisfied,
-    FactCategory.geo => Icons.map,
-    FactCategory.arch => Icons.location_city,
-    FactCategory.nat => Icons.eco,
-    FactCategory.kul => Icons.restaurant,
-    FactCategory.pers => Icons.person,
-    FactCategory.kult => Icons.theater_comedy,
-    FactCategory.dark => Icons.fingerprint,
-    FactCategory.kirche => Icons.church,
-    FactCategory.heute => Icons.photo_camera,
-    FactCategory.unknown => Icons.place,
-  };
+  /// Die Farben des Zeichens auf [color].
+  SymbolColors get symbolColors => SymbolColors.argb(symbolArgb);
 }
 
 /// Die Deckkraft der Pille unter dem Kategorienamen, `${cat.color}18`

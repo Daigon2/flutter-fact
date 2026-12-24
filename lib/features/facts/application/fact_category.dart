@@ -11,6 +11,8 @@
 /// `02_Frontend/app/screen-map.jsx:195-208` (`CAT`).
 library;
 
+import 'package:fact_app/core/symbols/app_symbol.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 
 /// Eine Fakt-Kategorie. Der Name jedes Eintrags ist `app.categories.id`.
@@ -20,58 +22,133 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 /// Redaktion sie jederzeit anlegen kann.
 enum FactCategory {
   /// Geschichte.
-  hist('🏛', 0xFFE8380D, 0xFFA82508),
+  hist(
+    AppSymbols.column,
+    colorArgb: 0xFFE8380D,
+    darkColorArgb: 0xFFA82508,
+    symbolArgb: (main: 0xFFFFFFFF, light: 0xFFF6B3A3),
+  ),
 
   /// Mythen und Legenden.
-  myth('⚡', 0xFFA855F7, 0xFF7C3AC0),
+  myth(
+    AppSymbols.dragon,
+    colorArgb: 0xFFA855F7,
+    darkColorArgb: 0xFF7C3AC0,
+    symbolArgb: (main: 0xFFFFFFFF, light: 0xFFDEBEFC),
+  ),
 
   /// Fun-Facts.
-  fun('😄', 0xFFF5C518, 0xFFC49A0A),
+  fun(
+    AppSymbols.laugh,
+    colorArgb: 0xFFF5C518,
+    darkColorArgb: 0xFFC49A0A,
+    symbolArgb: (main: 0xFF6B4600, light: 0xFFFCEFBE),
+  ),
 
   /// Geografie.
-  geo('🗺', 0xFF00C2A8, 0xFF007A6B),
+  geo(
+    AppSymbols.foldedMap,
+    colorArgb: 0xFF00C2A8,
+    darkColorArgb: 0xFF007A6B,
+    symbolArgb: (main: 0xFF00483F, light: 0xFFB8EEE7),
+  ),
 
   /// Architektur.
-  arch('🗼', 0xFF3B82F6, 0xFF1D4ED8),
+  arch(
+    AppSymbols.gate,
+    colorArgb: 0xFF3B82F6,
+    darkColorArgb: 0xFF1D4ED8,
+    symbolArgb: (main: 0xFFFFFFFF, light: 0xFFB5D0FC),
+  ),
 
   /// Natur.
-  nat('🌿', 0xFF22C55E, 0xFF15803D),
+  nat(
+    AppSymbols.sprout,
+    colorArgb: 0xFF22C55E,
+    darkColorArgb: 0xFF15803D,
+    symbolArgb: (main: 0xFF084A22, light: 0xFFC1EFD2),
+  ),
 
   /// Kulinarik.
-  kul('🍺', 0xFFF97316, 0xFFC2410C),
+  kul(
+    AppSymbols.bowl,
+    colorArgb: 0xFFF97316,
+    darkColorArgb: 0xFFC2410C,
+    symbolArgb: (main: 0xFF5E1D00, light: 0xFFFDD8BE),
+  ),
 
   /// Persönlichkeiten.
-  pers('👤', 0xFFD946EF, 0xFFA21CAF),
+  pers(
+    AppSymbols.bust,
+    colorArgb: 0xFFD946EF,
+    darkColorArgb: 0xFFA21CAF,
+    symbolArgb: (main: 0xFFFFFFFF, light: 0xFFF1B9F9),
+  ),
 
   /// Kunst und Kultur.
-  kult('🎭', 0xFFF59E0B, 0xFFB45309),
+  kult(
+    AppSymbols.mask,
+    colorArgb: 0xFFF59E0B,
+    darkColorArgb: 0xFFB45309,
+    symbolArgb: (main: 0xFF5F2B00, light: 0xFFFCE4BB),
+  ),
 
   /// Dunkel und Kriminell.
-  dark('☠️', 0xFF64748B, 0xFF1E293B),
+  dark(
+    AppSymbols.fingerprint,
+    colorArgb: 0xFF64748B,
+    darkColorArgb: 0xFF1E293B,
+    symbolArgb: (main: 0xFFFFFFFF, light: 0xFFC4CAD3),
+  ),
 
-  /// Kirche und Glaube.
-  kirche('⛪', 0xFF818CF8, 0xFF4338CA),
+  /// Kirche und Glaube. Eine Spur dunkler als `#818CF8` in der PWA, damit das
+  /// weiße Zeichen 3 zu 1 erreicht.
+  kirche(
+    AppSymbols.candle,
+    colorArgb: 0xFF7B86F7,
+    darkColorArgb: 0xFF4338CA,
+    symbolArgb: (main: 0xFFFFFFFF, light: 0xFFCDD1FC),
+  ),
 
   /// Stadt heute.
-  heute('📸', 0xFFEC4899, 0xFFBE185D),
+  heute(
+    AppSymbols.houses,
+    colorArgb: 0xFFEC4899,
+    darkColorArgb: 0xFFBE185D,
+    symbolArgb: (main: 0xFFFFFFFF, light: 0xFFF8B9D8),
+  ),
 
   /// Eine Kennung, die diese App-Version nicht kennt, oder gar keine.
   ///
   /// Bewusst grau und nicht `hist` wie in der PWA (`screen-map.jsx:260`): rot
-  /// mit Tempel behauptet „Historisch“, und das stimmt dann nicht. Den Namen
+  /// mit Säule behauptet „Historisch“, und das stimmt dann nicht. Den Namen
   /// liefert der Server, siehe [unlistedCategoryLabel].
-  unknown('📍', 0xFF78716C, 0xFF44403C);
+  unknown(
+    AppSymbols.signpost,
+    colorArgb: 0xFF78716C,
+    darkColorArgb: 0xFF44403C,
+    symbolArgb: (main: 0xFFFFFFFF, light: 0xFFCCC9C7),
+  );
 
-  const FactCategory(this.emoji, this.colorArgb, this.darkColorArgb);
+  const FactCategory(
+    this.symbol, {
+    required this.colorArgb,
+    required this.darkColorArgb,
+    required this.symbolArgb,
+  });
 
-  /// Das Zeichen auf Ballon und Pille.
-  final String emoji;
+  /// Das Zeichen, überall dasselbe (P140).
+  final AppSymbol symbol;
 
   /// Die Kategoriefarbe.
   final int colorArgb;
 
   /// Die dunkle Schwester, für harte Schatten.
   final int darkColorArgb;
+
+  /// Die zwei Töne des Zeichens auf [colorArgb]. Der Hauptton ist weiß, auf
+  /// hellen Farben dunkel.
+  final ({int main, int light}) symbolArgb;
 
   /// Die Kennung der Datenbank.
   String get id => name;

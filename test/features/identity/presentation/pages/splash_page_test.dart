@@ -6,6 +6,7 @@ import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -833,7 +834,7 @@ void main() {
       await pumpSplash(tester);
       Finder glyph() => find.descendant(
         of: find.byType(BubblePin).first,
-        matching: find.byType(RichText),
+        matching: find.byType(SymbolIcon),
       );
       final Size normal = tester.getSize(glyph());
 

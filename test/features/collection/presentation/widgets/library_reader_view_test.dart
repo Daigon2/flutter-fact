@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/features/collection/application/generated/wallet_cities.g.dart';
 import 'package:fact_app/features/collection/application/library_kiosk_look.dart';
@@ -25,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/symbols.dart';
 import '../../../../support/text_contrast.dart';
 import '../../../../support/text_layout.dart';
 import '../../kiosk_covers.dart';
@@ -457,12 +459,14 @@ void main() {
     ) async {
       await pumpReader(tester, page: single(factWith(id: 1, category: 'hist')));
 
-      // **Das Schriftzeichen und nicht das Emoji.** Die Karte nimmt
-      // `CAT.emoji` (🏛), der Reiseführer `WalletCats.glyph` (§). Zwei
-      // Zeichensätze für dieselben Kategorien, und die Quelle benutzt sie
-      // getrennt: das Emoji auf dem Ballon, das Schriftzeichen im Buch.
-      expect(find.byKey(LibraryReaderView.categoryKey), findsOneWidget);
-      expect(find.text('§ HISTORISCH'), findsOneWidget);
+      // Dasselbe Zeichen wie auf der Karte. Die Quelle nahm im Buch andere
+      // (P140).
+      final Finder pill = find.byKey(LibraryReaderView.categoryKey);
+      expect(
+        find.descendant(of: pill, matching: findSymbol(AppSymbols.column)),
+        findsOneWidget,
+      );
+      expect(find.text('HISTORISCH'), findsOneWidget);
     });
 
     testWidgets('E-121: die Kategorie-Pille sitzt rechts und bricht nicht ab, '
@@ -498,7 +502,8 @@ void main() {
         ),
       );
 
-      expect(find.text('📍 RAUMFAHRT'), findsOneWidget);
+      expect(find.text('RAUMFAHRT'), findsOneWidget);
+      expect(findSymbol(AppSymbols.signpost), findsOneWidget);
     });
 
     testWidgets('auf Englisch steht der englische Kategoriename da', (
@@ -510,7 +515,7 @@ void main() {
         language: AppLanguage.en,
       );
 
-      expect(find.text('§ HISTORY'), findsOneWidget);
+      expect(find.text('HISTORY'), findsOneWidget);
     });
   });
 

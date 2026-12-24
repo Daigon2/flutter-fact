@@ -41,6 +41,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/core/symbols/app_coin.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:flutter/widgets.dart';
 
@@ -107,11 +108,8 @@ const double factCollectBurstDistanceSpread = 22;
 /// sieht die PWA aus, und die Zahl bleibt.
 const double factCollectBurstDownwardOffset = 20;
 
-/// Schriftgröße einer Münze, `font-size:14px`, `:1170`.
-const double factCollectBurstCoinFontSize = 14;
-
-/// Das Münzzeichen, `el.textContent = '🪙'`, `:1165`.
-const String factCollectBurstCoinGlyph = '🪙';
+/// Durchmesser einer Münze, `font-size:14px`, `:1170`.
+const double factCollectBurstCoinSize = 14;
 
 /// Schriftgröße der Zahl, `fontSize:15`, `:1191`.
 const double factCollectBurstLabelFontSize = 15;
@@ -566,10 +564,7 @@ class FactCollectBurstCoin extends StatelessWidget {
             scale: frame.scale,
             child: Transform.rotate(
               angle: frame.rotationInDegrees * math.pi / 180,
-              child: const Text(
-                factCollectBurstCoinGlyph,
-                style: TextStyle(fontSize: factCollectBurstCoinFontSize),
-              ),
+              child: const AppCoin(size: factCollectBurstCoinSize),
             ),
           ),
         ),
@@ -601,20 +596,27 @@ class _FactCollectBurstLabel extends StatelessWidget {
           opacity: frame.opacity,
           child: Transform.scale(
             scale: frame.scale,
-            child: Text(
-              // `+12 🪙` in der Quelle (`:1196`), hier mit der übergebenen
-              // Zahl. **Kein Übersetzungsschlüssel**, und das ist dieselbe
-              // Erwägung wie beim `m` in `hunt_pill.dart`: eine Ziffer und
-              // ein Zeichen sind kein Lesetext. Die Quelle hat dafür
-              // ebenfalls keinen Schlüssel.
-              '+$coinAmount $factCollectBurstCoinGlyph',
-              maxLines: 1,
-              softWrap: false,
-              style: FactTypography.emphasis.copyWith(
-                fontSize: factCollectBurstLabelFontSize,
-                color: factCollectBurstLabelColor,
-                shadows: const <Shadow>[factCollectBurstLabelShadow],
-              ),
+            // `+12 🪙` in der Quelle (`:1196`), hier mit der übergebenen Zahl.
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  '+$coinAmount',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: FactTypography.emphasis.copyWith(
+                    fontSize: factCollectBurstLabelFontSize,
+                    color: factCollectBurstLabelColor,
+                    shadows: const <Shadow>[factCollectBurstLabelShadow],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                AppCoin(
+                  size: MediaQuery.textScalerOf(
+                    context,
+                  ).scale(factCollectBurstLabelFontSize),
+                ),
+              ],
             ),
           ),
         ),
