@@ -12,6 +12,7 @@ import 'package:fact_app/features/city/domain/repositories/city_repository.dart'
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_email_draft.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
@@ -27,6 +28,7 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
+import 'package:fact_app/features/identity/presentation/widgets/splash_ghost_button.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -267,6 +269,65 @@ void main() {
 
       expect(find.byType(LoginPage), findsOneWidget);
       expect(find.byType(SignupPage), findsNothing);
+    });
+  });
+
+  group('Die E-Mail muss niemand zweimal tippen (P121, E-565)', () {
+    String typedEmail(WidgetTester tester) =>
+        tester.widget<TextField>(authFieldInput(0)).controller!.text;
+
+    testWidgets('von der Registrierung geht sie zur Anmeldung mit', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+      await tester.enterText(authFieldInput(0), 'jan@example.de');
+      await tapText(tester, 'Anmelden');
+
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(typedEmail(tester), 'jan@example.de');
+    });
+
+    testWidgets('und von der Anmeldung zur Registrierung', (tester) async {
+      await pumpSignup(tester);
+      await tapText(tester, 'Anmelden');
+      await tester.enterText(authFieldInput(0), 'mia@example.de');
+      await tapText(tester, 'Konto erstellen');
+
+      expect(find.byType(SignupPage), findsOneWidget);
+      expect(typedEmail(tester), 'mia@example.de');
+    });
+
+    testWidgets('auch über den Zurück-Pfeil und den Startbildschirm', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+      await tester.enterText(authFieldInput(0), 'jan@example.de');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AuthHeader),
+          matching: find.byType(SplashPressable),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(SplashLoginLink));
+      await tester.pumpAndSettle();
+
+      expect(typedEmail(tester), 'jan@example.de');
+    });
+
+    testWidgets('wer angemeldet ist, hinterlässt keine Adresse', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+      await fillForm(tester);
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(SignupPage)),
+      );
+      expect(container.read(authEmailDraftProvider), 'jan@example.de');
+      await submit(tester);
+
+      expect(find.byType(MapPage), findsOneWidget);
+      expect(container.read(authEmailDraftProvider), isEmpty);
     });
   });
 

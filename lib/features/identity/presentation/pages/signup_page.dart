@@ -10,6 +10,7 @@ import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/identity/presentation/formatting/auth_failure_text.dart';
 import 'package:fact_app/features/identity/presentation/navigation/return_to_origin.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_email_draft.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/signup_notifier.dart';
@@ -148,7 +149,13 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   static const String _privacyMark = '\u{E000}';
 
   final TextEditingController _username = TextEditingController();
-  final TextEditingController _email = TextEditingController();
+
+  /// Beginnt mit dem, was schon einmal getippt wurde ([AuthEmailDraft]).
+  late final TextEditingController _email =
+      TextEditingController(text: ref.read(authEmailDraftProvider))
+        ..addListener(
+          () => ref.read(authEmailDraftProvider.notifier).typed(_email.text),
+        );
   final TextEditingController _password = TextEditingController();
   final TextEditingController _citySearch = TextEditingController();
 
