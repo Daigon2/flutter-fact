@@ -560,6 +560,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.hint.title': 'Hier weiß ich was',
     'creator.hint.body':
         'Kennst du die Geschichte hinter einem Ort? Schreib sie auf.',
+    // P121: ein angefangener Entwurf, Absagen des Servers.
+    'creator.hint.draftTitle': 'Noch nicht abgeschickt',
+    'creator.hint.draft':
+        'Deine Geschichte „{title}“ wartet auf dich. Schreib sie zu Ende.',
+    'creator.hint.draftUntitled':
+        'Deine angefangene Geschichte wartet auf dich. Schreib sie zu Ende.',
+    'creator.tooShort':
+        'Deine Geschichte ist noch zu kurz zum Senden. Erzähl ein bisschen '
+        'mehr.',
+    'creator.limitReached':
+        'Heute hast du schon viele Geschichten geschickt. Diese bleibt hier '
+        'gespeichert, schick sie morgen ab.',
     'creator.submitFailed':
         'Das Senden hat nicht geklappt. Dein Entwurf bleibt gespeichert, '
         'versuch es gleich noch einmal.',
@@ -626,6 +638,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.write.placeholder': 'Schreib es so, wie du es erzählen würdest.',
     'creator.write.start': 'Ein paar ehrliche Sätze reichen.',
     'creator.write.missing': 'Noch ein, zwei Sätze, dann geht es weiter.',
+    'creator.write.care':
+        'Bitte keine Telefonnummern oder Adressen von Privatleuten, und stell '
+        'niemanden bloß.',
     'creator.write.next': 'Weiter',
     'creator.name.question': 'Wie heißt deine Geschichte?',
     'creator.name.placeholder': 'z. B. Das Klavier im Hof',
@@ -634,6 +649,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.name.sourcePlaceholder': 'Selbst erlebt, von Oma, aus einem Buch',
     'creator.name.sourceShown':
         'Deine Antwort steht später als Quelle bei der Geschichte.',
+    'creator.name.language': 'In welcher Sprache ist sie geschrieben?',
     'creator.name.balloon': 'Welcher Ballon passt?',
     'creator.name.balloonOpen': 'Lass es offen, dann wählt die Redaktion.',
     'creator.name.missing': 'Ein Titel fehlt noch.',
@@ -646,8 +662,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.sent.tag': 'Wird geprüft',
     'creator.sent.title': 'Deine Geschichte ist unterwegs.',
     'creator.sent.body':
-        'Als Nächstes liest sie die Redaktion. Den Stand findest du unter '
-        '„Meine Geschichten“ im Reisebuch.',
+        'Unsere Redaktion liest sie als Nächstes. Danach erscheint sie auf der '
+        'Karte, oder sie kommt mit einem Hinweis zu dir zurück. Was daraus '
+        'wurde, steht im Reisebuch unter „Meine Geschichten“. Eine Nachricht '
+        'bekommst du nicht.',
     'creator.sent.earlier':
         'Schon das erste Senden hatte geklappt, und die Redaktion hat sie '
         'inzwischen freigegeben, in der früheren Fassung. Was du danach geändert '
@@ -712,6 +730,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.state.rejected':
         'Noch passt etwas nicht. Überarbeite sie und schick sie wieder ab.',
     'creator.state.withdrawn': 'Sie wird nicht mehr geprüft.',
+    'creator.state.live': 'So steht sie auf der Karte.',
+    'creator.state.edited':
+        'So steht sie auf der Karte. Die Redaktion hat den Text etwas geändert.',
+    'creator.state.takenDown':
+        'Die Redaktion hat sie heruntergenommen. Wer sie schon gesammelt hat, '
+        'kann sie weiter lesen.',
     // P111: der Name an der Geschichte und was eine Freigabe bringt.
     'creator.byline.label': 'Mit meinem Namen',
     'creator.byline.off': 'Ohne Namen',
@@ -742,6 +766,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryDraft': 'Nicht abgeschickt',
     'wallet.myStoryRejected': 'Zurück an dich',
     'wallet.myStoryWithdrawn': 'Zurückgezogen',
+    'wallet.myStoryTakenDown': 'Nicht mehr auf der Karte',
     'wallet.myStoriesFailed':
         'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
     // P44b: der Kiosk kauft auf dem Server. Die PWA bucht im Gerät, kennt
@@ -869,6 +894,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.spam': 'Werbung oder Spam',
     'moderation.reason.personal_data': 'Private Angaben über andere',
     'moderation.reason.impersonation': 'Gibt sich als jemand anderes aus',
+    'moderation.reason.incorrect': 'Das stimmt nicht',
     'moderation.reason.other': 'Etwas anderes',
     'moderation.detailsLabel': 'Was sollen wir noch wissen? (freiwillig)',
     'moderation.send': 'Melden',
@@ -1906,6 +1932,16 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.guest.signIn': 'Sign in or create an account',
     'creator.hint.title': 'I know a story about this place',
     'creator.hint.body': 'Do you know the story behind a place? Write it down.',
+    'creator.hint.draftTitle': 'Not sent yet',
+    'creator.hint.draft':
+        'Your story “{title}” is waiting for you. Finish it whenever you like.',
+    'creator.hint.draftUntitled':
+        'The story you started is waiting for you. Finish it whenever you like.',
+    'creator.tooShort':
+        'Your story is still too short to send. Tell us a little more.',
+    'creator.limitReached':
+        'You’ve already sent a lot of stories today. This one stays saved '
+        'here, so send it tomorrow.',
     'creator.submitFailed':
         'Sending didn’t work. Your draft is saved, so just try again in a '
         'moment.',
@@ -1966,6 +2002,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.write.placeholder': 'Write it the way you would tell it.',
     'creator.write.start': 'A few honest sentences are enough.',
     'creator.write.missing': 'Another sentence or two and you’re set.',
+    'creator.write.care':
+        'Please leave out phone numbers and private addresses, and don’t show '
+        'anyone up.',
     'creator.write.next': 'Next',
     'creator.name.question': 'What’s your story called?',
     'creator.name.placeholder': 'e.g. The Piano in the Yard',
@@ -1975,6 +2014,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'I was there, Grandma told me, I read it in a book',
     'creator.name.sourceShown':
         'Your answer will appear with the story as its source.',
+    'creator.name.language': 'What language is it written in?',
     'creator.name.balloon': 'Which balloon fits?',
     'creator.name.balloonOpen': 'Leave it open and our editors will choose.',
     'creator.name.missing': 'It still needs a title.',
@@ -1986,8 +2026,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.sent.tag': 'Under review',
     'creator.sent.title': 'Your story is on its way.',
     'creator.sent.body':
-        'Our editors will read it next. You can follow its status under “My '
-        'stories” in your travel book.',
+        'Our editors will read it next. Then it goes on the map, or it comes '
+        'back to you with a note. You’ll find the outcome in your travel book '
+        'under “My stories”. We won’t send you a message.',
     'creator.sent.earlier':
         'Your first attempt did go through, and our editors have approved it '
         'since, in the earlier version. The changes you made after that are not '
@@ -2044,6 +2085,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.state.rejected':
         'Something isn’t quite right yet. Revise it and send it again.',
     'creator.state.withdrawn': 'It’s no longer being reviewed.',
+    'creator.state.live': 'This is how it appears on the map.',
+    'creator.state.edited':
+        'This is how it appears on the map. Our editors changed the wording a '
+        'little.',
+    'creator.state.takenDown':
+        'Our editors took it down. Anyone who had already collected it can '
+        'still read it.',
     'creator.byline.label': 'Show my name',
     'creator.byline.off': 'No name',
     'creator.byline.onUnnamed': 'With your username',
@@ -2070,6 +2118,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryDraft': 'Not sent',
     'wallet.myStoryRejected': 'Back to you',
     'wallet.myStoryWithdrawn': 'Withdrawn',
+    'wallet.myStoryTakenDown': 'No longer on the map',
     'wallet.myStoriesFailed':
         'Your stories couldn’t be loaded. Are you online?',
     'kiosk.guestHint':
@@ -2175,6 +2224,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.spam': 'Advertising or spam',
     'moderation.reason.personal_data': 'Private details about others',
     'moderation.reason.impersonation': 'Pretends to be someone else',
+    'moderation.reason.incorrect': 'This isn’t true',
     'moderation.reason.other': 'Something else',
     'moderation.detailsLabel': 'Anything else we should know? (optional)',
     'moderation.send': 'Report',

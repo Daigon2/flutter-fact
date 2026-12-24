@@ -176,6 +176,9 @@ enum ReportReason {
   /// Gibt sich als jemand anderes aus, etwa als FACT-Team.
   impersonation('impersonation'),
 
+  /// Was dort steht, stimmt nicht (P121, E-657). Nur für Geschichten.
+  incorrect('incorrect'),
+
   /// Etwas anderes.
   other('other');
 
@@ -199,6 +202,7 @@ enum ReportReason {
   static List<ReportReason> forTarget(ModerationTarget target) =>
       switch (target) {
         StoryTarget() => const <ReportReason>[
+          incorrect,
           offensive,
           sexual,
           violence,
@@ -207,8 +211,17 @@ enum ReportReason {
           other,
         ],
         PlayerTarget() => forPerson,
-        // Ein Name steht dabei und freier Text auch.
-        CommentTarget() => values,
+        // Ein Name steht dabei und freier Text auch. Ob ein Kommentar stimmt,
+        // entscheidet niemand.
+        CommentTarget() => const <ReportReason>[
+          offensive,
+          sexual,
+          violence,
+          spam,
+          personalData,
+          impersonation,
+          other,
+        ],
       };
 }
 

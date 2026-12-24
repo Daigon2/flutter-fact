@@ -159,10 +159,13 @@ void main() {
             FakeSubmissionRepository()
               ..isOffline = offline
               ..list = <MySubmission>[
-                for (int i = 0; i < stories; i++)
+                // Eine wartet noch und zählt nicht mit (E-664).
+                for (int i = 0; i < (stories == 0 ? 0 : stories + 1); i++)
                   MySubmission(
                     id: 'story-$i',
-                    state: SubmissionState.submitted,
+                    state: i == stories
+                        ? SubmissionState.submitted
+                        : SubmissionState.approved,
                     createdAt: DateTime.utc(2026, 12, 18),
                     title: 'Geschichte $i',
                     isReadable: true,
@@ -595,6 +598,8 @@ void main() {
       ]) {
         expect(find.bySemanticsLabel(heard), findsOneWidget, reason: heard);
       }
+      // Eigene Geschichten haben keine Fotos.
+      expect(find.text('📸'), findsNothing);
       // Nebeneinander in dieser Reihenfolge.
       final List<double> x = <double>[
         for (final String label in <String>[
