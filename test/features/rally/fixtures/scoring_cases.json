@@ -293,6 +293,20 @@
       ]
     }
   ],
+  "estimates": [
+    {"no": "S20", "title": "vier Teams, jedes anders weit weg", "value": 99,
+      "guesses": [95, 101, 120, 99], "expected": [50, 70, 30, 100]},
+    {"no": "S21", "title": "zwei teilen Platz 1, danach kommt Platz 3", "value": 99,
+      "guesses": [97, 101, 110], "expected": [100, 100, 50]},
+    {"no": "S22", "title": "ab Platz 4 immer 30", "value": 100,
+      "guesses": [101, 102, 103, 104, 105], "expected": [100, 70, 50, 30, 30]},
+    {"no": "S23", "title": "nur ein Team tippt, und weit daneben", "value": 100,
+      "guesses": [999999, null], "expected": [100, 0]},
+    {"no": "S25", "title": "gleich weit weg, auch hinter dem Komma", "value": 0.3,
+      "guesses": [0.2, 0.4], "expected": [100, 100]},
+    {"no": "S27", "title": "das beste Team ist ausgeschlossen, die anderen rücken auf", "value": 100,
+      "guesses": [101, 105, 120], "excluded": [1], "expected": [0, 100, 70]}
+  ],
   "planned": {
     "stationCount": 6, "legMeters": 150,
     "teams": [

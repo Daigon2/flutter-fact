@@ -178,6 +178,8 @@ class AppointmentCard extends StatelessWidget {
         children: <Widget>[
           if (round.state == RoundState.running)
             RoundKicker(strings.text('rally.meet.home.running'))
+          else if (round.state == RoundState.revealing)
+            RoundKicker(strings.text('rally.reveal.own.title'))
           else if (days != null)
             RoundKicker(dayWord(strings, days)),
           Semantics(

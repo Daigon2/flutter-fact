@@ -49,9 +49,20 @@ final class _Round {
   DateTime? closedAt;
   RoundClosing? closedBecause;
 
+  /// Wann das Spiel vorbei war. Daran hängen Coins und ihr Tag. Im Finale
+  /// zählt [revealStep] die Schritte.
+  DateTime? playedUntil;
+  int revealStep = 0;
+
   DateTime? get endsAt => limit == null ? null : startedAt?.add(limit!);
 
-  bool get isActive => state == RoundState.open || state == RoundState.running;
+  /// Wann eine geplante Runde spätestens zu Ende ist.
+  DateTime get lastsUntil => startedAt!.add(PlanRules.longestRun);
+
+  bool get isActive => switch (state) {
+    RoundState.open || RoundState.running || RoundState.revealing => true,
+    RoundState.finished || RoundState.cancelled => false,
+  };
 
   /// Wer da ist, nach Beitritt.
   List<_Member> get present =>
@@ -77,18 +88,21 @@ final class _Round {
   }
 
   /// Zeigt `current()` diese Runde noch? Nach dem Ende allen, die bis zum
-  /// Schluss dabei waren, auch der Person, die als Letzte ging.
+  /// Schluss dabei waren, auch der Person, die als Letzte ging, und wer im
+  /// Finale ging (T141).
   bool belongsTo(_Member member) =>
       !member.isRemoved &&
       !member.isDismissed &&
-      (member.isPresent || member.endedRound);
+      (member.isPresent ||
+          member.endedRound ||
+          member.leftFinale && state == RoundState.finished);
 
   /// Steht sie bei [member] nur im Kalender? Siehe
   /// [RoundSnapshot.isAppointment].
   bool isAppointmentOf(_Member member) =>
       planned != null &&
-      (state == RoundState.open ||
-          state == RoundState.running && member.team == null);
+      isActive &&
+      (state == RoundState.open || member.team == null);
 
   /// Das Team Nummer [no]. Fehlende gibt es, wenn die Leitung ohne sie
   /// gestartet hat.
@@ -110,6 +124,20 @@ final class _Round {
     usedCodes.add(next.value);
   }
 
+  /// Das Spiel ist vorbei. Geplant folgt das Finale, und ab hier steht fest,
+  /// wer Coins bekommt: Wer danach geht, verliert nichts.
+  void endPlay(RoundClosing why, DateTime at) {
+    if (planned == null) {
+      close(RoundState.finished, why, at);
+      return;
+    }
+    state = RoundState.revealing;
+    closedBecause = why;
+    code = null;
+    version++;
+    _fixRewards(at);
+  }
+
   void close(RoundState end, RoundClosing why, DateTime at) {
     state = end;
     closedBecause = why;
@@ -117,23 +145,34 @@ final class _Round {
     code = null;
     planned?.guests.clear();
     version++;
-    if (end == RoundState.finished) {
-      for (final _Member member in members) {
-        member.refusal = _refusalOf(member);
-      }
+    if (end == RoundState.finished && playedUntil == null) {
+      _fixRewards(at);
+    }
+  }
+
+  void _fixRewards(DateTime at) {
+    playedUntil = at;
+    for (final _Member member in members) {
+      member.refusal = _refusalOf(member);
     }
   }
 
   RewardRefusal? _refusalOf(_Member member) {
-    final TeamRun? team = member.team?.asRun;
+    final TeamRun? team = member.team?.asRun();
     if (member.person?._isGuest ?? false) {
       return RewardRefusal.guest;
+    }
+    if (planned != null && team == null) {
+      return RewardRefusal.notPlaying;
     }
     if (!member.isPresent) {
       return RewardRefusal.left;
     }
     if (present.length < 2) {
       return RewardRefusal.alone;
+    }
+    if (!(planned?.opensOnSite ?? true)) {
+      return RewardRefusal.placesOpen;
     }
     if (team == null || team.answered < RoundRules.rewardMinStations) {
       return RewardRefusal.tooFewStations;
@@ -179,10 +218,11 @@ final class _Member {
   bool hasAnswered = false;
   bool joinedLate = false;
   bool endedRound = false;
+  bool leftFinale = false;
   bool isPaid = false;
 
-  /// Warum es keinen Bonus gibt, festgehalten beim Ende. Wer danach ein Konto
-  /// anlegt, bekommt nachträglich nichts.
+  /// Warum es keinen Bonus gibt, festgehalten am Ende des Spiels. Wer danach
+  /// ein Konto anlegt, bekommt nachträglich nichts.
   RewardRefusal? refusal;
 
   bool get isPresent => leftAt == null;
@@ -220,11 +260,16 @@ final class _Team {
 
   int get done => _counting.where((_Run r) => r.state.isSettled).length;
 
-  /// Ohne Tempo. Erst zählen, dann bei 0 enden (S29).
-  int get points => max(
+  /// Ohne Tempo. Erst zählen, dann bei 0 enden (S29). Was die Schätzungen
+  /// bringen, weiß vor dem Ende niemand.
+  int points({int estimates = 0}) => max(
     0,
-    runs.fold(0, (int sum, _Run run) => sum + run.points) +
-        adjustments.fold(0, (int sum, PointsAdjustment a) => sum + a.points),
+    estimates +
+        runs.fold<int>(0, (int sum, _Run run) => sum + run.points) +
+        adjustments.fold<int>(
+          0,
+          (int sum, PointsAdjustment a) => sum + a.points,
+        ),
   );
 
   /// Die Station, die dran ist, oder `null`, wenn das Team fertig ist.
@@ -252,8 +297,9 @@ final class _Team {
     return null;
   }
 
-  TeamRun get asRun => TeamRun(
+  TeamRun asRun({int estimates = 0}) => TeamRun(
     no: no,
+    estimates: estimates,
     isExcluded: isExcluded,
     adjustments: List<PointsAdjustment>.unmodifiable(adjustments),
     stations: <StationRun>[
@@ -265,6 +311,7 @@ final class _Team {
           isReported: run.isReported,
           settledAt: run.settledAt,
           wasAnswered: run.wasAnswered,
+          isOwn: run.puzzle.isOwn,
         ),
     ],
   );
@@ -285,6 +332,9 @@ final class _Run {
   DateTime? settledAt;
   bool isReported = false;
   int points = 0;
+
+  /// Der Tipp an einer Schätzstation.
+  PlanNumber? guess;
 
   /// War sie beantwortet, bevor sie zuging? Dann zählt sie für die Coins.
   bool wasAnswered = false;

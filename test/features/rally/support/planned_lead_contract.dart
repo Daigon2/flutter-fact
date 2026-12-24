@@ -106,6 +106,9 @@ void plannedLeadContract(FutureOr<PlanWorld> Function() world) {
       expect((await teams.first.look()).teams.first.points, 300);
       await teams.last.playAll();
       seen = await teams.last.look();
+      expect(seen.teams.map((RoundTeam t) => t.points), <int?>[null, 300]);
+      await tom.act(const EndRound());
+      seen = await teams.last.look();
       expect(seen.state, RoundState.finished);
       expect(seen.teams.map((RoundTeam t) => t.points), <int?>[300, 300]);
     });
@@ -264,7 +267,7 @@ void plannedLeadContract(FutureOr<PlanWorld> Function() world) {
     test('am Ende ist nichts mehr zu lesen', () async {
       final List<RallyPlayer> teams = await running();
       await tom.act(const SendMessage.text('Eins'));
-      await tom.act(const EndRound());
+      await tom.act(const StartReveal());
       expect(await newsOf(teams.first), isEmpty);
     });
   });
@@ -417,6 +420,7 @@ void plannedLeadContract(FutureOr<PlanWorld> Function() world) {
       await teams.first.skip(order[3]);
       await tom.act(CloseStation(order[4]));
       await teams.last.playAll();
+      await tom.act(const EndRound());
       final RoundSnapshot over = await teams.first.look();
       expect(over.state, RoundState.finished);
       expect(over.reward, isA<RewardWaiting>(), reason: 'drei beantwortet');
@@ -457,7 +461,7 @@ void plannedLeadContract(FutureOr<PlanWorld> Function() world) {
           (await newsOf(teams.first)).single as PointsAdjusted;
       expect((news.team, news.adjustment), (1, _taxi));
       expect(await newsOf(teams.last), isEmpty);
-      await tom.act(const EndRound());
+      await tom.closeRally();
       final RoundSnapshot over = await teams.last.look();
       expect(
         over.ranking.firstWhere((RoundRank r) => r.team == 1).adjustments,
@@ -498,7 +502,7 @@ void plannedLeadContract(FutureOr<PlanWorld> Function() world) {
         tom.act(const AdjustPoints(1, _taxi)),
         throwsA(isA<EntryLimit>()),
       );
-      await tom.act(const EndRound());
+      await tom.closeRally();
       expect((await teams.first.look()).state, RoundState.finished);
       for (final RoundAction late in <RoundAction>[
         const AdjustPoints(1, _taxi),
@@ -526,6 +530,7 @@ void plannedLeadContract(FutureOr<PlanWorld> Function() world) {
       await g.pass(const Duration(minutes: 20));
       await teams.last.playAll();
       await teams.first.playAll();
+      await tom.act(const EndRound());
       final RoundSnapshot over = await teams.first.look();
       final RoundRank mine = over.ranking.last;
       expect((mine.team, mine.isExcluded, mine.rank), (1, true, null));
@@ -537,7 +542,7 @@ void plannedLeadContract(FutureOr<PlanWorld> Function() world) {
     test('auch das einzige andere Team behält seinen Platz', () async {
       final List<RallyPlayer> teams = await running();
       await tom.act(const SetExcluded(1, isExcluded: true));
-      await tom.act(const EndRound());
+      await tom.closeRally();
       final RoundSnapshot over = await teams.last.look();
       expect(over.ranking.first.team, 2);
       expect(over.ranking.first.rank, 1);
@@ -719,6 +724,7 @@ void plannedLeadContract(FutureOr<PlanWorld> Function() world) {
     await g.pass(const Duration(minutes: 20));
     await teams.first.playAll();
     await teams.last.playAll();
+    await tom.act(const EndRound());
     expect((await teams.first.look()).reward, isA<RewardWaiting>());
     final String operation = newOperationId();
     final RoundReply gone = await tom.act(const EraseRound(), operation);
@@ -805,6 +811,7 @@ Future<void> _playPlanned(PlannedGame g, RallyPlayer tom, PlannedCase c) async {
       await player.answer(no, attempt: 2, right: false);
     }
   }
+  await tom.act(const EndRound());
   final RoundSnapshot round = await teams.last.look();
   expect(round.state, RoundState.finished);
   for (final (int t, row) in c.expected.indexed) {

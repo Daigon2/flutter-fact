@@ -50,6 +50,7 @@ String _name(RoundView view) => switch (view) {
   TeamDoneView() => 'fertig',
   LastAnswersView() => 'letzte Antworten',
   NoTeamView() => 'ohne Team',
+  RevealingView() => 'Finale',
   ResultView() => 'Ergebnis',
   CancelledView() => 'abgesagt',
 };
@@ -59,6 +60,7 @@ void main() {
 
   test('T3: vor und nach dem Spiel entscheidet der Zustand allein', () {
     expect(view(_round(RoundState.open)), 'Warteraum');
+    expect(view(_round(RoundState.revealing)), 'Finale');
     expect(view(_round(RoundState.cancelled)), 'abgesagt');
     for (final StationState state in StationState.values) {
       expect(
@@ -77,6 +79,7 @@ void main() {
       StationState.secondTry: 'Frage 2',
       StationState.right: 'Weg 3',
       StationState.wrong: 'Weg 3',
+      StationState.guessed: 'Weg 3',
       StationState.skipped: 'Weg 3',
       StationState.closed: 'Weg 3',
     };

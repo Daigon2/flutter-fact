@@ -3,6 +3,7 @@
 library;
 
 import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
+import 'package:fact_app/features/rally/domain/entities/round_reveal.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 
 /// Wer ein Handy braucht (J241).
@@ -198,6 +199,8 @@ final class PlannedRound {
     this.hidesNames = false,
     this.news = const <RoundNews>[],
     this.lead,
+    this.reveal,
+    this.summary = const <StationSummary>[],
   });
 
   /// Die Einstellungen.
@@ -226,11 +229,19 @@ final class PlannedRound {
   final bool hidesNames;
 
   /// Was die Leitung getan hat und diese Person noch nicht gelesen hat, das
-  /// Älteste zuerst. Nur solange die Runde läuft.
+  /// Älteste zuerst. Leer, sobald sie beendet ist, in der Auflösung nur noch,
+  /// was sich an Punkten und Wertung geändert hat.
   final List<RoundNews> news;
 
-  /// Der Blick der Leitung auf die laufende Runde, sonst leer.
+  /// Der Blick der Leitung, solange gespielt oder aufgelöst wird, sonst leer.
   final LeadSight? lead;
+
+  /// Der Schritt der Auflösung, nur solange sie läuft.
+  final RoundReveal? reveal;
+
+  /// Wie jede Station für alle ausging, in der Reihenfolge des Plans. Nur in
+  /// einer beendeten Runde.
+  final List<StationSummary> summary;
 
   /// Wer ein Handy braucht.
   RoundNaming get naming => settings.naming;

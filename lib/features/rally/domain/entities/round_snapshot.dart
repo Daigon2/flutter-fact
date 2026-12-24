@@ -23,6 +23,9 @@ enum RoundState {
   /// Das Spiel läuft.
   running,
 
+  /// Gespielt ist, die Leitung löst auf. Nur geplant, siehe `RoundReveal`.
+  revealing,
+
   /// Gespielt, das Ergebnis steht.
   finished,
 
@@ -90,7 +93,7 @@ final class RoundSnapshot {
   /// Wo die Runde steht.
   final RoundState state;
 
-  /// Zum Weitersagen. Leer, sobald die Runde zu ist: dann ist der Code tot.
+  /// Zum Weitersagen. Leer, sobald das Spiel vorbei ist: dann ist der Code tot.
   final RoundCode? code;
 
   /// Die Stadt.
@@ -121,7 +124,7 @@ final class RoundSnapshot {
   /// Wann die Runde zuging, bei Fristen die fällige Zeit.
   final DateTime? closedAt;
 
-  /// Warum sie zu ist.
+  /// Warum sie zu ist. In einer Auflösung schon, warum das Spiel vorbei ist.
   final RoundClosing? closedBecause;
 
   /// Alle, die je dabei waren, nach Beitritt. Für Listen [present] nehmen.
@@ -148,13 +151,19 @@ final class RoundSnapshot {
   /// Vorher darf sie nebenher alles andere spielen.
   bool get isAppointment =>
       planned != null &&
-      (state == RoundState.open ||
-          state == RoundState.running && me.team == null);
+      switch (state) {
+        RoundState.open => true,
+        RoundState.running || RoundState.revealing => me.team == null,
+        RoundState.finished || RoundState.cancelled => false,
+      };
 
   /// Ist die Person gerade in dieser Runde und in keiner anderen?
   bool get isActive =>
       !isAppointment &&
-      (state == RoundState.open || state == RoundState.running);
+      switch (state) {
+        RoundState.open || RoundState.running || RoundState.revealing => true,
+        RoundState.finished || RoundState.cancelled => false,
+      };
 
   /// Für welches Team dieses Handy spielt oder spielen soll, und wer sonst.
   RoundMember? phoneOf(int team) {
@@ -222,6 +231,22 @@ final class RoundSnapshot {
                     now.difference(m.lastSeen) < RoundRules.leadSilence,
               ));
 
+  /// Darf die Person an diesem Handy in der Auflösung weiterblättern?
+  ///
+  /// Jede Leitung, und alle anderen, wenn sich seit
+  /// [PlanRules.revealSilence] keine mehr gemeldet hat: Das Finale soll nie an
+  /// einem leeren Akku hängen. Liegt alles offen, darf jede Person
+  /// abschließen (J318). [now] ist Serverzeit.
+  bool mayReveal(DateTime now) =>
+      state == RoundState.revealing &&
+      (me.isLead ||
+          (planned?.reveal?.isComplete ?? false) ||
+          !present.any(
+            (RoundMember m) =>
+                m.isLead &&
+                now.difference(m.lastSeen) < PlanRules.revealSilence,
+          ));
+
   /// Wann der Server das nächste Mal von selbst etwas ändert. Wer die Runde
   /// zeigt, liest eine Sekunde danach neu.
   DateTime? get dueAt => switch (state) {
@@ -229,6 +254,7 @@ final class RoundSnapshot {
       planned == null ? createdAt.add(RoundRules.waitingRoomLife) : null,
     RoundState.running =>
       endsAt?.add(RoundRules.overtime) ?? startedAt?.add(PlanRules.longestRun),
+    RoundState.revealing => startedAt?.add(PlanRules.longestRun),
     RoundState.finished || RoundState.cancelled => null,
   };
 
@@ -338,6 +364,9 @@ enum StationState {
   /// Falsch beantwortet.
   wrong,
 
+  /// Eine Schätzung ist abgegeben. Wie gut sie war, zeigt erst das Finale.
+  guessed,
+
   /// Ausgelassen.
   skipped,
 
@@ -348,7 +377,7 @@ enum StationState {
   /// Ist sie für dieses Team erledigt?
   bool get isSettled => switch (this) {
     ahead || open || secondTry => false,
-    right || wrong || skipped || closed => true,
+    right || wrong || guessed || skipped || closed => true,
   };
 }
 
@@ -389,7 +418,7 @@ final class RoundStation {
   /// Was das Team geantwortet hat, je Versuch eine.
   final List<TeamAnswer> answers;
 
-  /// Was die Station eingebracht hat.
+  /// Was die Station eingebracht hat, eine Schätzung erst nach dem Finale.
   final int points;
 
   /// Die Erklärung, nur nach einer richtigen Antwort (E-440).
@@ -405,10 +434,14 @@ final class RoundQuestion {
     this.type,
     this.choices = const <RoundChoice>[],
     this.hint,
+    this.isEstimate = false,
   });
 
   /// Die Aufgabe.
   final String text;
+
+  /// Eine Schätzfrage: ein Tipp, kein Hinweis, aufgelöst wird im Finale.
+  final bool isEstimate;
 
   /// Der rohe Typ des Rätsels, etwa `kompass`. Er bestimmt das Eingabefeld.
   final String? type;
@@ -454,8 +487,8 @@ final class TeamAnswer {
   /// Wer sie gab.
   final MemberId by;
 
-  /// Stimmte sie?
-  final bool isRight;
+  /// Stimmte sie? Bei einer Schätzung leer: Da gibt es kein Richtig.
+  final bool? isRight;
 }
 
 /// Eine Zeile der Rangliste.
@@ -567,11 +600,14 @@ final class RewardRefused extends RoundReward {
   final RewardRefusal reason;
 }
 
-/// Warum es keine Coins gibt (`nv1-rallye-faelle.md` 1.6). Der Server prüft in
-/// dieser Reihenfolge und nennt den ersten Grund.
+/// Warum es keine Coins gibt (`nv1-rallye-faelle.md` 1.6 und 2.7). Der Server
+/// prüft in dieser Reihenfolge und nennt den ersten Grund.
 enum RewardRefusal {
   /// Ohne Konto gespielt.
   guest,
+
+  /// Geleitet und nicht mitgespielt. Nur geplant.
+  notPlaying,
 
   /// Vor dem Ende gegangen.
   left,
@@ -579,7 +615,11 @@ enum RewardRefusal {
   /// Am Ende war niemand sonst mehr dabei.
   alone,
 
-  /// Das Team hat zu wenige Stationen beantwortet.
+  /// Die Fragen ließen sich überall öffnen, es musste also niemand hin. Nur
+  /// geplant.
+  placesOpen,
+
+  /// Das Team hat zu wenige FACT-Rätsel beantwortet.
   tooFewStations,
 
   /// Mehr als die Hälfte der Ankünfte war nur gemeldet.

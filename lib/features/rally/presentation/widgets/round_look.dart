@@ -30,7 +30,7 @@ TextStyle roundHeading(FactColors colors, double size, {Color? color}) =>
       color: color ?? colors.ink,
     );
 
-/// Kopf und scrollender Inhalt.
+/// Kopf, scrollender Inhalt und, wenn es einen gibt, der Knopf darunter.
 class RoundPageFrame extends StatelessWidget {
   /// Erzeugt den Rahmen.
   const RoundPageFrame({
@@ -38,6 +38,7 @@ class RoundPageFrame extends StatelessWidget {
     required this.backLabel,
     required this.onBack,
     required this.children,
+    this.footer = const <Widget>[],
     super.key,
   });
 
@@ -53,40 +54,69 @@ class RoundPageFrame extends StatelessWidget {
   /// Die Blöcke, mit Abstand untereinander.
   final List<Widget> children;
 
+  /// Bleibt am unteren Rand stehen. Bei großer Schrift oder auf einem flachen
+  /// Bildschirm steht es am Ende des Inhalts, sonst sähe man von dem nichts.
+  final List<Widget> footer;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: context.factColors.bg,
-    body: SafeArea(
-      bottom: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          PageBackHeader(title: title, backLabel: backLabel, onClose: onBack),
-          Expanded(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(
-                16,
-                16,
-                16,
-                28 + MediaQuery.paddingOf(context).bottom,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 18,
-                    children: children,
-                  ),
+  Widget build(BuildContext context) {
+    final FactColors colors = context.factColors;
+    final double below = MediaQuery.paddingOf(context).bottom;
+    final bool isPinned =
+        footer.isNotEmpty &&
+        MediaQuery.textScalerOf(context).scale(10) <= 15 &&
+        MediaQuery.sizeOf(context).height >= 480;
+    Widget narrow(double spacing, List<Widget> blocks) => Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: spacing,
+          children: blocks,
+        ),
+      ),
+    );
+    return Scaffold(
+      backgroundColor: colors.bg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            PageBackHeader(title: title, backLabel: backLabel, onClose: onBack),
+            Expanded(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  28 + (isPinned ? 0 : below),
                 ),
+                child: narrow(18, <Widget>[
+                  ...children,
+                  if (!isPinned) ...footer,
+                ]),
               ),
             ),
-          ),
-        ],
+            if (isPinned)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: colors.border)),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, 10 + below),
+                  child: narrow(2, footer),
+                ),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Eine Frage und darunter, womit man sie beantwortet.

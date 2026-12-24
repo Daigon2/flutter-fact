@@ -26,6 +26,7 @@ import 'package:fact_app/features/rally/presentation/widgets/lead_questions.dart
 import 'package:fact_app/features/rally/presentation/widgets/lead_run_view.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_host_sheet.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
+import 'package:fact_app/features/rally/presentation/widgets/reveal_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_code_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_people.dart';
@@ -285,6 +286,16 @@ class _MeetHostState extends ConsumerState<MeetHost> {
         backLabel: strings.text('rally.play.back'),
         invite: widget.invite,
         onRun: _leadOn,
+        onClose: widget.onClose,
+      );
+    }
+    if (_round.state == RoundState.revealing) {
+      return RevealPage(
+        round: _round,
+        clock: widget.open.clock!,
+        notices: widget.notices,
+        onRun: _leadOn,
+        onRefresh: ref.read(openAppointmentProvider.notifier).refresh,
         onClose: widget.onClose,
       );
     }

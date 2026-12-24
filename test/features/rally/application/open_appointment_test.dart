@@ -71,7 +71,13 @@ void main() {
       expect(lead.open.snapshot!.state, RoundState.running);
       expect(lead.open.snapshot!.isAppointment, isTrue);
 
-      // Das Ergebnis sieht die Leitung wieder dort, wo alle es sehen.
+      // Auch das Finale leitet sie von dort. Das Ergebnis sieht sie wieder da,
+      // wo alle es sehen.
+      expect(await lead.meeting.run(const StartReveal()), isTrue);
+      await team.settle();
+      expect(team.round!.state, RoundState.revealing);
+      expect(lead.round, isNull);
+      expect(lead.open.snapshot!.state, RoundState.revealing);
       await lead.meeting.run(const EndRound());
       await lead.settle();
       expect(lead.round!.state, RoundState.finished);

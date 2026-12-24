@@ -7,12 +7,14 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
-import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
+import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
+import 'package:fact_app/features/rally/presentation/widgets/reveal_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/reward_card.dart';
-import 'package:fact_app/features/rally/presentation/widgets/round_news_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_answers.dart';
+import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_people.dart';
 import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:flutter/material.dart';
@@ -89,8 +91,12 @@ class RoundResult extends ConsumerWidget {
         .where((RoundRank rank) => rank.team == round.myTeam)
         .firstOrNull;
     final RoundReward? reward = round.reward;
+    final PlannedRound? planned = round.planned;
     final String? why = switch (round.closedBecause) {
       RoundClosing.timeUp => strings.text('rally.end.timeUp'),
+      RoundClosing.endedByLead when planned != null => strings.text(
+        'rally.reveal.byLead',
+      ),
       RoundClosing.endedByLead => strings.text('rally.end.byLead'),
       _ => null,
     };
@@ -98,14 +104,36 @@ class RoundResult extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: <Widget>[
-        _Hero(round: round, mine: mine, strings: strings),
+        // Wer kein Team hatte, freut sich mit dem, das gewonnen hat.
+        if (planned != null && mine == null)
+          WinnerHero(
+            winners: <RoundRank>[
+              for (final RoundRank rank in round.ranking)
+                if (rank.rank == 1) rank,
+            ],
+            round: round,
+            strings: strings,
+          )
+        else
+          _Hero(round: round, mine: mine, strings: strings),
         if (why != null) PlayText(why, textAlign: TextAlign.center),
         // Wer nur geleitet hat, hat selbst nichts beantwortet.
         if (round.stations.isNotEmpty) _Stats(round: round, strings: strings),
-        if (round.ranking.length > 1) _Standings(round, strings),
-        if (reward != null)
+        if (reward != null && planned != null)
+          RewardCard(
+            reward: reward,
+            planned: planned,
+            onCreateAccount: onCreateAccount,
+          ),
+        if (planned != null && round.ranking.isNotEmpty)
+          _Places(round, strings)
+        else if (round.ranking.length > 1)
+          _Standings(round, strings),
+        if (reward != null && planned == null)
           RewardCard(reward: reward, onCreateAccount: onCreateAccount),
-        if (round.stations.isNotEmpty)
+        if (planned != null && planned.summary.isNotEmpty)
+          RoundAnswers(round: round, strings: strings, onOpen: onShowStation)
+        else if (round.stations.isNotEmpty)
           PlayCard(
             children: <Widget>[
               StationList(
@@ -190,7 +218,7 @@ class _Hero extends StatelessWidget {
           child: Column(
             spacing: 8,
             children: <Widget>[
-              Text(
+              WholeWordText(
                 strings.text(
                   rank == null
                       ? 'rally.quick.solo.kicker'
@@ -200,7 +228,7 @@ class _Hero extends StatelessWidget {
                 style: white(FactTypography.emphasis, 13),
               ),
               if (rank != null && round.myTeam != null)
-                Text(
+                WholeWordText(
                   '${teamLabel(strings, round.myTeam!).emoji} '
                   '${teamLabel(strings, round.myTeam!).name}',
                   textAlign: TextAlign.center,
@@ -212,7 +240,7 @@ class _Hero extends StatelessWidget {
                 style: white(FactTypography.emphasis, 32),
               ),
               if (below != null)
-                Text(
+                WholeWordText(
                   below,
                   textAlign: TextAlign.center,
                   style: white(FactTypography.heading, 16),
@@ -225,7 +253,7 @@ class _Hero extends StatelessWidget {
                   style: white(FactTypography.mono, 28),
                 ),
               if (rank == null && round.ranking.length < 2)
-                Text(
+                WholeWordText(
                   strings.text(
                     'rally.quick.score.max',
                     params: <String, String>{
@@ -254,6 +282,10 @@ class _Stats extends StatelessWidget {
     int count(bool Function(RoundStation station) test) =>
         round.countingStations.where(test).length;
     final int right = count((RoundStation s) => s.state == StationState.right);
+    // Bei einer Schätzung gibt es kein Richtig.
+    final int askable = count(
+      (RoundStation s) => !(s.question?.isEstimate ?? false),
+    );
     final int answered = count((RoundStation s) => s.answers.isNotEmpty);
     // Bei sehr großer Schrift untereinander, sonst bricht jede Zahl um.
     final bool isLarge = MediaQuery.textScalerOf(context).scale(1) > 1.6;
@@ -265,9 +297,13 @@ class _Stats extends StatelessWidget {
       mainAxisSize: isLarge ? MainAxisSize.min : MainAxisSize.max,
       spacing: 8,
       children: <Widget>[
-        for (final (int value, String label) in <(int, String)>[
-          (right, strings.text('rally.quick.solo.correct')),
-          (answered, strings.text('rally.end.stats.answered')),
+        for (final (int value, int total, String label) in <(int, int, String)>[
+          (right, askable, strings.text('rally.quick.solo.correct')),
+          (
+            answered,
+            round.stationCount,
+            strings.text('rally.end.stats.answered'),
+          ),
         ])
           Flexible(
             flex: isLarge ? 0 : 1,
@@ -276,7 +312,7 @@ class _Stats extends StatelessWidget {
               child: PlayCard(
                 children: <Widget>[
                   Text(
-                    '$value/${round.stationCount}',
+                    '$value/$total',
                     textAlign: TextAlign.center,
                     style: FactTypography.mono.copyWith(
                       fontSize: 22,
@@ -299,6 +335,39 @@ class _Stats extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Die Rangliste einer geplanten Rallye, wie sie im Finale stand.
+class _Places extends StatelessWidget {
+  const _Places(this.round, this.strings);
+
+  final RoundSnapshot round;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 10,
+    children: <Widget>[
+      Semantics(
+        header: true,
+        child: WholeWordText(
+          strings.text('rally.play.end.board'),
+          style: roundHeading(context.factColors, 20),
+        ),
+      ),
+      ...RankRow.all(
+        round.ranking,
+        round,
+        strings,
+        notesOf: (RoundRank rank) => <String>[
+          if (rank.speedRefused case final SpeedRefusal reason
+              when rank.team == round.myTeam)
+            speedRefusalText(strings, reason),
+        ],
+      ),
+    ],
+  );
 }
 
 class _Standings extends StatelessWidget {
@@ -350,12 +419,7 @@ class _Standings extends StatelessWidget {
                       ),
                   ].join(' · '),
                 ),
-                if (rank.isExcluded)
-                  PlayText(strings.text('rally.lead.excluded')),
-                for (final PointsAdjustment entry in rank.adjustments)
-                  PlayText(
-                    '${pointsText(strings, entry.points)}: ${entry.reason}',
-                  ),
+
                 if (rank.speedRefused case final SpeedRefusal reason
                     when rank.team == round.myTeam)
                   PlayText(speedRefusalText(strings, reason)),

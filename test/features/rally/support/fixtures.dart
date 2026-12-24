@@ -4,6 +4,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 
 Object? _read(String name) =>
@@ -186,6 +187,50 @@ final class RoundCase {
 final List<RoundCase> roundCases = <RoundCase>[
   for (final Map<String, Object?> json in _maps(_scoring['rounds']))
     RoundCase._(json),
+];
+
+/// Eine Schätzfrage und was die Teams getippt haben, S20 bis S27.
+final class EstimateCase {
+  EstimateCase._(Map<String, Object?> json)
+    : no = json['no']! as String,
+      title = json['title']! as String,
+      value = _number(json['value']! as num),
+      guesses = <PlanNumber?>[
+        for (final Object? guess in json['guesses']! as List<Object?>)
+          guess == null ? null : _number(guess as num),
+      ],
+      excluded = <int>{
+        ...(json['excluded'] as List<Object?>? ?? const <Object?>[])
+            .cast<int>(),
+      },
+      expected = (json['expected']! as List<Object?>).cast<int>();
+
+  static PlanNumber _number(num value) =>
+      PlanNumber.thousandths((value * 1000).round());
+
+  /// Die Nummer im Plan.
+  final String no;
+
+  /// Worum es geht.
+  final String title;
+
+  /// Der echte Wert.
+  final PlanNumber value;
+
+  /// Je Team sein Tipp, `null` ohne.
+  final List<PlanNumber?> guesses;
+
+  /// Die Nummern der Teams außer Wertung.
+  final Set<int> excluded;
+
+  /// Je Team die Punkte.
+  final List<int> expected;
+}
+
+/// S20 bis S27.
+final List<EstimateCase> estimateCases = <EstimateCase>[
+  for (final Map<String, Object?> json in _maps(_scoring['estimates']))
+    EstimateCase._(json),
 ];
 
 /// Was die Leitung in einem Beispiel tut.

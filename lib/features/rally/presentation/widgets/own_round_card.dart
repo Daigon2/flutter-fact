@@ -54,6 +54,12 @@ _Words _wordsOf(WidgetRef ref, RoundSnapshot round) {
               ),
         action: strings.text('round.own.running.action'),
       );
+    case RoundState.revealing:
+      return (
+        title: strings.text('rally.reveal.own.title'),
+        body: strings.text('rally.reveal.own.body'),
+        action: strings.text('rally.reveal.own.action'),
+      );
     case RoundState.finished:
       return (
         title: strings.text('round.own.finished.title'),

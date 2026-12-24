@@ -650,8 +650,10 @@ Sie stehen in `PlanRules` und ergänzen `RoundRules`.
 **Die Auflösung gibt es immer, auch ohne Schätzfragen.** Der Plan ließ sie dann aus. Damit hätte die Leitung nach dem
 letzten Team keine Gelegenheit mehr gehabt, Punkte zu korrigieren: Das Ergebnis wäre sofort endgültig gewesen.
 
-Die Schritte bei n Schätzfragen: 0 „Gleich wird aufgelöst“, 1 bis n je eine Frage in der Reihenfolge des Plans, n + 1
-Siegerehrung. Eine geschlossene Station bekommt keinen Schritt.
+Die Schritte (J316): „Gleich wird aufgelöst“, dann je Schätzfrage in der Reihenfolge des Plans zwei, erst die Tipps, dann der
+echte Wert, dann die Plätze von hinten nach vorn, je Platz einer. Hat niemand getippt, kommt gleich der Wert. Eine geschlossene
+Station bekommt keinen Schritt. Teams auf demselben Platz kommen zusammen, Teams außer Wertung stehen ab dem ersten
+Platzschritt ohne Platz darunter. Zuerst waren n + 2 Schritte geplant, die ganze Siegerehrung auf einmal (E-890).
 
 - `RevealNext(from)` nennt den Schritt, den man gerade sieht. Passt er nicht zum Stand, passiert nichts und der frische
   Stand kommt zurück. So springen zwei Leitungen nie zwei Schritte weiter. Zurück geht es nicht.
@@ -660,6 +662,8 @@ Siegerehrung. Eine geschlossene Station bekommt keinen Schritt.
   war zuletzt vor 9 Minuten verbunden.“
 - **Fällt die Leitung aus**, darf nach 30 Minuten ohne Lebenszeichen einer Leitung jede Person weiterdrücken. Der Plan
   wollte nach 30 Minuten alles von selbst aufdecken. Eine Gruppe, die erst essen geht, hätte damit ihr Finale verloren.
+- **Liegt alles offen**, darf jede Person abschließen, auch ohne die 30 Minuten (J318).
+- `EndRound` geht in jedem Schritt, die App fragt vorher nach. Warum das Spiel vorbei war, bleibt dabei stehen.
 - Der Platz auf dem Handy sperrt niemanden: Wer während der Auflösung geht, behält Coins und Ergebnis (2.7).
 
 **Station ohne Frage:** Mit der Ankunft ist sie erledigt, `visited`, 0 Punkte. Der Text bleibt stehen, bis die Person
@@ -677,8 +681,9 @@ Zusätzlich zu 1.3. „Leitung“ heißt jede der bis zu drei.
 | Team umbenennen | Leitung | Leitung | nein | nein |
 | Leitung ernennen, abgeben | Leitung | Leitung | Leitung | nein |
 | Station schließen | nein, dann den Plan ändern | Leitung | nein | nein |
-| Punkte korrigieren, Team ausschließen und zurücknehmen | nein | Leitung | Leitung | nein, Ergebnis steht fest |
+| Punkte korrigieren, Team ausschließen und zurücknehmen | nein | Leitung | Leitung, bis der erste Platz aufgedeckt ist (J317) | nein, Ergebnis steht fest |
 | `StartReveal`, `RevealNext`, `EndRound` | nein | `StartReveal` | Leitung, siehe 2.2 | gibt den Stand zurück |
+| Ankunft, Antwort, Hinweis, auslassen | nein | das eigene Team | kommt an, zählt aber nicht mehr (`tooLate`) | ebenso |
 | Runde sofort löschen (`EraseRound`) | absagen reicht | nein | nein | Leitung |
 
 **Weitere Leitung ohne eigenen Link.** Der Plan wollte einen zweiten Einladungslink. Einfacher und sicherer: Die Person
@@ -988,7 +993,7 @@ Handlungen der Leitung warten mit Absicht nicht: „Station schließen“ zehn M
 | `LeadLimit`, `LeadNeedsAccount` | `54000`, `42501` | Satz, Knopf verschwindet |
 | `EntryLimit` | `54000 entry limit` | „Mehr davon geht in dieser Rallye nicht.“ |
 | `TextNotAllowed` | `22023 text not allowed` | bittet um andere Worte, das Getippte bleibt stehen |
-| `ResultIsFinal` | `55000 result is final` | „Das Ergebnis steht fest.“ |
+| `ResultIsFinal` | `55000 result is final` | „Das Ergebnis steht fest.“ Gilt ab dem ersten aufgedeckten Platz |
 
 `RoundReply` bekommt den Ausgang `stationClosed` für Antworten, die nach dem Schließen eintreffen.
 
@@ -1033,14 +1038,14 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T127 | Leitung ohne Team | nach dem Start ein Team übernehmen | geht wie bei jedem Ersatzhandy (J305) | V | R17 |
 | T128 | A leitet | ernennt B, C, D, einen Gast | B und C, `LeadLimit`, `LeadNeedsAccount`; B kann A nicht absetzen | V | R17 |
 | T129 | Station 6 bei Team 1 erledigt, Team 2 davor, Team 3 mit wartender Antwort | schließen | Punkte weg, Team 2 ist weiter, Team 3 bekommt `stationClosed` | V | R17 |
-| T130 | alle übrigen Stationen geschlossen | | Runde geht in die Auflösung, bis R18 endet sie | V | R17 |
+| T130 | alle übrigen Stationen geschlossen | | Runde geht in die Auflösung | V | R17 |
 | T131 | S24 bis S24c, S28, S29 | korrigieren, ausschließen, zurücknehmen | Punkte und Plätze aus der Datei | V, DB | R17 |
 | T132 | gleiche Korrektur zweimal, eine Kennung und zwei | | einmal, zweimal gebucht | V | R17 |
 | T133 | Team ausgeschlossen | Mitglied ruft Coins ab | zahlt | V | R17, R19 |
 | T134 | Team seit 19 und 20 min still | Leitungsansicht | normal, hervorgehoben mit Satz | S | R17 |
-| T135 | 0, 1 und 3 Schätzfragen, eine davon geschlossen | auflösen | 1, 2 und 3 Schritte samt Siegerehrung | V, D | R18 |
+| T135 | 0, 1 und 3 Schätzfragen, eine davon geschlossen, 2 Teams | auflösen | nach dem Anfang 0, 2 und 4 Schritte fürs Schätzen, dann einer je Platz | V | R18 |
 | T136 | zwei Leitungen auf Schritt 1 | beide drücken | Schritt 2 | V | R18 |
-| T137 | Schritt 1 von 3 | Stand als Mitspieler lesen | Wert der Frage 1, nichts von 2 und 3 | V | R18 |
+| T137 | jeder Schritt bei 2 Schätzfragen | Stand als Mitspieler lesen | der Wert erst in seinem Schritt, vorher nur der eigene Tipp, nichts von der zweiten Frage | V | R18 |
 | T138 | S20 bis S23, S25, S27 | werten | aus der Datei, S25 auch in Postgres | V, DB | R18 |
 | T139 | Leitung still 29:59 und 30:00 | Gast drückt weiter | `LeadRequired`, geht | V | R18 |
 | T140 | Team unterwegs mit Reihe ohne Netz | Leitung löst auf, Reihe kommt an | `tooLate`, Satz auf dem Handy | V, P | R18 |

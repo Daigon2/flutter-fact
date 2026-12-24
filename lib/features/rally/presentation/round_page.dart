@@ -24,9 +24,11 @@ import 'package:fact_app/features/rally/domain/round_view.dart';
 import 'package:fact_app/features/rally/domain/station_step.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/round_walk.dart';
+import 'package:fact_app/features/rally/presentation/widgets/guess_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/lead_run_view.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/question_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/reveal_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_news_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_result.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_status_card.dart';
@@ -149,10 +151,31 @@ class _RoundPageState extends ConsumerState<RoundPage> {
     _wasWaiting = switch (round?.state) {
       RoundState.open => true,
       RoundState.cancelled || null => _wasWaiting,
-      RoundState.running || RoundState.finished => false,
+      RoundState.running ||
+      RoundState.revealing ||
+      RoundState.finished => false,
     };
     if (_wasWaiting) {
       return widget.waitingRoom(context);
+    }
+    if (round != null && _isInFinale(round, queue)) {
+      // Danach steht das Ergebnis da, nicht die letzte Station.
+      _walk = RoundWalk();
+      return RevealPage(
+        round: round,
+        clock: current.clock!,
+        notices: <Widget>[
+          ..._notices(round, strings),
+          ..._syncNotices(current, strings, offline: 'rally.reveal.offline'),
+        ],
+        onRun: _perform,
+        onRefresh: ref.read(currentRoundProvider.notifier).refresh,
+        onClose: widget.onClose,
+        onLeave: () => reportDetached(
+          _leave(round),
+          origin: 'rally.round_page.leave_finale',
+        ),
+      );
     }
     if (_isLeading &&
         round != null &&
@@ -205,6 +228,13 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       ),
     );
   }
+
+  /// Löst die Leitung gerade auf? Wer noch das Ergebnis seiner letzten Station
+  /// liest, darf das zu Ende tun, solange noch nichts aufgedeckt ist.
+  bool _isInFinale(RoundSnapshot round, RoundActions queue) =>
+      round.state == RoundState.revealing &&
+      (round.planned!.reveal!.step > 0 ||
+          _walk.follow(round, queue.of(round.id).toList()) is! ReadingResult);
 
   String _place = '';
 
@@ -318,10 +348,21 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       ),
       ...notices,
       ..._syncNotices(current, strings, isOver: isOver),
-      if (view is! LastAnswersView && view is! ResultView)
+      if (view is! LastAnswersView &&
+          view is! RevealingView &&
+          view is! ResultView)
         for (final AtStation late in _walk.late(round, waiting))
           _lateNotice(round, late, strings),
       switch (step) {
+        ReadingResult(:final RoundStation station)
+            when station.state == StationState.guessed =>
+          GuessCard(
+            round: round,
+            station: station,
+            strings: strings,
+            nextLabel: nextLabelOf(strings, round),
+            onNext: () => setState(_walk.next),
+          ),
         ReadingResult(:final RoundStation station) => StationResultCard(
           round: round,
           station: station,
@@ -427,13 +468,14 @@ class _RoundPageState extends ConsumerState<RoundPage> {
     CurrentRound current,
     AppStrings strings, {
     bool isOver = false,
+    String offline = 'rally.sync.offline',
   }) => <Widget>[
     if (current.sync == RoundSync.updateRequired)
       PlayNotice(strings.text('rally.sync.update'))
     else if (current.sync == RoundSync.switchedOff)
       _retryNotice(strings, 'rally.sync.off')
     else if (current.sync == RoundSync.offline && !isOver)
-      PlayNotice(strings.text('rally.sync.offline')),
+      PlayNotice(strings.text(offline)),
   ];
 
   Widget _question(
@@ -455,25 +497,27 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       _hintNeedsNet = false;
     }
     final bool isSending = step == StationStep.sent || _isAsking;
+    final bool isGuess = station.question?.isEstimate ?? false;
+    final AnswerField field = AnswerField(
+      station: station,
+      draft: _draft,
+      enabled: !isSending,
+      onChanged: (String draft) => setState(() => _draft = draft),
+      onSubmitted: () => _answer(round, station, attempt),
+    );
     return QuestionCard(
       round: round,
       station: station,
       isSecondTry: attempt == 2,
       isSending: step == StationStep.sent,
       hintNeedsNet: _hintNeedsNet,
-      canSend: !isSending && _draft.trim().isNotEmpty,
+      canSend: !isSending && _isSendable(station),
       // Je Versuch ein frisches Feld.
       input: KeyedSubtree(
         key: ValueKey<(int, int)>(_draftOf ?? at),
-        child: widget.answerInput(
-          AnswerField(
-            station: station,
-            draft: _draft,
-            enabled: !isSending,
-            onChanged: (String draft) => setState(() => _draft = draft),
-            onSubmitted: () => _answer(round, station, attempt),
-          ),
-        ),
+        child: isGuess
+            ? GuessField(field: field, strings: strings)
+            : widget.answerInput(field),
       ),
       onSend: () => _answer(round, station, attempt),
       onHint: _isBusy || waiting.isNotEmpty ? null : () => _hint(station.no),
@@ -484,6 +528,13 @@ class _RoundPageState extends ConsumerState<RoundPage> {
           : () => _skip(station.no),
     );
   }
+
+  /// Eine Schätzung, die keine Zahl ist, geht gar nicht erst hinaus: Es gibt
+  /// nur einen Tipp.
+  bool _isSendable(RoundStation station) =>
+      _draft.trim().isNotEmpty &&
+      (!(station.question?.isEstimate ?? false) ||
+          GuessField.isReadable(_draft, _strings));
 
   Widget _lateNotice(RoundSnapshot round, AtStation late, AppStrings strings) {
     final RoundStation station = late.station;
@@ -498,6 +549,11 @@ class _RoundPageState extends ConsumerState<RoundPage> {
       ),
       StationState.wrong => PlayNotice(
         strings.text('rally.late.wrong', params: params),
+        action: strings.text('rally.late.show'),
+        onAction: () => setState(() => _walk.show(station.no)),
+      ),
+      StationState.guessed => PlayNotice(
+        strings.text('rally.late.guessed', params: params),
         action: strings.text('rally.late.show'),
         onAction: () => setState(() => _walk.show(station.no)),
       ),
@@ -671,7 +727,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
   ) async {
     final AppStrings strings = _strings;
     final String answer = _draft.trim();
-    if (answer.isEmpty || _isAsking) {
+    if (!_isSendable(station) || _isAsking) {
       return;
     }
     final int mates = asked.present
@@ -735,7 +791,9 @@ class _RoundPageState extends ConsumerState<RoundPage> {
           context,
           title: strings.text('rally.play.leave.title'),
           body: strings.text(
-            others.isEmpty
+            round.state == RoundState.revealing
+                ? 'rally.reveal.leaveBody'
+                : others.isEmpty
                 ? 'rally.leave.last'
                 : isLastOfTeam
                 ? 'rally.leave.lastOfTeam'

@@ -234,27 +234,24 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
           done: team.done,
           total: team.total,
           // Geplant sieht man die der anderen erst im Finale (J245).
-          points:
-              round.planned == null ||
-                  round.state == RoundState.finished ||
-                  identical(team, me.team)
-              ? team.points
+          points: round.state == RoundState.finished
+              ? team.points(estimates: _server._estimatesOf(round, team))
+              : round.planned == null || identical(team, me.team)
+              ? team.points()
               : null,
         ),
     ]),
     stations: List<RoundStation>.unmodifiable(<RoundStation>[
-      for (final _Run run in me.team?.runs ?? const <_Run>[]) _stationOf(run),
+      for (final _Run run in me.team?.runs ?? const <_Run>[])
+        _stationOf(
+          run,
+          round.state == RoundState.finished
+              ? _server._guessPoints(round, run.no)[me.team!.no] ?? 0
+              : 0,
+        ),
     ]),
     ranking: round.state == RoundState.finished
-        ? List<RoundRank>.unmodifiable(
-            rankTeams(
-              startPoint: round.startPoint,
-              startedAt: round.startedAt!,
-              teams: <TeamRun>[
-                for (final _Team team in round.teams) team.asRun,
-              ],
-            ),
-          )
+        ? List<RoundRank>.unmodifiable(_server._rankingOf(round))
         : const <RoundRank>[],
     reward: _server._rewardOf(round, me),
     planned: switch (round.planned) {
@@ -268,7 +265,7 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
     },
   );
 
-  RoundStation _stationOf(_Run run) {
+  RoundStation _stationOf(_Run run, int estimatePoints) {
     final RallyPuzzleText text = run.puzzle.textIn(languageCode);
     return RoundStation(
       no: run.no,
@@ -282,9 +279,10 @@ final class InMemoryRallyPhone implements RallyRounds, RallyPlans {
         choices: List<RoundChoice>.unmodifiable(text.choices),
         hasHint: text.hint != null,
         hint: run.hintBy == null ? null : text.hint,
+        isEstimate: run.puzzle.estimate != null,
       ),
       answers: List<TeamAnswer>.unmodifiable(run.answers),
-      points: run.points,
+      points: run.points + estimatePoints,
       explanation: run.state == StationState.right ? text.explanation : null,
     );
   }
@@ -372,22 +370,18 @@ final class _Watcher {
     _updates.add(update);
   }
 
-  /// Neu ist eine neue Fassung, im Warteraum auch ein Lebenszeichen des
-  /// Gastgebers. Sonst böte das Handy nach drei Minuten „Los geht’s“ an,
-  /// obwohl er da ist (E-462). Unterwegs will die Leitung wissen, wann sich
-  /// jedes Team zuletzt gemeldet hat.
+  /// Neu ist eine neue Fassung, im Warteraum und im Finale auch ein
+  /// Lebenszeichen einer Leitung. Sonst böte das Handy nach drei Minuten „Los
+  /// geht’s“ an oder blätterte weiter, obwohl sie da ist (E-462). Unterwegs
+  /// will die Leitung wissen, wann sich jedes Team zuletzt gemeldet hat.
   bool _isNews(RoundSnapshot? before, RoundSnapshot? after) {
     if (before == null || after == null) {
       return !identical(before, after);
     }
-    DateTime? leadSeen(RoundSnapshot round) {
-      for (final RoundMember member in round.present) {
-        if (member.isHost && !member.isMe) {
-          return member.lastSeen;
-        }
-      }
-      return null;
-    }
+    List<DateTime> leadsSeen(RoundSnapshot round) => <DateTime>[
+      for (final RoundMember member in round.present)
+        if (member.isLead && !member.isMe) member.lastSeen,
+    ];
 
     List<DateTime?> teamsSeen(RoundSnapshot round) => <DateTime?>[
       for (final LeadTeam team
@@ -396,8 +390,9 @@ final class _Watcher {
     ];
 
     return before.version != after.version ||
-        (after.state == RoundState.open &&
-            leadSeen(before) != leadSeen(after)) ||
+        ((after.state == RoundState.open ||
+                after.state == RoundState.revealing) &&
+            leadsSeen(before).join() != leadsSeen(after).join()) ||
         teamsSeen(before).join() != teamsSeen(after).join();
   }
 

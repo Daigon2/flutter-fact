@@ -366,7 +366,7 @@ class PlayLink extends StatelessWidget {
         ),
         disabledForegroundColor: colors.ink3Text,
       ),
-      child: Text(
+      child: WholeWordText(
         label,
         textAlign: TextAlign.center,
         style: FactTypography.heading.copyWith(fontSize: 14),
@@ -392,7 +392,12 @@ class PlayMainButton extends StatelessWidget {
       return Padding(
         // Platz für den Schatten des Knopfs.
         padding: const EdgeInsets.only(bottom: 6),
-        child: PrimaryButton(label: label, onPressed: onPressed),
+        child: PrimaryButton(
+          label: label,
+          // Mit weniger wäre er nur 44 hoch.
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          onPressed: onPressed,
+        ),
       );
     }
     final FactColors colors = context.factColors;

@@ -260,7 +260,7 @@ void main() {
       expect(find.text('Schon geschlossen'), findsNWidgets(2));
       await tapRound(tester, find.byKey(LeadRunSheet.stationKey(3)));
       expect(
-        find.textContaining('die Rallye ist zu Ende'),
+        find.textContaining('das Finale beginnt'),
         (await sight()).teams.any((LeadTeam t) => t.open.isNotEmpty)
             ? findsOneWidget
             : findsNothing,
@@ -558,7 +558,7 @@ void main() {
       expect(find.text(before.stations[1].place), findsWidgets);
       await page.tap(RoundPageKeys.score);
       expect(find.text('Geschlossen'), findsOneWidget);
-      expect(find.textContaining('seht ihr in der Auswertung'), findsOneWidget);
+      expect(find.textContaining('seht ihr im Finale'), findsOneWidget);
       await page.close();
     });
 
@@ -629,7 +629,7 @@ void main() {
         const AdjustPoints(1, PointsAdjustment(-25, 'Mit dem Taxi gefahren')),
       );
       await tom.act(const SetExcluded(2, isExcluded: true));
-      await tom.act(const EndRound());
+      await tom.closeRally();
       final PagePhone page = await PagePhone.open(tester, teams.last);
       expect(find.text('25 Punkte weg: Mit dem Taxi gefahren'), findsOneWidget);
       expect(find.text('Außer Wertung'), findsNWidgets(2));
@@ -639,10 +639,11 @@ void main() {
 
     testWidgets('T148: die Leitung löscht die Rallye für alle', (tester) async {
       final List<RallyPlayer> teams = await running();
-      await tom.act(const EndRound());
+      await tom.closeRally();
       final PagePhone page = await PagePhone.open(tester, tom);
-      // Wer nur geleitet hat, hat keine null Punkte.
-      expect(find.text('0 Punkte'), findsNWidgets(2));
+      // Wer nur geleitet hat, hat keine null Punkte. Die zeigt nur das
+      // Siegerteam.
+      expect(find.text('0 Punkte'), findsOneWidget);
       await page.tap(RoundPageKeys.erase);
       expect(find.textContaining('Die Coins bleiben'), findsOneWidget);
       expect(await teams.first.phone.current(), isNotNull);
