@@ -84,8 +84,6 @@ void main() {
       for (final String key in <String>[
         'audio.dialog.title',
         'wallet.savedEmpty',
-        'tour.start.here',
-        'tour.start.other',
       ]) {
         expect(strings.text(key), isNot(contains(emoji)), reason: key);
       }

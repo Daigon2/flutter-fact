@@ -511,7 +511,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Eigener Schlüssel und nicht der aus `challenge.huntPause.`:
     // dieser steht für ein fehlendes Datum und nicht für eine
     // fehlende Dauer, und ein Test soll das benennen können.
-    'wallet.statSincePlaceholder': '—',
     // Der dritte Chip im Kopf der Kapitelliste war bis P63
     // `wallet.chaptersTotal` („~{total} gesamt“, ein Ternär aus einem
     // älteren Stand). Seit P63 steht dort `wallet.totalInCity` der PWA
@@ -2604,7 +2603,6 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'challenge.huntPause.difficulty.mittel': 'medium',
     'challenge.huntPause.difficulty.schwer': 'hard',
     'wallet.shelfVolumeLabel': 'Open {city}, {collected} of {total}',
-    'wallet.statSincePlaceholder': '—',
     'medal.name.collector': 'Story Collector',
     'medal.name.globetrotter': 'Globetrotter',
     'medal.name.riddler': 'Puzzle Fox',

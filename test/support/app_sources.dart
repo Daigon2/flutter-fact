@@ -23,6 +23,10 @@ Set<String> usedTextKeys(Set<String> keys, Map<String, String> sources) {
   final Set<String> templates = <String>{};
   for (final String source in sources.values) {
     for (final DartStringLiteral literal in dartStringLiterals(source)) {
+      // `origin: 'rally.meet.$what'` benennt einen Vorgang, keinen Text.
+      if (literal.enclosingCall == 'reportDetached') {
+        continue;
+      }
       if (!literal.hasInterpolation) {
         literals.add(literal.value);
       } else if (_template.hasMatch(literal.value)) {

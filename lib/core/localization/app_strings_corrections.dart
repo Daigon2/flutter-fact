@@ -67,8 +67,6 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       now:
           'Noch nichts gemerkt. Tippe in einer Geschichte auf das Lesezeichen, dann findest du sie hier wieder.',
     ),
-    'tour.start.here': (was: '📍 Mein Standort', now: 'Mein Standort'),
-    'tour.start.other': (was: '🚩 Anderer Ort', now: 'Anderer Ort'),
     // E-841: Haken und Pfeil stehen gezeichnet neben dem Text.
     'cityintro.cta': (was: "Los geht's →", now: "Los geht's"),
     'daily.collected': (
@@ -123,7 +121,6 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: 'You will hear the rest once you are there.',
       now: 'You’ll hear the rest once you’re there.',
     ),
-    'auth.defaultName': (was: 'Traveler', now: 'Traveller'),
     'auth.error.invalidEmail': (
       was: "That e-mail address doesn't look valid.",
       now: 'That email address doesn’t look valid.',
@@ -391,7 +388,6 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
       was: "You're moving too fast right now. Collecting only works on foot.",
       now: 'You’re moving too fast right now. You can only collect on foot.',
     ),
-    'map.tourMin': (was: 'Min', now: 'min'),
     'medal.cityExpert': (was: '{city} Expert', now: '{city} expert'),
     'medal.cityNext': (was: 'next level at {pct}%', now: 'next tier at {pct}%'),
     'medal.intro': (
@@ -546,12 +542,6 @@ correctedTextsByLanguage = <AppLanguage, Map<String, ({String was, String now})>
     'tour.hint.walkCloser': (
       was: 'Get within 50 m to collect this fact here.',
       now: 'Get within 50 m to collect this story here.',
-    ),
-    'tour.start.here': (was: '📍 Where I am', now: 'Where I am'),
-    'tour.start.other': (was: '🚩 Somewhere else', now: 'Somewhere else'),
-    'tour.themeLabel': (
-      was: 'What fits today?',
-      now: 'What are you in the mood for?',
     ),
     'tour.v3.you.body': (
       was:
