@@ -53,6 +53,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'auth.newPw.doneTitle': 'Dein neues Passwort gilt',
     'auth.newPw.doneBody':
         'Melde dich ab jetzt überall damit an. Auf diesem Handy bist du schon angemeldet.',
+    // Die Sitzung hat von außen geendet (P121, E-690).
+    'login.sessionEnded':
+        'Bitte melde dich neu an. Was du auf diesem Handy angefangen hast, ist danach wieder da.',
     // Bestätigungsmail noch einmal senden (P117, J112). Die PWA kennt den Knopf
     // nicht. „Wenn …“ mit Absicht: der Server verrät nicht, ob es das Konto
     // gibt.
@@ -1642,6 +1645,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'auth.newPw.doneTitle': 'Your new password is set',
     'auth.newPw.doneBody':
         'Use it to sign in from now on. You’re already signed in on this phone.',
+    'login.sessionEnded':
+        'Please sign in again. Anything you’ve started on this phone will be there once you do.',
     'login.confirmResend': 'Send the email again',
     'login.confirmResendWait': 'Send again in {n} s',
     'login.confirmResent':

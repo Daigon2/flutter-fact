@@ -30,6 +30,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/ended_session_notifier.dart';
 import 'package:fact_app/features/place_questions/data/key_value_place_question_store.dart';
 import 'package:fact_app/features/progression/data/key_value_kiosk_nudge_store.dart';
 import 'package:fact_app/features/progression/data/key_value_last_standing_store.dart';
@@ -41,7 +42,9 @@ import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Die Schlüssel, die zum Konto [userId] gehören.
+/// Die Schlüssel, die zum Konto [userId] gehören: [serverCopyKeys] und
+/// [deviceOnlyKeys]. Wer einen neuen anlegt, entscheidet, in welche der beiden
+/// Listen er gehört.
 ///
 /// * `fact_collected.<Konto>`: die Sammlung des Kontos (P09b). Die Wahrheit
 ///   liegt auf dem Server, der Abgleich holt sie beim nächsten Anmelden.
@@ -61,16 +64,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// „Abmelden“ zurück (`SignOutNotifier`), nicht ein Abmelden durch den
 /// Server, wie in der PWA.
 List<String> accountScopedKeys(String userId) => <String>[
+  ...serverCopyKeys(userId),
+  ...deviceOnlyKeys(userId),
+];
+
+/// Was der Server auch hat und nach dem nächsten Anmelden wieder da ist.
+List<String> serverCopyKeys(String userId) => <String>[
   KeyValueCollectedFactsStore.storageKeyFor(userId),
   KeyValueCollectedFactsStore.storageKeyFor(
     userId,
     baseKey: KeyValueCollectedFactsStore.savedStorageKey,
   ),
+  // P64: die zuletzt bestätigte Fassung der Daily-Zone des Kontos.
+  KeyValueDailyZoneVersionStore.storageKeyFor(userId),
+  // P117: der letzte bekannte Stand, den die App ohne Netz zeigt.
+  KeyValueLastStandingStore.progressKeyFor(userId),
+  KeyValueLastStandingStore.medalsKeyFor(userId),
+  KeyValueLastStandingStore.outfitKeyFor(userId),
+  KeyValueLastUsernameStore.storageKeyFor(userId),
+  KeyValueLastCityCountStore.storageKeyFor(userId),
+];
+
+/// Was es nur auf diesem Handy gibt. Beim Abmelden von Hand geht es verloren,
+/// und die Rückfrage sagt es (E-634). Endet die Sitzung von außen, bleibt es
+/// unter dem Schlüssel des Kontos liegen (E-690); ein anderes Konto und der
+/// Gast lesen diese Schlüssel nie.
+List<String> deviceOnlyKeys(String userId) => <String>[
   KeyValueActiveHuntStore.storageKeyFor(userId),
   // P60: die gelesenen Tage gehören wie `read_history` der PWA zum Konto
-  // (`storage.jsx:100`). Ein Schlüssel für das Gerät, kein Kontoschlüssel:
-  // ein Gast, der sich anmeldet, behält seine Serie.
-  KeyValueReadDaysStore.storageKey,
+  // (`storage.jsx:100`).
+  KeyValueReadDaysStore.storageKeyFor(userId),
   // P62: welche Medaillenstufen schon gemeldet sind, wie `seen_medals` in
   // `clearUserScope` (`storage.jsx:102`).
   KeyValueMedalSeenStore.storageKeyFor(userId),
@@ -83,17 +106,9 @@ List<String> accountScopedKeys(String userId) => <String>[
   // beim Abmelden nicht, der Nächste sah die Reiseziele des Vorgängers
   // (E-168). Die Liste des Gastes bleibt.
   KeyValueTripWishlistStore.storageKeyFor(userId),
-  // P64: die zuletzt bestätigte Fassung der Daily-Zone des Kontos.
-  KeyValueDailyZoneVersionStore.storageKeyFor(userId),
   // P66: der Creator-Entwurf des Kontos. Die PWA nimmt
   // `fact_creator_draft` beim Abmelden nicht mit (E-174).
   KeyValueCreatorDraftStore.storageKeyFor(userId),
-  // P117: der letzte bekannte Stand, den die App ohne Netz zeigt.
-  KeyValueLastStandingStore.progressKeyFor(userId),
-  KeyValueLastStandingStore.medalsKeyFor(userId),
-  KeyValueLastStandingStore.outfitKeyFor(userId),
-  KeyValueLastUsernameStore.storageKeyFor(userId),
-  KeyValueLastCityCountStore.storageKeyFor(userId),
   // P123: wo zuletzt im Reisebuch gelesen wurde.
   KeyValueLastReadStore.storageKeyFor(userId),
   // P110: verworfene Einreichungen, die noch zurückzuziehen sind.
@@ -125,6 +140,34 @@ Future<void> wipeAccountData(
   String userId, {
   required Set<int> confirmed,
   bool keepUnconfirmed = true,
+}) => _remove(
+  store,
+  userId,
+  accountScopedKeys(userId),
+  confirmed: confirmed,
+  keepUnconfirmed: keepUnconfirmed,
+);
+
+/// Entfernt nur [serverCopyKeys] von [userId], für ein Ende der Sitzung von
+/// außen (P121, E-690). Unbestätigte Funde bleiben wie bei [wipeAccountData].
+Future<void> wipeServerCopies(
+  KeyValueStore store,
+  String userId, {
+  required Set<int> confirmed,
+}) => _remove(
+  store,
+  userId,
+  serverCopyKeys(userId),
+  confirmed: confirmed,
+  keepUnconfirmed: true,
+);
+
+Future<void> _remove(
+  KeyValueStore store,
+  String userId,
+  List<String> keys, {
+  required Set<int> confirmed,
+  required bool keepUnconfirmed,
 }) async {
   final KeyValueCollectedFactsStore collection = KeyValueCollectedFactsStore(
     store,
@@ -134,7 +177,7 @@ Future<void> wipeAccountData(
     for (final FactId id in collection.readCollectedFacts())
       if (keepUnconfirmed && !confirmed.contains(id.value)) id,
   ];
-  for (final String key in accountScopedKeys(userId)) {
+  for (final String key in keys) {
     await store.remove(key);
   }
   if (unconfirmed.isNotEmpty) {
@@ -157,11 +200,25 @@ final accountDataWipeProvider = Provider<AccountDataWipe>(
       (_, {required Set<int> confirmed, bool keepUnconfirmed = true}) async {},
 );
 
-/// Wacht über den Wechsel weg von einem Konto und löscht dann dessen Daten.
+/// Räumt nach einem Ende der Sitzung von außen auf, siehe [wipeServerCopies].
+typedef ServerCopiesWipe =
+    Future<void> Function(String userId, {required Set<int> confirmed});
+
+/// Der Standard tut nichts; `bootstrap()` setzt [wipeServerCopies] über dem
+/// Gerätespeicher ein.
+final serverCopiesWipeProvider = Provider<ServerCopiesWipe>(
+  (ref) => (_, {required Set<int> confirmed}) async {},
+);
+
+/// Wacht über den Wechsel weg von einem Konto und räumt dann dessen Daten auf.
 ///
-/// Ein Wechsel ist jede neue Sitzung, deren Kennung nicht mehr die alte ist:
-/// Abmelden über den Knopf, Abmelden durch den Server, oder ein anderes
-/// Konto. Die App-Wurzel hält den Provider wach (`lib/app/app.dart`).
+/// Ein Wechsel ist jede neue Sitzung, deren Kennung nicht mehr die alte ist.
+/// Hat jemand selbst auf Abmelden getippt, geht alles. Hat der Server die
+/// Sitzung beendet oder ein Link ein anderes Konto angemeldet, hat niemand
+/// zugestimmt und keiner gefragt: dann bleibt liegen, was es nur auf diesem
+/// Handy gibt ([deviceOnlyKeys]). Den Unterschied kennt
+/// `signedInAccountStoreProvider`. Die App-Wurzel hält den Provider wach
+/// (`lib/app/app.dart`).
 ///
 /// Neben dem Speicher wird auch der Zustand im Speicher zurückgesetzt, der
 /// sonst stehen bliebe: die laufende Jagd (`huntRunProvider`) und die
@@ -169,6 +226,15 @@ final accountDataWipeProvider = Provider<AccountDataWipe>(
 /// Sammlung hängen schon am Kontoschlüssel der Sitzung und lesen von selbst
 /// neu.
 final accountDataWipeGuardProvider = Provider<void>((ref) {
+  // Hält den Merker aktuell, an dem sich beides unterscheidet.
+  ref.listen(endedSessionProvider, (_, _) {});
+  if (ref.read(endedSessionProvider) case final String userId) {
+    // Sie endete, bevor hier jemand zuhörte.
+    reportDetached(
+      _setAside(ref, userId),
+      origin: 'app.account.wipe_on_sign_out',
+    );
+  }
   ref.listen<AuthSession>(authSessionProvider, (
     AuthSession? previous,
     AuthSession next,
@@ -177,9 +243,29 @@ final accountDataWipeGuardProvider = Provider<void>((ref) {
     if (leaving == null || leaving == next.userId) {
       return;
     }
-    reportDetached(_wipe(ref, leaving), origin: 'app.account.wipe_on_sign_out');
+    final bool isByHand = ref.read(signedInAccountStoreProvider).read() == null;
+    reportDetached(
+      isByHand ? _wipe(ref, leaving) : _setAside(ref, leaving),
+      origin: 'app.account.wipe_on_sign_out',
+    );
   });
 });
+
+/// Die Sitzung von [userId] hat von außen geendet.
+///
+/// Den Zustand im Speicher setzt hier nichts zurück: Jagd, Rundgang, Rallye
+/// und Lese-Serie hängen am Kontoschlüssel und lesen von selbst neu.
+Future<void> _setAside(Ref ref, String userId) async {
+  if (ref.read(accountDeletionMarkerProvider).read() == userId) {
+    // P14: das Konto wird gerade gelöscht, sein Besitzer weiß Bescheid.
+    ref.read(endedSessionProvider.notifier).dismiss();
+    return purgeAccountData(ref, userId);
+  }
+  await ref.read(serverCopiesWipeProvider)(
+    userId,
+    confirmed: ref.read(confirmedCollectionProvider)[userId] ?? const <int>{},
+  );
+}
 
 Future<void> _wipe(Ref ref, String userId) async {
   if (ref.read(accountDeletionMarkerProvider).read() == userId) {
