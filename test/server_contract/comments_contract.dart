@@ -119,8 +119,10 @@ class _StackWorld implements CommentWorld {
     moderator.id: moderator,
   };
 
-  /// Schreibt die Geschichten, bei denen der Test nicht nach ihr fragt.
+  /// Schreibt die Geschichten, bei denen der Test nicht nach ihr fragt. Nach
+  /// fünf kommt die nächste dran: mehr als zehn am Tag nimmt der Server nicht.
   String? _someAuthor;
+  int _storiesBySomeAuthor = 0;
   int _next = 0;
 
   static final StoryPlace _place = StoryPlace.picked(
@@ -156,7 +158,12 @@ class _StackWorld implements CommentWorld {
 
   @override
   Future<int> newStory({String? author, bool showsAuthor = false}) async {
-    author ??= _someAuthor ??= await newAccount();
+    if (author == null) {
+      if (_storiesBySomeAuthor++ % 5 == 0) {
+        _someAuthor = await newAccount();
+      }
+      author = _someAuthor!;
+    }
     final Device device = devices[author]!;
     final StoryDraft draft = StoryDraft(
       title: 'Geschichte ${_next++} "${_world.run}"',
