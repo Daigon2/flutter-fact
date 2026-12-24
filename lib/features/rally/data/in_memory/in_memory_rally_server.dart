@@ -16,17 +16,24 @@ import 'dart:math';
 import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_name_filter.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_scoring.dart';
+import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
 import 'package:fact_app/features/rally/domain/entities/round_reply.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
+import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
+import 'package:fact_app/features/rally/domain/plan_rules.dart';
+import 'package:fact_app/features/rally/domain/rally_plan_check.dart';
+import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
+import 'package:fact_app/features/rally/domain/station_order.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_code.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_name.dart';
 import 'package:fact_app/kernel/city_id.dart';
 
+part 'in_memory_plans.dart';
 part 'in_memory_rally_phone.dart';
 part 'in_memory_round.dart';
 
@@ -118,6 +125,7 @@ final class InMemoryRallyServer {
   final Map<String, RallyPuzzle> _puzzles = <String, RallyPuzzle>{};
   final Set<int> _archivedFacts = <int>{};
   final List<_Round> _rounds = <_Round>[];
+  final List<_Plan> _plans = <_Plan>[];
   final Set<InMemoryRallyPhone> _phones = <InMemoryRallyPhone>{};
   Duration _moved = Duration.zero;
   int _lastId = 0;
@@ -321,7 +329,8 @@ final class InMemoryRallyServer {
       request.teamCount,
       request.name,
     );
-    if (_receiptOf(person, operationId, payload) case final _Receipt receipt) {
+    if (_receiptOf(person, operationId, payload)
+        case final _RoundReceipt receipt) {
       return _replayed(person, receipt);
     }
     _requireOpenAccount(person, registered: access.openNeedsAccount);
@@ -352,7 +361,7 @@ final class InMemoryRallyServer {
     round.members.add(member);
     _rounds.add(round);
     person._opened.add(now);
-    person._receipts[operationId] = _Receipt(payload, round.id, null);
+    person._receipts[operationId] = _RoundReceipt(payload, round.id, null);
     return (round: round, member: member);
   }
 
@@ -360,7 +369,7 @@ final class InMemoryRallyServer {
   /// Stand von heute. Wer inzwischen gegangen ist, hat keinen mehr.
   ({_Round round, _Member member}) _replayed(
     RallyPerson person,
-    _Receipt receipt,
+    _RoundReceipt receipt,
   ) {
     final ({_Round round, _Member member}) seat = _membership(
       person,
@@ -424,7 +433,8 @@ final class InMemoryRallyServer {
     required bool leaveOther,
   }) {
     final Object payload = ('join', code, name, leaveOther);
-    if (_receiptOf(person, operationId, payload) case final _Receipt receipt) {
+    if (_receiptOf(person, operationId, payload)
+        case final _RoundReceipt receipt) {
       return _replayed(person, receipt);
     }
     _requireOpenAccount(person, registered: access.joinNeedsAccount);
@@ -464,7 +474,7 @@ final class InMemoryRallyServer {
       member.lastSeen = now;
       round.version++;
     }
-    person._receipts[operationId] = _Receipt(payload, round.id, null);
+    person._receipts[operationId] = _RoundReceipt(payload, round.id, null);
     return (round: round, member: member);
   }
 
@@ -513,12 +523,18 @@ final class InMemoryRallyServer {
 
   // Aktionen ----------------------------------------------------------------
 
-  _Receipt? _receiptOf(RallyPerson person, String operationId, Object payload) {
+  /// Die Quittung zu [operationId]. Runden und Pläne teilen sich die Kennungen:
+  /// Gleicher Inhalt heißt also auch gleiche Art.
+  T? _receiptOf<T extends _Receipt>(
+    RallyPerson person,
+    String operationId,
+    Object payload,
+  ) {
     final _Receipt? receipt = person._receipts[operationId];
     if (receipt != null && receipt.payload != payload) {
       throw const OperationConflict();
     }
-    return receipt;
+    return receipt as T?;
   }
 
   ({RoundOutcome outcome, _Round round, _Member member}) _act(
@@ -528,7 +544,7 @@ final class InMemoryRallyServer {
     String operationId,
   ) {
     final Object payload = ('act', id, action);
-    final _Receipt? receipt = _receiptOf(person, operationId, payload);
+    final _RoundReceipt? receipt = _receiptOf(person, operationId, payload);
     final (:_Round round, :_Member member) = _membership(person, id);
     if (receipt != null) {
       return (outcome: receipt.outcome!, round: round, member: member);
@@ -538,7 +554,7 @@ final class InMemoryRallyServer {
     }
     member.lastSeen = now;
     final RoundOutcome outcome = _perform(round, member, action);
-    person._receipts[operationId] = _Receipt(payload, id, outcome);
+    person._receipts[operationId] = _RoundReceipt(payload, id, outcome);
     return (outcome: outcome, round: round, member: member);
   }
 
@@ -689,16 +705,15 @@ final class InMemoryRallyServer {
     if (players.length < round.teamCount) {
       throw TeamEmpty(round.teamCount - players.length);
     }
-    final int stations = round.stations.length;
     for (int no = 1; no <= round.teamCount; no++) {
-      final int offset = ((no - 1) * stations / round.teamCount).round();
+      final List<int> order = stationOrder(
+        team: no,
+        teamCount: round.teamCount,
+        stationCount: round.stations.length,
+      );
       round.teams.add(
         _Team(no, <_Run>[
-          for (int i = 0; i < stations; i++)
-            _Run(
-              (offset + i) % stations + 1,
-              round.stations[(offset + i) % stations],
-            ),
+          for (final int i in order) _Run(i + 1, round.stations[i]),
         ]),
       );
     }
