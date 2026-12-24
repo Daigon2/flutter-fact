@@ -45,7 +45,7 @@ final class PlannerOnScreen {
       tester,
       RallyPlannerPage(
         planKey: planKey,
-        today: DateTime(2027, 5, 10),
+        clock: () => DateTime(2027, 5, 10, 9),
         map: (double top, double? sheet, MapSpotPicker? picker) {
           screen
             ..sheet = sheet

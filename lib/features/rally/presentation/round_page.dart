@@ -203,7 +203,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
           children: <Widget>[
             PageBackHeader(
               title: strings.text('rally.play.kicker'),
-              backLabel: '‹ ${strings.text('rally.play.back')}',
+              backLabel: strings.text('rally.play.back'),
               onClose: widget.onClose,
             ),
             Expanded(

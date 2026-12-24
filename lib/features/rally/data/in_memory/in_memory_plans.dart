@@ -151,6 +151,7 @@ extension on InMemoryRallyServer {
     version: plan.version,
     savedAt: plan.savedAt,
     plan: plan.content,
+    cityOffset: _cityOffset,
     facts: List<StationFact>.unmodifiable(<StationFact>[
       for (final int id in <int>{
         for (final PlanStation station in plan.content.stations)

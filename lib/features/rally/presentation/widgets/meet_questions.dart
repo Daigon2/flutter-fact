@@ -5,6 +5,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -109,14 +110,15 @@ class PhonesQuestion extends StatelessWidget {
   );
 }
 
-/// „Wann trefft ihr euch?“
-class WhenQuestion extends StatelessWidget {
+/// „Wann trefft ihr euch?“ Für heute nur, was noch kommt (E-869).
+class WhenQuestion extends StatefulWidget {
   /// Erzeugt die Frage.
   const WhenQuestion({
     required this.appointment,
-    required this.today,
+    required this.cityTime,
     required this.strings,
     required this.onChange,
+    this.isRefused = false,
     super.key,
   });
 
@@ -129,11 +131,17 @@ class WhenQuestion extends StatelessWidget {
   /// Diese Uhrzeit.
   static Key timeKey(int minute) => Key('meet-when-time-$minute');
 
+  /// „Andere Uhrzeit“.
+  static const Key otherTimeKey = Key('meet-when-other-time');
+
   /// Die Antwort bisher.
   final RoundAppointment? appointment;
 
-  /// Der heutige Tag, wo gespielt wird.
-  final DateTime today;
+  /// Was die Uhr dort zeigt, wo gespielt wird.
+  final DateTime Function() cityTime;
+
+  /// Hat der Server den Termin als vergangen abgelehnt?
+  final bool isRefused;
 
   /// Die Texte.
   final AppStrings strings;
@@ -141,11 +149,90 @@ class WhenQuestion extends StatelessWidget {
   /// Meldet jede Änderung.
   final ValueChanged<RoundAppointment?> onChange;
 
+  @override
+  State<WhenQuestion> createState() => WhenQuestionState();
+}
+
+/// Öffentlich, damit „Weiter“ nachfragen kann, ob der Termin noch gilt.
+class WhenQuestionState extends State<WhenQuestion> {
   static const int _nextDays = 6;
   static const List<int> _hours = <int>[10, 11, 14, 16, 18];
 
   /// Weiter voraus plant niemand eine Rallye.
   static const int _farthest = 366;
+
+  final GlobalKey _note = GlobalKey();
+  Timer? _nextMinute;
+
+  /// War die Uhrzeit aus der Eingabe schon vorbei? Sie gilt dann nicht.
+  bool _isTypedPast = false;
+
+  /// Diesen Termin hat der Server abgelehnt.
+  RoundAppointment? _refused;
+
+  RoundAppointment? get appointment => widget.appointment;
+  DateTime get today => RoundAppointment(widget.cityTime()).day;
+
+  @override
+  void initState() {
+    super.initState();
+    _refused = widget.isRefused ? appointment : null;
+    _tick();
+  }
+
+  @override
+  void didUpdateWidget(WhenQuestion oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isRefused && !oldWidget.isRefused) {
+      _refused = appointment;
+    }
+  }
+
+  @override
+  void dispose() {
+    _nextMinute?.cancel();
+    super.dispose();
+  }
+
+  /// Mit jeder Minute kann eine Uhrzeit wegfallen.
+  void _tick() {
+    _nextMinute = Timer(Duration(seconds: 60 - widget.cityTime().second), () {
+      setState(_tick);
+    });
+  }
+
+  /// Liegt der Termin noch vor uns? Sonst steht danach da, dass er vorbei ist.
+  bool confirm() {
+    if (!_isPast) {
+      return true;
+    }
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_note.currentContext case final BuildContext note) {
+        reportDetached(
+          Scrollable.ensureVisible(note, alignment: 1),
+          origin: 'rally.meet.show_past',
+        );
+      }
+    });
+    return false;
+  }
+
+  bool get _isPast => appointment?.isPast(widget.cityTime()) ?? false;
+
+  void _change(RoundAppointment? to) {
+    setState(() => _isTypedPast = false);
+    widget.onChange(to);
+  }
+
+  /// Der [day] mit der Uhrzeit von bisher, wenn es sie dort noch gibt.
+  void _changeDay(DateTime day) {
+    final RoundAppointment kept = RoundAppointment(
+      day,
+      minuteOfDay: appointment?.minuteOfDay,
+    );
+    _change(kept.isPast(widget.cityTime()) ? RoundAppointment(day) : kept);
+  }
 
   Future<void> _pickDay(BuildContext context) async {
     final DateTime last = today.add(const Duration(days: _farthest));
@@ -160,23 +247,34 @@ class WhenQuestion extends StatelessWidget {
       currentDate: today,
       builder: _calm,
     );
-    if (day != null) {
-      onChange(RoundAppointment(day, minuteOfDay: appointment?.minuteOfDay));
+    if (day != null && mounted) {
+      _changeDay(day);
     }
   }
 
   Future<void> _pickTime(BuildContext context, DateTime day) async {
-    final int start = appointment?.minuteOfDay ?? 14 * 60;
+    // Heute die nächste volle Stunde, sonst der Nachmittag.
+    final int usual = day == today
+        ? math.min(widget.cityTime().hour + 1, 23) * 60
+        : 14 * 60;
+    final int start = _isPast ? usual : appointment?.minuteOfDay ?? usual;
     final TimeOfDay? time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: start ~/ 60, minute: start % 60),
       initialEntryMode: TimePickerEntryMode.input,
       builder: _calm,
     );
-    if (time != null) {
-      onChange(
-        RoundAppointment(day, minuteOfDay: time.hour * 60 + time.minute),
-      );
+    if (time == null || !mounted) {
+      return;
+    }
+    final RoundAppointment picked = RoundAppointment(
+      day,
+      minuteOfDay: time.hour * 60 + time.minute,
+    );
+    if (picked.isPast(widget.cityTime())) {
+      setState(() => _isTypedPast = true);
+    } else {
+      _change(picked);
     }
   }
 
@@ -187,29 +285,38 @@ class WhenQuestion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final MaterialLocalizations words = MaterialLocalizations.of(context);
+    final AppStrings strings = widget.strings;
+    final DateTime today = this.today;
     final RoundAppointment? chosen = appointment;
     final int? away = chosen?.daysFrom(today);
+    final List<int> times = <int>[
+      if (chosen != null)
+        for (final int hour in _hours)
+          if (!RoundAppointment(
+            chosen.day,
+            minuteOfDay: hour * 60,
+          ).isPast(widget.cityTime()))
+            hour * 60,
+    ];
+    final bool isRefused = chosen != null && chosen == _refused;
+    final String? problem = _isPast || _isTypedPast || isRefused
+        ? strings.text('rally.meet.fail.past')
+        : null;
     final bool isOther = away != null && (away < 0 || away > _nextDays);
     final int? time = chosen?.minuteOfDay;
-    final bool isOtherTime =
-        time != null && !_hours.any((int hour) => hour * 60 == time);
+    final bool isOtherTime = time != null && !times.contains(time);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         MeetChips(<Widget>[
           for (int days = 0; days <= _nextDays; days++)
             MeetChip(
-              key: dayKey(days),
+              key: WhenQuestion.dayKey(days),
               label: days < 2
                   ? dayWord(strings, days)
                   : words.formatMediumDate(today.add(Duration(days: days))),
               isChosen: away == days,
-              onTap: () => onChange(
-                RoundAppointment(
-                  today.add(Duration(days: days)),
-                  minuteOfDay: time,
-                ),
-              ),
+              onTap: () => _changeDay(today.add(Duration(days: days))),
             ),
           MeetChip(
             label: isOther
@@ -223,10 +330,10 @@ class WhenQuestion extends StatelessWidget {
             ),
           ),
           MeetChip(
-            key: openKey,
+            key: WhenQuestion.openKey,
             label: strings.text('rally.meet.when.open'),
             isChosen: chosen == null,
-            onTap: () => onChange(null),
+            onTap: () => _change(null),
           ),
         ]),
         if (chosen != null) ...<Widget>[
@@ -234,16 +341,17 @@ class WhenQuestion extends StatelessWidget {
           RoundQuestionBlock(
             question: strings.text('rally.meet.when.clock'),
             child: MeetChips(<Widget>[
-              for (final int hour in _hours)
+              for (final int minute in times)
                 MeetChip(
-                  key: timeKey(hour * 60),
-                  label: clockText(context, hour * 60),
-                  isChosen: time == hour * 60,
-                  onTap: () => onChange(
-                    RoundAppointment(chosen.day, minuteOfDay: hour * 60),
+                  key: WhenQuestion.timeKey(minute),
+                  label: clockText(context, minute),
+                  isChosen: time == minute,
+                  onTap: () => _change(
+                    RoundAppointment(chosen.day, minuteOfDay: minute),
                   ),
                 ),
               MeetChip(
+                key: WhenQuestion.otherTimeKey,
                 label: isOtherTime
                     ? clockText(context, time)
                     : strings.text('rally.meet.when.otherTime'),
@@ -257,10 +365,16 @@ class WhenQuestion extends StatelessWidget {
               MeetChip(
                 label: strings.text('rally.meet.when.noTime'),
                 isChosen: time == null,
-                onTap: () => onChange(RoundAppointment(chosen.day)),
+                onTap: () => _change(RoundAppointment(chosen.day)),
               ),
             ]),
           ),
+          if (problem != null || times.isEmpty && away == 0)
+            QuestionNote(
+              key: _note,
+              problem ?? strings.text('rally.meet.when.late'),
+              isProblem: problem != null,
+            ),
         ],
       ],
     );

@@ -337,6 +337,8 @@ void main() {
         'moderation.photoGuest',
         'moderation.photoMail',
         'moderation.photoMailSubject',
+        // Ein Gast meldet einen Kommentar (P145, E-883).
+        'moderation.commentMailSubject',
         // Kein Fakt zu den gewählten Themen (P51).
         'challenge.genre.noMatch',
         // Nichts Offenes oder nichts in der Sprache, Stand unbekannt (P52).
@@ -999,6 +1001,7 @@ void main() {
         'rally.meet.when.clock',
         'rally.meet.when.otherTime',
         'rally.meet.when.noTime',
+        'rally.meet.when.late',
         'rally.meet.guests.title',
         'rally.meet.guests.bodyTeams',
         'rally.meet.guests.bodyLead',
@@ -1417,6 +1420,8 @@ void main() {
         'rally.notice.lost',
         'rally.notice.ok',
         'rally.failure.offline',
+        // Leere Karte ohne Netz (P145, E-876).
+        'rally.map.offline',
         'rally.last.body',
         'rally.last.offline',
         'rally.done.title',

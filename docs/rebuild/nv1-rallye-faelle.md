@@ -749,7 +749,8 @@ Der Server vergleicht so (wie `rosterMatch`, mit zwei Änderungen):
 **Termin.** Gespeichert werden Datum und Uhrzeit so, wie sie auf der Uhr in der Stadt stehen, dazu die Zeitzone der Stadt.
 Es wird nie in UTC umgerechnet, also rutscht nichts über Mitternacht und auch nicht bei der Zeitumstellung (E-399).
 
-- Das Datum darf heute oder später sein. Gestartet werden kann trotzdem jederzeit, auch früher.
+- Das Datum darf heute oder später sein, für heute zählt auch die Uhrzeit in der Stadt (E-869). Wer die Seite lange offen
+  lässt, kommt mit einer vergangenen Uhrzeit nicht weiter. Gestartet werden kann trotzdem jederzeit, auch früher.
 - „Dein nächstes Event“ nimmt den nächsten Tag, darin die früheste Uhrzeit, Verabredungen ohne Uhrzeit danach. Der Tag
   ist der Kalendertag der Stadt. Steht das Handy in einer anderen Zone, ergänzt die Karte „Ortszeit München“.
 - Wir schicken keine Erinnerung und keine Nachricht, wenn sich der Termin ändert. Der geteilte Text enthält deshalb
@@ -989,7 +990,7 @@ Handlungen der Leitung warten mit Absicht nicht: „Station schließen“ zehn M
 | `PlanLimit`, `RoundLimit` | `54000 plan limit`, `54000 open round limit` | was man löschen oder absagen kann |
 | `NotOnGuestList` | `22023 not on guest list` | „Dieser Name steht nicht auf der Liste oder ist schon vergeben. Frag die Spielleitung.“ |
 | `TeamTaken` | `55000 team taken` | nur Teamhandy: „Dieses Team hat schon ein Handy“. Schweigt es seit drei Minuten, fragt die App, ob dieses übernehmen soll |
-| `AppointmentPast` | `22023 appointment in the past` | „Dieser Tag ist am Treffpunkt schon vorbei. Wähl einen anderen.“ |
+| `AppointmentPast` | `22023 appointment in the past` | „Dieser Termin ist am Treffpunkt schon vorbei. Wähl einen späteren.“ |
 | `LeadLimit`, `LeadNeedsAccount` | `54000`, `42501` | Satz, Knopf verschwindet |
 | `EntryLimit` | `54000 entry limit` | „Mehr davon geht in dieser Rallye nicht.“ |
 | `TextNotAllowed` | `22023 text not allowed` | bittet um andere Worte, das Getippte bleibt stehen |

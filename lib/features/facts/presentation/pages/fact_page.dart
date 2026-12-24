@@ -20,6 +20,7 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -1015,7 +1016,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     return Semantics(
       button: true,
       container: true,
-      child: GestureDetector(
+      child: TapArea(
         key: FactPage.collectButtonKey,
         behavior: HitTestBehavior.opaque,
         onTap: context.pop,
@@ -1411,7 +1412,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         container: true,
         button: true,
         label: strings.text(isSaved ? 'fact.unsaveAria' : 'fact.saveAria'),
-        child: GestureDetector(
+        child: TapArea(
           behavior: HitTestBehavior.opaque,
           onTap: () => reportDetached(
             _toggleSaved(factId, saved: !isSaved),
@@ -1462,7 +1463,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         button: true,
         label: strings.text('fact.shareAria'),
         child: Builder(
-          builder: (BuildContext context) => GestureDetector(
+          builder: (BuildContext context) => TapArea(
             behavior: HitTestBehavior.opaque,
             onTap: () => reportDetached(
               _share(factId, title, _buttonRect(context)),
@@ -1572,7 +1573,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         container: true,
         button: true,
         label: strings.text('fact.back'),
-        child: GestureDetector(
+        child: TapArea(
           behavior: HitTestBehavior.opaque,
           // `context.pop()` und nicht `Navigator.pop`: ADR-004, Navigation
           // läuft über go_router.
@@ -1841,7 +1842,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       onTap: onTap,
       label: semanticLabel,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: TapArea(
         key: FactPage.listenKey,
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -2128,7 +2129,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       container: true,
       button: true,
       expanded: expanded,
-      child: GestureDetector(
+      child: TapArea(
         key: FactPage.moreToggleKey,
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _showMore = !expanded),
@@ -2266,7 +2267,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     return WidgetSpan(
       alignment: PlaceholderAlignment.top,
       child: reference.sourceIndex < sourceCount
-          ? GestureDetector(
+          ? TapArea(
               behavior: HitTestBehavior.opaque,
               onTap: _jumpToSources,
               child: label,

@@ -26,6 +26,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/row_arrow.dart';
 import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/daily/application/daily_read_providers.dart';
 import 'package:flutter/material.dart';
@@ -178,9 +179,7 @@ class _DailyReadListState extends ConsumerState<DailyReadList> {
                   ),
                 ),
               ),
-              const ExcludeSemantics(
-                child: Text('›', style: TextStyle(color: Color(0x80FFFFFF))),
-              ),
+              const RowArrow(style: TextStyle(color: Color(0x80FFFFFF))),
             ],
           ),
         ),

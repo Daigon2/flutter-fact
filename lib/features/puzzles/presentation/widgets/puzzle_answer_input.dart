@@ -3,6 +3,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,7 +104,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
       inMutuallyExclusiveGroup: true,
       checked: selected,
       enabled: enabled,
-      child: GestureDetector(
+      child: TapArea(
         key: optionKey(value),
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? () => onChanged(value) : null,
@@ -190,7 +191,7 @@ class PuzzleAnswerInput extends ConsumerWidget {
           container: true,
           button: true,
           enabled: enabled,
-          child: GestureDetector(
+          child: TapArea(
             key: tapKey,
             onTap: enabled ? () => onChanged('${count + 1}') : null,
             child: Container(

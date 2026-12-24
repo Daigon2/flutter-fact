@@ -20,6 +20,7 @@ import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_text.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/collection/presentation/library_reader_look.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_whole_word_text.dart';
 import 'package:flutter/material.dart';
@@ -88,7 +89,7 @@ class LibraryGapRow extends ConsumerWidget {
           Semantics(
             button: true,
             container: true,
-            child: GestureDetector(
+            child: TapArea(
               key: buttonKey,
               behavior: HitTestBehavior.opaque,
               onTap: onFindOnMap,

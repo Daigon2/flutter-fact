@@ -108,7 +108,7 @@ class _MapModeButton extends StatelessWidget {
         container: true,
         button: true,
         selected: isActive,
-        child: GestureDetector(
+        child: TapArea(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Stack(

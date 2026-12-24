@@ -1,3 +1,4 @@
+import 'package:fact_app/app/rally/rally_spot_map.dart';
 import 'package:fact_app/core/symbols/app_symbol.dart';
 import 'package:fact_app/core/symbols/app_symbols.dart';
 import 'package:fact_app/core/symbols/symbol_tones.dart';
@@ -7,7 +8,6 @@ import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/map/domain/map_camera.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
-import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:flutter/material.dart';
 
 /// Die kleine Karte auf dem Weg: der Ort in der Mitte, der Nachweis darunter.
@@ -57,7 +57,7 @@ class _RallyStationMapState extends State<RallyStationMap> {
               child: Stack(
                 alignment: Alignment.center,
                 children: <Widget>[
-                  Positioned.fill(child: MapSpotSurface(picker: _picker)),
+                  Positioned.fill(child: RallySpotMap(picker: _picker)),
                   // Die Spitze der Nadel liegt im Raster bei 19,5 von 24.
                   Transform.translate(
                     offset: const Offset(

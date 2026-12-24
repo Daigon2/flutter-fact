@@ -3,6 +3,7 @@
 library;
 
 import 'package:fact_app/app/rally/rally_round_page.dart';
+import 'package:fact_app/app/rally/rally_spot_map.dart';
 import 'package:fact_app/app/rally/rally_trial_strip.dart';
 import 'package:fact_app/app/rally/round_setup_connections.dart';
 import 'package:fact_app/core/async/detached_work.dart';
@@ -35,7 +36,6 @@ import 'package:fact_app/features/rally/presentation/widgets/round_people.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/map_spot_picker.dart';
-import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,7 +63,7 @@ class RallyNewScreen extends ConsumerWidget {
     final MapPosition start = ref.watch(creatorMapStartProvider).center;
     return RallyTrialStrip(
       child: QuickStartPage(
-        map: (MapSpotPicker picker) => MapSpotSurface(picker: picker),
+        map: (MapSpotPicker picker) => RallySpotMap(picker: picker),
         attribution: const MapAttribution(),
         mapStart: RoundPoint(start.latitude, start.longitude),
         nameSuggestion: _ownName(ref),

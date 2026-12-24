@@ -11,6 +11,7 @@ import 'package:fact_app/core/symbols/outing_symbols.dart';
 import 'package:fact_app/core/symbols/text_symbols.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/widgets/step_answer.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/rally_planner.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
@@ -297,7 +298,7 @@ class _IssueRow extends StatelessWidget {
       container: true,
       button: true,
       onTap: onTap,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: onTap,

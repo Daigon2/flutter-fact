@@ -6,6 +6,7 @@ import 'package:fact_app/core/symbols/symbol_painter.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:flutter/material.dart';
@@ -117,7 +118,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
                   Semantics(
                     container: true,
                     button: true,
-                    child: GestureDetector(
+                    child: TapArea(
                       key: clearKey,
                       behavior: HitTestBehavior.opaque,
                       onTap: onClear,
@@ -262,7 +263,7 @@ class ChallengeGenreFilter extends ConsumerWidget {
       child: Semantics(
         button: true,
         selected: on,
-        child: GestureDetector(
+        child: TapArea(
           key: tileKey(genre),
           behavior: HitTestBehavior.opaque,
           onTap: () => onToggle(genre),

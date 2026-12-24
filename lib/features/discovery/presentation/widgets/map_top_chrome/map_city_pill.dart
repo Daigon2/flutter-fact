@@ -79,7 +79,7 @@ class MapCityPill extends StatelessWidget {
       label: tooltip,
       excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: pill,

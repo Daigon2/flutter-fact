@@ -6,6 +6,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
@@ -196,7 +197,7 @@ class _MapAttributionState extends ConsumerState<MapAttribution> {
       label: label,
       hint: strings.text('map.attribution.hint'),
       onTap: () => unawaited(_open()),
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: () => unawaited(_open()),
         // 48 hoch für den Finger, sichtbar ist nur die schmale Zeile darin.
@@ -269,7 +270,7 @@ class _InfoButton extends StatelessWidget {
       excludeSemantics: true,
       label: label,
       onTap: onTap,
-      child: GestureDetector(
+      child: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox.square(

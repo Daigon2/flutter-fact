@@ -18,7 +18,6 @@ import 'package:fact_app/core/widgets/step_sheet_room.dart';
 import 'package:fact_app/features/rally/application/plan_drafts.dart';
 import 'package:fact_app/features/rally/application/plan_facts.dart';
 import 'package:fact_app/features/rally/application/rally_planner.dart';
-import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/failures/rally_failure.dart';
@@ -70,7 +69,7 @@ class RallyPlannerPage extends ConsumerStatefulWidget {
     required this.onSignIn,
     required this.onQuickRound,
     this.planKey,
-    this.today,
+    this.clock,
     super.key,
   });
 
@@ -110,8 +109,9 @@ class RallyPlannerPage extends ConsumerStatefulWidget {
   /// Zur schnellen Runde, wenn es für Teams nicht reicht.
   final VoidCallback onQuickRound;
 
-  /// Der heutige Tag, ohne Angabe der des Handys.
-  final DateTime? today;
+  /// Die Uhr, ohne Angabe die des Handys. Die am Treffpunkt kennt erst die
+  /// Verabredung.
+  final DateTime Function()? clock;
 
   @override
   ConsumerState<RallyPlannerPage> createState() => _RallyPlannerPageState();
@@ -121,6 +121,7 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
   final TextEditingController _title = TextEditingController();
   ({int page, double height})? _sheet;
   MapSpotPicker? _picker;
+  final GlobalKey<WhenQuestionState> _when = GlobalKey<WhenQuestionState>();
 
   RallyPlannerNotifier get _planner => ref.read(rallyPlannerProvider.notifier);
 
@@ -339,8 +340,9 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
         ),
         PlannerStep.pin => PinQuestion(picker: _picker!, strings: strings),
         PlannerStep.when => WhenQuestion(
+          key: _when,
           appointment: plan.settings.appointment,
-          today: RoundAppointment(widget.today ?? DateTime.now()).day,
+          cityTime: widget.clock ?? DateTime.now,
           strings: strings,
           onChange: _planner.chooseAppointment,
         ),
@@ -453,7 +455,11 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
             ? null
             : _planner.next,
       ),
-      PlannerStep.when => button(onward, _planner.next),
+      PlannerStep.when => button(onward, () {
+        if (_when.currentState?.confirm() ?? true) {
+          _planner.next();
+        }
+      }),
       PlannerStep.duration => button(
         onward,
         plan.stations.isEmpty ? null : _planner.next,

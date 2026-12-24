@@ -4,6 +4,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/rally/domain/round_invite.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/route_ticket.dart';
@@ -179,7 +180,7 @@ class _RoundCodeCardState extends ConsumerState<RoundCodeCard> {
             ),
             excludeSemantics: true,
             onTap: copy,
-            child: GestureDetector(
+            child: TapArea(
               key: RoundCodeCard.codeKey,
               behavior: HitTestBehavior.opaque,
               onTap: copy,

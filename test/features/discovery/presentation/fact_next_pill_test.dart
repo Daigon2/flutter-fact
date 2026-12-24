@@ -16,9 +16,11 @@ void main() {
     WidgetTester tester, {
     bool reducedMotion = false,
     String distance = '320 m',
+    ThemeData? theme,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         home: Builder(
           builder: (BuildContext context) => MediaQuery(
             data: MediaQuery.of(
@@ -66,6 +68,37 @@ void main() {
       tester.getSize(find.byType(FactNextPill)).height,
       greaterThanOrEqualTo(48),
     );
+  });
+
+  testWidgets('E-877: hell auf der hellen Karte, dunkel auf der dunklen', (
+    tester,
+  ) async {
+    for (final (ThemeData theme, Color ground, Color ink)
+        in <(ThemeData, Color, Color)>[
+          (
+            ThemeData.light(),
+            const Color.fromRGBO(255, 253, 249, 0.96),
+            const Color(0xFF1A1208),
+          ),
+          (
+            ThemeData.dark(),
+            const Color.fromRGBO(28, 24, 20, 0.92),
+            const Color(0xFFFDF5E8),
+          ),
+        ]) {
+      await pumpPill(tester, theme: theme);
+      await tester.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate(
+          (Widget widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration! as BoxDecoration).color == ground,
+        ),
+        findsOneWidget,
+      );
+      expect(tester.widget<Text>(find.text('320 m')).style!.color, ink);
+    }
   });
 
   testWidgets('ein Tipp klappt auf, die Vorlesehilfe nennt die Entfernung', (

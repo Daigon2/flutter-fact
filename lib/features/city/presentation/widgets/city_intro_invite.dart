@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/focus_trap.dart';
 import 'package:fact_app/features/city/domain/entities/city_intro.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_heading.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_intro_picture.dart';
@@ -139,8 +140,7 @@ class CityIntroInvite extends ConsumerWidget {
           bindings: <ShortcutActivator, VoidCallback>{
             const SingleActivator(LogicalKeyboardKey.escape): onDismiss,
           },
-          child: FocusScope(
-            autofocus: true,
+          child: FocusTrap(
             child: Semantics(
               scopesRoute: true,
               namesRoute: true,

@@ -116,9 +116,9 @@ class QuestionCard extends ConsumerWidget {
         if (wrong != null) ...<Widget>[
           PlayNotice(
             strings.text(
-              wrong.by == round.me.id
-                  ? 'rally.answer.wrong'
-                  : 'rally.answer.mateWrong',
+              isFromMate(round, wrong.by)
+                  ? 'rally.answer.mateWrong'
+                  : 'rally.answer.wrong',
               params: <String, String>{
                 'answer': answerText(strings, question, wrong.value),
                 'name': memberName(strings, round, wrong.by),

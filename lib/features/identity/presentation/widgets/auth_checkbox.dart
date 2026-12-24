@@ -1,6 +1,7 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/core/widgets/word_fit.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -113,7 +114,7 @@ class AuthCheckbox extends StatelessWidget {
           },
         null => null,
       },
-      child: GestureDetector(
+      child: TapArea(
         // Ohne das ist die Lücke zwischen Kästchen und Text nicht antippbar.
         behavior: HitTestBehavior.opaque,
         onTap: onChanged,

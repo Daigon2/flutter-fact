@@ -973,7 +973,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Was beim Abmelden verloren geht, weil es nur am Gerät liegt (P121,
     // E-634). Vorläufig, Frage J200.
     'profil.signOutLoses':
-        'Das liegt nur auf diesem Handy und wird beim Abmelden gelöscht:',
+        'Das ist nur auf diesem Gerät gespeichert und wird beim Abmelden gelöscht:',
     'profil.signOutLoses.streak.one': 'deine Lese-Serie ({n} Tag)',
     'profil.signOutLoses.streak.other': 'deine Lese-Serie ({n} Tage)',
     'profil.signOutLoses.hunt': 'deine offene Schnitzeljagd',
@@ -1018,6 +1018,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Zum Melden brauchst du ein Konto. Ohne Konto schreib uns eine Mail:\n{address}',
     'moderation.photoMail': 'Mail schreiben',
     'moderation.photoMailSubject': 'Foto melden ({id})',
+    // P145, E-883.
+    'moderation.commentMailSubject': 'Kommentar melden ({id})',
     'moderation.detailsLabel': 'Was sollen wir noch wissen? (freiwillig)',
     'moderation.send': 'Melden',
     'moderation.reported': 'Danke für deine Meldung. Wir sehen sie uns an.',
@@ -1773,6 +1775,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.when.clock': 'Um wie viel Uhr?',
     'rally.meet.when.otherTime': 'Andere Uhrzeit',
     'rally.meet.when.noTime': 'Uhrzeit ist noch offen',
+    'rally.meet.when.late':
+        'Unsere Vorschläge sind für heute schon vorbei. Nimm eine andere Uhrzeit oder einen anderen Tag.',
     'rally.meet.guests.title': 'Wer kommt?',
     'rally.meet.guests.bodyTeams':
         'Vornamen reichen. Damit lost FACT die Teams aus. Jedes Teamhandy sieht nur die Namen seines Teams, und nach der Rallye ist die Liste weg.',
@@ -1809,7 +1813,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.fail.limit':
         'Du hast schon {n} offene Verabredungen. Sag erst eine davon ab.',
     'rally.meet.fail.past':
-        'Dieser Tag ist am Treffpunkt schon vorbei. Wähl einen anderen.',
+        'Dieser Termin ist am Treffpunkt schon vorbei. Wähl einen späteren.',
     'rally.meet.fail.notListed':
         'Dieser Name steht nicht auf der Liste oder ist schon vergeben. Frag die Spielleitung.',
     'rally.meet.fail.taken': 'Dieses Team hat schon ein Handy.',
@@ -2293,6 +2297,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Eine Antwort konnten wir nicht mehr abgeben. Sie zählt nicht.',
     'rally.notice.ok': 'Verstanden',
     'rally.failure.offline': 'Keine Verbindung. Versuch es gleich noch mal.',
+    // P145, E-876.
+    'rally.map.offline': 'Ohne Netz bleibt die Karte oft leer.',
     'rally.last.body':
         'Die letzten Antworten kommen noch an. Gleich steht hier das Ergebnis.',
     'rally.last.offline': 'Das Ergebnis kommt, sobald du Netz hast.',
@@ -3452,7 +3458,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.deleteMailSubject': 'Delete account',
     'profil.deleteMailBody': 'Please delete my FACT account.\n\nMy username: ',
     'profil.signOutLoses':
-        'This is stored only on this phone and will be deleted when you sign out:',
+        'This is stored only on this device and will be deleted when you sign out:',
     'profil.signOutLoses.streak.one': 'your reading streak ({n} day)',
     'profil.signOutLoses.streak.other': 'your reading streak ({n} days)',
     'profil.signOutLoses.hunt': 'your unfinished scavenger hunt',
@@ -3491,6 +3497,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'You need an account to report this. Without one, send us an email:\n{address}',
     'moderation.photoMail': 'Write an email',
     'moderation.photoMailSubject': 'Report photo ({id})',
+    'moderation.commentMailSubject': 'Report comment ({id})',
     'moderation.detailsLabel': 'Anything else we should know? (optional)',
     'moderation.send': 'Report',
     'moderation.reported': "Thanks for reporting. We'll take a look.",
@@ -4212,6 +4219,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.when.clock': 'What time?',
     'rally.meet.when.otherTime': 'Another time',
     'rally.meet.when.noTime': 'Time still open',
+    'rally.meet.when.late':
+        'Our suggestions for today have already passed. Pick another time or another day.',
     'rally.meet.guests.title': 'Who’s coming?',
     'rally.meet.guests.bodyTeams':
         'First names are enough. FACT uses them to draw the teams. Each team’s phone only sees its own team’s names, and the list is gone after the rally.',
@@ -4247,7 +4256,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.fail.limit':
         'You already have {n} open rallies. Cancel one of them first.',
     'rally.meet.fail.past':
-        'That day is already over at the meeting point. Pick another one.',
+        'That time has already passed at the meeting point. Pick a later one.',
     'rally.meet.fail.notListed':
         'That name isn’t on the list or is already taken. Ask the host.',
     'rally.meet.fail.taken': 'This team already has a phone.',
@@ -4732,6 +4741,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'We couldn’t hand in one of your answers. It doesn’t count.',
     'rally.notice.ok': 'Got it',
     'rally.failure.offline': 'No connection. Try again in a moment.',
+    'rally.map.offline': 'Without a connection, the map often stays empty.',
     'rally.last.body':
         'The last answers are still coming in. Your result will be here in a moment.',
     'rally.last.offline': 'Your result will show up as soon as you’re online.',
