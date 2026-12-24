@@ -191,7 +191,7 @@ Meldung, denn ob es ein Bild gäbe, weiß die App dann nicht. Je Fakt gibt es h�
 | Zoom | 1- bis 4-fach, zwei Finger, Doppeltipp auf 2, dazu Knöpfe Plus und Minus |
 | Vorhang | nur mit einem Heute-Bild, das die Redaktion diesem Damals-Bild zugeordnet hat. Das Titelbild zählt nicht, es ist oft nur thematisch. Beide liegen im selben Rahmen und zoomen gemeinsam; das Heute-Bild wird auf den Rahmen beschnitten |
 | Griff | beginnt bei 50 %, 48 dp breit. Nur der Griff schiebt den Vorhang, daneben verschiebt man das Bild. Im Screenreader Schritte von 10 %, „Damals 60 Prozent“ |
-| Laden | erst die 480er, dann die 1600er Fassung. Scheitert beides: „Das Bild lädt gerade nicht“ mit „Nochmal“, Bildtext und Nachweis bleiben lesbar. Scheitert nur das Heute-Bild, gibt es keinen Vorhang |
+| Laden | erst die 800er, dann die 1600er Fassung. Scheitert beides: „Das Bild lädt gerade nicht“ mit „Nochmal“, Bildtext und Nachweis bleiben lesbar. Scheitert nur das Heute-Bild, gibt es keinen Vorhang |
 | Kleiner Schirm, große Schrift | das Bild behält 40 % der Höhe, der Text darunter scrollt |
 
 **Pfeil zum Standpunkt (F3).** `viewingGuide(previous, fix, heading, standpoint, now)` ist rein und kennt diese Antworten:
@@ -327,11 +327,11 @@ den Rollen `hero`, `historical`, `puzzle`, `illustration`, `photo_media_id` am R
 |---|---|---|
 | Lesen | nur Redaktion | alle |
 | Schreiben | Konto, nur auf einen reservierten Pfad | nur der Server |
-| Grenzen | JPEG, 2 MB | JPEG und WebP, 3 MB |
+| Grenzen | JPEG, 2 MB | JPEG, 1 MB |
 | Pfad | `<konto>/<media_id>.jpg` | `<media_id>_<breite>.jpg`, nie ein sprechender Name (4f) |
 
 **Ein Prüfer auf dem Server** (Edge Function `finalize-media`) ist die vertrauenswürdige Stelle, die `guard_media`
-verlangt. Er liest den Eingang, prüft Dateityp und Maße, schreibt das Bild ohne Metadaten in 480 und 1600 px nach
+verlangt. Er liest den Eingang, prüft Dateityp und Maße, schreibt das Bild ohne Metadaten in 800 und 1600 px nach
 `published-media` und setzt `ready`. Er läuft erst nach der Freigabe. Pipelinebilder gehen denselben Weg, nur ohne
 Eingang.
 
@@ -651,10 +651,10 @@ Schrift 3,0 auf 320 Punkten brach „Antworten“ im ruhenden Knopf mitten im Wo
 **Offen, bis man es einschalten kann:** D47 mit F10, das Einspielwerkzeug (F12), Bilder mit `solvable_without_picture`
 aus der Redaktion und die Proben 6 und 7 am echten Handy (`nv1-fotos-faelle.md`, Abschnitt 4).
 
-### Stand von F10 und F12 (23.12.2026)
+### Stand von F10 und F12 (25.12.2026)
 
-Als Vorschlag an Dairen gebaut, `p128-vorschlag-bildraetsel.md`, Zweig `vorschlag/p128-bilder`. Nichts davon ist angenommen
-oder live. Die Adapter für Damals/Heute, Titelbild und Bildrätsel laufen gegen den lokalen Stapel,
+Gebaut und lokal geprüft, noch nicht live: `p128-bilder-der-redaktion.md`. Die Anleitung zum Einspielen von Bildern ist
+`docs/operations/bilder-importieren.md`. Die Adapter für Damals/Heute, Titelbild und Bildrätsel laufen gegen den lokalen Stapel,
 `test/server_contract/picture_contract.dart`.
 
 **Anders als geplant:**
@@ -662,9 +662,9 @@ oder live. Die Adapter für Damals/Heute, Titelbild und Bildrätsel laufen gegen
 - **Pfade statt Adressen.** Die Datenbank kennt die Adresse des Projekts nicht. `storedPictureAddress` setzt sie davor und
   nimmt nur Pfade in `published-media` an.
 - **`get_fact_media(p_fact_id)` ohne Sprache**, die Texte kommen in allen Sprachen, wie der Port es braucht.
-- **Zwei fertige Dateien je Bild** (1600 und 480), kein WebP. Verkleinern könnten Server und Werkzeug nur mit einem neuen Paket.
+- **Zwei fertige Dateien je Bild** (1600 und 800), kein WebP. Verkleinern könnten Server und Werkzeug nur mit einem neuen Paket.
 - **Ein fertiges Bild lässt sich nur sperren.** Wer etwas ändert, spielt ein neues Bild ein. Ein zurückgezogenes kommt
-  nur mit höherer `FASSUNG` wieder. In Zwischenspeichern kann es noch bis zu 24 Stunden liegen.
+  nur mit höherer `FASSUNG` wieder. In Zwischenspeichern kann es noch bis zu einer Stunde liegen.
 - **Den Nachweis vor dem Lösen zu verbergen ist Sache der App** (`credit_reveals_answer`), lesen lässt er sich über die
   Schnittstelle trotzdem. Es geht um höchstens 10 Coins.
 
@@ -680,7 +680,7 @@ oder live. Die Adapter für Damals/Heute, Titelbild und Bildrätsel laufen gegen
   Rumpf ist jetzt flach, der Unterschied geht im Messrauschen unter (behoben).
 - **E-542** `hint_media` nannte nur eine deutsche Unterschrift und gar keinen Alternativtext. Jetzt kommen alle Texte je
   Sprache, `FactMedia.textFor` wählt sie mit dem Rückfall von `Fact.contentFor`, und der Lesemodus zeigt und liest sie vor
-  (behoben). Offen ist eine Zeile im Kopf der Akte.
+  (behoben). Der Kopf der Akte nimmt sie seit dem 25.12.2026 ebenfalls.
 
 ## 8. Selbst gegrillt
 

@@ -21,26 +21,24 @@ begin;
 --   bekäme sonst Leserechte auf storage.objects, also auf jeden Speicher.
 -- * finish_picture und unused_picture_files sind für service_role freigegeben. Sie
 --   werden nur von der Edge Function editor-pictures gerufen, denn SQL kann nicht in
---   eine Datei sehen. Dafür bekommt service_role usage auf private. Gemessen: Vorher
---   darf er dort keine einzige Funktion und keine Tabelle, nachher genau diese zwei.
+--   eine Datei sehen. Dafür braucht service_role usage auf private, das bekommt er
+--   schon für die Kontolöschung. Tabellen kann er dort keine lesen.
 -- * fact_media behält guard_fact_child als Wächter. Die zwei Ausnahmen für Bilder an
 --   veröffentlichten Fakten stehen in der Bedingung der Trigger. So gilt für Bilder
 --   alles weiter, was guard_fact_child sonst erlaubt, etwa das Entfernen einer
 --   Geschichte mit dem Konto (20261223119000, E-971).
 --
--- Rückweg: get_fact_puzzles, puzzle_state, puzzle_is_correct, submit_puzzle_answer,
--- validate_puzzle, guard_media, get_editor_puzzle_draft und die View public.facts aus
--- den Migrationen 20261216140000, 20261216160000, 20261216110000, 20261223090000,
--- 20261021225158, 20261222110000 und 20261222180000 wieder einspielen, danach die neuen Funktionen, Tabellen und
--- Spalten löschen. Der Speicher wird über die Storage-API geleert und gelöscht, in
--- SQL ist das gesperrt. Solange kein Bildrätsel veröffentlicht ist, geht nichts verloren.
+-- Rückweg: docs/rebuild/p128-rueckweg.sql. Solange kein Bild eingespielt ist, geht
+-- dabei nichts verloren.
 
 -- 1. Speicher -----------------------------------------------------------------
 -- Öffentlich lesbar über die Adresse, ohne Regel auf storage.objects: Damit kann
 -- niemand den Inhalt auflisten und außer service_role niemand schreiben. Ein MB je
 -- Datei: Der kostenlose Tarif hat 1 GB, und eine große Fassung braucht etwa 330 KB.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values('published-media','published-media',true,1048576,array['image/jpeg']);
+values('published-media','published-media',true,1048576,array['image/jpeg'])
+-- Nach einem Rückweg steht der Speicher noch da.
+on conflict(id) do update set public=excluded.public,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
 
 create function private.stored_file(p_bucket text,p_path text) returns bigint language sql stable security definer set search_path='' as $$
  select (o.metadata->>'size')::bigint from storage.objects o

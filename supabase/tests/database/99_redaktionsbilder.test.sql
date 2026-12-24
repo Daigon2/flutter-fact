@@ -1,6 +1,6 @@
 -- Bilder der Redaktion und Bildrätsel (P128, F10): G1 bis G10 aus
 -- docs/rebuild/nv1-fotos-faelle.md und die Angriffe aus dem Begleittext
--- docs/rebuild/p128-vorschlag-bildraetsel.md.
+-- docs/rebuild/p128-bilder-der-redaktion.md.
 --
 -- Die Dateien im Speicher sind hier nur Zeilen in storage.objects, mehr sieht
 -- SQL davon ohnehin nicht. Alles verschwindet mit dem rollback.
