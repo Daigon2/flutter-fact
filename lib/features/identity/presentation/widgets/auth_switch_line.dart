@@ -1,5 +1,6 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/widgets.dart';
 
@@ -43,7 +44,7 @@ class AuthSwitchLine extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 4,
       children: <Widget>[
-        Text(
+        WholeWordText(
           question,
           style: FactTypography.bodyText.copyWith(
             fontSize: 14,
@@ -54,7 +55,7 @@ class AuthSwitchLine extends StatelessWidget {
           onPressed: onPressed,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: linkTapInset),
-            child: Text(
+            child: WholeWordText(
               action,
               style: FactTypography.heading.copyWith(
                 fontSize: 14,

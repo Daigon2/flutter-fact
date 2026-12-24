@@ -145,7 +145,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   // Kickerzeile, `:2819-2821`.
-                  Text(
+                  WholeWordText(
                     strings.text('challenge.activeHunt').toUpperCase(),
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 12,
@@ -171,7 +171,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   ),
                   const SizedBox(height: 4),
                   // Unterzeile, `:2827-2829`.
-                  Text(
+                  WholeWordText(
                     subline,
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 14,
@@ -197,7 +197,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                   ),
                   const SizedBox(height: 24),
                   // Abschnittslabel, `:2837-2839`.
-                  Text(
+                  WholeWordText(
                     strings.text('hunt.stat.stations').toUpperCase(),
                     style: FactTypography.bodyText.copyWith(
                       fontSize: 12,
@@ -282,7 +282,7 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        Text(
+                        WholeWordText(
                           strings.text('hunt.abort.confirm'),
                           textAlign: TextAlign.center,
                           style: FactTypography.bodyText.copyWith(
@@ -302,18 +302,19 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
                           },
                         ),
                         const SizedBox(height: 8),
-                        GestureDetector(
-                          key: HuntPauseView.cancelAbortKey,
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () =>
-                              setState(() => _showAbortConfirm = false),
-                          child: Semantics(
-                            button: true,
+                        Semantics(
+                          container: true,
+                          button: true,
+                          child: GestureDetector(
+                            key: HuntPauseView.cancelAbortKey,
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () =>
+                                setState(() => _showAbortConfirm = false),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               constraints: const BoxConstraints(minHeight: 44),
                               alignment: Alignment.center,
-                              child: Text(
+                              child: WholeWordText(
                                 strings.text('hunt.abort.no'),
                                 textAlign: TextAlign.center,
                                 style: FactTypography.bodyText.copyWith(
@@ -343,12 +344,13 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
     required FactColors colors,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      key: key,
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.red,
@@ -382,12 +384,13 @@ class _HuntPauseViewState extends ConsumerState<HuntPauseView> {
     required FactColors colors,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      key: key,
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Semantics(
-        button: true,
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(color: colors.red, width: 1),
@@ -499,9 +502,13 @@ class _HuntStatTile extends StatelessWidget {
         ),
         child: Column(
           children: <Widget>[
-            Text(value, textAlign: TextAlign.center, style: _valueStyle),
+            WholeWordText(
+              value,
+              textAlign: TextAlign.center,
+              style: _valueStyle,
+            ),
             const SizedBox(height: 2),
-            Text(
+            WholeWordText(
               label.toUpperCase(),
               textAlign: TextAlign.center,
               style: _labelStyle,

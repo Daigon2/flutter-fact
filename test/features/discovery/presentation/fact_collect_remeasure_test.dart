@@ -31,11 +31,10 @@ void main() {
         measuredAtUtc: measuredAtUtc,
       );
 
-  Future<void> book(
-    WidgetTester tester, {
-    required DevicePosition fix,
-    bool Function()? isMounted,
-  }) async {
+  String? account = 'a';
+  setUp(() => account = 'a');
+
+  Future<void> book(WidgetTester tester, {required DevicePosition fix}) async {
     collection = _RecordingCollection();
     // Im Test angelegt und nicht in `setUp`: so gehört der Completer zur
     // Zone des Widget-Tests, und `pump` arbeitet seine Antwort ab.
@@ -43,7 +42,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         progressRepositoryProvider.overrideWithValue(const _Progress()),
-        progressionAccountProvider.overrideWith((ref) => 'a'),
+        progressionAccountProvider.overrideWith((ref) => account),
         collectionRepositoryProvider.overrideWithValue(collection),
         collectionSignedInProvider.overrideWithValue(true),
         collectClockProvider.overrideWithValue(() => now),
@@ -62,13 +61,7 @@ void main() {
         ),
       ),
     );
-    bookFactCollect(
-      widgetRef,
-      factId: 7,
-      fix: fix,
-      isMounted: isMounted ?? () => true,
-      messenger: null,
-    );
+    bookFactCollect(widgetRef, factId: 7, fix: fix, messenger: null);
     await tester.pump();
   }
 
@@ -101,16 +94,34 @@ void main() {
     expect(collection.attempts, hasLength(1));
   });
 
-  testWidgets('steht der Aufrufer nicht mehr, wird nicht neu gemessen', (
+  testWidgets('auch wer die Seite schließt, bekommt den Fund (E-631)', (
     tester,
   ) async {
     await book(
       tester,
       fix: positionAt(now.subtract(const Duration(minutes: 5))),
-      isMounted: () => false,
     );
+    await tester.pumpWidget(const SizedBox.shrink());
 
-    expect(location.asked, 0);
+    location.answer.complete(positionAt(now));
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(collection.attempts, hasLength(1));
+  });
+
+  testWidgets('nach einem Kontowechsel geht der Fund nicht an das neue Konto', (
+    tester,
+  ) async {
+    await book(
+      tester,
+      fix: positionAt(now.subtract(const Duration(minutes: 5))),
+    );
+    account = 'b';
+    container.invalidate(progressionAccountProvider);
+
+    location.answer.complete(positionAt(now));
+    await tester.pump();
+
     expect(collection.attempts, isEmpty);
   });
 

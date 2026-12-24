@@ -7,6 +7,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/daily/application/daily_extras_providers.dart';
 import 'package:fact_app/features/daily/domain/daily_walk.dart';
 import 'package:fact_app/features/daily/presentation/daily_header.dart';
@@ -79,7 +80,7 @@ class DailyStoryCityActions extends ConsumerWidget {
         if (collected)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(
+            child: WholeWordText(
               strings.text('daily.collected'),
               key: collectedKey,
               style: FactTypography.bodyEmphasis.copyWith(
@@ -169,28 +170,30 @@ class DailyStoryCityActions extends ConsumerWidget {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
     final String language = ref.watch(appLanguageProvider).code;
-    return Semantics(
-      toggled: saved,
-      child: OutlinedButton(
-        key: wishKey,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
-          foregroundColor: saved ? colors.redText : colors.ink,
-          backgroundColor: saved ? colors.redSoft : null,
-          side: BorderSide(
-            color: saved ? colors.redText : colors.border,
-            width: 1.5,
+    return MergeSemantics(
+      child: Semantics(
+        toggled: saved,
+        child: OutlinedButton(
+          key: wishKey,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            foregroundColor: saved ? colors.redText : colors.ink,
+            backgroundColor: saved ? colors.redSoft : null,
+            side: BorderSide(
+              color: saved ? colors.redText : colors.border,
+              width: 1.5,
+            ),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(14)),
+            ),
+            textStyle: FactTypography.emphasis.copyWith(fontSize: 14.5),
           ),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(14)),
+          onPressed: () => _toggle(context, ref, id, city.nameIn(language)),
+          child: Text(
+            saved
+                ? '♥ ${strings.text('daily.saved')}'
+                : '♡ ${strings.text('daily.save')}',
           ),
-          textStyle: FactTypography.emphasis.copyWith(fontSize: 14.5),
-        ),
-        onPressed: () => _toggle(context, ref, id, city.nameIn(language)),
-        child: Text(
-          saved
-              ? '♥ ${strings.text('daily.saved')}'
-              : '♡ ${strings.text('daily.save')}',
         ),
       ),
     );
@@ -236,7 +239,7 @@ class DailySectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,
-    child: Text(
+    child: WholeWordText(
       text.toUpperCase(),
       style: FactTypography.emphasis.copyWith(
         fontSize: 11,
@@ -412,7 +415,7 @@ class DailyCityStrip extends ConsumerWidget {
                           ),
                         ),
                         Text(cities[choice.cityId]!.nameIn(language)),
-                        Text(
+                        WholeWordText(
                           '${choice.count}',
                           style: FactTypography.mono.copyWith(
                             fontSize: 11,
@@ -527,31 +530,33 @@ class TripWishIntroButton extends ConsumerWidget {
     );
     void toggle() =>
         ref.read(tripWishlistProvider.notifier).toggle(cityId).ignore();
-    return Semantics(
-      toggled: saved,
-      child: saved
-          ? OutlinedButton(
-              key: buttonKey,
-              style: shape.merge(
-                OutlinedButton.styleFrom(
-                  foregroundColor: ink,
-                  side: BorderSide(color: ink, width: 1.5),
+    return MergeSemantics(
+      child: Semantics(
+        toggled: saved,
+        child: saved
+            ? OutlinedButton(
+                key: buttonKey,
+                style: shape.merge(
+                  OutlinedButton.styleFrom(
+                    foregroundColor: ink,
+                    side: BorderSide(color: ink, width: 1.5),
+                  ),
                 ),
-              ),
-              onPressed: toggle,
-              child: Text(strings.text('daily.intro.saved')),
-            )
-          : FilledButton(
-              key: buttonKey,
-              style: shape.merge(
-                FilledButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: const Color(0xFFFDF5E8),
+                onPressed: toggle,
+                child: Text(strings.text('daily.intro.saved')),
+              )
+            : FilledButton(
+                key: buttonKey,
+                style: shape.merge(
+                  FilledButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: const Color(0xFFFDF5E8),
+                  ),
                 ),
+                onPressed: toggle,
+                child: Text('♡ ${strings.text('daily.intro.save')}'),
               ),
-              onPressed: toggle,
-              child: Text('♡ ${strings.text('daily.intro.save')}'),
-            ),
+      ),
     );
   }
 }

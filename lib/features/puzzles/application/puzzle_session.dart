@@ -56,6 +56,7 @@ final class PuzzleSession {
     this.resultAt,
     this.failure,
     this.lockedUntilUtc,
+    this.attemptsLeft,
     this.spotRoute,
     this.spotRouteUntilUtc,
     this.hints,
@@ -88,6 +89,9 @@ final class PuzzleSession {
 
   /// Bis wann keine Antwort mehr angenommen wird.
   final DateTime? lockedUntilUtc;
+
+  /// Wie viele Versuche noch frei sind, soweit der Server es gesagt hat.
+  final int? attemptsLeft;
 
   /// Auf welchem Weg die Bildstelle schon beantwortet wurde.
   final SpotRoute? spotRoute;
@@ -175,6 +179,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
           _emit(
             wasSolvedBefore: next.isSolved && !(state.result?.correct ?? false),
             lockedUntilUtc: next.lockedUntilUtc,
+            attemptsLeft: next.attemptsLeft,
           );
         }
       },
@@ -185,6 +190,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
     return PuzzleSession(
       wasSolvedBefore: start?.isSolved ?? false,
       lockedUntilUtc: start?.lockedUntilUtc,
+      attemptsLeft: start?.attemptsLeft,
     );
   }
 
@@ -237,6 +243,9 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
           );
     _openAttempt = attempt;
     _emit(isSubmitting: true, clearFailure: true, clearResult: true);
+    final Object standing = ref
+        .read(progressProvider(key.account).notifier)
+        .standing;
     try {
       final PuzzleAnswerResult result = await ref
           .read(puzzleRepositoryProvider)
@@ -256,11 +265,13 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
             coinBalance: result.coinBalance,
             xp: result.xp,
             score: result.score,
+            sentAt: standing,
           );
       final bool usedAttempt = !result.correct && !result.alreadySolved;
       _emit(
         result: result,
         lockedUntilUtc: result.lockedUntilUtc,
+        attemptsLeft: result.attemptsLeft,
         spotRoute: puzzle.form == PuzzleForm.region && usedAttempt
             ? SpotRoute.of(answer)
             : null,
@@ -485,6 +496,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
     PuzzleAnswerResult? result,
     PuzzleFailure? failure,
     DateTime? lockedUntilUtc,
+    int? attemptsLeft,
     SpotRoute? spotRoute,
     DateTime? spotRouteUntilUtc,
     List<PuzzleHint>? hints,
@@ -508,6 +520,7 @@ class PuzzleSessionNotifier extends Notifier<PuzzleSession> {
           : (clearResult ? null : state.resultAt),
       failure: failure ?? (clearFailure ? null : state.failure),
       lockedUntilUtc: lockedUntilUtc ?? state.lockedUntilUtc,
+      attemptsLeft: attemptsLeft ?? state.attemptsLeft,
       spotRoute: spotRoute ?? state.spotRoute,
       spotRouteUntilUtc: spotRoute == null
           ? state.spotRouteUntilUtc

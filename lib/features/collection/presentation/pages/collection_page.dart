@@ -51,6 +51,7 @@
 library;
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -415,7 +416,8 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
           ),
           TextButton(
             key: CollectionPage.retryKey,
-            onPressed: () => ref.invalidate(allFactsProvider),
+            onPressed: () =>
+                ref.read(loadRecoveryProvider).retryNow(also: allFactsProvider),
             child: Text(strings.text('creator.locationRetry')),
           ),
         ],

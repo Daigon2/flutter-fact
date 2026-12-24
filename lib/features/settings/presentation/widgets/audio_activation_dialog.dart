@@ -2,6 +2,8 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/card_with_action.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/settings/application/audio_mode_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -226,6 +228,7 @@ class AudioActivationDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 14;
 
     return Padding(
       padding: overlayPadding,
@@ -287,17 +290,40 @@ class AudioActivationDialog extends ConsumerWidget {
                     // je mit kurzem Text zeigt, sieht ihn.
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      _title(strings),
-                      const SizedBox(height: titleGap),
-                      // `Flexible` und nicht `Expanded`: bei kurzem Text soll der
-                      // Kasten nicht auf die volle Höhe wachsen.
-                      Flexible(
-                        child: SingleChildScrollView(child: _body(strings)),
-                      ),
-                      const SizedBox(height: bodyGap),
-                      _volumeHint(strings),
-                      const SizedBox(height: hintGap),
-                      _buttons(context, ref, strings),
+                      if (isLarge)
+                        // Titel und Hinweis allein füllen dann den Schirm.
+                        // Alles rollt, die Knöpfe bleiben stehen (E-620).
+                        Flexible(
+                          child: CardWithAction(
+                            content: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                _title(strings),
+                                const SizedBox(height: titleGap),
+                                _body(strings),
+                                const SizedBox(height: bodyGap),
+                                _volumeHint(strings),
+                              ],
+                            ),
+                            action: Padding(
+                              padding: const EdgeInsets.only(top: hintGap),
+                              child: _buttons(context, ref, strings),
+                            ),
+                          ),
+                        )
+                      else ...<Widget>[
+                        _title(strings),
+                        const SizedBox(height: titleGap),
+                        // `Flexible` und nicht `Expanded`: bei kurzem Text soll der
+                        // Kasten nicht auf die volle Höhe wachsen.
+                        Flexible(
+                          child: SingleChildScrollView(child: _body(strings)),
+                        ),
+                        const SizedBox(height: bodyGap),
+                        _volumeHint(strings),
+                        const SizedBox(height: hintGap),
+                        _buttons(context, ref, strings),
+                      ],
                     ],
                   ),
                 ),
@@ -314,7 +340,7 @@ class AudioActivationDialog extends ConsumerWidget {
   /// Die Familie steht am Kasten: `fontFamily: 'Nunito, sans-serif'`, also
   /// [FactTypography.emphasis].
   Widget _title(AppStrings strings) {
-    return Text(
+    return WholeWordText(
       strings.text('audio.dialog.title'),
       style: FactTypography.emphasis.copyWith(
         fontSize: 20,
@@ -344,7 +370,7 @@ class AudioActivationDialog extends ConsumerWidget {
   /// bricht lange Zeilen um. Der Text hat zwei `\n\n`, die drei Absätze müssen
   /// erhalten bleiben.
   Widget _body(AppStrings strings) {
-    return Text(
+    return WholeWordText(
       strings.text('audio.dialog.bodyTrue'),
       // Gewicht 600 hat in `FactTypography` keine eigene Rolle, weil
       // `styles.css` dafür keine Klasse führt. Abgeleitet aus `heading`
@@ -403,7 +429,7 @@ class AudioActivationDialog extends ConsumerWidget {
       ),
       child: Padding(
         padding: hintPadding,
-        child: Text(
+        child: WholeWordText(
           '🔊 ${strings.text('audio.dialog.volumeHint')}',
           style: FactTypography.bodyText.copyWith(
             fontSize: 13,
@@ -543,7 +569,7 @@ class _DialogButton extends StatelessWidget {
           ),
           child: Padding(
             padding: padding,
-            child: Text(
+            child: WholeWordText(
               label,
               // `emphasis` ist Nunito 900, das Gewicht des Aktivieren-Knopfes.
               // Abbrechen überschreibt auf 700; auch dafür führt `styles.css`

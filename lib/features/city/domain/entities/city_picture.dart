@@ -78,6 +78,7 @@ final class CityPicture {
     this.original,
     this.requestedCredit,
     this.numberPlatesObscured = false,
+    this.showsWholeCity = true,
   });
 
   /// Kennung und Dateiname ohne Endung: Slug der Stadt und Nummer der Karte.
@@ -106,6 +107,11 @@ final class CityPicture {
 
   /// Ob Autokennzeichen im Bild unkenntlich gemacht sind.
   final bool numberPlatesObscured;
+
+  /// Ob das Bild von oben über die Stadt blickt. Nur dann darf „Blick über
+  /// München“ darauf stehen (J172). Gefragt wird nur beim Bild der
+  /// Willkommenskarte.
+  final bool showsWholeCity;
 
   /// Der Slug der Stadt.
   String get citySlug => id.substring(0, id.lastIndexOf('_'));

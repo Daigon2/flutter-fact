@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:flutter/material.dart';
 
 /// Das bunte Kopfband des Profils, `screen-profil.jsx:1614-1636` (P123):
@@ -159,11 +160,11 @@ class ProfileHeaderBand extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(kicker, style: _kicker),
+                        WholeWordText(kicker, style: _kicker),
                         const SizedBox(height: _titleGap),
                         Semantics(
                           header: true,
-                          child: Text(title, style: _title),
+                          child: WholeWordText(title, style: _title),
                         ),
                       ],
                     ),

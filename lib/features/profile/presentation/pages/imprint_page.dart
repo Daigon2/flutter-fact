@@ -2,6 +2,7 @@ import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/page_back_header.dart';
 import 'package:fact_app/features/profile/domain/imprint_details.dart';
 import 'package:fact_app/services/links/legal_links.dart';
@@ -18,7 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Inhalt nach dem Entwurf `docs/legal/impressum.de.md`. Was dort noch
 /// `[PRÜFEN]` ist (Telefon, Umsatzsteuer, Geschäftsbezeichnung), fehlt hier
-/// bewusst. Die Anschrift steht in [imprintPostalAddress].
+/// bewusst. Die Anschrift steht in [imprintStreetAndCity].
 ///
 /// Alles lässt sich markieren und kopieren ([SelectionArea]), ohne dass jede
 /// Zeile eine eigene Tippfläche wird.
@@ -33,8 +34,8 @@ class ImprintPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
-    final String operatorAndAddress =
-        '$imprintOperatorName\n$imprintPostalAddress';
+    final String address =
+        '$imprintStreetAndCity\n${strings.text('imprint.country')}';
     return Material(
       color: colors.bg,
       child: SafeArea(
@@ -53,7 +54,7 @@ class ImprintPage extends ConsumerWidget {
                   children: <Widget>[
                     _Section(
                       heading: strings.text('imprint.operator'),
-                      body: operatorAndAddress,
+                      body: '$imprintOperatorName\n$address',
                     ),
                     _Section(
                       heading: strings.text('imprint.contact'),
@@ -66,7 +67,7 @@ class ImprintPage extends ConsumerWidget {
                     ),
                     _Section(
                       heading: strings.text('imprint.responsible'),
-                      body: '$imprintOperatorName, $imprintPostalAddress',
+                      body: '$imprintOperatorName, $address',
                     ),
                     _Section(
                       heading: strings.text('imprint.dispute'),
@@ -104,7 +105,7 @@ class _Section extends StatelessWidget {
         children: <Widget>[
           Semantics(
             header: true,
-            child: Text(
+            child: WholeWordText(
               heading,
               style: FactTypography.heading.copyWith(
                 fontSize: 15,
@@ -113,7 +114,7 @@ class _Section extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          WholeWordText(
             body,
             style: FactTypography.bodyText.copyWith(
               fontSize: 15,

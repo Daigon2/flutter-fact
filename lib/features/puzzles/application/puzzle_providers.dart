@@ -1,3 +1,4 @@
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/features/puzzles/domain/entities/puzzle.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/picture_puzzle_repository.dart';
 import 'package:fact_app/features/puzzles/domain/repositories/puzzle_repository.dart';
@@ -28,21 +29,28 @@ typedef FactPuzzlesKey = ({int factId, String languageCode});
 /// eine deutsche Frage unter englischen Knöpfen. Ein Konto gehört nicht dazu,
 /// die Fragen sind für alle gleich.
 ///
-/// Ohne stille Wiederholung, der Bildschirm zeigt den Fehler und einen Knopf.
+/// Der Bildschirm zeigt einen Fehler sofort, mit Knopf; nachgeholt wird er auch
+/// von selbst.
 final factPuzzlesProvider = FutureProvider.autoDispose
     .family<List<Puzzle>, FactPuzzlesKey>(
-      (ref, key) => ref
-          .watch(puzzleRepositoryProvider)
-          .puzzlesOfFact(key.factId, key.languageCode),
-      retry: (int retryCount, Object error) => null,
+      (ref, key) => loadWithRecovery(
+        ref,
+        () => ref
+            .watch(puzzleRepositoryProvider)
+            .puzzlesOfFact(key.factId, key.languageCode),
+      ),
+      retry: leaveToLoadRecovery,
     );
 
 /// Die Bildrätsel eines Fakts (F4), für sich geladen: scheitern sie, bleiben
 /// die anderen spielbar.
 final factPicturePuzzlesProvider = FutureProvider.autoDispose
     .family<List<Puzzle>, FactPuzzlesKey>(
-      (ref, key) => ref
-          .watch(picturePuzzleRepositoryProvider)
-          .picturePuzzlesOfFact(key.factId, key.languageCode),
-      retry: (int retryCount, Object error) => null,
+      (ref, key) => loadWithRecovery(
+        ref,
+        () => ref
+            .watch(picturePuzzleRepositoryProvider)
+            .picturePuzzlesOfFact(key.factId, key.languageCode),
+      ),
+      retry: leaveToLoadRecovery,
     );

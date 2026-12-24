@@ -22,8 +22,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `screen-auth.jsx:907-976` (`NewPasswordScreen`), P40.
 ///
 /// Ohne Zurück-Pfeil, wie in der Quelle: wer jetzt nicht will, nimmt
-/// „Später“. Speichern und „Später“ führen beide auf die Karte
-/// (`app.jsx:1903`).
+/// „Später“. Beides führt auf die Karte (`app.jsx:1903`), nach dem Speichern
+/// aber erst, wenn die Bestätigung gelesen ist (P121, E-564).
 class NewPasswordPage extends ConsumerStatefulWidget {
   /// Erzeugt den Bildschirm.
   const NewPasswordPage({required this.onDone, super.key});
@@ -66,6 +66,9 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
 
   bool _visible = false;
 
+  /// Das neue Passwort liegt beim Server.
+  bool _saved = false;
+
   @override
   void dispose() {
     _password.dispose();
@@ -80,11 +83,14 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
     if (!mounted) {
       return;
     }
-    if (saved) {
-      _leave();
-    } else {
+    if (!saved) {
       revealAuthMessage(_message);
+      return;
     }
+    // Erst sagen, dass es geklappt hat (P121, E-564). Der Merker bleibt so
+    // lange stehen, sonst schickte die Weiche im Router gleich zur Karte.
+    FocusScope.of(context).unfocus();
+    setState(() => _saved = true);
   }
 
   /// Erst den Merker löschen, dann gehen: solange er steht, schickt die
@@ -105,14 +111,34 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
       bottomInset: NewPasswordPage.bottomInset,
       children: <Widget>[
         const AuthHeader(onBack: null),
-        AuthHero(
-          kicker: strings.text('auth.newPw.kicker'),
-          title: strings.text('auth.newPw.title'),
-          body: strings.text('auth.newPw.body'),
-          titleFontSize: NewPasswordPage.titleFontSize,
-          padding: NewPasswordPage.heroPadding,
+        Semantics(
+          liveRegion: _saved,
+          child: AuthHero(
+            kicker: strings.text('auth.newPw.kicker'),
+            title: strings.text(
+              _saved ? 'auth.newPw.doneTitle' : 'auth.newPw.title',
+            ),
+            body: strings.text(
+              _saved ? 'auth.newPw.doneBody' : 'auth.newPw.body',
+            ),
+            titleFontSize: NewPasswordPage.titleFontSize,
+            padding: NewPasswordPage.heroPadding,
+          ),
         ),
-        _form(strings, colors, saving),
+        if (_saved)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: NewPasswordPage.formHorizontalPadding,
+            ),
+            child: PrimaryButton(
+              label: strings.text('app.broken.toMap'),
+              onPressed: _leave,
+              padding: const EdgeInsets.all(15),
+              fontSize: 17,
+            ),
+          )
+        else
+          _form(strings, colors, saving),
       ],
     );
   }

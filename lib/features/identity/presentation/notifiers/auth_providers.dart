@@ -1,4 +1,5 @@
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/diagnostics/diagnostics_providers.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
@@ -48,9 +49,10 @@ final ownUsernameProvider = FutureProvider.autoDispose.family<String?, String>((
   ref,
   String userId,
 ) async {
-  final String? name = await ref
-      .watch(authRepositoryProvider)
-      .ownUsername(userId);
+  final String? name = await loadWithRecovery(
+    ref,
+    () => ref.watch(authRepositoryProvider).ownUsername(userId),
+  );
   // P117, E-330. Nicht mehr nach dem Abmelden: das Löschen am Gerät lief dann
   // schon.
   if (ref.mounted && ref.read(authSessionProvider).userId == userId) {
@@ -60,7 +62,7 @@ final ownUsernameProvider = FutureProvider.autoDispose.family<String?, String>((
     );
   }
   return name;
-});
+}, retry: leaveToLoadRecovery);
 
 /// Der zuletzt bekannte Name je Konto. Die Komposition setzt den
 /// Gerätespeicher ein.

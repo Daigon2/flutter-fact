@@ -330,6 +330,8 @@ class CityOrbView extends ConsumerWidget {
           params: <String, String>{'city': orb.name, 'stories': stories},
         );
     return Semantics(
+      container: true,
+      onTap: onTap,
       button: true,
       label: label,
       excludeSemantics: true,

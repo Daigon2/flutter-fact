@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/city_pictures.dart';
@@ -276,8 +277,8 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
                       child: _readerButtons(strings),
                     ),
                     Positioned(
-                      top: 20,
-                      right: 12,
+                      top: 20 - CityIntroCloseButton.tapInset,
+                      right: 12 - CityIntroCloseButton.tapInset,
                       child: CityIntroCloseButton(
                         key: CityIntroStory.closeKey,
                         label: strings.text('common.close'),
@@ -330,7 +331,7 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
     if (_index == 0) {
       // Nicht für Bildschirmleser: dort gibt es eigene Knöpfe.
       return ExcludeSemantics(
-        child: Text(
+        child: WholeWordText(
           strings.text('cityintro.tapHint'),
           textAlign: TextAlign.center,
           style: FactTypography.bodyText.copyWith(
@@ -358,7 +359,7 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
           if (count > 0)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
+              child: WholeWordText(
                 strings
                     .text(
                       count == 1 ? 'daily.intro.countOne' : 'daily.intro.count',
@@ -406,6 +407,7 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
         child: _index == 0
             ? const SizedBox.expand()
             : Semantics(
+                container: true,
                 button: true,
                 label: strings.text('common.back'),
                 onTap: _previous,
@@ -416,6 +418,7 @@ class _CityIntroStoryState extends ConsumerState<CityIntroStory> {
         child: _index == _cards.length - 1
             ? const SizedBox.expand()
             : Semantics(
+                container: true,
                 button: true,
                 label: strings.text('tour.v3.next'),
                 onTap: _next,
@@ -464,14 +467,14 @@ class _StoryText extends StatelessWidget {
             Wrap(
               spacing: 10,
               children: <Widget>[
-                Text(
+                WholeWordText(
                   (chapter?.inLanguage(language) ??
                           strings.text('cityintro.welcomeEyebrow'))
                       .toUpperCase(),
                   style: eyebrow,
                 ),
                 if (number != null)
-                  Text(
+                  WholeWordText(
                     '· $number',
                     style: eyebrow.copyWith(
                       color: colors.mute,
@@ -494,7 +497,7 @@ class _StoryText extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
+            WholeWordText(
               card.body.inLanguage(language),
               style: FactTypography.bodyText.copyWith(
                 fontSize: 15,

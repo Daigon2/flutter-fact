@@ -49,6 +49,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Dieser Link ist abgelaufen oder wurde schon benutzt. Gib deine E-Mail ein und tippe auf „Vergessen?“, dann bekommst du einen neuen.',
     'auth.resetLink.otherDevice':
         'Öffne den Link auf dem Handy, auf dem du ihn angefordert hast. Oder gib hier deine E-Mail ein und tippe auf „Vergessen?“.',
+    // Nach dem Speichern des neuen Passworts (P121, E-564).
+    'auth.newPw.doneTitle': 'Dein neues Passwort gilt',
+    'auth.newPw.doneBody':
+        'Melde dich ab jetzt überall damit an. Auf diesem Handy bist du schon angemeldet.',
     // Bestätigungsmail noch einmal senden (P117, J112). Die PWA kennt den Knopf
     // nicht. „Wenn …“ mit Absicht: der Server verrät nicht, ob es das Konto
     // gibt.
@@ -79,8 +83,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // stimmt das nicht.
     'map.coinsWithAccount':
         'Coins bekommst du für jede Geschichte, die du vor Ort mit deinem '
-        'Konto sammelst. Du gibst sie für Tipps bei Rätseln und im Kiosk im '
-        'Profil aus. Coins sind Spielgeld, kein echtes Geld.',
+        'Konto sammelst, und für gelöste Rätsel. Ausgeben kannst du sie im '
+        'Kiosk im Profil. Coins sind Spielgeld, kein echtes Geld.',
     'map.coinsGuest':
         'Coins bekommst du erst mit einem Konto. Was du bis dahin sammelst, '
         'nimmst du mit, nachträglich gibt es dafür aber keine Coins. Coins '
@@ -138,6 +142,15 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'audio.player.next': 'Nächste Geschichte',
     'audio.player.noVoice':
         'Das Vorlesen klappt gerade nicht. Vielleicht fehlt deinem Handy die Stimme für diese Sprache.',
+    // Stimmen ohne Namen (P121, E-558). Android meldet nur Kennungen.
+    'audio.voice.numbered': 'Stimme {n}',
+    'audio.voice.online': 'nur online',
+    'audio.voice.accent.AT': 'österreichisch',
+    'audio.voice.accent.CH': 'schweizerisch',
+    'audio.voice.accent.GB': 'britisch',
+    'audio.voice.accent.US': 'amerikanisch',
+    'audio.voice.accent.AU': 'australisch',
+    'audio.voice.accent.IN': 'indisch',
     'audio.beacon.near': '{titel}, {distance} Meter, auf {clock} Uhr.',
     'audio.dialog.bodyTrue':
         'Lass dir die Geschichten vorlesen, statt auf den Bildschirm zu schauen. Auch für blinde und sehbehinderte Menschen gemacht. Kommst du einer Sehenswürdigkeit nahe, hörst du einen Hinweiston und ihren Namen. Öffnest du die Geschichte, liest die App sie dir vor.\n\nTipp für blinde Nutzer: Schalte zusätzlich den Screen-Reader deines Geräts ein (VoiceOver beim iPhone, TalkBack bei Android).\n\nIm Profil kannst du den Modus jederzeit wieder ausschalten.',
@@ -151,19 +164,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Unten bei „{tabHunt}“ startest du eine Schnitzeljagd durch die Stadt.',
     // Standort-Erklärkarte (P47, J13). Ersetzt `map.locPrime.body` der PWA,
     // der mit „Er bleibt auf deinem Gerät.“ endet. Das stimmt nicht (E-85):
-    // `collect_fact` bekommt Breite und Länge. Wer den Standort an einer
-    // weiteren Stelle verschickt, muss diesen Satz vorher ändern.
+    // `collect_fact` bekommt Breite und Länge.
     //
-    // P83 (E-238): Janeks Satz aus J13 sagte „nur beim Sammeln … nicht
-    // gespeichert“. Der Creator schickt den Standort aber mit jeder
-    // Geschichte, und dort wird er gespeichert.
-    //
-    // P41: der Fußweg ist der dritte Fall. Der Satz nennt dieselben Fälle wie
-    // Abschnitt 4 der Datenschutzerklärung, und zwar immer: iOS zeigt ihn
-    // wörtlich in der Systemabfrage, und die kennt nur einen festen Text.
-    // Vorläufig, J84.
-    'map.locPrime.bodyTrue':
-        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht. Beim Sammeln prüfen wir damit, ob du vor Ort bist. Solange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet. Eine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
+    // J173: auf der Karte und in der Systemabfrage von iOS steht der kurze
+    // Text, der lange hinter dem Link. Die drei Dateien in `ios/Runner/` tragen
+    // `map.locPrime.short` wörtlich, `release_config_test.dart` prüft es.
+    'map.locPrime.short':
+        'FACT zeigt dir Geschichten in deiner Nähe und prüft beim Sammeln, ob du vor Ort bist. Dafür braucht die App deinen Standort.',
+    'map.locPrime.detailsLink': 'Was mit deinem Standort passiert',
+    // Alle Fälle, in denen der Standort den Server erreicht, dieselben wie in
+    // Abschnitt 4 der Datenschutzerklärung: Sammeln, Fußweg (P41), eigene
+    // Geschichte (P83, E-238). Wer den Standort an einer weiteren Stelle
+    // verschickt, muss diesen Text vorher ändern. Vorläufig, J84.
+    'map.locPrime.details':
+        'Damit FACT dir zeigt, was um dich herum passiert ist, braucht die App deinen Standort. FACT bekommt ihn nur, wenn du etwas tust, das ihn braucht.\n\nBeim Sammeln prüfen wir damit, ob du vor Ort bist.\n\nSolange du dir mit „Weg zeigen“ einen Weg anzeigen lässt, geht er über unseren Server an den Dienst openrouteservice, der den Fußweg berechnet.\n\nEine Geschichte, die du selbst einreichst, speichern wir mit ihrem Ort. Das ist dein Standort, wenn du keine andere Stelle auf der Karte wählst.',
     // Tutorial, Schritt 4 nur über das Reisebuch (P47, J10).
     'tour.journal.body':
         'Im Reisebuch findest du jede Geschichte wieder, die du gesammelt hast.',
@@ -176,6 +190,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // J23 in `docs/rebuild/fragen.md`.
     'ranking.points.one': '{n} Punkt',
     'ranking.points.other': '{n} Punkte',
+    // P121, E-636: wofür es Punkte gibt, stand nirgends.
+    'ranking.pointsNote':
+        'Jede gesammelte Geschichte bringt {n} Punkte, Rätsel keine.',
+    'ranking.weekNote':
+        'Jeden Montag beginnt die Woche für alle wieder bei null.',
     'ranking.failed':
         'Die Rangliste lässt sich gerade nicht laden. Prüf deine Verbindung.',
     'ranking.cardGone': 'Diese Person steht nicht mehr in der Rangliste.',
@@ -212,6 +231,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Noch ist keine Stadt freigeschaltet. Schau bald wieder vorbei.',
     'map.cities.failed':
         'Die Städte lassen sich gerade nicht laden. Prüf deine Verbindung.',
+    // P121, E-553: Hinweis auf der leeren Karte. Die PWA sagte dazu nichts.
+    'map.stories.failed':
+        'Die Geschichten laden gerade nicht. Sobald es wieder geht, kommen sie von selbst.',
     // Karte zum Ballon, Entscheidung E2: gesammelt wird erst unter 50 m
     // und mit GPS-Genauigkeit bis 30 m (`collect_fact`). Die PWA sammelt
     // bei 150 m und hat für diese Lage keinen Text. Eigener Wortlaut nach
@@ -225,6 +247,11 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // vorläufig.
     'map.teaser.collected':
         'Schon gesammelt. Vor Ort kannst du die Geschichte wieder öffnen.',
+    // Ein Ballon in der Nähe, nur für Vorleser (P121, E-616). Dahinter steht,
+    // was auch auf der Karte zum Ballon steht. Wortlaut vorläufig.
+    'map.balloon.label': 'Geschichte: {category}, {distance}, {state}',
+    'map.balloon.collected': 'schon gesammelt',
+    'map.balloon.open': 'noch nicht gesammelt',
     // Wie weit der gezeigte Weg noch ist (P41). Die PWA sagt nicht, dass ihre
     // Zahl die Luftlinie ist, auch neben einem Fußweg nicht.
     'map.way.onFoot': '{distance} zu Fuß',
@@ -246,26 +273,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Erlaubt sind nur a bis z, Ziffern und der Unterstrich.',
     'username.problem.short': 'Mindestens 3 Zeichen.',
     'signup.errUsernameMissing': 'Bitte gib einen Benutzernamen ein.',
+    // Die Suche nach der Heimatstadt ging leer aus (P121, E-562).
+    'signup.cityMissing':
+        'Diese Stadt ist noch nicht dabei. FACT gibt es bisher in {cities}. Du kannst das Feld auch leer lassen.',
+    'signup.cityMissingMany':
+        'Diese Stadt ist noch nicht dabei. FACT gibt es bisher in {n} Städten. Du kannst das Feld auch leer lassen.',
     'signup.errUsernameChecking':
         'Der Benutzername wird noch geprüft. Versuch es gleich noch einmal.',
     'signup.errUsername':
         'Der Benutzername passt noch nicht. Der Grund steht am Feld.',
-    // Die Aktennummer im Kopfbereich der Fakt-Akte,
-    // `screen-fact.jsx:367`: `Akte #{fact.nr || fact.id}`. Der Text steht
-    // dort wörtlich im JSX und nicht in `translations.jsx`, also kein
-    // `t()`-Aufruf und kein Schlüssel.
-    //
-    // Die Quelle hat nur diese eine Fassung und zeigt sie auch im
-    // englischen Modus deutsch. Der Neubau nicht: ein hartcodierter
-    // deutscher Text der Quelle ist ein Defekt und keine Vorlage (E-61),
-    // die englische Karte trägt „File #{nr}". Bekommt die PWA den
-    // Schlüssel selbst, meldet `tool/generate_i18n.dart` es und beide
-    // Einträge fallen ersatzlos weg.
-    //
-    // Der Platzhalter heißt `{nr}` wie die Spalte `facts.nr`, aus der der
-    // Wert im Regelfall kommt. Ist sie leer, setzt die Aufrufstelle die
-    // Kennung ein, wie `|| fact.id` in der Quelle.
-    'fact.fileNumber': 'Akte #{nr}',
+    // Der Kopf einer Geschichte ohne eigenes Bild (J172). Die Zeile sagt, was
+    // das Foto zeigt, damit es niemand für ein Bild des Ortes hält.
+    'fact.head.viewOver': 'Blick über {city}',
+    'fact.head.photoOf': 'Foto aus {city}',
+    // Nur für Bildschirmleser.
+    'fact.head.pictureLabel': 'Bild: {what}',
 
     // ── Rätsel-Sheet, `puzzle-sheet.jsx` ───────────────────────────────
     //
@@ -341,6 +363,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'puzzle.hint.next': 'Noch einen Tipp anzeigen',
     'puzzle.hint.lowersReward':
         'Jeder Tipp senkt deine Belohnung um {n} Coins.',
+    // P121, E-636: der Betrag, von dem abgezogen wird.
+    'puzzle.hint.fullReward': 'Ohne Tipp bringt dir das Rätsel {n} Coins.',
+    // P121, E-637: nach einem Neustart, wenn schon einer verbraucht ist.
+    'puzzle.oneTryLeft': 'Du hast noch einen Versuch.',
     'puzzle.hint.buy': 'Tipp anzeigen (🪙 {price})',
     'puzzle.hint.none': 'Zu diesem Rätsel gibt es keinen Tipp.',
     'puzzle.hint.priceChanged':
@@ -482,13 +508,20 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.name.teamplayer': 'Teamspieler',
     'medal.name.earlybird': 'Frühaufsteher',
     'medal.name.nightowl': 'Nachteule',
-    'medal.unit.collector': 'Geschichten',
-    'medal.unit.globetrotter': 'Städte mit 10+ Geschichten',
-    'medal.unit.riddler': 'Rätsel ohne große Hinweise',
-    'medal.unit.walker': 'km mit FACT',
-    'medal.unit.teamplayer': 'Gruppenrunden',
-    'medal.unit.earlybird': 'Geschichten vor 8 Uhr',
-    'medal.unit.nightowl': 'Geschichten nach 22 Uhr',
+    'medal.unit.collector.one': 'Geschichte',
+    'medal.unit.collector.other': 'Geschichten',
+    'medal.unit.globetrotter.one': 'Stadt mit 10+ Geschichten',
+    'medal.unit.globetrotter.other': 'Städte mit 10+ Geschichten',
+    'medal.unit.riddler.one': 'Rätsel ohne große Hinweise',
+    'medal.unit.riddler.other': 'Rätsel ohne große Hinweise',
+    'medal.unit.walker.one': 'km mit FACT',
+    'medal.unit.walker.other': 'km mit FACT',
+    'medal.unit.teamplayer.one': 'Gruppenrunde',
+    'medal.unit.teamplayer.other': 'Gruppenrunden',
+    'medal.unit.earlybird.one': 'Geschichte vor 8 Uhr',
+    'medal.unit.earlybird.other': 'Geschichten vor 8 Uhr',
+    'medal.unit.nightowl.one': 'Geschichte nach 22 Uhr',
+    'medal.unit.nightowl.other': 'Geschichten nach 22 Uhr',
     'medal.tier.bronze': 'Bronze',
     'medal.tier.silver': 'Silber',
     'medal.tier.gold': 'Gold',
@@ -501,6 +534,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Hier zählen nur Geschichten, die du mit deinem Konto und mit Netz '
         'gesammelt hast. Deshalb kann die Zahl kleiner sein als in deinem '
         'Buch.',
+    // P121, E-635: die Grenzen aus `private.medal_values`, Ortszeit der
+    // Stadt.
+    'medal.earlybirdNote':
+        'Es zählt die Uhr der Stadt, in der du sammelst: von Mitternacht bis '
+        '8 Uhr.',
+    'medal.nightowlNote':
+        'Es zählt die Uhr der Stadt, in der du sammelst: von 22 Uhr bis '
+        'Mitternacht.',
     'medal.loadFailed':
         'Die Medaillen ließen sich nicht laden. Hast du gerade Netz?',
     // P62: die Vitrine speichert auf dem Server und kann scheitern; die PWA
@@ -519,6 +560,18 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.hint.title': 'Hier weiß ich was',
     'creator.hint.body':
         'Kennst du die Geschichte hinter einem Ort? Schreib sie auf.',
+    // P121: ein angefangener Entwurf, Absagen des Servers.
+    'creator.hint.draftTitle': 'Noch nicht abgeschickt',
+    'creator.hint.draft':
+        'Deine Geschichte „{title}“ wartet auf dich. Schreib sie zu Ende.',
+    'creator.hint.draftUntitled':
+        'Deine angefangene Geschichte wartet auf dich. Schreib sie zu Ende.',
+    'creator.tooShort':
+        'Deine Geschichte ist noch zu kurz zum Senden. Erzähl ein bisschen '
+        'mehr.',
+    'creator.limitReached':
+        'Heute hast du schon viele Geschichten geschickt. Diese bleibt hier '
+        'gespeichert, schick sie morgen ab.',
     'creator.submitFailed':
         'Das Senden hat nicht geklappt. Dein Entwurf bleibt gespeichert, '
         'versuch es gleich noch einmal.',
@@ -585,6 +638,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.write.placeholder': 'Schreib es so, wie du es erzählen würdest.',
     'creator.write.start': 'Ein paar ehrliche Sätze reichen.',
     'creator.write.missing': 'Noch ein, zwei Sätze, dann geht es weiter.',
+    'creator.write.care':
+        'Bitte keine Telefonnummern oder Adressen von Privatleuten, und stell '
+        'niemanden bloß.',
     'creator.write.next': 'Weiter',
     'creator.name.question': 'Wie heißt deine Geschichte?',
     'creator.name.placeholder': 'z. B. Das Klavier im Hof',
@@ -593,6 +649,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.name.sourcePlaceholder': 'Selbst erlebt, von Oma, aus einem Buch',
     'creator.name.sourceShown':
         'Deine Antwort steht später als Quelle bei der Geschichte.',
+    'creator.name.language': 'In welcher Sprache ist sie geschrieben?',
     'creator.name.balloon': 'Welcher Ballon passt?',
     'creator.name.balloonOpen': 'Lass es offen, dann wählt die Redaktion.',
     'creator.name.missing': 'Ein Titel fehlt noch.',
@@ -605,8 +662,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.sent.tag': 'Wird geprüft',
     'creator.sent.title': 'Deine Geschichte ist unterwegs.',
     'creator.sent.body':
-        'Als Nächstes liest sie die Redaktion. Den Stand findest du unter '
-        '„Meine Geschichten“ im Reisebuch.',
+        'Unsere Redaktion liest sie als Nächstes. Danach erscheint sie auf der '
+        'Karte, oder sie kommt mit einem Hinweis zu dir zurück. Was daraus '
+        'wurde, steht im Reisebuch unter „Meine Geschichten“. Eine Nachricht '
+        'bekommst du nicht.',
     'creator.sent.earlier':
         'Schon das erste Senden hatte geklappt, und die Redaktion hat sie '
         'inzwischen freigegeben, in der früheren Fassung. Was du danach geändert '
@@ -671,6 +730,12 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.state.rejected':
         'Noch passt etwas nicht. Überarbeite sie und schick sie wieder ab.',
     'creator.state.withdrawn': 'Sie wird nicht mehr geprüft.',
+    'creator.state.live': 'So steht sie auf der Karte.',
+    'creator.state.edited':
+        'So steht sie auf der Karte. Die Redaktion hat den Text etwas geändert.',
+    'creator.state.takenDown':
+        'Die Redaktion hat sie heruntergenommen. Wer sie schon gesammelt hat, '
+        'kann sie weiter lesen.',
     // P111: der Name an der Geschichte und was eine Freigabe bringt.
     'creator.byline.label': 'Mit meinem Namen',
     'creator.byline.off': 'Ohne Namen',
@@ -701,6 +766,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryDraft': 'Nicht abgeschickt',
     'wallet.myStoryRejected': 'Zurück an dich',
     'wallet.myStoryWithdrawn': 'Zurückgezogen',
+    'wallet.myStoryTakenDown': 'Nicht mehr auf der Karte',
     'wallet.myStoriesFailed':
         'Deine Geschichten ließen sich nicht laden. Hast du gerade Netz?',
     // P44b: der Kiosk kauft auf dem Server. Die PWA bucht im Gerät, kennt
@@ -797,6 +863,16 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Das E-Mail-Programm ließ sich nicht öffnen. Schreib uns bitte an {address}.',
     'profil.deleteMailSubject': 'Konto löschen',
     'profil.deleteMailBody': 'Bitte löscht mein FACT-Konto.\n\nMein Username: ',
+    // Was beim Abmelden verloren geht, weil es nur am Gerät liegt (P121,
+    // E-634). Vorläufig, Frage J200.
+    'profil.signOutLoses':
+        'Das liegt nur auf diesem Handy und wird beim Abmelden gelöscht:',
+    'profil.signOutLoses.streak.one': 'deine Lese-Serie ({n} Tag)',
+    'profil.signOutLoses.streak.other': 'deine Lese-Serie ({n} Tage)',
+    'profil.signOutLoses.hunt': 'deine offene Schnitzeljagd',
+    'profil.signOutLoses.trip.one': 'deine Reiseliste ({n} Stadt)',
+    'profil.signOutLoses.trip.other': 'deine Reiseliste ({n} Städte)',
+    'profil.signOutLoses.draft': 'die Geschichte, die du gerade schreibst',
     // P90: Mindestalter 16 bei der Registrierung (J69). Die PWA fragt das
     // Alter nicht ab (E-242). Vorläufig, Frage J82.
     'signup.ageConfirm': 'Ich bin mindestens 16 Jahre alt.',
@@ -818,6 +894,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.spam': 'Werbung oder Spam',
     'moderation.reason.personal_data': 'Private Angaben über andere',
     'moderation.reason.impersonation': 'Gibt sich als jemand anderes aus',
+    'moderation.reason.incorrect': 'Das stimmt nicht',
     'moderation.reason.other': 'Etwas anderes',
     'moderation.detailsLabel': 'Was sollen wir noch wissen? (freiwillig)',
     'moderation.send': 'Melden',
@@ -1101,6 +1178,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.licenses': 'Open-Source-Lizenzen',
     'profil.version': 'Version {version}',
     'imprint.operator': 'Angaben gemäß § 5 DDG',
+    'imprint.country': 'Deutschland',
     'imprint.contact': 'Kontakt',
     'imprint.email': 'E-Mail: {address}',
     'imprint.responsible':
@@ -1561,6 +1639,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'This link has expired or was already used. Enter your email and tap “Forgot?” to get a new one.',
     'auth.resetLink.otherDevice':
         'Open the link on the phone where you requested it, or enter your email here and tap “Forgot?”.',
+    'auth.newPw.doneTitle': 'Your new password is set',
+    'auth.newPw.doneBody':
+        'Use it to sign in from now on. You’re already signed in on this phone.',
     'login.confirmResend': 'Send the email again',
     'login.confirmResendWait': 'Send again in {n} s',
     'login.confirmResent':
@@ -1570,8 +1651,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'login.confirmResendNetwork':
         'The server didn’t answer. Are you online? If so, try again.',
     'collect.offlineHint':
-        'Without a connection, this goes into your travel book, but earns no coins.',
-    'fact.collectPlain': '✓ Collect fact',
+        'Without a connection, this goes into your travel book but doesn’t earn any coins.',
+    'fact.collectPlain': '✓ Collect story',
     'standing.unknownAria': '{what}: not known yet',
     'standing.stale':
         'Couldn’t refresh just now. These are your numbers from last time.',
@@ -1579,17 +1660,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'map.coinsUnknownAria': 'Coins: not known yet. Tap for an explanation',
     'map.levelUnknownAria': 'Level not known yet',
     'map.coinsWithAccount':
-        'You earn coins for every story you collect on the spot with your '
-        'account. Spend them on puzzle hints and in the kiosk in your '
-        'profile. Coins are play money, not real money.',
+        'You earn coins for every story you collect on the spot with your account, and for solving puzzles. Spend them in the shop in your profile. Coins are play money, not real money.',
     'map.coinsGuest':
-        'You only earn coins with an account. What you collect until then '
-        'comes with you, but it won’t earn coins afterwards. Coins are play '
-        'money, not real money.',
+        'You only earn coins with an account. Anything you collect before that moves over with you, but it won’t earn any coins. Coins are play money, not real money.',
     'level.guestNote':
         'Your level only goes up when you collect with an account.',
     'map.levelPop.unknown':
-        'Your level hasn’t loaded yet. The app needs a moment online for that.',
+        'Your level hasn’t loaded yet. The app needs to be online for a moment.',
     'kiosk.balanceUnknown': 'We can’t tell how many coins you have right now.',
     'kiosk.coinLine.one': 'You have {n} coin.',
     'kiosk.coinLine.other': 'You have {n} coins.',
@@ -1597,8 +1674,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'kiosk.coinAria.other': 'Balance: {n} coins',
     'kiosk.missingOne': 'You need 1 more coin. Collect one more story.',
     'profil.guestBenefits':
-        'The leaderboard, medals, coins and writing your own stories need a '
-        'free account. Everything you’ve collected comes with you.',
+        'You need a free account for the leaderboard, medals, coins and writing your own stories. Everything you’ve collected moves over with you.',
     'profil.nextLevel': 'Next level: {name}',
     'cat.unknown': 'Other',
     'app.broken.title': 'Something went wrong here',
@@ -1618,32 +1694,46 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'audio.player.next': 'Next story',
     'audio.player.noVoice':
         "Reading aloud isn't working right now. Your phone may not have a voice for this language.",
-    'audio.beacon.near': "{titel}, {distance} meters, at {clock} o'clock.",
+    'audio.voice.numbered': 'Voice {n}',
+    'audio.voice.online': 'online only',
+    'audio.voice.accent.AT': 'Austrian',
+    'audio.voice.accent.CH': 'Swiss',
+    'audio.voice.accent.GB': 'British',
+    'audio.voice.accent.US': 'American',
+    'audio.voice.accent.AU': 'Australian',
+    'audio.voice.accent.IN': 'Indian',
+    'audio.beacon.near': "{titel}, {distance} metres, at {clock} o'clock.",
     'audio.dialog.bodyTrue':
-        "Have the stories read to you instead of looking at the screen. Also made for blind and visually impaired people. When you get close to a landmark, you will hear a tone and its name. Open the story and the app reads it to you.\n\nTip for blind users: also turn on your device's screen reader (VoiceOver on iPhone, TalkBack on Android).\n\nYou can switch this mode off in your profile at any time.",
+        'Have the stories read to you instead of looking at the screen. It’s also designed for blind and partially sighted people. When you get close to a landmark, you’ll hear a tone and its name. Open the story and the app reads it to you.\n\nTip for blind users: turn on your phone’s screen reader too (VoiceOver on iPhone, TalkBack on Android).\n\nYou can turn this mode off in your profile at any time.',
     'challenge.hero.descSolo':
-        'Crack the clues, solve riddles on the spot and collect facts as you go.',
+        'Crack the clues, solve puzzles on the spot and collect stories as you go.',
     'tour.hunt.title': 'Scavenger hunt',
     'tour.hunt.body':
         'Tap “{tabHunt}” at the bottom to start a scavenger hunt through the city.',
-    'map.locPrime.bodyTrue':
-        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it. When you collect a story, we use it to check that you are really there. While you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route. A story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
+    'map.locPrime.short':
+        'FACT shows you stories nearby and checks that you’re there when you collect one. For that, the app needs your location.',
+    'map.locPrime.detailsLink': 'What happens with your location',
+    'map.locPrime.details':
+        'To show you what happened right where you are standing, FACT needs your location. FACT only receives it when you do something that needs it.\n\nWhen you collect a story, we use it to check that you are really there.\n\nWhile you have FACT show you the way to a story, it goes through our server to openrouteservice, a service that works out the walking route.\n\nA story you submit yourself is saved with its place. That is your location unless you pick a different spot on the map.',
     'tour.journal.body':
-        'Your Travel Book keeps every story you\'ve collected.',
+        'Your travel book keeps every story you\'ve collected.',
     'challenge.hotspot.noCityHere':
         'FACT isn\'t here yet. Move the map to one of our cities and start there.',
     'ranking.points.one': '{n} point',
     'ranking.points.other': '{n} points',
+    'ranking.pointsNote':
+        'Every story you collect earns {n} points. Puzzles don’t earn any.',
+    'ranking.weekNote': 'Every Monday the weekly list starts again from zero.',
     'ranking.failed':
         "We can't load the leaderboard right now. Check your connection.",
     'ranking.cardGone': 'This person is no longer on the leaderboard.',
     'ranking.showMe': 'Show me on the leaderboard',
     'profil.deleteLosses':
-        "You'll also lose your collection, saved facts, coins, level, medals and riddle answers, along with any stories that aren't published yet.",
+        "You'll also lose your collection, saved stories, coins, level, medals and puzzle answers, along with any stories that aren't published yet.",
     'profil.deleteKept':
         'Stories of yours that are already published stay in the app, with nothing pointing to you.',
     'profil.deleteUnderstood': 'I know that nobody can bring my account back.',
-    'profil.deleteRunning': 'Deleting your account …',
+    'profil.deleteRunning': 'Deleting your account…',
     'profil.deleteDoneTitle': 'Your account is deleted',
     'profil.deleteDoneBody':
         'Nothing from it is left on this device either. You can keep using FACT as a guest.',
@@ -1656,61 +1746,69 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.deleteUnknownBody':
         'The connection dropped before we got an answer. Your account may already be deleted, or it may not. We check as soon as you open the app again while online. You can also try again right away.',
     'map.cities.titleUnknown': 'Our cities',
-    'map.cityOrb.aria': '{city}, {stories}. Tap to fly there',
+    'map.cityOrb.aria': '{city}, {stories}. Tap to go there',
     'map.cities.empty': 'No city is live yet. Check back soon.',
     'map.cities.failed':
         "We can't load the cities right now. Check your connection.",
+    'map.balloon.label': 'Story: {category}, {distance}, {state}',
+    'map.balloon.collected': 'already collected',
+    'map.balloon.open': 'not collected yet',
+    'map.stories.failed':
+        "We can't load the stories right now. They'll appear as soon as the connection is back.",
     // Siehe den deutschen Eintrag `map.teaser.gpsTooInaccurate`.
     'map.teaser.gpsTooInaccurate':
-        'GPS not precise enough yet. Wait a moment or step into the open.',
+        'GPS isn’t precise enough yet. Wait a moment or step out into the open.',
     'map.teaser.collected':
         'Already collected. Once you’re there, you can open the story again.',
     'map.way.onFoot': '{distance} on foot',
     'map.way.beeline': '{distance} as the crow flies',
     // Siehe den deutschen Eintrag `username.hintOnce`.
     'username.hintOnce':
-        'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
+        'Shown on the leaderboard, 3 to 24 characters. It can’t be changed later.',
     'username.problem.space':
         'You can’t use a space here, but an underscore is fine.',
     'username.problem.characters':
         'Only a to z, digits and the underscore are allowed.',
     'username.problem.short': 'At least 3 characters.',
     'signup.errUsernameMissing': 'Please enter a username.',
+    'signup.cityMissing':
+        'That city isn’t included yet. So far, FACT is in {cities}. You can also leave this empty.',
+    'signup.cityMissingMany':
+        'That city isn’t included yet. So far, FACT is in {n} cities. You can also leave this empty.',
     'signup.errUsernameChecking':
         'We’re still checking that username. Please try again in a moment.',
     'signup.errUsername':
         'That username doesn’t work yet. You’ll find the reason next to the '
         'field.',
-    // Übersetzt, obwohl die Quelle auch hier deutsch zeigt: siehe den
-    // deutschen Eintrag `fact.fileNumber` (E-61).
-    'fact.fileNumber': 'File #{nr}',
-    'puzzle.section.title': 'Riddles for this place',
+    'fact.head.viewOver': 'View over {city}',
+    'fact.head.photoOf': 'Photo of {city}',
+    'fact.head.pictureLabel': 'Picture: {what}',
+    'puzzle.section.title': 'Puzzles for this place',
     'puzzle.signInHint':
-        'With an account you can solve riddles and earn coins.',
-    'puzzle.checking': 'Checking …',
+        'With an account you can solve puzzles and earn coins.',
+    'puzzle.checking': 'Checking…',
     'puzzle.wrongFinal': 'Sorry, that’s not it.',
     'puzzle.lockedToday': 'You can try again from {time} today.',
     'puzzle.lockedTomorrow': 'You can try again from {time} tomorrow.',
     'puzzle.lockedUnknown':
         'You’ve used up your tries. You can guess again tomorrow.',
     'puzzle.alreadySolved':
-        'You had already solved this one. It only pays coins once.',
+        'You’ve already solved this one. It only earns coins once.',
     'puzzle.outdated':
-        'This riddle has just been revised. Here is the new version, and '
-        'your try doesn’t count.',
-    'puzzle.gone': 'This riddle isn’t available right now.',
+        'This puzzle has just been updated. Here’s the new version. Your last try doesn’t count.',
+    'puzzle.gone': 'This puzzle isn’t available right now.',
     'puzzle.picture.loading': 'Loading the picture',
     'puzzle.picture.failed':
         'The picture won’t load right now. You can answer once it’s here.',
     'puzzle.picture.needsSight':
-        'You can solve this riddle only if you can see the picture.',
+        'You need to be able to see the picture to solve this puzzle.',
     'puzzle.type.spot': 'Find the spot',
     'puzzle.spot.howTo': 'Tap the spot. Use two fingers to zoom in.',
     'puzzle.spot.confirm': 'It’s here',
     'puzzle.spot.useList': 'Choose from a list instead',
     'puzzle.spot.usePicture': 'Tap the picture instead',
     'puzzle.spot.listOnce':
-        'With the list you get only one try, on the picture two.',
+        'You get one try with the list and two with the picture.',
     'puzzle.spot.listLater':
         'You’ve already tapped the picture. The list comes back after 24 '
         'hours.',
@@ -1725,38 +1823,39 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'We can’t make sense of that. If the question asks for a number, '
         'type it in digits. This try doesn’t count.',
     'puzzle.noReply':
-        'No reply from the server. We’ve kept what you entered. Tap “{button}” '
-        'again, nothing gets counted twice.',
-    'puzzle.loadFailed': 'The riddles couldn’t be loaded. Are you online?',
-    'puzzle.notInLanguage': 'This riddle isn’t available in English yet.',
-    'puzzle.hint.ask': 'Show a tip',
-    'puzzle.hint.next': 'Show another tip',
-    'puzzle.hint.lowersReward': 'Each tip lowers your reward by {n} coins.',
-    'puzzle.hint.buy': 'Show a tip (🪙 {price})',
-    'puzzle.hint.none': 'There’s no tip for this riddle.',
+        'No reply from the server. We’ve kept what you entered. Tap “{button}” again. Nothing is counted twice.',
+    'puzzle.loadFailed': 'The puzzles couldn’t be loaded. Are you online?',
+    'puzzle.notInLanguage': 'This puzzle isn’t available in English yet.',
+    'puzzle.hint.ask': 'Show a hint',
+    'puzzle.hint.next': 'Show another hint',
+    'puzzle.hint.lowersReward': 'Each hint lowers your reward by {n} coins.',
+    'puzzle.hint.fullReward': 'Without a hint, the puzzle earns you {n} coins.',
+    'puzzle.oneTryLeft': 'You have one more try.',
+    'puzzle.hint.buy': 'Show a hint (🪙 {price})',
+    'puzzle.hint.none': 'There’s no hint for this puzzle.',
     'puzzle.hint.priceChanged':
         'The price has just changed. You haven’t paid anything.',
     'puzzle.hint.tooExpensive': 'You don’t have enough coins for that yet.',
     'hunt.story.read': 'Read the story',
     'hunt.story.afterPuzzle':
-        'This place is part of your hunt. You can read its story after the riddle.',
+        'This place is part of your hunt. You can read its story after the puzzle.',
     'hunt.result.openStory': 'Tap a place to read its story.',
     'hunt.station.total.one': 'At this stop: +1 coin',
     'hunt.station.total.other': 'At this stop: +{n} coins',
-    'hunt.station.factHere': 'This stop’s fact is still here to collect.',
+    'hunt.station.factHere': 'This stop’s story is still here to collect.',
     'hunt.result.missedOnly.one': '1 missed',
     'hunt.result.missedOnly.other': '{n} missed',
 
     'fact.saveFailed':
         'Saving didn’t work. Check your connection and try again.',
     'fact.unsaveFailed':
-        'This fact is still saved. Check your connection and try again.',
-    'fact.saveGone': 'This fact no longer exists.',
+        'This story is still saved. Check your connection and try again.',
+    'fact.saveGone': 'This story no longer exists.',
     'fact.shareText': 'FACT · {title}',
     'fact.archivedNote':
         'Archived. This story is no longer on the map, but it stays in your '
         'travel book.',
-    'fact.loadFailed': 'This fact couldn’t be loaded. Are you online?',
+    'fact.loadFailed': 'This story couldn’t be loaded. Are you online?',
     'library.loadFailed': 'Your stories couldn’t be loaded. Are you online?',
     'daily.loadFailed': 'The stories couldn’t be loaded. Are you online?',
     'daily.stats.cityOne': 'city explored',
@@ -1770,23 +1869,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'hunt.spot.nearestStory': 'Nearest story {d} away',
     'hunt.farStart.title': 'The first stop is about {n} minutes away',
     'hunt.farStart.text':
-        'That is the walk from your starting point. It comes on top of your {m} minutes.',
+        'That’s the walk from your starting point, on top of your {m} minutes.',
     'hunt.farStart.go': 'Start anyway',
     'hunt.farStart.other': 'Choose another starting point',
-    'challenge.step.both': 'How hard, how long?',
+    'challenge.step.both': 'Set up your hunt',
     'hunt.gen.noneInLanguage':
-        'There are no matching riddles in English here yet.',
+        'There are no matching puzzles in English here yet.',
     'hunt.gen.allDone':
-        'No riddle here is open for you right now. You’ve solved them or have '
-        'to wait until tomorrow.',
+        'There are no puzzles left for you here right now. You’ve either solved them or need to wait until tomorrow.',
     'hunt.gen.progressUnknown':
-        'We couldn’t check which riddles you’ve already solved. Some may look '
-        'familiar.',
+        'We couldn’t check which puzzles you’ve already solved. Some may look familiar.',
     'challenge.genre.noMatch':
-        'There are no riddles for your topics here yet. Pick other topics or '
-        'leave the selection empty.',
+        'There are no puzzles for your topics here yet. Pick other topics or none at all.',
 
-    'challenge.hotspot.empty': 'No hotspots available for this city yet.',
+    'challenge.hotspot.empty':
+        'There are no starting points for this city yet.',
     'challenge.huntPause.difficulty.leicht': 'easy',
     'challenge.huntPause.difficulty.mittel': 'medium',
     'challenge.huntPause.difficulty.schwer': 'hard',
@@ -1794,18 +1891,25 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.statSincePlaceholder': '—',
     'medal.name.collector': 'Story Collector',
     'medal.name.globetrotter': 'Globetrotter',
-    'medal.name.riddler': 'Riddle Fox',
+    'medal.name.riddler': 'Puzzle Fox',
     'medal.name.walker': 'Walker',
     'medal.name.teamplayer': 'Team Player',
     'medal.name.earlybird': 'Early Bird',
     'medal.name.nightowl': 'Night Owl',
-    'medal.unit.collector': 'stories',
-    'medal.unit.globetrotter': 'cities with 10+ stories',
-    'medal.unit.riddler': 'riddles without big hints',
-    'medal.unit.walker': 'km with FACT',
-    'medal.unit.teamplayer': 'group rounds',
-    'medal.unit.earlybird': 'stories before 8 am',
-    'medal.unit.nightowl': 'stories after 10 pm',
+    'medal.unit.collector.one': 'story',
+    'medal.unit.collector.other': 'stories',
+    'medal.unit.globetrotter.one': 'city with 10+ stories',
+    'medal.unit.globetrotter.other': 'cities with 10+ stories',
+    'medal.unit.riddler.one': 'puzzle without big hints',
+    'medal.unit.riddler.other': 'puzzles without big hints',
+    'medal.unit.walker.one': 'km with FACT',
+    'medal.unit.walker.other': 'km with FACT',
+    'medal.unit.teamplayer.one': 'group round',
+    'medal.unit.teamplayer.other': 'group rounds',
+    'medal.unit.earlybird.one': 'story before 8 am',
+    'medal.unit.earlybird.other': 'stories before 8 am',
+    'medal.unit.nightowl.one': 'story after 10 pm',
+    'medal.unit.nightowl.other': 'stories after 10 pm',
     'medal.tier.bronze': 'Bronze',
     'medal.tier.silver': 'Silver',
     'medal.tier.gold': 'Gold',
@@ -1814,14 +1918,30 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'medal.collectorNote':
         'Only stories you collected with your account and while online count '
         'here. That’s why the number can be lower than in your book.',
+    'medal.earlybirdNote':
+        'What counts is the local time in the city where you collect: from '
+        'midnight to 8 am.',
+    'medal.nightowlNote':
+        'What counts is the local time in the city where you collect: from '
+        '10 pm to midnight.',
     'medal.loadFailed': 'Your medals couldn’t be loaded. Are you online?',
     'showcase.saveFailed': 'Your showcase couldn’t be saved. Are you online?',
     'creator.guest.title': 'Do you know a story?',
     'creator.guest.body':
         'Tell us what happened at a place. All you need is a free account.',
     'creator.guest.signIn': 'Sign in or create an account',
-    'creator.hint.title': 'I know something here',
+    'creator.hint.title': 'I know a story about this place',
     'creator.hint.body': 'Do you know the story behind a place? Write it down.',
+    'creator.hint.draftTitle': 'Not sent yet',
+    'creator.hint.draft':
+        'Your story “{title}” is waiting for you. Finish it whenever you like.',
+    'creator.hint.draftUntitled':
+        'The story you started is waiting for you. Finish it whenever you like.',
+    'creator.tooShort':
+        'Your story is still too short to send. Tell us a little more.',
+    'creator.limitReached':
+        'You’ve already sent a lot of stories today. This one stays saved '
+        'here, so send it tomorrow.',
     'creator.submitFailed':
         'Sending didn’t work. Your draft is saved, so just try again in a '
         'moment.',
@@ -1832,7 +1952,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.where.searchShort': 'Search',
     'creator.where.address': 'Search for an address',
     'creator.where.clear': 'Clear search',
-    'creator.where.searching': 'One moment …',
+    'creator.where.searching': 'One moment…',
     'creator.where.found.one': '{n} suggestion',
     'creator.where.found.other': '{n} suggestions',
     'creator.where.noNumber':
@@ -1873,8 +1993,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.place.zoomIn': 'Zoom in',
     'creator.place.zoomOut': 'Zoom out',
     'creator.place.outside':
-        'There is no FACT city here yet. You can still submit your story, our '
-        'editors will decide.',
+        'This place isn’t in a FACT city yet. You can still send us your story and our editors will decide.',
     'creator.place.public':
         'Once it’s approved, everyone can see this place on the map.',
     'creator.write.what': 'What happened here?',
@@ -1883,6 +2002,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.write.placeholder': 'Write it the way you would tell it.',
     'creator.write.start': 'A few honest sentences are enough.',
     'creator.write.missing': 'Another sentence or two and you’re set.',
+    'creator.write.care':
+        'Please leave out phone numbers and private addresses, and don’t show '
+        'anyone up.',
     'creator.write.next': 'Next',
     'creator.name.question': 'What’s your story called?',
     'creator.name.placeholder': 'e.g. The Piano in the Yard',
@@ -1892,20 +2014,21 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'I was there, Grandma told me, I read it in a book',
     'creator.name.sourceShown':
         'Your answer will appear with the story as its source.',
+    'creator.name.language': 'What language is it written in?',
     'creator.name.balloon': 'Which balloon fits?',
     'creator.name.balloonOpen': 'Leave it open and our editors will choose.',
     'creator.name.missing': 'It still needs a title.',
     'creator.name.look': 'Take a look',
     'creator.look.openCategory': 'Our editors will choose the category.',
     'creator.look.editors':
-        'Our editors read your story before it appears. They polish language '
-        'and form, but never change what it says.',
+        'Our editors read your story before it appears. They polish the wording, but never change what it says.',
     'creator.look.send': 'Send it',
     'creator.sent.tag': 'Under review',
     'creator.sent.title': 'Your story is on its way.',
     'creator.sent.body':
-        'Our editors will read it next. You can follow its status under “My '
-        'stories” in your travel book.',
+        'Our editors will read it next. Then it goes on the map, or it comes '
+        'back to you with a note. You’ll find the outcome in your travel book '
+        'under “My stories”. We won’t send you a message.',
     'creator.sent.earlier':
         'Your first attempt did go through, and our editors have approved it '
         'since, in the earlier version. The changes you made after that are not '
@@ -1962,6 +2085,13 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'creator.state.rejected':
         'Something isn’t quite right yet. Revise it and send it again.',
     'creator.state.withdrawn': 'It’s no longer being reviewed.',
+    'creator.state.live': 'This is how it appears on the map.',
+    'creator.state.edited':
+        'This is how it appears on the map. Our editors changed the wording a '
+        'little.',
+    'creator.state.takenDown':
+        'Our editors took it down. Anyone who had already collected it can '
+        'still read it.',
     'creator.byline.label': 'Show my name',
     'creator.byline.off': 'No name',
     'creator.byline.onUnnamed': 'With your username',
@@ -1988,6 +2118,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'wallet.myStoryDraft': 'Not sent',
     'wallet.myStoryRejected': 'Back to you',
     'wallet.myStoryWithdrawn': 'Withdrawn',
+    'wallet.myStoryTakenDown': 'No longer on the map',
     'wallet.myStoriesFailed':
         'Your stories couldn’t be loaded. Are you online?',
     'kiosk.guestHint':
@@ -2014,7 +2145,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'kiosk.item.head_sunhat': 'Sun hat',
     'kiosk.item.head_tracht': 'Bavarian hat',
     'kiosk.item.head_laurel': 'Laurel wreath',
-    'kiosk.item.head_skipper': 'Skipper cap',
+    'kiosk.item.head_skipper': 'Skipper’s cap',
     'kiosk.item.head_tricorn': 'Tricorne',
     'kiosk.item.head_straw': 'Straw hat',
     'kiosk.item.eyes_sun': 'Sunglasses',
@@ -2050,7 +2181,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'collect.notice.location':
         "No coins for this find, as your location wasn't precise enough.",
     'collect.notice.fact':
-        "No coins for this find, as this fact isn't available right now.",
+        "No coins for this find, as this story isn't available right now.",
     'collect.notice.account':
         "No coins for this find, as you're no longer signed in. Sign in again so your finds count.",
     'collect.notice.network':
@@ -2058,7 +2189,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'collect.notice.unconfirmed':
         "Your find is saved, but the server didn't confirm it.",
     'collect.notice.alreadyCollected':
-        "You've collected this fact before. Coins are only given the first time.",
+        "You've collected this story before. You only get coins the first time.",
     'legal.privacyOpenFailed':
         "Couldn't open the privacy policy. You can find it at {address}.",
     'profil.deleteByMailTitle': 'Delete your account',
@@ -2069,6 +2200,14 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "Couldn't open your email app. Please write to us at {address}.",
     'profil.deleteMailSubject': 'Delete account',
     'profil.deleteMailBody': 'Please delete my FACT account.\n\nMy username: ',
+    'profil.signOutLoses':
+        'This is stored only on this phone and will be deleted when you sign out:',
+    'profil.signOutLoses.streak.one': 'your reading streak ({n} day)',
+    'profil.signOutLoses.streak.other': 'your reading streak ({n} days)',
+    'profil.signOutLoses.hunt': 'your unfinished scavenger hunt',
+    'profil.signOutLoses.trip.one': 'your trip list ({n} city)',
+    'profil.signOutLoses.trip.other': 'your trip list ({n} cities)',
+    'profil.signOutLoses.draft': 'the story you’re writing',
     'signup.ageConfirm': 'I am at least 16 years old.',
     'signup.errConfirmAge':
         'Please confirm that you are at least 16 years old.',
@@ -2085,6 +2224,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'moderation.reason.spam': 'Advertising or spam',
     'moderation.reason.personal_data': 'Private details about others',
     'moderation.reason.impersonation': 'Pretends to be someone else',
+    'moderation.reason.incorrect': 'This isn’t true',
     'moderation.reason.other': 'Something else',
     'moderation.detailsLabel': 'Anything else we should know? (optional)',
     'moderation.send': 'Report',
@@ -2158,9 +2298,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'placeQuestions.left.one': '{n} question left, more from {day}',
     'placeQuestions.left.other': '{n} questions left, more from {day}',
     'placeQuestions.limit':
-        'That was a lot of questions. You can go on {time}.',
+        'You’ve asked a lot of questions. You can ask more {time}.',
     'placeQuestions.limitLater':
-        'That was a lot of questions. You can go on later.',
+        'You’ve asked a lot of questions. You can ask more later.',
     'placeQuestions.linkFailed': "The source couldn't be opened.",
     'placeQuestions.lost':
         'The answer got lost on the way. Fetching it again will not count twice.',
@@ -2172,7 +2312,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'placeQuestions.offline':
         'Questions need a connection. Your text stays here.',
     'placeQuestions.paused':
-        'Place questions are taking a break. You keep your questions.',
+        'Questions about places are taking a break. You keep the ones you have left.',
     'placeQuestions.purchased.one':
         'Your {n} purchased question stays in case you change your mind.',
     'placeQuestions.purchased.other':
@@ -2190,7 +2330,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'placeQuestions.retry': 'Try again',
     'placeQuestions.revised':
         'This story has just been revised. You can ask again soon.',
-    'placeQuestions.setting': 'Allow place questions to the AI',
+    'placeQuestions.setting': 'Allow questions to the AI about places',
     'placeQuestions.settingSub':
         'Your questions are sent to Anthropic in the USA',
     'placeQuestions.signedOut':
@@ -2238,9 +2378,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'comments.failure.factLimit':
         'Three comments per story is the limit. Delete one to make room.',
     'comments.failure.dayLimit':
-        'Ten comments a day is the limit. You can go on {time}.',
+        'Ten comments a day is the limit. You can write more {time}.',
     'comments.failure.dayLimitLater':
-        'Ten comments a day is the limit. You can go on tomorrow.',
+        'Ten comments a day is the limit. You can write more tomorrow.',
     'comments.failure.paused':
         'We had to turn down three of your comments. You can write again from {date}.',
     'comments.failure.pausedLater':
@@ -2282,7 +2422,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'comments.daysAgo.other': '{n} days ago',
     'comments.likeFailed': "Your like didn't arrive. Please try again.",
     'comments.likeLimit':
-        "That's enough likes for today. You can go on tomorrow.",
+        "That's enough likes for today. You can like more tomorrow.",
     'comments.likeGone': 'You can no longer like this story.',
     'comments.mine.title': 'My comments',
     'comments.mine.empty': "You haven't written anything yet.",
@@ -2353,6 +2493,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.version': 'Version {version}',
     'imprint.operator':
         'Information under Section 5 DDG (German Digital Services Act)',
+    'imprint.country': 'Germany',
     'imprint.contact': 'Contact',
     'imprint.email': 'Email: {address}',
     'imprint.responsible': 'Responsible for content under Section 18(2) MStV',
@@ -2373,7 +2514,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'thenAndNow.zoomIn': 'Zoom in',
     'thenAndNow.zoomOut': 'Zoom out',
     'thenAndNow.curtain': 'Curtain',
-    'thenAndNow.share': 'Then {percent} percent',
+    'thenAndNow.share': 'Then: {percent} percent',
     'thenAndNow.guide.unknown': 'Taken facing {direction}',
     'thenAndNow.guide.far': 'Taken facing {direction}, {distance} from here',
     'thenAndNow.guide.walk': '{distance} to go, then face {direction}',
@@ -2411,7 +2552,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.setup.body':
         'Everyone plays on their own phone. The route starts close to you.',
     'round.setup.minutes': 'min',
-    'round.setup.start.loading': 'Loading the stops …',
+    'round.setup.start.loading': 'Loading the stops…',
     'round.setup.start.loadFailed':
         'The stops won’t load right now. Check your connection.',
     'round.setup.start.missing':
@@ -2456,9 +2597,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.setup.map.hint':
         'Move the map until your starting point is under the flag. That exact spot is what the others see.',
     'round.setup.map.confirm': 'Start here',
-    'round.setup.map.own': 'Go near us',
+    'round.setup.map.own': 'Go to where we are',
     'round.setup.map.label': 'Map with the starting point in the middle',
-    'round.sending': 'One moment …',
+    'round.sending': 'One moment…',
     'round.retry': 'Try again',
     'round.name.tooLong': '{n} characters at most.',
     'round.name.noLetter': 'It needs at least one letter or number.',
@@ -2514,10 +2655,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.join.start': 'Starting near {place}',
     'round.join.minutes': '{n} minutes',
     'round.join.stations': '{n} stops',
-    'round.join.late': 'The round is already on. You jump straight in.',
+    'round.join.late': 'The round has already started. You’ll go straight in.',
     'round.join.huntWaits': 'Your scavenger hunt will wait for you.',
     'round.join.guest':
-        'You can play along without an account. Collecting facts and coins needs one.',
+        'You can play along without an account. You need one to collect stories and coins.',
     'round.join.other': 'You’re in another round right now.',
     'round.join.switch': 'Leave it and join this one',
     'round.join.own': 'You’re already in this round.',
@@ -2527,7 +2668,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'round.room.howJoinPicture':
         'Scan it with the camera. Or tap “Play” in FACT and then “Join with a code”.',
     'round.room.shareText':
-        'Join our FACT rally! In FACT, tap “Play”, then “Join with a code”. The code is {code}.',
+        'Join our round in FACT! Tap “Play”, then “Join with a code”. The code is {code}.',
     'round.room.shareCopied': 'Invitation copied. Paste it into your chat.',
     'round.room.copyFailed':
         'Copying didn’t work. Just read the code out loud.',
@@ -2584,7 +2725,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // Stellen etwas anderes oder kennt den Fall nicht.
     'rally.team.1': 'Lions',
     'rally.team.2': 'Foxes',
-    'rally.round.loading': 'Loading your round …',
+    'rally.round.loading': 'Loading your round…',
     'rally.round.needsNet': 'Your round will show up as soon as you’re online.',
     'rally.round.retry': 'Try again',
     'rally.round.none': 'You’re not in a round right now.',
@@ -2597,7 +2738,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.time.five': '5 minutes left',
     'rally.way.cannotReach': 'We can’t get there',
     'rally.way.cannotBody':
-        'You’re right there and your phone doesn’t notice? Open the question yourselves. If the place is closed, skip it.',
+        'You’re there but your phone hasn’t noticed? Open the question yourselves. If the place is closed, skip it.',
     'rally.way.reportedNote':
         'If you open more than half of the stops this way, there’s no bonus.',
     'rally.way.skip': 'Skip this stop',
@@ -2611,7 +2752,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.way.openSettings': 'Open settings',
     'rally.sent.title': 'Your answer is waiting for a connection',
     'rally.sent.body':
-        'It will be sent by itself. Feel free to move on, the result will follow.',
+        'It’ll be sent automatically. Feel free to move on. The result will follow.',
     'rally.sent.secondTry':
         'If it was wrong, your second try expires once you reach the next stop.',
     'rally.late.right': 'Stop {n}: correct!',
@@ -2623,7 +2764,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.answer.wrong': '“{answer}” wasn’t it.',
     'rally.answer.giveUp': 'Move on without a second try',
     'rally.answer.lapsed': 'You didn’t use your second try.',
-    'rally.answer.inFact': 'You’ll find out more in the fact.',
+    'rally.answer.inFact': 'You’ll find out more in the story.',
     'rally.answer.toResult': 'See the result',
     'rally.hint.offline': 'You need a connection for the hint.',
     'rally.notice.faster':
@@ -2667,9 +2808,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.score.wrong': 'wrong',
     'rally.score.waiting': 'waiting for a connection',
     'rally.fact.collected': 'Already in your travel book',
-    'rally.fact.archived': 'This fact is no longer available.',
-    'rally.fact.guest': 'With an account you can collect this fact.',
-    'rally.fact.offline': 'The fact will show up as soon as you’re online.',
+    'rally.fact.archived': 'This story is no longer available.',
+    'rally.fact.guest': 'With an account you can collect this story.',
+    'rally.fact.offline': 'The story will show up as soon as you’re online.',
     // Das Ergebnis der Runde (P126, R6).
     'rally.end.timeUp': 'Time ran out.',
     'rally.end.byLead': 'The round was ended early.',
@@ -2697,7 +2838,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'There’s one bonus a day, and you already had it that day.',
     'rally.reward.guestTitle': 'Coins come with an account',
     'rally.reward.guestBody':
-        'With an account you’ll collect facts and coins next time.',
+        'With an account you’ll collect stories and coins next time.',
     // Der Rundgang (P125).
     'walk.title': 'Fancy a tour?',
     'walk.sub':
@@ -2709,7 +2850,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'walk.replanAsk':
         'Plan again? You will lose the changes you made to your stops.',
     'walk.keepStops': 'Keep my stops',
-    'walk.loading': 'Loading stories …',
+    'walk.loading': 'Loading stories…',
     'walk.loadFailed': 'The stories won\'t load right now.',
     'walk.tooFew': 'There aren\'t enough stories here for a tour.',
     'walk.tooFewElsewhere': 'These places work:',

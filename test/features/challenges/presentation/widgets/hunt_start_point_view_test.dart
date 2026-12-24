@@ -111,6 +111,30 @@ void main() {
   });
 
   group('Kopfbereich', () {
+    testWidgets('der gewählte Startpunkt ist auch zu hören (P121, E-621)', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pump(tester, options: _twoOptions);
+      await tester.tap(find.byKey(HuntStartPointView.optionKey(1)));
+      await tester.pump();
+      for (final (int index, bool selected) in <(int, bool)>[
+        (0, false),
+        (1, true),
+      ]) {
+        expect(
+          tester.getSemantics(find.byKey(HuntStartPointView.optionKey(index))),
+          isSemantics(
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: selected,
+            hasTapAction: true,
+          ),
+        );
+      }
+      handle.dispose();
+    });
+
     testWidgets('zeigt Zähler, Überschrift und Unterzeile', (
       WidgetTester tester,
     ) async {

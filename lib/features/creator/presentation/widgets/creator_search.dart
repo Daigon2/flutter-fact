@@ -323,6 +323,7 @@ class _Suggestion extends StatelessWidget {
       color: colors.ink,
     );
     return Semantics(
+      container: true,
       button: true,
       child: InkWell(
         onTap: onTap,

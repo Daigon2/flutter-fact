@@ -473,6 +473,7 @@ class RoundPick extends StatelessWidget {
     final FactColors colors = context.factColors;
     return MergeSemantics(
       child: Semantics(
+        container: true,
         button: true,
         inMutuallyExclusiveGroup: true,
         checked: isSelected,

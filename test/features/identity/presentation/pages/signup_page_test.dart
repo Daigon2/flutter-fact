@@ -12,6 +12,7 @@ import 'package:fact_app/features/city/domain/repositories/city_repository.dart'
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_email_draft.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/confirmation_mail_notifier.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
@@ -25,8 +26,10 @@ import 'package:fact_app/features/identity/presentation/widgets/auth_error_box.d
 import 'package:fact_app/features/identity/presentation/widgets/auth_field.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_header.dart';
 import 'package:fact_app/features/identity/presentation/widgets/auth_notice_box.dart';
+import 'package:fact_app/features/identity/presentation/widgets/auth_switch_line.dart';
 import 'package:fact_app/features/identity/presentation/widgets/city_picker.dart';
 import 'package:fact_app/features/identity/presentation/widgets/password_strength_meter.dart';
+import 'package:fact_app/features/identity/presentation/widgets/splash_ghost_button.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:fact_app/features/identity/presentation/widgets/username_field.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -270,6 +273,65 @@ void main() {
     });
   });
 
+  group('Die E-Mail muss niemand zweimal tippen (P121, E-565)', () {
+    String typedEmail(WidgetTester tester) =>
+        tester.widget<TextField>(authFieldInput(0)).controller!.text;
+
+    testWidgets('von der Registrierung geht sie zur Anmeldung mit', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+      await tester.enterText(authFieldInput(0), 'jan@example.de');
+      await tapText(tester, 'Anmelden');
+
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(typedEmail(tester), 'jan@example.de');
+    });
+
+    testWidgets('und von der Anmeldung zur Registrierung', (tester) async {
+      await pumpSignup(tester);
+      await tapText(tester, 'Anmelden');
+      await tester.enterText(authFieldInput(0), 'mia@example.de');
+      await tapText(tester, 'Konto erstellen');
+
+      expect(find.byType(SignupPage), findsOneWidget);
+      expect(typedEmail(tester), 'mia@example.de');
+    });
+
+    testWidgets('auch über den Zurück-Pfeil und den Startbildschirm', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+      await tester.enterText(authFieldInput(0), 'jan@example.de');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AuthHeader),
+          matching: find.byType(SplashPressable),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(SplashLoginLink));
+      await tester.pumpAndSettle();
+
+      expect(typedEmail(tester), 'jan@example.de');
+    });
+
+    testWidgets('wer angemeldet ist, hinterlässt keine Adresse', (
+      tester,
+    ) async {
+      await pumpSignup(tester);
+      await fillForm(tester);
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(SignupPage)),
+      );
+      expect(container.read(authEmailDraftProvider), 'jan@example.de');
+      await submit(tester);
+
+      expect(find.byType(MapPage), findsOneWidget);
+      expect(container.read(authEmailDraftProvider), isEmpty);
+    });
+  });
+
   group('Texte', () {
     testWidgets('zeigt die Texte der Quelle auf Deutsch', (tester) async {
       await pumpSignup(tester);
@@ -366,6 +428,32 @@ void main() {
       expect(tester.widget<AuthCheckbox>(privacyBox()).checked, isTrue);
     });
 
+    testWidgets('der Vorleser kann beide Kästchen ankreuzen (P121, E-566)', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpSignup(tester);
+      for (final Key key in <Key>[
+        SignupPage.privacyConsentKey,
+        SignupPage.ageConfirmationKey,
+      ]) {
+        AuthCheckbox box() => tester.widget<AuthCheckbox>(find.byKey(key));
+        expect(box().checked, isFalse);
+        await tester.ensureVisible(find.byKey(key));
+        await tester.pump();
+        final SemanticsNode node = tester.getSemantics(find.byKey(key));
+        expect(
+          node.getSemanticsData().hasAction(SemanticsAction.tap),
+          isTrue,
+          reason: box().label,
+        );
+        node.owner!.performAction(node.id, SemanticsAction.tap);
+        await tester.pump();
+        expect(box().checked, isTrue);
+      }
+      semantics.dispose();
+    });
+
     testWidgets('ein Screenreader erreicht den Link als eigene Aktion', (
       tester,
     ) async {
@@ -417,13 +505,13 @@ void main() {
         'CREATE ACCOUNT',
         'FREE ACCOUNT',
         'Get started.',
-        'With an account your facts are on every device. Anything you collected as a guest comes along.',
+        'With an account, your stories are on every device. Anything you collected as a guest moves over with you.',
         'e.g. cityfox_m',
-        'Shown in the leaderboard, 3 to 24 characters. It can’t be changed later.',
-        'Min. 6 characters',
+        'Shown on the leaderboard, 3 to 24 characters. It can’t be changed later.',
+        'At least 6 characters',
         'HOME CITY · OPTIONAL',
-        'Search city…',
-        'Already a member?',
+        'Search for a city…',
+        'Already have an account?',
         'Sign in',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
@@ -913,7 +1001,47 @@ void main() {
       await tester.pump();
 
       expect(find.text('München DE'), findsNothing);
-      expect(find.text('Keine Stadt gefunden'), findsOneWidget);
+      // P121, E-562: wer seine Stadt nicht findet, erfährt, welche es gibt.
+      expect(
+        find.text(
+          'Diese Stadt ist noch nicht dabei. FACT gibt es bisher in München, '
+          'Passau, Regensburg, Rom. Du kannst das Feld auch leer lassen.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('auf Englisch mit den englischen Namen', (tester) async {
+      await pumpSignup(tester, language: AppLanguage.en);
+
+      await tester.enterText(cityQueryInput(), 'London');
+      await tester.pump();
+
+      expect(
+        find.text(
+          'That city isn’t included yet. So far, FACT is in Munich, '
+          'Passau, Regensburg, Rome. You can also leave this empty.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sind es viele Städte, steht dort die Zahl', (tester) async {
+      cities.list = <City>[
+        for (int i = 0; i < 12; i++) _city('stadt-$i', 'Stadt $i'),
+      ];
+      await pumpSignup(tester);
+
+      await tester.enterText(cityQueryInput(), 'Paris');
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Diese Stadt ist noch nicht dabei. FACT gibt es bisher in 12 '
+          'Städten. Du kannst das Feld auch leer lassen.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('das Löschen-Zeichen erscheint nur bei gefüllter Suche', (
@@ -1175,6 +1303,22 @@ void main() {
       expect(firstLaunch.hasLaunched(), isTrue);
       expect(find.byType(MapPage), findsOneWidget);
       expect(find.byType(SignupPage), findsNothing);
+    });
+
+    testWidgets('bei großer Schrift steht „Anmelden“ gleich unter dem Hinweis '
+        '(P121, E-622)', (tester) async {
+      auth.signUpCreatesSession = false;
+      await pumpSignup(tester);
+      await fillForm(tester);
+      await submit(tester);
+      double link() => tester.getTopLeft(find.byType(AuthSwitchLine)).dy;
+      double name() => tester.getTopLeft(find.byType(UsernameField)).dy;
+      expect(link(), greaterThan(name()));
+
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      expect(link(), lessThan(name()));
     });
 
     testWidgets('ohne Sitzung erscheint der Bestätigungshinweis in einer '

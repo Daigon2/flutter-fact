@@ -1,6 +1,7 @@
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/css_gradient_geometry.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/identity/presentation/widgets/splash_pressable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -125,7 +126,7 @@ class AuthHeader extends StatelessWidget {
   }
 
   Widget _title(String text, FactColors colors) {
-    return Text(
+    return WholeWordText(
       text.toUpperCase(),
       textAlign: TextAlign.center,
       style: FactTypography.mono.copyWith(
@@ -182,7 +183,7 @@ class AuthWordmarkSmall extends StatelessWidget {
         children: <Widget>[
           _tile(colors),
           const SizedBox(width: gap),
-          Text(
+          WholeWordText(
             'FACT',
             style: FactTypography.displayTitle.copyWith(
               fontSize: letteringFontSize,

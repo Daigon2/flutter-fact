@@ -87,6 +87,9 @@ void main() {
     expect(textContaining('Email: $supportEmailAddress'), findsOneWidget);
     expect(textContaining('© OpenStreetMap contributors'), findsOneWidget);
     expect(find.text('Kontakt'), findsNothing);
+    // Straße und Ort bleiben, das Land heißt englisch (P121, E-561).
+    expect(textContaining('81539 München\nGermany'), findsNWidgets(2));
+    expect(textContaining('Deutschland'), findsNothing);
   });
 
   testWidgets('der Knopf oben führt zurück', (WidgetTester tester) async {

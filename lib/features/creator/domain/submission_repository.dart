@@ -54,6 +54,10 @@ final class SubmissionReceipt {
 /// Die neue Fassung einer zurückgegebenen Geschichte (P110).
 typedef StorySuccessor = ({String id, SubmissionState state});
 
+/// Wann und warum die Redaktion eine erschienene Geschichte von der Karte nahm
+/// (P121, E-653). `reason` fehlt, wenn der Server keinen nennt.
+typedef StoryTakedown = ({DateTime? at, String? reason});
+
 /// Eine eigene Einreichung für „Meine Geschichten“.
 final class MySubmission {
   /// Erzeugt den Eintrag.
@@ -67,6 +71,7 @@ final class MySubmission {
     this.place,
     this.isReadable = false,
     this.revisedBy,
+    this.takenDown,
   });
 
   /// Kennung.
@@ -97,6 +102,14 @@ final class MySubmission {
   /// Die neue Fassung, `null` ohne und bei einem Server vor P110. Zurückgezogene
   /// nennt der Server nicht.
   final StorySuccessor? revisedBy;
+
+  /// Gesetzt, wenn sie erschienen war und nicht mehr auf der Karte steht. Der
+  /// Server lässt [state] dabei auf `approved`. Vor P121 immer `null`.
+  final StoryTakedown? takenDown;
+
+  /// Ob sie heute auf der Karte steht.
+  bool get isPublished =>
+      state == SubmissionState.approved && takenDown == null;
 
   /// Ob sie zurückkam und noch niemand an einer neuen Fassung sitzt. Der Server
   /// lehnt eine zweite ab.
@@ -143,6 +156,8 @@ final class MyStory {
     this.saved,
     this.factId,
     this.showsAuthorName = false,
+    this.takenDown,
+    this.published,
   });
 
   /// Kennung der Einreichung.
@@ -187,7 +202,58 @@ final class MyStory {
   /// Ob der eigene Name dabeisteht: nach der Freigabe, was heute gilt, davor,
   /// was beim Einreichen gewählt war (P111).
   final bool showsAuthorName;
+
+  /// Siehe [MySubmission.takenDown].
+  final StoryTakedown? takenDown;
+
+  /// Wie sie heute auf der Karte steht, in der Sprache des Textes. `null` vor
+  /// der Freigabe und bei einem Server vor P121.
+  final PublishedStory? published;
+
+  /// Siehe [MySubmission.isPublished].
+  bool get isPublished =>
+      state == SubmissionState.approved && takenDown == null;
+
+  /// Ob die Redaktion am Wortlaut etwas geändert hat.
+  bool get isEdited => switch (published) {
+    final PublishedStory now =>
+      now.title != title ||
+          now.body != body ||
+          (source.isNotEmpty && now.source != source),
+    null => false,
+  };
+
+  /// Dieselbe, wie alle anderen sie lesen.
+  MyStory get asPublished => switch (published) {
+    final PublishedStory now => MyStory(
+      id: id,
+      state: state,
+      title: now.title,
+      body: now.body,
+      languageCode: languageCode,
+      categoryId: now.categoryId ?? categoryId,
+      source: now.source,
+      place: place,
+      reviewNote: reviewNote,
+      revisedBy: revisedBy,
+      revisesId: revisesId,
+      saved: saved,
+      factId: factId,
+      showsAuthorName: showsAuthorName,
+      takenDown: takenDown,
+      published: published,
+    ),
+    null => this,
+  };
 }
+
+/// Was an einer erschienenen Geschichte steht (P121, E-659).
+typedef PublishedStory = ({
+  String title,
+  String body,
+  String source,
+  String? categoryId,
+});
 
 /// Warum ein Aufruf nicht ging.
 enum SubmissionFailureKind {
@@ -206,6 +272,12 @@ enum SubmissionFailureKind {
 
   /// Die Redaktion hat sie inzwischen zurückgegeben (P112).
   returned,
+
+  /// Der Server findet Text oder Titel zu kurz (`23514`, P121).
+  tooShort,
+
+  /// Heute gehen keine weiteren mehr hinaus (`54000`, P121).
+  limitReached,
 
   /// Netz weg oder Antwort unlesbar.
   unavailable,

@@ -1,11 +1,18 @@
 import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/presentation/fact_category_look.dart';
 import 'package:fact_app/features/facts/presentation/fact_detail_palette.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Die Kategoriefarbe als Schrift in der Akte (J34).
 void main() {
+  test('jede Kategorie hat ihr eigenes Zeichen (E11)', () {
+    final Set<IconData> icons = <IconData>{
+      for (final FactCategory category in FactCategory.values) category.icon,
+    };
+    expect(icons, hasLength(FactCategory.values.length));
+  });
+
   test('das Kontrastverhältnis rechnet wie WCAG', () {
     const Color white = Color(0xFFFFFFFF);
     const Color black = Color(0xFF000000);

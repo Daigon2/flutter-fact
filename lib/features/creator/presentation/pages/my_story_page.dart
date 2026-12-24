@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -16,7 +17,8 @@ import 'package:fact_app/features/creator/presentation/widgets/story_state.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Eine eigene Geschichte lesen, so wie sie eingereicht wurde (P107).
+/// Eine eigene Geschichte lesen: so, wie sie eingereicht wurde (P107), und nach
+/// der Freigabe so, wie alle sie lesen (P121, E-659).
 ///
 /// Kein Fakt: nichts zu sammeln, kein Audio, keine Herzen. Wer nicht (mehr)
 /// angemeldet ist, sieht nichts davon.
@@ -95,7 +97,9 @@ class MyStoryPage extends ConsumerWidget {
             PrimaryButton(
               key: retryKey,
               label: strings.text('creator.locationRetry'),
-              onPressed: () => ref.invalidate(myStoryProvider(key)),
+              onPressed: () => ref
+                  .read(loadRecoveryProvider)
+                  .retryNow(also: myStoryProvider(key)),
             ),
         ],
       );
@@ -115,7 +119,7 @@ class MyStoryPage extends ConsumerWidget {
       child: Scaffold(
         body: CreatorReading(
           preview: preview(
-            story,
+            story.asPublished,
             canName && name.isShown && !isHidden
                 ? ref.watch(creatorUsernameProvider).value
                 : null,
@@ -132,7 +136,7 @@ class MyStoryPage extends ConsumerWidget {
               ],
               if (story.factId case final int factId
                   when story.state == SubmissionState.approved)
-                ?conversation?.call(factId, story.categoryId),
+                ?conversation?.call(factId, story.asPublished.categoryId),
             ],
           ),
           backLabel: strings.text('common.back'),
@@ -217,7 +221,16 @@ class MyStoryPage extends ConsumerWidget {
     required bool isRevised,
   }) {
     final FactColors colors = context.factColors;
-    final String? note = story.reviewNote;
+    final String? note = story.reviewNote ?? story.takenDown?.reason;
+    final String state = isRevised
+        ? 'revised'
+        : story.takenDown != null
+        ? 'takenDown'
+        : story.published == null
+        ? story.state.name
+        : story.isEdited
+        ? 'edited'
+        : 'live';
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.all(Radius.circular(18)),
@@ -228,14 +241,10 @@ class MyStoryPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            StoryStateLine(story.state),
+            StoryStateLine(story.state, isTakenDown: story.takenDown != null),
             const SizedBox(height: 4),
             Text(
-              strings.text(
-                isRevised
-                    ? 'creator.state.revised'
-                    : 'creator.state.${story.state.name}',
-              ),
+              strings.text('creator.state.$state'),
               style: creatorText(colors),
             ),
             if (note != null) ...<Widget>[
