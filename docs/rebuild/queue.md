@@ -514,11 +514,14 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   `20261223110000_base_data.sql`, Werkzeug `tool/import_pipeline_facts.dart`. Lokal liefen
   alle 50 fertigen Münchner Fakten und 77 Rätsel bis in die Lesesicht. Offen: J126, J128,
   J129, D38, D39.
-- [ ] **P121 Großer Abschlusstest** (Janek, 23.12.2026), läuft: Alle sechs Tester
+- [x] **P121 Großer Abschlusstest** (Janek, 23.12.2026). Alle sechs Tester
   sind durch (Gesamtnoten 3, 3, 4, 3, 2 und 3, für die Redaktion eine 6, siehe P141, und für die
   Reife zum Einreichen eine 5). Kein Tester sah einen Absturz, der Spaß bekam überall eine 2. Die 4 kommt von großer Schrift und Vorlesehilfe. Die
-  Funde aller sechs sind behoben. Als Nächstes der Nachtest mit 33
-  Abläufen auf einem neuen Bau. Die Anleitung für das echte Handy: `docs/operations/handytest.md`. Alles wird am Schluss am Emulator nachgetestet. Mehrere Tester
+  Funde aller sechs sind behoben. Der Nachtest ging
+  33 Abläufe durch: 24 in Ordnung, 2 teilweise, 5 nicht, 2 hier nicht prüfbar. E-721 bis E-724
+  sind behoben und am Emulator bestätigt. Gesamtnote jetzt 2 bis 3, für die Stores weiter 5.
+  Offen bleiben die Website (J80, J81), das Löschen in der App (P79), Tablets (J218) und das
+  echte Handy (E-727, E-735, E-736). Die Anleitung für das echte Handy: `docs/operations/handytest.md`. Auftrag war: Mehrere Tester
   mit verschiedenen Rollen gehen am Emulator alles durch, geben Noten und nennen, woran sie
   hängen bleiben und was technisch fehlt. Schwere Funde gleich beheben und nachtesten.
   Danach eine Anleitung für den Test auf dem echten Handy. Was an Dairen hängt (Mailversand,
@@ -534,6 +537,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   - Pakete in dieser Reihenfolge: S1 Planer mit Highlights und S2 Blatt (nebeneinander),
     S3 Rundgang, S4 Schnitzeljagd, S5 schnelle Rallye, S6 Selbst planen (als R14), S7 QR-Code
     (nach R12), S8 Highlight-Feld (nach Dairen).
+  - **S1 und S2 sind gebaut** (24.12.2026). Der Planer kann Highlights, zeigt aber keine, bis
+    Janek die Orte bestätigt (J261, Liste `highlights-vorschlag.md`). Bestätigen erst, wenn S3 das
+    Feld zeigt. Das Blatt `StepSheet` hat noch keinen Aufrufer, S3 schließt es an.
   - Offen: J240 bis J246 und J260 (nur S6), D66 (nur S8), D90 (nur 120 Minuten am Server in S5).
 - [ ] **P134 Geschichte des Tages als Kreis** (E12), in derselben Skizze freigegeben. Plan:
   `p134-tageskreis.md`. Ein Paket, unabhängig von P133. Berührt `map_page.dart` wie S3, deshalb
@@ -556,6 +562,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Empfehlung: in der App, eine Geschichte nach der anderen. Bauschritte: Zugriff und Regeln;
   Liste und Einstieg im Profil; Lesen und Zurückgeben; Ballon, Übersetzung und Freigeben;
   zehn Sekunden Rückgängig; Zwischenstand; Gemeldetes und Herunternehmen; Durchspielen am Gerät.
+  Den mitgeschickten Ortsnamen ins Feld `place` vorbelegen, sonst geht er verloren (E-731).
 - [ ] **P124 bis P131 Alles, was der Prototyp noch voraus hat** (Janek, 23.12.2026).
   Regeln für diese Pakete:
   - Ablauf je Teil: Prototyp ausprobieren und Logikfehler suchen, Plan kritisch

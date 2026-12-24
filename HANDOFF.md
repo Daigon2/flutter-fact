@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80.
+**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 und S2.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -110,10 +110,20 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 24.12.2026, Nachtest, und das Einrichten Frage für Frage beginnt (P121, P133)
+
+Der Nachtest ist durch (33 Abläufe, Note 2 bis 3), E-721 bis E-724 sind behoben und am Emulator
+bestätigt. **Am echten Handy prüfen:** ein Absturz im Hintergrund (E-736). Janek hat die Skizze
+für P133 und P134 freigegeben; S1 (Planer) und S2 (Blatt) sind gebaut, S3 (Rundgang) ist in Arbeit.
+**Überraschend:** Ein `Scaffold` verschweigt seinem Rumpf die Tastatur, und mehrere `PopScope` in
+einer Route feuern alle. Die Zahl der Wikipedia-Sprachen misst Bekanntheit, nicht ob sich ein
+Besuch lohnt: oben stehen Stadien. Und ein Fund kann echt sein und trotzdem kein Fehler (E-725),
+das zeigt erst das Nachzählen.
+
 ### 24.12.2026, alle sechs Tester, und alle Vorschläge für die Datenbank (P121, P79)
 
 Noten 3, 3, 4, 3, 2 und 3, für die Redaktion eine 6: Sie hat keine Oberfläche (P141, Skizze liegt
-Janek vor). Die Funde sind behoben, es fehlt der Nachtest mit 33 Abläufen. Sieben Vorschläge liegen
+Janek vor). Die Funde sind behoben, der Nachtest steht im Eintrag darüber. Sieben Vorschläge liegen
 als Entwürfe bei Dairen, nie selbst mergen: PR 130 (Konto löschen, braucht Version 1), 119, 121,
 124 bis 127. Ein neuer Stempel für Version 1 liegt zwischen 116000 und 120000.
 **Überraschend:** Nach einem Start im Funkloch blieb die Karte für immer leer, weil Riverpod
@@ -137,12 +147,3 @@ seit Schritt 14 nicht angeschlossen (E-425), und jeder Test war grün, weil der 
 heil aussieht. `production_connections_test.dart` vergleicht jetzt alle stillen Standards mit
 `lib/app/`. Und **ein einzelner Simulationslauf beweist nichts**: „0 m im Stehen“ war Glück,
 über 500 Läufe waren es im Mittel 479 m (E-430).
-
-### 23.12.2026, wie der Prototyp, und alles Weitere geplant (P119 bis P131)
-
-Die App ist an den Oktober-Prototyp angeglichen, München und elf Kategorien sind live, der Weg
-der Pipeline-Fakten ist geprobt. **Überraschend:** Unser Abgleich P55 folgte der alten
-Spezifikation statt dem Code und übersah neun Dinge (E-423). „Alles gebaut“ stimmt erst nach
-P131. Seit heute gilt vor jedem Bau der Skill `refine-feature`: Er fand in jedem Plan Fehler,
-die das Schreiben und einfache Gegenlesen übersehen hatten.
-**Drei `supabase`-Aufrufe zugleich sperren sich aus**, weil jeder das Login neu setzt.

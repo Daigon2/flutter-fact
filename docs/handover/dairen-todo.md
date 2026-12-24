@@ -1,7 +1,7 @@
 # Dairen: open items
 
 Maintained by the Claude sessions in this repository; reviewed against the
-sources on 21.12.2026. Last updated 24.12.2026 (P121, P125 to P130). Each item says what to do, why,
+sources on 21.12.2026. Last updated 24.12.2026 (P121, P125 to P130, P133). Each item says what to do, why,
 and where the detail lives. Only items that need your project access, your
 admin rights or your schema judgement are here. Everything Claude or Janek can
 do is done by them and only comes to you as a PR to review.
