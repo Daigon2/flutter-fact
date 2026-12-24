@@ -1008,7 +1008,7 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T102 | zwei Geräte, derselbe Plan | beide speichern | `PlanConflict`, keine Änderung verloren | V | R13 |
 | T103 | 50 Pläne | anlegen, duplizieren, Tour speichern | `PlanLimit` | V | R13, „Tour speichern“ mit T143 in R14 |
 | T104 | fremder Plan | lesen, speichern, löschen, Runde anlegen | `PlanNotFound` | V | R13, „Runde anlegen“ in R16 |
-| T105 | Start und Ziel gleich, 1 km, 3 km auseinander; vier Zielgruppen, fünf Dauern | vorschlagen | Anzahl nach 2.1, Zeit höchstens Dauer plus 10 %, bei 3 km ohne Zickzack | reine Funktion in `lib/app/rally/` | R14 |
+| T105 | Start und Ziel gleich, 1 km, 3 km auseinander; vier Zielgruppen, fünf Dauern | vorschlagen | Anzahl nach 2.1, Zeit höchstens Dauer plus 10 %, bei 3 km ohne Zickzack | reine Funktion in `domain/plan_suggester.dart` | R14 |
 | T106 | Änderung, App sofort beendet | neu öffnen | Änderung da und wird gesendet | P | R14 |
 | T107 | Karte, Knöpfe und Vorlesen | Station verschieben | Reihenfolge gleich, Nummern stimmen | S | R14 |
 | T108 | Stadt ohne Fakten, Themen ohne Treffer | vorschlagen | Satz mit Ausweg, nie eine leere Karte | S | R14 |
@@ -1046,7 +1046,7 @@ eine Station kann ohne Frage sein, und die Punkte einer Zeile bestehen aus Teile
 | T140 | Team unterwegs mit Reihe ohne Netz | Leitung löst auf, Reihe kommt an | `tooLate`, Satz auf dem Handy | V, P | R18 |
 | T141 | Person geht in der Auflösung | Coins | zahlt; auch nachdem die Runde gelöscht ist | V | R18, R19 |
 | T142 | Coins: nur eigene Fragen, Leitung ohne Team, Fragen überall offen | | `too_few_stations`, `not_playing`, `places_open` | V | R18, R19 |
-| T143 | Schnellstart beendet | „Tour speichern“ als Gast, Konto, Fremde | Anmeldung, Plan, `RoundNotFound`; bei geplanter Runde kein Knopf | V, S | R14 |
+| T143 | Schnellstart beendet | „Tour speichern“ als Gast, Konto, Fremde | Anmeldung, Plan, `RoundNotFound`; bei geplanter Runde kein Knopf | V, S | R14, offen: wartet auf R18 |
 | T144 | Teamhandy | zwei Handys wählen dasselbe Team | `TeamTaken`; nirgends ein Personenname | V, S | R16, J141 |
 | T145 | 60 Mitspieler, 8 Teams | Team 3 antwortet | eigene Handys lesen sofort, andere höchstens alle 5 s | P | R19 |
 | T146 | Leitung löscht ihr Konto, mit und ohne Nachfolge | | Verabredung geht weiter, wird abgesagt | V | R19 |
