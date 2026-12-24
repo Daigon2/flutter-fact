@@ -1,6 +1,7 @@
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/features/creator/domain/submission_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,12 +40,14 @@ class StoryStateLine extends ConsumerWidget {
         ),
         const SizedBox(width: 7),
         Flexible(
-          child: Text(
-            ref.watch(appStringsProvider).text(look.key),
-            style: FactTypography.heading.copyWith(
-              fontSize: 14,
-              height: 1.3,
-              color: colors.ink,
+          child: KeepWordsWhole(
+            child: Text(
+              ref.watch(appStringsProvider).text(look.key),
+              style: FactTypography.heading.copyWith(
+                fontSize: 14,
+                height: 1.3,
+                color: colors.ink,
+              ),
             ),
           ),
         ),

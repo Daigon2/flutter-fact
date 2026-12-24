@@ -210,9 +210,10 @@ enum _LibraryView {
   reader,
 }
 
-class _CollectionPageState extends ConsumerState<CollectionPage> {
+class _CollectionPageState extends ConsumerState<CollectionPage>
+    with RestorationMixin {
   /// Der offene Band, oder `null` für die Bibliothek.
-  String? _openCityKey;
+  final RestorableStringN _openCityKey = RestorableStringN(null);
 
   /// Der sichtbare Zustand.
   ///
@@ -220,14 +221,43 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   /// getrennt (`:1834-1835`), und der Weg vom Inhaltsverzeichnis zurück führt
   /// auf den Deckel **derselben** Stadt. Ein einziges Feld müsste die Stadt
   /// dabei mitschleppen.
-  _LibraryView _view = _LibraryView.library;
+  final RestorableEnum<_LibraryView> _view = RestorableEnum<_LibraryView>(
+    _LibraryView.library,
+    values: _LibraryView.values,
+  );
 
   /// Welcher Fakt im Lesemodus offen ist, als Zahlwert seiner Kennung.
-  int? _readerFactId;
+  final RestorableIntN _readerFactId = RestorableIntN(null);
 
   /// Woher der Lesemodus geöffnet wurde und wohin Zurück führt, `readerReturn`
   /// der Quelle.
-  _LibraryView _readerReturn = _LibraryView.chapters;
+  final RestorableEnum<_LibraryView> _readerReturn =
+      RestorableEnum<_LibraryView>(
+        _LibraryView.chapters,
+        values: _LibraryView.values,
+      );
+
+  /// Räumt Android die App aus dem Speicher, liegt das Buch danach wieder dort
+  /// auf, wo es lag (P121, E-697).
+  @override
+  String? get restorationId => 'library';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(_openCityKey, 'city');
+    registerForRestoration(_view, 'view');
+    registerForRestoration(_readerFactId, 'fact');
+    registerForRestoration(_readerReturn, 'return');
+  }
+
+  @override
+  void dispose() {
+    _openCityKey.dispose();
+    _view.dispose();
+    _readerFactId.dispose();
+    _readerReturn.dispose();
+    super.dispose();
+  }
 
   /// Was zuletzt an [CollectionPage.onReadingChanged] ging.
   bool? _reportedReading;
@@ -246,10 +276,12 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       _openVolumeAt(fact, libraryCityKeyOf(fact)!);
 
   void _openVolumeAt(Fact fact, String cityKey) => setState(() {
-    _readerReturn = _openCityKey == null ? _LibraryView.library : _view;
-    _openCityKey = cityKey;
-    _readerFactId = fact.id.value;
-    _view = _LibraryView.reader;
+    _readerReturn.value = _openCityKey.value == null
+        ? _LibraryView.library
+        : _view.value;
+    _openCityKey.value = cityKey;
+    _readerFactId.value = fact.id.value;
+    _view.value = _LibraryView.reader;
   });
 
   @override
@@ -257,9 +289,9 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.overviewRequests != widget.overviewRequests) {
       // Kein `setState`: `didUpdateWidget` läuft unmittelbar vor `build`.
-      _openCityKey = null;
-      _view = _LibraryView.library;
-      _readerFactId = null;
+      _openCityKey.value = null;
+      _view.value = _LibraryView.library;
+      _readerFactId.value = null;
       _readFactId = null;
     }
   }
@@ -278,12 +310,12 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
   /// stehen, und die Stimme liest etwas anderes, als dort steht.
   void _followVoice(FactSpeechStatus? previous, FactSpeechStatus next) {
     final FactId? spoken = next.factId;
-    if (_view == _LibraryView.reader &&
+    if (_view.value == _LibraryView.reader &&
         next.inBook &&
         spoken != null &&
         spoken != previous?.factId &&
-        previous?.factId?.value == _readerFactId) {
-      setState(() => _readerFactId = spoken.value);
+        previous?.factId?.value == _readerFactId.value) {
+      setState(() => _readerFactId.value = spoken.value);
     }
   }
 
@@ -327,7 +359,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       );
     }
 
-    final String? openKey = _openCityKey;
+    final String? openKey = _openCityKey.value;
     if (openKey != null) {
       // Der Band kann verschwinden, während er offen ist: ein Neuladen ohne
       // seine Fakten lässt ihn aus dem Regal fallen. Dann führt der Weg
@@ -336,7 +368,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
           ?.where((LibraryVolume v) => v.cityKey == openKey)
           .firstOrNull;
       if (open != null) {
-        return switch (_view) {
+        return switch (_view.value) {
           _LibraryView.reader => _reader(open),
           _LibraryView.chapters => _chapters(open),
           _LibraryView.cover || _LibraryView.library => _cover(open),
@@ -381,8 +413,8 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
                 isKnown: volumes != null,
                 moreVolumes: shelf.more,
                 onOpenVolume: (LibraryVolume volume) => setState(() {
-                  _openCityKey = volume.cityKey;
-                  _view = _LibraryView.cover;
+                  _openCityKey.value = volume.cityKey;
+                  _view.value = _LibraryView.cover;
                 }),
               ),
               LibrarySavedSection(onOpen: _openSaved),
@@ -448,8 +480,8 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         const <LibraryChapter>[];
 
     void toShelf() => setState(() {
-      _openCityKey = null;
-      _view = _LibraryView.library;
+      _openCityKey.value = null;
+      _view.value = _LibraryView.library;
     });
     return _step(
       onBack: toShelf,
@@ -474,7 +506,8 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         },
         readSlot: widget.readSlotFor?.call(volume.cityKey),
         onBack: toShelf,
-        onOpenChapters: () => setState(() => _view = _LibraryView.chapters),
+        onOpenChapters: () =>
+            setState(() => _view.value = _LibraryView.chapters),
       ),
     );
   }
@@ -498,7 +531,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         null => null,
       };
 
-  void _toCover() => setState(() => _view = _LibraryView.cover);
+  void _toCover() => setState(() => _view.value = _LibraryView.cover);
 
   Widget _chapters(LibraryVolume volume) => _step(
     onBack: _toCover,
@@ -516,12 +549,12 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         onBack: _toCover,
         onFindOnMap: _findOnMap(volume),
         onOpenChapter: (String categoryKey) => setState(() {
-          _readerFactId = libraryChapterStartOf(
+          _readerFactId.value = libraryChapterStartOf(
             ref.read(libraryReaderOrderProvider(volume.cityKey)),
             categoryKey,
           )?.id.value;
-          _readerReturn = _LibraryView.chapters;
-          _view = _LibraryView.reader;
+          _readerReturn.value = _LibraryView.chapters;
+          _view.value = _LibraryView.reader;
         }),
       ),
     ),
@@ -581,7 +614,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     final List<Fact> order = ref.watch(
       libraryReaderOrderProvider(volume.cityKey),
     );
-    final int? factId = _readerFactId;
+    final int? factId = _readerFactId.value;
     final LibraryReaderPage? page = factId == null
         ? null
         : libraryReaderPageOf(order: order, factId: factId);
@@ -597,11 +630,11 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     final LastRead? lastRead = ref.read(lastReadProvider);
 
     void close() => setState(() {
-      _readerFactId = null;
+      _readerFactId.value = null;
       _readFactId = null;
-      _view = _readerReturn;
-      if (_readerReturn == _LibraryView.library) {
-        _openCityKey = null;
+      _view.value = _readerReturn.value;
+      if (_readerReturn.value == _LibraryView.library) {
+        _openCityKey.value = null;
       }
     });
     return _step(
@@ -610,7 +643,8 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         volume: volume,
         page: page,
         onBack: close,
-        onOpenFact: (FactId id) => setState(() => _readerFactId = id.value),
+        onOpenFact: (FactId id) =>
+            setState(() => _readerFactId.value = id.value),
         placeQuestions: widget.placeQuestions,
         moderation: widget.moderation,
         initialOffset: lastRead?.factId == shownId ? lastRead!.offset : 0,

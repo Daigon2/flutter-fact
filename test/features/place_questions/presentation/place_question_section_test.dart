@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/accessibility.dart';
 import '../../../support/app_fonts.dart';
+import '../../../support/keyboard.dart';
 import '../../../support/text_layout.dart';
 import '../fake_place_question_server.dart';
 import '../place_question_contract.dart';
@@ -728,6 +729,16 @@ void main() {
       ]) {
         expect(find.text(reason), findsOneWidget);
       }
+      // P121, E-694: beim Schreiben bleibt alles über der Tastatur.
+      final Finder details = find.byKey(AnswerReportSheet.detailsKey);
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await openKeyboard(tester);
+      expectAboveKeyboard(tester, details);
+      expectAboveKeyboard(tester, find.byKey(AnswerReportSheet.sendKey));
+      expectAboveKeyboard(tester, find.text('Abbrechen'));
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
       // Ohne Grund geht nichts.
       await tapOn(tester, find.byKey(AnswerReportSheet.sendKey));
       expect(server.reports, isEmpty);

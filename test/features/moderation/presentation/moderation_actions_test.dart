@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../support/keyboard.dart';
 import '../fake_moderation_repository.dart';
 
 /// Melden und Blockieren an Geschichte und Spielerkarte (P84).
@@ -121,6 +122,55 @@ void main() {
     );
     await closeDialog(tester);
     expect(blocked, 0);
+  });
+
+  testWidgets('beim Schreiben stehen Zähler und beide Knöpfe über der Tastatur '
+      '(P121, E-694)', (WidgetTester tester) async {
+    await pump(tester, target: const StoryTarget(42));
+    await tester.tap(find.byKey(ModerationActions.reportButtonKey));
+    await tester.pumpAndSettle();
+    final Finder field = find.byKey(ModerationActions.detailsFieldKey);
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    await openKeyboard(tester);
+    expectAboveKeyboard(tester, field);
+    expectAboveKeyboard(tester, find.text('0/500'));
+    expectAboveKeyboard(tester, find.byKey(ModerationActions.sendButtonKey));
+    expectAboveKeyboard(tester, find.text('Abbrechen'));
+
+    // Das Feld wächst auf vier Zeilen.
+    const String long = 'eins\nzwei\ndrei\nvier\nfünf';
+    await tester.enterText(field, long);
+    await tester.pumpAndSettle();
+    expectAboveKeyboard(tester, find.text('${long.length}/500'));
+    expectAboveKeyboard(tester, find.text('Abbrechen'));
+  });
+
+  testWidgets('ist für alles zu wenig Platz, bleibt die Zeile im Bild, in der '
+      'man schreibt', (WidgetTester tester) async {
+    await pump(tester, target: const StoryTarget(42));
+    tester.view.physicalSize = const Size(320 * 3, 480 * 3);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(ModerationActions.reportButtonKey));
+    await tester.tap(find.byKey(ModerationActions.reportButtonKey));
+    await tester.pumpAndSettle();
+    final Finder field = find.byKey(ModerationActions.detailsFieldKey);
+    await tester.ensureVisible(field);
+    await tester.showKeyboard(field);
+    await openKeyboard(tester, height: 260);
+    final Rect caret = tester
+        .state<EditableTextState>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        )
+        .renderEditable
+        .getLocalRectForCaret(const TextPosition(offset: 0));
+    final Offset top = tester.getTopLeft(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+    expect(top.dy + caret.top, greaterThanOrEqualTo(0));
+    expect(top.dy + caret.bottom, lessThanOrEqualTo(480 - 260));
   });
 
   // P115, am Emulator gesehen: der Knopf war voll rot und tat nichts.

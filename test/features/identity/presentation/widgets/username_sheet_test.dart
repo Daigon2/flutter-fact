@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../support/accessibility.dart';
 import '../../../../support/app_fonts.dart';
+import '../../../../support/keyboard.dart';
 import '../../fake_auth_repository.dart';
 
 /// Den Benutzernamen nachträglich wählen (P129c, Fall B10).
@@ -166,6 +167,14 @@ void main() {
       ..ownUsernames['anna'] = 'anna_m';
     await save(tester);
     expect(answers, <bool>[true]);
+  });
+
+  testWidgets('auf einem kleinen Handy verdeckt die Tastatur das Feld nicht '
+      '(P121, E-694)', (WidgetTester tester) async {
+    await open(tester, size: const Size(320, 420));
+    await tester.tap(find.byType(EditableText));
+    await openKeyboard(tester, height: 260);
+    expectAboveKeyboard(tester, find.byType(EditableText));
   });
 
   testWidgets('abbrechen und wegwischen melden nein', (

@@ -5,6 +5,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/creator/application/place_search_providers.dart';
@@ -599,12 +600,14 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
                               keepsWords: true,
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              _isClose && _isAtOwn
-                                  ? '${title.detail} · '
-                                        '${strings.text('creator.locationYours')}'
-                                  : title.detail,
-                              style: creatorText(colors),
+                            KeepWordsWhole(
+                              child: Text(
+                                _isClose && _isAtOwn
+                                    ? '${title.detail} · '
+                                          '${strings.text('creator.locationYours')}'
+                                    : title.detail,
+                                style: creatorText(colors),
+                              ),
                             ),
                           ],
                         ),
@@ -670,6 +673,6 @@ class _CreatorWhereState extends ConsumerState<CreatorWhere> {
 
   Widget _note(String text, FactColors colors) => Padding(
     padding: const EdgeInsets.only(top: 6),
-    child: Text(text, style: creatorText(colors)),
+    child: KeepWordsWhole(child: Text(text, style: creatorText(colors))),
   );
 }

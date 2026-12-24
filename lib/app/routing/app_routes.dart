@@ -175,7 +175,7 @@ import 'package:fact_app/map/presentation/map_spot_surface.dart';
 import 'package:fact_app/map/presentation/map_surface.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/reachability/server_reachability.dart';
-import 'package:flutter/material.dart' show ScaffoldMessenger;
+import 'package:flutter/material.dart' show MaterialPage, ScaffoldMessenger;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -230,6 +230,9 @@ class AppShellRoute extends StatefulShellRouteData {
   /// Erzeugt den Shell-Zweig des Routenbaums.
   const AppShellRoute();
 
+  /// P121, E-697: ohne ihn hat kein Tab einen Platz für seinen Stand.
+  static const String $restorationScopeId = 'tabs';
+
   /// Baut die Shell und legt bei Bedarf das Tutorial darüber.
   ///
   /// Das Overlay gehört **über** die Shell und nicht in eine eigene Route: es
@@ -256,6 +259,21 @@ class AppShellRoute extends StatefulShellRouteData {
     );
   }
 
+  /// Dieselbe Seite, die go_router um [builder] baut, mit einer festen Kennung.
+  /// Seine eigene hängt am Objekt und ist nach jedem Start eine andere, dann
+  /// fände kein Tab seinen Stand wieder (P121, E-697).
+  @override
+  Page<void> pageBuilder(
+    BuildContext context,
+    GoRouterState state,
+    StatefulNavigationShell navigationShell,
+  ) => MaterialPage<void>(
+    key: state.pageKey,
+    name: state.name ?? state.path,
+    restorationId: 'shell',
+    child: builder(context, state, navigationShell),
+  );
+
   /// Der Behälter der Zweige: Überblenden statt `IndexedStack` (P32).
   ///
   /// `go_router_builder` liest diesen statischen Namen und reicht ihn an
@@ -281,6 +299,10 @@ class MapBranch extends StatefulShellBranchData {
 class CollectionBranch extends StatefulShellBranchData {
   /// Erzeugt den Zweig.
   const CollectionBranch();
+
+  /// P121, E-697: hier merkt sich das Reisebuch die offene Seite. Die anderen
+  /// Tabs haben nichts, was sie wieder aufschlagen müssten.
+  static const String $restorationScopeId = 'book';
 }
 
 /// Zweig "Challenge", Wurzel `/challenges`.

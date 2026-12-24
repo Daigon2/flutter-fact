@@ -27,6 +27,7 @@ List<RouteBase> get $appRoutes => [
 ];
 
 RouteBase get $appShellRoute => StatefulShellRouteData.$route(
+  restorationScopeId: AppShellRoute.$restorationScopeId,
   navigatorContainerBuilder: AppShellRoute.$navigatorContainerBuilder,
   factory: $AppShellRouteExtension._fromState,
   branches: [
@@ -47,6 +48,7 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
       ],
     ),
     StatefulShellBranchData.$branch(
+      restorationScopeId: CollectionBranch.$restorationScopeId,
       routes: [
         GoRouteData.$route(
           path: '/collection',

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -88,7 +89,9 @@ class CreatorHeadline extends StatelessWidget {
       context,
     ).clamp(maxScaleFactor: creatorHeadingMaxScale);
     if (!keepsWords) {
-      return Text(text, textAlign: align, textScaler: wanted, style: style);
+      return KeepWordsWhole(
+        child: Text(text, textAlign: align, textScaler: wanted, style: style),
+      );
     }
     return LayoutBuilder(
       builder: (context, constraints) => Text(
@@ -143,17 +146,36 @@ class CreatorKicker extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    textScaler: MediaQuery.textScalerOf(
-      context,
-    ).clamp(maxScaleFactor: creatorHeadingMaxScale),
-    style: FactTypography.heading.copyWith(
-      fontSize: 13,
-      height: 1.25,
-      color: context.factColors.ink2,
+  Widget build(BuildContext context) => KeepWordsWhole(
+    child: Text(
+      text,
+      textScaler: MediaQuery.textScalerOf(
+        context,
+      ).clamp(maxScaleFactor: creatorHeadingMaxScale),
+      style: FactTypography.heading.copyWith(
+        fontSize: 13,
+        height: 1.25,
+        color: context.factColors.ink2,
+      ),
     ),
   );
+}
+
+/// Ein Hinweis der Redaktion, um dessen `Text` herum. Bei großer Schrift bleiben
+/// die Wörter ganz; bei normaler darf eine lange Adresse umbrechen, sonst
+/// machte sie den ganzen Hinweis winzig.
+class CreatorNote extends StatelessWidget {
+  /// Erzeugt ihn.
+  const CreatorNote({required this.child, super.key});
+
+  /// Der `Text`.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 14
+      ? KeepWordsWhole(child: child)
+      : child;
 }
 
 /// Der zweite Weg unter einem Hauptknopf, nur Schrift.
@@ -179,7 +201,7 @@ class CreatorQuietButton extends StatelessWidget {
       minimumSize: const Size(48, 48),
       textStyle: FactTypography.emphasis.copyWith(fontSize: 15),
     ),
-    child: Text(label, textAlign: TextAlign.center),
+    child: KeepWordsWhole(child: Text(label, textAlign: TextAlign.center)),
   );
 }
 
@@ -379,12 +401,14 @@ class CreatorTag extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: FactTypography.heading.copyWith(
-            fontSize: 14,
-            color: colors.ink,
+        child: KeepWordsWhole(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: FactTypography.heading.copyWith(
+              fontSize: 14,
+              color: colors.ink,
+            ),
           ),
         ),
       ),
@@ -625,10 +649,12 @@ class CreatorStop extends StatelessWidget {
                         const Center(child: CircularProgressIndicator()),
                       if (body case final String body) ...<Widget>[
                         const SizedBox(height: 10),
-                        Text(
-                          body,
-                          textAlign: TextAlign.center,
-                          style: creatorText(colors, 16),
+                        KeepWordsWhole(
+                          child: Text(
+                            body,
+                            textAlign: TextAlign.center,
+                            style: creatorText(colors, 16),
+                          ),
                         ),
                       ],
                     ],

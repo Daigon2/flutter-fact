@@ -1,3 +1,4 @@
+import 'package:fact_app/features/identity/domain/password_length.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,14 +49,18 @@ class NewPasswordNotifier extends AsyncNotifier<void> {
   /// Prüft beide Eingaben, speichert und liefert, ob es geklappt hat.
   ///
   /// Prüfreihenfolge wie die Quelle: erst die Länge, dann die Gleichheit.
-  /// Die Länge zählt Zeichen und nicht Bytes, wie `String.length` in
-  /// JavaScript; Leerzeichen zählen mit und werden nicht abgeschnitten.
+  /// Gezählt wird wie auf dem Server: unten Codepunkte, oben Bytes (P121).
+  /// Leerzeichen zählen mit und werden nicht abgeschnitten.
   Future<bool> save({required String password, required String repeat}) async {
     if (state.isLoading) {
       return false;
     }
-    if (password.length < minLength) {
+    if (password.runes.length < minLength) {
       state = AsyncError<void>(const NewPasswordTooShort(), StackTrace.current);
+      return false;
+    }
+    if (isPasswordTooLong(password)) {
+      state = AsyncError<void>(const PasswordTooLong(), StackTrace.current);
       return false;
     }
     if (password != repeat) {

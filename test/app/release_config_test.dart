@@ -62,6 +62,39 @@ void main() {
     });
   });
 
+  group('Android, Sicherung des Handys (P121, E-692)', () {
+    test('die App lässt sich nicht sichern', () {
+      final String manifest = read('android/app/src/main/AndroidManifest.xml');
+      expect(manifest, contains('android:allowBackup="false"'));
+      expect(
+        manifest,
+        contains('android:dataExtractionRules="@xml/data_extraction_rules"'),
+      );
+    });
+
+    test('auch die Übertragung auf ein neues Handy nimmt nichts mit', () {
+      final String rules = read(
+        'android/app/src/main/res/xml/data_extraction_rules.xml',
+      );
+      for (final String way in <String>['cloud-backup', 'device-transfer']) {
+        final String part = rules.substring(
+          rules.indexOf('<$way>'),
+          rules.indexOf('</$way>'),
+        );
+        expect(part, isNot(contains('<include')));
+        for (final String domain in <String>[
+          'root',
+          'file',
+          'database',
+          'sharedpref',
+          'external',
+        ]) {
+          expect(part, contains('<exclude domain="$domain" path="." />'));
+        }
+      }
+    });
+  });
+
   // E-682: Android 16 dreht die App auf Tablets sonst trotz der Sperre.
   test('Android-Manifest: die Hochkant-Sperre gilt auch auf Tablets', () {
     final String manifest = read('android/app/src/main/AndroidManifest.xml');
