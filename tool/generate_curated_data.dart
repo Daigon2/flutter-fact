@@ -30,6 +30,9 @@
 //   city-intros.jsx   1405 Zeilen   Stadt-Intros, P43
 //   tour-starts.jsx     73 Zeilen   Startpunkte des Rundgangs, P125
 //
+// Eine Quelle liegt nicht in der PWA, sondern hier: `tool/highlights.js`, die
+// Highlights des Rundgangs (P133). Den Begriff gibt es nur in dieser App.
+//
 // Dieses Skript ist der Weg für alle. Eine neue Quelle kostet einen Eintrag
 // in [_curatedSources] plus eine Render-Funktion, keinen zweiten Aufruf im Gate-Block und kein zweites
 // Werkzeug. Das ist der Grund für die Registrierung: fünf Werkzeuge mit fünf
@@ -106,10 +109,14 @@ class _CuratedSource {
     required this.outputPath,
     required this.render,
     this.checkedAgainst,
+    this.isOwn = false,
   });
 
-  /// Dateiname in `02_Frontend/app/`.
+  /// Dateiname in `02_Frontend/app/`, bei [isOwn] in `tool/`.
   final String sourceFile;
+
+  /// Ob die Quelle diesem Repository gehört und nicht der PWA.
+  final bool isOwn;
 
   /// Zieldatei, relativ zur Projektwurzel.
   final String outputPath;
@@ -171,6 +178,13 @@ const _curatedSources = <_CuratedSource>[
     // Welche Städte es gibt.
     checkedAgainst: 'wallet-colors.jsx',
   ),
+  _CuratedSource(
+    sourceFile: 'highlights.js',
+    isOwn: true,
+    outputPath: 'lib/features/tours/application/generated/highlights.g.dart',
+    render: _renderTourHighlights,
+    checkedAgainst: 'wallet-colors.jsx',
+  ),
 ];
 
 void main(List<String> args) {
@@ -201,8 +215,9 @@ void main(List<String> args) {
 
   final report = _Report();
   final files = <String, String>{};
-  String read(String name) {
-    final file = File('${sourceDir.path}${Platform.pathSeparator}$name');
+  String read(String name, {bool isOwn = false}) {
+    final directory = isOwn ? 'tool' : sourceDir.path;
+    final file = File('$directory${Platform.pathSeparator}$name');
     if (!file.existsSync()) {
       stderr.writeln('Quelldatei nicht gefunden: ${file.path}');
       exit(2);
@@ -211,11 +226,10 @@ void main(List<String> args) {
   }
 
   for (final source in sources) {
+    final content = read(source.sourceFile, isOwn: source.isOwn);
     final companion = source.checkedAgainst;
     files[source.outputPath] = source.render(
-      companion == null
-          ? read(source.sourceFile)
-          : '${read(source.sourceFile)}\n${read(companion)}',
+      companion == null ? content : '$content\n${read(companion)}',
       report,
     );
   }
@@ -418,10 +432,7 @@ String _renderTourStarts(String source, _Report report) {
   if (value is! Map<String, Object?> || cities is! Map<String, Object?>) {
     _fail('tour-starts.jsx: Startpunkte oder Städte sind kein Objekt.');
   }
-  final known = <Object?>{
-    for (final city in cities.values)
-      if (city case {'name': {'de': final String name}}) name,
-  };
+  final known = _cityNames(cities);
 
   final rows = StringBuffer();
   final ids = <String>{};
@@ -495,6 +506,115 @@ typedef TourStartRecord = ({
 /// Quelle. Verglichen wird in `tour_start_spots.dart`.
 const Map<String, List<TourStartRecord>> tourStartRecordsByCityName =
     <String, List<TourStartRecord>>{
+$rows};
+''';
+}
+
+/// Die deutschen Namen aus `window.WalletCities`.
+Set<String> _cityNames(Map<String, Object?> cities) => <String>{
+  for (final city in cities.values)
+    if (city case {'name': {'de': final String name}}) name,
+};
+
+// ── tool/highlights.js ───────────────────────────────────────────────────────
+
+/// So viele Orte je Stadt stehen höchstens zur Wahl.
+const int _maxHighlightsPerCity = 20;
+
+/// In so vielen Sprachen gibt es mindestens einen Wikipedia-Artikel.
+const int _minHighlightLanguages = 8;
+
+final RegExp _wikidataId = RegExp(r'^Q[1-9]\d*$');
+
+/// Baut `highlights.g.dart` aus `window.TOUR_HIGHLIGHTS` (P133, Abschnitt 5).
+///
+/// `confirmed` ist Janeks Antwort: `true`, `false` oder `null`, solange er
+/// nicht geantwortet hat. Alle drei kommen in die erzeugte Datei, die App
+/// nimmt nur `true`. Ein fehlendes Feld bricht ab, sonst sähe ein Tippfehler
+/// aus wie eine offene Frage.
+String _renderTourHighlights(String source, _Report report) {
+  final value = _JsLiteral.read(source, 'window.TOUR_HIGHLIGHTS');
+  final cities = _JsLiteral.read(source, 'window.WalletCities');
+  if (value is! Map<String, Object?> || cities is! Map<String, Object?>) {
+    _fail('highlights.js: Highlights oder Städte sind kein Objekt.');
+  }
+  final known = _cityNames(cities);
+
+  final rows = StringBuffer();
+  final ids = <String>{};
+  final answers = <bool?, int>{};
+  for (final MapEntry(key: city, value: list) in value.entries) {
+    if (!known.contains(city)) {
+      _fail('highlights.js: unbekannte Stadt "$city".');
+    }
+    if (list is! List<Object?>) {
+      _fail('highlights.js: "$city" trägt keine Liste.');
+    }
+    if (list.length > _maxHighlightsPerCity) {
+      _fail(
+        'highlights.js: "$city" hat ${list.length} Orte, erlaubt sind '
+        '$_maxHighlightsPerCity.',
+      );
+    }
+    rows.writeln('  ${_dartString(city)}: <TourHighlightRecord>[');
+    for (final raw in list) {
+      if (raw case {
+        'name': final String name,
+        'wikidata': final String id,
+        'lat': final num lat,
+        'lng': final num lng,
+        'languages': final int languages,
+        'confirmed': final bool? isConfirmed,
+      }) {
+        if (!_wikidataId.hasMatch(id)) {
+          _fail('highlights.js: "$name" hat keine Wikidata-Kennung: "$id".');
+        }
+        if (!ids.add(id)) {
+          _fail('highlights.js: Kennung "$id" kommt doppelt vor.');
+        }
+        if (languages < _minHighlightLanguages) {
+          _fail(
+            'highlights.js: "$name" hat nur $languages Sprachen, nötig sind '
+            '$_minHighlightLanguages.',
+          );
+        }
+        answers[isConfirmed] = (answers[isConfirmed] ?? 0) + 1;
+        rows.writeln(
+          '    (name: ${_dartString(name)}, wikidataId: ${_dartString(id)}, '
+          'latitude: ${_dartDouble(lat)}, longitude: ${_dartDouble(lng)}, '
+          'languages: $languages, isConfirmed: $isConfirmed),',
+        );
+      } else {
+        _fail('highlights.js: unvollständiger Eintrag in "$city": $raw');
+      }
+    }
+    rows.writeln('  ],');
+  }
+  report.note(
+    'highlights.js: ${value.length} Städte, ${ids.length} Orte, davon '
+    '${answers[true] ?? 0} bestätigt, ${answers[false] ?? 0} abgelehnt, '
+    '${answers[null] ?? 0} offen.',
+  );
+
+  return '''
+${_fileHeaderComment('highlights.js', directory: 'tool')}
+/// Ein Ort, den man in der Stadt gesehen haben muss, oder ein Vorschlag dafür.
+///
+/// `languages` ist die Zahl der Wikipedia-Sprachen, aus der der Vorschlag
+/// entstand. `isConfirmed` ist die Antwort der Redaktion, `null` solange sie
+/// fehlt. Die App nimmt nur `true`, siehe `tour_highlights.dart`.
+typedef TourHighlightRecord = ({
+  String name,
+  String wikidataId,
+  double latitude,
+  double longitude,
+  int languages,
+  bool? isConfirmed,
+});
+
+/// Die Orte je Stadt, Schlüssel ist der deutsche Anzeigename.
+const Map<String, List<TourHighlightRecord>> tourHighlightRecordsByCityName =
+    <String, List<TourHighlightRecord>>{
 $rows};
 ''';
 }
@@ -1105,10 +1225,13 @@ bool _introHasPicture(Object? value, String where) {
 
 // ── Gemeinsames ──────────────────────────────────────────────────────────────
 
-String _fileHeaderComment(String sourceFile) =>
+String _fileHeaderComment(
+  String sourceFile, {
+  String directory = '02_Frontend/app',
+}) =>
     '''
 // ERZEUGT von tool/generate_curated_data.dart aus
-// 02_Frontend/app/$sourceFile. Nicht von Hand bearbeiten.
+// $directory/$sourceFile. Nicht von Hand bearbeiten.
 //
 // Drift prüfen: dart run tool/generate_curated_data.dart --check
 // Neu erzeugen: dart run tool/generate_curated_data.dart

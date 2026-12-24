@@ -143,7 +143,7 @@ class _TourRouteSheetState extends ConsumerState<TourRouteSheet> {
                   fact: stop,
                   distance: _plan.legsInMeters[index],
                   isChosen: wish.focus == stop.id,
-                  canRemove: _plan.stops.length > 1,
+                  canRemove: _plan.stops.length > tourMinStops,
                   onTap: () => _planning.focus(stop.id),
                   onRemove: () => _planning.remove(stop.id),
                 ),
@@ -186,7 +186,10 @@ class _TourRouteSheetState extends ConsumerState<TourRouteSheet> {
           'walk.short',
           params: <String, String>{'n': '${_plan.totalMinutes.round()}'},
         ),
-      if (matching != null && matching < _plan.stops.length)
+      // Der Satz nennt Themen. Den für Highlights bringt das neue Einrichten.
+      if (matching != null &&
+          _plan.highlights.isEmpty &&
+          matching < _plan.stops.length)
         strings.text(
           'walk.matches',
           params: <String, String>{

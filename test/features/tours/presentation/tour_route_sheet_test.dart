@@ -386,18 +386,17 @@ void main() {
     );
   });
 
-  testWidgets('K11: der letzte Stopp lässt sich nicht entfernen', (
+  testWidgets('K11: die letzten drei Stopps lassen sich nicht entfernen', (
     tester,
   ) async {
     phone.facts = () async => <Fact>[
-      for (int i = 1; i <= 3; i++) factAt(i, north: i * 200),
+      for (int i = 1; i <= 4; i++) factAt(i, north: i * 200),
     ];
     await preview(tester, size: const Size(390, 1400));
+    expect(proposal().plan.stops, hasLength(4));
     await tester.tap(find.byTooltip('Stopp 1 entfernen'));
     await tester.pump();
-    await tester.tap(find.byTooltip('Stopp 1 entfernen'));
-    await tester.pump();
-    expect(proposal().plan.stops, hasLength(1));
+    expect(proposal().plan.stops, hasLength(3));
     expect(find.byTooltip('Stopp 1 entfernen'), findsNothing);
   });
 
