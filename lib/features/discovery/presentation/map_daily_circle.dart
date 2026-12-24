@@ -4,16 +4,15 @@
 /// Der Kreis hat einen festen Platz rechts unten. Plan, Maße und die Tabelle,
 /// wann er da ist: `docs/rebuild/p134-tageskreis.md`.
 ///
-/// Er misst nach jedem Bild, was unten und oben an ihn grenzt, und rückt über
-/// eine Karte. Reicht der Platz bis zur Knopfspalte nicht, weicht er.
+/// Er misst nach jedem Bild, was unten und oben an ihn grenzt
+/// (`map_neighbours.dart`), und rückt über eine Karte. Reicht der Platz bis zur
+/// Knopfspalte nicht, weicht er.
 library;
 
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fact_app/core/anchors/anchor_id.dart';
-import 'package:fact_app/core/anchors/anchor_registry.dart';
-import 'package:fact_app/core/anchors/anchor_scope.dart';
+import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -26,12 +25,23 @@ import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/domain/map_daily_speech_store.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_next_pill.dart';
+import 'package:fact_app/features/discovery/presentation/map_credit.dart';
+import 'package:fact_app/features/discovery/presentation/map_neighbours.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_attribution.dart';
+import 'package:fact_app/map/domain/map_card_room.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Wo der Kreis steht: sein Abstand von unten, wie viel Platz es von dort nach
-/// oben gibt und ob er gerade sprechen darf.
-typedef _Place = ({double bottom, double room, bool isQuiet});
+/// oben gibt und ob er gerade sprechen darf. Die Blase beginnt frühestens bei
+/// [left] und steht um [lift] höher als er.
+typedef _Place = ({
+  double bottom,
+  double room,
+  double left,
+  double lift,
+  bool isQuiet,
+});
 
 /// Der Kreis. Öffnet über [onOpen] die Geschichte des Tages.
 class MapDailyCircle extends ConsumerStatefulWidget {
@@ -55,6 +65,9 @@ class MapDailyCircle extends ConsumerStatefulWidget {
 
   /// Sein Abstand vom rechten Rand.
   static const double rightInset = 18;
+
+  /// So lange rückt er, wenn unten eine Karte kommt oder geht.
+  static const Duration moveDuration = Duration(milliseconds: 200);
 
   /// Sein Abstand von dem, was unter ihm liegt.
   static const double gap = 12;
@@ -81,7 +94,11 @@ class MapDailyCircle extends ConsumerStatefulWidget {
   ConsumerState<MapDailyCircle> createState() => _MapDailyCircleState();
 }
 
-class _MapDailyCircleState extends ConsumerState<MapDailyCircle> {
+class _MapDailyCircleState extends ConsumerState<MapDailyCircle>
+    with FollowsMapNeighbours<MapDailyCircle> {
+  /// Höher fände die Spitze der Blase den Kreis nicht mehr.
+  static const double _highestLift = 22;
+
   late final DateTime Function() _clock;
   late final MapDailySpeechStore _speech;
 
@@ -99,7 +116,6 @@ class _MapDailyCircleState extends ConsumerState<MapDailyCircle> {
     super.initState();
     _clock = ref.read(mapDailyClockProvider);
     _speech = ref.read(mapDailySpeechStoreProvider);
-    WidgetsBinding.instance.addPostFrameCallback(_follow);
   }
 
   @override
@@ -109,59 +125,51 @@ class _MapDailyCircleState extends ConsumerState<MapDailyCircle> {
     super.dispose();
   }
 
-  /// Läuft nach jedem Bild, das ohnehin gezeichnet wird, und fordert selbst
-  /// keins an. So folgt der Kreis auch einer Karte, die nur ihre Höhe ändert.
-  void _follow(Duration _) {
-    if (!mounted) {
-      return;
-    }
-    WidgetsBinding.instance.addPostFrameCallback(_follow);
-    final _Place? place = _measure();
-    if (place == null) {
-      return;
-    }
+  @override
+  void onNeighbours(MapNeighbours near) {
+    final _Place place = _placeAmong(near);
     if (place != _place) {
       setState(() => _place = place);
     }
     _syncSpeech();
   }
 
-  /// `null`, solange die Karte verdeckt ist: dort hat nichts eine Lage.
-  _Place? _measure() {
-    final AnchorRegistry? anchors = AnchorScope.maybeOf(context);
-    Rect? rectOf(AnchorId id) =>
-        anchors != null && anchors.isRegistered(id) ? anchors.rectOf(id) : null;
-    final Rect? compass = rectOf(DiscoveryAnchors.compass);
-    if (compass == null &&
-        (anchors?.isRegistered(DiscoveryAnchors.compass) ?? false)) {
-      return null;
-    }
-    final Rect? card = rectOf(DiscoveryAnchors.bottomCard);
-    final Rect? question = rectOf(DiscoveryAnchors.locationQuestion);
-    final Rect? status = rectOf(DiscoveryAnchors.locationStatus);
-
-    final double height =
-        anchors?.frameSize?.height ?? MediaQuery.sizeOf(context).height;
+  _Place _placeAmong(MapNeighbours near) {
+    final double height = near.screen.height;
     final EdgeInsets safe = MediaQuery.paddingOf(context);
     // Ohne Pille steht er dort, wo er über ihr stünde.
-    double below =
-        FactNextPill.bottomOffsetFor(safe.bottom) + FactNextPill.usualHeight;
-    for (final Rect? rect in <Rect?>[card, question]) {
-      if (rect != null) {
-        below = math.max(below, height - rect.top);
-      }
-    }
-    double above = safe.top;
-    for (final Rect? rect in <Rect?>[compass, status]) {
-      if (rect != null) {
-        above = math.max(above, rect.bottom);
-      }
-    }
+    final double below = math.max(
+      mapCardBottom(safe.bottom) + FactNextPill.usualHeight,
+      height - near.cardTop,
+    );
+    final double above = <double>[
+      safe.top,
+      ?near.compass?.bottom,
+      ?near.locationStatus?.bottom,
+    ].reduce(math.max);
     final double bottom = below + MapDailyCircle.gap + MapDailyCircle.outline;
+
+    // Steht der Kartennachweis mit auf der Karte, bleibt die Blase rechts vom
+    // „i“ und über dem Text, solange ihre Spitze dann noch zum Kreis zeigt.
+    double left = MapAttribution.sideInset;
+    double lift = 0;
+    if (near.credit case final Rect credit
+        when credit.bottom <= near.cardTop &&
+            credit.bottom > height - bottom - MapDailyCircle.size) {
+      left += MapAttribution.infoSize + MapCredit.sideGap;
+      if (credit.right > left) {
+        lift = math.max(0, height - bottom - credit.top + MapCredit.gap);
+      }
+    }
     return (
       bottom: bottom,
       room: height - bottom - above - MapDailyCircle.smallestGapAbove,
-      isQuiet: status != null || question != null,
+      left: left,
+      lift: lift,
+      isQuiet:
+          near.locationStatus != null ||
+          near.locationQuestion != null ||
+          lift > _highestLift,
     );
   }
 
@@ -247,9 +255,9 @@ class _MapDailyCircleState extends ConsumerState<MapDailyCircle> {
     final String? said = _bubbleText(strings, invite);
     final bool isStill = MediaQuery.disableAnimationsOf(context);
     return AnimatedPositioned(
-      duration: isStill ? Duration.zero : const Duration(milliseconds: 200),
+      duration: isStill ? Duration.zero : MapDailyCircle.moveDuration,
       curve: Curves.easeOut,
-      left: 12,
+      left: place.left,
       right: MapDailyCircle.rightInset,
       bottom: place.bottom,
       child: Row(
@@ -262,14 +270,18 @@ class _MapDailyCircleState extends ConsumerState<MapDailyCircle> {
                     child: _SpeechBubble(
                       text: said,
                       // Höher deckte sie bei großer Schrift die halbe Karte zu.
-                      maxHeight: math.min(place.room, 200),
+                      maxHeight: math.min(place.room, 200) - place.lift,
+                      lift: place.lift,
                       isStill: isStill,
                     ),
                   ),
           ),
-          SizedBox.square(
-            dimension: MapDailyCircle.size,
-            child: Center(child: _circle(strings, invite)),
+          AnchorTarget(
+            anchorId: DiscoveryAnchors.dailyCircle,
+            child: SizedBox.square(
+              dimension: MapDailyCircle.size,
+              child: Center(child: _circle(strings, invite)),
+            ),
           ),
         ],
       ),
@@ -396,11 +408,15 @@ class _SpeechBubble extends StatelessWidget {
   const _SpeechBubble({
     required this.text,
     required this.maxHeight,
+    required this.lift,
     required this.isStill,
   });
 
   final String text;
   final double maxHeight;
+
+  /// So viel höher als der Kreis steht sie, ihre Spitze bleibt.
+  final double lift;
   final bool isStill;
 
   static const Color _ground = Color(0xFF1A1208);
@@ -428,9 +444,12 @@ class _SpeechBubble extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
-            ConstrainedBox(
+            AnimatedContainer(
+              duration: isStill ? Duration.zero : MapDailyCircle.moveDuration,
+              curve: Curves.easeOut,
+              margin: EdgeInsets.only(bottom: lift),
               constraints: BoxConstraints(
-                minHeight: MapDailyCircle.size,
+                minHeight: MapDailyCircle.size - lift,
                 maxWidth: maxWidth,
               ),
               child: Align(

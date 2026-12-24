@@ -60,7 +60,10 @@ void main() {
   ) async {
     await pumpAttribution(tester);
 
-    expect(find.text('© OpenStreetMap · © OpenMapTiles'), findsOneWidget);
+    expect(
+      find.text('©\u00A0OpenStreetMap · ©\u00A0OpenMapTiles'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('P41: solange ein Fußweg zu sehen ist, steht sein Dienst '
@@ -68,7 +71,7 @@ void main() {
     await pumpAttribution(tester, route: const WayRoute(WayRouteKind.onFoot));
     expect(
       find.text(
-        '© openrouteservice by HeiGIT · © OpenStreetMap · © OpenMapTiles',
+        '©\u00A0openrouteservice by HeiGIT · ©\u00A0OpenStreetMap · ©\u00A0OpenMapTiles',
       ),
       findsOneWidget,
     );
@@ -91,7 +94,9 @@ void main() {
       addTearDown(tester.view.reset);
       await pumpAttribution(tester, language: language);
       expect(
-        tester.getSize(find.text('© OpenStreetMap · © OpenMapTiles')).height,
+        tester
+            .getSize(find.text('©\u00A0OpenStreetMap · ©\u00A0OpenMapTiles'))
+            .height,
         lessThan(20),
       );
     });
@@ -182,7 +187,7 @@ void main() {
     expect(
       tester.getSemantics(find.byType(MapAttribution)),
       isSemantics(
-        label: '© OpenStreetMap · © OpenMapTiles',
+        label: '©\u00A0OpenStreetMap · ©\u00A0OpenMapTiles',
         hint: 'Öffnet die Urheberrechtsseite von OpenStreetMap',
         isLink: true,
         hasTapAction: true,
@@ -218,7 +223,7 @@ void main() {
       lessThanOrEqualTo(320),
     );
     final Text text = tester.widget<Text>(
-      find.text('© OpenStreetMap · © OpenMapTiles'),
+      find.text('©\u00A0OpenStreetMap · ©\u00A0OpenMapTiles'),
     );
     expect(text.maxLines, isNull);
     expect(text.overflow, isNot(TextOverflow.ellipsis));

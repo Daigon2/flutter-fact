@@ -64,6 +64,7 @@ class ProfilePage extends ConsumerWidget {
     this.dailyOnMap,
     this.placeConsent,
     this.creatorHint,
+    this.editorial,
     this.onOpenKiosk,
     this.onOpenLevels,
     this.shirt,
@@ -153,6 +154,10 @@ class ProfilePage extends ConsumerWidget {
   /// `screen-profil.jsx:1780-1817`. Er gehört `creator`, die Route reicht ihn
   /// herein.
   final Widget? creatorHint;
+
+  /// Der Eintrag „Redaktion“ (P141). Er gehört `editorial` und ist ohne Rolle
+  /// leer.
+  final Widget? editorial;
 
   /// Öffnet den Kiosk (P44b), `screen-profil.jsx:1765-1780`. Der Kiosk
   /// gehört `progression`, die Route reicht das Ziel herein. Ohne Ziel kein
@@ -267,6 +272,7 @@ class ProfilePage extends ConsumerWidget {
                 onOpenLevels: onOpenLevels,
               ),
               const SizedBox(height: 12),
+              if (isSignedIn) ?editorial,
               if (!isSignedIn) ...<Widget>[
                 ProfileGuestBox(
                   strings: strings,

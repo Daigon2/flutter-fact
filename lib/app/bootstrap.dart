@@ -8,6 +8,7 @@ import 'package:fact_app/app/creator/creator_city.dart';
 import 'package:fact_app/app/creator/place_search_choice.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
+import 'package:fact_app/app/editorial/editorial_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_effect_preview.dart';
 import 'package:fact_app/app/kiosk/kiosk_effects_composition.dart';
@@ -488,6 +489,8 @@ List<Override> productionOverrides({
             )
           : unavailableCommentReviewRepository,
     ),
+    // P141: die Seite der Redaktion und ihr Eintrag im Profil.
+    ...editorialOverrides(preferences),
     // P130: Ortsfragen. Der Weg zum Server fehlt noch (P130e), der untätige
     // Standard stellt keine einzige Anfrage.
     ...placeQuestionsOverrides(preferences),

@@ -116,7 +116,7 @@ class _HuntPillState extends ConsumerState<HuntPill> {
       constraints: BoxConstraints(
         maxHeight: mapCardMaxHeight(
           screenHeight: MediaQuery.sizeOf(context).height,
-          bottomOffset: math.max(24, MediaQuery.paddingOf(context).bottom) + 70,
+          barHeight: MediaQuery.paddingOf(context).bottom,
         ),
       ),
       child: DecoratedBox(
