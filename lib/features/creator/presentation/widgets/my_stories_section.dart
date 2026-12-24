@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -136,7 +137,7 @@ class _MyStoriesSectionState extends ConsumerState<MyStoriesSection> {
       return Padding(
         padding: const EdgeInsets.fromLTRB(22, 10, 22, 14),
         child: Text(
-          strings.text('wallet.myStoriesFailed'),
+          ref.watch(failedTextProvider('wallet.myStoriesFailed')),
           style: FactTypography.bodyText.copyWith(
             fontSize: 13,
             color: colors.ink2,

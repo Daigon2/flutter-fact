@@ -1,4 +1,5 @@
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -92,7 +93,10 @@ class FactPuzzleSection extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           if (failed) ...<Widget>[
-            WholeWordText(strings.text('puzzle.loadFailed'), style: body),
+            WholeWordText(
+              ref.watch(failedTextProvider('puzzle.loadFailed')),
+              style: body,
+            ),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(

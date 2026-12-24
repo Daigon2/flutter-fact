@@ -6,6 +6,7 @@ import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/distance_text.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/readable_ink.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -680,7 +681,7 @@ class _FactPageState extends ConsumerState<FactPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 WholeWordText(
-                  strings.text('fact.loadFailed'),
+                  ref.watch(failedTextProvider('fact.loadFailed')),
                   style: FactTypography.bodyText.copyWith(color: palette.ink),
                 ),
                 const SizedBox(height: 20),
