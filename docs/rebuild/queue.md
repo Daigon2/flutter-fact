@@ -116,6 +116,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Stunde in der Altstadt, 8 bis 9 im Schnitt. Lange Stille kommt von fehlenden Orten. Offen:
   zweite Fragerunde (J354, J357, J358) und ein Nachmittag auf der Straße mit der Test-App. Am Emulator
   blieb sie auch mit gesperrtem Handy wach und meldete rund 30 Sekunden vor dem Ort.
+  **Regelkern gebaut, an nichts angeschlossen** (`lib/features/walk/domain/`, Konzept Abschnitt 10): Meldung, ein Ziel,
+  Ruhe nach fünf ohne Reaktion, Liste bis Mitternacht, Ende. Gemessen 18 Meldungen je Stunde in der Altstadt, 9 über
+  alle Wege. Bildschirme warten auf Janeks Ja zur Skizze, Rechte und Pakete auf Dairen.
   Konzept für Dairen: `p147-walk-notices.md`.
   **Entschieden am 25.12.2026:** kein schwarzer Bildschirm, frei laufen, Ziel ist immer die nächste noch offene
   Geschichte, es vibriert nur bei der Ankunft und an jeder, nach etwa fünf ohne Reaktion ist Ruhe. Offen: Skizze v2,
