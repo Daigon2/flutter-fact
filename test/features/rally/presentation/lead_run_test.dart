@@ -19,6 +19,7 @@ import 'package:fact_app/features/rally/presentation/widgets/play_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_code_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_news_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -287,6 +288,94 @@ void main() {
     await tapRound(tester, find.byKey(LeadRunView.timeKey));
     expect(find.byKey(LeadRunSheet.extendKey), findsNothing);
     expect(find.text('Zweimal verlängert, mehr geht nicht.'), findsOneWidget);
+  });
+
+  group('E-957: ein zweiter Tipp', () {
+    testWidgets('auf „15 Minuten dazu“ trifft nicht die Seite darunter', (
+      tester,
+    ) async {
+      await running(teams: 4);
+      await showLead(tester);
+      await tapRound(tester, find.byKey(LeadRunView.timeKey));
+      final Offset spot = tester.getCenter(find.byKey(LeadRunSheet.extendKey));
+      await tester.tapAt(spot);
+      for (int i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(find.byType(LeadRunSheet), findsNothing);
+      await tester.tapAt(spot);
+      await tester.pumpAndSettle();
+      expect(find.byType(LeadRunSheet), findsNothing);
+
+      // Danach zählt er wieder, und dort liegt wirklich etwas.
+      await tester.tapAt(spot);
+      await tester.pumpAndSettle();
+      expect(find.byType(LeadRunSheet), findsOneWidget);
+    });
+
+    testWidgets('auf „Gelesen“ trifft nicht, was nachrückt', (tester) async {
+      final RallyPlayer eva = (await running()).last;
+      await tom.act(AppointLead((await tom.appointment()).phoneOf(2)!.id));
+      await tom.act(const SendMessage.phrase(LeadPhrase.takeBreak));
+      final PagePhone page = await PagePhone.open(tester, eva);
+      await page.tap(RoundPageKeys.lead);
+      final Offset spot = tester.getCenter(find.byKey(RoundNewsCard.readKey));
+      await tester.tapAt(spot);
+      for (int i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(find.byType(RoundNewsCard), findsNothing);
+      await tester.tapAt(spot);
+      await tester.pumpAndSettle();
+      expect(find.byType(LeadRunSheet), findsNothing);
+
+      await tester.tapAt(spot);
+      await tester.pumpAndSettle();
+      expect(find.byType(LeadRunSheet), findsOneWidget);
+      await page.close();
+    });
+
+    testWidgets('auch auf dem Handy eines Teams', (tester) async {
+      final List<RallyPlayer> teams = await running();
+      await tom.act(const SendMessage.phrase(LeadPhrase.takeBreak));
+      final PagePhone page = await PagePhone.open(tester, teams.first);
+      await tester.tap(find.byKey(RoundNewsCard.readKey));
+      await tester.pump();
+      expect(find.byType(RoundNewsCard), findsNothing);
+      // Der ganze Inhalt steht jetzt weiter oben.
+      await tester.tap(find.byKey(RoundPageKeys.score), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(StationList), findsNothing);
+      await page.tap(RoundPageKeys.score);
+      expect(find.byType(StationList), findsOneWidget);
+      await page.close();
+    });
+  });
+
+  testWidgets('E-957: das eigene Textfeld ist sofort ganz zu sehen', (
+    tester,
+  ) async {
+    await running();
+    Future<void> expectVisible(List<Key> way) async {
+      for (final Key key in way) {
+        await tapRound(tester, find.byKey(key));
+      }
+      final Rect field = tester.getRect(find.byKey(OwnWordsField.fieldKey));
+      final Rect send = tester.getRect(find.byKey(LeadRunSheet.sendKey));
+      expect(field.bottom, lessThanOrEqualTo(send.top));
+    }
+
+    for (final Size size in const <Size>[Size(390, 844), Size(320, 640)]) {
+      await showLead(tester, look: PhoneLook(size: size));
+      await expectVisible(<Key>[LeadRunView.messageKey]);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await expectVisible(<Key>[
+        LeadRunView.teamKey(1),
+        LeadRunSheet.pointsKey,
+      ]);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   group('T131 bis T133: ein Team', () {

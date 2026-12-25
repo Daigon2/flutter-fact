@@ -458,6 +458,104 @@ void main() {
       });
     }
 
+    group('J338: ein anderer Treffpunkt', () {
+      final Key isartor = PlaceQuestion.keyOf(
+        OwnPlace(metersOff(600, 200), name: 'Isartor'),
+      );
+      const String question = 'Neuen Weg suchen?';
+
+      Future<PlannerOnScreen> saved(WidgetTester tester) async {
+        final PlannerOnScreen screen = await PlannerOnScreen.open(
+          tester,
+          await PlannerPhone.of(town(60)),
+        );
+        await screen.answerAll();
+        await screen.next();
+        screen.app
+            .read(rallyPlannerProvider.notifier)
+            .show(PlannerStep.overview);
+        await tester.pumpAndSettle();
+        await screen.edit(PlannerStep.place);
+        return screen;
+      }
+
+      testWidgets('fragt beim gespeicherten Weg vorher', (
+        WidgetTester tester,
+      ) async {
+        final PlannerOnScreen screen = await saved(tester);
+        final RallyPlan before = screen.draft.plan;
+
+        await screen.tap(isartor);
+        expect(find.text(question), findsOneWidget);
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+        expect(screen.draft.plan, before);
+        expect(screen.planner.step, PlannerStep.place);
+
+        await screen.tap(isartor);
+        await tester.tap(find.byKey(confirmRoundKey));
+        await tester.pumpAndSettle();
+        expect(screen.draft.plan.start.name, 'Isartor');
+        expect(screen.draft.plan.stations, isNot(before.stations));
+        expect(screen.planner.step, PlannerStep.overview);
+
+        await screen.tap(PlannerOverview.undoKey);
+        expect(screen.draft.plan, before);
+      });
+
+      testWidgets('auch nach der Suche und mit der Fahne', (
+        WidgetTester tester,
+      ) async {
+        final PlannerOnScreen screen = await saved(tester);
+        await screen.tap(PlaceQuestion.elsewhereKey);
+        await screen.tap(PlannerOnScreen.searchHitKey);
+        expect(find.text(question), findsOneWidget);
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+
+        await screen.tap(PlannerOnScreen.pinRowKey);
+        FakeMap()
+          ..picker = screen.picker!
+          ..moveTo(metersOff(500, 300));
+        await tester.pumpAndSettle();
+        await screen.tap(PlannerOnScreen.pinHereKey);
+        expect(find.text(question), findsOneWidget);
+      });
+
+      testWidgets('fragt nicht, wenn der Weg bleibt, wie er ist', (
+        WidgetTester tester,
+      ) async {
+        final PlannerOnScreen screen = await saved(tester);
+        final RallyPlan before = screen.draft.plan;
+        await screen.tap(
+          PlaceQuestion.keyOf(const OwnPlace(planStart, name: 'Marienplatz')),
+        );
+        expect(find.text(question), findsNothing);
+        expect(screen.draft.plan, before);
+
+        await screen.edit(PlannerStep.place);
+        await screen.tap(
+          PlaceQuestion.keyOf(OwnPlace(metersOff(9000, 0), name: 'Tierpark')),
+        );
+        expect(find.text(question), findsNothing);
+        expect(find.text('Zu wenig los hier'), findsOneWidget);
+      });
+
+      testWidgets('fragt nicht, solange nichts gespeichert ist', (
+        WidgetTester tester,
+      ) async {
+        final PlannerOnScreen screen = await PlannerOnScreen.open(
+          tester,
+          await PlannerPhone.of(town(60)),
+        );
+        await screen.answerAll();
+        await screen.edit(PlannerStep.place);
+        await screen.tap(isartor);
+        expect(find.text(question), findsNothing);
+        expect(screen.draft.plan.start.name, 'Isartor');
+      });
+    });
+
     testWidgets('Kopieren und löschen', (WidgetTester tester) async {
       final PlannerPhone phone = await PlannerPhone.of(town(60));
       final PlannerOnScreen screen = await PlannerOnScreen.open(tester, phone);

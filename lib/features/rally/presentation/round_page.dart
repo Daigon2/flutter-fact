@@ -36,6 +36,7 @@ import 'package:fact_app/features/rally/presentation/widgets/round_status_card.d
 import 'package:fact_app/features/rally/presentation/widgets/score_sheet.dart';
 import 'package:fact_app/features/rally/presentation/widgets/station_result_card.dart';
 import 'package:fact_app/features/rally/presentation/widgets/station_words.dart';
+import 'package:fact_app/features/rally/presentation/widgets/tap_pause.dart';
 import 'package:fact_app/features/rally/presentation/widgets/way_card.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/material.dart';
@@ -217,17 +218,19 @@ class _RoundPageState extends ConsumerState<RoundPage> {
               onClose: widget.onClose,
             ),
             Expanded(
-              child: SingleChildScrollView(
-                // Jeder Schritt beginnt oben.
-                key: ValueKey<String>(_place),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 520),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 14,
-                      children: content,
+              child: TapPause(
+                child: SingleChildScrollView(
+                  // Jeder Schritt beginnt oben.
+                  key: ValueKey<String>(_place),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 14,
+                        children: content,
+                      ),
                     ),
                   ),
                 ),
@@ -434,7 +437,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
             map: widget.map(station.point),
             onTurnLocationOn: widget.onTurnLocationOn,
             onOpenMaps: () => widget.onOpenMaps(station.point),
-            onCannotReach: () => _cannotReach(station.no),
+            onCannotReach: () => _cannotReach(station),
           ),
         AtStation(:final RoundStation station, step: StationStep.read) =>
           _visit(round, station, () {
@@ -745,19 +748,20 @@ class _RoundPageState extends ConsumerState<RoundPage> {
     }
   }
 
-  Future<void> _cannotReach(int station) async {
+  Future<void> _cannotReach(RoundStation station) async {
     final CannotReachChoice? choice = await showCannotReachSheet(
       context,
       _strings,
+      hasQuestion: station.question != null,
     );
     if (!mounted) {
       return;
     }
     switch (choice) {
       case CannotReachChoice.arrived:
-        _actions.arrive(station, ArrivalKind.reported);
+        _actions.arrive(station.no, ArrivalKind.reported);
       case CannotReachChoice.skip:
-        await _skip(station);
+        await _skip(station.no);
       case null:
     }
   }

@@ -218,6 +218,26 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
     }
   }
 
+  Future<void> _askAndChoosePlace(OwnPlace place) async {
+    if (_planner.replacesSavedWay(place)) {
+      final AppStrings strings = ref.read(appStringsProvider);
+      final bool isSure = await confirmRound(
+        context,
+        title: strings.text('rally.plan.newWayTitle'),
+        body: strings.text('rally.plan.newWayBody'),
+        confirm: strings.text('rally.plan.newWay'),
+        cancel: strings.text('common.cancel'),
+      );
+      if (!isSure || !mounted) {
+        return;
+      }
+    }
+    _planner.choosePlace(place);
+  }
+
+  void _choosePlace(OwnPlace place) =>
+      reportDetached(_askAndChoosePlace(place), origin: 'rally.plan.place');
+
   void _retitle() {
     if (RoundName.problemOf(_title.text, maxLength: PlanRules.maxTitle) ==
         null) {
@@ -363,9 +383,10 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
           hasStart: entry.draft.hasStart,
           refused: planner.refused,
           strings: strings,
+          onChoose: _choosePlace,
         ),
         PlannerStep.search => widget.search(
-          _planner.choosePlace,
+          _choosePlace,
           () => _planner.show(PlannerStep.pin),
         ),
         PlannerStep.pin => PinQuestion(picker: _picker!, strings: strings),
@@ -510,7 +531,7 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
       PlannerStep.pin => widget.pinAction(
         _picker!,
         strings.text('rally.plan.pin.here'),
-        _planner.choosePlace,
+        _choosePlace,
       ),
       PlannerStep.spot => widget.pinAction(
         _picker!,
