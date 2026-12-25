@@ -1233,6 +1233,11 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J381 Losspazieren: zwei Vorgaben aus dem Regelkern (P147)
+- **Der Ort, für den es vibriert, bleibt das Ziel, bis man da ist.** **Empfehlung, so gebaut:** ja, höchstens drei
+  Minuten. Der Sperrbildschirm zeigt dann immer den Ort der letzten Meldung.
+- **Bleibt eine gemeldete Geschichte nach Mitternacht lesbar?** **Empfehlung:** ja, nur die Coins enden. Noch nicht gebaut.
+
 ### J380 Geschichten auch aus der Ferne lesen und hören? (P155)
 **Janek, 25.12.2026: will er jetzt nicht entscheiden.** Heute gibt es aus der Ferne nur die Vorschau und die
 Geschichte des Tages. In rund 3.800 Rezensionen von Reiseführer-Apps fand eine Stichwortsuche etwa 17 Leute, die zu Hause

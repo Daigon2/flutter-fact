@@ -110,6 +110,13 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 25.12.2026, Regelkern von Losspazieren, ruhigere Karte (P147, E-1017)
+
+Die Regeln der Meldungen stehen als reines Dart in `lib/features/walk/domain/`, noch an nichts angeschlossen. Sie
+warten auf Janeks Ja zur Skizze und auf Dairen (D131). Die Karte „Nächster Fakt“ springt nicht mehr bei jeder
+GPS-Schwankung. **Überraschend:** Ohne Pause galt in der Altstadt nur jede zweite Meldung dem angezeigten Ziel.
+Deshalb wird der gemeldete Ort jetzt selbst zum Ziel, bis man da ist.
+
 ### 25.12.2026, Konto löschen, Bilder der Redaktion, erster iOS-Bau (P79, P128, P146, P147)
 
 Konto löschen und der Bildspeicher der Redaktion sind live; ein echtes Konto wurde noch nicht gelöscht. Rallye und
@@ -139,10 +146,3 @@ dazu ist ein Vorschlag (`nv1-rallye.md` 5.8 bis 5.10). Die Store-Bilder zeichnen
 App. **Überraschend:** Nach dem Drehen eines Tablets antwortet die Karte sekundenlang mit alten Plätzen und
 meldet nicht, wann sie so weit ist (E-872). Und keine Schrift der App kennt `✓`, `→` oder `♥`: Im Test sind das
 Kästchen, am Gerät springt still eine fremde Schrift ein (E-841). `font_characters_test.dart` hält das fest.
-
-### 24.12.2026, eigene Symbole, Tablets und die verabredete Rallye (P140, P143, P126 R16)
-
-Die App zeigt keine Emojis mehr als Symbole, `no_emoji_test.dart` hält das fest. Ab 600 Punkten kürzester Seite
-wird die Schrift größer und Seiten stehen als Spalte (`PageColumn`). Eine Rallye lässt sich verabreden,
-verteilen und starten, im Probebetrieb. **Überraschend:** Das Standardfenster der Widgettests (800 × 600) zählt
-jetzt als Tablet. Wer Handymaße prüft, setzt die Fenstergröße selbst.

@@ -560,6 +560,9 @@ is built yet. **The concept in English:** `docs/rebuild/p147-walk-notices.md`. W
 - **D130:** walking routes calculated on the device from a footpath network per city, because a new route at every
   change of destination does not fit into the free openrouteservice plan (section 9 of the concept).
   Recommendation: yes;
+- **D131:** the rules exist as pure Dart in a new feature `lib/features/walk/` (domain only, connected to nothing,
+  section 10 of the concept). Please confirm the feature boundary. The day ends at midnight in the city, and cities
+  have no time zone field yet. Recommendation: add one IANA zone name per city;
 - a second server path next to `collect_fact`: whoever was within 50 m may still collect until
   midnight, with coins. The device keeps the measurement and sends it when the user taps;
 - one shared location stream for map and walk;
