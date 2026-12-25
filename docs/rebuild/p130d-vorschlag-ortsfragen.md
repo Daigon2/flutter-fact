@@ -6,10 +6,8 @@ after your yes. After that it is still off: `enabled` is false, there is no text
 has no key, and the app hides the feature behind its own switch. Rules and cases: `nv1-kommentare-und-guide.md`, sections 4, 5
 and 11, and group I in `nv1-kommentare-faelle.md`. No existing table or database function changes.
 
-**One fix in the branch is needed with or without your yes.** `ask-place`, as it is on `main`, does not start (E-578). In
-`place_question.ts`, `fact_id as number <= 0` is a comparison for Node, but the Edge Runtime reads the start of type arguments and
-answers every request with `BOOT_ERROR`. All 113 tests were green, because they run in Node. Two brackets fix it, and a test now looks
-for the pattern.
+**Brought up to date on 25.12.2026.** The fix for `ask-place`, which did not start (E-578), is on `main` by now, so this branch only
+holds the database part. It also fits the account deletion (P79), which is live since 24.12.2026.
 
 ## How it works
 
@@ -28,7 +26,8 @@ Five questions a week are free, from Monday 00:00 Europe/Berlin. A pack of five 
 | Only for `ask-place` | `begin_place_question`, `finish_place_question` |
 | For editors | `save_editor_place_sheet`, `publish_place_sheet`, `get_editor_place_sheets` |
 | For moderators | `list_place_answer_reports`, `decide_place_answer_report`, `get_place_question_health` |
-| Not called by anything yet | `private.erase_account_place_questions(user)`, `private.forget_old_place_questions(time)`, `private.retire_place_questions(reason, operation)` |
+| Called by the account deletion (P79) | `private.erase_account_place_questions(user)` |
+| Not called by anything yet | `private.forget_old_place_questions(time)`, `private.retire_place_questions(reason, operation)` |
 
 ## Decisions for you
 
@@ -40,10 +39,12 @@ its own workspace at the provider, with a spending limit of 20 dollars there too
 second lock outside our code catches our own mistakes. `ASK_PLACE_FIXED_ANSWER` must never be set in production: with it every
 answer is a fixed test sentence.
 
-**3. D64: account deletion and cleanup.** May `erase_closed_account` (P105) call `private.erase_account_place_questions(user)`
-before the delete in `auth.users`? It removes questions, purchases, agreements and reports. The prices stay, without a link to the
-person, otherwise deleting accounts would refill the budget. The cleanup runs with every question. If nobody asks for a long time,
-nothing runs, so it should also be a line in the scheduled run from D48 and D61. Recommendation: yes to both.
+**3. D64: cleanup.** The cleanup runs with every question. If nobody asks for a long time, nothing runs, so it should also be a line
+in the scheduled run from D48 and D61. Recommendation: yes. The other half of this question, account deletion, is answered by P79:
+`erase_closed_account` calls `private.erase_account_place_questions(user)`, which removes questions, purchases, agreements and
+reports. If the person also takes their published stories along, the place sheets of those stories go too. The prices stay, without a
+link to the person, otherwise deleting accounts would refill the budget. The step runs as `postgres`, so this migration grants it the
+function. Without that line every account deletion fails, with or without questions (E-968).
 
 ## Where it leaves the plan and your patterns
 
@@ -81,7 +82,7 @@ If a request ever had more than 8,000 input tokens, its price would be above the
 
 ## What was attacked
 
-228 database tests, 114 tests of the Edge Functions, and `ask-place` itself on a local stack with a fixed answer. **No AI was
+236 database tests, 163 tests of the Edge Functions, and `ask-place` itself on a local stack with a fixed answer. **No AI was
 asked, there was no key and no cost.** 73 of 74 deliberate defects in the migration were caught. The last one changes nothing, because an
 existing trigger already refuses what it would let through.
 

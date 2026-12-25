@@ -10,7 +10,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(228);
+select plan(236);
 
 -- Helfer ------------------------------------------------------------------------------------------
 create function pg_temp.id(p_tag text) returns uuid language sql immutable as $$ select md5('p130d ' || p_tag)::uuid $$;
@@ -556,6 +556,33 @@ do $$ begin if not exists (select 1 from information_schema.columns where table_
 select is(pg_temp.ask('bea', 'zu1', pg_temp.sec(100)), '1', 'I14: mit P105, Konto offen');
 update app.profiles set closed_at = now(), show_in_rankings = false where id = pg_temp.id('bea');
 select is(pg_temp.ask('bea', 'zu2', pg_temp.sec(300)), '42501 registered account required', 'I14: geschlossen: keine Frage mehr');
+
+-- I14 über den ganzen Weg (P79, E-968): die Kontolöschung ruft den Baustein selbst, als postgres. Vera hat gefragt,
+-- gekauft und gemeldet, und ihre Geschichte hat ein Ortsblatt. Beides nimmt sie mit.
+delete from private.place_answer_reports;
+select pg_temp.reset(), pg_temp.collect('vera', 'f1'), pg_temp.agree('vera'), pg_temp.pack('vera', 300, 5, pg_temp.noon()), pg_temp.asked('vera', 'v1'), pg_temp.report('vera', 'v1');
+delete from private.place_sheets where fact_id = pg_temp.fact('story');
+insert into private.place_sheets (fact_id, language_code, fact_revision, sections) values (pg_temp.fact('story'), 'de', 1, jsonb_build_array(pg_temp.section('Der Hof')));
+select set_config('t.sheets', (select count(*)::text from private.place_sheets where fact_id <> pg_temp.fact('story')), true);
+select is((select count(*)::int from (select user_id from private.place_questions union all select user_id from private.place_question_purchases union all select user_id from private.place_answer_reports
+  union all select user_id from app.account_consents) x where user_id = pg_temp.id('vera')), 4, 'P79: vorher steht in jeder Tabelle eine Zeile');
+savepoint geschichte_bleibt;
+select private.close_account(pg_temp.id('vera')), private.erase_account_place_questions(pg_temp.id('vera'));
+select is((select count(*)::int from private.place_sheets where fact_id = pg_temp.fact('story')), 1, 'P79: bleibt die Geschichte in der App, bleibt ihr Ortsblatt');
+rollback to geschichte_bleibt;
+set constraints all immediate;
+alter table app.facts enable trigger fact_guard;
+alter table app.fact_texts enable trigger fact_text_guard;
+select private.close_account(pg_temp.id('vera'), 'request', null, true);
+select lives_ok($$ select private.erase_closed_account(pg_temp.id('vera')) $$, 'P79: das Konto mit Ortsfragen lässt sich leeren');
+select is_empty($$ select * from private.account_leftovers(pg_temp.id('vera')) $$, 'P79: nichts zeigt mehr darauf');
+select is((select count(*)::int from (select user_id from private.place_questions union all select user_id from private.place_question_purchases union all select user_id from private.place_answer_reports
+  union all select user_id from app.account_consents) x where user_id = pg_temp.id('vera')), 0, 'P79: Fragen, Kauf, Meldung und Einwilligung sind weg');
+select is((select count(*) filter (where fact_id = pg_temp.fact('story')) || ' ' || (count(*) filter (where fact_id <> pg_temp.fact('story')) = current_setting('t.sheets')::int) from private.place_sheets), '0 true',
+  'P79: das Ortsblatt der entfernten Geschichte ist weg, die anderen bleiben');
+delete from auth.users where id = pg_temp.id('vera');
+select lives_ok($$ select private.finish_account_erasure(pg_temp.id('vera')) $$, 'P79: mit dem Login ist der Fall abgeschlossen');
+select isnt((select login_deleted_at from private.account_closures where user_id = pg_temp.id('vera')), null, 'P79: und steht als fertig im Löscheintrag');
 
 -- I15. Aufbewahren -------------------------------------------------------------------------------------------------------------------------------------
 select pg_temp.reset(), pg_temp.player('alt'), pg_temp.player('fort');

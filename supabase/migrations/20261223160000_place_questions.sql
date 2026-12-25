@@ -151,7 +151,7 @@ alter table private.place_answer_reports enable row level security;
 alter table app.account_consents enable row level security;
 revoke all on private.place_sheets,private.place_questions,private.place_question_attempts,private.place_question_purchases,
  private.place_question_settings,private.place_answer_reports,app.account_consents from public,anon,authenticated,service_role;
-grant select,insert,update on private.place_sheets to fact_runtime;
+grant select,insert,update,delete on private.place_sheets to fact_runtime;
 grant select,insert,update,delete on private.place_questions,private.place_question_attempts,private.place_question_purchases,private.place_answer_reports to fact_runtime;
 grant select,insert,delete,update(withdrawn_at) on app.account_consents to fact_runtime;
 grant select,update(paused_until,paused_reason) on private.place_question_settings to fact_runtime;
@@ -264,9 +264,11 @@ begin
   select id from private.place_answer_reports where question is not null and (decided_at<p_at-interval '6 months' or created_at<p_at-interval '12 months')
   limit 500 for update skip locked);
 end $$;
--- Baustein für erase_closed_account (P105). Danach verweist hier keine Zeile mehr auf
+-- Baustein für erase_closed_account (P79). Danach verweist hier keine Zeile mehr auf
 -- die Person. Läuft gerade eine Frage, findet finish nur noch den Versuch und bucht
--- dessen Preis. Das Budget ändert sich nicht.
+-- dessen Preis. Das Budget ändert sich nicht. Nimmt die Person ihre veröffentlichten
+-- Geschichten mit, gehen deren Ortsblätter auch: Der Fakt bleibt als leere Nummer
+-- stehen, das Löschen in seiner Zeile räumt sie also nicht weg.
 create function private.erase_account_place_questions(p_user uuid) returns void language plpgsql security definer set search_path='' as $$
 begin
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('fact.place_questions.user:'||p_user::text,0));
@@ -274,6 +276,7 @@ begin
  delete from private.place_questions where user_id=p_user;
  delete from private.place_question_purchases where user_id=p_user;
  delete from app.account_consents where user_id=p_user;
+ delete from private.place_sheets s using app.facts f where f.id=s.fact_id and f.author_id=p_user and private.story_is_removed(f.id);
 end $$;
 
 -- 4. Fragen: nur für die Edge Function ----------------------------------------------------
@@ -628,6 +631,8 @@ grant execute on function private.set_consent(text,integer,boolean,uuid),private
 -- Die Tests rufen diese Bausteine mit festem Zeitpunkt auf, wie bei ranking_week.
 grant execute on function private.place_question_week(text,timestamptz),private.place_question_time(timestamptz),private.place_question_spent(timestamptz),
  private.place_question_price(private.place_question_settings,bigint,bigint) to postgres;
+-- erase_closed_account (P79) läuft als postgres. Ohne dieses Recht scheitert jede Kontolöschung (E-968).
+grant execute on function private.erase_account_place_questions(uuid) to postgres;
 set local role postgres;
 revoke create on schema private from fact_runtime;
 
