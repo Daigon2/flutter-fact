@@ -70,6 +70,13 @@ void main() {
     ])).first;
     final PagePhone page = await PagePhone.open(tester, one);
     expect(find.text(story), findsNothing, reason: 'erst dort');
+    // E-958: Hier gibt es keine Frage, also verspricht auch niemand eine.
+    expect(find.textContaining('Frage'), findsNothing);
+    expect(find.textContaining('Sobald ihr weniger als 60 m'), findsOneWidget);
+    await page.tap(RoundPageKeys.cannotReach);
+    expect(find.textContaining('Dann öffnet die Station selbst'), findsOne);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     await page.reportArrival();
     expect(find.text(story), findsOneWidget);
     expect(find.text(note), findsOneWidget);
@@ -79,6 +86,7 @@ void main() {
 
     await page.tap(RoundPageKeys.next);
     expect(find.byKey(RoundPageKeys.cannotReach), findsOneWidget);
+    expect(find.textContaining('Die Frage öffnet sich'), findsOneWidget);
     await page.tap(RoundPageKeys.score);
     expect(find.text(de.text('rally.score.visited')), findsOneWidget);
     await page.close();

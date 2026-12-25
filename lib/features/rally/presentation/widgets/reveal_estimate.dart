@@ -121,9 +121,9 @@ class RevealEstimateView extends StatelessWidget {
                 if (value != null)
                   Semantics(
                     label: strings.text(
-                      'rally.result.value',
+                      'rally.own.solution',
                       params: <String, String>{
-                        'n': planNumberText(value, strings.language),
+                        'answer': planNumberText(value, strings.language),
                       },
                     ),
                     excludeSemantics: true,

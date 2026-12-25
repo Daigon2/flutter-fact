@@ -437,7 +437,7 @@ class _RoundPageState extends ConsumerState<RoundPage> {
             map: widget.map(station.point),
             onTurnLocationOn: widget.onTurnLocationOn,
             onOpenMaps: () => widget.onOpenMaps(station.point),
-            onCannotReach: () => _cannotReach(station.no),
+            onCannotReach: () => _cannotReach(station),
           ),
         AtStation(:final RoundStation station, step: StationStep.read) =>
           _visit(round, station, () {
@@ -748,19 +748,20 @@ class _RoundPageState extends ConsumerState<RoundPage> {
     }
   }
 
-  Future<void> _cannotReach(int station) async {
+  Future<void> _cannotReach(RoundStation station) async {
     final CannotReachChoice? choice = await showCannotReachSheet(
       context,
       _strings,
+      hasQuestion: station.question != null,
     );
     if (!mounted) {
       return;
     }
     switch (choice) {
       case CannotReachChoice.arrived:
-        _actions.arrive(station, ArrivalKind.reported);
+        _actions.arrive(station.no, ArrivalKind.reported);
       case CannotReachChoice.skip:
-        await _skip(station);
+        await _skip(station.no);
       case null:
     }
   }

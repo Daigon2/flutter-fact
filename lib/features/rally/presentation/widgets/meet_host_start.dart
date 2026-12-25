@@ -223,12 +223,10 @@ extension _AtTheStart on _MeetHostState {
         child: RoundKicker(
           ready == teams.length
               ? strings.text('rally.meet.connect.all')
-              : strings.text(
+              : strings.plural(
                   'rally.meet.connect.some',
-                  params: <String, String>{
-                    'n': '$ready',
-                    'total': '${teams.length}',
-                  },
+                  ready,
+                  params: <String, String>{'total': '${teams.length}'},
                 ),
           color: context.factColors.ink2,
         ),

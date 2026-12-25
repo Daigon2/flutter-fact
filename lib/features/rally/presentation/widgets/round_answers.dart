@@ -159,13 +159,14 @@ class RoundAnswers extends StatelessWidget {
     if (estimate == null) {
       return <String>[
         if (station.own case final OwnQuestion own) ?solutionLine(own, strings),
-        strings.text(
-          station.right == 0 ? 'rally.result.knewNone' : 'rally.result.knew',
-          params: <String, String>{
-            'n': '${station.right}',
-            'total': '${station.teams}',
-          },
-        ),
+        if (station.right == 0)
+          strings.text('rally.result.knewNone')
+        else
+          strings.plural(
+            'rally.result.knew',
+            station.right,
+            params: <String, String>{'total': '${station.teams}'},
+          ),
       ];
     }
     final List<TeamGuess> closest = estimate.byCloseness;
@@ -175,9 +176,9 @@ class RoundAnswers extends StatelessWidget {
     ];
     return <String>[
       strings.text(
-        'rally.result.value',
+        'rally.own.solution',
         params: <String, String>{
-          'n': planNumberText(estimate.value!, strings.language),
+          'answer': planNumberText(estimate.value!, strings.language),
         },
       ),
       if (best.isEmpty)

@@ -447,7 +447,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       // Schon während die Zahl noch zählt.
-      expect(find.semantics.byLabel(RegExp('Richtig: 3412')), findsOne);
+      expect(find.semantics.byLabel(RegExp('Richtig ist: 3412')), findsOne);
       await tester.pumpAndSettle();
       await tom.act(const RevealNext(2));
       await tester.pumpAndSettle();
@@ -504,6 +504,16 @@ void main() {
   });
 
   group('danach:', () {
+    testWidgets('E-958: von zwei Teams wusste es eins', (tester) async {
+      final List<RallyPlayer> teams = await played(
+        guesses: const <String?>['3000', '3500'],
+        isAllDone: false,
+      );
+      await tom.closeRally();
+      await showTeam(tester, teams.first);
+      expect(find.text('1 von 2 Teams wusste es'), findsNWidgets(2));
+    });
+
     testWidgets('lesen Team und Leitung dieselben Antworten', (tester) async {
       final List<RallyPlayer> teams = await played();
       await tom.act(
@@ -512,20 +522,20 @@ void main() {
       await tom.closeRally();
       await showTeam(tester, teams[1]);
       expect(find.text('Die Antworten'), findsOneWidget);
-      expect(find.text('Richtig: 3412'), findsOneWidget);
+      expect(find.text('Richtig ist: 3412'), findsOneWidget);
       expect(find.text('Am nächsten dran: Füchse'), findsOneWidget);
       expect(find.textContaining('Ihr: 3500, 88 daneben'), findsOneWidget);
       expect(find.text('3 von 3 Teams wussten es'), findsNWidgets(2));
       expect(find.text('50 Punkte weg: Mit dem Taxi gefahren'), findsOne);
       await tapRound(tester, find.byKey(RoundAnswers.rowKey(2)));
-      expect(find.text('Richtig: 3412'), findsOneWidget);
+      expect(find.text('Richtig ist: 3412'), findsOneWidget);
       expect(find.byType(GuessCard), findsOneWidget);
       await tapRound(tester, find.byKey(RoundPageKeys.next));
 
       await tester.pumpWidget(const SizedBox());
       await showTeam(tester, tom);
       expect(find.text('Das Siegerteam'), findsOneWidget);
-      expect(find.text('Richtig: 3412'), findsOneWidget);
+      expect(find.text('Richtig ist: 3412'), findsOneWidget);
       expect(find.textContaining('Ihr: '), findsNothing);
       expect(
         find.text(

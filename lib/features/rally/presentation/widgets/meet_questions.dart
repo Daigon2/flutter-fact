@@ -324,7 +324,9 @@ class WhenQuestionState extends State<WhenQuestion> {
         : null;
     final bool isOther = away != null && (away < 0 || away > _nextDays);
     final int? time = chosen?.minuteOfDay;
-    final bool isOtherTime = time != null && !times.contains(time);
+    // Eine vergangene oder abgelehnte Uhrzeit sieht nicht gewählt aus (E-958).
+    final int? valid = _isPast || isRefused ? null : time;
+    final bool isOtherTime = valid != null && !times.contains(valid);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -365,7 +367,7 @@ class WhenQuestionState extends State<WhenQuestion> {
                 MeetChip(
                   key: WhenQuestion.timeKey(minute),
                   label: clockText(context, minute),
-                  isChosen: time == minute,
+                  isChosen: valid == minute,
                   onTap: () => _change(
                     RoundAppointment(chosen.day, minuteOfDay: minute),
                   ),
@@ -373,7 +375,7 @@ class WhenQuestionState extends State<WhenQuestion> {
               MeetChip(
                 key: WhenQuestion.otherTimeKey,
                 label: isOtherTime
-                    ? clockText(context, time)
+                    ? clockText(context, valid)
                     : strings.text('rally.meet.when.otherTime'),
                 icon: Icons.schedule,
                 isChosen: isOtherTime,
