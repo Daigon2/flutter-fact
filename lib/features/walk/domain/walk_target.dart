@@ -8,12 +8,12 @@ import 'package:fact_app/features/walk/domain/walk_place.dart';
 
 /// Um so viele Meter muss eine andere Geschichte näher sein als das Ziel.
 ///
-/// Gemessen am 25.12.2026 auf 82 künstlichen Wegen durch München. In der
-/// Altstadt wechselt das Ziel damit 17-mal statt 40-mal je Stunde, und nur
-/// einmal statt 17-mal sofort wieder zurück. Dafür ist es im Schnitt 2 Meter
-/// weiter weg als das nächste. Mit 15 Metern springt es noch dreimal je Stunde
-/// hin und her, ab 40 ist in jeder dritten Minute eine andere näher. Eine
-/// Mindestzeit dazu ändert fast nichts.
+/// Gerechnet am 25.12.2026 auf künstlichen Wegen durch München. In der Altstadt
+/// wechselt das Ziel damit 17-mal statt 45-mal je Stunde, und nur ein- bis
+/// zweimal statt 19-mal gleich wieder zurück. Dafür ist es im Schnitt 2 Meter
+/// weiter weg als die nächste Geschichte. Mit 15 Metern springt es noch viermal
+/// je Stunde zurück, mit 40 ist fast ein Drittel der Zeit eine andere näher.
+/// Eine Mindestzeit dazu ändert fast nichts.
 const double walkTargetLeadInMeters = 25;
 
 /// Das Ziel von [here] aus, `null` wenn nichts mehr offen ist.

@@ -186,8 +186,7 @@ final class WalkState {
                 ...walk.reported,
                 reached.first.position,
               ],
-              // Was still gesammelt wird, stört niemanden und zählt nicht.
-              unanswered: walk.unanswered + (vibrates ? 1 : 0),
+              unanswered: walk.unanswered + 1,
             )
             ._heading(here, <WalkStory>[
               for (final WalkStory story in open)
@@ -285,7 +284,7 @@ final class _Walk {
 
   final int? targetId;
 
-  /// Meldungen in Folge, die vibriert haben und auf die niemand reagiert hat.
+  /// Meldungen in Folge, auf die niemand reagiert hat.
   final int unanswered;
 
   /// Mit dem Ziel, das von [here] aus gilt.

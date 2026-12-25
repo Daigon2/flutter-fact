@@ -1,6 +1,7 @@
 # P147: FACT notifies you as you walk past a story
 
-As of 25.12.2026. Concept for sign-off by Dairen. **Nothing of this is in the app.** Janek has decided the
+As of 25.12.2026. Concept for sign-off by Dairen. **Nothing of this is in the app**, only the rules exist as
+unconnected code (section 10). Janek has decided the
 points in section 1; the questions J354 to J358 in `fragen.md` are still open. The button is called
 "Losspazieren" in German.
 
@@ -130,3 +131,51 @@ parks. Not measured on a phone.
 - `walking-route` stays for the guided tour until this has proven itself.
 
 **Please say** whether the network should be a file in storage per city or part of the app, and who builds it.
+
+## 10. The rules in code
+
+Built on 25.12.2026 in `lib/features/walk/domain/`, connected to nothing: no location, no notification, no
+storage, no screen. `WalkState.after(event, clock)` returns the new state and at most one notice. Events bring
+their own time. Every value from section 3 is one named constant, its reason stands next to it.
+
+Same artificial walks through Munich as in section 3 (104 of the 332 walks on foot, for the old town 12), with 75
+seconds of reading after 70 % of the notices:
+
+| | Before | Measured with the code |
+|---|---|---|
+| Notices an hour, old town | about 21 | 18 |
+| Notices an hour, all walks | 8 to 9 | 9 |
+| Never within 50 m of the place | every 14th | every 11th, old town every 25th |
+| Changes of destination an hour, old town, no damping | about 40 | 45 |
+| The same with damping | not decided | 17, of these 1 to 2 straight back |
+| Destination shown for 30 seconds before its notice | 53 to 60 % | 41 %, old town 26 % |
+| Notice is for the current destination at all | not measured | 66 %, old town 50 % |
+
+- **The 21 counted places within 30 m of the path**, without the rules "only while moving" and "walk for a minute
+  first". After reading for 75 seconds the first of them keeps FACT silent for a moment. The earlier calculation
+  without its pause gives 18.5 on the same walks, so both versions agree.
+- **More wrong notices** come from dropping the pause: more of them now come the full 45 seconds ahead.
+- **Damping:** another story has to be 25 m closer. The pill on the map uses 15 m (`nextFactLeadInMeters`).
+- **28 % of the notices in the old town come less than 30 seconds after the one before.** This
+  follows from having no pause.
+- **In the old town every second notice is for a place that is not the destination.** Every story counts (point 8 in
+  section 1) and there is one destination (point 6), so FACT also reports what lies beside the way. A request to
+  Google that speaks of arriving at the destination has to say so, and needs these numbers instead of 53 to 60 %.
+
+What the app has to provide: a fix every 5 to 10 seconds, also while standing. After more than a minute without
+one, 80 m have to be walked again. `WalkTimePassed` every few minutes and on resume, otherwise a walk with a sleeping
+location never ends. `WalkAppOpened` also for each notice while the app is in front, otherwise it goes quiet while
+somebody is looking at the map.
+
+Saving: the path itself is not in the saved state (section 7). After the system has stopped the app, the first
+minute and the 80 m start again. In the tests that costs few notices and none comes twice.
+
+Not decided, the code takes the first option:
+
+- When a notice comes, the destination moves on at once, although the place is still up to 45 seconds away. The
+  other option keeps it until the user is there.
+- The list knows who was notified, not who was really there. For collecting and for the evening reminder it needs
+  the kept fix from section 5.
+- The list ends at midnight. Whoever wants stories to stay readable has to keep the old day.
+- Cities have no time zone field. `WalkCityClock` takes the offset and is only right for Europe.
+- `extentInMeters` waits for D126 and is 0 until then.
