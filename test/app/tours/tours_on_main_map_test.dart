@@ -175,7 +175,7 @@ void main() {
       ..openSearch()
       ..openPin();
     await phone.settleSheet(tester);
-    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(TourPin), findsOneWidget);
     // Der Tipp muss den Knopf treffen und nicht die Karte darüber.

@@ -56,6 +56,102 @@ void main() {
     expect(done, <String>['eins', 'eins', 'zwei']);
   });
 
+  testWidgets('wer beim Senden kurz gesperrt ist, bleibt gewählt (P146)', (
+    WidgetTester tester,
+  ) async {
+    int sent = 0;
+    final ValueNotifier<bool> isSending = ValueNotifier<bool>(false);
+    addTearDown(isSending.dispose);
+    await show(
+      tester,
+      ValueListenableBuilder<bool>(
+        valueListenable: isSending,
+        builder: (_, bool isLocked, _) => Column(
+          children: <Widget>[
+            button('davor', () {}),
+            button('senden', isLocked ? null : () => sent++),
+            button('danach', () {}),
+          ],
+        ),
+      ),
+    );
+    await press(tester, LogicalKeyboardKey.tab);
+    await press(tester, LogicalKeyboardKey.tab);
+    isSending.value = true;
+    await tester.pumpAndSettle();
+    expect(ring(tester), tester.getRect(find.byKey(const Key('senden'))));
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(sent, 0);
+
+    isSending.value = false;
+    await tester.pumpAndSettle();
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(sent, 1);
+
+    // Einmal weg, lässt die Tab-Taste ihn aus wie jeden gesperrten Knopf.
+    isSending.value = true;
+    await tester.pumpAndSettle();
+    await press(tester, LogicalKeyboardKey.tab);
+    expect(ring(tester), tester.getRect(find.byKey(const Key('danach'))));
+    await press(tester, LogicalKeyboardKey.tab);
+    await press(tester, LogicalKeyboardKey.tab);
+    expect(ring(tester), tester.getRect(find.byKey(const Key('danach'))));
+  });
+
+  testWidgets('nach einem Tabwechsel mit dem Finger hängt sie nicht im '
+      'verdeckten Tab fest (P146)', (WidgetTester tester) async {
+    final ValueNotifier<int> tab = ValueNotifier<int>(0);
+    addTearDown(tab.dispose);
+    final List<FocusScopeNode> scopes = <FocusScopeNode>[
+      for (int i = 0; i < 2; i++)
+        FocusScopeNode(
+          traversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
+        ),
+    ];
+    for (final FocusScopeNode scope in scopes) {
+      addTearDown(scope.dispose);
+    }
+    await show(
+      tester,
+      ValueListenableBuilder<int>(
+        valueListenable: tab,
+        builder: (_, int shown, _) => Stack(
+          children: <Widget>[
+            for (int i = 0; i < 2; i++)
+              Offstage(
+                offstage: shown != i,
+                child: FocusScope(
+                  node: scopes[i],
+                  child: Column(
+                    children: <Widget>[
+                      button('Tab $i oben', () {}),
+                      button('Tab $i unten', () {}),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    Rect at(String name) => tester.getRect(find.byKey(Key(name)));
+    // So steht es, wenn darin gerade ein Blatt zugegangen ist.
+    scopes[0].requestFocus();
+    tab.value = 1;
+    await tester.pumpAndSettle();
+    await press(tester, LogicalKeyboardKey.tab);
+    expect(ring(tester), at('Tab 1 oben'));
+    await press(tester, LogicalKeyboardKey.tab);
+    expect(ring(tester), at('Tab 1 unten'));
+
+    tab.value = 0;
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await press(tester, LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(ring(tester), at('Tab 0 unten'));
+  });
+
   testWidgets('ein Finger zeigt keinen Rahmen und nimmt den alten weg', (
     WidgetTester tester,
   ) async {
@@ -125,6 +221,33 @@ void main() {
     }
   });
 
+  testWidgets('was hinter etwas anderem oder neben dem Bildschirm liegt, lässt '
+      'Tab aus (P146)', (WidgetTester tester) async {
+    await show(
+      tester,
+      Stack(
+        children: <Widget>[
+          Positioned(top: 0, child: button('frei', () {})),
+          Positioned(top: 100, child: button('verdeckt', () {})),
+          Positioned(top: 190, child: button('halb', () {})),
+          Positioned(top: 900, child: button('unten raus', () {})),
+          Positioned(
+            top: 100,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {},
+              child: const SizedBox(width: 300, height: 100),
+            ),
+          ),
+        ],
+      ),
+    );
+    for (final String name in <String>['frei', 'halb', 'frei']) {
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(ring(tester), tester.getRect(find.byKey(Key(name))));
+    }
+  });
+
   testWidgets('über einer Seite bleibt Tab in dem, was oben liegt', (
     WidgetTester tester,
   ) async {
@@ -132,7 +255,7 @@ void main() {
       tester,
       Stack(
         children: <Widget>[
-          button('unten', () {}),
+          Positioned(top: 0, child: button('unten', () {})),
           Positioned(
             top: 200,
             child: FocusTrap(

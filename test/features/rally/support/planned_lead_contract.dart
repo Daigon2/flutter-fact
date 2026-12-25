@@ -213,6 +213,19 @@ void plannedLeadContract(FutureOr<PlanWorld> Function() world) {
       );
     });
 
+    test('wer leitet und mitspielt, wartet nicht auf das eigene Team '
+        '(P146)', () async {
+      final List<RallyPlayer> teams = await running();
+      await tom.act(MoveMember((await teams.last.look()).me.id, null));
+      await tom.act(const ChooseTeam(2));
+      Future<Set<int>> readBy() async =>
+          (await tom.look()).planned!.lead!.message!.readBy;
+      await tom.act(const SendMessage.text('Bis gleich'));
+      expect(await readBy(), <int>{2});
+      await teams.first.act(ReadNews((await newsOf(teams.first)).single.no));
+      expect(await readBy(), <int>{1, 2});
+    });
+
     test('160 Zeichen, keine verbotenen Wörter, nicht leer, höchstens '
         'fünfzig', () async {
       await running();
