@@ -203,6 +203,46 @@ class ReachableFocusPolicy extends ReadingOrderTraversalPolicy {
   ReachableFocusPolicy();
 
   @override
+  bool next(FocusNode currentNode) =>
+      _isHidden(currentNode.context?.findRenderObject())
+      ? _enter(currentNode, isForward: true)
+      : super.next(currentNode);
+
+  @override
+  bool previous(FocusNode currentNode) =>
+      _isHidden(currentNode.context?.findRenderObject())
+      ? _enter(currentNode, isForward: false)
+      : super.previous(currentNode);
+
+  /// Der Fokus steht in einem Tab, den man mit dem Finger verlassen hat. Von
+  /// dort führt für Flutter manchmal kein Weg hinaus (P146), also fängt es auf
+  /// der sichtbaren Seite neu an.
+  bool _enter(FocusNode hidden, {required bool isForward}) {
+    FocusScopeNode? scope = hidden.enclosingScope;
+    while (scope != null && _isHidden(scope.context?.findRenderObject())) {
+      scope = scope.enclosingScope;
+    }
+    final List<FocusNode> nodes = <FocusNode>[
+      for (final FocusNode node
+          in scope?.traversalDescendants ?? const <FocusNode>[])
+        if (node is! FocusScopeNode && node.canRequestFocus) node,
+    ];
+    final Iterable<FocusNode> sorted = nodes.isEmpty
+        ? nodes
+        : super.sortDescendants(nodes, nodes.first).where(_isReachable);
+    if (sorted.isEmpty) {
+      return false;
+    }
+    requestFocusCallback(
+      isForward ? sorted.first : sorted.last,
+      alignmentPolicy: isForward
+          ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
+          : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    );
+    return true;
+  }
+
+  @override
   Iterable<FocusNode> sortDescendants(
     Iterable<FocusNode> descendants,
     FocusNode currentNode,
@@ -214,14 +254,8 @@ class ReachableFocusPolicy extends ReadingOrderTraversalPolicy {
   static bool _isReachable(FocusNode node) {
     final BuildContext? context = node.context;
     final RenderObject? box = context?.findRenderObject();
-    RenderObject? at = box;
-    while (at != null) {
-      if (at is RenderOffstage && at.offstage ||
-          at is RenderIgnorePointer && at.ignoring ||
-          at is RenderAbsorbPointer && at.absorbing) {
-        return false;
-      }
-      at = at.parent;
+    if (_isHidden(box)) {
+      return false;
     }
     // Was in einer Liste steckt, rollt beim Wählen noch hervor.
     return context == null ||
@@ -229,6 +263,19 @@ class ReachableFocusPolicy extends ReadingOrderTraversalPolicy {
         !box.hasSize ||
         Scrollable.maybeOf(context) != null ||
         _isInSight(box, View.of(context));
+  }
+
+  static bool _isHidden(RenderObject? box) {
+    RenderObject? at = box;
+    while (at != null) {
+      if (at is RenderOffstage && at.offstage ||
+          at is RenderIgnorePointer && at.ignoring ||
+          at is RenderAbsorbPointer && at.absorbing) {
+        return true;
+      }
+      at = at.parent;
+    }
+    return false;
   }
 
   /// Liegt [box] auf dem Bildschirm und frei? Neun Stellen genügen: Was nur an
