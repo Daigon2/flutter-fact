@@ -427,6 +427,10 @@ verify_jwt = false
 [functions.delete-account]
 verify_jwt = false
 
+# Only for editors. The database decides that, with the caller's own session.
+[functions.editor-pictures]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

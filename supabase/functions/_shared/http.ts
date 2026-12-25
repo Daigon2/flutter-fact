@@ -31,6 +31,8 @@ const STATUS = {
   guest: 403,
   /** The person has not agreed to the current wording. */
   consent_required: 403,
+  /** An account without the role this takes. */
+  forbidden: 403,
   method_not_allowed: 405,
   /** The account still has a role in the team. */
   active_role: 409,
@@ -43,10 +45,22 @@ const STATUS = {
   still_running: 409,
   /** Answered and fetched again once already. */
   already_answered: 409,
+  /** The state has moved on. */
+  conflict: 409,
   /** Farther than a walk. */
   too_far: 422,
   /** The provider knows no way between the two points. */
   no_route: 422,
+  /** Not a JPEG, whatever the file claims. */
+  not_a_jpeg: 422,
+  /** The picture lies on its side and only a note says so. */
+  rotated_picture: 422,
+  /** Nothing was uploaded, or not the file that was announced. */
+  wrong_file: 422,
+  /** More bytes than a picture of this size needs. */
+  file_too_large: 422,
+  /** Too large, too small or not the proportions of the other size. */
+  wrong_dimensions: 422,
   /** Asked too often, by this function's or the provider's count. */
   limit_reached: 429,
   /** The provider does not answer, or not with anything usable. */

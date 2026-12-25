@@ -19,6 +19,7 @@ import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
+import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/domain/failures/save_fact_failure.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -1881,6 +1882,39 @@ void main() {
 
       expect(find.text('[ GLYPTOTHEK UM 1900 ]'), findsOneWidget);
     });
+
+    for (final (AppLanguage language, String line, String seen)
+        in <(AppLanguage, String, String)>[
+          (AppLanguage.de, '[ DAS TOR ]', 'Ein Tor mit Turm'),
+          (AppLanguage.en, '[ THE GATE ]', 'A gate with a tower'),
+        ]) {
+      testWithPicture('Zeile und Beschreibung in der Sprache der App (E-542), '
+          '${language.code}', (tester) async {
+        await pumpFact(
+          tester,
+          language: language,
+          fact: factFixture(
+            caption: 'Am Koenigsplatz',
+            media: ownPicture.copyWith(
+              texts: const <String, PlacePictureText>{
+                'de': PlacePictureText(
+                  altText: 'Ein Tor mit Turm',
+                  caption: 'Das Tor',
+                ),
+                'en': PlacePictureText(
+                  altText: 'A gate with a tower',
+                  caption: 'The gate',
+                ),
+              },
+            ),
+          ),
+        );
+
+        expect(find.text(line), findsOneWidget);
+        expect(find.textContaining('KOENIGSPLATZ'), findsNothing);
+        expect(find.bySemanticsLabel(seen), findsOneWidget);
+      });
+    }
 
     testWithPicture('ohne Bildbeschreibung steht die Bildunterschrift da', (
       tester,
