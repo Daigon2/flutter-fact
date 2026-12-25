@@ -543,7 +543,7 @@ Functions. The first, large round runs before that on an emulator with a local S
 ## Coming up for your sign-off: FACT notifies you as you walk past a story (P147)
 
 Janek calls this the core feature and wants it in the first store release (25.12.2026). Nothing
-is built yet. The concept follows after the clickable sketch. What will need your judgement:
+is built yet. **The concept in English:** `docs/rebuild/p147-walk-notices.md`. What will need your judgement:
 
 - a new package for local notifications (`flutter_local_notifications`) and a small native
   module each for iOS and Android;
