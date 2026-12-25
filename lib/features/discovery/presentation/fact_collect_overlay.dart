@@ -1318,6 +1318,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// [_bottomCard] bei jedem Aufbau (P65).
   String? _cardTargetId;
 
+  /// Der zuletzt gezeigte nächste Fakt. Er behält die Karte gegen kleine
+  /// GPS-Schwankungen, siehe `next_fact.dart` (E-1017). Wie [_cardTargetId]
+  /// beim Bauen gesetzt: derselbe Fix ergibt dieselbe Antwort noch einmal.
+  String? _shownNextId;
+
   /// Der zuletzt an [factCardTargetProvider] gemeldete Wert.
   String? _publishedCardTargetId;
 
@@ -1431,7 +1436,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       user: mapPositionOf(fix),
       candidates: overlay.points,
       isOpen: (String factId) => _isNextCandidate(factId, collected),
+      shownId: _shownNextId,
     );
+    _shownNextId = next?.id;
     if (next == null) {
       return null;
     }

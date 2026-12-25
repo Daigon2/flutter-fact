@@ -123,7 +123,12 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - [?] **P154 Stadt wünschen** (Idee Janek, 25.12.2026: Geschichten auch dort, wo es noch keine gibt). Vorschlag:
   In einer leeren Stadt fragt FACT, ob sie als Nächstes kommen soll, zählt die Wünsche und meldet sich, wenn sie da
   ist. Geschichten entstehen einmal je Stadt, geprüft, nicht beim Öffnen der App. **Erst Skizze, dann Bau.** Braucht
-  eine Tabelle (Dairen) und nichts, was laufend kostet.
+  eine Tabelle (Dairen) und nichts, was laufend kostet. Dazu Orte aus OpenStreetMap blass auf der Karte, mit
+  „Hier gibt es noch keine Geschichte. Wünschen?“
+- [?] **P155 Hören in die Mitte** (Janek, 25.12.2026, nach einem Versuch mit einer anderen App: Eine Gruppe hält das
+  Handy in die Mitte und hört zu). Vorschlag: „Anhören“ als großer Knopf an jeder Geschichte, einmal erzeugte
+  feste Stimme statt der des Geräts, Ton läuft bei gesperrtem Handy weiter (J15 neu). Skizze zuerst. Kosten der
+  Stimme nur mit Janeks Ja, der Ton im Hintergrund braucht Dairen. Längere Hörfassungen später (P135).
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in
