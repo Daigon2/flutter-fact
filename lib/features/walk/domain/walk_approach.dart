@@ -24,7 +24,7 @@ const Duration walkShortestApproach = Duration(seconds: 30);
 
 /// Und so lange höchstens, auch wenn jemand stehen bleibt. Bis zum Ort sind es
 /// 45 Sekunden, dazu kommt gut eine Minute Lesen unterwegs. Mit zwei Minuten
-/// ist jeder fünfte Ort weg, bevor jemand ankommt, mit drei jeder achte. Fünf
+/// ist jeder fünfte Ort weg, bevor jemand ankommt, mit drei jeder siebte. Fünf
 /// bringen kaum mehr.
 const Duration walkLongestApproach = Duration(minutes: 3);
 
@@ -52,26 +52,30 @@ final class WalkApproach {
   static WalkApproach? tryFromPayload(Object? payload) {
     if (payload case <Object?, Object?>{
       'story': final int id,
-      'position': <Object?>[final num latitude, final num longitude],
+      'position': final Object? storedPosition,
       'extent': final num extent,
       'since': final String at,
       'closest': final num closest,
     }) {
       final DateTime? since = DateTime.tryParse(at);
-      return since == null
-          ? null
-          : WalkApproach._(
-              story: WalkStory(
-                id: id,
-                position: WalkPosition(
-                  latitude: latitude.toDouble(),
-                  longitude: longitude.toDouble(),
-                ),
-                extentInMeters: extent.toDouble(),
-              ),
+      final WalkPosition? position = WalkPosition.tryFromPayload(
+        storedPosition,
+      );
+      if (since == null || position == null || !closest.isFinite) {
+        return null;
+      }
+      final WalkStory story = WalkStory(
+        id: id,
+        position: position,
+        extentInMeters: extent.toDouble(),
+      );
+      return story.isPlaced
+          ? WalkApproach._(
+              story: story,
               since: since,
               closest: closest.toDouble(),
-            );
+            )
+          : null;
     }
     return null;
   }
@@ -82,24 +86,23 @@ final class WalkApproach {
   /// Wann sie sich gemeldet hat.
   final DateTime since;
 
-  /// Wie nah jemand seitdem war.
+  /// Wie nah jemand seitdem war. Daran steht auch, ob er schon da war.
   final double _closest;
 
   /// Die Annäherung um [at] am Ort [here], `null` wenn sie vorbei ist. Ohne
-  /// [here] zählt nur die Zeit.
+  /// [here] zählt, was bis dahin war, und die Zeit.
   WalkApproach? after(DateTime at, {WalkPosition? here}) {
     // Der Betrag, damit eine zurückgestellte Uhr das Ziel nicht festhält.
     final Duration age = at.difference(since).abs();
     if (age >= walkLongestApproach) {
       return null;
     }
-    if (here == null) {
-      return this;
-    }
-    final double away = story.distanceInMetersFrom(here);
+    final double away = here == null
+        ? _closest
+        : story.distanceInMetersFrom(here);
     final double closest = math.min(_closest, away);
     final bool isOver =
-        away < walkThereInMeters || away - closest >= walkPassedInMeters;
+        closest < walkThereInMeters || away - closest >= walkPassedInMeters;
     return isOver && age >= walkShortestApproach
         ? null
         : WalkApproach._(story: story, since: since, closest: closest);
@@ -108,7 +111,7 @@ final class WalkApproach {
   /// Die gespeicherte Form.
   Map<String, Object?> toPayload() => <String, Object?>{
     'story': story.id,
-    'position': <double>[story.position.latitude, story.position.longitude],
+    'position': story.position.toPayload(),
     'extent': story.extentInMeters,
     'since': since.toUtc().toIso8601String(),
     'closest': _closest,

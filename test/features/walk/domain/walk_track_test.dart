@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fact_app/features/walk/domain/walk_place.dart';
 import 'package:fact_app/features/walk/domain/walk_track.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,6 +85,14 @@ void main() {
       expect(after.position, isNull);
     });
 
+    test('dieselbe Ortung dreimal ist nur eine', () {
+      final WalkFix jump = fix(125, 156, north: 120);
+      final WalkTrack after = track(<WalkFix>[jump, jump, jump], walking);
+      expect(after.position, isNull);
+      expect(after.walkedFor, walking.walkedFor);
+      expect(after.after(fix(130, 162.5)).isWalking, isTrue);
+    });
+
     test('die erste Minute muss danach niemand wiederholen', () {
       final WalkTrack after = track(<WalkFix>[
         for (int t = 125; t <= 135; t += 5) fix(t, 156, north: 120),
@@ -92,23 +102,36 @@ void main() {
   });
 
   group('Nur wer unterwegs ist', () {
-    test('80 Meter in zwei Minuten reichen, darunter nicht', () {
-      expect(
-        track(straight(from: 0, to: 300, speed: 80.4 / 120)).isWalking,
-        isTrue,
-      );
-      expect(
-        track(straight(from: 0, to: 300, speed: 79 / 120)).isWalking,
-        isFalse,
-      );
+    test('80 Meter in drei Minuten reichen, darunter nicht', () {
+      // 0,45 m/s wären 81 Meter, aber unter 0,5 zählt keine Zeit als Gehen.
+      final WalkTrack walked = track(straight(from: 0, to: 200));
+      bool goesOn(double speed) => track(
+        straight(from: 205, to: 600, startEast: 250, speed: speed),
+        walked,
+      ).isWalking;
+      expect(goesOn(80.4 / 180), isTrue);
+      expect(goesOn(79 / 180), isFalse);
     });
 
-    test('was länger als zwei Minuten her ist, zählt nicht', () {
+    test('bei schlechter Ortung muss es das Fünffache des Fehlers sein', () {
+      // In drei Minuten sind es 225 Meter.
+      List<WalkFix> walk(double error, {double? lastError}) => <WalkFix>[
+        for (int t = 0; t <= 300; t += 5)
+          fix(t, t * 1.25, error: t == 300 ? lastError ?? error : error),
+      ];
+      expect(track(walk(44)).isWalking, isTrue);
+      expect(track(walk(46)).isWalking, isFalse);
+      // Es zählt der größere Fehler, am Anfang der drei Minuten oder am Ende.
+      expect(track(walk(10, lastError: 46)).isWalking, isFalse);
+      expect(track(walk(46, lastError: 10)).isWalking, isFalse);
+    });
+
+    test('was länger als drei Minuten her ist, zählt nicht', () {
       final WalkTrack walked = track(straight(from: 0, to: 200));
       expect(walked.isWalking, isTrue);
-      // Er bleibt stehen. Nach einer halben Minute hat er in den letzten zwei
-      // Minuten noch 112 Meter gemacht, nach anderthalb keine 40 mehr.
-      final List<WalkFix> stands = resting(from: 205, to: 290, east: 250);
+      // Er bleibt stehen. Nach einer halben Minute hat er in den letzten drei
+      // Minuten noch 187 Meter gemacht, nach zweieinhalb keine 40 mehr.
+      final List<WalkFix> stands = resting(from: 205, to: 350, east: 250);
       expect(track(stands.take(6), walked).isWalking, isTrue);
       expect(track(stands, walked).isWalking, isFalse);
     });
@@ -185,22 +208,73 @@ void main() {
   });
 
   group('Ob sich jemand vom Fleck bewegt hat', () {
-    test('Gehen, Fahren und ein Weg ohne Ortung zählen', () {
-      final WalkTrack walked = track(straight(from: 0, to: 200));
-      expect(walked.hasMovedOn, isTrue);
+    /// Wie oft auf dem Weg.
+    int moves(Iterable<WalkFix> fixes, [WalkTrack before = WalkTrack.empty]) {
+      int count = 0;
+      WalkTrack track = before;
+      for (final WalkFix fix in fixes) {
+        track = track.after(fix);
+        count += track.hasMovedOn ? 1 : 0;
+      }
+      return count;
+    }
+
+    test('zählt alle 200 Meter, so langsam jemand auch geht', () {
+      for (final double speed in <double>[0.2, 0.6, 1.25]) {
+        expect(
+          moves(straight(from: 0, to: 640 / speed, speed: speed)),
+          3,
+          reason: '$speed',
+        );
+      }
+    });
+
+    test('Fahren und ein Weg ohne Ortung zählen', () {
+      expect(moves(straight(from: 0, to: 200, speed: 8)), greaterThan(5));
       expect(track(straight(from: 0, to: 195, speed: 20)).hasMovedOn, isTrue);
-      expect(walked.after(fix(500, 350)).hasMovedOn, isTrue);
+      final WalkTrack walked = track(straight(from: 0, to: 60));
+      expect(walked.after(fix(500, 220)).hasMovedOn, isTrue);
     });
 
     test('Sitzen, ein kleiner Weg und ein GPS-Sprung nicht', () {
       final WalkTrack sat = track(resting(from: 0, to: 600, east: 0));
       expect(sat.hasMovedOn, isFalse);
-      expect(sat.after(fix(900, 60)).hasMovedOn, isFalse);
+      expect(sat.after(fix(900, 190)).hasMovedOn, isFalse);
+      // Hin und zurück, wie zwischen hohen Häusern.
       expect(
-        track(<WalkFix>[
-          for (int t = 605; t <= 615; t += 5) fix(t, 0, north: 150),
-        ], sat).hasMovedOn,
-        isFalse,
+        moves(<WalkFix>[
+          for (int t = 605; t <= 615; t += 5) fix(t, 0, north: 210),
+          for (int t = 620; t <= 700; t += 5) fix(t, 0),
+        ], sat),
+        0,
+      );
+      // Drei Sprünge in verschiedene Richtungen sehen aus wie eine Fahrt.
+      expect(
+        moves(<WalkFix>[
+          fix(605, 0, north: 120),
+          fix(610, 0, north: -120),
+          fix(615, 120),
+        ], sat),
+        0,
+      );
+    });
+
+    test('auch mit einer Ortung alle zwei Minuten zählt ein Weg einmal', () {
+      expect(
+        moves(<WalkFix>[
+          fix(0, 0),
+          for (int t = 120; t <= 3600; t += 120) fix(t, 300),
+        ]),
+        1,
+      );
+    });
+
+    test('auf und ab vor einer Tür ist derselbe Fleck', () {
+      expect(
+        moves(<WalkFix>[
+          for (int t = 0; t <= 3600; t += 5) fix(t, 60 * math.sin(t / 60)),
+        ]),
+        0,
       );
     });
   });

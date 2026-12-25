@@ -64,6 +64,16 @@ void main() {
     expect(morning.isOverAt(midnight), isTrue);
   });
 
+  test('er gilt auch kurz vor seinem Anfang, lange davor nicht', () {
+    // Eine Stunde zurückgestellt kostet nichts. Mehr heißt: Die Uhr ging vor.
+    final DateTime start = DateTime.utc(2026, 12, 24, 23);
+    const Duration limit = Duration(hours: 2);
+    expect(morning.startsAt, start);
+    expect(morning.isOverAt(start), isFalse);
+    expect(morning.isOverAt(start.subtract(limit)), isFalse);
+    expect(morning.isOverAt(start.subtract(limit + moment)), isTrue);
+  });
+
   group('Die Erinnerung am Abend', () {
     test('kommt ab 20 Uhr und bis Mitternacht', () {
       final WalkDay day = noticed(<int>[1]);

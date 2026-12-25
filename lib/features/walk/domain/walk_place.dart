@@ -18,11 +18,26 @@ final class WalkPosition {
   /// Erzeugt einen Punkt ohne Prüfung.
   const WalkPosition({required this.latitude, required this.longitude});
 
+  /// Liest einen gespeicherten Punkt, `null` bei jeder kaputten Form.
+  static WalkPosition? tryFromPayload(Object? payload) {
+    if (payload case <Object?>[final num latitude, final num longitude]) {
+      final WalkPosition position = WalkPosition(
+        latitude: latitude.toDouble(),
+        longitude: longitude.toDouble(),
+      );
+      return position.isOnEarth ? position : null;
+    }
+    return null;
+  }
+
   /// Breitengrad.
   final double latitude;
 
   /// Längengrad.
   final double longitude;
+
+  /// Ob es den Punkt gibt. NaN und unendlich gibt es nicht.
+  bool get isOnEarth => latitude.abs() <= 90 && longitude.abs() <= 180;
 
   /// Der Weg zu [other], gerechnet wie auf einer ebenen Karte.
   ///
@@ -51,6 +66,9 @@ final class WalkPosition {
 
   /// Abstand in Metern.
   double distanceInMetersTo(WalkPosition other) => offsetTo(other).length;
+
+  /// Die gespeicherte Form.
+  List<Object?> toPayload() => <Object?>[latitude, longitude];
 
   /// Ohne die Zahlen: genaue Koordinaten gehören in kein Log
   /// (`docs/engineering/security.md` §6).
@@ -111,6 +129,10 @@ final class WalkStory {
   /// Punkt im Kirchenschiff, wer außen vorbeigeht, kommt ihm nie nahe. Das Feld
   /// gibt es am Fakt noch nicht (D126), ohne Angabe zählt der Punkt.
   final double extentInMeters;
+
+  /// Ob sich mit Ort und Ausdehnung rechnen lässt.
+  bool get isPlaced =>
+      position.isOnEarth && extentInMeters >= 0 && extentInMeters.isFinite;
 
   /// Wie weit es von [from] bis an den Rand ist, 0 mittendrin.
   double distanceInMetersFrom(WalkPosition from) =>
