@@ -195,6 +195,11 @@ jobs:
           bash supabase/teststadt/ziel_test.sh
           bash supabase/teststadt/pruefen.sh
 
+      # J73: Eine halbe oder unlesbare Sicherung darf nie grün enden. Ohne
+      # Datenbank und ohne Docker, unter fünf Sekunden.
+      - name: Gate 5e, Skripte der Datenbank-Sicherung
+        run: bash tool/backup/sicherung_test.sh
+
       # P113: die echte Datenschicht der App gegen PostgREST und GoTrue. Steht
       # zuletzt, weil der Lauf Konten und Inhalte in der Datenbank zurücklässt,
       # und weil nur er das Flutter-SDK braucht.
