@@ -46,6 +46,9 @@ abstract final class FactTheme {
       surface: tokens.surface,
       onSurface: tokens.ink,
       primary: tokens.red,
+      // Gehört zum Rot darüber. Ohne das war der gewählte Tag im Dunkeln
+      // dunkel auf Rot (P146).
+      onPrimary: const Color(0xFFFFFFFF),
       // `coin` und nicht `gold`: für Material-Slots gibt es keine
       // PWA-Vorlage, und `--coin` ist der Gold-Ton, den die Quelle im hellen
       // Theme absenkt. Auf der cremefarbenen Fläche ist das der lesbare Wert.

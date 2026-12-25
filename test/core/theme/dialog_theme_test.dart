@@ -1,6 +1,7 @@
 import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -34,6 +35,25 @@ void main() {
           side: BorderSide(color: colors.border2),
         ),
       );
+    });
+
+    testWidgets('der gewählte Tag ist auf dem Rot lesbar, $name (P146)', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: DatePickerDialog(
+            initialDate: DateTime(2026, 12, 25),
+            firstDate: DateTime(2026, 12, 25),
+            lastDate: DateTime(2027, 12, 25),
+          ),
+        ),
+      );
+      final RenderParagraph day = tester.renderObject<RenderParagraph>(
+        find.text('25'),
+      );
+      expect(day.text.style!.color, const Color(0xFFFFFFFF));
     });
 
     for (final (String kind, Widget picker) in <(String, Widget)>[
