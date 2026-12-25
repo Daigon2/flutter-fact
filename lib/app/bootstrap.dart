@@ -75,10 +75,13 @@ import 'package:fact_app/features/facts/application/collected_facts_providers.da
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
+import 'package:fact_app/features/facts/application/then_and_now_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/data/key_value_read_days_store.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_fact_repository.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_saved_facts_repository.dart';
+import 'package:fact_app/features/facts/data/repositories/supabase_then_and_now_repository.dart';
+import 'package:fact_app/features/facts/domain/repositories/then_and_now_repository.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
 import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
@@ -445,13 +448,19 @@ List<Override> productionOverrides({
       (ref) => SupabasePuzzleRepository(ref.watch(supabaseClientProvider)),
     ),
     // F4: Bildrätsel hinter ihrem Schalter. Ist er aus, geht keine Anfrage
-    // hinaus. Die Funktion auf dem Server fehlt noch (D47), bis dahin bleiben
-    // die Rätsel auch mit Schalter weg.
+    // hinaus. Kennt der Server die Funktion noch nicht (D47), fehlen sie auch
+    // mit Schalter.
     picturePuzzleRepositoryProvider.overrideWith(
       (ref) =>
           ref.watch(newFeaturesProvider).contains(NewFeature.picturePuzzles)
           ? SupabasePuzzleRepository(ref.watch(supabaseClientProvider))
           : noPicturePuzzles,
+    ),
+    // F2: Damals-Bilder, ebenso.
+    thenAndNowRepositoryProvider.overrideWith(
+      (ref) => ref.watch(newFeaturesProvider).contains(NewFeature.thenAndNow)
+          ? SupabaseThenAndNowRepository(ref.watch(supabaseClientProvider))
+          : noThenAndNow,
     ),
     // P10: Rangliste und Spielerkarte.
     leaderboardRepositoryProvider.overrideWith(

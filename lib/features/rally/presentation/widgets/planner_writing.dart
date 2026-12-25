@@ -190,6 +190,10 @@ class _SolutionStepState extends ConsumerState<SolutionStep> {
   /// Was in den Feldern steht, auch was noch keine Lösung ist.
   late List<String> _texts = _initial();
 
+  /// Das Feld, in dem zuletzt jemand schrieb. Dort steht, was nicht stimmt:
+  /// Ganz unten läge es hinter der Tastatur.
+  int _edited = 0;
+
   AppStrings get _strings => widget.strings;
 
   List<String> _initial() {
@@ -214,11 +218,13 @@ class _SolutionStepState extends ConsumerState<SolutionStep> {
   PlanNumber? _numberAt(int i) => readGuess(_texts[i], _strings.language.code);
 
   /// Steht in Feld [i] etwas, das keine Zahl ist?
-  bool _isUnreadable(int i) =>
-      _texts[i].trim().isNotEmpty && _numberAt(i) == null;
+  bool _isUnreadable(int i) => !isHalfNumber(_texts[i]) && _numberAt(i) == null;
 
   void _write(int i, String text) {
-    setState(() => _texts[i] = text);
+    setState(() {
+      _texts[i] = text;
+      _edited = i;
+    });
     final List<String> others = <String>[
       for (final String each in _texts.skip(1))
         if (each.trim().isNotEmpty) each.trim(),
@@ -277,6 +283,8 @@ class _SolutionStepState extends ConsumerState<SolutionStep> {
             isNumber: isNumber,
             problem: isNumber && _isUnreadable(i)
                 ? _strings.text('rally.guess.unreadable')
+                : i == _edited
+                ? widget.problem
                 : null,
             strings: _strings,
             onChanged: (String text) => _write(i, text),
@@ -298,8 +306,6 @@ class _SolutionStepState extends ConsumerState<SolutionStep> {
               ),
             ),
           ),
-        if (widget.problem case final String problem)
-          QuestionNote(problem, isProblem: true),
         QuestionNote(
           <String>[
             _strings.text('rally.own.answer.${kind.name}Body'),

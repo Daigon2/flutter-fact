@@ -139,9 +139,9 @@ erschienen, kannst du den Namen in der App jederzeit ein- und ausschalten.
 [PRÜFEN: ob der Schalter als Verzicht auf die Urheberbezeichnung genügt
 (§ 13 UrhG), solange er aus ist]
 
-Löschst du dein Konto, bleibt eine veröffentlichte Geschichte in FACT, weil
-andere sie schon gesammelt haben. Dein Name steht dann nicht mehr dabei, und die
-Verbindung zu dir entfernen wir. [PRÜFEN: hängt am neuen Löschweg (P79, D10)]
+Löschst du dein Konto, entscheidest du dabei, ob auch deine veröffentlichten
+Geschichten aus FACT verschwinden. Lässt du sie stehen, bleiben sie in der App, aber
+dein Name steht nicht mehr dabei.
 
 ## 9. Melden und Blockieren
 
@@ -197,7 +197,7 @@ unentgeltlichen Dienst]
 
 ## 13. Ende der Nutzung
 
-Du kannst dein Konto jederzeit löschen lassen; wie, steht unter
+Du kannst dein Konto jederzeit löschen; wie, steht unter
 [LINK KONTO-LÖSCHEN-SEITE]. Wir können den Nutzungsvertrag mit einer Frist von
 zwei Wochen kündigen. Bei schweren oder wiederholten Verstößen gegen diese
 Bedingungen dürfen wir dein Konto sofort sperren oder löschen.

@@ -31,6 +31,7 @@ import 'package:fact_app/features/settings/domain/text_size.dart';
 import 'package:fact_app/services/links/legal_links.dart';
 import 'package:fact_app/services/links/link_opener.dart';
 import 'package:fact_app/services/links/link_providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,6 +57,8 @@ class ProfilePage extends ConsumerWidget {
     required this.onSignOut,
     this.signOutNote,
     required this.onDeleteAccount,
+    required this.onConfirmPassword,
+    required this.onForgotPassword,
     required this.inAppDeletion,
     required this.onReplayTutorial,
     required this.ranking,
@@ -124,7 +127,14 @@ class ProfilePage extends ConsumerWidget {
 
   /// Das Löschen des Kontos ist bestätigt (P14). Nur gerufen, wenn
   /// [inAppDeletion] an ist.
-  final VoidCallback onDeleteAccount;
+  final ValueChanged<AccountDeletionConsent> onDeleteAccount;
+
+  /// Prüft das Passwort im Löschdialog (P79).
+  final PasswordConfirmation onConfirmPassword;
+
+  /// „Passwort vergessen?“ im Löschdialog. Liefert den Schlüssel der Meldung,
+  /// oder `null`, wenn die Mail unterwegs ist.
+  final AsyncValueGetter<String?> onForgotPassword;
 
   /// Ob „Konto löschen“ den Server-Weg aus P14 nimmt. Aus heißt: der Eintrag
   /// erklärt das Löschen per E-Mail (P73, D10). Der Schalter gehört der App
@@ -199,8 +209,14 @@ class ProfilePage extends ConsumerWidget {
     if (!inAppDeletion) {
       return _askDeleteByMail(context, ref, strings);
     }
-    if (await confirmDeleteAccount(context, strings)) {
-      onDeleteAccount();
+    final AccountDeletionConsent? consent = await confirmDeleteAccount(
+      context,
+      strings,
+      onConfirmPassword: onConfirmPassword,
+      onForgotPassword: onForgotPassword,
+    );
+    if (consent != null) {
+      onDeleteAccount(consent);
     }
   }
 

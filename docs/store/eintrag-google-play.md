@@ -275,3 +275,19 @@ Alles als Text oder Foto eines Ortes, nichts davon als Darstellung.
 | Nachrichten-App, Gesundheits-App, Finanzfunktionen, Behörden-App | Nein |
 | COVID-19-Kontaktverfolgung | Nein |
 | Standortzugriff im Hintergrund | Nein, deshalb keine Erklärung nötig |
+
+**Erklärung zum genauen Standort.** Google verlangt sie ab dem 27.01.2027 von jeder App
+mit `ACCESS_FINE_LOCATION`, das Formular gibt es seit Dezember 2026. Begründet werden Karte
+**und** Sammeln zusammen, denn „Geschichten in der Nähe zeigen“ allein wäre zu wenig.
+Ankreuzen: Live tracking, Search nearby, Other (Nachweis vor Ort). Nicht Navigation, solange
+der Rundgang ausgeschaltet ist. Text zum Einfügen:
+
+> While the user walks through the city with the app open, the map continuously shows their
+> position and the distance to each story. A story can only be collected within 50 metres of
+> the place, and the scavenger hunt gives distance clues along the way. Approximate location
+> covers about 3 square kilometres, so it cannot show the right street or confirm that the
+> user is on site. The location button is meant for one-time requests and expires with the
+> app session. Users open and close FACT many times during a walk, and position and distance
+> have to update continuously each time. The app uses location only while it is open.
+
+Der letzte Satz ändert sich, sobald sich FACT beim Vorbeilaufen meldet (P147).

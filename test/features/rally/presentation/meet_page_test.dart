@@ -169,6 +169,17 @@ void main() {
       expect(events, <String>['round']);
     });
 
+    testWidgets('mit einem Gast steht da kein „Alle 1“ (P146)', (tester) async {
+      final RoundSnapshot round = await game.openPlanned(
+        tom,
+        settings: settings(),
+        guests: <String>['Eva'],
+      );
+      await show(tester, tom, round);
+      await tapRound(tester, find.byKey(MeetHost.goKey));
+      expect(find.text('Eine Person ist da'), findsOneWidget);
+    });
+
     testWidgets('eigene Handys: wer lange weg war, fehlt, und Beitritte '
         'stehen in der Liste', (tester) async {
       final RoundSnapshot round = await game.openPlanned(
@@ -664,6 +675,19 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('„Weiter ohne Liste“ steht nur da, solange nichts getippt ist '
+        '(P146)', (tester) async {
+      await askWhen(tester);
+      await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
+      expect(find.text('Weiter ohne Liste'), findsOneWidget);
+      await tester.enterText(find.byKey(GuestsQuestion.fieldKey), 'Mia');
+      await tester.pump();
+      expect(find.text('Weiter ohne Liste'), findsNothing);
+      await tester.enterText(find.byKey(GuestsQuestion.fieldKey), ' ');
+      await tester.pump();
+      expect(find.text('Weiter ohne Liste'), findsOneWidget);
+    });
+
     testWidgets('E-869: heute stehen nur Uhrzeiten da, die noch kommen', (
       tester,
     ) async {
@@ -686,7 +710,8 @@ void main() {
 
     testWidgets('E-869: abends sagt die Seite es, eine eigene Uhrzeit geht '
         'noch, eine vergangene nicht', (tester) async {
-      tester.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+      // Das Handy steht auf zwölf Stunden, Deutsch zeigt trotzdem 24 (P146).
+      tester.platformDispatcher.alwaysUse24HourFormatTestValue = false;
       addTearDown(tester.platformDispatcher.clearAlwaysUse24HourTestValue);
       now = DateTime.utc(2027, 1, 16, 18, 25);
       await askWhen(tester);
@@ -694,14 +719,28 @@ void main() {
       expect(hoursOffered(tester), isEmpty);
       expect(find.textContaining('für heute schon vorbei'), findsOneWidget);
 
+      tester.view.physicalSize =
+          const Size(400, 480) * tester.view.devicePixelRatio;
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpAndSettle();
       await enterTime(tester, '10');
-      expect(find.textContaining('am Treffpunkt schon vorbei'), findsOneWidget);
+      final Finder past = find.textContaining('am Treffpunkt schon vorbei');
+      expect(past, findsOneWidget);
       expect(find.text('10:00'), findsNothing);
+      // Der Satz ist ganz zu lesen und steckt nicht hinter „Weiter“ (P146).
+      expect(
+        tester.getBottomLeft(past).dy,
+        lessThanOrEqualTo(
+          tester.getTopLeft(find.byKey(PlanRoundPage.nextKey)).dy,
+        ),
+      );
 
       // Vorgeschlagen ist die nächste volle Stunde.
       await enterTime(tester, '20');
       expect(find.textContaining('am Treffpunkt schon vorbei'), findsNothing);
       expect(find.text('20:00'), findsOneWidget);
+      // Wer eine genommen hat, braucht den Rat nicht mehr (P146).
+      expect(find.textContaining('für heute schon vorbei'), findsNothing);
     });
 
     testWidgets('E-869: Wer die Seite lange offen lässt, kommt mit einer '

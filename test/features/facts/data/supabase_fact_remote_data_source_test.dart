@@ -76,6 +76,46 @@ void main() {
     });
   }
 
+  test(
+    'das Titelbild bekommt die Adresse dieses Servers davor (P128)',
+    () async {
+      const String id = '7d0f0a52-0000-4000-8000-000000000001';
+      final SupabaseFactRemoteDataSource source = SupabaseFactRemoteDataSource(
+        clientWith(
+          (http.Request request) async => json(request, 200, <Object?>[
+            <String, Object?>{
+              'id': 1,
+              'hint_media': <String, Object?>{
+                'url': 'published-media/${id}_1600.jpg',
+                'thumb_url': 'published-media/${id}_800.jpg',
+                'width': 1600,
+              },
+            },
+            <String, Object?>{'id': 2, 'hint_media': null},
+          ]),
+        ),
+      );
+      const String bucket =
+          'https://projekt.test/storage/v1/object/public/published-media';
+      final List<Object?> expected = <Object?>[
+        <String, Object?>{
+          'id': 1,
+          'hint_media': <String, Object?>{
+            'url': '$bucket/${id}_1600.jpg',
+            'thumb_url': '$bucket/${id}_800.jpg',
+            'width': 1600,
+          },
+        },
+        <String, Object?>{'id': 2, 'hint_media': null},
+      ];
+      expect(
+        await source.fetchPublishedFactPage(after: null, pageSize: 5),
+        expected,
+      );
+      expect(await source.fetchFactById(1), expected);
+    },
+  );
+
   test('eine Seite fragt nach der letzten Kennung, nie mit OFFSET '
       '(E-322)', () async {
     final List<Map<String, String>> queries = <Map<String, String>>[];

@@ -227,13 +227,35 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.deleteLosses':
         'Weg sind dann auch deine Sammlung, gemerkte Fakten, Coins, Level, Medaillen und Rätselantworten, ebenso Geschichten, die noch nicht veröffentlicht sind.',
     'profil.deleteKept':
-        'Veröffentlichte Geschichten von dir bleiben in der App, aber ohne Hinweis auf dich.',
+        'Veröffentlichte Geschichten von dir bleiben in der App, aber ohne Hinweis auf dich. Sollen auch sie weg, schreib es dazu.',
+    // P79, J346: die Wahl im Löschdialog, und das Passwort davor.
+    'profil.deleteStories': 'Auch meine veröffentlichten Geschichten entfernen',
+    'profil.deleteStoriesKept':
+        'Sonst bleiben sie in der App, aber ohne Hinweis auf dich.',
+    'profil.deleteStoriesGone':
+        'Dann kann sie niemand mehr lesen, auch wer sie gesammelt hat. Die Coins dafür behalten alle.',
+    'profil.deletePassword':
+        'Gib zum Schluss dein Passwort ein. So kann niemand sonst dein Konto löschen.',
+    'profil.deletePasswordLabel': 'Passwort',
+    'profil.deleteWrongPassword': 'Das Passwort stimmt nicht.',
+    'profil.deleteForgot': 'Passwort vergessen?',
+    'profil.deleteForgotSent':
+        'Wir haben dir eine E-Mail geschickt. Öffne den Link darin auf diesem Gerät und leg ein neues Passwort fest. Danach kannst du dein Konto hier löschen.',
+    'profil.deleteLeftoversBody':
+        'Auf diesem Gerät ließ sich nicht alles davon entfernen. Das holen wir nach, sobald du die App wieder öffnest.',
+    'login.errAccountClosed':
+        'Dieses Konto wird gerade gelöscht. Sobald das erledigt ist, meist innerhalb einer Stunde, kannst du dich mit derselben Adresse neu registrieren.',
     'profil.deleteUnderstood':
         'Ich weiß, dass niemand mein Konto zurückholen kann.',
     'profil.deleteRunning': 'Konto wird gelöscht …',
     'profil.deleteDoneTitle': 'Dein Konto ist gelöscht',
     'profil.deleteDoneBody':
         'Auch auf diesem Gerät liegt nichts mehr davon. Du kannst FACT als Gast weiter benutzen.',
+    // P79: gesperrt ist sofort, gelöscht erst nach dem nächsten Lauf.
+    // Vorläufig, Frage J226.
+    'profil.deleteClosedTitle': 'Dein Konto ist geschlossen',
+    'profil.deleteClosedBody':
+        'Niemand kann es mehr benutzen, und auf diesem Gerät liegt nichts mehr davon. Den Rest löschen wir auf unserem Server, meist innerhalb einer Stunde, spätestens innerhalb eines Monats. Darum musst du dich nicht kümmern. Du kannst FACT als Gast weiter benutzen.',
     'profil.deleteStillThereTitle': 'Dein Konto besteht noch',
     'profil.deleteOffline':
         'Keine Verbindung, deshalb wurde nichts gelöscht. Versuch es mit Netz noch einmal.',
@@ -241,7 +263,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'Du hast noch Redaktionsrechte. Lass sie dir erst vom Team entziehen, danach kannst du dein Konto hier löschen.',
     'profil.deleteUnknownTitle': 'Noch nicht sicher',
     'profil.deleteUnknownBody':
-        'Die Verbindung brach ab, bevor eine Antwort kam. Vielleicht ist dein Konto schon gelöscht, vielleicht auch nicht. Wir prüfen das, sobald du die App mit Netz wieder öffnest. Du kannst es auch gleich noch einmal versuchen.',
+        'Es kam keine Antwort vom Server. Vielleicht ist dein Konto schon gelöscht, vielleicht auch nicht. Wir fragen in einer Minute noch einmal nach und sonst, sobald du die App mit Netz wieder öffnest. Du kannst es auch gleich noch einmal versuchen.',
     // Städte-Blatt (P42), wenn es keine Liste gibt. Die PWA hat ihre Städte im
     // Programm und kennt diese Lagen nicht. Eigener Wortlaut, J19 in
     // `docs/rebuild/fragen.md`.
@@ -982,7 +1004,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // kommt aus J67.
     'profil.deleteByMailTitle': 'Dein Konto löschen',
     'profil.deleteByMailBody':
-        'In der App geht das gerade noch nicht. Schreib uns eine E-Mail an {address}, am besten von der Adresse, mit der du bei FACT angemeldet bist. Wir löschen dein Konto innerhalb eines Monats und schreiben dir, sobald es erledigt ist.',
+        'In der App geht das gerade nicht. Versuch es später noch einmal, oder schreib uns eine E-Mail an {address}. Wir fragen dann an der Adresse nach, mit der du bei FACT angemeldet bist. Sobald du dort zustimmst, löschen wir dein Konto innerhalb eines Monats und sagen dir Bescheid.',
     'profil.deleteByMailBtn': 'E-Mail schreiben',
     'profil.deleteByMailOpenFailed':
         'Das E-Mail-Programm ließ sich nicht öffnen. Schreib uns bitte an {address}.',
@@ -1914,6 +1936,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.gone':
         'Vielleicht hast du sie auf einem anderen Gerät gelöscht.',
     'rally.plan.mapPlace': 'Karte rund um euren Treffpunkt',
+    'rally.plan.mapSpot': 'Karte rund um die Station',
     'rally.plan.mapRoute': 'Karte mit euren Stationen',
     // Ende Planer.
     'rally.meet.card.title': 'Rallye verabreden',
@@ -2046,6 +2069,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.missing.bodyOwn':
         'Wer FACT heute geöffnet hat, gilt als da. Tipp an, wenn das nicht stimmt.',
     'rally.meet.missing.all': 'Alle {n} sind da',
+    'rally.meet.missing.one': 'Eine Person ist da',
     'rally.meet.missing.some': '{n} von {total} sind da',
     'rally.meet.missing.notJoined': 'Noch nicht beigetreten: {names}',
     'rally.meet.missing.few':
@@ -3083,12 +3107,31 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'profil.deleteLosses':
         "You'll also lose your collection, saved stories, coins, level, medals and puzzle answers, along with any stories that aren't published yet.",
     'profil.deleteKept':
-        'Stories of yours that are already published stay in the app, with nothing pointing to you.',
+        'Stories of yours that are already published stay in the app, with nothing pointing to you. If you want them gone too, say so in your email.',
+    'profil.deleteStories': 'Remove my published stories too',
+    'profil.deleteStoriesKept':
+        'Otherwise they stay in the app, with nothing pointing to you.',
+    'profil.deleteStoriesGone':
+        'Nobody will be able to read them any more, not even people who collected them. They keep the coins they earned.',
+    'profil.deletePassword':
+        'Last step: enter your password, so nobody else can delete your account.',
+    'profil.deletePasswordLabel': 'Password',
+    'profil.deleteWrongPassword': "That password isn't right.",
+    'profil.deleteForgot': 'Forgot your password?',
+    'profil.deleteForgotSent':
+        "We've sent you an email. Open the link in it on this device and choose a new password. Then you can delete your account here.",
+    'profil.deleteLeftoversBody':
+        "We couldn't remove everything from this device. We'll finish that the next time you open the app.",
+    'login.errAccountClosed':
+        "This account is being deleted. Once that's done, usually within an hour, you can sign up again with the same address.",
     'profil.deleteUnderstood': 'I know that nobody can bring my account back.',
     'profil.deleteRunning': 'Deleting your account…',
     'profil.deleteDoneTitle': 'Your account is deleted',
     'profil.deleteDoneBody':
         'Nothing from it is left on this device either. You can keep using FACT as a guest.',
+    'profil.deleteClosedTitle': 'Your account is closed',
+    'profil.deleteClosedBody':
+        "Nobody can use it any more, and nothing from it is left on this device. We're deleting the rest on our server, usually within an hour and within one month at the latest. There's nothing left for you to do. You can keep using FACT as a guest.",
     'profil.deleteStillThereTitle': 'Your account is still there',
     'profil.deleteOffline':
         'No connection, so nothing was deleted. Try again once you are online.',
@@ -3096,7 +3139,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         'You still have editor rights. Ask the team to remove them first, then you can delete your account here.',
     'profil.deleteUnknownTitle': 'Not sure yet',
     'profil.deleteUnknownBody':
-        'The connection dropped before we got an answer. Your account may already be deleted, or it may not. We check as soon as you open the app again while online. You can also try again right away.',
+        'We got no answer from the server. Your account may already be deleted, or it may not. We ask again in a minute, and after that whenever you open the app while online. You can also try again right away.',
     'map.cities.titleUnknown': 'Our cities',
     'map.cityOrb.aria': '{city}, {stories}. Tap to go there',
     'map.cities.empty': 'No city is live yet. Check back soon.',
@@ -3653,7 +3696,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
         "Couldn't open the privacy policy. You can find it at {address}.",
     'profil.deleteByMailTitle': 'Delete your account',
     'profil.deleteByMailBody':
-        "You can't do this in the app just yet. Email us at {address}, ideally from the address you use to sign in to FACT. We'll delete your account within one month and let you know once it's done.",
+        "You can't do this in the app right now. Try again later, or email us at {address}. We'll then check with you at the address you use to sign in to FACT. Once you confirm there, we'll delete your account within one month and let you know.",
     'profil.deleteByMailBtn': 'Write an email',
     'profil.deleteByMailOpenFailed':
         "Couldn't open your email app. Please write to us at {address}.",
@@ -4535,6 +4578,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.goneTitle': 'This rally no longer exists',
     'rally.plan.gone': 'You may have deleted it on another device.',
     'rally.plan.mapPlace': 'Map around your meeting place',
+    'rally.plan.mapSpot': 'Map around the stop',
     'rally.plan.mapRoute': 'Map with your stops',
     // Ende Planer.
     'rally.meet.card.title': 'Plan a rally with friends',
@@ -4666,6 +4710,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.missing.bodyOwn':
         'Anyone who has opened FACT today counts as here. Tap a name if that’s wrong.',
     'rally.meet.missing.all': 'All {n} are here',
+    'rally.meet.missing.one': 'One person is here',
     'rally.meet.missing.some': '{n} of {total} are here',
     'rally.meet.missing.notJoined': 'Not joined yet: {names}',
     'rally.meet.missing.few': 'You need at least two people for two teams.',

@@ -250,7 +250,12 @@ extension on InMemoryRallyServer {
           ? null
           : SentMessage(last, <int>{
               for (final _Team team in round.teams)
-                if (team.newsRead >= last.no) team.no,
+                // Die eigene bekommt niemand gezeigt, siehe [_newsFor].
+                if (team.newsRead >= last.no ||
+                    round.present.any(
+                      (_Member m) => m.id == last.by && m.team == team,
+                    ))
+                  team.no,
             }),
       stations: List<LeadStation>.unmodifiable(<LeadStation>[
         for (final (int i, RoundStop stop) in round.stations.indexed)
