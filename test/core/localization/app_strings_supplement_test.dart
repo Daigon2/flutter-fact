@@ -1127,6 +1127,7 @@ void main() {
         'rally.plan.goneTitle',
         'rally.plan.gone',
         'rally.plan.mapPlace',
+        'rally.plan.mapSpot',
         'rally.plan.mapRoute',
         // Ende Planer.
         'rally.meet.card.title',
@@ -1233,6 +1234,7 @@ void main() {
         'rally.meet.missing.body',
         'rally.meet.missing.bodyOwn',
         'rally.meet.missing.all',
+        'rally.meet.missing.one',
         'rally.meet.missing.some',
         'rally.meet.missing.notJoined',
         'rally.meet.missing.few',

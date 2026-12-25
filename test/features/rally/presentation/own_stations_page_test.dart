@@ -12,6 +12,7 @@ import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
 import 'package:fact_app/features/rally/presentation/pages/rally_planner_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/guess_card.dart';
+import 'package:fact_app/features/rally/presentation/widgets/planner_field.dart';
 import 'package:fact_app/features/rally/presentation/widgets/planner_overview.dart';
 import 'package:fact_app/features/rally/presentation/widgets/planner_preview.dart';
 import 'package:fact_app/features/rally/presentation/widgets/planner_station_view.dart';
@@ -111,7 +112,17 @@ void main() {
     expect(screen.canGoOn, isFalse, reason: 'Eine allein ist keine Auswahl.');
     await write(SolutionStep.fieldKey(1), 'den  hausschlüssel');
     expect(screen.canGoOn, isFalse);
-    expect(find.textContaining('dieselbe Antwort zweimal'), findsOneWidget);
+    // Direkt am Feld. Ganz unten läge der Satz hinter der Tastatur (P146).
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.byKey(SolutionStep.fieldKey(1)),
+          matching: find.byType(PlannerField),
+        ),
+        matching: find.textContaining('dieselbe Antwort zweimal'),
+      ),
+      findsOneWidget,
+    );
     await write(SolutionStep.fieldKey(1), 'Einen Schuh');
     await screen.next();
 
@@ -154,6 +165,8 @@ void main() {
     await write(SolutionStep.fieldKey(0), '1,5,2');
     expect(screen.canGoOn, isFalse);
     expect(find.textContaining('Bitte nur eine Zahl'), findsOneWidget);
+    await write(SolutionStep.fieldKey(0), '1,');
+    expect(find.textContaining('Bitte nur eine Zahl'), findsNothing);
     await write(SolutionStep.fieldKey(0), '1,5');
     await write(SolutionStep.fieldKey(1), '0,1');
     await screen.next();

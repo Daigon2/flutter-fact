@@ -60,7 +60,10 @@ class TapArea extends StatelessWidget {
 }
 
 /// Der Teil von [TapArea] für die Tastatur, für Flächen mit eigenen Gesten.
-class KeyTap extends StatelessWidget {
+///
+/// Sperrt er sich beim Senden kurz, bleibt er gewählt. Sonst fing die Tab-Taste
+/// danach wieder ganz oben an (P146).
+class KeyTap extends StatefulWidget {
   /// Erzeugt ihn. Ohne [onTap] lässt die Tab-Taste ihn aus.
   const KeyTap({required this.onTap, required this.child, super.key});
 
@@ -71,20 +74,34 @@ class KeyTap extends StatelessWidget {
   final Widget child;
 
   @override
+  State<KeyTap> createState() => _KeyTapState();
+}
+
+class _KeyTapState extends State<KeyTap> {
+  bool _isChosen = false;
+
+  void _onFocus(bool isChosen) {
+    if (mounted && isChosen != _isChosen) {
+      setState(() => _isChosen = isChosen);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Actions(
     actions: <Type, Action<Intent>>{
       ActivateIntent: CallbackAction<ActivateIntent>(
         onInvoke: (_) {
-          onTap?.call();
+          widget.onTap?.call();
           return null;
         },
       ),
     },
     child: Focus(
-      canRequestFocus: onTap != null,
+      canRequestFocus: widget.onTap != null || _isChosen,
+      onFocusChange: _onFocus,
       // Der Vorleser hat seinen eigenen Fokus, für ihn ändert sich nichts.
       includeSemantics: false,
-      child: child,
+      child: widget.child,
     ),
   );
 }

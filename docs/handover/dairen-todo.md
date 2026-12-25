@@ -15,7 +15,7 @@ In this order. Everything below this section is detail and background.
 | 1 | Janek's account needs the role `admin` in `private.user_roles`, once Janek has signed up in the app. One role is enough, every editor and moderator check also accepts `admin`. Janek can run the statement in the SQL editor; you only step in if that access is missing | without it no facts can go live | Must before T0, 6 |
 | 2 | Mail: Janek enters the SMTP values (sender name "FACT") if the dashboard access allows it. Yours: site URL, redirect `com.factguide.app://passwort-neu`, and paste the two mail templates | without it no tester gets a confirmation mail | Must before T0, 5 |
 | 3 | Nightly encrypted `pg_dump` plus one restore drill, before the first real content | the only backup without the Pro plan | Must before T0, 3 |
-| 4 | Nothing to decide for **account deletion** and **pictures of the editors** any more. Janek approved both on 24.12.2026; they are built, reviewed and tested locally, and Claude deploys them after the merge (`p79-vorschlag-konto-loeschen.md`, `p128-bilder-der-redaktion.md`). They replace the drafts #130 and #124. New on the live project: pg_cron, pg_net and two values in Vault (project address and publishable key) | tell us if you object | "Update 25.12.2026" |
+| 4 | Nothing to decide for **account deletion** and **pictures of the editors** any more. Janek approved both on 24.12.2026; both migrations and the function `delete-account` are live since 25.12.2026, `editor-pictures` is not deployed yet (`p79-vorschlag-konto-loeschen.md`, `p128-bilder-der-redaktion.md`). They replace the drafts #130 and #124. New on the live project: pg_cron, pg_net and two values in Vault (project address and publishable key) | tell us if you object | "Update 25.12.2026" |
 | 5 | GitHub: protected environment `release` and its secrets, as soon as Janek hands you the values | needed for the first store build | Must before store, 2 |
 | 6 | Nothing for macOS: the iOS app builds on GitHub since 25.12.2026 (`ios.yml`, unsigned, starts in the simulator). Open are signing and a real iPhone, both need the Apple account | the first signed build | Must before store, 3 |
 | 7 | Nothing to deploy: `walking-route` (with the field `stops`) and `place-search` are live since 24.12.2026. The value of `ORS_API_KEY` still has to be corrected, Janek does that | until then the app shows the straight line instead of the footpath | done, except the key |
@@ -217,6 +217,9 @@ once they are on, so they need more thought.
 - **D121 (rally, appointments in the past, nothing is live):** `rally_list_plans` returns `city_offset`, the distance of
   the city to UTC, and the server refuses an appointment that is over at the meeting point with
   `22023 appointment in the past`. Without the field the app uses the clock of the phone. Recommendation: yes.
+- **D122 (rally, messages, nothing is live):** if someone who leads the rally also plays, the server counts their own
+  team as "read" as soon as they send a message. Otherwise it stays at "2 of 3" forever (E-951). The contract test is in
+  `test/features/rally/support/planned_lead_contract.dart`. Recommendation: yes.
 
 That makes five drafts. **Suggested order:** #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).

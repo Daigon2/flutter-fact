@@ -93,7 +93,7 @@ die Frage vor die Kontoanlage.
 | Standort-Text Deutsch und Englisch | Apple | seit P82 über `InfoPlist.strings`, wortgleich mit dem kurzen Satz auf der Erklärkarte der App (J173), `knownRegions` mit `de` | nichts | P82 |
 | Nur iPhone oder auch iPad | Apple | seit P82 nur iPhone (`TARGETED_DEVICE_FAMILY = 1`) | nichts | P82 |
 | Melden von Inhalten **und** Nutzern, Blockieren, Namensfilter | beide (Google UGC, Apple 1.2) | Moderation vor Veröffentlichung, Melden nur bei Touren | Melden an Geschichte und Spielerkarte, Blockieren, Filter für Benutzernamen, Serverteil | P84, Dairen |
-| Konto löschen in der App und als Webseite | beide | App ja, Serverteil im Umbau; Seitentext mit Platzhaltern | neuer Löschweg live, Seite online | P79, P14b |
+| Konto löschen in der App und als Webseite | beide | App und Server live seit 25.12.2026; Seitentext mit Platzhaltern | echtes Testkonto löschen, Seite online | P79, P14b |
 | Datenschutzerklärung als öffentliche URL, Link in der App | beide | Link offen | Text, Hosting, Link | P72, P89 |
 | Impressum, Support-Kontakt, Lizenzen, Kartennachweis OpenStreetMap | Recht, Apple 1.2 | Impressum ausgeblendet; Kartennachweis [ungeprüft] | einblenden, Support-Adresse, Lizenzseite | P83 |
 | Formulare Datensicherheit (Google) und App Privacy (Apple) | beide | nichts | Antworten aus dem Code ableiten | P86 |

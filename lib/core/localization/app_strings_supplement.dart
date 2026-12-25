@@ -1936,6 +1936,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.gone':
         'Vielleicht hast du sie auf einem anderen Gerät gelöscht.',
     'rally.plan.mapPlace': 'Karte rund um euren Treffpunkt',
+    'rally.plan.mapSpot': 'Karte rund um die Station',
     'rally.plan.mapRoute': 'Karte mit euren Stationen',
     // Ende Planer.
     'rally.meet.card.title': 'Rallye verabreden',
@@ -2068,6 +2069,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.missing.bodyOwn':
         'Wer FACT heute geöffnet hat, gilt als da. Tipp an, wenn das nicht stimmt.',
     'rally.meet.missing.all': 'Alle {n} sind da',
+    'rally.meet.missing.one': 'Eine Person ist da',
     'rally.meet.missing.some': '{n} von {total} sind da',
     'rally.meet.missing.notJoined': 'Noch nicht beigetreten: {names}',
     'rally.meet.missing.few':
@@ -4576,6 +4578,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.goneTitle': 'This rally no longer exists',
     'rally.plan.gone': 'You may have deleted it on another device.',
     'rally.plan.mapPlace': 'Map around your meeting place',
+    'rally.plan.mapSpot': 'Map around the stop',
     'rally.plan.mapRoute': 'Map with your stops',
     // Ende Planer.
     'rally.meet.card.title': 'Plan a rally with friends',
@@ -4707,6 +4710,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.missing.bodyOwn':
         'Anyone who has opened FACT today counts as here. Tap a name if that’s wrong.',
     'rally.meet.missing.all': 'All {n} are here',
+    'rally.meet.missing.one': 'One person is here',
     'rally.meet.missing.some': '{n} of {total} are here',
     'rally.meet.missing.notJoined': 'Not joined yet: {names}',
     'rally.meet.missing.few': 'You need at least two people for two teams.',

@@ -6124,7 +6124,7 @@ eine Fundstelle.
 | E-872 | **Nach dem Drehen ins Querformat stand die Figur manchmal unter der Tab-Leiste.** Bei 3 von 18 Drehungen, eine einzige Nachfrage nach 300 ms reichte nicht. Rest von E-682. Jetzt wird bis 4 Sekunden lang viermal gefragt, 22 Drehungen am Emulator ohne Fehler. | 3 | behoben (P145), am echten Tablet zu prüfen |
 | E-873 | **Quer rückten Seiten auf Tablets mit Kamera am Rand nach rechts,** und der Streifen daneben rollte nicht. Der Schutzrand galt in der Spalte weiter. | 3 | behoben (P145) |
 | E-874 | **Mit der Tab-Taste war die App kaum bedienbar.** Knöpfe waren nackte `GestureDetector`. Jetzt `TapArea`, `FocusRing` und `FocusTrap`, geprüft von `keyboard_test.dart`. Ferne Ballons und Haufen erreicht die Tastatur nicht. | 3 | behoben (P145), am Gerät zu prüfen |
-| E-875 | **Wo auf der Karte die Figur steht, ist das Mausrad auch in anderen Tabs tot.** Die WebView der Figur bleibt im Android-Fenster liegen und schluckt vermutlich Scroll-Ereignisse. Möglicher Weg: in `MainActivity` an Flutter weitergeben. Nur mit Gerät, wegen E-727 und E-736. | 4 | offen |
+| E-875 | **Wo auf der Karte die Figur steht, war das Mausrad auch in anderen Tabs tot.** Die WebView der Figur bleibt im Android-Fenster liegen und schluckte das Rad. `MainActivity` gibt es jetzt direkt an Flutter. | 4 | behoben (P146), am Emulator gemessen |
 | E-876 | **Rallye, Kleinigkeiten.** „‹“ setzt der gemeinsame Kopf, Einzelfragen werden nicht gezählt, Handys heißen wie ihr Team, Teamfarben sind auch bei Farbschwäche verschieden (`team_look_test.dart`), ohne Netz erklärt sich die leere Karte. | 4 | behoben (P145) |
 | E-877 | **Karte und Reisebuch, Kleinigkeiten.** Pille im Dunkeln dunkel, Zahl auf Haufen mit kräftigerem Rand, „+1.000“ mit Punkt, „Tinte“ im Kiosk mit Kante. Tageskreis und Pille über Ballons sind gewollt (E12). | 4 | behoben (P145), Zahl auf Haufen am Gerät zu prüfen |
 | E-878 | **Der Dialog „Wirklich abmelden?“ stand quer nicht mittig und sagte am Tablet „Handy“.** Alle Dialoge stehen auf Tablets jetzt in der Bildschirmmitte. | 4 | behoben (P145) |
@@ -6141,7 +6141,7 @@ eine Fundstelle.
 | E-897 | **Eine Rallye aus dem Planer hätte zwei Entwürfe bekommen,** weil sie eine Kennung vom Handy und eine vom Server hat. Beide meinen jetzt denselben. | 2 | behoben (P126, R14) |
 | E-898 | **Ohne Netz hätte der Planer „keine Geschichten“ gemeldet,** weil die gewählte Stadt dann unbekannt ist. Jetzt gilt die Stadt der Geschichten im Umkreis von 20 km. | 2 | behoben (P126, R14) |
 | E-899 | **Auf Englisch stand im Planer „3 teams in all of 4“,** der Text war für eine andere Stelle geschrieben. | 3 | behoben (P126, R14) |
-| E-907 | **Mit einer Tastatur zog Android einen grünen Rahmen um die ganze App.** `defaultFocusHighlightEnabled` ist jetzt aus. | 4 | behoben (P145), am Gerät zu prüfen |
+| E-907 | **Mit einer Tastatur zog Android einen grünen Rahmen um die ganze App.** `defaultFocusHighlightEnabled` ist jetzt aus. | 4 | behoben (P145), am Emulator bestätigt (P146) |
 | E-908 | **Weitere Texte sagen am Tablet „Handy“,** etwa 11 Stellen in `app_strings_supplement.dart` (Anmeldung, Standort, Kamera, Foto, Uhrzeit). | 4 | offen (J325) |
 | E-915 | **Store-Bild 5 zeigte ein fremdes Foto ohne den Namen des Fotografen.** Jetzt steht unten am Rand der Nachweis (J328), Text aus `city_pictures.dart`. Urheber und Lizenz des Hintergrundfotos der dunklen Reihe fehlen weiter, sie bleibt gesperrt. | 2 | behoben |
 | E-916 | **Der Pfeil „›“ klebte am langen Titel der Geschichte des Tages,** ebenso bei „Schon gelesen“ und den Kapiteln. `RowArrow` bringt den Abstand mit und steht auf der Mitte der Zeile. | 4 | behoben (P145) |
@@ -6158,6 +6158,31 @@ eine Fundstelle.
 | E-932 | **Der Entwurf #125 lässt beim Entfernen den Ablehnungsgrund stehen.** Ein zurückgezogenes Foto sähe aus wie von der Redaktion entfernt, die App bietet dort deshalb keinen Knopf an. | 4 | offen (D120) |
 | E-933 | **Die Datei eines entfernten Fotos löscht der Entwurf #125 erst bei der nächsten Fotoprüfung,** ohne den stündlichen Lauf (D61) vielleicht nie. Lesen kann sie niemand mehr. | 3 | offen (D120), vor dem Einschalten |
 | E-970 | **Die Function `ask-place` startete nicht.** `x as number <= 0` liest Node, die Laufzeit der Edge Functions aber nicht, deshalb waren alle Tests grün. `runtime-syntax-test.ts` passt jetzt auf. | 2 | behoben (P130), Bündeln mit der echten Laufzeit geprüft |
+| E-935 | **Die Karte im Planer klebte am Standort und zeigte keine Geschichten**, wenn sie länger brauchte als das Blatt. | 2 | behoben (P146) |
+| E-936 | **„Auf der Karte wählen“ war 1,3 Sekunden einfarbig grün.** Die zweite Karte erscheint jetzt erst fertig gezeichnet. | 3 | behoben (P146) |
+| E-937 | **Die Tab-Taste hielt auf der Karte an drei Stellen, die man nicht sieht.** | 4 | behoben (P146) |
+| E-938 | **Deutsche App auf einem Handy mit 12-Stunden-Uhr: keine Uhrzeit nach 12 möglich.** | 2 | behoben (P146) |
+| E-939 | **Der Satz zur vergangenen Uhrzeit lag hinter „Weiter“.** | 4 | behoben (P146) |
+| E-940 | **Die Stationenliste rutschte nach dem ersten Pfeil unter dem Finger weg.** | 3 | behoben (P146) |
+| E-941 | **Der Knopf hieß „Weiter ohne Liste“, obwohl Namen im Feld standen.** | 4 | behoben (P146) |
+| E-942 | **Probebetrieb: Lücke über der Bildschirmtastatur.** | 4 | behoben (P146) |
+| E-943 | **Gesperrtes „Rückgängig“ sah aktiv aus.** | 4 | behoben (P146) |
+| E-944 | **Zwei gleiche Antworten: Der Grund stand hinter der Tastatur.** | 3 | behoben (P146) |
+| E-945 | **Fehlermeldung mitten im Tippen von „12,5“.** | 4 | behoben (P146) |
+| E-946 | **Die Vorlesehilfe hörte beim Kartenwählen zwei Karten und falsche Sätze.** | 3 | behoben (P146), am Gerät nur beim Treffpunkt geprüft |
+| E-947 | **Die Auswahl von Datum und Uhrzeit war rosa**, dieselbe Ursache wie E-317. | 4 | behoben (P146) |
+| E-948 | **Schrift auf Rot war im Dunkeln dunkel:** `onPrimary` fehlte im Theme. | 4 | behoben (P146) |
+| E-949 | **„Alle 1 sind da“.** Jetzt „Eine Person ist da“. | 4 | behoben (P146) |
+| E-950 | **Im Finale war der Rahmen der Tastatur nach jedem Enter weg.** | 3 | behoben (P146) |
+| E-951 | **Spielt die Leitung mit, blieb ihre Nachricht für immer bei „Gelesen: 2 von 3“.** | 3 | im Probebetrieb behoben (P146), Server offen (D122) |
+| E-952 | **Die Tab-Taste hing fest**, wenn der Fokus in einem verlassenen Tab stand. | 3 | behoben (P146) |
+| E-953 | **Punkte der Geschichten lagen auf der Fahne des Treffpunkts.** | 4 | behoben (P146) |
+| E-954 | **Wischen, das auf der Figur beginnt, bewegt die Karte nicht.** | 3 | offen, eigenes Kleinpaket |
+| E-955 | **„Eure Punkte“ zeigt die Korrektur der Leitung nicht:** oben 150, die Liste ergibt 100. | 4 | offen, Vertragsänderung |
+| E-956 | **Eine Frage am Bier- und Oktoberfestmuseum verspricht „Wer am nächsten liegt, gewinnt“, gewertet wird nur richtig oder falsch.** | 3 | offen, Inhalt |
+| E-957 | **Kleinigkeiten beim Leiten:** zweiter Tipp trifft die Teamzeile darunter, die Neuigkeitenkarte verschiebt den Inhalt, das Textfeld liegt anfangs hinter „Abschicken“. | 4 | offen |
+| E-958 | **Kleinigkeiten bei Texten:** „Die Frage öffnet sich“ an Stationen ohne Frage, „Termin: Termin steht noch nicht fest“, „1 von 2 Teams haben“. | 4 | offen |
+| E-959 | **Einmal „FACT isn't responding“ direkt nach dem Aufspielen**, bei stark ausgelastetem Emulator. Ursache nicht belegt. | 3 | offen, am echten Handy beobachten |
 | E-960 | **Der Benutzername eines gelöschten Kontos ist sofort wieder frei.** | 4 | so gewollt (J29) |
 | E-961 | **Ein weiches Löschen über die Admin-API ließe den Login als Zeile stehen.** P79 löscht hart. | 3 | behoben (P79) |
 | E-962 | **Freitext im Protokoll der Redaktion kann einen Namen enthalten,** das Löschen findet ihn nicht. | 3 | offen, Regel für die Redaktion |

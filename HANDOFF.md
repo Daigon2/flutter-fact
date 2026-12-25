@@ -110,9 +110,10 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
-### 25.12.2026, Konto löschen, Bilder der Redaktion, erster iOS-Bau (P79, P128, P147)
+### 25.12.2026, Konto löschen, Bilder der Redaktion, erster iOS-Bau (P79, P128, P146, P147)
 
-Konto löschen und Redaktionsbilder sind gebaut und lokal geprüft, eingespielt noch nicht. iOS baut zum ersten Mal
+Konto löschen und der Bildspeicher der Redaktion sind live; ein echtes Konto wurde noch nicht gelöscht. Rallye und
+Tastatur liefen am Emulator durch, 21 Funde behoben (E-935 bis E-953). iOS baut zum ersten Mal
 auf GitHub (`ios.yml`) und startet am Simulator. **Janek hat die Kernfunktion festgelegt:** FACT meldet sich beim
 Vorbeilaufen, schon zum Start (P147, E15); gebaut wird erst nach seiner Wahl an der Skizze. **Überraschend:** Drei
 Entwürfe hätten jede Kontolöschung scheitern lassen, weil ein einziges Recht fehlte (E-968). Und Google

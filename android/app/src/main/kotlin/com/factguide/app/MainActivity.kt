@@ -3,7 +3,10 @@ package com.factguide.app
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.InputDevice
+import android.view.MotionEvent
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.util.TimeZone
@@ -30,6 +33,18 @@ class MainActivity : FlutterActivity() {
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
+    }
+
+    // E-875: Die WebView der Figur bleibt auch in anderen Tabs im Fenster liegen
+    // und verschluckt dort das Mausrad. Flutter bekommt es deshalb direkt.
+    // Finger und Mausklicks gehen ihren alten Weg.
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        val isWheel =
+            event.actionMasked == MotionEvent.ACTION_SCROLL &&
+                event.isFromSource(InputDevice.SOURCE_CLASS_POINTER)
+        val flutter = if (isWheel) findViewById<FlutterView>(FLUTTER_VIEW_ID) else null
+        return flutter?.onGenericMotionEvent(event) == true ||
+            super.dispatchGenericMotionEvent(event)
     }
 
     // P64: die IANA-Zone des Geräts für den Daily-Tag des Servers
