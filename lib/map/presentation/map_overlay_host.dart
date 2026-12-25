@@ -599,7 +599,15 @@ class MapOverlayHost {
         // Die Karte ist verschwunden, während der Vorgang in der Kette stand.
         return;
       }
-      await step(driver);
+      try {
+        await step(driver);
+      } on Object {
+        // E-1012: Verschwand die Karte mitten im Vorgang, etwa beim Abmelden,
+        // ist mit ihr auch weg, was hier scheiterte.
+        if (identical(_driver, driver)) {
+          rethrow;
+        }
+      }
     });
     _work = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     reportDetached(next, origin: origin);

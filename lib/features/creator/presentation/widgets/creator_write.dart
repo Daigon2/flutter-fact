@@ -218,6 +218,10 @@ class _CreatorWriteState extends ConsumerState<CreatorWrite> {
                   ),
                 ),
                 Positioned(
+                  // E-1011: Darüber kommen und gehen Geschwister. Ohne
+                  // Schlüssel baute Flutter das Textfeld dabei neu, und wer
+                  // gerade tippte, verlor Buchstaben.
+                  key: const ValueKey<String>('page'),
                   top: head + 4,
                   left: _side,
                   right: _side,
