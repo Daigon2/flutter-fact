@@ -828,6 +828,22 @@ void main() {
       expect(headOf(tester), 30);
     });
 
+    testWidgets('dabei bleibt das Textfeld dasselbe, sonst gehen beim Tippen '
+        'Buchstaben verloren (E-1011)', (tester) async {
+      phone.write(step: StoryStep.write);
+      await phone.pump(tester);
+      final Finder field = find.descendant(
+        of: find.byKey(CreatorWrite.bodyKey),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'a\nb\nc');
+      await tester.pumpAndSettle();
+      final State<StatefulWidget> before = tester.state(field);
+      await tester.enterText(find.byKey(CreatorWrite.bodyKey), 'a\nb\nc\nd');
+      await tester.pumpAndSettle();
+      expect(tester.state(field), same(before));
+    });
+
     testWidgets('jeder Anstoß ist ganz zu lesen oder gar nicht da', (
       tester,
     ) async {
