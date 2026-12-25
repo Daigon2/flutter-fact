@@ -550,7 +550,18 @@ is built yet. The concept follows after the clickable sketch. What will need you
 - a second server path next to `collect_fact`: whoever was within 50 m may still collect until
   midnight, with coins. The device keeps the measurement and sends it when the user taps;
 - one shared location stream for map and walk;
-- turn-by-turn directions for the guided tour (`walking-route` asks for none today).
+- turn-by-turn directions for the guided tour (`walking-route` asks for none today);
+- **D125:** a new field per story with three values: normal, serious, serious without notification. It must stay
+  editable after publishing. Serious stories get no puzzle, no hunt and no rally. Recommendation: yes;
+- **D126:** an optional radius per place, so that large buildings count from their facade. Recommendation: yes.
+
+Two more ideas of Janek, concept ready, he has not decided yet:
+
+- **D123 (tours by FACT, P150):** draft PR #127 misses fields for this: a linking sentence per stop (German and
+  English), walked duration and length, daylight only, step-free (yes, no, not checked), serious, end point, date of the
+  last walk. Recommendation: add them before the draft is accepted.
+- **D124 (then and now with the camera, P151):** the package `camera` and the camera permission. Its Android
+  part also asks for the microphone, which must be removed. Recommendation: yes, after a test on real phones.
 
 ## What Claude builds next (so nothing is done twice)
 

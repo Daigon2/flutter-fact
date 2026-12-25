@@ -1233,6 +1233,27 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J354 bis J366 Losspazieren, ernste Orte, fertige Touren, Damals und heute (P147, P150, P151)
+- **J354 Wo sitzt der Knopf „Losspazieren“?** **Empfehlung:** unten beim Daumen, er verdeckt dort nichts.
+- **J355 Wie dicht melden?** **Empfehlung:** der dichte Takt, in der Altstadt rund 13 je Stunde. Auf der Straße
+  gegen den ruhigen Takt vergleichen.
+- **J356 Abends eine leise Erinnerung?** **Empfehlung:** ja, einmal, nur wenn noch etwas einzusammeln ist.
+- **J357 Postkarte zum Verschicken schon zum Start?** **Empfehlung:** ja.
+- **J358 Ernste Orte (Verfolgung, Mord, Trauer)?** **Empfehlung:** erzählen, aber nicht spielen. Sachliche Meldung, Coins
+  still, keine Rätsel, Jagd oder Rallye. An Gräbern und Friedhöfen keine Meldung.
+- **J359 Fertige Touren als Karten im Rundgang?** **Empfehlung:** ja, neben der eigenen Auswahl.
+- **J360 Welche zuerst?** **Empfehlung:** Dunkle Altstadt, Schau genau hin, Königsplatz bis Universität (NS-Zeit
+  und Widerstand).
+- **J361 Brauerei-Tour?** **Empfehlung:** warten, bis die Pipeline mehr Bierorte gesammelt hat.
+- **J362 Dürfen sich während einer Tour andere Geschichten melden?** **Empfehlung:** nur auf langen Stücken, bei
+  ernsten Touren nie.
+- **J363 Darf „Damals und heute“ die Kamera benutzen?** **Empfehlung:** ja, gefragt beim ersten Antippen. Löst J148 ab.
+- **J364 Soll der Knopf schon vor dem Einsammeln da sein?** **Empfehlung:** ja.
+- **J365 Erst ein Versuch am Isartor, und Googles Raumverfahren vorerst weglassen?** **Empfehlung:** ja. Dabei gingen
+  Kamera- und Standortdaten an Google.
+- **J366 Ernste Orte und Bilder mit NS-Symbolen ohne Kamera und Teilen?** **Empfehlung:** ja, vor dem ersten solchen
+  Bild ein Anwalt.
+
 ### J338 und J339 Rallye und Tastatur (P146)
 - **J338 Wer bei einem gespeicherten Weg den Treffpunkt ändert, bekommt einen neuen Weg. Vorher fragen?**
   **Empfehlung:** ja, nur bei gespeicherten Wegen. „Rückgängig“ holt den alten schon heute zurück.
