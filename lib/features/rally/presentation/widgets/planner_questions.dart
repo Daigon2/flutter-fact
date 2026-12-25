@@ -168,6 +168,7 @@ class PlaceQuestion extends ConsumerWidget {
     required this.hasStart,
     required this.refused,
     required this.strings,
+    required this.onChoose,
     super.key,
   });
 
@@ -188,6 +189,9 @@ class PlaceQuestion extends ConsumerWidget {
 
   /// Die Texte.
   final AppStrings strings;
+
+  /// Dort treffen sich alle.
+  final ValueChanged<OwnPlace> onChoose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -236,7 +240,7 @@ class PlaceQuestion extends ConsumerWidget {
             leading: const InkSymbol(AppSymbols.pin),
             title: place.name,
             isChosen: hasStart && place.point == plan.start.point,
-            onTap: () => planner.choosePlace(place),
+            onTap: () => onChoose(place),
           ),
         StepChoice(
           key: elsewhereKey,

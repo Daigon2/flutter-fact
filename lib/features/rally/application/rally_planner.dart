@@ -340,6 +340,20 @@ class RallyPlannerNotifier extends Notifier<RallyPlanner> with _StationEditing {
     );
   }
 
+  /// Bekäme ein gespeicherter Weg mit [place] andere Stationen? Dann fragt die
+  /// Seite vorher (J338).
+  bool replacesSavedWay(OwnPlace place) {
+    if (!state.isEditing || !_draft.isSaved || _facts == null) {
+      return false;
+    }
+    final (CityId? city, List<PlanStation> stations) = _suggestedAt(
+      place.point,
+    );
+    final RallyPlan wish = _plan.copyWith(cityId: city, start: place);
+    return stations.length >= PlanRules.fewStations &&
+        _plan.copyWith(stations: _keepingOwn(wish, stations).stations) != _plan;
+  }
+
   /// Dort treffen sich alle. Gibt es ringsum zu wenig, bleibt die Frage offen.
   void choosePlace(OwnPlace place) {
     final OwnPlace named = OwnPlace(

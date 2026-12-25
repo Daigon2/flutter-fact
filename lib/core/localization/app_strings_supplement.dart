@@ -1685,6 +1685,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.row.unnamed': 'Auf der Karte gewählt',
     'rally.plan.row.unset': 'Noch offen',
     'rally.plan.undo': 'Rückgängig',
+    'rally.plan.newWay': 'Neu suchen',
+    'rally.plan.newWayTitle': 'Neuen Weg suchen?',
+    'rally.plan.newWayBody':
+        'Mit diesem Treffpunkt sucht FACT andere Stationen aus. Was du selbst geschrieben hast, bleibt dabei. Mit „Rückgängig“ bekommst du den alten Weg zurück.',
     'rally.plan.copy': 'Kopieren',
     'rally.plan.copyTitle': '{title} (Kopie)',
     'rally.plan.delete': 'Rallye löschen',
@@ -4341,6 +4345,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.row.unnamed': 'Chosen on the map',
     'rally.plan.row.unset': 'Still open',
     'rally.plan.undo': 'Undo',
+    'rally.plan.newWay': 'Find a new route',
+    'rally.plan.newWayTitle': 'Find a new route?',
+    'rally.plan.newWayBody':
+        'With this meeting place, FACT picks different stops. Anything you wrote yourself stays in. “Undo” brings the old route back.',
     'rally.plan.copy': 'Make a copy',
     'rally.plan.copyTitle': '{title} (copy)',
     'rally.plan.delete': 'Delete rally',
