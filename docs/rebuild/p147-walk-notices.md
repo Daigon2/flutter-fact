@@ -45,7 +45,7 @@ its own and reaches location, notifications and stories through ports.
 |---|---|---|
 | Package | `flutter_local_notifications`, behind a port | yes |
 | iOS | background mode `location` with "while in use", a small Swift module for the session | yes |
-| Android | the app stays open with a black screen, a small Kotlin part; the back button only sends the app to the background | yes, for the start |
+| Android | a location service in Kotlin that keeps running while the phone is locked, as real navigation from story to story: direction, distance, new route after a turn. Janek dropped the black-screen mode on 25.12.2026. Depends on the answer from Google | yes |
 | Location | one shared stream for map and walk instead of two subscriptions | yes |
 | Collecting late | a second way next to `collect_fact`, see section 5 | yes |
 | D125 | field per story: normal, serious, serious without notification | yes |
