@@ -107,8 +107,8 @@ text. Both drafts can be accepted alone and in either order. The question that n
 thought is D42 there.
 
 **One more is ready: photos of users (draft PR #125).** It builds on the pictures of the editors, which
-are no draft any more. All drafts can be accepted one by one. Whoever merges a second one adjusts two counts in
-`supabase/tests/database/00_katalog.test.sql`.
+are no draft any more. All drafts can be accepted one by one. Whoever merges a second one joins the lists of
+functions in `supabase/tests/database/00_katalog.test.sql` (15 functions with all five).
 
 - **D59:** a public bucket for editorial pictures, and `usage` on schema `private` for `service_role`? The bucket is
   served from the cache, so a withdrawn picture can stay readable for up to 24 hours. The usage lets the
@@ -221,13 +221,14 @@ once they are on, so they need more thought.
   team as "read" as soon as they send a message. Otherwise it stays at "2 of 3" forever (E-951). The contract test is in
   `test/features/rally/support/planned_lead_contract.dart`. Recommendation: yes.
 
-That makes five drafts. **Suggested order:** #119
-(comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).
+That makes five drafts. **Order:** #119
+(comments), #121 (rally), #125 (user photos), #126 (questions to an AI), #127 (tours). This is the order of
+their time stamps and the only one tested: all five together pass 2,504 pgTAP tests on a local database.
 
 **Before each merge, check the time stamp of the migration.** `supabase db push` refuses a file
-that sorts before the last one applied. In the order above that happens after #119: give every
-following migration a time stamp later than the last one on `main`. Claude can do that in the
-draft, a comment there is enough.
+that sorts before the last one applied. In the order above nothing needs a new time stamp. If you
+choose another order, or `main` gets a newer migration first, the drafts need later ones. Claude can do
+that in the draft, a comment there is enough.
 
 For the first iOS build: `Info.plist` has a new `NSPhotoLibraryAddUsageDescription` (add only),
 because the story of the day can be shared as a picture and iOS needs the text for "Save Image".
@@ -319,7 +320,8 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
 ## Update 25.12.2026: account deletion and pictures
 
 - **Every draft with its own erase function must grant it to `postgres`** (E-968). Without that line every
-  account deletion fails with 42501. This concerns #119, #125 and #126; Claude fixes the drafts.
+  account deletion fails with 42501. Fixed in #119, #125 and #126 on 25.12.2026; all five drafts
+  now contain `main` and a test that deletes an account the whole way.
 - Hourly clean-up runs in the database (`delete-accounts`, pg_cron). It calls the Edge Function
   `delete-account` with the publishable key only. The secret key stays out, because pg_net
   stores its requests in readable form.

@@ -1233,6 +1233,14 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J371 bis J373 Skizze der fertigen Touren (P150)
+- **J371 Wo stehen die Touren?** A als Karten über den Themen, B als breite Karte zum Wischen, C als eigene Frage
+  davor. **Empfehlung:** A, wer selbst zusammenstellt, tippt genauso oft wie heute.
+- **J372 Darf die Karte hinter der Auswahl und in der Übersicht kleiner werden als heute erlaubt?**
+  **Empfehlung:** ja, nur bei fertigen Touren.
+- **J373 Die Tour zu NS-Zeit und Widerstand von Anfang an?** **Empfehlung:** ja, wenn sie vorher jemand mit
+  Fachwissen im Zusammenhang gelesen hat, sonst startet die Tour an der Isar.
+
 ### J354 bis J366 Losspazieren, ernste Orte, fertige Touren, Damals und heute (P147, P150, P151)
 - **J354 Wo sitzt der Knopf „Losspazieren“?** **Empfehlung:** unten beim Daumen, er verdeckt dort nichts.
 - **J355 Wie dicht melden?** **Empfehlung:** der dichte Takt, in der Altstadt rund 13 je Stunde. Auf der Straße

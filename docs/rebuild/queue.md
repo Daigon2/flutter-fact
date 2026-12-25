@@ -136,8 +136,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     für Korrekturen neben dem Melden von Missbrauch.
   - *so lassen:* Gastmodus, kurze Geschichten, eigenes Tempo, sichtbare Quellen, Orte einreichen.
 
-- [?] **P150 Fertige Touren und Rallyes von FACT** (Janek, 25.12.2026), nach P147. **Konzept fertig,
-  wartet auf Janek (J359 bis J362):** ja, aber klein beginnen, als Karten im ersten Schritt des Rundgangs,
+- [?] **P150 Fertige Touren und Rallyes von FACT** (Janek, 25.12.2026), nach P147. **Konzept und
+  Skizze fertig, wartet auf Janek (J359 bis J362, J371 bis J373):** ja, aber klein beginnen, als Karten im ersten Schritt des Rundgangs,
   hinter einem Schalter. Jede Tour läuft Janek vorher ab. Rallyes später, zu den neuen Geschichten
   gibt es noch keine Rätsel. Unterbau ist der Entwurf #127 (J137, D40), dort fehlen Felder (D123).
   **Vor dem Bau im Rundgang zu lösen:** gesammelte Halte fallen heute heraus, der Planer baut einen Ring
