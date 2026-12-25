@@ -1261,7 +1261,7 @@ Skripte und Anleitung sind fertig, eingeschaltet ist nichts: `docs/operations/si
 - **J354 Wo sitzt der Knopf „Losspazieren“?** **Empfehlung:** unten beim Daumen, er verdeckt dort nichts.
 - **J355 Wie dicht melden?** **Empfehlung:** der dichte Takt, in der Altstadt rund 13 je Stunde. Auf der Straße
   gegen den ruhigen Takt vergleichen.
-- **J356 Abends eine leise Erinnerung?** **Empfehlung:** ja, einmal, nur wenn noch etwas einzusammeln ist.
+- **J356 Abends eine leise Erinnerung?** **Janek, 25.12.2026:** ja, einmal, nur wenn noch etwas einzusammeln ist.
 - **J357 Postkarte zum Verschicken schon zum Start?** **Empfehlung:** ja.
 - **J358 Ernste Orte (Verfolgung, Mord, Trauer)?** **Empfehlung:** erzählen, aber nicht spielen. Sachliche Meldung, Coins
   still, keine Rätsel, Jagd oder Rallye. An Gräbern und Friedhöfen keine Meldung.
