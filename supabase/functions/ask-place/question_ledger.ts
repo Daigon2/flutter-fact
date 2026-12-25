@@ -1,6 +1,7 @@
 /** Who may ask, what is reserved and what is charged. The database decides all of it. */
 
 import { type FunctionSetup, readText, Refusal, type RefusalCode } from '../_shared/http.ts';
+import { secretKey } from '../_shared/project.ts';
 import type { ModelTrouble, SourceDocument } from './answer_model.ts';
 
 export interface Subject {
@@ -144,19 +145,6 @@ export class SupabaseLedger implements QuestionLedger {
   }
 }
 
-/** May call the two functions the app must never reach. */
-function secretKey(env: FunctionSetup['env']): string | null {
-  try {
-    const key = fieldsOf(JSON.parse(env('SUPABASE_SECRET_KEYS') ?? '{}')).default;
-    if (typeof key === 'string' && key !== '') {
-      return key;
-    }
-  } catch {
-    // Falls through to the old key.
-  }
-  return env('SUPABASE_SERVICE_ROLE_KEY') || null;
-}
-
 function documentOf(value: unknown): SourceDocument | null {
   const { kind, heading, text, language, source_name, source_url } = fieldsOf(value);
   if (
@@ -176,7 +164,7 @@ function documentOf(value: unknown): SourceDocument | null {
 }
 
 function isCount(value: unknown): value is number {
-  return Number.isSafeInteger(value) && value as number > 0;
+  return Number.isSafeInteger(value) && (value as number) > 0;
 }
 
 function fieldsOf(value: unknown): Fields {

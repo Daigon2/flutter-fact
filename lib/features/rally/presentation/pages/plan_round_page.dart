@@ -95,6 +95,9 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
   List<_Ask>? _asks;
   double _sheet = 0;
 
+  /// Was im Feld steht, nimmt „Weiter“ mit. Dann geht es nicht ohne Liste.
+  bool _hasTypedGuest = false;
+
   RoundPlanningNotifier get _form => ref.read(roundPlanningProvider.notifier);
 
   @override
@@ -278,7 +281,9 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
                 _Ask.guests => _next(
                   strings,
                   _afterGuests,
-                  key: form.guests.isEmpty ? 'rally.meet.guests.skip' : null,
+                  key: form.guests.isEmpty && !_hasTypedGuest
+                      ? 'rally.meet.guests.skip'
+                      : null,
                 ),
                 _Ask.teams => _next(strings, () => _step(ask)),
                 _Ask.names => PrimaryButton(
@@ -343,6 +348,8 @@ class _PlanRoundPageState extends ConsumerState<PlanRoundPage> {
                     ),
                     strings: strings,
                     onChange: _form.setGuests,
+                    onTyped: (bool isTyped) =>
+                        setState(() => _hasTypedGuest = isTyped),
                   ),
                   _Ask.teams => TeamsQuestion(
                     count: form.teamCount,

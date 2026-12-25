@@ -400,15 +400,16 @@ class _RallyPlannerPageState extends ConsumerState<RallyPlannerPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             QuestionNote(planSummary(route, strings)),
-            if (planner.canUndo) ...<Widget>[
-              RoundQuietButton(
-                key: PlannerOverview.undoKey,
-                symbol: BookSymbols.replay,
-                label: strings.text('rally.plan.undo'),
-                onPressed: _planner.undo,
-              ),
-              const SizedBox(height: 6),
-            ],
+            // Immer da: Käme er erst mit dem ersten Pfeil, rutschte die Liste
+            // unter dem Finger weg, und der zweite Tipp träfe eine andere
+            // Station (P146).
+            RoundQuietButton(
+              key: PlannerOverview.undoKey,
+              symbol: BookSymbols.replay,
+              label: strings.text('rally.plan.undo'),
+              onPressed: planner.canUndo ? _planner.undo : null,
+            ),
+            const SizedBox(height: 6),
             StationsList(plan: plan, facts: facts, strings: strings),
           ],
         ),

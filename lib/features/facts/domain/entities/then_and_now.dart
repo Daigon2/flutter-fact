@@ -87,6 +87,17 @@ final class PlacePictureText {
 
   /// Was am Bild geändert ist.
   final String? changes;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlacePictureText &&
+      other.year == year &&
+      other.altText == altText &&
+      other.caption == caption &&
+      other.changes == changes;
+
+  @override
+  int get hashCode => Object.hash(year, altText, caption, changes);
 }
 
 /// Der Ort der Kamera und ihre Blickrichtung (F3).

@@ -1309,6 +1309,7 @@ Verlängerungen nur die letzte. Ist die Karte gerade nicht im Bild, sagt es eine
 | Lage | Was passiert |
 |---|---|
 | Nachricht kommt, während das Handy kein Netz hat | Der Server hält sie bereit, bis sie gelesen ist. „Gelesen“ gilt auf dem Handy sofort und geht mit dem nächsten Netz hinaus |
+| Die Leitung spielt selbst mit und schickt eine Nachricht | Ihr Team gilt als gelesen, sie hat den Text ja geschrieben. Sonst bliebe „Gelesen: 2 von 3“ stehen (P146). Der Server muss es genauso zählen |
 | Senden ohne Netz oder mit verlorener Antwort | Die Leitung sieht den Fehler und tippt noch einmal. Dieselbe Aktion trägt dieselbe Kennung und zählt nur einmal, auch bei Punkten (T132) |
 | Zwei Leitungen verlängern gleichzeitig | Beide schicken „die erste Verlängerung“. Es gibt 15 Minuten dazu, nicht 30 |
 | Station geht zu, ein Team ist auf dem Weg dorthin | Es sieht sofort die nächste und den Grund. Wer dort schon Punkte hatte, verliert sie, das steht in der Rückfrage |
@@ -1387,6 +1388,7 @@ sagt jeden neuen Platz an, auf den Handys der Teams auch, ohne dass jemand tippt
 | Niemand blättert | Zwölf Stunden nach dem Start ist die Rallye von selbst beendet, das Ergebnis steht da |
 | Zwei Leitungen tippen gleichzeitig | Es geht einen Schritt weiter, die zweite sieht den neuen Stand |
 | Eine Person tippt doppelt | Der Knopf nimmt nach jedem Schritt 0,7 Sekunden lang nichts an. Zurück geht es nicht, also darf nichts durchrutschen |
+| Blättern mit einer Tastatur | Enter blättert, je Druck eine Seite. Der Rahmen steht nach der Pause wieder auf dem Hauptknopf (P146) |
 | Handy ohne Netz oder App zu | Beim nächsten Öffnen steht es beim Schritt, den alle sehen. Die Karte unter „Spielen“ heißt so lange „Eure Rallye wird aufgelöst“ |
 | Antworten hängen noch in einem Handy ohne Netz | Sie kommen zu spät und zählen nicht. Die Rückfrage nennt vorher die Teams, die unterwegs oder länger nicht verbunden sind |
 | Jemand geht mitten im Finale | Behält Coins und findet das Ergebnis später. Geht die letzte Leitung, übernimmt jemand mit Konto. Gehen alle, ist die Rallye beendet |
@@ -1464,6 +1466,8 @@ Dauer. Etwa vier Leute je Team, zwei bis acht Teams. Dieselbe Eingabe ergibt imm
 | Kein Netz | Fragen gehen, solange die Geschichten geladen sind. Der Entwurf liegt am Gerät und geht später von selbst hinaus |
 | Kein Netz beim Öffnen eines Plans | Es gilt, was die Liste noch weiß |
 | Kein Standort | Der Planer braucht keinen. Die Karte beginnt in der Stadt |
+| Karte braucht länger als das Blatt | Sie fährt los, sobald sie da ist. „Auf der Karte wählen“ zeigt die zweite Karte erst, wenn sie gezeichnet ist (P146) |
+| Heute, aber die Uhrzeit ist schon vorbei | Der Satz dazu steht bei der Uhrzeit, und die Uhrzeit wird nicht genommen |
 | App mitten in den Fragen beendet | Unter „Spielen“, „Rallye planen“ steht der Entwurf ganz oben und geht bei der offenen Frage weiter (T106) |
 | Als Gast | Alles geht, auch das Behalten. Erst „Speichern“ verlangt ein Konto, danach steht alles noch da |
 | Eine Geschichte ist weg | Hinweis mit „Ändern“, „Gäste einladen“ ist so lange gesperrt (T175) |
@@ -1526,7 +1530,7 @@ nicht, auch keine Markierung. Bei einer Frage von FACT sagt die Vorschau nur, da
 
 | Lage | Was passiert |
 |---|---|
-| Leere Felder, zwei gleiche Antworten, gar keine Lösung | „Übernehmen“ bleibt grau. Ein halber Text ist trotzdem im Entwurf |
+| Leere Felder, zwei gleiche Antworten, gar keine Lösung | „Übernehmen“ bleibt grau. Ein halber Text ist trotzdem im Entwurf. Der Grund steht am Feld, nicht hinter der Tastatur (P146) |
 | Sehr langer eingefügter Text | wird an der Grenze gekürzt, der Zähler zeigt es. Vorher verschwand der ganze Text (E-924) |
 | Art gewechselt, nachdem schon Antworten dastehen | Aus Auswahl wird ein Wort und umgekehrt, die richtige Antwort bleibt. Eine Zahl fängt neu an |
 | „Den Löwen“ statt „Löwe“, „Cafe“ statt „Café“, „Mueller“ statt „Müller“ | gilt, wenn höchstens ein Zeichen danebenliegt. „Tim“ ist nicht „Tom“, „1972“ nicht „1973“ |

@@ -4,11 +4,10 @@ Stand 19.12.2026. Diese Datei liefert den Text für die Webseite, die Google Pla
 zusätzlich zum Löschen in der App verlangt. Veröffentlicht wird er außerhalb
 dieses Repos (PWA oder Landingpage, siehe P14b in `docs/rebuild/queue.md`).
 
-**Seit P73 (21.12.2026) löscht die App nicht selbst.** Bis Dairens neuer
-Löschweg live ist (D10), erklärt „Konto löschen“ in der App den Weg per E-Mail
-(`docs/rebuild/p73-loeschen-ehrlich.md`). Der Abschnitt „In der App“ unten gilt
-erst wieder, wenn `inAppAccountDeletionLive` auf `true` steht; bis dahin muss
-die Seite den Weg per E-Mail auch für die App beschreiben (J72).
+**Überholt seit dem 24.12.2026.** Der gültige Seitentext steht in
+`docs/legal/konto-loeschen.de.md` und `docs/legal/delete-account.en.md`, mit dem
+Passwort, der Wahl für die Geschichten und der Rückfrage bei einer E-Mail (P79).
+Dieser hier bleibt als Vorarbeit stehen und wird nicht veröffentlicht.
 
 Alles in eckigen Klammern ist ein Platzhalter und muss vor dem Veröffentlichen
 ersetzt werden. Was dahintersteckt, steht unten unter „Offen für Janek“. Die

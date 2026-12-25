@@ -16,6 +16,7 @@ import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
+import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_flag.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_host.dart';
@@ -169,7 +170,9 @@ class _TourDotsState extends ConsumerState<TourDots> {
     final Color edge = isDark ? tourInk : Colors.white;
     final MapOverlay wanted = MapOverlay(
       id: tourDotsOverlayId,
-      below: tourMeOverlayId,
+      // Ohne Standort, also beim Planen einer Rallye, unter die Fahne und die
+      // Nummern.
+      below: widget.here == null ? tourStopsOverlayId : tourMeOverlayId,
       hasFixedSize: true,
       points: <MapOverlayPoint>[
         // Die gewählten zuletzt, dann liegen sie obenauf.
