@@ -1233,6 +1233,14 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J382 Überall lesen: der Weg von der Karte und ein Satz der Vorschau (P156)
+Der Schalter `read-anywhere` ist gebaut und aus. Bevor er angeht, fehlen zwei Entscheidungen:
+- **Wie kommt man von der Karte aus der Ferne zur ganzen Geschichte?** Heute öffnet der Ballon nur die Vorschau.
+  **Empfehlung:** Die Vorschau bekommt „Geschichte lesen“ und öffnet die Akte. Der Wortlaut in Deutsch und
+  Englisch kommt mit der neuen Skizze.
+- **Der Satz „… erfährst du erst vor Ort“ in der Vorschau stimmt dann nicht mehr.** **Empfehlung:** ersetzen
+  durch den Hinweis zum Einsammeln, Wortlaut ebenfalls mit der Skizze.
+
 ### J381 Losspazieren: zwei Vorgaben aus dem Regelkern (P147)
 - **Der Ort, für den es vibriert, bleibt das Ziel, bis man da ist.** **Empfehlung, so gebaut:** ja, höchstens drei
   Minuten. Der Sperrbildschirm zeigt dann immer den Ort der letzten Meldung.

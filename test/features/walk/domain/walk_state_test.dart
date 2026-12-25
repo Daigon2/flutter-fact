@@ -152,6 +152,53 @@ void main() {
       expect(seen, <int>[1, 2]);
     });
 
+    test('gelesen und nicht eingesammelt bleibt offen und meldet sich', () {
+      // Die 1 wurde vorher gelesen, die 2 unterwegs kurz vor ihrer Stelle.
+      final (
+        WalkState state,
+        List<WalkNotice> notices,
+      ) = play(begun(), <WalkEvent>[
+        WalkStoryRead(sec(0), 1),
+        ...walking(to: 100),
+        WalkStoryRead(sec(101), 2),
+        ...walking(from: 105, to: 200),
+      ]);
+      expect(firsts(notices), <int>[1, 2]);
+      expect(notices.every((WalkNotice notice) => notice.vibrates), isTrue);
+      expect(
+        <int>[
+          for (final WalkDayEntry entry in state.day.entries) entry.storyId,
+        ],
+        <int>[1, 2],
+      );
+      // Beide sind am Abend noch einzusammeln.
+      expect(
+        state.day.entries.every((WalkDayEntry entry) => !entry.isCollected),
+        isTrue,
+      );
+    });
+
+    test('eingesammelt fällt heraus und meldet sich nicht', () {
+      // Die 1 ist eingesammelt, bevor jemand an ihr vorbeikommt. In der Liste
+      // der offenen steht sie danach nicht mehr.
+      final List<WalkStory> rest = street.skip(1).toList();
+      final (WalkState state, List<WalkNotice> notices) = play(
+        begun(),
+        <WalkEvent>[
+          ...located(<WalkFix>[fix(0, 0)]),
+          WalkStoryCollected(sec(1), 1),
+          ...located(straight(from: 5, to: 200, startEast: 6.25), rest),
+        ],
+      );
+      expect(firsts(notices), <int>[2]);
+      expect(
+        <int>[
+          for (final WalkDayEntry entry in state.day.entries) entry.storyId,
+        ],
+        <int>[2],
+      );
+    });
+
     test('auf dem nächsten Spaziergang meldet sich dieselbe nicht wieder', () {
       final (WalkState state, _) = play(begun(), <WalkEvent>[
         ...walking(to: 200),
@@ -199,20 +246,35 @@ void main() {
       expect(state.targetId, isNull);
     });
 
-    test('gelesen oder eingesammelt ist es keins mehr, auch ohne Meldung', () {
+    test('eingesammelt ist es keins mehr, auch ohne Meldung', () {
       final (WalkState state, _) = play(begun(), located(<WalkFix>[fix(0, 0)]));
       expect(state.targetId, 1);
-      for (final WalkEvent done in <WalkEvent>[
-        WalkStoryRead(sec(1), 1),
-        WalkStoryCollected(sec(1), 1),
-      ]) {
-        expect(state.after(done, munich).state.targetId, isNull);
-      }
-      for (final WalkEvent other in <WalkEvent>[
-        WalkStoryRead(sec(1), 2),
-        WalkStoryCollected(sec(1), 2),
-      ]) {
-        expect(state.after(other, munich).state.targetId, 1);
+      expect(
+        state.after(WalkStoryCollected(sec(1), 1), munich).state.targetId,
+        isNull,
+      );
+      expect(
+        state.after(WalkStoryCollected(sec(1), 2), munich).state.targetId,
+        1,
+      );
+    });
+
+    test('gelesen bleibt es das Ziel: erledigt ist erst, was eingesammelt '
+        'ist', () {
+      // Lesen geht überall, auch zu Hause. Wer viel liest, soll draußen
+      // trotzdem hingeführt werden.
+      final (WalkState state, _) = play(begun(), located(<WalkFix>[fix(0, 0)]));
+      expect(state.targetId, 1);
+      for (final int read in <int>[1, 2]) {
+        final WalkState after = state
+            .after(WalkStoryRead(sec(1), read), munich)
+            .state;
+        expect(after.targetId, 1);
+        // Auch nach der nächsten Ortung, mit der gelesenen weiter in der Liste.
+        expect(
+          after.after(WalkLocated(fix(5, 6), street), munich).state.targetId,
+          1,
+        );
       }
     });
 

@@ -34,8 +34,9 @@ final class WalkLocated extends WalkEvent {
   /// Die Ortung.
   final WalkFix fix;
 
-  /// Alle Geschichten der Stadt, die noch niemand gelesen oder eingesammelt
-  /// hat und die sich melden dürfen. Gräber und Friedhöfe gehören nicht dazu.
+  /// Alle Geschichten der Stadt, die noch nicht eingesammelt sind und die sich
+  /// melden dürfen. Lesen geht überall und nimmt keine heraus. Gräber und
+  /// Friedhöfe gehören nicht dazu.
   final Iterable<WalkStory> open;
 }
 
@@ -66,6 +67,9 @@ final class WalkAppOpened extends WalkEvent {
 }
 
 /// Die Geschichte [storyId] wurde geöffnet.
+///
+/// Das zählt als Reaktion und wird an ihrem Eintrag in der Liste des Tages
+/// vermerkt. Offen bleibt sie trotzdem, bis [WalkStoryCollected] kommt.
 final class WalkStoryRead extends WalkEvent {
   /// Erzeugt das Ereignis.
   const WalkStoryRead(super.at, this.storyId);

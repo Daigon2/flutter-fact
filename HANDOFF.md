@@ -110,6 +110,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 25.12.2026, überall lesen hinter einem Schalter (P156, E-1019)
+
+Janek hat entschieden: Lesen geht überall, eingesammelt wird nur vor Ort, und FACT bekommt kuratierte Touren mit
+Hörfassung. Gebaut ist davon nur der sichere Teil: der Schalter `read-anywhere` (ab Werk aus) und die Regel, dass
+beim Losspazieren erst das Einsammeln eine Geschichte erledigt. Alles Sichtbare wartet auf seine Antworten und
+eine neue Skizze. **Überraschend:** Die Lesesperre saß an genau einer Stelle der Akte, aber die Karte führt aus
+der Ferne gar nicht dorthin. Der Schalter allein macht also fast nichts lesbar (J382).
+
 ### 25.12.2026, Regelkern von Losspazieren, ruhigere Karte (P147, E-1017)
 
 Die Regeln der Meldungen stehen als reines Dart in `lib/features/walk/domain/`, noch an nichts angeschlossen. Sie
@@ -139,11 +147,3 @@ Das eigene Foto geht jederzeit wieder weg (E-816). Knöpfe sind jetzt `TapArea` 
 erreicht die Tastatur sie nicht; `keyboard_test.dart` passt auf. Der Server zu alldem ist nur Vorschlag.
 **Überraschend:** Ein neuer Vorschlag im Planer hätte alle eigenen Fragen gelöscht (E-923), und 1,4 galt nicht als
 „0,1 neben 1,5“ (E-920). Wer Zahlen von Menschen vergleicht, rechnet in ganzen Tausendsteln.
-
-### 24.12.2026, die Rallye leiten, auflösen und selbst planen (P126 R14, R17, R18, P145)
-
-Planer, Leitung unterwegs und Finale stehen hinter dem Schalter `rally` und laufen im Probebetrieb. Der Server
-dazu ist ein Vorschlag (`nv1-rallye.md` 5.8 bis 5.10). Die Store-Bilder zeichnen Symbole und Farben jetzt aus der
-App. **Überraschend:** Nach dem Drehen eines Tablets antwortet die Karte sekundenlang mit alten Plätzen und
-meldet nicht, wann sie so weit ist (E-872). Und keine Schrift der App kennt `✓`, `→` oder `♥`: Im Test sind das
-Kästchen, am Gerät springt still eine fremde Schrift ein (E-841). `font_characters_test.dart` hält das fest.

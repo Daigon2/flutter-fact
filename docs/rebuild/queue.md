@@ -136,6 +136,11 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Handy in die Mitte und hört zu). Vorschlag: „Anhören“ als großer Knopf an jeder Geschichte, einmal erzeugte
   feste Stimme statt der des Geräts, Ton läuft bei gesperrtem Handy weiter (J15 neu). Skizze zuerst. Kosten der
   Stimme nur mit Janeks Ja, der Ton im Hintergrund braucht Dairen. Längere Hörfassungen später (P135).
+- [x] **P156 Überall lesen, hinter dem Schalter `read-anywhere`** (Janek, 25.12.2026: Lesen geht überall,
+  eingesammelt wird nur vor Ort). Ab Werk aus, für Nutzer ändert sich nichts. An: ganzer Text und ganzes Vorlesen
+  aus jeder Entfernung, darunter die vorhandene Karte zum Einsammeln mit Entfernung. Knopf, Coins und Rätsel
+  bleiben am Ort. Im Regelkern von Losspazieren erledigt nur noch das Einsammeln eine Geschichte, Lesen lässt sie
+  offen. Offen: der Weg von der Karte zur Akte und ein Satz der Vorschau (J382), E-1019.
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in

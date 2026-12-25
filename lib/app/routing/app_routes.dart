@@ -581,6 +581,11 @@ class _FactDetail extends StatelessWidget {
           factId: FactId(factId),
           userPosition: fix,
           collectGate: factCollectGateOf(decision),
+          // Der ganze Text aus jeder Entfernung, hinter dem Schalter
+          // `read-anywhere`. Am Sammeln ändert er nichts.
+          readableAnywhere: ref
+              .watch(newFeaturesProvider)
+              .contains(NewFeature.readAnywhere),
           collectReward: factDetailCollectReward,
           // P117, E-336: gefragt wird nur, wenn der Knopf dasteht und das
           // Konto überhaupt Coins bekäme.
