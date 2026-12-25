@@ -114,7 +114,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   **Stand 25.12.2026:** Schritte 1 bis 3 fertig, erste Fragerunde beantwortet (E15), klickbare Skizze
   „Losspazieren“ fertig. Takt an 356 künstlichen Wegen durchgerechnet: nach einer Meldung drei
   Minuten Pause, vor einer besonderen Geschichte eine. Lange Stille kommt von fehlenden Orten. Offen:
-  zweite Fragerunde (J354 bis J358), Probe der Technik auf Android außerhalb der App.
+  zweite Fragerunde (J354 bis J358) und ein Nachmittag auf der Straße mit der Test-App. Am Emulator
+  blieb sie auch mit gesperrtem Handy wach und meldete rund 30 Sekunden vor dem Ort.
   Konzept für Dairen: `p147-walk-notices.md`.
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
