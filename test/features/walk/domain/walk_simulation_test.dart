@@ -54,8 +54,13 @@ void main() {
 
   test('das Ziel springt nicht einmal halb so oft wie ohne Dämpfung', () {
     final WalkResult result = strolls(oldTown, error: 12);
-    expect(result.perHour(result.switches), lessThan(32));
+    expect(result.perHour(result.switches), lessThan(23));
     expect(result.switches, lessThan(result.switchesWithoutDamping / 2));
+  });
+
+  test('auch mit Meldung und Ankunft wechselt es höchstens jede Minute', () {
+    final WalkResult result = strolls(oldTown, error: 12);
+    expect(result.perHour(result.changes), lessThan(60));
   });
 
   test('ruhiges Viertel: rund drei je Stunde, fast nie falsch', () {

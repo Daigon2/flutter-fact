@@ -125,7 +125,7 @@ void main() {
       expect(notices, isEmpty);
     });
 
-    test('nach der Meldung ist es die nächste noch offene', () {
+    test('nach der Ankunft ist es die nächste noch offene', () {
       final (WalkState state, _) = play(begun(), walking(to: 200));
       expect(state.targetId, 3);
     });
@@ -143,7 +143,7 @@ void main() {
     test('gibt es nichts mehr, gibt es auch kein Ziel', () {
       final (WalkState state, _) = play(
         begun(),
-        located(straight(from: 0, to: 100), <WalkStory>[story(1, 150)]),
+        located(straight(from: 0, to: 110), <WalkStory>[story(1, 150)]),
       );
       expect(state.targetId, isNull);
     });
@@ -173,6 +173,166 @@ void main() {
         WalkStopped(sec(51)),
       ]);
       expect(state.targetId, isNull);
+    });
+  });
+
+  group('Nach einer Meldung bleibt ihr Ort das Ziel', () {
+    // Die Meldung zu einer Geschichte bei 150 Metern kommt nach 80 Sekunden,
+    // 50 Meter vorher.
+    const int notified = 80;
+
+    /// Bis zur Meldung, danach [then].
+    WalkState told(
+      List<WalkStory> stories, [
+      Iterable<WalkFix> then = const <WalkFix>[],
+    ]) => play(begun(), <WalkEvent>[
+      ...located(straight(from: 0, to: notified), stories),
+      ...located(then, stories),
+    ]).$1;
+
+    /// Wer nach der Meldung bis [seconds] Sekunden an der Stelle bleibt.
+    List<WalkFix> staying(int seconds) => <WalkFix>[
+      for (int t = 5; t <= seconds; t += 5) fix(notified + t, 100),
+    ];
+
+    test('bis er da ist, auch wenn eine andere näher liegt', () {
+      final List<WalkStory> two = <WalkStory>[
+        story(1, 150),
+        story(2, 60, north: 45),
+      ];
+      expect(told(two).targetId, 1);
+      expect(
+        told(two, straight(from: 85, to: 105, startEast: 106.25)).targetId,
+        1,
+      );
+      // Nach 110 Sekunden sind es noch 12 Meter.
+      expect(
+        told(two, straight(from: 85, to: 110, startEast: 106.25)).targetId,
+        2,
+      );
+    });
+
+    test('mindestens eine halbe Minute, auch wer schon davorsteht', () {
+      final List<WalkStory> two = <WalkStory>[story(1, 105), story(2, 900)];
+      expect(told(two, staying(25)).targetId, 1);
+      expect(told(two, staying(30)).targetId, 2);
+    });
+
+    test('bis er 25 Meter vorbei ist', () {
+      // Der Weg führt 28 Meter daran vorbei, „da“ ist er nie.
+      final List<WalkStory> two = <WalkStory>[
+        story(1, 150, north: 28),
+        story(2, 900),
+      ];
+      final List<WalkFix> on = straight(from: 85, to: 300, startEast: 106.25);
+      WalkState at(int second) => told(
+        two,
+        on.where((WalkFix fix) => !fix.measuredAt.isAfter(sec(second))),
+      );
+      expect(at(150).targetId, 1);
+      expect(at(160).targetId, 2);
+    });
+
+    test('bis er 25 Meter weg ist, wenn er umkehrt', () {
+      final List<WalkStory> two = <WalkStory>[story(1, 150), story(2, 900)];
+      final List<WalkFix> back = straight(
+        from: 85,
+        to: 145,
+        startEast: 93.75,
+        speed: -1.25,
+      );
+      expect(told(two, back.take(3)).targetId, 1);
+      expect(told(two, back).targetId, 2);
+    });
+
+    test('höchstens drei Minuten, wenn er stehen bleibt', () {
+      final List<WalkStory> two = <WalkStory>[story(1, 150), story(2, 900)];
+      expect(told(two, staying(175)).targetId, 1);
+      expect(told(two, staying(180)).targetId, 2);
+    });
+
+    test('das Ende kommt auch, wenn die Ortung schläft oder nichts taugt', () {
+      final WalkState state = told(<WalkStory>[story(1, 150), story(2, 900)]);
+      int? after(WalkEvent event) => state.after(event, munich).state.targetId;
+      expect(after(WalkTimePassed(sec(notified + 179))), 1);
+      expect(after(WalkTimePassed(sec(notified + 180))), 2);
+      expect(
+        after(WalkLocated(fix(notified + 180, 100, error: 90), <WalkStory>[])),
+        2,
+      );
+    });
+
+    test('kommt vorher die nächste Meldung, gilt die neue', () {
+      final List<WalkStory> two = <WalkStory>[story(1, 150), story(2, 195)];
+      final (WalkState state, List<WalkNotice> notices) = play(
+        begun(),
+        located(straight(from: 0, to: 85), two),
+      );
+      expect(firsts(notices), <int>[1]);
+      expect(state.targetId, 1);
+      final (WalkState next, List<WalkNotice> second) = play(
+        state,
+        located(straight(from: 90, to: 115, startEast: 112.5), two),
+      );
+      expect(firsts(second), <int>[2]);
+      expect(next.targetId, 2);
+    });
+
+    test('auch nach einer stillen Meldung', () {
+      final (WalkState state, List<WalkNotice> notices) = play(
+        begun().after(WalkQuietRequested(sec(0)), munich).state,
+        located(straight(from: 0, to: notified), <WalkStory>[
+          story(1, 150),
+          story(2, 60, north: 45),
+        ]),
+      );
+      expect(notices.single.vibrates, isFalse);
+      expect(state.targetId, 1);
+    });
+
+    test('Lesen ändert daran nichts, Einsammeln beendet es', () {
+      final WalkState state = told(<WalkStory>[story(1, 150), story(2, 900)]);
+      expect(state.after(WalkStoryRead(sec(81), 1), munich).state.targetId, 1);
+      expect(
+        state.after(WalkStoryCollected(sec(81), 2), munich).state.targetId,
+        1,
+      );
+      expect(
+        state.after(WalkStoryCollected(sec(81), 1), munich).state.targetId,
+        2,
+      );
+    });
+
+    test('ein Neustart mitten in der Annäherung ändert es nicht', () {
+      // Einmal kommt er an, einmal geht er daran vorbei. Neu gestartet wird
+      // vor dem Ort und dahinter.
+      for (final WalkStory first in <WalkStory>[
+        story(1, 150),
+        story(1, 150, north: 28),
+        story(1, 180, extent: 30),
+      ]) {
+        final List<WalkStory> two = <WalkStory>[first, story(2, 900)];
+        List<int?> targets({int? restartAt}) {
+          WalkState state = begun();
+          return <int?>[
+            for (final WalkFix fix in straight(from: 0, to: 200))
+              () {
+                state = state.after(WalkLocated(fix, two), munich).state;
+                if (fix.measuredAt == sec(restartAt ?? -1)) {
+                  state = WalkState.tryFromPayload(
+                    jsonDecode(jsonEncode(state.toPayload())),
+                  )!;
+                }
+                return state.targetId;
+              }(),
+          ];
+        }
+
+        final List<int?> whole = targets();
+        expect(whole.last, 2);
+        expect(targets(restartAt: 80), whole);
+        expect(targets(restartAt: 130), whole);
+      }
     });
   });
 
@@ -467,7 +627,7 @@ void main() {
     });
 
     test('Kaputtes ergibt nichts', () {
-      final (WalkState walked, _) = play(begun(), walking(to: 200));
+      final (WalkState walked, _) = play(begun(), walking(to: 160));
       final Map<String, Object?> good = walked.toPayload();
       final Map<String, Object?> walk = good['walk']! as Map<String, Object?>;
       expect(WalkState.tryFromPayload(good), isNotNull);
@@ -487,6 +647,21 @@ void main() {
           }),
           isNull,
           reason: 'walk.$key',
+        );
+      }
+      final Map<String, Object?> approach =
+          walk['approach']! as Map<String, Object?>;
+      for (final String key in approach.keys) {
+        expect(
+          WalkState.tryFromPayload(<String, Object?>{
+            ...good,
+            'walk': <String, Object?>{
+              ...walk,
+              'approach': <String, Object?>{...approach, key: 'kaputt'},
+            },
+          }),
+          isNull,
+          reason: 'approach.$key',
         );
       }
       expect(

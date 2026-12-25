@@ -162,10 +162,13 @@ final class WalkResult {
   /// vorher bis zehn Minuten danach.
   int wrong = 0;
 
-  /// Zielwechsel ohne Meldung.
+  /// Wechsel von einer offenen Geschichte zur anderen, ohne Meldung.
   int switches = 0;
 
-  /// Dasselbe, wenn immer genau die nächste das Ziel wäre.
+  /// Alle Wechsel, auch durch eine Meldung und nach der Ankunft.
+  int changes = 0;
+
+  /// Wie [switches], wenn immer genau die nächste das Ziel wäre.
   int switchesWithoutDamping = 0;
 
   /// Wie lange der Weg war.
@@ -185,6 +188,7 @@ final class WalkResult {
         ..notices.addAll(result.notices)
         ..wrong += result.wrong
         ..switches += result.switches
+        ..changes += result.changes
         ..switchesWithoutDamping += result.switchesWithoutDamping
         ..hours += result.hours;
     }
@@ -215,6 +219,9 @@ WalkResult simulate(
     final WalkStep step = state.after(WalkLocated(fix, stories), munich);
     state = step.state;
     final int? next = _nearestOpen(fix, stories, state);
+    if (target != null && state.targetId != target) {
+      result.changes++;
+    }
     if (step.notice case final WalkNotice notice) {
       final WalkStory first = byId[notice.storyIds.first]!;
       result.notices.add((
@@ -225,8 +232,8 @@ WalkResult simulate(
       if (!_cameBy(path, second, first)) {
         result.wrong++;
       }
-    } else {
-      if (target != null && state.targetId != target) {
+    } else if (target != null && !state.day.contains(target)) {
+      if (state.targetId != target) {
         result.switches++;
       }
       if (nearest != null && next != nearest) {
