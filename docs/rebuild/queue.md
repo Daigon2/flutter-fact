@@ -93,6 +93,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Android darf vorerst anders sein (App offen, Bildschirm schwarz), dazu eine Anfrage an Google, die
   Janek abschickt. Großzügig melden: „Nervig ist es eher, wenn er sich fast gar nicht meldet.“
   Hebt J138 („in der Hosentasche springt nichts auf“) für den Spaziergang auf.
+- **Richtung in Klärung** (Janek, 25.12.2026, mittags): FACT soll wie Komoot aufgebaut sein, für Tourismus. Lesen und
+  hören geht überall, auch zu Hause, einsammeln nur vor Ort. Erst München, dann andere Städte. Bis eine Skizze
+  freigegeben ist, beginnt kein neuer Bildschirm, auch nicht für P147, P150 und P155.
 - Runde 2, nach Empfehlung: Gäste dürfen entdecken und lokal sammeln, Münzen
   gibt es erst mit Konto (Schema-Semantik). Benutzername einmalig, wie im
   Schema. Foto-Rätsel nicht in v1. Konto löschen ist Pflicht für v1.
@@ -117,8 +120,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   zweite Fragerunde (J354, J357, J358) und ein Nachmittag auf der Straße mit der Test-App. Am Emulator
   blieb sie auch mit gesperrtem Handy wach und meldete rund 30 Sekunden vor dem Ort.
   **Regelkern gebaut, an nichts angeschlossen** (`lib/features/walk/domain/`, Konzept Abschnitt 10): Meldung, ein Ziel,
-  Ruhe nach fünf ohne Reaktion, Liste bis Mitternacht, Ende. Gemessen 18 Meldungen je Stunde in der Altstadt, 9 über
-  alle Wege. Bildschirme warten auf Janeks Ja zur Skizze, Rechte und Pakete auf Dairen.
+  Ruhe nach fünf ohne Reaktion, Liste bis Mitternacht, Ende. Gemessen 19 Meldungen je Stunde in der Altstadt, 9,5 über
+  alle Wege. Unabhängig gegengeprüft, zwölf Punkte behoben (E-1018). Fußweg auf dem Gerät gerechnet: taugt für
+  Entfernung und Linie, das Ziel bleibt per Luftlinie (Abschnitt 9, D130). Bildschirme warten auf Janeks Ja zur Skizze, Rechte und Pakete auf Dairen.
   Konzept für Dairen: `p147-walk-notices.md`.
   **Entschieden am 25.12.2026:** kein schwarzer Bildschirm, frei laufen, Ziel ist immer die nächste noch offene
   Geschichte, es vibriert nur bei der Ankunft und an jeder, nach etwa fünf ohne Reaktion ist Ruhe. Offen: Skizze v2,

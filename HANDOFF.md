@@ -115,7 +115,8 @@ den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 Die Regeln der Meldungen stehen als reines Dart in `lib/features/walk/domain/`, noch an nichts angeschlossen. Sie
 warten auf Janeks Ja zur Skizze und auf Dairen (D131). Die Karte „Nächster Fakt“ springt nicht mehr bei jeder
 GPS-Schwankung. **Überraschend:** Ohne Pause galt in der Altstadt nur jede zweite Meldung dem angezeigten Ziel.
-Deshalb wird der gemeldete Ort jetzt selbst zum Ziel, bis man da ist.
+Deshalb wird der gemeldete Ort jetzt selbst zum Ziel, bis man da ist. Und bei schlechtem GPS galt Sitzen als Gehen,
+während langsame Leute nie eine Meldung bekamen (E-1018): Der Café-Test hatte nur guten Empfang geprüft.
 
 ### 25.12.2026, Konto löschen, Bilder der Redaktion, erster iOS-Bau (P79, P128, P146, P147)
 
