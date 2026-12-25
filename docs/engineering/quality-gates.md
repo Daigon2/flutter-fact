@@ -166,6 +166,7 @@ supabase db lint --level warning        # Gate 5b: linter over the resulting sch
 supabase test db                        # Gate 5c: pgTAP tests in supabase/tests/database/
 bash supabase/teststadt/ziel_test.sh    # Gate 5d: target guard of pruefen.sh, no database
 bash supabase/teststadt/pruefen.sh      # Gate 5d: test city load and remove, rolled back
+bash tool/backup/sicherung_test.sh      # Gate 5f: backup scripts refuse broken files, no database
 supabase stop && supabase start         # Gate 5e: adds PostgREST, GoTrue, the mailbox and the Edge Functions
 flutter test test/server_contract/server_contract.dart   # Gate 5e: the app against them
 ```

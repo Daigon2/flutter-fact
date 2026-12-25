@@ -115,6 +115,7 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   „Losspazieren“ fertig. Takt an 356 künstlichen Wegen durchgerechnet: nach einer Meldung drei
   Minuten Pause, vor einer besonderen Geschichte eine. Lange Stille kommt von fehlenden Orten. Offen:
   zweite Fragerunde (J354 bis J358), Probe der Technik auf Android außerhalb der App.
+  Konzept für Dairen: `p147-walk-notices.md`.
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in
@@ -122,6 +123,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   im Dokument stehen und unter den Grenzen liegen. **Stand 25.12.2026:** R8 steht fest in der Datei, ein
   Test hält es fest. Beide Messungen fehlen noch.
 
+- [?] **P152 Nächtliche Sicherung der Datenbank** (J73). Skripte in `tool/backup/`, Anleitung
+  `docs/operations/sicherung.md`. Verschlüsselt, eine halbe Sicherung endet mit Fehler, Zurückspielen lokal
+  durchgespielt. Wartet auf den Ablageort (J374 bis J376) und Dairen (D127, D128), nötig vor den ersten echten Konten.
 - [?] **P149 Was Nutzer ähnlicher Apps wirklich sagen** (Janek, 25.12.2026). Ausgewertet sind
   Rezensionen von Field Trip, zeigmal., Lauschtour, Autio, GuideAlong, VoiceMap, Questo und
   anderen (rund 1.440 deutschsprachige, rund 1.700 internationale einzeln gelesen, der Rest nach

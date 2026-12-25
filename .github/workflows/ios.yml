@@ -50,7 +50,12 @@ jobs:
         run: flutter pub get
 
       - name: Bau für den Simulator
-        run: flutter build ios --simulator --debug
+        # Erfundene Serverdaten: Ohne sie zeigt die App nur ihren Fehlerbildschirm
+        # (E-982). Adressen auf `.invalid` gibt es nie.
+        run: >-
+          flutter build ios --simulator --debug
+          --dart-define=SUPABASE_URL=https://fact.invalid
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=erfunden
 
       - name: Am Simulator starten
         run: |
@@ -75,5 +80,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      # Er liefe sonst neben dem nächsten Bau weiter. Am 25.12.2026 hing der
+      # 47 Minuten statt fünf (E-983).
+      - name: Simulator beenden
+        if: always()
+        run: xcrun simctl shutdown all
+
       - name: Bau für das Gerät, ohne Signatur
+        timeout-minutes: 25
         run: flutter build ios --release --no-codesign

@@ -14,7 +14,7 @@ In this order. Everything below this section is detail and background.
 |---|---|---|---|
 | 1 | Janek's account needs the role `admin` in `private.user_roles`, once Janek has signed up in the app. One role is enough, every editor and moderator check also accepts `admin`. Janek can run the statement in the SQL editor; you only step in if that access is missing | without it no facts can go live | Must before T0, 6 |
 | 2 | Mail: Janek enters the SMTP values (sender name "FACT") if the dashboard access allows it. Yours: site URL, redirect `com.factguide.app://passwort-neu`, and paste the two mail templates | without it no tester gets a confirmation mail | Must before T0, 5 |
-| 3 | Nightly encrypted `pg_dump` plus one restore drill, before the first real content | the only backup without the Pro plan | Must before T0, 3 |
+| 3 | Nightly encrypted backup: Claude has written the scripts and restored a local database with them (`docs/operations/sicherung.md`, in German). Yours: D127, D128, and the database access once Janek has chosen the place (J374) | the only backup without the Pro plan | Must before T0, 3 |
 | 4 | Nothing to decide for **account deletion** and **pictures of the editors** any more. Janek approved both on 24.12.2026; both migrations and the function `delete-account` are live since 25.12.2026, `editor-pictures` is not deployed yet (`p79-vorschlag-konto-loeschen.md`, `p128-bilder-der-redaktion.md`). They replace the drafts #130 and #124. New on the live project: pg_cron, pg_net and two values in Vault (project address and publishable key) | tell us if you object | "Update 25.12.2026" |
 | 5 | GitHub: protected environment `release` and its secrets, as soon as Janek hands you the values | needed for the first store build | Must before store, 2 |
 | 6 | Nothing for macOS: the iOS app builds on GitHub since 25.12.2026 (`ios.yml`, unsigned, starts in the simulator). Open are signing and a real iPhone, both need the Apple account | the first signed build | Must before store, 3 |
@@ -322,6 +322,11 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
 - **Every draft with its own erase function must grant it to `postgres`** (E-968). Without that line every
   account deletion fails with 42501. Fixed in #119, #125 and #126 on 25.12.2026; all five drafts
   now contain `main` and a test that deletes an account the whole way.
+- **D127:** a role of its own for the nightly backup (`fact_backup`, `pg_read_all_data` and `bypassrls`, no write access)
+  instead of the main password? Recommendation: yes, checked locally.
+- **D128:** should the CI also back up and restore a real database on each run? Today it only checks that the scripts
+  refuse broken files. Recommendation: yes.
+- **Never run `supabase db reset --linked` without the three lines of SQL in `docs/operations/sicherung.md`** (E-1000).
 - Hourly clean-up runs in the database (`delete-accounts`, pg_cron). It calls the Edge Function
   `delete-account` with the publishable key only. The secret key stays out, because pg_net
   stores its requests in readable form.
@@ -543,7 +548,7 @@ Functions. The first, large round runs before that on an emulator with a local S
 ## Coming up for your sign-off: FACT notifies you as you walk past a story (P147)
 
 Janek calls this the core feature and wants it in the first store release (25.12.2026). Nothing
-is built yet. The concept follows after the clickable sketch. What will need your judgement:
+is built yet. **The concept in English:** `docs/rebuild/p147-walk-notices.md`. What will need your judgement:
 
 - a new package for local notifications (`flutter_local_notifications`) and a small native
   module each for iOS and Android;

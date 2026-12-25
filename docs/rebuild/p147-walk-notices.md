@@ -1,0 +1,91 @@
+# P147: FACT notifies you as you walk past a story
+
+As of 25.12.2026. Concept for sign-off by Dairen. **Nothing of this is in the app.** Janek has decided the
+points in section 1; the questions J354 to J358 in `fragen.md` are still open. The button is called
+"Losspazieren" in German.
+
+## 1. Decided by Janek
+
+1. The lock screen shows the place and one sentence that makes curious. The resolution is in the story.
+2. Whoever was really there may read and collect until midnight, with coins, even when tapping late.
+3. Android may work differently from iPhone.
+4. The feature is part of the first store release (E15).
+
+## 2. What the user sees
+
+One tap on the map starts a walk, without choices before it. The phone goes into the pocket and vibrates
+shortly before a story. Tapping opens the full story. The walk ends by button, four hours after the app was
+last opened (iPhone two at first), or below 15 % battery. If the system stops it, a notification says so.
+
+Only one thing runs at a time: walk, guided tour, hunt or rally.
+
+## 3. When a notification comes
+
+Starting values. They come from a calculation with 356 artificial walks through Munich and an assumed GPS
+error, nobody has walked them yet.
+
+| Rule | Value |
+|---|---|
+| Pause after each notification | 3 minutes, before a special story 1 minute |
+| Before the place | at most 45 seconds ahead, if the path passes within 30 m; below 20 m always |
+| Only while moving | at least 80 m in the last 2 minutes |
+| Walk for a minute first | at the start and after a ride (from 9 km/h) |
+| Each spot once per walk, with its best story | within 40 m |
+| Uncertain fixes do not count | error above 50 m; a jump only after three fixes in a row |
+
+The result: about 13 notifications an hour in the old town and 7 on all walks. The longest silence comes from
+missing places, not from the pause.
+
+The decision is one pure Dart function without Flutter, tested with recorded walks. It belongs to a feature of
+its own and reaches location, notifications and stories through ports.
+
+## 4. What needs your sign-off
+
+| Point | What | Recommendation |
+|---|---|---|
+| Package | `flutter_local_notifications`, behind a port | yes |
+| iOS | background mode `location` with "while in use", a small Swift module for the session | yes |
+| Android | the app stays open with a black screen, a small Kotlin part; the back button only sends the app to the background | yes, for the start |
+| Location | one shared stream for map and walk instead of two subscriptions | yes |
+| Collecting late | a second way next to `collect_fact`, see section 5 | yes |
+| D125 | field per story: normal, serious, serious without notification | yes |
+| D126 | optional radius per place, so that large buildings count from their facade | yes |
+| Build variants | the new permissions are not in a store build while the feature is off | yes |
+
+## 5. Collecting late
+
+`collect_fact` accepts a fix for 30 seconds. For the walk the device keeps one fix per story, taken within
+50 m, and sends it only when the user taps. Proposal for the server:
+
+- a separate function, so that the strict rule for collecting on the spot stays as it is;
+- accepted until midnight in the time zone of the city, with the same limits for distance and accuracy;
+- the same operation key as today, so that a repeated request pays only once;
+- a story collected this way counts and pays like any other.
+
+`record_offline_collection` is not enough for this. It takes no location and never pays, and it writes a row
+with `origin = 'offline_note'`. Two cases need a rule: a walk without network must not end in such a row, and a
+story that already has one should still pay once when a valid fix for it arrives. Recommendation: yes, pay once.
+
+**Open risk:** the device could invent such a fix. That is true for `collect_fact` too, but here the time
+window is hours instead of seconds. A daily limit and a check that the fixes of one day fit walking speed
+would catch simple abuse. Please say what you want to see before this goes live.
+
+## 6. Serious places
+
+Places of persecution, murder or mourning are told, not played. The notification is factual, graves and
+cemeteries send none. Coins are credited quietly, without animation. No puzzle, no hunt, no rally. The field
+D125 controls all of this and must stay editable after publishing, because a missed mark has to be corrected
+on the same day.
+
+## 7. Privacy
+
+The path is not stored. No location leaves the phone for the notifications. Only collecting late sends the one
+kept fix, like collecting on the spot does today. The privacy texts and the store texts change before the
+release, because "never in the background" is no longer true.
+
+## 8. Not known yet
+
+- Whether phones stay awake in the pocket. A test app exists, real Android phones and an iPhone are missing.
+- Battery use, and whether people feel the vibration.
+- How often a notification is about the wrong street. The calculation says about every 14th is for a place
+  the person never came within 50 m of. With worse GPS it is every sixth.

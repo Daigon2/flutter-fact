@@ -118,7 +118,8 @@ auf GitHub (`ios.yml`) und startet am Simulator. **Janek hat die Kernfunktion fe
 Vorbeilaufen, schon zum Start (P147, E15); gebaut wird erst nach seiner Wahl an der Skizze. Konzepte für fertige Touren (P150) und Damals und heute
 (P151) warten auf ihn (J354 bis J366). **Überraschend:** Drei
 Entwürfe hätten jede Kontolöschung scheitern lassen, weil ein einziges Recht fehlte (E-968). Und Google
-streicht im Januar den Zweck, den Meldungen am Ort bisher nutzten.
+streicht im Januar den Zweck, den Meldungen am Ort bisher nutzten. Der grüne iOS-Lauf hatte nur die
+Fehlerseite gezeigt (E-982), jetzt steht der Startbildschirm. Nächtliche Sicherung gebaut, nicht eingeschaltet (P152).
 
 ### 24.12.2026, eigene Fragen, Fotos entfernen, Tastatur (P126 R15, P127, P145)
 
