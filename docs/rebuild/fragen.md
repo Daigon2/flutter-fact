@@ -1256,8 +1256,10 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 
 ### J338 und J339 Rallye und Tastatur (P146)
 - **J338 Wer bei einem gespeicherten Weg den Treffpunkt ändert, bekommt einen neuen Weg. Vorher fragen?**
-  **Empfehlung:** ja, nur bei gespeicherten Wegen. „Rückgängig“ holt den alten schon heute zurück.
-- **J339 Soll Esc auf ganzen Seiten „Zurück“ bedeuten?** **Empfehlung:** ja, Blätter und Dialoge schließt es schon.
+  **Empfehlung, so gebaut:** ja, nur bei gespeicherten Wegen. „Rückgängig“ holt den alten auch weiter zurück.
+- **J339 Soll Esc auf ganzen Seiten „Zurück“ bedeuten?** **Empfehlung, so gebaut:** ja. Die App verlässt es nie.
+- **J370 Beim Leiten steht das eigene Textfeld fest, auf kleinen Handys sieht man dadurch weniger fertige Sätze.
+  So lassen?** **Empfehlung, so gebaut:** ja, die Liste rollt.
 
 ### J347 bis J352 Konto löschen und Bilder der Redaktion (P79, P128)
 - **J347 Jemand will per E-Mail löschen, hat aber keinen Zugriff mehr auf die Adresse?** **Empfehlung, so

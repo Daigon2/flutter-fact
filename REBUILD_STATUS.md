@@ -6177,11 +6177,11 @@ eine Fundstelle.
 | E-951 | **Spielt die Leitung mit, blieb ihre Nachricht für immer bei „Gelesen: 2 von 3“.** | 3 | im Probebetrieb behoben (P146), Server offen (D122) |
 | E-952 | **Die Tab-Taste hing fest**, wenn der Fokus in einem verlassenen Tab stand. | 3 | behoben (P146) |
 | E-953 | **Punkte der Geschichten lagen auf der Fahne des Treffpunkts.** | 4 | behoben (P146) |
-| E-954 | **Wischen, das auf der Figur beginnt, bewegt die Karte nicht.** | 3 | offen, eigenes Kleinpaket |
+| E-954 | **Wischen, das auf der Figur beginnt, bewegte die Karte nicht.** Die Tippfläche der Figur ließ nichts durch. | 3 | auf Android behoben, am Gerät zu bestätigen; iPhone offen: die WebView nativ unberührbar machen |
 | E-955 | **„Eure Punkte“ zeigt die Korrektur der Leitung nicht:** oben 150, die Liste ergibt 100. | 4 | offen, Vertragsänderung |
 | E-956 | **Eine Frage am Bier- und Oktoberfestmuseum verspricht „Wer am nächsten liegt, gewinnt“, gewertet wird nur richtig oder falsch.** | 3 | offen, Inhalt |
-| E-957 | **Kleinigkeiten beim Leiten:** zweiter Tipp trifft die Teamzeile darunter, die Neuigkeitenkarte verschiebt den Inhalt, das Textfeld liegt anfangs hinter „Abschicken“. | 4 | offen |
-| E-958 | **Kleinigkeiten bei Texten:** „Die Frage öffnet sich“ an Stationen ohne Frage, „Termin: Termin steht noch nicht fest“, „1 von 2 Teams haben“. | 4 | offen |
+| E-957 | **Kleinigkeiten beim Leiten:** Der zweite Tipp traf die Teamzeile darunter, die Neuigkeitenkarte verschob den Inhalt, das Textfeld lag hinter „Abschicken“. | 4 | behoben: 400 ms Tipp-Pause, Textfeld steht fest |
+| E-958 | **Kleinigkeiten bei Texten:** „Die Frage öffnet sich“ an Stationen ohne Frage, „Termin: Termin steht noch nicht fest“, „1 von 2 Teams haben“. | 4 | behoben |
 | E-959 | **Einmal „FACT isn't responding“ direkt nach dem Aufspielen**, bei stark ausgelastetem Emulator. Ursache nicht belegt. | 3 | offen, am echten Handy beobachten |
 | E-960 | **Der Benutzername eines gelöschten Kontos ist sofort wieder frei.** | 4 | so gewollt (J29) |
 | E-961 | **Ein weiches Löschen über die Admin-API ließe den Login als Zeile stehen.** P79 löscht hart. | 3 | behoben (P79) |

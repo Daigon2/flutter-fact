@@ -115,7 +115,8 @@ den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 Konto löschen und der Bildspeicher der Redaktion sind live; ein echtes Konto wurde noch nicht gelöscht. Rallye und
 Tastatur liefen am Emulator durch, 21 Funde behoben (E-935 bis E-953). iOS baut zum ersten Mal
 auf GitHub (`ios.yml`) und startet am Simulator. **Janek hat die Kernfunktion festgelegt:** FACT meldet sich beim
-Vorbeilaufen, schon zum Start (P147, E15); gebaut wird erst nach seiner Wahl an der Skizze. **Überraschend:** Drei
+Vorbeilaufen, schon zum Start (P147, E15); gebaut wird erst nach seiner Wahl an der Skizze. Konzepte für fertige Touren (P150) und Damals und heute
+(P151) warten auf ihn (J354 bis J366). **Überraschend:** Drei
 Entwürfe hätten jede Kontolöschung scheitern lassen, weil ein einziges Recht fehlte (E-968). Und Google
 streicht im Januar den Zweck, den Meldungen am Ort bisher nutzten.
 

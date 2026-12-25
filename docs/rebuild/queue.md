@@ -635,7 +635,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P145 Test am Emulator**: Symbole, Tablets und verabredete Rallye angesehen am 24.12.2026.
   Alle Funde behoben bis auf E-875 (Mausrad über der Figur, braucht ein Gerät) und E-908 (J325).
 - [x] **P146 Rallye und Tastatur am Emulator** (25.12.2026): Planer, eigene Fragen, Leiten und Finale
-  durchgespielt, 21 Funde behoben, dazu das Mausrad (E-875). Offen: E-954 bis E-959, J338, J339, D122.
+  durchgespielt, 21 Funde behoben, dazu das Mausrad (E-875). Kleinfunde danach behoben (E-954 auf Android, E-957, E-958,
+  J338, J339). Offen: E-954 auf dem iPhone, E-955, E-956, E-959, D122.
   Ungeprüft: echtes Handy, iOS und die Rallye gegen einen echten Server.
 - [x] **P143 Tablets** (J218, E-682, E-727, E-728), `p143-tablets.md`. Janek, 24.12.2026: nicht
   ausschließen, sondern anpassen. Größere Schrift, Seiten als Spalte, Karte unten quer neben der Figur,
