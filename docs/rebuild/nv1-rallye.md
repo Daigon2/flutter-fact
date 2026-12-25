@@ -691,7 +691,7 @@ Order of checks: lead, state, content, limits. All of them return the caller's o
 
 | Action | State | Rule |
 |---|---|---|
-| `message` with `phrase` or `text` | running | 50 per round, text goes through the word check. `54000 entry limit`, `22023 text not allowed` |
+| `message` with `phrase` or `text` | running | 50 per round, text goes through the word check. `54000 entry limit`, `22023 text not allowed`. If the sender also plays, their own team counts as having read it at once: `rally_teams.news_read` goes up to this `no` in the same transaction. Otherwise the lead sees "read by 2 of 3" forever (D122, E-951) |
 | `extend` with `number` | running | only `extensions + 1`, at most 2, only with a time limit. A `number` already done returns the current state |
 | `close_station` | running | takes the points of that station from every team, moves on everybody who was heading there. Twice is harmless. If no team has an open station left, the round finishes in the same transaction |
 | `adjust` with `team`, `points`, `reason` | running | 1 to 500 either way, reason required, 100 per round. Sum the entries first, then stop the total at 0. After the finish `55000 result is final` |

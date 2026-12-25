@@ -6,7 +6,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(98);
+select plan(108);
 
 -- Leute, eine Stadt und zwölf Stationen ---------------------------------------------
 create temp table who (name text primary key, id uuid not null default gen_random_uuid(), guest boolean not null);
@@ -275,6 +275,28 @@ select is((select count(*) from app.rally_answers where round_id = current_setti
 select is((select count(*) from app.rally_round_results where round_id = current_setting('t.first')::uuid and user_id = pg_temp.id('cleo')), 1::bigint, 'die Ergebniszeile überlebt sie');
 select is((select array_agg(name order by name) from who w where exists (select 1 from auth.users u where u.id = w.id and u.is_anonymous)), array['gast'], 'ein anonymes Konto ohne Runde geht, eines mit Runde bleibt');
 select is(pg_temp.try('emil', format('public.rally_get_round(%L, %L)', current_setting('t.first'), 'de')), 'P0002 round not found', 'die Runde gibt es nicht mehr');
+
+-- 15. Konto löschen über den ganzen Weg (P79) ----------------------------------------------------------------
+-- Cleo hat gespielt und Münzen bekommen, Dora leitet eine offene Runde und wurde gemeldet.
+select set_config('t.offen', r ->> 'id', true) from (select pg_temp.open('dora') as r) x;
+delete from private.rally_wrong_codes where user_id = pg_temp.id('emil');
+select pg_temp.call('emil', pg_temp.join_sql((select code from app.rally_round_codes where round_id = current_setting('t.offen')::uuid)));
+create function pg_temp.traces(p_who text) returns integer language sql as $$
+  select ((select count(*) from app.rally_members where user_id = pg_temp.id(p_who)) + (select count(*) from app.rally_rounds where opened_by = pg_temp.id(p_who))
+    + (select count(*) from app.rally_round_results where user_id = pg_temp.id(p_who)) + (select count(*) from private.wallet_entries where user_id = pg_temp.id(p_who) and rally_result_id is not null)
+    + (select count(*) from app.rally_member_reports where pg_temp.id(p_who) in (reporter_id, reported_id))
+    + (select count(*) from private.rally_receipts where user_id = pg_temp.id(p_who)) + (select count(*) from private.rally_wrong_codes where user_id = pg_temp.id(p_who)))::integer
+$$;
+select cmp_ok((select count(*) from private.wallet_entries where user_id = pg_temp.id('cleo') and rally_result_id is not null), '>', 0::bigint, 'P79: Cleo hat Münzen aus einer Runde');
+select cmp_ok(pg_temp.traces('dora'), '>', 3, 'P79: Dora steht als Leitung, Mitglied, Gemeldete und in Quittungen');
+select private.close_account(pg_temp.id('cleo')), private.close_account(pg_temp.id('dora'));
+select is(pg_temp.try_sql(format('select private.erase_closed_account(%L)', pg_temp.id(w))), 'ok', 'P79: das Konto lässt sich leeren: ' || w) from unnest(array['cleo', 'dora']) w;
+select is((select count(*) from unnest(array['cleo', 'dora']) w, lateral private.account_leftovers(pg_temp.id(w))), 0::bigint, 'P79: nichts zeigt mehr auf die beiden');
+select is(array[pg_temp.traces('cleo'), pg_temp.traces('dora')], array[0, 0], 'P79: auch in der Rallye nicht');
+select is(pg_temp.call('emil', $$ public.rally_current('de') $$) ->> 'id', current_setting('t.offen'), 'P79: die offene Runde läuft für Emil weiter');
+delete from auth.users where id in (pg_temp.id('cleo'), pg_temp.id('dora'));
+select is(pg_temp.try_sql(format('select private.finish_account_erasure(%L)', pg_temp.id(w))), 'ok', 'P79: mit dem Login ist der Fall abgeschlossen: ' || w) from unnest(array['cleo', 'dora']) w;
+select is((select count(*) from private.account_closures where user_id in (pg_temp.id('cleo'), pg_temp.id('dora')) and login_deleted_at is not null), 2::bigint, 'P79: und steht als fertig im Löscheintrag');
 
 select * from finish();
 rollback;

@@ -15,14 +15,17 @@ your yes. The app is finished behind the switch `rally`. Rules and cases: `nv1-r
 | Changed | `wallet_entries` gets `rally_result_id`, its check `wallet_claim_source_kind` is rewritten; `medal_values` gets `group_rounds` |
 | On `auth.users` | a trigger that creates the profile when an anonymous account becomes a real one (E-404) |
 | On `realtime.messages` | one read policy: members hear their round, nobody may send |
-| Not called by anything yet | `private.rally_sweep()`, `private.rally_erase_person(user)` |
+| Called by the account deletion (P79) | `private.rally_erase_person(user)` |
+| Not called by anything yet | `private.rally_sweep()` |
 
 After the migration everything is **off**, and guests have a second switch:
 `update private.rally_settings set enabled=true;` and later `guests_allowed=true`.
 
 Not covered yet: rounds planned for a date (stage 2, R14 and R16 to R18 on `main`). The app side is built and tested against a
 simulated server, the adapter answers "none" for them. What the database would need is in `nv1-rallye.md` 5.7 to 5.10
-(D104 to D115) and comes as its own proposal.
+(D104 to D115) and comes as its own proposal. That also holds for messages from the lead, so there is nothing to build here for D122: a
+lead who plays counts their own team as "read" when they send one. The rule stands in 5.8, its test in
+`test/features/rally/support/planned_lead_contract.dart`.
 
 ## Decisions for you
 
@@ -61,9 +64,9 @@ rewrites the same check lists. Recommendation: accept it. If you want one path f
 removes unused anonymous accounts from `auth.users`. The migration schedules nothing. Recommendation: Supabase Cron, once an
 hour, before the switch goes on. Without it rounds still end on time when somebody looks, but names stay forever.
 
-**5. D57, account deletion (P105).** `rally_erase_person(user)` leaves the running round, passes on the lead and empties the
-name. The answers stay with the team. Recommendation: call it when the account is closed. It must run before the
-delete in `auth.users`, or the foreign keys refuse. Paid results belong to the coin journal and go with it.
+**5. D57, account deletion: answered by P79**, which is live since 24.12.2026. `erase_closed_account` calls `rally_erase_person(user)`, which
+leaves the running round, passes on the lead and empties the name. The answers stay with the team. Paid results belong to the coin
+journal and go with it. The step runs as `postgres`, who owns this function, so it needs no extra right.
 
 ## Realtime
 
@@ -116,7 +119,7 @@ npx supabase@2.116.0 test db supabase/tests/database/99_rallye.test.sql
 flutter test test/server_contract/server_contract.dart --name "Runde:"
 ```
 
-That is 98 database tests, then the 97 tests of the app's contract through the real adapter. The second part takes about
+That is 108 database tests, ten of them delete two accounts from rounds the whole way, then the 97 tests of the app's contract through the real adapter. The second part takes about
 five minutes, and CI gets that much slower. With the committed `config.toml` the five guest cases are skipped; set `enable_anonymous_sign_ins = true` to see them.
 
 Undo: the header of the migration says what to drop and which file holds the previous `medal_values`.
