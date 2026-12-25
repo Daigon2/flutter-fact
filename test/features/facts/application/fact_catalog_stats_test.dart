@@ -59,15 +59,15 @@ void main() {
       expect(stats.cityCount, 1);
     });
 
-    test('eigene, ungeprüfte und ortlose Fakten zählen nicht', () {
-      // `!f.is_user_created && !f._pending && isFinite(lat) && isFinite(lng)`.
+    test('Geschichten von Nutzern zählen, ungeprüfte und ortlose nicht', () {
+      // Die Quelle lässt Nutzer weg. Reisebuch und Karte zeigen sie (E-1016).
       final stats = FactCatalogStats.of(<Fact>[
         fact(),
         fact(city: 'Berlin', userCreated: true),
         fact(city: 'Hamburg', approved: false),
         fact(city: 'Köln', located: false),
       ]);
-      expect(stats, const FactCatalogStats(factCount: 1, cityCount: 1));
+      expect(stats, const FactCatalogStats(factCount: 2, cityCount: 2));
     });
 
     test('ein Fakt ohne Stadt zählt als Geschichte, nicht als Stadt', () {

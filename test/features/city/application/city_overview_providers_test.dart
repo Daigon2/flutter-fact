@@ -71,20 +71,23 @@ void main() {
     expect(rowsOf(value), <String>['wien:2', 'muenchen:1']);
   });
 
-  test('eigene, ungeprüfte und ortlose Fakten zählen nicht', () async {
-    final AsyncValue<List<CityOverviewEntry>> value = await overview(
-      cities: () => const <City>[muenchen, wien],
-      facts: () => <Fact>[
-        fact(inMunich),
-        fact(inMunich, own: true),
-        fact(inMunich, approved: false),
-        fact(inMunich, located: false),
-        fact(inVienna, own: true),
-        fact(null),
-      ],
-    );
-    expect(rowsOf(value), <String>['muenchen:1']);
-  });
+  test(
+    'Geschichten von Nutzern zählen, ungeprüfte und ortlose nicht',
+    () async {
+      final AsyncValue<List<CityOverviewEntry>> value = await overview(
+        cities: () => const <City>[muenchen, wien],
+        facts: () => <Fact>[
+          fact(inMunich),
+          fact(inMunich, own: true),
+          fact(inMunich, approved: false),
+          fact(inMunich, located: false),
+          fact(inVienna, own: true),
+          fact(null),
+        ],
+      );
+      expect(rowsOf(value), <String>['muenchen:2', 'wien:1']);
+    },
+  );
 
   test('ein Fakt ohne Kennung zählt über den Slug', () async {
     final AsyncValue<List<CityOverviewEntry>> value = await overview(

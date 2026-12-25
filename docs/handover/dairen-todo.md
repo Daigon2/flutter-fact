@@ -326,6 +326,8 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
   instead of the main password? Recommendation: yes, checked locally.
 - **D128:** should the CI also back up and restore a real database on each run? Today it only checks that the scripts
   refuse broken files. Recommendation: yes.
+- **D129:** the app cannot tell that the author of a story deleted the account, so "block author" stays visible
+  (E-1015, minor). Proposal: a boolean in `public.facts`, for example `has_author`. Not urgent, objections welcome.
 - **Never run `supabase db reset --linked` without the three lines of SQL in `docs/operations/sicherung.md`** (E-1000).
 - Hourly clean-up runs in the database (`delete-accounts`, pg_cron). It calls the Edge Function
   `delete-account` with the publishable key only. The secret key stays out, because pg_net

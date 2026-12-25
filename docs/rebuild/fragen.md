@@ -1233,6 +1233,13 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J377 bis J379 Funde aus dem Durchlauf der Store-Fassung (P153)
+- **J377 Soll das Zeichen „Inschrift“ sichtbare Ziffern bekommen?** **Empfehlung, so gebaut:** ja, ausgeschnitten.
+- **J378 Soll „Verfasser blockieren“ bei gelöschten Konten verschwinden?** **Empfehlung:** ja, „Geschichte melden“
+  bleibt. Dafür muss der Server ein Feld mehr liefern (D129).
+- **J379 Sollen Städte-Blatt und Reisebuch gleich zählen?** **Empfehlung, so gebaut:** ja, mit den Geschichten von
+  Nutzern. Die Zahl auf dem Startbildschirm zählt sie dann auch mit.
+
 ### J374 bis J376 Nächtliche Sicherung der Datenbank (P152, J73)
 Skripte und Anleitung sind fertig, eingeschaltet ist nichts: `docs/operations/sicherung.md`.
 - **J374 Wohin mit den Sicherungen?** **Empfehlung:** in ein eigenes privates GitHub-Repository, verschlüsselt und kostenlos.

@@ -114,7 +114,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   **Stand 25.12.2026:** Schritte 1 bis 3 fertig, erste Fragerunde beantwortet (E15), klickbare Skizze
   „Losspazieren“ fertig. Takt an 356 künstlichen Wegen durchgerechnet: nach einer Meldung drei
   Minuten Pause, vor einer besonderen Geschichte eine. Lange Stille kommt von fehlenden Orten. Offen:
-  zweite Fragerunde (J354 bis J358), Probe der Technik auf Android außerhalb der App.
+  zweite Fragerunde (J354 bis J358) und ein Nachmittag auf der Straße mit der Test-App. Am Emulator
+  blieb sie auch mit gesperrtem Handy wach und meldete rund 30 Sekunden vor dem Ort.
   Konzept für Dairen: `p147-walk-notices.md`.
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
@@ -464,7 +465,7 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   `p79-vorschlag-konto-loeschen.md` samt Einspielen und Rückweg. Die Person gibt ihr Passwort ein und wählt, ob
   auch ihre veröffentlichten Geschichten gehen. Bis der Server „bereit“ sagt, zeigt die App weiter den
   Weg per E-Mail. **Live seit 25.12.2026** samt Function und stündlichem Nachlauf, der erste Lauf war
-  fehlerfrei. **Offen:** ein echtes Testkonto löschen (Janek legt es an), Schalter der Audit-Logs.
+  fehlerfrei. Der ganze Weg lief am Emulator gegen eine lokale Datenbank (P153). **Offen:** live ein echtes Testkonto löschen (Janek legt es an), Schalter der Audit-Logs.
 
 ## Go-live in den Stores (Janek, 21.12.2026)
 
@@ -700,6 +701,10 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P118 Creator, Reisebuch, Kleinkram** (E-332 bis E-335, E-337, E-248, E-345,
   J118). Erledigt am 23.12.2026 (`docs/rebuild/p118-creator-und-reisebuch.md`). Am Gerät
   noch anzusehen: der Knopf ⓘ auf beiden Karten. Offen: E-346, E-347, J123.
+- [x] **P153 Die Store-Fassung am Emulator durchgespielt.** Erledigt am 25.12.2026: als Gast und mit
+  Konto, gegen eine lokale Supabase. **Konto löschen** hielt in allen geprüften Fällen, auch bei
+  Netzausfall und ausgefallenem Dateispeicher; Adresse, Name, Login und Dateien waren danach weg. Behoben:
+  E-1010 bis E-1013, E-1016. Offen: E-1014, E-1015. Nicht geprüft: iPhone, echtes Handy, Mail-Links in der App.
 - [x] **P115 Die echte App am Emulator durchgespielt.** Erledigt am 23.12.2026
   (`docs/rebuild/p115-durchlauf-emulator.md`): mit echten Konten gegen eine lokale
   Supabase, kein Absturz, fünf Fehler behoben (E-325 bis E-329), acht neue notiert.

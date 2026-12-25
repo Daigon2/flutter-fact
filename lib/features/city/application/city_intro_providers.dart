@@ -78,6 +78,7 @@ final cityIntroTargetProvider = Provider.autoDispose
         final FactCoordinates? at = fact.coordinates;
         if (at == null ||
             !FactCatalogStats.counts(fact) ||
+            fact.isUserCreated ||
             collected.contains(fact.id) ||
             !(fact.city?.isIn(city.id, slug: city.slug) ?? false)) {
           continue;

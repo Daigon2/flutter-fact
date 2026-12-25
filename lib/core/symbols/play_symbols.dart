@@ -17,16 +17,12 @@ abstract final class PlaySymbols {
     SymbolPart.line(SymbolTone.light, 'M2.6 16.4L21.4 7.6', 2.4),
   ]);
 
-  /// Steintafel mit römischer Zahl: Rätsel Inschrift.
+  /// Steintafel mit römischer Zahl: Rätsel Inschrift. Die Zahl ist
+  /// ausgeschnitten, einfarbig wäre sie sonst nicht zu sehen (E-1013).
   static const AppSymbol plaque = AppSymbol('plaque', <SymbolPart>[
     SymbolPart(
       SymbolTone.main,
-      'M1.9 6.8A2.4 2.4 0 0 1 4.3 4.4L19.7 4.4A2.4 2.4 0 0 1 22.1 6.8L22.1 17.2A2.4 2.4 0 0 1 19.7 19.6L4.3 19.6A2.4 2.4 0 0 1 1.9 17.2Z',
-    ),
-    SymbolPart.line(
-      SymbolTone.light,
-      'M5.6 8.6L10.4 15.4M10.4 8.6L5.6 15.4M14.2 8.6V15.4M18.2 8.6V15.4',
-      2,
+      'M1.9 6.8A2.4 2.4 0 0 1 4.3 4.4L19.7 4.4A2.4 2.4 0 0 1 22.1 6.8L22.1 17.2A2.4 2.4 0 0 1 19.7 19.6L4.3 19.6A2.4 2.4 0 0 1 1.9 17.2ZM4.5 8L6.9 8L8 9.9L9.1 8L11.5 8L9.2 12L11.5 16L9.1 16L8 14.1L6.9 16L4.5 16L6.8 12ZM13.2 8H15.3V16H13.2ZM17.2 8H19.3V16H17.2Z',
     ),
   ]);
 

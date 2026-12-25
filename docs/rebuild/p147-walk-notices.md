@@ -85,7 +85,13 @@ release, because "never in the background" is no longer true.
 
 ## 8. Not known yet
 
-- Whether phones stay awake in the pocket. A test app exists, real Android phones and an iPhone are missing.
+- Whether real phones stay awake in the pocket. A throwaway test app ran on the emulator (Android 17, walks in real
+  time): with the screen off, after "back", after swiping the app away and in battery saver it stayed awake, and the
+  notifications came about 30 seconds before the place. Samsung, Pixel and iPhone are missing.
 - Battery use, and whether people feel the vibration.
 - How often a notification is about the wrong street. The calculation says about every 14th is for a place
   the person never came within 50 m of. With worse GPS it is every sixth.
+
+What the test app taught for the build: location belongs into a Kotlin service of its own; old notifications are
+withdrawn, because Android stacks them and one tap removed them all; collapsed, only about 45 characters are visible;
+geofencing alone reported none of 26 places on the emulator, which could not test it fairly.
