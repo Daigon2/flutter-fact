@@ -559,7 +559,7 @@ is built yet. **The concept in English:** `docs/rebuild/p147-walk-notices.md`. W
   black-screen mode is dropped (Janek, 25.12.2026). Which use case to declare to Google is still open;
 - **D130:** walking routes calculated on the device from a footpath network per city, because a new route at every
   change of destination does not fit into the free openrouteservice plan (section 9 of the concept).
-  Recommendation: yes;
+  Recommendation: yes, one file per city in storage, built by a script every three months with a check of all bridges;
 - **D131:** the rules exist as pure Dart in a new feature `lib/features/walk/` (domain only, connected to nothing,
   section 10 of the concept). Please confirm the feature boundary. The day ends at midnight in the city, and cities
   have no time zone field yet. Recommendation: add one IANA zone name per city;

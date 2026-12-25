@@ -97,6 +97,18 @@ void main() {
       );
     });
 
+    test('20 Meter näher reichen beim Gehen noch nicht', () {
+      // Mit 15 Metern Vorsprung sprang das Ziel auf künstlichen Wegen durch
+      // die Altstadt noch viermal je Stunde gleich wieder zurück (P147).
+      expect(
+        pick(<MapOverlayPoint>[
+          pointAt('a', 200),
+          pointAt('b', 180),
+        ], shownId: 'a')?.id,
+        'a',
+      );
+    });
+
     test('ab dem Vorsprung wechselt es', () {
       expect(
         pick(<MapOverlayPoint>[

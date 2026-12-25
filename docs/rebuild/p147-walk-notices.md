@@ -122,15 +122,37 @@ geofencing alone reported none of 26 places on the emulator, which could not tes
 A new route at every change of destination cannot come from openrouteservice: 1,000 people walking for two hours
 with 20 requests an hour are 40,000 requests, the free plan has about 2,000 a day for everybody together.
 
-Measured with a test network of the inner city of Munich (21.6 km², 498 km of paths, 6,408 nodes): 68 KB
-compressed, a route in under 5 ms on a PC. All of Munich would be roughly 1 MB, more with every small path in the
-parks. Not measured on a phone.
+Calculated on 25.12.2026 with 120 artificial strolls of one hour through the inner city of Munich (23 km², 696 km of
+paths, 296 places) and the rules from section 10, on a PC. No phone, no real walk.
 
+| | Beeline | Footpath on the device |
+|---|---|---|
+| Shown distance is wrong by (median / 90th value) | 87 / 262 m | 8 / 25 m |
+| Changes of destination an hour, of these straight back, if it picked the destination | 16.3 / 0.5 | 17.7 / 2.6 |
+| Real way to the destination, median | 261 m | 241 m |
+
+- **The destination stays the nearest by beeline.** In 28 % of the spots another story is nearer on foot, but clearly
+  nearer (over 50 m and at most half as far) only in 1.2 %. Choosing by footpath saves 20 m and jumps more.
+- **Distance and line come from the footpath**, rounded ("about 250 m"). The way is 1.5 times the beeline in the
+  median and 2.7 times at the 90th value, so a beeline misleads.
+- **Cost:** under 0.1 ms per route on a PC, so it can run at every fix. 91 KB compressed and 2 MB of memory for the test
+  area, estimated 1.2 MB and up to 27 MB for all of Munich. Battery and speed on a phone are not measured.
+- **Wrong side of a block or stream:** 7 % at 20 m of GPS error, 13 % at 30 m. Remembering the last position helps.
 - No request, no cost per user, works without network, and no location leaves the phone for the route.
-- Needs a footpath extract from OpenStreetMap per city, an update now and then, and the attribution we already show.
 - `walking-route` stays for the guided tour until this has proven itself.
 
-**Please say** whether the network should be a file in storage per city or part of the app, and who builds it.
+**The network itself is the risk, not the calculation.** The first extract missed two bridges over the Isar
+(Brudermühlbrücke, Wittelsbacherbrücke), which gave detours of 2 to 4 km that do not exist. Whoever builds the file must
+include `footway=sidewalk` and `crossing`, drop indoor and private ways and underground levels, and check fixed pairs
+across every bridge. Fences and gates closed at night are not in the data we asked for.
+
+**Please say (D130):**
+1. One file per city in storage, not in the app? Recommendation: yes, otherwise each new city needs a store update.
+2. Built by a script every three months, released only after the bridge check? Recommendation: yes.
+3. An access point per story (19 % of the places lie almost equally close to two paths)? Recommendation: later, with D126.
+
+The file is a derived database under the ODbL: it carries the licence notice and has to be available free of charge.
+Stories never go into it.
 
 ## 10. The rules in code
 
@@ -153,7 +175,7 @@ seconds of reading after 70 % of the notices:
   first". After reading for 75 seconds the first of them keeps FACT silent for a moment. The earlier calculation
   without its pause gives 18.5 on the same walks, so both versions agree.
 - **More wrong notices** come from dropping the pause: more of them now come the full 45 seconds ahead.
-- **Damping:** another story has to be 25 m closer. The pill on the map uses 15 m (`nextFactLeadInMeters`).
+- **Damping:** another story has to be 25 m closer. The pill on the map uses the same (`nextFactLeadInMeters`).
 - **28 % of the notices in the old town come less than 30 seconds after the one before.** This
   follows from having no pause.
 
