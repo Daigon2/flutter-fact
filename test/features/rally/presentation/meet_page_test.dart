@@ -135,6 +135,8 @@ void main() {
       expect(find.textContaining('mindestens zwei Teams'), findsOneWidget);
 
       await eva.act(const ChooseTeam(1));
+      await tester.pumpAndSettle();
+      expect(find.text('1 von 2 Teams hat ein Handy'), findsOneWidget);
       await ben.act(const ChooseTeam(2));
       await tester.pumpAndSettle();
       expect(find.text('Alle Teams sind bereit'), findsOneWidget);
@@ -289,6 +291,23 @@ void main() {
       expect(events, <String>['close']);
       expect(await tom.phone.appointments(), isEmpty);
       expect(await tom.phone.current(), isNull);
+    });
+
+    testWidgets('E-958: ohne Termin steht das Wort in der Zeile nur einmal', (
+      tester,
+    ) async {
+      final RoundSnapshot round = await game.openPlanned(
+        tom,
+        settings: settings(days: null),
+      );
+      await show(tester, tom, round);
+      final Finder row = find.byKey(MeetHost.rowKey(MeetEdit.when));
+      expect(
+        find.descendant(of: row, matching: find.text('Steht noch nicht fest')),
+        findsOneWidget,
+      );
+      // Oben auf der Karte steht der Satz für sich.
+      expect(find.text('Termin steht noch nicht fest'), findsOneWidget);
     });
 
     testWidgets('ein Termin, der vorbei ist, steht als solcher da', (
@@ -654,6 +673,9 @@ void main() {
       );
     }
 
+    bool isChosen(WidgetTester tester, Key chip) =>
+        tester.widget<MeetChip>(find.byKey(chip)).isChosen;
+
     Set<int> hoursOffered(WidgetTester tester) => <int>{
       for (int hour = 0; hour < 24; hour++)
         if (find.byKey(WhenQuestion.timeKey(hour * 60)).evaluate().isNotEmpty)
@@ -753,6 +775,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(hoursOffered(tester), <int>{18});
       expect(find.textContaining('am Treffpunkt schon vorbei'), findsOneWidget);
+      // E-958: Was nicht mehr geht, sieht auch nicht gewählt aus.
+      expect(find.text('16:00'), findsNothing);
+      expect(isChosen(tester, WhenQuestion.otherTimeKey), isFalse);
       await tapRound(tester, find.byKey(PlanRoundPage.nextKey));
       expect(find.text('Wann trefft ihr euch?'), findsOneWidget);
 
@@ -779,8 +804,10 @@ void main() {
       }
       expect(find.text('Wann trefft ihr euch?'), findsOneWidget);
       expect(find.textContaining('am Treffpunkt schon vorbei'), findsOneWidget);
+      expect(isChosen(tester, WhenQuestion.timeKey(14 * 60)), isFalse);
       await tapRound(tester, find.byKey(WhenQuestion.timeKey(16 * 60)));
       expect(find.textContaining('am Treffpunkt schon vorbei'), findsNothing);
+      expect(isChosen(tester, WhenQuestion.timeKey(16 * 60)), isTrue);
     });
 
     testWidgets('zwei Pläne: erst welcher. Ein verbotener Name sagt es an '

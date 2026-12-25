@@ -5934,7 +5934,7 @@ eine Fundstelle.
 | E-524 bis E-527 | **Assistent der Jagd:** Thema ohne Geschichten, springende Startliste, kein Hinweis auf einen weiten Weg zur ersten Station, Überlauf bei größter Schrift. | 3 | behoben (P121) |
 | E-535 | **Funktionen nur für den Server scheiterten mit „permission denied for schema private“, obwohl alle Datenbanktests grün waren.** Die Tests liefen als `postgres`, jetzt laufen sie als `service_role`. | 1 | behoben im Vorschlag P128 |
 | E-536 | **Nach einem abgelehnten Upload von etwa 250 KB antwortet der Speicher auf derselben Verbindung nicht mehr.** Die nächste Anfrage wartet lokal 60 Sekunden, auch die einer anderen Person. Ohne unseren Code nachgemessen (storage 1.70.3), im gehosteten Projekt ungeprüft. | 2 | offen, der Vertrag für F6 bis F8 verlangt vor jedem Upload eine gültige Reservierung |
-| E-537 | **`deleteUser` scheiterte bei jedem probierten Konto**, mit und ohne Fotos: `app.profiles` und weitere Tabellen halten es fest. | 2 | offen, P105 |
+| E-537 | **`deleteUser` scheiterte bei jedem probierten Konto**, mit und ohne Fotos: `app.profiles` und weitere Tabellen halten es fest. | 2 | behoben mit P79 (`delete-account`), mit einem echten Konto noch zu prüfen |
 | E-538 | **Im kostenlosen Tarif hält eine überschrittene Menge die ganze App an, nicht nur die Bilder.** Supabase antwortet dann auf alle Anfragen aller Projekte mit 402. | 1 | offen, D62 |
 | E-539 | **Die Redaktion bekam Bild und Fläche ihres Rätselentwurfs nicht zurück** und hätte ihn nicht prüfen können. | 2 | behoben im Vorschlag P128 |
 | E-540 | **Für die Kennung der Pipeline an einem Fakt gibt es keinen Leseweg.** Das Werkzeug findet sie über einen Schreibversuch, der scheitern muss. | 3 | offen |
@@ -6177,11 +6177,11 @@ eine Fundstelle.
 | E-951 | **Spielt die Leitung mit, blieb ihre Nachricht für immer bei „Gelesen: 2 von 3“.** | 3 | im Probebetrieb behoben (P146), Server offen (D122) |
 | E-952 | **Die Tab-Taste hing fest**, wenn der Fokus in einem verlassenen Tab stand. | 3 | behoben (P146) |
 | E-953 | **Punkte der Geschichten lagen auf der Fahne des Treffpunkts.** | 4 | behoben (P146) |
-| E-954 | **Wischen, das auf der Figur beginnt, bewegt die Karte nicht.** | 3 | offen, eigenes Kleinpaket |
+| E-954 | **Wischen, das auf der Figur beginnt, bewegte die Karte nicht.** Die Tippfläche der Figur ließ nichts durch. | 3 | auf Android behoben, am Gerät zu bestätigen; iPhone offen: die WebView nativ unberührbar machen |
 | E-955 | **„Eure Punkte“ zeigt die Korrektur der Leitung nicht:** oben 150, die Liste ergibt 100. | 4 | offen, Vertragsänderung |
 | E-956 | **Eine Frage am Bier- und Oktoberfestmuseum verspricht „Wer am nächsten liegt, gewinnt“, gewertet wird nur richtig oder falsch.** | 3 | offen, Inhalt |
-| E-957 | **Kleinigkeiten beim Leiten:** zweiter Tipp trifft die Teamzeile darunter, die Neuigkeitenkarte verschiebt den Inhalt, das Textfeld liegt anfangs hinter „Abschicken“. | 4 | offen |
-| E-958 | **Kleinigkeiten bei Texten:** „Die Frage öffnet sich“ an Stationen ohne Frage, „Termin: Termin steht noch nicht fest“, „1 von 2 Teams haben“. | 4 | offen |
+| E-957 | **Kleinigkeiten beim Leiten:** Der zweite Tipp traf die Teamzeile darunter, die Neuigkeitenkarte verschob den Inhalt, das Textfeld lag hinter „Abschicken“. | 4 | behoben: 400 ms Tipp-Pause, Textfeld steht fest |
+| E-958 | **Kleinigkeiten bei Texten:** „Die Frage öffnet sich“ an Stationen ohne Frage, „Termin: Termin steht noch nicht fest“, „1 von 2 Teams haben“. | 4 | behoben |
 | E-959 | **Einmal „FACT isn't responding“ direkt nach dem Aufspielen**, bei stark ausgelastetem Emulator. Ursache nicht belegt. | 3 | offen, am echten Handy beobachten |
 | E-960 | **Der Benutzername eines gelöschten Kontos ist sofort wieder frei.** | 4 | so gewollt (J29) |
 | E-961 | **Ein weiches Löschen über die Admin-API ließe den Login als Zeile stehen.** P79 löscht hart. | 3 | behoben (P79) |
@@ -6191,7 +6191,7 @@ eine Fundstelle.
 | E-965 | **Andere Geräte räumen erst auf, wenn ihre Sitzung endet,** ohne eigene Meldung. | 4 | offen |
 | E-966 | **Eine Mail „dein Konto ist gelöscht“ gibt es noch nicht.** Braucht den Maildienst. | 4 | offen (J76) |
 | E-967 | **Wer eine gelöschte Person blockiert hatte, sieht deren stehen gebliebene Geschichten wieder.** | 4 | offen |
-| E-968 | **Ein Entwurf, der eine Löschfunktion mitbringt, muss sie selbst an `postgres` freigeben,** sonst scheitert jede Kontolöschung. Betrifft #119, #125 und #126. | 1 | offen in den Entwürfen (D79) |
+| E-968 | **Ein Entwurf, der eine Löschfunktion mitbringt, muss sie selbst an `postgres` freigeben,** sonst scheitert jede Kontolöschung. Betrifft #119, #125 und #126. | 1 | behoben in den Entwürfen (`5f8cdccc`, `8534ab50`, `a7ec170a`), nicht live |
 | E-971 | **Ein Redaktionsbild an einer Geschichte hätte „Geschichten entfernen“ beim Löschen blockiert.** | 2 | behoben (P128) |
 | E-972 | **Ein Faktentwurf mit zurückgezogenem Bild ließ sich nie mehr veröffentlichen.** | 3 | behoben (P128) |
 | E-973 | **Der Server nahm Bilder ohne Urheber, Fundstelle oder Lizenzlink an,** auch NC und ND. Nur das Werkzeug prüfte. | 2 | behoben (P128) |
@@ -6201,7 +6201,7 @@ eine Fundstelle.
 | E-977 | **`hint_media` nannte weder Titel noch Lizenzlink.** | 3 | behoben (P128) |
 | E-978 | **Das Werkzeug schickte „PD“, die App hätte es unübersetzt gezeigt.** | 4 | behoben (P128) |
 | E-979 | **Zurückziehen verlangte eine Kennung, die kaum jemand kennt.** Jetzt geht auch Adresse oder `stadt/slug`. | 4 | behoben (P128) |
-| E-980 | **Dem Entwurf #125 fehlt das Recht auf `erase_photo_person`,** siehe E-968. | 1 | offen im Entwurf |
+| E-980 | **Dem Entwurf #125 fehlt das Recht auf `erase_photo_person`,** siehe E-968. | 1 | behoben im Entwurf (`8534ab50`), `account_files` nennt jetzt auch die Fotos, nicht live |
 | E-981 | **Wie viel Speicher FACT belegt, ist nie gemessen.** Google setzt ab 15.02.2027 Grenzen. | 3 | offen (P148) |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |

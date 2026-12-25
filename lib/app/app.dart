@@ -7,6 +7,7 @@ import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/launch/launch_veil.dart';
 import 'package:fact_app/app/rally/rally_composition.dart';
 import 'package:fact_app/app/routing/app_router.dart';
+import 'package:fact_app/app/routing/escape_is_back.dart';
 import 'package:fact_app/app/routing/restored_pages.dart';
 import 'package:fact_app/app/shell/story_voice_guard.dart';
 import 'package:fact_app/app/theme/app_reduced_motion.dart';
@@ -173,9 +174,12 @@ class FactApp extends ConsumerWidget {
                   child: AppWindowTheme(
                     // E-874: zeigt, was die Tastatur gewählt hat.
                     child: FocusRing(
-                      child: hold == null
-                          ? scoped
-                          : LaunchVeil(hold: hold, child: scoped),
+                      child: EscapeIsBack(
+                        router: router,
+                        child: hold == null
+                            ? scoped
+                            : LaunchVeil(hold: hold, child: scoped),
+                      ),
                     ),
                   ),
                 ),

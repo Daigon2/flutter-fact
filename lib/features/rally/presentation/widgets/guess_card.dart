@@ -183,10 +183,13 @@ class GuessCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 PlayText(
                   strings.text(
-                    result == null ? 'rally.guess.later' : 'rally.result.value',
+                    result == null ? 'rally.guess.later' : 'rally.own.solution',
                     params: <String, String>{
                       if (result?.value != null)
-                        'n': planNumberText(result!.value!, strings.language),
+                        'answer': planNumberText(
+                          result!.value!,
+                          strings.language,
+                        ),
                     },
                   ),
                   textAlign: TextAlign.center,

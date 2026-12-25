@@ -277,18 +277,24 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
       onClose: widget.onClose,
       onBack: widget.onBack,
       action: switch (ask) {
-        LeadQuestion.message => _button(
-          'rally.lead.message.send',
-          _typed.isEmpty ? null : () => _sendMessage(SendMessage.text(_typed)),
+        LeadQuestion.message => _withWords(
+          _button(
+            'rally.lead.message.send',
+            _typed.isEmpty
+                ? null
+                : () => _sendMessage(SendMessage.text(_typed)),
+          ),
         ),
-        LeadQuestion.points => _button(
-          'rally.lead.points.save',
-          _points == 0 || _why.isEmpty
-              ? null
-              : () => _send(
-                  AdjustPoints(_team, PointsAdjustment(_points, _why)),
-                  _text('rally.lead.points.saved'),
-                ),
+        LeadQuestion.points => _withWords(
+          _button(
+            'rally.lead.points.save',
+            _points == 0 || _why.isEmpty
+                ? null
+                : () => _send(
+                    AdjustPoints(_team, PointsAdjustment(_points, _why)),
+                    _text('rally.lead.points.saved'),
+                  ),
+          ),
         ),
         _ => null,
       },
@@ -326,6 +332,31 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
     onPressed: widget.isBusy ? null : onPressed,
   );
 
+  /// Das eigene Textfeld steht fest über seinem Knopf, sonst läge es anfangs
+  /// dahinter (E-957). Bei großer Schrift rollt es mit, da bliebe für den Rest
+  /// kein Platz.
+  bool get _areWordsFixed => MediaQuery.textScalerOf(context).scale(10) <= 13;
+
+  Widget _withWords(Widget button) => _areWordsFixed
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: <Widget>[_ownWords(), button],
+        )
+      : button;
+
+  Widget _ownWords() {
+    final bool isMessage = widget.task.ask == LeadQuestion.message;
+    return OwnWordsField(
+      label: _text(
+        isMessage ? 'rally.lead.message.own' : 'rally.lead.points.own',
+      ),
+      controller: _words,
+      maxLength: isMessage ? PlanRules.maxMessage : PlanRules.maxReason,
+      onChanged: () => setState(() {}),
+    );
+  }
+
   Widget _row(
     Key? key,
     AppSymbol symbol,
@@ -358,13 +389,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
             ? null
             : () => _sendMessage(SendMessage.phrase(phrase)),
       ),
-    const SizedBox(height: 8),
-    OwnWordsField(
-      label: _text('rally.lead.message.own'),
-      controller: _words,
-      maxLength: PlanRules.maxMessage,
-      onChanged: () => setState(() {}),
-    ),
+    if (!_areWordsFixed) ...<Widget>[const SizedBox(height: 8), _ownWords()],
   ];
 
   // Station schließen ---------------------------------------------------------
@@ -647,13 +672,7 @@ class _LeadRunSheetState extends State<LeadRunSheet> {
             }),
           ),
     ]),
-    const SizedBox(height: 14),
-    OwnWordsField(
-      label: _text('rally.lead.points.own'),
-      controller: _words,
-      maxLength: PlanRules.maxReason,
-      onChanged: () => setState(() {}),
-    ),
+    if (!_areWordsFixed) ...<Widget>[const SizedBox(height: 14), _ownWords()],
   ];
 
   // Mehr ----------------------------------------------------------------------

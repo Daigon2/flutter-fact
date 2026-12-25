@@ -167,7 +167,9 @@ class WayCard extends ConsumerWidget {
               const SizedBox(height: 10),
               PlayText(
                 strings.text(
-                  'rally.play.way.hint',
+                  station.question == null
+                      ? 'rally.way.hintNoQuestion'
+                      : 'rally.play.way.hint',
                   params: <String, String>{
                     'r': '${RoundRules.arrivalRadiusMeters.round()}',
                   },
@@ -231,8 +233,9 @@ enum CannotReachChoice {
 /// Fragt, ob das Team doch da ist oder auslassen will.
 Future<CannotReachChoice?> showCannotReachSheet(
   BuildContext context,
-  AppStrings strings,
-) => showModalBottomSheet<CannotReachChoice>(
+  AppStrings strings, {
+  required bool hasQuestion,
+}) => showModalBottomSheet<CannotReachChoice>(
   context: context,
   // Sonst liest ein Vorleser auf Deutsch „Gitter“ (P121, E-621).
   barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -248,7 +251,13 @@ Future<CannotReachChoice?> showCannotReachSheet(
         spacing: 12,
         children: <Widget>[
           PlayTitle(strings.text('rally.way.cannotReach'), size: 20),
-          PlayText(strings.text('rally.way.cannotBody')),
+          PlayText(
+            strings.text(
+              hasQuestion
+                  ? 'rally.way.cannotBody'
+                  : 'rally.way.cannotBodyNoQuestion',
+            ),
+          ),
           PlayMainButton(
             strings.text('rally.play.way.arrived'),
             key: RoundPageKeys.arrived,

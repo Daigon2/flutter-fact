@@ -16,6 +16,7 @@ import 'package:fact_app/features/rally/domain/entities/round_lead.dart';
 import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/presentation/widgets/meet_parts.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
+import 'package:fact_app/features/rally/presentation/widgets/tap_pause.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -215,9 +216,13 @@ class RoundNewsCard extends ConsumerWidget {
               key: readKey,
               label: strings.text('rally.news.read'),
               ground: colors.surface,
-              onPressed: () => ref
-                  .read(newsReadingProvider.notifier)
-                  .read(round.id, unread.last.no),
+              onPressed: () {
+                // Gleich rückt alles darunter nach oben.
+                TapPause.startAround(context);
+                ref
+                    .read(newsReadingProvider.notifier)
+                    .read(round.id, unread.last.no);
+              },
             ),
           ],
         ),

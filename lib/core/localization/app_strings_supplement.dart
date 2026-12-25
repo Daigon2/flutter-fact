@@ -1685,6 +1685,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.row.unnamed': 'Auf der Karte gewählt',
     'rally.plan.row.unset': 'Noch offen',
     'rally.plan.undo': 'Rückgängig',
+    'rally.plan.newWay': 'Neu suchen',
+    'rally.plan.newWayTitle': 'Neuen Weg suchen?',
+    'rally.plan.newWayBody':
+        'Mit diesem Treffpunkt sucht FACT andere Stationen aus. Was du selbst geschrieben hast, bleibt dabei. Mit „Rückgängig“ bekommst du den alten Weg zurück.',
     'rally.plan.copy': 'Kopieren',
     'rally.plan.copyTitle': '{title} (Kopie)',
     'rally.plan.delete': 'Rallye löschen',
@@ -2095,7 +2099,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.connect.waiting': 'Wartet auf ein Handy',
     'rally.meet.connect.ready': 'Handy ist dabei',
     'rally.meet.connect.all': 'Alle Teams sind bereit',
-    'rally.meet.connect.some': '{n} von {total} Teams haben ein Handy',
+    'rally.meet.connect.some.one': '{n} von {total} Teams hat ein Handy',
+    'rally.meet.connect.some.other': '{n} von {total} Teams haben ein Handy',
     'rally.meet.connect.mine': 'Mein Handy spielt für ein Team',
     'rally.meet.connect.mineNone': 'Doch keins, ich leite nur',
     'rally.meet.connect.free': 'Handy von Team {team} trennen?',
@@ -2428,10 +2433,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.reward.phoneOnly':
         'Du bekommst sie, weil du mit deinem Konto gespielt hast. Wer ohne Handy dabei war, bekommt keine.',
     'rally.result.answers': 'Die Antworten',
-    'rally.result.knew': '{n} von {total} Teams wussten es',
+    'rally.result.knew.one': '{n} von {total} Teams wusste es',
+    'rally.result.knew.other': '{n} von {total} Teams wussten es',
     'rally.result.knewNone': 'Kein Team wusste es',
     'rally.result.closed': 'Geschlossen, zählt für niemanden',
-    'rally.result.value': 'Richtig: {n}',
     'rally.result.best': 'Am nächsten dran: {teams}',
     'rally.result.own': 'Ihr: {text}',
     'rally.result.noSolutions':
@@ -2464,6 +2469,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.way.cannotReach': 'Wir kommen nicht hin',
     'rally.way.cannotBody':
         'Ihr steht davor, und dein Handy merkt es nicht? Dann öffnet die Frage selbst. Ist der Ort zu, lasst ihn aus.',
+    'rally.way.cannotBodyNoQuestion':
+        'Ihr steht davor, und dein Handy merkt es nicht? Dann öffnet die Station selbst. Ist der Ort zu, lasst ihn aus.',
+    'rally.way.hintNoQuestion':
+        'Lauft zum Punkt auf der Karte. Sobald ihr weniger als {r} m entfernt seid, öffnet sich die Station.',
     'rally.way.reportedNote':
         'Öffnet ihr mehr als die Hälfte der Stationen so, gibt es keinen Bonus.',
     'rally.way.skip': 'Station auslassen',
@@ -4336,6 +4345,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.plan.row.unnamed': 'Chosen on the map',
     'rally.plan.row.unset': 'Still open',
     'rally.plan.undo': 'Undo',
+    'rally.plan.newWay': 'Find a new route',
+    'rally.plan.newWayTitle': 'Find a new route?',
+    'rally.plan.newWayBody':
+        'With this meeting place, FACT picks different stops. Anything you wrote yourself stays in. “Undo” brings the old route back.',
     'rally.plan.copy': 'Make a copy',
     'rally.plan.copyTitle': '{title} (copy)',
     'rally.plan.delete': 'Delete rally',
@@ -4735,7 +4748,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.connect.waiting': 'Waiting for a phone',
     'rally.meet.connect.ready': 'Phone connected',
     'rally.meet.connect.all': 'All teams are ready',
-    'rally.meet.connect.some': '{n} of {total} teams have a phone',
+    'rally.meet.connect.some.one': '{n} of {total} teams has a phone',
+    'rally.meet.connect.some.other': '{n} of {total} teams have a phone',
     'rally.meet.connect.mine': 'My phone plays for a team',
     'rally.meet.connect.mineNone': 'None, I’m just hosting',
     'rally.meet.connect.free': 'Disconnect the phone of team {team}?',
@@ -5073,10 +5087,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.reward.phoneOnly':
         'You get them because you played with your account. Teammates without a phone don’t get any.',
     'rally.result.answers': 'The answers',
-    'rally.result.knew': '{n} of {total} teams got it right',
+    'rally.result.knew.one': '{n} of {total} teams got it right',
+    'rally.result.knew.other': '{n} of {total} teams got it right',
     'rally.result.knewNone': 'No team got it right',
     'rally.result.closed': 'Closed, doesn’t count for anyone',
-    'rally.result.value': 'Answer: {n}',
     'rally.result.best': 'Closest: {teams}',
     'rally.result.own': 'You: {text}',
     'rally.result.noSolutions':
@@ -5108,6 +5122,10 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.way.cannotReach': 'We can’t get there',
     'rally.way.cannotBody':
         'You’re there but your phone hasn’t noticed? Open the question yourselves. If the place is closed, skip it.',
+    'rally.way.cannotBodyNoQuestion':
+        'You’re there but your phone hasn’t noticed? Open the stop yourselves. If the place is closed, skip it.',
+    'rally.way.hintNoQuestion':
+        'Walk to the spot on the map. The stop opens once you’re less than {r} m away.',
     'rally.way.reportedNote':
         'If you open more than half of the stops this way, there’s no bonus.',
     'rally.way.skip': 'Skip this stop',

@@ -1,7 +1,7 @@
 # P128: Bilder der Redaktion und Bildrätsel
 
-Stand 25.12.2026, lokal fertig und geprüft, **noch nicht live**. Janek hat am 24.12.2026 freigegeben, dass die Hauptsitzung es
-nach bestandener Prüfung selbst einspielt. D47 (Bilder auch für veröffentlichte Fakten, Rätselart `region`) und D59
+Stand 25.12.2026: Migration und Bildspeicher sind **live**, die Function `editor-pictures` noch nicht, sie wartet auf
+Janeks Ja. Bis dahin lässt sich kein Bild importieren. D47 (Bilder auch für veröffentlichte Fakten, Rätselart `region`) und D59
 (öffentlicher Speicher) gelten damit wie empfohlen. Regeln und Fälle stehen in `nv1-fotos.md` und `nv1-fotos-faelle.md`.
 Bilder einspielen, für Menschen ohne Technikhintergrund: `docs/operations/bilder-importieren.md`. Fotos von Nutzern sind ein
 eigenes Paket (`vorschlag/p127-fotos`).

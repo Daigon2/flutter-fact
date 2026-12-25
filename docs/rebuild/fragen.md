@@ -1233,10 +1233,41 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J371 bis J373 Skizze der fertigen Touren (P150)
+- **J371 Wo stehen die Touren?** A als Karten über den Themen, B als breite Karte zum Wischen, C als eigene Frage
+  davor. **Empfehlung:** A, wer selbst zusammenstellt, tippt genauso oft wie heute.
+- **J372 Darf die Karte hinter der Auswahl und in der Übersicht kleiner werden als heute erlaubt?**
+  **Empfehlung:** ja, nur bei fertigen Touren.
+- **J373 Die Tour zu NS-Zeit und Widerstand von Anfang an?** **Empfehlung:** ja, wenn sie vorher jemand mit
+  Fachwissen im Zusammenhang gelesen hat, sonst startet die Tour an der Isar.
+
+### J354 bis J366 Losspazieren, ernste Orte, fertige Touren, Damals und heute (P147, P150, P151)
+- **J354 Wo sitzt der Knopf „Losspazieren“?** **Empfehlung:** unten beim Daumen, er verdeckt dort nichts.
+- **J355 Wie dicht melden?** **Empfehlung:** der dichte Takt, in der Altstadt rund 13 je Stunde. Auf der Straße
+  gegen den ruhigen Takt vergleichen.
+- **J356 Abends eine leise Erinnerung?** **Empfehlung:** ja, einmal, nur wenn noch etwas einzusammeln ist.
+- **J357 Postkarte zum Verschicken schon zum Start?** **Empfehlung:** ja.
+- **J358 Ernste Orte (Verfolgung, Mord, Trauer)?** **Empfehlung:** erzählen, aber nicht spielen. Sachliche Meldung, Coins
+  still, keine Rätsel, Jagd oder Rallye. An Gräbern und Friedhöfen keine Meldung.
+- **J359 Fertige Touren als Karten im Rundgang?** **Empfehlung:** ja, neben der eigenen Auswahl.
+- **J360 Welche zuerst?** **Empfehlung:** Dunkle Altstadt, Schau genau hin, Königsplatz bis Universität (NS-Zeit
+  und Widerstand).
+- **J361 Brauerei-Tour?** **Empfehlung:** warten, bis die Pipeline mehr Bierorte gesammelt hat.
+- **J362 Dürfen sich während einer Tour andere Geschichten melden?** **Empfehlung:** nur auf langen Stücken, bei
+  ernsten Touren nie.
+- **J363 Darf „Damals und heute“ die Kamera benutzen?** **Empfehlung:** ja, gefragt beim ersten Antippen. Löst J148 ab.
+- **J364 Soll der Knopf schon vor dem Einsammeln da sein?** **Empfehlung:** ja.
+- **J365 Erst ein Versuch am Isartor, und Googles Raumverfahren vorerst weglassen?** **Empfehlung:** ja. Dabei gingen
+  Kamera- und Standortdaten an Google.
+- **J366 Ernste Orte und Bilder mit NS-Symbolen ohne Kamera und Teilen?** **Empfehlung:** ja, vor dem ersten solchen
+  Bild ein Anwalt.
+
 ### J338 und J339 Rallye und Tastatur (P146)
 - **J338 Wer bei einem gespeicherten Weg den Treffpunkt ändert, bekommt einen neuen Weg. Vorher fragen?**
-  **Empfehlung:** ja, nur bei gespeicherten Wegen. „Rückgängig“ holt den alten schon heute zurück.
-- **J339 Soll Esc auf ganzen Seiten „Zurück“ bedeuten?** **Empfehlung:** ja, Blätter und Dialoge schließt es schon.
+  **Empfehlung, so gebaut:** ja, nur bei gespeicherten Wegen. „Rückgängig“ holt den alten auch weiter zurück.
+- **J339 Soll Esc auf ganzen Seiten „Zurück“ bedeuten?** **Empfehlung, so gebaut:** ja. Die App verlässt es nie.
+- **J370 Beim Leiten steht das eigene Textfeld fest, auf kleinen Handys sieht man dadurch weniger fertige Sätze.
+  So lassen?** **Empfehlung, so gebaut:** ja, die Liste rollt.
 
 ### J347 bis J352 Konto löschen und Bilder der Redaktion (P79, P128)
 - **J347 Jemand will per E-Mail löschen, hat aber keinen Zugriff mehr auf die Adresse?** **Empfehlung, so

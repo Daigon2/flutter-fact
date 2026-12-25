@@ -71,7 +71,9 @@ extension _Home on _MeetHostState {
           MeetEdit.when,
           BookSymbols.calendar,
           'rally.meet.row.when',
-          appointmentText(context, strings, settings.appointment),
+          settings.appointment == null
+              ? strings.text('rally.meet.when.open')
+              : appointmentText(context, strings, settings.appointment),
         ),
         row(
           MeetEdit.guests,

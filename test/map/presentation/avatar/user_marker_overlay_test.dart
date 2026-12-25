@@ -21,6 +21,7 @@ import 'package:fact_app/map/presentation/avatar/avatar_providers.dart';
 import 'package:fact_app/map/presentation/avatar/user_marker_overlay.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -801,6 +802,122 @@ void main() {
       );
       semantics.dispose();
     });
+  });
+
+  group('Wischen auf der Figur (E-954)', () {
+    /// Eine echte Android-Ansicht unter der Figur, wie die Karte eine ist.
+    /// Liefert, was bei ihr ankommt: 0 Finger auf, 2 bewegt, 1 Finger weg.
+    Future<List<int>> pumpOverAndroidView(
+      WidgetTester tester, {
+      required VoidCallback onTap,
+    }) async {
+      final List<int> touches = <int>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform_views,
+        (MethodCall call) async {
+          switch (call.method) {
+            case 'create':
+              return 1;
+            case 'resize':
+              final Map<Object?, Object?> size =
+                  call.arguments as Map<Object?, Object?>;
+              return <String, Object?>{
+                'width': size['width'],
+                'height': size['height'],
+              };
+            case 'touch':
+              touches.add((call.arguments as List<Object?>)[3]! as int);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform_views,
+          null,
+        ),
+      );
+      host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+      await pumpMarker(
+        tester,
+        position: marienplatz,
+        onTap: onTap,
+        below: const Positioned.fill(child: AndroidView(viewType: 'karte')),
+      );
+      await tester.pump();
+      await tester.pump();
+      return touches;
+    }
+
+    testWidgets(
+      'es bewegt die Karte darunter',
+      (tester) async {
+        int taps = 0;
+        final List<int> touches = await pumpOverAndroidView(
+          tester,
+          onTap: () => taps++,
+        );
+
+        await tester.drag(
+          find.byKey(UserMarkerOverlay.figureKey),
+          const Offset(120, 0),
+        );
+
+        expect(touches.first, 0);
+        expect(touches, contains(2));
+        expect(touches.last, 1);
+        expect(taps, 0);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets(
+      'ein Tipp bleibt bei der Figur',
+      (tester) async {
+        int taps = 0;
+        final List<int> touches = await pumpOverAndroidView(
+          tester,
+          onTap: () => taps++,
+        );
+
+        await tester.tap(find.byKey(UserMarkerOverlay.figureKey));
+
+        expect(taps, 1);
+        expect(touches, isEmpty);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets(
+      'auf dem iPhone bleibt es vorerst, wie es war',
+      (tester) async {
+        // Dort gehört die Berührung der Ansicht der Figur, ganz gleich, wie
+        // Flutter entscheidet. Die Karte bekäme nichts, und der Beobachter der
+        // Finger hielte das Folgen trotzdem an.
+        int below = 0;
+        host.projectionAnswer = const <MapScreenPoint?>[at200x400];
+        await pumpMarker(
+          tester,
+          position: marienplatz,
+          onTap: () {},
+          below: Positioned.fill(
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: (_) => below++,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        await tester.drag(
+          find.byKey(UserMarkerOverlay.figureKey),
+          const Offset(120, 0),
+        );
+
+        expect(below, 0);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
   });
 }
 

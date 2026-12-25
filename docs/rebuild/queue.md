@@ -112,13 +112,15 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Berechtigung, neue Pakete und Datenschutztexte brauchen Zustimmung. Janeks erste Idee
   (einige Stunden aktiv, Reagieren verlängert) ist eine Möglichkeit von mehreren, kein Maßstab.
   **Stand 25.12.2026:** Schritte 1 bis 3 fertig, erste Fragerunde beantwortet (E15), klickbare Skizze
-  „Losspazieren“ fertig. Offen: zweite Fragerunde (Knopf, Takt, Abendmeldung, Postkarte), Probe der
-  Technik auf Android außerhalb der App, Regel für ernste Orte (keine Coins, zurückhaltender Ton).
-- [ ] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
+  „Losspazieren“ fertig. Takt an 356 künstlichen Wegen durchgerechnet: nach einer Meldung drei
+  Minuten Pause, vor einer besonderen Geschichte eine. Lange Stille kommt von fehlenden Orten. Offen:
+  zweite Fragerunde (J354 bis J358), Probe der Technik auf Android außerhalb der App.
+- [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in
   der Tasche. Auf dem Emulator vorab, gültig ist ein echtes Handy mit 4 GB. *Fertig, wenn* die Werte
-  im Dokument stehen und unter den Grenzen liegen.
+  im Dokument stehen und unter den Grenzen liegen. **Stand 25.12.2026:** R8 steht fest in der Datei, ein
+  Test hält es fest. Beide Messungen fehlen noch.
 
 - [?] **P149 Was Nutzer ähnlicher Apps wirklich sagen** (Janek, 25.12.2026). Ausgewertet sind
   Rezensionen von Field Trip, zeigmal., Lauschtour, Autio, GuideAlong, VoiceMap, Questo und
@@ -134,19 +136,22 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     für Korrekturen neben dem Melden von Missbrauch.
   - *so lassen:* Gastmodus, kurze Geschichten, eigenes Tempo, sichtbare Quellen, Orte einreichen.
 
-- [ ] **P150 Fertige Touren und Rallyes von FACT** (Janek, 25.12.2026), nach P147. Themen zum
-  direkten Anklicken, etwa eine düstere Tour oder eine Brauerei-Tour, die Janek vorher selbst abläuft.
-  Offen ist, ob es das braucht oder ob Nutzer lieber selbst filtern. **Ablauf:** 1. Münchner Fakten der
-  Pipeline ansehen: Welche Themen tragen einen guten Weg? 2. Personas und Beispiele anderer Anbieter,
-  3. Konzept mit Empfehlung, 4. Skizze. Der technische Unterbau steht im Entwurf #127 (Themenroute = feste
-  Stoppliste der Redaktion, J137, D40). Zehn ist ein Beispiel, keine feste Zahl (E13). **Später, nicht
-  jetzt:** Touren von Nutzern, teilen, Likes, Empfehlungen.
-- [ ] **P151 Damals und heute als Erlebnis** (Janek, 25.12.2026: „super wichtig, komplett refinen“), nach
+- [?] **P150 Fertige Touren und Rallyes von FACT** (Janek, 25.12.2026), nach P147. **Konzept und
+  Skizze fertig, wartet auf Janek (J359 bis J362, J371 bis J373):** ja, aber klein beginnen, als Karten im ersten Schritt des Rundgangs,
+  hinter einem Schalter. Jede Tour läuft Janek vorher ab. Rallyes später, zu den neuen Geschichten
+  gibt es noch keine Rätsel. Unterbau ist der Entwurf #127 (J137, D40), dort fehlen Felder (D123).
+  **Vor dem Bau im Rundgang zu lösen:** gesammelte Halte fallen heute heraus, der Planer baut einen Ring
+  statt einer Strecke, beim Einstieg mittendrin rutschen die ersten Halte ans Ende, zurückgezogene Fakten
+  verschwinden still. Engpass sind fertige Geschichten mit Punkt auf der Karte. **Später:** Touren von Nutzern, teilen,
+  Likes, Empfehlungen.
+- [?] **P151 Damals und heute als Erlebnis** (Janek, 25.12.2026: „super wichtig, komplett refinen“), nach
   P147. An einer Geschichte einen Knopf antippen, das Handy hochhalten und das alte Foto an der
   richtigen Stelle sehen, wie bei zeigmal. FACT führt dorthin, wo man stehen und wohin man schauen
-  soll. Zu prüfen sind drei Wege: Foto über dem Kamerabild, im Foto umschauen, Foto fest im Raum.
+  soll. **Konzept und Skizze fertig, wartet auf Janek (J363 bis J366):** Foto über dem
+  Kamerabild und im Foto umschauen als eine Ansicht, der Mensch rastet das Foto ein, weil der Kompass zu
+  ungenau ist. Zuerst ein Versuch am Isartor mit echten Handys. Das Paket `camera` braucht Zustimmung (D124).
   Baut auf P128 auf. Größte Hürde sind Bilder mit sauberer Lizenz, bekanntem Standort und bekannter
-  Blickrichtung. Recherche, Varianten, Gegenlesen, Skizze, Entscheidung durch Janek.
+  Blickrichtung.
 
 ### Fundament
 
@@ -630,7 +635,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P145 Test am Emulator**: Symbole, Tablets und verabredete Rallye angesehen am 24.12.2026.
   Alle Funde behoben bis auf E-875 (Mausrad über der Figur, braucht ein Gerät) und E-908 (J325).
 - [x] **P146 Rallye und Tastatur am Emulator** (25.12.2026): Planer, eigene Fragen, Leiten und Finale
-  durchgespielt, 21 Funde behoben, dazu das Mausrad (E-875). Offen: E-954 bis E-959, J338, J339, D122.
+  durchgespielt, 21 Funde behoben, dazu das Mausrad (E-875). Kleinfunde danach behoben (E-954 auf Android, E-957, E-958,
+  J338, J339). Offen: E-954 auf dem iPhone, E-955, E-956, E-959, D122.
   Ungeprüft: echtes Handy, iOS und die Rallye gegen einen echten Server.
 - [x] **P143 Tablets** (J218, E-682, E-727, E-728), `p143-tablets.md`. Janek, 24.12.2026: nicht
   ausschließen, sondern anpassen. Größere Schrift, Seiten als Spalte, Karte unten quer neben der Figur,

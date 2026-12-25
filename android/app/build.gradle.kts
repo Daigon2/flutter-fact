@@ -93,6 +93,11 @@ android {
 
     buildTypes {
         release {
+            // Flutter schaltet beides von selbst ein. Google verlangt es ab
+            // 15.02.2027 bei mehr als 10 MB Java- und Kotlin-Code, deshalb
+            // steht es hier fest (P148).
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig =
                 if (hasReleaseKey) {
                     signingConfigs.getByName("release")
