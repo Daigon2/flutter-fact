@@ -82,6 +82,48 @@ void main() {
     expect(reykjavik.midnightAfter(july), DateTime.utc(2026, 7, 2));
   });
 
+  group('Auf den Azoren trifft die Umstellung Mitternacht', () {
+    const WalkCityClock azores = WalkCityClock(
+      standardOffset: Duration(hours: -1),
+      hasSummerTime: true,
+    );
+
+    test('im März gibt es keine, der Tag beginnt um eins', () {
+      final DateTime start = azores.midnightAfter(DateTime.utc(2027, 3, 27, 9));
+      final DateTime end = azores.midnightAfter(start);
+      expect(start, DateTime.utc(2027, 3, 28, 1));
+      expect(end, DateTime.utc(2027, 3, 29));
+      expect(azores.midnightBefore(start), start);
+    });
+
+    test('im Oktober gibt es sie zweimal, es zählt die erste', () {
+      final DateTime start = azores.midnightAfter(
+        DateTime.utc(2027, 10, 30, 9),
+      );
+      final DateTime end = azores.midnightAfter(start);
+      expect(start, DateTime.utc(2027, 10, 31));
+      expect(end, DateTime.utc(2027, 11, 1, 1));
+      expect(azores.midnightBefore(DateTime.utc(2027, 10, 31, 1, 30)), start);
+    });
+  });
+
+  test('jeder Augenblick liegt zwischen seinen beiden Mitternächten', () {
+    for (int offset = -1; offset <= 2; offset++) {
+      final WalkCityClock clock = WalkCityClock(
+        standardOffset: Duration(hours: offset),
+        hasSummerTime: true,
+      );
+      for (int half = 0; half < 2 * 24 * 366; half++) {
+        final DateTime at = DateTime.utc(2027, 1, 1, 0, 30 * half);
+        final DateTime start = clock.midnightBefore(at);
+        final DateTime end = clock.midnightAfter(at);
+        expect(start.isAfter(at), isFalse, reason: '$offset, $at');
+        expect(end.isAfter(at), isTrue, reason: '$offset, $at');
+        expect(clock.midnightAfter(start), end, reason: '$offset, $at');
+      }
+    }
+  });
+
   test('eine Zeit in der Zone des Handys zählt als derselbe Augenblick', () {
     final DateTime utc = DateTime.utc(2026, 12, 25, 22, 30);
     expect(munich.midnightAfter(utc.toLocal()), munich.midnightAfter(utc));

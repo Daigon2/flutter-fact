@@ -10,6 +10,11 @@ import 'package:fact_app/features/walk/domain/walk_city_clock.dart';
 /// Der Ausflug ist meist vorbei, und bis Mitternacht bleibt genug Zeit.
 const int walkEveningHour = 20;
 
+/// So weit vor dem Anfang des Tages darf ein Ereignis liegen: eine Stunde für
+/// eine zurückgestellte Uhr und eine für alles, was verspätet ankommt. Liegt es
+/// noch weiter davor, ging die Uhr vorher falsch.
+const Duration walkLongestDelay = Duration(hours: 2);
+
 /// Eine Geschichte, an der jemand heute vorbeigekommen ist.
 final class WalkDayEntry {
   /// Erzeugt den Eintrag.
@@ -78,6 +83,7 @@ final class WalkDayEntry {
 /// Ein Tag in der Stadt. Unveränderlich.
 final class WalkDay {
   const WalkDay._({
+    required this.startsAt,
     required this.endsAt,
     required this.eveningAt,
     this.entries = const <WalkDayEntry>[],
@@ -87,6 +93,7 @@ final class WalkDay {
 
   /// Der Tag, zu dem [at] nach [clock] gehört, noch ohne Einträge.
   factory WalkDay.startingAt(DateTime at, WalkCityClock clock) => WalkDay._(
+    startsAt: clock.midnightBefore(at),
     endsAt: clock.midnightAfter(at),
     eveningAt: clock.hourOfDay(at, walkEveningHour),
   );
@@ -94,20 +101,26 @@ final class WalkDay {
   /// Liest einen gespeicherten Tag, `null` bei jeder kaputten Form.
   static WalkDay? tryFromPayload(Object? payload) {
     if (payload case <Object?, Object?>{
+      'startsAt': final String startsAt,
       'endsAt': final String endsAt,
       'eveningAt': final String eveningAt,
       'entries': final List<Object?> stored,
       'quiet': final bool isQuiet,
       'reminded': final bool wasReminded,
     }) {
+      final DateTime? start = DateTime.tryParse(startsAt);
       final DateTime? end = DateTime.tryParse(endsAt);
       final DateTime? evening = DateTime.tryParse(eveningAt);
       final List<WalkDayEntry> entries = stored
           .map(WalkDayEntry._tryFrom)
           .nonNulls
           .toList();
-      if (end != null && evening != null && entries.length == stored.length) {
+      if (start != null &&
+          end != null &&
+          evening != null &&
+          entries.length == stored.length) {
         return WalkDay._(
+          startsAt: start,
           endsAt: end,
           eveningAt: evening,
           entries: List<WalkDayEntry>.unmodifiable(entries),
@@ -118,6 +131,9 @@ final class WalkDay {
     }
     return null;
   }
+
+  /// Die Mitternacht davor.
+  final DateTime startsAt;
 
   /// Mitternacht in der Stadt. Bis dahin lässt sich alles einsammeln.
   final DateTime endsAt;
@@ -135,8 +151,10 @@ final class WalkDay {
   /// Ob die Erinnerung heute schon kam.
   final bool wasReminded;
 
-  /// Ob der Tag um [at] vorbei ist.
-  bool isOverAt(DateTime at) => !at.isBefore(endsAt);
+  /// Ob der Tag um [at] nicht mehr gilt: weil er vorbei ist oder weil er nur
+  /// durch eine falsche Uhr begonnen hat.
+  bool isOverAt(DateTime at) =>
+      !at.isBefore(endsAt) || at.isBefore(startsAt.subtract(walkLongestDelay));
 
   /// Ob [storyId] heute schon dran war.
   bool contains(int storyId) =>
@@ -183,6 +201,7 @@ final class WalkDay {
 
   /// Die gespeicherte Form.
   Map<String, Object?> toPayload() => <String, Object?>{
+    'startsAt': startsAt.toUtc().toIso8601String(),
     'endsAt': endsAt.toUtc().toIso8601String(),
     'eveningAt': eveningAt.toUtc().toIso8601String(),
     'entries': <Object?>[
@@ -205,6 +224,7 @@ final class WalkDay {
     bool? isQuiet,
     bool? wasReminded,
   }) => WalkDay._(
+    startsAt: startsAt,
     endsAt: endsAt,
     eveningAt: eveningAt,
     entries: entries == null

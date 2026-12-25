@@ -83,6 +83,14 @@ void main() {
       expect(after.position, isNull);
     });
 
+    test('dieselbe Ortung dreimal ist nur eine', () {
+      final WalkFix jump = fix(125, 156, north: 120);
+      final WalkTrack after = track(<WalkFix>[jump, jump, jump], walking);
+      expect(after.position, isNull);
+      expect(after.walkedFor, walking.walkedFor);
+      expect(after.after(fix(130, 162.5)).isWalking, isTrue);
+    });
+
     test('die erste Minute muss danach niemand wiederholen', () {
       final WalkTrack after = track(<WalkFix>[
         for (int t = 125; t <= 135; t += 5) fix(t, 156, north: 120),

@@ -156,7 +156,8 @@ final class WalkTrack {
 
   /// Der Weg mit der Ortung [fix].
   WalkTrack after(WalkFix fix) {
-    if (!(fix.errorInMeters >= 0 &&
+    if (!(fix.position.isOnEarth &&
+        fix.errorInMeters >= 0 &&
         fix.errorInMeters <= walkMaxErrorInMeters)) {
       return _ignoring();
     }
@@ -230,6 +231,10 @@ final class WalkTrack {
   /// Ein Sprung löscht, was den Weg davor bewies. Sonst wären 100 Meter Sprung
   /// im Café 100 Meter Vorankommen.
   WalkTrack _afterJump(WalkFix fix) {
+    final WalkFix? pending = _jump.lastOrNull;
+    if (pending != null && !fix.measuredAt.isAfter(pending.measuredAt)) {
+      return _ignoring();
+    }
     final List<WalkFix> jump = <WalkFix>[..._jump, fix];
     if (jump.length < walkFixesUntilJumpCounts) {
       return WalkTrack._(
