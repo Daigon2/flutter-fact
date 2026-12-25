@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:fact_app/features/walk/domain/walk_day.dart';
 import 'package:fact_app/features/walk/domain/walk_event.dart';
@@ -101,6 +102,56 @@ void main() {
       expect(again.toPayload(), state.toPayload());
     });
 
+    test('ein neuer Start nach Stunden setzt den vergessenen nicht fort', () {
+      // Das System hat FACT beendet, der alte lief im Speicher noch.
+      final (WalkState old, _) = play(begun(), walking(to: 60));
+      final (WalkState state, _) = play(old, <WalkEvent>[
+        WalkStarted(sec(5 * 3600)),
+        ...located(<WalkFix>[fix(5 * 3600 + 5, 0)]),
+      ]);
+      expect(state.isRunning, isTrue);
+      expect(state.endedBy, isNull);
+    });
+
+    test('ein Ort ohne brauchbare Zahlen zählt nicht und bricht nichts', () {
+      WalkFix broken(num seconds, double latitude) => WalkFix(
+        position: WalkPosition(latitude: latitude, longitude: 11),
+        errorInMeters: 10,
+        measuredAt: sec(seconds),
+      );
+      WalkStory lost(int id, {double latitude = 48, double extent = 0}) =>
+          WalkStory(
+            id: id,
+            position: WalkPosition(latitude: latitude, longitude: 11.575),
+            extentInMeters: extent,
+          );
+      final List<WalkStory> stories = <WalkStory>[
+        lost(90, latitude: double.nan),
+        lost(91, latitude: double.infinity),
+        lost(92, latitude: 1e300),
+        lost(93, extent: double.nan),
+        lost(94, extent: double.infinity),
+        ...street,
+      ];
+      WalkState state = begun();
+      final List<int> seen = <int>[];
+      for (final WalkFix good in straight(from: 0, to: 200)) {
+        final num second = good.measuredAt.difference(walkStartedAt).inSeconds;
+        for (final WalkFix fix in <WalkFix>[
+          broken(second - 1, double.nan),
+          broken(second - 1, double.infinity),
+          broken(second - 1, 1e300),
+          good,
+        ]) {
+          final WalkStep step = state.after(WalkLocated(fix, stories), munich);
+          state = step.state;
+          seen.addAll(step.notice?.storyIds ?? const <int>[]);
+          expect(() => jsonEncode(state.toPayload()), returnsNormally);
+        }
+      }
+      expect(seen, <int>[1, 2]);
+    });
+
     test('auf dem nächsten Spaziergang meldet sich dieselbe nicht wieder', () {
       final (WalkState state, _) = play(begun(), <WalkEvent>[
         ...walking(to: 200),
@@ -146,6 +197,23 @@ void main() {
         located(straight(from: 0, to: 110), <WalkStory>[story(1, 150)]),
       );
       expect(state.targetId, isNull);
+    });
+
+    test('gelesen oder eingesammelt ist es keins mehr, auch ohne Meldung', () {
+      final (WalkState state, _) = play(begun(), located(<WalkFix>[fix(0, 0)]));
+      expect(state.targetId, 1);
+      for (final WalkEvent done in <WalkEvent>[
+        WalkStoryRead(sec(1), 1),
+        WalkStoryCollected(sec(1), 1),
+      ]) {
+        expect(state.after(done, munich).state.targetId, isNull);
+      }
+      for (final WalkEvent other in <WalkEvent>[
+        WalkStoryRead(sec(1), 2),
+        WalkStoryCollected(sec(1), 2),
+      ]) {
+        expect(state.after(other, munich).state.targetId, 1);
+      }
     });
 
     test('ein Wechsel meldet nichts', () {
@@ -216,6 +284,26 @@ void main() {
       final List<WalkStory> two = <WalkStory>[story(1, 105), story(2, 900)];
       expect(told(two, staying(25)).targetId, 1);
       expect(told(two, staying(30)).targetId, 2);
+    });
+
+    test('nicht länger, wenn er schon da war und daneben stehen bleibt', () {
+      // Nach 15 Sekunden ist er 15 Meter davor, nach 30 steht er 22 dahinter.
+      final List<WalkStory> two = <WalkStory>[story(1, 115), story(2, 900)];
+      final List<WalkFix> on = <WalkFix>[
+        for (int t = 5; t <= 30; t += 5)
+          fix(notified + t, math.min(100 + t * 1.25, 137)),
+        for (int t = 35; t <= 90; t += 5) fix(notified + t, 137),
+      ];
+      expect(told(two, on.take(5)).targetId, 1);
+      expect(told(two, on.take(6)).targetId, 2);
+      // Auch gespeichert, und auch wenn danach keine Ortung mehr kommt.
+      final WalkState loaded = WalkState.tryFromPayload(
+        jsonDecode(jsonEncode(told(two, on.take(5)).toPayload())),
+      )!;
+      expect(
+        loaded.after(WalkTimePassed(sec(notified + 30)), munich).state.targetId,
+        2,
+      );
     });
 
     test('bis er 25 Meter vorbei ist', () {
@@ -527,6 +615,24 @@ void main() {
       expect(sat.endedBy, WalkEnd.satStill);
     });
 
+    test('langsam gehen ist kein Stillsitzen und meldet sich auch', () {
+      // Mit Kleinkind oder Rollator, dreieinhalb Stunden lang.
+      final List<WalkStory> many = <WalkStory>[
+        for (int id = 1; id <= 80; id++) story(id, 100.0 * id),
+      ];
+      for (final (double speed, int stories) in <(double, int)>[
+        (0.3, 0),
+        (0.55, 69),
+      ]) {
+        final (WalkState state, List<WalkNotice> notices) = play(
+          begun(),
+          located(straight(from: 0, to: 3.5 * 3600, speed: speed), many),
+        );
+        expect(state.isRunning, isTrue, reason: '$speed');
+        expect(notices.length, stories, reason: '$speed');
+      }
+    });
+
     test('eine lange Fahrt ist kein Stillsitzen', () {
       final (WalkState state, _) = play(
         begun(),
@@ -547,6 +653,22 @@ void main() {
       );
     });
 
+    test('ein Akkustand, den es nicht gibt, beendet nichts', () {
+      for (final int percent in <int>[-1, 101]) {
+        expect(
+          begun()
+              .after(WalkBatteryReported(sec(1), percent), munich)
+              .state
+              .isRunning,
+          isTrue,
+        );
+      }
+      expect(
+        begun().after(WalkBatteryReported(sec(1), 0), munich).state.endedBy,
+        WalkEnd.battery,
+      );
+    });
+
     test('der Grund bleibt stehen, bis jemand wieder losgeht', () {
       WalkState state = begun()
           .after(WalkBatteryReported(sec(1), 5), munich)
@@ -560,6 +682,85 @@ void main() {
       expect(state.endedBy, isNull);
       expect(state.isRunning, isTrue);
     });
+  });
+
+  group('Eine verstellte Uhr', () {
+    test('ging sie lange vor, beginnt danach ein neuer Tag', () {
+      for (final int days in <int>[1, 40]) {
+        final DateTime wrong = walkStartedAt.add(Duration(days: days));
+        final (WalkState state, _) = play(
+          begun(wrong).after(WalkQuietRequested(wrong), munich).state,
+          <WalkEvent>[WalkStarted(walkStartedAt), ...walking(to: 200)],
+        );
+        expect(state.day.endsAt, DateTime.utc(2026, 12, 25, 23));
+        expect(state.vibrates, isTrue);
+        expect(state.day.entries.length, 2);
+        expect(
+          state.day.isReminderDueAt(DateTime.utc(2026, 12, 25, 19)),
+          isTrue,
+        );
+      }
+    });
+
+    test('ein paar Sekunden oder eine Stunde zurück kosten nichts', () {
+      for (final int back in <int>[30, 3600]) {
+        final (WalkState state, List<WalkNotice> notices) = play(
+          begun().after(WalkQuietRequested(sec(0)), munich).state,
+          <WalkEvent>[
+            ...walking(to: 200),
+            for (int t = 205; t <= 620; t += 5)
+              WalkLocated(fix(t - back, t * 1.25), street),
+          ],
+        );
+        expect(firsts(notices), <int>[1, 2, 3, 4, 5, 6, 7], reason: '$back');
+        expect(state.day.entries.length, 7);
+        expect(state.vibrates, isFalse);
+      }
+    });
+
+    test('auch nicht, wenn es dadurch wieder vor Mitternacht ist', () {
+      final DateTime start = DateTime.utc(2026, 12, 25, 23, 5);
+      final Duration shift = start.difference(walkStartedAt);
+      WalkLocated at(int second, {int back = 0}) => WalkLocated(
+        WalkFix(
+          position: spot(second * 1.25),
+          errorInMeters: 10,
+          measuredAt: sec(second - back).add(shift),
+        ),
+        street,
+      );
+      final (
+        WalkState state,
+        List<WalkNotice> notices,
+      ) = play(begun(start), <WalkEvent>[
+        for (int t = 0; t <= 200; t += 5) at(t),
+        for (int t = 205; t <= 400; t += 5) at(t, back: 3600),
+      ]);
+      expect(state.isRunning, isTrue);
+      expect(firsts(notices), <int>[1, 2, 3, 4, 5]);
+      expect(state.day.entries.length, 5);
+    });
+  });
+
+  test('was noch zu gestern gehört, ändert den neuen Tag nicht', () {
+    // Getippt um 23:59:50, angekommen nach dem Tageswechsel.
+    final DateTime midnight = DateTime.utc(2026, 12, 25, 23);
+    final DateTime late = midnight.subtract(const Duration(seconds: 10));
+    final WalkState today = begun(midnight);
+    for (final WalkEvent event in <WalkEvent>[
+      WalkQuietRequested(late),
+      WalkEveningReminded(late),
+    ]) {
+      expect(today.after(event, munich).state.toPayload(), today.toPayload());
+    }
+    final WalkState quiet = today
+        .after(WalkQuietRequested(midnight), munich)
+        .state;
+    expect(quiet.vibrates, isFalse);
+    expect(
+      quiet.after(WalkVibrationRequested(late), munich).state.vibrates,
+      isFalse,
+    );
   });
 
   test('die Erinnerung kommt einmal und auch nach dem Spaziergang', () {
@@ -609,6 +810,24 @@ void main() {
       expect(firsts(notices), <int>[6, 7]);
       expect(notices.first.vibrates, isFalse);
       expect(state.day.entries.length, 7);
+    });
+
+    test('auch keine neue Geschichte an einer Stelle von vorhin', () {
+      final List<WalkStory> first = <WalkStory>[story(1, 150)];
+      final (WalkState before, _) = play(
+        begun(),
+        located(straight(from: 0, to: 85), first),
+      );
+      final (_, List<WalkNotice> notices) = play(
+        reloaded(before),
+        // Er kommt noch einmal von vorn die Straße entlang.
+        located(straight(from: 300, to: 600, startEast: -100), <WalkStory>[
+          ...first,
+          story(2, 160),
+          story(3, 250),
+        ]),
+      );
+      expect(firsts(notices), <int>[3]);
     });
 
     test('der eigene Weg wird nicht gespeichert', () {
@@ -664,6 +883,37 @@ void main() {
           reason: 'approach.$key',
         );
       }
+      // So liest `jsonDecode` eine zu große Zahl.
+      final Object? endless = jsonDecode('1e999');
+      for (final MapEntry<String, Object?> bad in <String, Object?>{
+        'closest': endless,
+        'extent': endless,
+        'position': <Object?>[endless, 11],
+      }.entries) {
+        expect(
+          WalkState.tryFromPayload(<String, Object?>{
+            ...good,
+            'walk': <String, Object?>{
+              ...walk,
+              'approach': <String, Object?>{...approach, bad.key: bad.value},
+            },
+          }),
+          isNull,
+          reason: bad.key,
+        );
+      }
+      expect(
+        WalkState.tryFromPayload(<String, Object?>{
+          ...good,
+          'walk': <String, Object?>{
+            ...walk,
+            'reported': <Object?>[
+              <Object?>[48, endless],
+            ],
+          },
+        }),
+        isNull,
+      );
       expect(
         WalkState.tryFromPayload(<String, Object?>{...good, 'version': 2}),
         isNull,

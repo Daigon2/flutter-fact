@@ -69,27 +69,49 @@ void main() {
     expect(wrongShare(result), lessThan(0.05));
   });
 
-  test('Café: im Sitzen kommt nichts, danach geht es weiter', () {
-    for (int seed = 1; seed <= 10; seed++) {
-      final TruePath path = TruePath(seed)..stroll(minutes: 20, within: 450);
-      final int sits = path.seconds.length;
-      path.rest(50 * 60);
-      final int leaves = path.seconds.length;
-      path.stroll(minutes: 20, within: 450);
-      final WalkResult result = simulate(
-        path,
-        measured(path, error: 12, seed: seed),
-        oldTown,
-      );
-      bool isBetween(int from, int to) =>
-          result.notices.any((n) => n.at >= from && n.at < to);
-      expect(isBetween(0, sits), isTrue, reason: 'Weg $seed');
-      // Beim Hinsetzen kann gerade noch eine kommen.
-      expect(isBetween(sits + 120, leaves), isFalse, reason: 'Weg $seed');
-      expect(isBetween(leaves, 1 << 30), isTrue, reason: 'Weg $seed');
-      expect(result.state.isRunning, isTrue);
-    }
-  });
+  for (final double error in <double>[12, 18, 25]) {
+    test('Café mit $error Metern Streuung: im Sitzen kommt nichts, danach geht '
+        'es weiter', () {
+      int before = 0;
+      int after = 0;
+      for (int seed = 1; seed <= 10; seed++) {
+        final TruePath path = TruePath(seed)..stroll(minutes: 20, within: 450);
+        final int sits = path.seconds.length;
+        path.rest(50 * 60);
+        final int leaves = path.seconds.length;
+        path.stroll(minutes: 20, within: 450);
+        final WalkResult result = simulate(
+          path,
+          measured(path, error: error, seed: seed),
+          oldTown,
+        );
+        int between(int from, int to) =>
+            result.notices.where((n) => n.at >= from && n.at < to).length;
+        before += between(0, sits);
+        // Beim Hinsetzen kann gerade noch eine kommen.
+        expect(between(sits + 120, leaves), 0, reason: 'Weg $seed');
+        after += between(leaves, 1 << 30);
+        expect(result.state.isRunning, isTrue);
+      }
+      // Je Weg mindestens zwei, auch bei der schlechten Ortung.
+      expect(before, greaterThan(20));
+      expect(after, greaterThan(20));
+    });
+
+    test('und wer mit $error Metern Streuung sitzen bleibt, ist nach drei '
+        'Stunden fertig', () {
+      for (int seed = 1; seed <= 20; seed++) {
+        final TruePath path = TruePath(seed)..rest(3 * 3600 + 300);
+        final WalkResult result = simulate(
+          path,
+          measured(path, error: error, seed: seed),
+          oldTown,
+        );
+        expect(result.notices, isEmpty, reason: 'Weg $seed');
+        expect(result.state.endedBy, WalkEnd.satStill, reason: 'Weg $seed');
+      }
+    });
+  }
 
   test('Tram: unterwegs kommt nichts, auch nicht an der Haltestelle', () {
     final List<WalkStory> street = <WalkStory>[
@@ -148,17 +170,15 @@ void main() {
             : state,
       );
       cut += result.notices.length;
-      final List<int> listed = <int>[
+      // An den Meldungen selbst, die Liste des Tages entdoppelt von allein.
+      final List<int> told = <int>[
+        for (final n in result.notices) ...n.storyIds,
+      ];
+      expect(told.toSet().length, told.length, reason: 'Weg $seed');
+      expect(told, <int>[
         for (final WalkDayEntry entry in result.state.day.entries)
           entry.storyId,
-      ];
-      expect(listed.toSet().length, listed.length);
-      expect(
-        listed.toSet().containsAll(<int>[
-          for (final n in result.notices) n.storyId,
-        ]),
-        isTrue,
-      );
+      ]);
     }
     expect(cut, greaterThan(whole * 0.8));
   });

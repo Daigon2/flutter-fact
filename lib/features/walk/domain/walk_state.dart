@@ -19,7 +19,7 @@ import 'package:fact_app/features/walk/domain/walk_track.dart';
 /// dass zehn zu spät ist. Echte Menschen müssen sie prüfen.
 const int walkNoticesUntilQuiet = 5;
 
-/// Nach so langem Stillsitzen endet der Spaziergang. Sonst ginge ein
+/// Nach so langer Zeit am selben Fleck endet der Spaziergang. Sonst ginge ein
 /// vergessener abends beim Einkaufen wieder los. Die Zahl ist geschätzt.
 const Duration walkLongestRest = Duration(hours: 3);
 
@@ -34,7 +34,7 @@ enum WalkEnd {
   /// Der Tag in der Stadt ist vorbei.
   midnight('midnight'),
 
-  /// Drei Stunden am selben Fleck.
+  /// Drei Stunden am selben Fleck, siehe [walkSameSpotInMeters].
   satStill('sat_still'),
 
   /// Der Akku ist fast leer.
@@ -121,25 +121,28 @@ final class WalkState {
       _onDayOf(event.at, clock)._apply(event);
 
   WalkStep _apply(WalkEvent event) => switch (event) {
-    WalkStarted(:final DateTime at) => _silent(
-      isRunning
-          ? this
-          : WalkState._(
-              day: day,
-              walk: _Walk(lastMovedAt: at),
-            ),
-    ),
+    // „Ruhe für heute“ von kurz vor Mitternacht meint den Tag davor.
+    WalkQuietRequested() ||
+    WalkVibrationRequested() ||
+    WalkEveningReminded() when event.at.isBefore(day.startsAt) => _silent(this),
+    WalkStarted(:final DateTime at) => _silent(_restedUntil(at)._begun(at)),
     WalkStopped() => _silent(_ended(WalkEnd.button)),
     WalkLocated() => _located(event),
     WalkTimePassed(:final DateTime at) => _silent(
       _with(walk: _walk?._approaching(at))._restedUntil(at),
     ),
     WalkBatteryReported(:final int percent) => _silent(
-      percent < walkLowestBatteryPercent ? _ended(WalkEnd.battery) : this,
+      // Ein unbekannter Stand kommt je nach Gerät als negative Zahl.
+      percent >= 0 && percent < walkLowestBatteryPercent
+          ? _ended(WalkEnd.battery)
+          : this,
     ),
     WalkAppOpened() => _silent(_reacted()),
     WalkStoryRead(:final int storyId) => _silent(
-      _reacted()._with(day: day.withRead(storyId)),
+      _with(
+        day: day.withRead(storyId),
+        walk: _walk?._with(unanswered: 0)._read(storyId),
+      ),
     ),
     WalkStoryCollected(:final int storyId) => _silent(
       _with(day: day.withCollected(storyId), walk: _walk?._collected(storyId)),
@@ -150,6 +153,13 @@ final class WalkState {
     ),
     WalkEveningReminded() => _silent(_with(day: day.afterReminder())),
   };
+
+  WalkState _begun(DateTime at) => isRunning
+      ? this
+      : WalkState._(
+          day: day,
+          walk: _Walk(lastMovedAt: at),
+        );
 
   WalkStep _located(WalkLocated event) {
     final _Walk? before = _walk;
@@ -167,7 +177,7 @@ final class WalkState {
     }
     final List<WalkStory> open = <WalkStory>[
       for (final WalkStory story in event.open)
-        if (!day.contains(story.id)) story,
+        if (story.isPlaced && !day.contains(story.id)) story,
     ];
     final List<WalkStory> reached = storiesReached(
       track: track,
@@ -264,14 +274,10 @@ final class _Walk {
       final WalkApproach? approach = WalkApproach.tryFromPayload(
         storedApproach,
       );
-      final List<WalkPosition> reported = <WalkPosition>[
-        for (final Object? spot in stored)
-          if (spot case <Object?>[final num latitude, final num longitude])
-            WalkPosition(
-              latitude: latitude.toDouble(),
-              longitude: longitude.toDouble(),
-            ),
-      ];
+      final List<WalkPosition> reported = stored
+          .map(WalkPosition.tryFromPayload)
+          .nonNulls
+          .toList();
       if (lastMovedAt != null &&
           reported.length == stored.length &&
           (storedApproach == null || approach != null)) {
@@ -287,7 +293,8 @@ final class _Walk {
     return null;
   }
 
-  /// Wann jemand zuletzt vorankam, am Anfang der Start.
+  /// Wann jemand zuletzt an eine neue Stelle kam, am Anfang der Start. Die
+  /// Stelle selbst bleibt im [track] und wird nie gespeichert.
   final DateTime lastMovedAt;
 
   final WalkTrack track;
@@ -306,11 +313,8 @@ final class _Walk {
   final int unanswered;
 
   /// Mit der offenen Geschichte, die von [here] aus die nächste ist.
-  _Walk _heading(WalkPosition here, Iterable<WalkStory> open) => _Walk(
-    lastMovedAt: lastMovedAt,
-    track: track,
-    reported: reported,
-    nextId: nextTarget(
+  _Walk _heading(WalkPosition here, Iterable<WalkStory> open) => _aiming(
+    nextTarget(
       here: here,
       open: <WalkStory>[
         for (final WalkStory story in open)
@@ -318,8 +322,7 @@ final class _Walk {
       ],
       shownId: nextId,
     )?.id,
-    approach: approach,
-    unanswered: unanswered,
+    approach,
   );
 
   _Walk _with({
@@ -340,11 +343,20 @@ final class _Walk {
   _Walk _approaching(DateTime at, {WalkPosition? here}) =>
       _headingFor(approach?.after(at, here: here));
 
-  /// Wer [storyId] eingesammelt hat, war da.
-  _Walk _collected(int storyId) =>
-      approach?.story.id == storyId ? _headingFor(null) : this;
+  /// Wer [storyId] gelesen hat, sucht sie nicht mehr. Eine gemeldete bleibt
+  /// das Ziel, bis er da ist: Gelesen wird auch auf dem Weg dorthin.
+  _Walk _read(int storyId) =>
+      _aiming(nextId == storyId ? null : nextId, approach);
 
-  _Walk _headingFor(WalkApproach? approach) => _Walk(
+  /// Wer [storyId] eingesammelt hat, war da.
+  _Walk _collected(int storyId) => _aiming(
+    nextId == storyId ? null : nextId,
+    approach?.story.id == storyId ? null : approach,
+  );
+
+  _Walk _headingFor(WalkApproach? approach) => _aiming(nextId, approach);
+
+  _Walk _aiming(int? nextId, WalkApproach? approach) => _Walk(
     lastMovedAt: lastMovedAt,
     track: track,
     reported: reported,
@@ -356,8 +368,7 @@ final class _Walk {
   Map<String, Object?> toPayload() => <String, Object?>{
     'lastMovedAt': lastMovedAt.toUtc().toIso8601String(),
     'reported': <Object?>[
-      for (final WalkPosition spot in reported)
-        <double>[spot.latitude, spot.longitude],
+      for (final WalkPosition spot in reported) spot.toPayload(),
     ],
     'next': nextId,
     'approach': approach?.toPayload(),

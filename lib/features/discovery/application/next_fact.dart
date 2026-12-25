@@ -33,10 +33,11 @@ import 'package:fact_app/map/domain/map_position.dart';
 
 /// Um so viele Meter muss ein anderer Fakt näher sein als der gezeigte.
 ///
-/// Etwas mehr als eine gewöhnliche GPS-Schwankung in der Stadt und weniger
-/// als eine Straßenbreite mit Häusern: wer wirklich losgeht, sieht den
-/// Wechsel nach ein paar Schritten.
-const double nextFactLeadInMeters = 15;
+/// Derselbe Wert wie `walkTargetLeadInMeters` in „Losspazieren“: Karte und
+/// Spaziergang sollen dasselbe Ziel nennen. Gerechnet auf künstlichen Wegen
+/// durch die Altstadt springt es mit 15 Metern noch viermal je Stunde gleich
+/// wieder zurück, mit 25 ein- bis zweimal.
+const double nextFactLeadInMeters = 25;
 
 /// Der nächste offene Fakt aus [candidates], oder `null`, wenn keiner offen
 /// ist. Siehe Bibliothekskopf.

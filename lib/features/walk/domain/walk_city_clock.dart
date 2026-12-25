@@ -23,6 +23,9 @@ final class WalkCityClock {
   /// Ob im Sommer eine Stunde dazukommt.
   final bool hasSummerTime;
 
+  /// Wann der Ortstag von [at] begonnen hat.
+  DateTime midnightBefore(DateTime at) => hourOfDay(at, 0);
+
   /// Die nächste Mitternacht nach [at]. Genau um Mitternacht ist es die
   /// folgende.
   DateTime midnightAfter(DateTime at) {
@@ -39,18 +42,25 @@ final class WalkCityClock {
   /// Die Ortszeit, in die Felder eines UTC-Werts geschrieben.
   DateTime _localTime(DateTime at) => at.toUtc().add(_offsetAt(at.toUtc()));
 
-  /// Der Augenblick zu einer Ortszeit. Umgestellt wird nachts nach
-  /// Mitternacht, die gefragten Stunden gibt es deshalb immer genau einmal.
+  /// Der erste Augenblick, in dem es am Ort [local] ist.
+  ///
+  /// Auf den Azoren trifft die Umstellung Mitternacht: Im Oktober gibt es sie
+  /// zweimal, dann zählt die erste. Im März fehlt sie, dann zählt der
+  /// Augenblick der Umstellung.
   DateTime _utc(DateTime local) {
-    final DateTime winter = local.subtract(standardOffset);
-    return local.subtract(_offsetAt(winter));
+    final DateTime inSummer = local.subtract(_summerOffset);
+    return _offsetAt(inSummer) == _summerOffset
+        ? inSummer
+        : local.subtract(standardOffset);
   }
+
+  Duration get _summerOffset => standardOffset + const Duration(hours: 1);
 
   Duration _offsetAt(DateTime utc) =>
       hasSummerTime &&
           !utc.isBefore(_changeIn(utc.year, DateTime.march)) &&
           utc.isBefore(_changeIn(utc.year, DateTime.october))
-      ? standardOffset + const Duration(hours: 1)
+      ? _summerOffset
       : standardOffset;
 
   static DateTime _changeIn(int year, int month) {

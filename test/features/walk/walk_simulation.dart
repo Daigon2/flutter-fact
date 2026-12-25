@@ -154,9 +154,9 @@ final class WalkResult {
   /// Leer.
   WalkResult();
 
-  /// Sekunde, vorderste Geschichte und ob es vibriert hat.
-  final List<({int at, int storyId, bool vibrates})> notices =
-      <({int at, int storyId, bool vibrates})>[];
+  /// Sekunde, Geschichten, die vorderste zuerst, und ob es vibriert hat.
+  final List<({int at, List<int> storyIds, bool vibrates})> notices =
+      <({int at, List<int> storyIds, bool vibrates})>[];
 
   /// Meldungen für Orte, denen jemand nie näher als 50 Meter kam, zwei Minuten
   /// vorher bis zehn Minuten danach.
@@ -226,7 +226,7 @@ WalkResult simulate(
       final WalkStory first = byId[notice.storyIds.first]!;
       result.notices.add((
         at: second,
-        storyId: first.id,
+        storyIds: notice.storyIds,
         vibrates: notice.vibrates,
       ));
       if (!_cameBy(path, second, first)) {
