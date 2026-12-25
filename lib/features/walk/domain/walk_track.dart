@@ -17,13 +17,25 @@ const double walkMaxErrorInMeters = 50;
 /// Häusern springt GPS für ein, zwei Ortungen weg und kommt zurück.
 const int walkFixesUntilJumpCounts = 3;
 
-/// Über diese Zeit wird gemessen, ob jemand vorankommt.
-const Duration walkProgressWindow = Duration(minutes: 2);
+/// Über diese Zeit wird gemessen, ob jemand vorankommt. In zwei Minuten
+/// schaffte es kaum jemand, der mit Kleinkind oder Rollator geht.
+const Duration walkProgressWindow = Duration(minutes: 3);
 
 /// So weit muss jemand in [walkProgressWindow] gekommen sein. Im Café, im
-/// Museum und beim Warten bleibt FACT damit still, auch wenn das GPS wandert.
-/// Gerechnet fielen so drei von vier Meldungen in Pausen weg.
+/// Museum und beim Warten bleibt FACT damit still.
 const double walkMinProgressInMeters = 80;
+
+/// Und mindestens so viel Mal weiter als der gemeldete Fehler der Ortung.
+/// Sonst geht im Sitzen spazieren, wer schlechten Empfang hat. Mit dem
+/// Vierfachen passiert das noch alle zweieinhalb Stunden, mit dem Fünffachen
+/// einmal in hundert. Mehr kostet nur Meldungen.
+const double walkProgressPerError = 5;
+
+/// Weiter weg als das von der Stelle, an der jemand zuletzt war, ist er nicht
+/// mehr am selben Fleck. Ohne Frist: Auch wer für die Strecke eine halbe Stunde
+/// braucht, sitzt nicht still. So weit wandert das GPS im Sitzen nicht, auch
+/// nicht mit dem größten Fehler, der noch zählt. Mit 150 Metern tat es das.
+const double walkSameSpotInMeters = 200;
 
 /// So lange muss jemand gehen, am Anfang und nach jeder Fahrt. Sonst meldet
 /// sich FACT an jeder Ampel, an der ein Rad oder eine Tram hält.
@@ -53,7 +65,7 @@ const Duration _longestGap = Duration(minutes: 1);
 const double _jumpInMeters = 25;
 const double _jumpInMetersPerSecond = 3;
 
-/// Der Weg der letzten zwei Minuten. Unveränderlich.
+/// Der Weg der letzten drei Minuten. Unveränderlich.
 ///
 /// Er wird nie gespeichert (Abschnitt 7 des Konzepts: „The path is not
 /// stored“).
@@ -63,6 +75,7 @@ final class WalkTrack {
     required this._jump,
     required this._trail,
     required this._course,
+    required this._anchor,
     required this.position,
     required this.walkedFor,
     required this.hasMovedOn,
@@ -74,6 +87,7 @@ final class WalkTrack {
     jump: <WalkFix>[],
     trail: <_TrailPoint>[],
     course: null,
+    anchor: null,
     position: null,
     walkedFor: Duration.zero,
     hasMovedOn: false,
@@ -89,6 +103,9 @@ final class WalkTrack {
   final List<_TrailPoint> _trail;
 
   final _Course? _course;
+
+  /// Wo jemand zuletzt weiterkam, siehe [walkSameSpotInMeters].
+  final WalkPosition? _anchor;
 
   /// Wo jemand ist, geglättet sobald es geht. `null`, wenn die letzte Ortung
   /// nicht zählte: Dann wird nichts entschieden.
@@ -196,6 +213,7 @@ final class WalkTrack {
         jump: const <WalkFix>[],
         trail: _trail,
         course: null,
+        anchor: _anchor,
         position: fix.position,
         walkedFor: walkedFor,
         hasMovedOn: false,
@@ -211,20 +229,26 @@ final class WalkTrack {
         if (i == _trail.length - 1 ||
             fix.measuredAt.difference(_trail[i + 1].at) < walkProgressWindow)
           old,
-      (at: fix.measuredAt, position: course.position),
+      (
+        at: fix.measuredAt,
+        position: course.position,
+        errorInMeters: fix.errorInMeters,
+      ),
     ];
+    final bool hasMovedOn = _hasLeft(course.position);
     return WalkTrack._(
       recent: recent,
       jump: const <WalkFix>[],
       trail: trail,
       course: course,
+      anchor: hasMovedOn ? course.position : _anchor,
       position: course.position,
       walkedFor: rides
           ? Duration.zero
           : course.speed >= walkMinSpeedInMetersPerSecond
           ? walkedFor + counted
           : walkedFor,
-      hasMovedOn: _hasProgress(trail),
+      hasMovedOn: hasMovedOn,
     );
   }
 
@@ -242,6 +266,7 @@ final class WalkTrack {
         jump: jump,
         trail: _trail,
         course: _course,
+        anchor: _anchor,
         position: null,
         walkedFor: walkedFor,
         hasMovedOn: false,
@@ -252,7 +277,7 @@ final class WalkTrack {
     return _startingAt(
       fix,
       walkedFor: rides ? Duration.zero : walkedFor,
-      hasMovedOn: rides,
+      hasMovedOn: rides && _hasLeft(fix.position),
     );
   }
 
@@ -264,9 +289,7 @@ final class WalkTrack {
     return _startingAt(
       fix,
       walkedFor: _isRide(last, fix) ? Duration.zero : walkedFor,
-      hasMovedOn:
-          last.position.distanceInMetersTo(fix.position) >=
-          walkMinProgressInMeters,
+      hasMovedOn: _hasLeft(fix.position),
     );
   }
 
@@ -279,6 +302,7 @@ final class WalkTrack {
     jump: const <WalkFix>[],
     trail: const <_TrailPoint>[],
     course: null,
+    anchor: hasMovedOn ? fix.position : _anchor ?? fix.position,
     position: fix.position,
     walkedFor: walkedFor,
     hasMovedOn: hasMovedOn,
@@ -289,10 +313,14 @@ final class WalkTrack {
     jump: _jump,
     trail: _trail,
     course: _course,
+    anchor: _anchor,
     position: null,
     walkedFor: walkedFor,
     hasMovedOn: false,
   );
+
+  bool _hasLeft(WalkPosition here) =>
+      (_anchor?.distanceInMetersTo(here) ?? 0) >= walkSameSpotInMeters;
 
   static bool _isRide(WalkFix from, WalkFix to) =>
       from.position.distanceInMetersTo(to.position) >=
@@ -302,14 +330,22 @@ final class WalkTrack {
   static bool _hasProgress(List<_TrailPoint> trail) =>
       trail.isNotEmpty &&
       trail.first.position.distanceInMetersTo(trail.last.position) >=
-          walkMinProgressInMeters;
+          math.max(
+            walkMinProgressInMeters,
+            walkProgressPerError *
+                math.max(trail.first.errorInMeters, trail.last.errorInMeters),
+          );
 
   /// Ohne Ort, siehe [WalkPosition.toString].
   @override
   String toString() => 'WalkTrack(isWalking: $isWalking)';
 }
 
-typedef _TrailPoint = ({DateTime at, WalkPosition position});
+typedef _TrailPoint = ({
+  DateTime at,
+  WalkPosition position,
+  double errorInMeters,
+});
 
 /// Ort und Bewegung als Ausgleichsgerade durch die letzten Ortungen.
 final class _Course {

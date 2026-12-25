@@ -615,6 +615,24 @@ void main() {
       expect(sat.endedBy, WalkEnd.satStill);
     });
 
+    test('langsam gehen ist kein Stillsitzen und meldet sich auch', () {
+      // Mit Kleinkind oder Rollator, dreieinhalb Stunden lang.
+      final List<WalkStory> many = <WalkStory>[
+        for (int id = 1; id <= 80; id++) story(id, 100.0 * id),
+      ];
+      for (final (double speed, int stories) in <(double, int)>[
+        (0.3, 0),
+        (0.55, 69),
+      ]) {
+        final (WalkState state, List<WalkNotice> notices) = play(
+          begun(),
+          located(straight(from: 0, to: 3.5 * 3600, speed: speed), many),
+        );
+        expect(state.isRunning, isTrue, reason: '$speed');
+        expect(notices.length, stories, reason: '$speed');
+      }
+    });
+
     test('eine lange Fahrt ist kein Stillsitzen', () {
       final (WalkState state, _) = play(
         begun(),
@@ -792,6 +810,24 @@ void main() {
       expect(firsts(notices), <int>[6, 7]);
       expect(notices.first.vibrates, isFalse);
       expect(state.day.entries.length, 7);
+    });
+
+    test('auch keine neue Geschichte an einer Stelle von vorhin', () {
+      final List<WalkStory> first = <WalkStory>[story(1, 150)];
+      final (WalkState before, _) = play(
+        begun(),
+        located(straight(from: 0, to: 85), first),
+      );
+      final (_, List<WalkNotice> notices) = play(
+        reloaded(before),
+        // Er kommt noch einmal von vorn die Straße entlang.
+        located(straight(from: 300, to: 600, startEast: -100), <WalkStory>[
+          ...first,
+          story(2, 160),
+          story(3, 250),
+        ]),
+      );
+      expect(firsts(notices), <int>[3]);
     });
 
     test('der eigene Weg wird nicht gespeichert', () {

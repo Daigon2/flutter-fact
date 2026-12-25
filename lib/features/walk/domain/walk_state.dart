@@ -19,7 +19,7 @@ import 'package:fact_app/features/walk/domain/walk_track.dart';
 /// dass zehn zu spät ist. Echte Menschen müssen sie prüfen.
 const int walkNoticesUntilQuiet = 5;
 
-/// Nach so langem Stillsitzen endet der Spaziergang. Sonst ginge ein
+/// Nach so langer Zeit am selben Fleck endet der Spaziergang. Sonst ginge ein
 /// vergessener abends beim Einkaufen wieder los. Die Zahl ist geschätzt.
 const Duration walkLongestRest = Duration(hours: 3);
 
@@ -34,7 +34,7 @@ enum WalkEnd {
   /// Der Tag in der Stadt ist vorbei.
   midnight('midnight'),
 
-  /// Drei Stunden am selben Fleck.
+  /// Drei Stunden am selben Fleck, siehe [walkSameSpotInMeters].
   satStill('sat_still'),
 
   /// Der Akku ist fast leer.
@@ -293,7 +293,8 @@ final class _Walk {
     return null;
   }
 
-  /// Wann jemand zuletzt vorankam, am Anfang der Start.
+  /// Wann jemand zuletzt an eine neue Stelle kam, am Anfang der Start. Die
+  /// Stelle selbst bleibt im [track] und wird nie gespeichert.
   final DateTime lastMovedAt;
 
   final WalkTrack track;

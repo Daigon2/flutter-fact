@@ -24,7 +24,7 @@ const Duration walkShortestApproach = Duration(seconds: 30);
 
 /// Und so lange höchstens, auch wenn jemand stehen bleibt. Bis zum Ort sind es
 /// 45 Sekunden, dazu kommt gut eine Minute Lesen unterwegs. Mit zwei Minuten
-/// ist jeder fünfte Ort weg, bevor jemand ankommt, mit drei jeder achte. Fünf
+/// ist jeder fünfte Ort weg, bevor jemand ankommt, mit drei jeder siebte. Fünf
 /// bringen kaum mehr.
 const Duration walkLongestApproach = Duration(minutes: 3);
 

@@ -44,7 +44,7 @@ error, nobody has walked them yet.
 |---|---|
 | Pause after each notification | none, since every story counts (decided 25.12.2026) |
 | Before the place | at most 45 seconds ahead, if the path passes within 30 m; below 20 m always |
-| Only while moving | at least 80 m in the last 2 minutes |
+| Only while moving | at least 80 m in the last 3 minutes, more with a bad position (section 10) |
 | Walk for a minute first | at the start and after a ride (from 9 km/h) |
 | Each spot once per walk | within 40 m; several stories at one spot give one notification |
 | Quiet | after 5 in a row without a tap or opening the app; the number has to be tested with people |
@@ -163,21 +163,47 @@ their own time. Every value from section 3 is one named constant, its reason sta
 Same artificial walks through Munich as in section 3 (104 of the 332 walks on foot, for the old town 12), with 75
 seconds of reading after 70 % of the notices:
 
-| | Before | Measured with the code |
-|---|---|---|
-| Notices an hour, old town | about 21 | 18 |
-| Notices an hour, all walks | 8 to 9 | 9 |
-| Never within 50 m of the place | every 14th | every 11th, old town every 25th |
-| Changes of destination an hour, old town, no damping | about 40 | 45 |
-| The same with damping, before the rule below | not decided | 17, of these 1 to 2 straight back |
+| | Before | First version | After the review |
+|---|---|---|---|
+| Notices an hour, old town | about 21 | 18 | 19 |
+| Notices an hour, all walks | 8 to 9 | 9 | 9.5 |
+| Never within 50 m of the place, all walks | every 14th | every 11th | every 13th |
+| Never within 50 m, old town | | every 25th | every 22nd |
+| Changes of destination an hour, old town, no damping | about 40 | 45 | 44 |
+| The same with damping, before the rule below | not decided | 17, of these 1 to 2 straight back | 16, of these 1 straight back |
+| Notices during the museum visits, all together | | 15 | 1 |
 
 - **The 21 counted places within 30 m of the path**, without the rules "only while moving" and "walk for a minute
   first". After reading for 75 seconds the first of them keeps FACT silent for a moment. The earlier calculation
   without its pause gives 18.5 on the same walks, so both versions agree.
 - **More wrong notices** come from dropping the pause: more of them now come the full 45 seconds ahead.
 - **Damping:** another story has to be 25 m closer. The pill on the map uses the same (`nextFactLeadInMeters`).
-- **28 % of the notices in the old town come less than 30 seconds after the one before.** This
+- **24 % of the notices in the old town come less than 30 seconds after the one before.** This
   follows from having no pause.
+
+**Moving is measured against the reported error** (review of 25.12.2026). With a fixed 80 m, people with bad
+reception went for a walk while sitting. Now it takes 80 m and at least five times the reported error, in three
+minutes instead of two. In the first two rows the scatter is 12, 18 and 25 m, the device reports 16, 23 and 33 m:
+
+| Artificial old town | Fixed 80 m in 2 minutes | Now |
+|---|---|---|
+| Sitting: counted as moving, times an hour | 0.01 / 2.2 / 13 | 0.01 / 0.01 / 0 |
+| Walking at 1.2 m/s: notices an hour | 23 / 26 / 23 | 23 / 26 / 17 |
+| Walking at 0.5 m/s: notices an hour, good reception | 0 to 1 | 6 to 7 |
+| at 0.6 m/s | 3 to 6 | 9 to 10 |
+| at 0.7 m/s | 7 to 9 | 10 to 12 |
+
+- So older people and parents with a small child do get notices, and a café stays silent from the third minute on.
+- Strolling through a small museum for 75 minutes gives 0.5 to 0.7 notices with good reception (before 0.3 to 0.5)
+  and 0.4 to 0.6 with bad reception (before 1.7 to 3.2).
+- The price: with very bad reception a quarter of the notices is lost, and after sitting down a notice can come for
+  up to three minutes instead of two.
+- With bad reception about every fourth notice in this artificial town is for a place the user never comes near,
+  before and after. These rules do not change that.
+
+**The end does not depend on moving.** `satStill` comes three hours after the user was last more than 200 m away from
+the spot before, no matter how slowly. Sitting for three hours ended 40 of 40 walks, up to the largest error that
+still counts. The spot is only in memory, never saved.
 
 **The reported place stays the destination** (proposal of the lead, 25.12.2026, not decided by Janek). The first
 story of a notice becomes the destination, also for a quiet notice. It stays until the user is there (20 m) or has
@@ -188,13 +214,15 @@ does not change it. Measured on the 104 walks, 4 of them in the old town:
 | | Destination moves on at once | Reported place stays |
 |---|---|---|
 | Reported place is the destination when it vibrates | 0 % | 100 % |
-| and until the user is there or the next notice comes | 27 %, old town 30 % | 87 %, old town 88 % |
+| and until the user is there or the next notice comes | 27 %, old town 30 % | 86 %, old town 86 % |
 | All changes of destination an hour, with notice and arrival | 21, old town 26 | 24, old town 37 |
-| Of these between two open stories | 15, old town 17 | 13, old town 13 |
-| Place was already the destination before its notice | 66 %, old town 50 % | 52 %, old town 31 % |
-| and for at least 30 seconds | 41 %, old town 22 % | 34 %, old town 17 % |
+| Of these between two open stories | 15, old town 17 | 13, old town 12 |
+| Place was already the destination before its notice | 66 %, old town 50 % | 49 %, old town 34 % |
+| and for at least 30 seconds | 41 %, old town 22 % | 31 %, old town 17 % |
 
-- With a limit of two minutes every fifth place is gone before the user arrives, with three every eighth, mostly
+The left column is from the first version, the right one from after the review.
+
+- With a limit of two minutes every fifth place is gone before the user arrives, with three every seventh, mostly
   because people stop to read on the way. Five minutes change little.
 - The price is the last two rows: while one place is still shown, the next one cannot be announced. **In the old town
   two of three notices are for a place that was not the destination before.** Every story counts (point 8 in section 1)
@@ -202,9 +230,13 @@ does not change it. Measured on the 104 walks, 4 of them in the old town:
   speaks of arriving at the destination has to say so, and needs these numbers instead of 53 to 60 %.
 
 What the app has to provide: a fix every 5 to 10 seconds, also while standing. After more than a minute without
-one, 80 m have to be walked again. `WalkTimePassed` every few minutes and on resume, otherwise a walk with a sleeping
-location never ends. `WalkAppOpened` also for each notice while the app is in front, otherwise it goes quiet while
-somebody is looking at the map.
+one, 80 m have to be walked again. **Event times come from one clock, and events arrive in order.** The day knows its
+start and its end. An event up to two hours before the start is a late one or a clock set back by an hour: nothing is
+lost, but "quiet for today" and the reminder no longer count for the new day. An event even earlier means that the
+clock was wrong before, and a new day begins with an empty list. A single event dated tomorrow also ends the day.
+`WalkTimePassed` every few minutes and on resume, otherwise a walk with a sleeping location never ends.
+`WalkAppOpened` also for each notice while the app is in front, otherwise it goes quiet while somebody is looking at
+the map.
 
 Saving: the path itself is not in the saved state (section 7). After the system has stopped the app, the first
 minute and the 80 m start again. In the tests that costs few notices and none comes twice.
