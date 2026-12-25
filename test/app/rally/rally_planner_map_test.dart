@@ -119,6 +119,9 @@ void main() {
     expect(marks(), <String>['start']);
     expect(dots(), _facts.length);
     expect(zoom(), isNot(city));
+    // Die leere Ebene der Fahne steht oft zuerst, dann lägen die Punkte auf
+    // ihr (P146).
+    expect(map.overlays[tourDotsOverlayId]!.below, tourStopsOverlayId);
 
     planner().next();
     await tester.pump();
