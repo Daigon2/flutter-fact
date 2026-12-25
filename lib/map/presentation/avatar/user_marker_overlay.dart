@@ -477,7 +477,14 @@ class _UserMarkerOverlayState extends ConsumerState<UserMarkerOverlay>
             label: widget.tapLabel,
             excludeSemantics: true,
             child: TapArea(
-              behavior: HitTestBehavior.opaque,
+              // E-954: Ein Tipp gehört der Figur, ein Wischen der Karte
+              // darunter. Bei `opaque` bekäme sie gar nichts. Auf dem iPhone
+              // hilft das nicht: Dort liefert das System die Berührung an die
+              // oberste native Ansicht, also an die WebView, und die Karte
+              // darunter bliebe stehen.
+              behavior: defaultTargetPlatform == TargetPlatform.android
+                  ? HitTestBehavior.translucent
+                  : HitTestBehavior.opaque,
               onTap: onTap,
               child: figure,
             ),
