@@ -80,5 +80,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      # Er liefe sonst neben dem nächsten Bau weiter. Am 25.12.2026 hing der
+      # 47 Minuten statt fünf (E-983).
+      - name: Simulator beenden
+        if: always()
+        run: xcrun simctl shutdown all
+
       - name: Bau für das Gerät, ohne Signatur
+        timeout-minutes: 25
         run: flutter build ios --release --no-codesign

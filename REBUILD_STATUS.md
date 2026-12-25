@@ -6204,6 +6204,7 @@ eine Fundstelle.
 | E-980 | **Dem Entwurf #125 fehlt das Recht auf `erase_photo_person`,** siehe E-968. | 1 | behoben im Entwurf (`8534ab50`), `account_files` nennt jetzt auch die Fotos, nicht live |
 | E-981 | **Wie viel Speicher FACT belegt, ist nie gemessen.** Google setzt ab 15.02.2027 Grenzen. | 3 | offen (P148) |
 | E-982 | **Der iOS-Lauf auf GitHub war grün, zeigte aber nur „FACT konnte nicht starten“.** Beim Bau fehlten die Serverdaten. Gefunden am Bildschirmfoto, kein Test hatte es bemerkt. | 3 | behoben: erfundene Serverdaten im Ablauf, Test hält sie fest. Der neue Lauf zeigt den Startbildschirm |
+| E-983 | **Der iOS-Bau für das Gerät hing auf GitHub 47 Minuten** und brach an der Zeitgrenze ab, sonst dauert er fünf. Vermutlich bremste der weiterlaufende Simulator, belegt ist es nicht. | 4 | Simulator wird vorher beendet, eigene Zeitgrenze von 25 Minuten |
 | E-1000 | **`supabase db reset` auf eine entfernte Datenbank scheitert mittendrin,** weil die Rolle `fact_runtime` noch da ist. Danach fehlt das Schema `app`. | 2 | Abhilfe in `docs/operations/sicherung.md`, nur lokal nachgestellt |
 | E-1001 | **Bilder stecken in keiner Sicherung der Datenbank.** Fehlt die Datei, kommt Fehler 500, neu hochladen hilft vermutlich nicht, weil das Bild einen neuen Namen bekommt. | 3 | Kopierbefehl in `docs/operations/sicherung.md`, zu lösen, bevor Nutzer Fotos hochladen |
 | E-1002 | **OpenSSL verschlüsselt jede Größe, entschlüsselte 2,5 GB aber nicht mehr** (1,5 GB ging). | 4 | `sichern.sh` bricht bei 1,4 GB ab |
