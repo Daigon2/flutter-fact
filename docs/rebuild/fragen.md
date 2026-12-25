@@ -1233,6 +1233,15 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J374 bis J376 Nächtliche Sicherung der Datenbank (P152, J73)
+Skripte und Anleitung sind fertig, eingeschaltet ist nichts: `docs/operations/sicherung.md`.
+- **J374 Wohin mit den Sicherungen?** **Empfehlung:** in ein eigenes privates GitHub-Repository, verschlüsselt und kostenlos.
+  Der Lauf sieht die Daten kurz im Klartext, vielleicht auf einem Rechner in den USA. Soll das nicht sein,
+  bleibt der eigene Rechner, der dann nachts laufen muss.
+- **J375 Wie lange aufheben?** **Empfehlung:** 30 Tage. Die Zahl steht dann auch auf der Seite zum Konto-Löschen.
+- **J376 Wer hat den privaten Schlüssel?** **Empfehlung:** Passwortmanager und ein USB-Stick an einem anderen Ort. Ohne
+  ihn lässt sich keine Sicherung mehr öffnen.
+
 ### J371 bis J373 Skizze der fertigen Touren (P150)
 - **J371 Wo stehen die Touren?** A als Karten über den Themen, B als breite Karte zum Wischen, C als eigene Frage
   davor. **Empfehlung:** A, wer selbst zusammenstellt, tippt genauso oft wie heute.
