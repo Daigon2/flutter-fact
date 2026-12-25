@@ -32,6 +32,7 @@ void main() {
           'then-and-now',
           'comments',
           'ai-guide',
+          'read-anywhere',
         ])
           name: newFeaturesOf(name).single,
       },
@@ -43,6 +44,7 @@ void main() {
         'then-and-now': NewFeature.thenAndNow,
         'comments': NewFeature.comments,
         'ai-guide': NewFeature.aiGuide,
+        'read-anywhere': NewFeature.readAnywhere,
       },
     );
   });

@@ -109,8 +109,9 @@ final class WalkFix {
   String toString() => 'WalkFix(errorInMeters: $errorInMeters)';
 }
 
-/// Eine offene Geschichte: eine, die noch niemand gelesen oder eingesammelt
-/// hat. Was heute schon gemeldet wurde, weiß der Tag selbst (`WalkDay`).
+/// Eine offene Geschichte: eine, die noch nicht eingesammelt ist, ob gelesen
+/// oder nicht. Was heute schon gemeldet wurde, weiß der Tag selbst
+/// (`WalkDay`).
 final class WalkStory {
   /// Erzeugt eine Geschichte.
   const WalkStory({

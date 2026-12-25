@@ -40,7 +40,11 @@ enum NewFeature {
   comments('comments'),
 
   /// Der KI-Guide.
-  aiGuide('ai-guide');
+  aiGuide('ai-guide'),
+
+  /// Jede Geschichte überall ganz lesen und hören. Eingesammelt wird weiter
+  /// nur vor Ort, das prüft der Server.
+  readAnywhere('read-anywhere');
 
   const NewFeature(this.switchName);
 

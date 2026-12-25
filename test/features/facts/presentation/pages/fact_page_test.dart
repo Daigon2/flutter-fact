@@ -177,6 +177,8 @@ void main() {
     // Was der Gast schon gemerkt hat.
     List<FactId> saved = const <FactId>[],
     FactCityPicture? cityPicture,
+    bool readableAnywhere = false,
+    Widget? Function(Fact fact)? conversation,
   }) async {
     useSurface(tester, size: size);
     final GoRouter router = GoRouter(
@@ -200,6 +202,8 @@ void main() {
                   puzzles: puzzles,
                   moderation: moderation,
                   cityPicture: (_) => cityPicture,
+                  readableAnywhere: readableAnywhere,
+                  conversation: conversation,
                 ),
               ),
             ),
@@ -2898,6 +2902,343 @@ void main() {
       );
       expect(find.text('111 m to go.'), findsOneWidget);
     });
+  });
+
+  group('Überall lesen (Schalter read-anywhere)', () {
+    // Entscheidung vom 25.12.2026: jede Geschichte ist überall ganz zu lesen,
+    // eingesammelt wird weiter nur vor Ort. Ohne den Schalter bleibt alles,
+    // wie die Gruppe darüber es festhält.
+    const String extra = 'Der geheime zweite Absatz mit genug Text darin.';
+    const String today = 'Der geheime vierte Absatz mit genug Text darin.';
+    const FactCoordinates glyptothek = FactCoordinates(
+      latitude: 48,
+      longitude: 11,
+    );
+    final DevicePosition away = DevicePosition(
+      latitude: 48.001,
+      longitude: 11,
+      accuracyInMeters: 5,
+      measuredAtUtc: DateTime.utc(2026, 12, 16, 18),
+    );
+
+    testWidgets('aus: fern steht weiter nur der erste Absatz', (tester) async {
+      int calls = 0;
+      await pumpFact(
+        tester,
+        fact: factFixture(coordinates: glyptothek, bodyExtra: extra),
+        userPosition: away,
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        onCollect: () => calls++,
+        conversation: (_) => const Text('GESPRÄCH'),
+      );
+
+      expect(inBody(find.textContaining('Napoleon')), findsOneWidget);
+      expect(find.textContaining('geheime'), findsNothing);
+      expect(find.text(stringsOf().text('fact.showMore')), findsNothing);
+      expect(find.text(stringsOf().text('fact.teaserRest')), findsOneWidget);
+      expect(find.text('GESPRÄCH'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(FactPage.collectButtonKey),
+          matching: find.text('Noch 111 m · Hinlaufen'),
+        ),
+        findsOneWidget,
+      );
+      expect(calls, 0);
+    });
+
+    testWidgets(
+      'an: fern steht der ganze Text, gesammelt wird trotzdem nicht',
+      (tester) async {
+        int calls = 0;
+        final GoRouter router = await pumpFact(
+          tester,
+          fact: factFixture(
+            coordinates: glyptothek,
+            bodyExtra: extra,
+            bodyToday: today,
+          ),
+          userPosition: away,
+          collected: false,
+          gate: FactCollectGate.tooFar,
+          onCollect: () => calls++,
+          readableAnywhere: true,
+        );
+
+        expect(inBody(find.textContaining('Napoleon')), findsOneWidget);
+        await tapShowMore(tester);
+        expect(inBody(find.textContaining('zweite Absatz')), findsOneWidget);
+        expect(inBody(find.textContaining('vierte Absatz')), findsOneWidget);
+        // Der Satz „Den Rest liest du vor Ort.“ stimmte jetzt nicht mehr.
+        expect(find.text(stringsOf().text('fact.teaserRest')), findsNothing);
+        // Nichts sagt, die Geschichte sei schon im Reisebuch.
+        expect(find.byKey(FactPage.discoveredKey), findsNothing);
+
+        // Der Knopf unten bleibt der des fernen Fakts und sammelt nicht.
+        final Finder button = find.byKey(FactPage.collectButtonKey);
+        expect(
+          find.descendant(
+            of: button,
+            matching: find.text('Noch 111 m · Hinlaufen'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('+37'), findsNothing);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(calls, 0);
+        expect(router.state.uri.toString(), '/map');
+      },
+    );
+
+    testWidgets('an: die Hinweiskarte sagt, wo gesammelt wird, und wie weit '
+        'es ist', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(coordinates: glyptothek, bodyExtra: extra),
+        userPosition: away,
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        readableAnywhere: true,
+      );
+
+      final Finder note = find.byKey(FactPage.teaserNoteKey);
+      expect(note, findsOneWidget);
+      expect(
+        find.descendant(
+          of: note,
+          matching: find.text(stringsOf().text('fact.teaserCollect')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: note, matching: find.text('Noch 111 m entfernt.')),
+        findsOneWidget,
+      );
+      // Sie steht unter dem Text und unterbricht ihn nicht.
+      expect(
+        tester.getRect(note).top,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byKey(FactPage.moreToggleKey)).bottom - 0.01,
+        ),
+      );
+      await tapShowMore(tester);
+      expect(
+        tester.getRect(find.byKey(FactPage.teaserNoteKey)).top,
+        greaterThan(tester.getRect(find.textContaining('geheime')).bottom),
+      );
+    });
+
+    testWidgets('an, ohne Ortung: ganzer Text, der Knopf bleibt gesperrt', (
+      tester,
+    ) async {
+      int calls = 0;
+      await pumpFact(
+        tester,
+        fact: factFixture(bodyExtra: extra),
+        collected: false,
+        onCollect: () => calls++,
+        readableAnywhere: true,
+      );
+
+      await tapShowMore(tester);
+      expect(find.textContaining('geheime'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(FactPage.teaserNoteKey),
+          matching: find.text(stringsOf().text('fact.teaserNoGps')),
+        ),
+        findsOneWidget,
+      );
+      final Finder button = find.byKey(FactPage.collectButtonKey);
+      expect(
+        tester.getSemantics(button),
+        isSemantics(isButton: true, isEnabled: false, hasEnabledState: true),
+      );
+      await tester.ensureVisible(button);
+      await tester.tap(button, warnIfMissed: false);
+      await tester.pump();
+      expect(calls, 0);
+    });
+
+    testWidgets('an, englisch: englischer Hinweis zum Sammeln, kein Satz '
+        'zum Rest', (tester) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(coordinates: glyptothek, bodyExtra: extra),
+        userPosition: away,
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        language: AppLanguage.en,
+        readableAnywhere: true,
+      );
+
+      expect(find.text('Show more'), findsOneWidget);
+      expect(
+        find.text('You can read the rest once you’re there.'),
+        findsNothing,
+      );
+      expect(
+        find.text('You can collect this story once you’re there.'),
+        findsOneWidget,
+      );
+      expect(find.text('111 m to go.'), findsOneWidget);
+      expect(find.text('111 m away · Walk there'), findsOneWidget);
+    });
+
+    testWidgets('an: der Vorlesen-Knopf liest fern die ganze Geschichte', (
+      tester,
+    ) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          title: 'Titel',
+          body: 'Erster Absatz',
+          bodyExtra: extra,
+        ),
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        speech: speech,
+        readableAnywhere: true,
+      );
+
+      await tester.tap(find.byKey(FactPage.listenKey));
+      await tester.pump();
+
+      expect(speech.spoken.single, contains('geheime zweite Absatz'));
+      expect(
+        speech.spoken.single,
+        isNot(contains(stringsOf().text('audio.teaserRest'))),
+      );
+    });
+
+    testWidgets('an: auch das Vorlesen von selbst', (tester) async {
+      final RecordingSpeechService speech = RecordingSpeechService();
+      addTearDown(speech.close);
+      await pumpFact(
+        tester,
+        fact: factFixture(
+          title: 'Titel',
+          body: 'Erster Absatz',
+          bodyExtra: extra,
+        ),
+        collected: false,
+        speech: speech,
+        audioMode: true,
+        readableAnywhere: true,
+      );
+
+      expect(speech.spoken.single, contains('geheime zweite Absatz'));
+    });
+
+    testWidgets('an: Rätsel gibt es weiter erst nach dem Sammeln', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(bodyExtra: extra),
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        puzzles: const Text('RÄTSEL'),
+        readableAnywhere: true,
+      );
+
+      expect(find.text('RÄTSEL'), findsNothing);
+    });
+
+    testWidgets('an: das Gespräch steht da, wo der ganze Text steht', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(bodyExtra: extra),
+        collected: false,
+        gate: FactCollectGate.tooFar,
+        conversation: (_) => const Text('GESPRÄCH'),
+        readableAnywhere: true,
+      );
+
+      expect(find.text('GESPRÄCH'), findsOneWidget);
+    });
+
+    for (final FactCollectGate gate in <FactCollectGate>[
+      FactCollectGate.collectable,
+      FactCollectGate.gpsTooInaccurate,
+      FactCollectGate.tooFast,
+    ]) {
+      testWidgets('an, vor Ort (${gate.name}): keine Hinweiskarte, wie ohne '
+          'Schalter', (tester) async {
+        await pumpFact(
+          tester,
+          fact: factFixture(bodyExtra: extra),
+          collected: false,
+          gate: gate,
+          readableAnywhere: true,
+        );
+
+        expect(find.byKey(FactPage.teaserNoteKey), findsNothing);
+        await tapShowMore(tester);
+        expect(find.textContaining('geheime'), findsOneWidget);
+      });
+    }
+
+    testWidgets('an, gesammelt: keine Hinweiskarte, kein Knopf', (
+      tester,
+    ) async {
+      await pumpFact(
+        tester,
+        fact: factFixture(bodyExtra: extra),
+        gate: FactCollectGate.tooFar,
+        readableAnywhere: true,
+      );
+
+      expect(find.byKey(FactPage.teaserNoteKey), findsNothing);
+      expect(find.byKey(FactPage.collectButtonKey), findsNothing);
+      expect(find.text(stringsOf().text('fact.inTravelBook')), findsOneWidget);
+    });
+
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('an, doppelte Schrift auf 320 Pixeln (${language.code}): '
+          'nichts läuft über', (tester) async {
+        useTextScale(tester, 2);
+        useStatusBar(tester);
+        await pumpFact(
+          tester,
+          fact: factFixture(coordinates: glyptothek, bodyExtra: extra),
+          userPosition: away,
+          collected: false,
+          gate: FactCollectGate.tooFar,
+          language: language,
+          size: const Size(320, 640),
+          readableAnywhere: true,
+        );
+        final Finder more = find.byKey(FactPage.moreToggleKey);
+        await tester.ensureVisible(more);
+        await tester.pumpAndSettle();
+        await tester.tap(more);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(FactPage.teaserNoteKey), findsOneWidget);
+        for (final (RenderParagraph paragraph, Rect rect) in paragraphs(
+          tester,
+        )) {
+          expect(
+            rect.left,
+            greaterThanOrEqualTo(-0.01),
+            reason: paragraph.text.toPlainText(),
+          );
+          expect(
+            rect.right,
+            lessThanOrEqualTo(320.01),
+            reason: paragraph.text.toPlainText(),
+          );
+        }
+      });
+    }
   });
 
   group('Ehrliche Münzanzeige', () {

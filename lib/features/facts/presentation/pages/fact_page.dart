@@ -71,6 +71,11 @@ import 'package:go_router/go_router.dart';
 /// derselben Regel wie die Karte. Der einzige Einstieg liegt weiter hinter
 /// dem Sammeln (`FactRoute` in `app/routing/app_routes.dart`).
 ///
+/// **Seit dem 25.12.2026 ist entschieden, dass sich das ändert:** jede
+/// Geschichte soll überall ganz zu lesen sein, eingesammelt wird weiter nur
+/// vor Ort. Das steht hinter [FactPage.readableAnywhere] und ist ab Werk aus;
+/// solange gilt die Regel oben unverändert.
+///
 /// ## Was hier bewusst fehlt, jedes mit seinem Auslöser
 ///
 /// * **Damals/Heute** (`:701-715`). Schritt 24, braucht die
@@ -106,6 +111,7 @@ class FactPage extends ConsumerStatefulWidget {
   const FactPage({
     required this.factId,
     required this.collectGate,
+    this.readableAnywhere = false,
     required this.collectReward,
     this.collectWithoutCoins = false,
     required this.onCollect,
@@ -337,6 +343,14 @@ class FactPage extends ConsumerStatefulWidget {
   /// Kompositions-Adapter. Sie entscheidet über Lesen oder Anreißer und über
   /// den Knopf unten, siehe [FactCollectGate].
   final FactCollectGate collectGate;
+
+  /// Ob der ganze Text aus jeder Entfernung zu lesen und zu hören ist.
+  ///
+  /// Von außen, weil die Akte ihren Schalter nicht kennt (`read-anywhere` in
+  /// `app/new_features/new_features.dart`). Ab Werk aus: dann steht fern nur
+  /// der erste Absatz. Am Sammeln ändert er nichts, der Knopf unten und die
+  /// Rätsel folgen weiter allein [collectGate] und der Sammlung.
+  final bool readableAnywhere;
 
   /// Was der Sammelknopf verspricht, die Regel `discover` des Servers.
   final FactCollectReward collectReward;
@@ -638,7 +652,8 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   /// Liest vor, was auf dem Bildschirm zu lesen ist: fern nur Titel und erster
-  /// Absatz (G15). Text, Sprache und Stimme wählt [FactSpeechNotifier.read].
+  /// Absatz (G15), mit [FactPage.readableAnywhere] auch dort alles. Text,
+  /// Sprache und Stimme wählt [FactSpeechNotifier.read].
   void _speak(Fact fact) => reportDetached(
     ref
         .read(factSpeechProvider.notifier)
@@ -649,8 +664,10 @@ class _FactPageState extends ConsumerState<FactPage> {
     origin: 'facts.speech.speak',
   );
 
-  /// `canReadAll` aus `screen-fact.jsx:262`: gesammelt oder vor Ort.
-  bool _canReadAll(bool collected) => collected || widget.collectGate.onSite;
+  /// `canReadAll` aus `screen-fact.jsx:262`: gesammelt oder vor Ort. Mit
+  /// [FactPage.readableAnywhere] immer.
+  bool _canReadAll(bool collected) =>
+      widget.readableAnywhere || collected || widget.collectGate.onSite;
 
   @override
   Widget build(BuildContext context) {
@@ -1709,6 +1726,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                 language,
                 sources.length,
                 canReadAll: canReadAll,
+                isAway: !collected && !widget.collectGate.onSite,
               ),
             ),
             if (collected) _inTravelBookLine(palette, strings),
@@ -2005,6 +2023,11 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// weiteren drei kommen weder als Text noch als Knopf in den Baum; ein
   /// eingeklappter, aber vorhandener Absatz wäre für einen Bildschirmleser
   /// trotzdem lesbar.
+  ///
+  /// **Mit [FactPage.readableAnywhere] steht auch fern alles da.** Dann
+  /// ([isAway], weder gesammelt noch vor Ort) folgt unter dem Text dieselbe
+  /// Hinweiskarte mit `fact.teaserCollect`: der Satz zum Rest stimmte nicht
+  /// mehr, der zum Sammeln und die Entfernung stimmen weiter.
   List<Widget> _body(
     Fact fact,
     FactText content,
@@ -2014,6 +2037,7 @@ class _FactPageState extends ConsumerState<FactPage> {
     AppLanguage language,
     int sourceCount, {
     required bool canReadAll,
+    required bool isAway,
   }) {
     // `['text2', 'text3', 'text4'].filter(isRealProse)`, `:586-588`: seit
     // Oktober zählen `text3` und `text4` auch dann, wenn `text2` fehlt oder
@@ -2042,23 +2066,27 @@ class _FactPageState extends ConsumerState<FactPage> {
       );
       return widgets;
     }
-    if (more.isEmpty) {
-      return widgets;
-    }
-    if (_showMore) {
-      for (final String part in more) {
-        widgets.add(_paragraph(part, palette, sourceCount));
+    if (more.isNotEmpty) {
+      if (_showMore) {
+        for (final String part in more) {
+          widgets.add(_paragraph(part, palette, sourceCount));
+        }
       }
+      widgets.add(_moreToggle(look, palette, strings));
     }
-    widgets.add(_moreToggle(look, palette, strings));
+    if (isAway) {
+      widgets.add(
+        _teaserNote(fact, look, palette, strings, language, hasMore: false),
+      );
+    }
     return widgets;
   }
 
   /// Die Hinweiskarte des fernen Fakts, `:593-609`.
   ///
-  /// Überschrift `fact.teaserRest`, wenn es noch mehr zu lesen gäbe, sonst
-  /// `fact.teaserCollect`; darunter die Entfernung oder die Bitte, den
-  /// Standort einzuschalten. Der Weg mit Ortung, der Ort ohne.
+  /// Überschrift `fact.teaserRest`, wenn es vor Ort noch mehr zu lesen gäbe
+  /// ([hasMore]), sonst `fact.teaserCollect`; darunter die Entfernung oder
+  /// die Bitte, den Standort einzuschalten. Der Weg mit Ortung, der Ort ohne.
   Widget _teaserNote(
     Fact fact,
     FactCategory look,

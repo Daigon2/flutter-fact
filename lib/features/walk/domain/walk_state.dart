@@ -138,11 +138,11 @@ final class WalkState {
           : this,
     ),
     WalkAppOpened() => _silent(_reacted()),
+    // Lesen ist eine Reaktion und wird am Eintrag des Tages vermerkt. Offen
+    // bleibt die Geschichte, und das Ziel bleibt sie auch: Erledigt ist erst,
+    // was eingesammelt ist.
     WalkStoryRead(:final int storyId) => _silent(
-      _with(
-        day: day.withRead(storyId),
-        walk: _walk?._with(unanswered: 0)._read(storyId),
-      ),
+      _reacted()._with(day: day.withRead(storyId)),
     ),
     WalkStoryCollected(:final int storyId) => _silent(
       _with(day: day.withCollected(storyId), walk: _walk?._collected(storyId)),
@@ -343,12 +343,7 @@ final class _Walk {
   _Walk _approaching(DateTime at, {WalkPosition? here}) =>
       _headingFor(approach?.after(at, here: here));
 
-  /// Wer [storyId] gelesen hat, sucht sie nicht mehr. Eine gemeldete bleibt
-  /// das Ziel, bis er da ist: Gelesen wird auch auf dem Weg dorthin.
-  _Walk _read(int storyId) =>
-      _aiming(nextId == storyId ? null : nextId, approach);
-
-  /// Wer [storyId] eingesammelt hat, war da.
+  /// Wer [storyId] eingesammelt hat, war da. Nur das erledigt eine Geschichte.
   _Walk _collected(int storyId) => _aiming(
     nextId == storyId ? null : nextId,
     approach?.story.id == storyId ? null : approach,
