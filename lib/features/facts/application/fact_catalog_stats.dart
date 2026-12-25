@@ -28,8 +28,10 @@ final class FactCatalogStats {
   ///
   /// ## Welche Fakten zählen
   ///
-  /// Wie in der PWA: keine eigenen (`is_user_created`), keine ungeprüften
-  /// (`_pending`, hier `isApproved == false`) und nur solche mit Koordinate.
+  /// Wie in der PWA keine ungeprüften (`_pending`, hier
+  /// `isApproved == false`) und nur solche mit Koordinate. Anders als dort
+  /// zählen auch Geschichten von Nutzern: Karte und Reisebuch zeigen sie, und
+  /// das Städte-Blatt nannte sonst eine kleinere Zahl (E-1016).
   /// Die View `public.facts` liefert ohnehin nur veröffentlichte Fakten aus
   /// Städten mit Status `live`; die Regel bleibt trotzdem hier, weil der
   /// Vertrag des Repositorys das nicht verspricht.
@@ -70,8 +72,7 @@ final class FactCatalogStats {
   ///
   /// Auch das Städte-Blatt (P42) zählt damit: zwei Auswahlen ergäben zwei
   /// verschiedene Zahlen für dieselbe Stadt.
-  static bool counts(Fact fact) =>
-      !fact.isUserCreated && fact.isApproved && fact.hasLocation;
+  static bool counts(Fact fact) => fact.isApproved && fact.hasLocation;
 
   /// Anzahl der gezählten Fakten.
   final int factCount;

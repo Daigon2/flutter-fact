@@ -6208,6 +6208,13 @@ eine Fundstelle.
 | E-1000 | **`supabase db reset` auf eine entfernte Datenbank scheitert mittendrin,** weil die Rolle `fact_runtime` noch da ist. Danach fehlt das Schema `app`. | 2 | Abhilfe in `docs/operations/sicherung.md`, nur lokal nachgestellt |
 | E-1001 | **Bilder stecken in keiner Sicherung der Datenbank.** Fehlt die Datei, kommt Fehler 500, neu hochladen hilft vermutlich nicht, weil das Bild einen neuen Namen bekommt. | 3 | Kopierbefehl in `docs/operations/sicherung.md`, zu lösen, bevor Nutzer Fotos hochladen |
 | E-1002 | **OpenSSL verschlüsselt jede Größe, entschlüsselte 2,5 GB aber nicht mehr** (1,5 GB ging). | 4 | `sichern.sh` bricht bei 1,4 GB ab |
+| E-1010 | **Esc tat unter Android nichts, bis man Tab drückte oder in ein Textfeld tippte.** Im Fenster hatte nichts den Fokus. | 3 | behoben (P153), am Emulator geprüft, kein automatischer Test |
+| E-1011 | **Beim Schreiben einer Geschichte gingen Buchstaben verloren,** sobald die vierte Zeile begann: Flutter baute das Textfeld neu auf. | 2 | behoben mit Test (P153) |
+| E-1012 | **Beim Abmelden meldete die App einen folgenlosen Absturz,** weil die Karte mitten im Vorgang verschwand. | 3 | behoben mit Test (P153) |
+| E-1013 | **Das Zeichen „Inschrift“ war im Rätselkopf ein leeres weißes Kästchen,** die Ziffern lagen hell auf hell. | 4 | behoben (P153), Test für alle Zeichen (J377) |
+| E-1014 | **Das Mausrad zoomt die Karte unter Android nicht.** | 4 | offen, betrifft nur Geräte mit Maus |
+| E-1015 | **„Verfasser blockieren“ steht auch an Geschichten gelöschter Konten.** Die App kann das nicht erkennen, der Server sagt nur, ob ein Name dabeisteht. | 4 | offen (J378, D129) |
+| E-1016 | **Das Städte-Blatt nannte weniger Geschichten als das Reisebuch,** weil es die von Nutzern wegließ. | 4 | behoben (P153, J379), Startbildschirm zählt ebenso |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |

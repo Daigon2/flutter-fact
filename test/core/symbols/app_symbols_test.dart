@@ -69,6 +69,40 @@ void main() {
     });
   }
 
+  // E-1013: Die Ziffern der Steintafel lagen hell auf hellem Grund, im roten
+  // Rätselkopf blieb ein leeres weißes Kästchen.
+  test('einfarbig wird kein Zeichen zum vollen Kasten', () async {
+    final List<String> boxes = <String>[];
+    for (final AppSymbol symbol in all) {
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      paintSymbol(
+        Canvas(recorder),
+        symbol,
+        center: const Offset(24, 24),
+        size: 48,
+        colors: SymbolColors.ink(Colors.white),
+      );
+      final ui.Image image = await recorder.endRecording().toImage(48, 48);
+      final Uint8List rgba = (await image.toByteData())!.buffer.asUint8List();
+      Rect? bounds;
+      int solid = 0;
+      for (int at = 0; at < 48 * 48; at++) {
+        final int alpha = rgba[at * 4 + 3];
+        if (alpha > 40) {
+          final Rect dot = Rect.fromLTWH(at % 48.0, at ~/ 48 * 1.0, 1, 1);
+          bounds = bounds?.expandToInclude(dot) ?? dot;
+        }
+        if (alpha > 230) {
+          solid++;
+        }
+      }
+      if (solid / (bounds!.width * bounds.height) > 0.85) {
+        boxes.add(symbol.name);
+      }
+    }
+    expect(boxes, isEmpty);
+  });
+
   group('der Pfadleser', () {
     test('kennt Linien, Kurven und Bögen', () {
       expect(
