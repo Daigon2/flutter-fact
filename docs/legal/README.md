@@ -16,9 +16,9 @@ selbst an, ohne Website-Adresse (`docs/rebuild/p83-pflichtangaben.md`); die
 | Hilfe und Kontakt | `support.de.md` | `support.en.md` |
 | Konto löschen | `konto-loeschen.de.md` | `delete-account.en.md` |
 
-Die deutsche Fassung ist jeweils der Bezugstext. `docs/store/konto-loeschen.md`
-bleibt die Vorlage für den späteren Ablauf in der App; die Löschseite hier
-beschreibt den heutigen Weg per E-Mail.
+Die deutsche Fassung ist jeweils der Bezugstext. Die Löschseite beschreibt seit dem
+24.12.2026 den Weg in der App und als zweiten den per E-Mail (P79). Sie löst
+`docs/store/konto-loeschen.md` ab und stimmt erst, wenn P79 live ist.
 
 ## Platzhalter
 
@@ -69,15 +69,17 @@ Datenbank wurde nicht angesehen.
 | Gerätespeicher | Schlüssel `fact_*` in `lib/**/key_value_*_store.dart`; Trennung je Konto `storageKeyFor` |
 | Keine Analyse, keine Werbung | `pubspec.yaml` ohne Analyse-Paket; `lib/services/diagnostics/` schreibt nur auf die Konsole |
 | Absturzberichte ohne Konto, Gerätekennung, Mail und Koordinaten; ohne DSN aus | `lib/services/crash_reporting/`, `docs/rebuild/p88-absturzberichte.md` (P88) |
-| Löschen per E-Mail, ein Monat | `lib/services/links/legal_links.dart`, `profil.deleteByMail*` in `lib/core/localization/app_strings_supplement.dart:589-596`; J67, J72 |
+| Löschen in der App: sofort geschlossen, Rest meist in einer Stunde, Wahl für die Geschichten, Passwort | `supabase/migrations/20261223119000_account_deletion.sql`, `supabase/functions/delete-account/`, `lib/app/account/account_deletion.dart`; J346 |
+| Was gelöscht wird und was bleibt | `private.erase_closed_account` in derselben Migration, geprüft Zeile für Zeile in `supabase/tests/database/99_konto_loeschen_weg.test.sql` |
+| Löschen per E-Mail, ein Monat, Rückfrage an die Adresse des Kontos | `docs/operations/konto-loeschen-von-hand.md`, `lib/services/links/legal_links.dart`, `profil.deleteByMail*` in `lib/core/localization/app_strings_supplement.dart`; J67, J72 |
 | Mindestalter 16 | J69, P90 |
 | Betreiber, Website, Support-Adresse | J70, J71 |
 | Melden und Blockieren | gebaut in P84 (`docs/rebuild/p84-melden-blockieren.md`), Server live seit 23.12.2026; was gespeichert wird und wer es sieht: `app.content_reports`, `app.user_blocks`, `list_open_reports` ohne Meldenden in `20261222120000_report_block.sql`; Absatz in Datenschutz 5 und Zeile auf der Löschseite seit P85 (E-256) |
 
 ## Offene Punkte `[PRÜFEN]`
 
-Gezählt über alle zehn Seiten: 118 Stellen, 59 je Sprache (Datenschutz 29,
-Bedingungen 15, Hilfe 5, Impressum 5, Löschseite 5; Stand nach P95, mit den
+Gezählt über alle zehn Seiten: 112 Stellen, 56 je Sprache (Datenschutz 29,
+Bedingungen 14, Hilfe 5, Impressum 5, Löschseite 3; Stand nach P79, mit den
 Stellen zu Sentry aus P88, zur Adresssuche aus P107, zu openrouteservice aus P41
 und P109 und zum Namen an der Geschichte aus P111, ohne die zu Wikimedia). Inhaltlich
 sind es diese:
@@ -88,9 +90,8 @@ sind es diese:
    Erklärung sagt „EU“; das muss im Dashboard stimmen. Dazu Vertragspartner und
    Auftragsverarbeitungsvertrag.
 2. **Mailanbieter** (J76) mit Sitz, Serverstandort und Vertrag.
-3. **Löschweg** (P79, D10, J67): Die Löschseite verspricht einen Monat. Heute
-   kann das Team ein fremdes Konto nicht löschen (E-209). Was bleibt
-   (veröffentlichte Geschichten ohne Person), hängt am neuen Weg.
+3. **Löschweg** (P79): Die Löschseite erst veröffentlichen, wenn die Migration, die
+   Function und der stündliche Lauf live sind und ein Testkonto gelöscht wurde.
 4. **Fristen** für Sicherungen, Server- und Anmeldeprotokolle (J73, D10) und
    Support-Mails.
 5. **Melden und Blockieren** (P84): Abschnitt 9 der Bedingungen und der

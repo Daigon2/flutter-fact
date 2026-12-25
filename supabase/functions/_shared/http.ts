@@ -25,9 +25,15 @@ const STATUS = {
   not_allowed: 401,
   /** No account, or its session is over. */
   sign_in_required: 401,
+  /** The session is over or began too long ago for something that cannot be undone. */
+  recent_sign_in_required: 401,
+  /** Signed in without an account of their own. */
+  guest: 403,
   /** The person has not agreed to the current wording. */
   consent_required: 403,
   method_not_allowed: 405,
+  /** The account still has a role in the team. */
+  active_role: 409,
   /** The person has not collected this fact. */
   not_collected: 409,
   /** There is no valid sheet for this fact. */
@@ -70,7 +76,7 @@ const MAX_QUESTION_BYTES = 2048;
 
 /**
  * Wraps `answer` into a request handler. It gets the request as well, for its
- * headers; the body has been read by then.
+ * headers; the body has been read by then. A `Response` it returns is sent as it is.
  *
  * There are deliberately no CORS headers, because the app is no browser. That
  * is no protection to rely on: the gateway of the local stack adds its own.
@@ -88,7 +94,8 @@ export function handlerFor(
       if (!publishableKeys(setup.env).has(request.headers.get('apikey') ?? '')) {
         throw new Refusal('not_allowed');
       }
-      return reply(await answer(await readQuestion(request, maxBytes), request), 200);
+      const result = await answer(await readQuestion(request, maxBytes), request);
+      return result instanceof Response ? result : reply(result, 200);
     } catch (error) {
       // Anything unexpected looks like provider trouble. Its message could hold
       // a position or a search text, so it goes nowhere.
@@ -100,7 +107,7 @@ export function handlerFor(
   };
 }
 
-function reply(body: unknown, status: number): Response {
+export function reply(body: unknown, status: number): Response {
   return Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 }
 

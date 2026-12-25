@@ -3,35 +3,40 @@
 > **Draft (P89), as of 22.12.2026.** For review by Janek Postpischil, do not
 > publish. Every `[PRÜFEN: …]` marks a point that is not proven or depends on an
 > open decision. Sources in `docs/legal/README.md`. The German version is the
-> reference text. This page describes today's state: deletion by email (P73,
-> J72). The in-app steps from `docs/store/konto-loeschen.md` are added only once
-> `inAppAccountDeletionLive` is `true`. The page must not go online until the
-> team can actually delete someone else's account (J67, D10, E-209).
+> reference text. The page is correct once the deletion path from P79 is live
+> (`docs/rebuild/p79-vorschlag-konto-loeschen.md`) and must not go online before.
 
-This page is for the **FACT** app by **Janek Postpischil**. You can have your
-account deleted at any time, also without the app.
+This page is for the **FACT** app by **Janek Postpischil**. You can delete your
+account yourself in the app at any time, or by email without the app.
 
-## How it works
+## In the app
+
+1. Open FACT and sign in to the account you want to delete.
+2. Tap **Profile**, then **Legal & account** and **Delete account**.
+3. Read what will be deleted. If you have published stories, choose here whether
+   they should go too.
+4. Confirm that nobody can bring the account back, and enter your password.
+5. Tap **Delete for good**.
+
+Your account is closed right away: your name and rank disappear, and nobody can
+sign in any more. Usually everything else is deleted in the same moment. If a step
+fails, our server does it later, usually within an hour and within one month at
+the latest. There is nothing left for you to do.
+
+If you have editor rights in FACT, the team has to remove them first.
+
+## Without the app
 
 Send an email to **support@fact-guide.com** with the subject "Delete account".
-Please send it from the email address you use to sign in to FACT, and include
-your username if you know it.
+Tell us the email address you use to sign in to FACT, and whether your published
+stories should go too.
 
-In the app, **Profile**, then **Legal & account** and **Delete account** opens
-a prepared email.
-
-We delete your account within one month and let you know once it is done. If
-the email does not come from your account's address, we will check with you
-before deleting anything. [PRÜFEN: proof if the address is no longer reachable
-(J67)]
-
-If you have editor rights in FACT, we remove them first and then delete the
-account.
+We then check with you at the address stored in your account, even if your email
+already came from there. Senders can be faked, and a deleted account cannot be
+brought back. Once you confirm there, we delete the account within one month and
+let you know. [PRÜFEN: proof if the address is no longer reachable (J67)]
 
 ## What is deleted
-
-[PRÜFEN: the list depends on the new deletion path (P79, D10); it follows the
-table inventory in `docs/rebuild/p14-konto-loeschen.md`.]
 
 - your login: email address, password, sessions and the sign-in log containing
   your address
@@ -51,22 +56,31 @@ account back.
 
 ## What is kept
 
-**Published stories.** If we published a story of yours, it stays in FACT,
-because other people have already collected it. We remove every link to you,
-including in earlier versions. We do not change the text itself. If your name
-is in it, write to us.
+**Published stories.** You decide when you delete your account. If you leave them,
+other people can still read them, but without your name. In our database, a random
+number stays attached to the story. It used to belong to your account and no longer
+leads to a name or an address. We do not change the text itself. If your name is in
+it, write to us.
+
+If you want them removed, we delete the text, sources and location, including in
+earlier versions. What remains is an empty entry, so that other people keep the
+coins they earned for collecting it.
 
 **Editorial work.** If you reviewed or published stories for the editorial
-team, the record that this happened stays, but not who did it.
+team, the record that this happened stays. Instead of your name it only shows the
+number.
+
+**The record of the deletion.** We note when the account with this number was
+closed and deleted. That lets us delete it again if we ever have to restore an
+older backup.
 
 **Backups and logs.** Your account may still exist in database backups until
 they are overwritten after [BACKUP-FRIST]. Technical logs kept by our server
 provider may contain your email address for up to [PROTOKOLL-FRIST]. We do not
-use either to restore your account. [PRÜFEN: periods (J73, D10); handling of
-deleted accounts when a backup is restored]
+use either to restore your account. [PRÜFEN: periods (J73, D77)]
 
-**Our email exchange with you.** We keep your deletion request and our
-confirmation as a record. [PRÜFEN: period, for example three years under
+**Our email exchange with you.** If you ask us by email, we keep your request and
+our confirmation as a record. [PRÜFEN: period, for example three years under
 Section 195 BGB]
 
 **On your device.** Your guest collection, language, text size and whether you

@@ -1,4 +1,4 @@
--- Konto löschen in der App ist nicht ausgerollt (P91, Dairen D10).
+-- Vom ersten Weg, ein Konto zu löschen, ist nichts übrig (P91, Dairen D10).
 --
 -- Bis 21.12.2026 stand hier der Test für delete_my_account (P14). Dairen hat
 -- diesen Weg für die Produktion abgelehnt: er löschte direkt in auth.*, umging
@@ -6,7 +6,7 @@
 -- Weil keine der Dateien je live war, ist 20261216120000_delete_account.sql
 -- leer und 20261216130000_puzzle_hints.sql ohne den Löschteil. Dieser Test
 -- hält fest, dass davon nichts übrig ist und alle Wächter wieder für jeden
--- gelten. Den neuen Weg über die Admin-API baut P79 nach Dairens Vertrag.
+-- gelten. Den Weg über die Admin-API prüft 99_konto_loeschen_weg (P79).
 --
 -- Braucht keine Testdaten. Alles verschwindet mit dem rollback.
 
@@ -45,8 +45,8 @@ select col_not_null('private', 'fact_revisions', 'published_by', 'eine Fassung n
 select col_not_null('app', 'daily_stories', 'created_by', 'eine Tagesgeschichte nennt weiter ihre Verfasserin');
 select col_not_null('app', 'daily_story_versions', 'created_by', 'ihre Fassungen auch');
 select col_not_null('app', 'daily_schedule', 'planned_by', 'und der Plan, wer ihn gemacht hat');
--- Jeder Verweis auf ein Konto bleibt „on delete restrict“. Ein Löschen im
--- Dashboard scheitert also laut, statt Daten still liegen zu lassen (J67).
+-- Jeder Verweis auf ein Konto bleibt „on delete restrict“. Dass das Dashboard
+-- keinen Login löscht, dessen Daten noch da sind (J67), prüft P79 am Trigger.
 select is_empty($$ select c.conrelid::regclass, c.conname from pg_constraint c join pg_namespace n on n.oid = c.connamespace
     where c.contype = 'f' and n.nspname in ('app', 'private') and c.confrelid in ('app.profiles'::regclass, 'auth.users'::regclass)
       and c.confdeltype <> 'r' $$,

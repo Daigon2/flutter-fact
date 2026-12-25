@@ -100,6 +100,10 @@ const String resetLinkInvalidKey = 'auth.resetLink.invalid';
 /// (P74, PKCE). Wortlaut vorläufig.
 const String resetLinkOtherDeviceKey = 'auth.resetLink.otherDevice';
 
+/// Schlüssel für ein geschlossenes Konto, das gerade gelöscht wird (P79). Die
+/// PWA kennt den Fall nicht.
+const String authAccountClosedKey = 'login.errAccountClosed';
+
 /// Der i18n-Schlüssel, der [error] dem Nutzer erklärt.
 ///
 /// Nimmt bewusst `Object` und nicht [AuthFailure]: im Fehlerkanal der
@@ -130,6 +134,7 @@ String authFailureTextKey(Object error) {
     AuthResetLinkOtherDevice() => resetLinkOtherDeviceKey,
     AuthInvalidCredentials() => authInvalidLoginKey,
     AuthEmailNotConfirmed() => authEmailNotConfirmedKey,
+    AuthAccountClosed() => authAccountClosedKey,
     AuthEmailAlreadyRegistered() => authAlreadyRegisteredKey,
     AuthPasswordRejected() => authPasswordRejectedKey,
     AuthRateLimited() => authRateLimitKey,
