@@ -10,12 +10,27 @@ points in section 1; the questions J354 to J358 in `fragen.md` are still open. T
 2. Whoever was really there may read and collect until midnight, with coins, even when tapping late.
 3. Android may work differently from iPhone.
 4. The feature is part of the first store release (E15).
+5. Locking the phone is the normal case on both systems. There is no mode with a black screen.
+6. The walk is free, without a fixed route. There is always one destination, the closest story the user has
+   not seen yet, with the walking route to it. It changes as the user walks.
+7. The phone vibrates only on arrival, never for a turn or a change of destination.
+8. Every story counts. FACT does not pick "worthwhile" ones, only the user can know that.
+9. Whoever opens stories keeps getting them. After about five notifications in a row without any reaction the
+   phone stops vibrating and the stories are collected quietly. One tap turns it back on.
+10. All notified stories stay in a list, and in the evening FACT reminds once, quietly.
+
+Proposed, not confirmed by Janek yet: one consent in the introduction, after which a walk starts by itself
+while the app is open; "quiet for today" on each notification; stories stay readable after midnight and only
+the coins end.
 
 ## 2. What the user sees
 
 One tap on the map starts a walk, without choices before it. The phone goes into the pocket and vibrates
-shortly before a story. Tapping opens the full story. The walk ends by button, four hours after the app was
-last opened (iPhone two at first), or below 15 % battery. If the system stops it, a notification says so.
+shortly before a story. Tapping opens the full story. The lock screen shows the current destination without a
+sound: place, rounded distance, street. No "left" or "right": in a calculation it was correct only 61 % of the
+time. Tapping it opens the map with the route. The walk ends by button, at midnight, after three hours of sitting
+still (proposal), or below 15 % battery. While the user sits in a café the location sleeps and wakes on movement.
+If the system stops the walk, a notification says so.
 
 Only one thing runs at a time: walk, guided tour, hunt or rally.
 
@@ -26,15 +41,19 @@ error, nobody has walked them yet.
 
 | Rule | Value |
 |---|---|
-| Pause after each notification | 3 minutes, before a special story 1 minute |
+| Pause after each notification | none, since every story counts (decided 25.12.2026) |
 | Before the place | at most 45 seconds ahead, if the path passes within 30 m; below 20 m always |
 | Only while moving | at least 80 m in the last 2 minutes |
 | Walk for a minute first | at the start and after a ride (from 9 km/h) |
-| Each spot once per walk, with its best story | within 40 m |
+| Each spot once per walk | within 40 m; several stories at one spot give one notification |
+| Quiet | after 5 in a row without a tap or opening the app; the number has to be tested with people |
 | Uncertain fixes do not count | error above 50 m; a jump only after three fixes in a row |
 
-The result: about 13 notifications an hour in the old town and 7 on all walks. The longest silence comes from
-missing places, not from the pause.
+The result without a pause: about 21 notifications an hour in the old town and 8 to 9 on all walks (with the
+former pause of 3 minutes 13 and 7). The longest silence comes from missing places.
+
+"Closest" needs damping, otherwise the destination jumps about 40 times an hour in the city centre. The pill
+"next story" in today's app has no damping either (`pickNextFact`).
 
 The decision is one pure Dart function without Flutter, tested with recorded walks. It belongs to a feature of
 its own and reaches location, notifications and stories through ports.
@@ -45,7 +64,8 @@ its own and reaches location, notifications and stories through ports.
 |---|---|---|
 | Package | `flutter_local_notifications`, behind a port | yes |
 | iOS | background mode `location` with "while in use", a small Swift module for the session | yes |
-| Android | the app stays open with a black screen, a small Kotlin part; the back button only sends the app to the background | yes, for the start |
+| Android | a location service in Kotlin that keeps running while the phone is locked, with the current destination, its distance and the route to it. No spoken or vibrating turn directions. Which use case to declare has to be cleared with Google first | yes |
+| Walking routes on the device | a footpath network per city, shipped with the city data, see section 9 | yes |
 | Location | one shared stream for map and walk instead of two subscriptions | yes |
 | Collecting late | a second way next to `collect_fact`, see section 5 | yes |
 | D125 | field per story: normal, serious, serious without notification | yes |
@@ -95,3 +115,18 @@ release, because "never in the background" is no longer true.
 What the test app taught for the build: location belongs into a Kotlin service of its own; old notifications are
 withdrawn, because Android stacks them and one tap removed them all; collapsed, only about 45 characters are visible;
 geofencing alone reported none of 26 places on the emulator, which could not test it fairly.
+
+## 9. Walking routes on the device (proposal)
+
+A new route at every change of destination cannot come from openrouteservice: 1,000 people walking for two hours
+with 20 requests an hour are 40,000 requests, the free plan has about 2,000 a day for everybody together.
+
+Measured with a test network of the inner city of Munich (21.6 km², 498 km of paths, 6,408 nodes): 68 KB
+compressed, a route in under 5 ms on a PC. All of Munich would be roughly 1 MB, more with every small path in the
+parks. Not measured on a phone.
+
+- No request, no cost per user, works without network, and no location leaves the phone for the route.
+- Needs a footpath extract from OpenStreetMap per city, an update now and then, and the attribution we already show.
+- `walking-route` stays for the guided tour until this has proven itself.
+
+**Please say** whether the network should be a file in storage per city or part of the app, and who builds it.

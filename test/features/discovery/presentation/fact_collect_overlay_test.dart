@@ -2483,6 +2483,31 @@ void main() {
       expect(find.byType(FactTeaserCard), findsNothing);
     });
 
+    testWidgets('bei zwei fast gleich weiten Fakten springt sie nicht hin und '
+        'her (E-1017)', (tester) async {
+      final ProviderContainer container = await ready(
+        tester,
+        points: <MapOverlayPoint>[pointAt('7', 300), pointAt('8', -290)],
+      );
+      String? target() => container.read(factCardTargetProvider);
+      Future<void> stand(double metersNorth) async {
+        await locateUser(tester, metersNorth: metersNorth);
+        await tester.pump();
+        await tester.pump();
+      }
+
+      expect(target(), '8');
+      // Die Ortung schwankt um die Mitte: '7' ist jetzt 6 Meter näher.
+      await stand(8);
+      expect(target(), '8');
+      // Wirklich losgegangen: 30 Meter näher.
+      await stand(20);
+      expect(target(), '7');
+      // Und wieder die Schwankung, von der anderen Seite.
+      await stand(2);
+      expect(target(), '7');
+    });
+
     testWidgets('während einer Jagd steht weder Pille noch Karte', (
       tester,
     ) async {

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fact_app/features/discovery/application/fact_collect_limits.dart';
 import 'package:fact_app/features/discovery/application/next_fact.dart';
 import 'package:fact_app/map/domain/map_overlay.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -71,6 +72,63 @@ void main() {
     );
 
     expect(next?.id, 'a');
+  });
+
+  group('der gezeigte Fakt bleibt, solange kein anderer klar näher ist', () {
+    MapOverlayPoint? pick(
+      List<MapOverlayPoint> candidates, {
+      required String? shownId,
+      bool Function(String id)? isOpen,
+    }) => pickNextFact(
+      user: user,
+      candidates: candidates,
+      isOpen: isOpen ?? (_) => true,
+      shownId: shownId,
+    );
+
+    test('ein paar Meter Unterschied wechseln nicht', () {
+      // So groß ist eine gewöhnliche GPS-Schwankung im Stand.
+      expect(
+        pick(<MapOverlayPoint>[
+          pointAt('a', 200),
+          pointAt('b', 190),
+        ], shownId: 'a')?.id,
+        'a',
+      );
+    });
+
+    test('ab dem Vorsprung wechselt es', () {
+      expect(
+        pick(<MapOverlayPoint>[
+          pointAt('a', 200),
+          pointAt('b', 200 - nextFactLeadInMeters - 1),
+        ], shownId: 'a')?.id,
+        'b',
+      );
+    });
+
+    test('wer beim anderen schon einsammeln kann, sieht den anderen', () {
+      final double radius = factCollectLimits.radiusInMeters;
+      expect(
+        pick(<MapOverlayPoint>[
+          pointAt('a', radius + 4),
+          pointAt('b', radius - 4),
+        ], shownId: 'a')?.id,
+        'b',
+      );
+    });
+
+    test('ist der gezeigte gesammelt oder weg, gilt der nächste', () {
+      final List<MapOverlayPoint> points = <MapOverlayPoint>[
+        pointAt('a', 190),
+        pointAt('b', 200),
+      ];
+      expect(
+        pick(points, shownId: 'a', isOpen: (String id) => id != 'a')?.id,
+        'b',
+      );
+      expect(pick(points, shownId: 'verschwunden')?.id, 'a');
+    });
   });
 
   test('ohne offenen Fakt gibt es keinen nächsten', () {

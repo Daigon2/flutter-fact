@@ -1233,6 +1233,13 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J380 Geschichten auch aus der Ferne lesen und hören? (P155)
+**Janek, 25.12.2026: will er jetzt nicht entscheiden.** Heute gibt es aus der Ferne nur die Vorschau und die
+Geschichte des Tages. In rund 3.800 Rezensionen von Reiseführer-Apps fand eine Stichwortsuche etwa 17 Leute, die zu Hause
+oder vor der Reise lesen und hören, fast alle zufrieden. **Empfehlung:** Lesen und Einsammeln trennen. Coins,
+Reisebuch und Rätsel bleiben vor Ort. Vor dem Bau eine Skizze, danach mit den Testern prüfen. Kleiner Anfang:
+drei offene Geschichten je Stadt.
+
 ### J377 bis J379 Funde aus dem Durchlauf der Store-Fassung (P153)
 - **J377 Soll das Zeichen „Inschrift“ sichtbare Ziffern bekommen?** **Empfehlung, so gebaut:** ja, ausgeschnitten.
 - **J378 Soll „Verfasser blockieren“ bei gelöschten Konten verschwinden?** **Empfehlung:** ja, „Geschichte melden“
@@ -1259,9 +1266,9 @@ Skripte und Anleitung sind fertig, eingeschaltet ist nichts: `docs/operations/si
 
 ### J354 bis J366 Losspazieren, ernste Orte, fertige Touren, Damals und heute (P147, P150, P151)
 - **J354 Wo sitzt der Knopf „Losspazieren“?** **Empfehlung:** unten beim Daumen, er verdeckt dort nichts.
-- **J355 Wie dicht melden?** **Empfehlung:** der dichte Takt, in der Altstadt rund 13 je Stunde. Auf der Straße
-  gegen den ruhigen Takt vergleichen.
-- **J356 Abends eine leise Erinnerung?** **Empfehlung:** ja, einmal, nur wenn noch etwas einzusammeln ist.
+- **J355 Wie dicht melden?** **Janek, 25.12.2026:** an jeder Geschichte, ohne Auswahl und ohne Pause. Wer nicht
+  reagiert, hat nach etwa fünf Meldungen Ruhe, die Geschichten sammeln sich still. Die Zahl prüfen echte Menschen.
+- **J356 Abends eine leise Erinnerung?** **Janek, 25.12.2026:** ja, einmal, nur wenn noch etwas einzusammeln ist.
 - **J357 Postkarte zum Verschicken schon zum Start?** **Empfehlung:** ja.
 - **J358 Ernste Orte (Verfolgung, Mord, Trauer)?** **Empfehlung:** erzählen, aber nicht spielen. Sachliche Meldung, Coins
   still, keine Rätsel, Jagd oder Rallye. An Gräbern und Friedhöfen keine Meldung.

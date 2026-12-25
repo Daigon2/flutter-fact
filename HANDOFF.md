@@ -121,6 +121,8 @@ Entwürfe hätten jede Kontolöschung scheitern lassen, weil ein einziges Recht 
 streicht im Januar den Zweck, den Meldungen am Ort bisher nutzten. Der grüne iOS-Lauf hatte nur die
 Fehlerseite gezeigt (E-982), jetzt steht der Startbildschirm. Nächtliche Sicherung gebaut, nicht eingeschaltet (P152).
 Die Store-Fassung lief am Emulator ganz durch, samt Konto löschen; beim Schreiben gingen Buchstaben verloren (P153, E-1011).
+Für P147 gilt jetzt: Ziel ist immer die nächste noch offene Geschichte, es vibriert nur bei der Ankunft (`p147-walk-notices.md`).
+Die Karte „Nächster Fakt“ springt nicht mehr bei jeder GPS-Schwankung (E-1017).
 
 ### 24.12.2026, eigene Fragen, Fotos entfernen, Tastatur (P126 R15, P127, P145)
 
