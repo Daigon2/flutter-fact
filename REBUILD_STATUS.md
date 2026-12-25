@@ -6203,6 +6203,7 @@ eine Fundstelle.
 | E-979 | **Zurückziehen verlangte eine Kennung, die kaum jemand kennt.** Jetzt geht auch Adresse oder `stadt/slug`. | 4 | behoben (P128) |
 | E-980 | **Dem Entwurf #125 fehlt das Recht auf `erase_photo_person`,** siehe E-968. | 1 | behoben im Entwurf (`8534ab50`), `account_files` nennt jetzt auch die Fotos, nicht live |
 | E-981 | **Wie viel Speicher FACT belegt, ist nie gemessen.** Google setzt ab 15.02.2027 Grenzen. | 3 | offen (P148) |
+| E-982 | **Der iOS-Lauf auf GitHub war grün, zeigte aber nur „FACT konnte nicht starten“.** Beim Bau fehlten die Serverdaten. Gefunden am Bildschirmfoto, kein Test hatte es bemerkt. | 3 | behoben: erfundene Serverdaten im Ablauf, Test hält sie fest; Bild des neuen Laufs noch ansehen |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |
