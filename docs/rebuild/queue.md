@@ -112,7 +112,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Berechtigung, neue Pakete und Datenschutztexte brauchen Zustimmung. Janeks erste Idee
   (einige Stunden aktiv, Reagieren verlängert) ist eine Möglichkeit von mehreren, kein Maßstab.
   **Stand 25.12.2026:** Schritte 1 bis 3 fertig, erste Fragerunde beantwortet (E15), klickbare Skizze
-  „Losspazieren“ in Arbeit.
+  „Losspazieren“ fertig. Offen: zweite Fragerunde (Knopf, Takt, Abendmeldung, Postkarte), Probe der
+  Technik auf Android außerhalb der App, Regel für ernste Orte (keine Coins, zurückhaltender Ton).
 - [ ] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in
@@ -453,7 +454,8 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
 - [x] **P79 Konto löschen in der App** (D10, J346). Gebaut und lokal geprüft, unabhängig gegengelesen,
   `p79-vorschlag-konto-loeschen.md` samt Einspielen und Rückweg. Die Person gibt ihr Passwort ein und wählt, ob
   auch ihre veröffentlichten Geschichten gehen. Bis der Server „bereit“ sagt, zeigt die App weiter den
-  Weg per E-Mail. **Offen:** einspielen, Function ausrollen, ein Testkonto löschen.
+  Weg per E-Mail. **Live seit 25.12.2026** samt Function und stündlichem Nachlauf, der erste Lauf war
+  fehlerfrei. **Offen:** ein echtes Testkonto löschen (Janek legt es an), Schalter der Audit-Logs.
 
 ## Go-live in den Stores (Janek, 21.12.2026)
 
@@ -627,6 +629,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Rundgang und Rallye.
 - [x] **P145 Test am Emulator**: Symbole, Tablets und verabredete Rallye angesehen am 24.12.2026.
   Alle Funde behoben bis auf E-875 (Mausrad über der Figur, braucht ein Gerät) und E-908 (J325).
+- [x] **P146 Rallye und Tastatur am Emulator** (25.12.2026): Planer, eigene Fragen, Leiten und Finale
+  durchgespielt, 21 Funde behoben, dazu das Mausrad (E-875). Offen: E-954 bis E-959, J338, J339, D122.
+  Ungeprüft: echtes Handy, iOS und die Rallye gegen einen echten Server.
 - [x] **P143 Tablets** (J218, E-682, E-727, E-728), `p143-tablets.md`. Janek, 24.12.2026: nicht
   ausschließen, sondern anpassen. Größere Schrift, Seiten als Spalte, Karte unten quer neben der Figur,
   Drehen ohne Verlust. Offen: ein echtes Tablet vor dem Start (Liste dort), iPad-Fassung (J300),
@@ -668,7 +673,8 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
   **Bilder der Redaktion (D47)** seit 25.12.2026 gebaut: Migration `20261223119500`, Function
   `editor-pictures`, Werkzeug zum Importieren, Nachweis und Bildbeschreibung in beiden Sprachen
-  (`p128-bilder-der-redaktion.md`, Anleitung `docs/operations/bilder-importieren.md`).
+  (`p128-bilder-der-redaktion.md`, Anleitung `docs/operations/bilder-importieren.md`). Migration und
+  Bildspeicher sind live, die Function wartet auf Janeks Ja.
 - [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle
   `nv1-kommentare-faelle.md`. a bis f fertig: Der Datenbankvorschlag liegt als Entwurf bei Dairen (PR 119, nie selbst
   mergen). Offen: g (Rechtstexte), Server: D48, D53, D54.

@@ -1233,6 +1233,11 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J338 und J339 Rallye und Tastatur (P146)
+- **J338 Wer bei einem gespeicherten Weg den Treffpunkt ändert, bekommt einen neuen Weg. Vorher fragen?**
+  **Empfehlung:** ja, nur bei gespeicherten Wegen. „Rückgängig“ holt den alten schon heute zurück.
+- **J339 Soll Esc auf ganzen Seiten „Zurück“ bedeuten?** **Empfehlung:** ja, Blätter und Dialoge schließt es schon.
+
 ### J347 bis J352 Konto löschen und Bilder der Redaktion (P79, P128)
 - **J347 Jemand will per E-Mail löschen, hat aber keinen Zugriff mehr auf die Adresse?** **Empfehlung, so
   beschrieben:** nicht löschen, als Einzelfall an Janek geben. Sonst könnte jeder fremde Konten löschen.
