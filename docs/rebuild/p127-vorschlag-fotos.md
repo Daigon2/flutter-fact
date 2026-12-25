@@ -3,11 +3,11 @@
 For Dairen, 23.12.2026. **A proposal. Nothing is accepted and nothing is live.** The file is
 `supabase/migrations/20261223150000_story_photos.sql`. Merging it to `main` applies it to production, so please merge only
 after your yes. The app cannot take or upload a photo yet: that waits for the owner's yes to new packages (J149). Rules and
-cases: `nv1-fotos-faelle.md` (wins) and `nv1-fotos.md`. No existing table or function changes.
+cases: `nv1-fotos-faelle.md` (wins) and `nv1-fotos.md`. No existing table changes, and one existing function:
+`private.account_files` from the account deletion (P79) now names the photos too.
 
-**Two branches, one on top of the other.** This one, `vorschlag/p127-fotos`, builds on `vorschlag/p128-bilder` (editorial
-pictures), because both use the same three files in `supabase/functions/_shared`. The migrations do not need each other.
-Both wanted: merge this branch. Only the editorial pictures: merge the other one. Only the photos: see the end.
+**Brought up to date on 25.12.2026.** Account deletion (P79) and the editorial pictures (P128, `20261223119500`) are on `main` and
+live. This branch contains both and no longer depends on another draft.
 
 ## How it works
 
@@ -26,7 +26,7 @@ Both wanted: merge this branch. Only the editorial pictures: merge the other one
 | For editors | `list_submission_photos`, `review_submission_photo` |
 | Server only | `finish_photo_check`, `due_photo_files` |
 | On `storage.objects` | two policies, the first in this project: one to upload, one to read |
-| Not called by anything yet | `private.erase_photo_person(user)` |
+| Called by the account deletion (P79) | `private.erase_photo_person(user)`, and `private.account_files(user)` with the photos |
 
 ## Decisions for you
 
@@ -45,9 +45,11 @@ Recommendation: Supabase Cron, once an hour, calling the function with `{"action
 secret, because it only deletes what is due. Due means: reservation expired, story withdrawn, 30 days after
 a rejection, 30 days at a draft nobody touched, photo removed.
 
-**3. D62: account deletion (P105) and the plan.** `erase_photo_person(user)` removes the photos and empties every reference
-to the person. The files go with the next cleanup. The story stays, which follows the recommendation in the owner's open question J150.
-Call it before the delete in `auth.users`. Recommendation: accept the step, and move to Pro before the switch `creator-photo` goes on (see costs).
+**3. D62: the plan.** Recommendation: move to Pro before the switch `creator-photo` goes on (see costs). The other half of this question,
+account deletion, is answered by P79. The Edge Function `delete-account` asks for the files first and deletes them. The server stores
+checked photos without an owner, so `account_files` looks them up in `submission_photos`. Then `erase_photo_person(user)`
+empties every reference to the person. It runs as `postgres`, so this migration grants it the function. Without that line every
+account deletion fails, with or without photos (E-980). The story stays unless the person asked to remove it, the photo always goes.
 
 ## Where it leaves your patterns
 
@@ -90,7 +92,7 @@ project of the organisation until the next billing cycle or an upgrade.
 
 ## What was attacked
 
-126 database tests, 16 tests of the function and its JPEG check, and real requests against a local stack:
+134 database tests, 16 tests of the function and its JPEG check, and real requests against a local stack:
 
 | Attack | Result |
 |---|---|
@@ -118,26 +120,14 @@ the public bucket, so asking the database costs about 13 ms. `get_story_photo` t
   answers on it. The next request over that connection waits for the time limit, locally 60 seconds, even one of another person. Measured without
   our code in between, with storage 1.70.3. The app avoids it by never uploading without a reservation. Whether the hosted gateway
   behaves the same is not known.
-- **`deleteUser` fails today for every account (E-537)**, with or without photos: `app.profiles` and other tables refuse. After the photo
-  step nothing in this proposal refuses any more, but the whole chain can only be tested when P105 exists.
+- **Account deletion with a photo ran on a local stack only**: signed up, uploaded, checked, then deleted through the function
+  `delete-account`. File, login and every reference were gone. The hosted project is not checked.
 - **Editors are the only protection against faces and number plates.** No picture is analysed.
 
 ## Order, undo and a five-minute try-out
 
 Applied alone, with editorial pictures, with the rally and with the comments in both orders each, and all four together in two
-orders. Every test passed except the list of public functions in `00_katalog.test.sql`: whoever merges second adds `get_story_photo`. Undo: see the header of the migration.
-
-**Only the photos, without the editorial pictures.** Tell us and we cut that branch. Or, on a new branch from `main`:
-
-```
-git checkout vorschlag/p127-fotos -- supabase/migrations/20261223150000_story_photos.sql \
-  supabase/tests/database/99_geschichtenfotos.test.sql supabase/functions/_shared supabase/functions/submission-photo \
-  supabase/functions/tests/submission-photo-test.ts supabase/functions/tests/jpeg_files.ts \
-  supabase/functions/tests/jpeg-test.ts docs/rebuild/p127-vorschlag-fotos.md
-```
-
-Then add `get_story_photo` to the list in `00_katalog.test.sql` and the entry `[functions.submission-photo]` with
-`verify_jwt = false` to `supabase/config.toml`.
+orders. Every test passed except the list of public functions in `00_katalog.test.sql`: whoever merges after another draft keeps both names. Undo: see the header of the migration.
 
 ```
 npx supabase@2.116.0 start

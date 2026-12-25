@@ -7,7 +7,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(126);
+select plan(134);
 -- Die Texte hier sind kurz, Längen und Tageslimit prüft 99_geschichten_danach.
 select private.configure_submission_rules(1000, 0, 10000, 120, 30000, 1, 'Test');
 
@@ -308,6 +308,12 @@ select is((select state || ' ' || reject_reason from app.submission_photos where
 
 -- 11. Konto löschen, zwei Konten mit derselben Datei ------------------------------------------------
 select is((select count(distinct content_sha256)::int || ' ' || count(*) from app.submission_photos where content_sha256 is not null), '1 5', 'D10: dieselbe Datei, trotzdem lauter eigene Bilder');
+insert into storage.objects (bucket_id, name, metadata) select 'story-photos', id || '.jpg', '{"size":1,"mimetype":"image/jpeg"}'
+  from app.submission_photos where owner_id = 'a1270000-0000-4000-8000-00000000000a' on conflict do nothing;
+select is((select count(*)::int from jsonb_array_elements_text(private.account_files('a1270000-0000-4000-8000-00000000000a') -> 'story-photos')),
+  (select count(*)::int from app.submission_photos where owner_id = 'a1270000-0000-4000-8000-00000000000a'),
+  'P79: der Löschweg kennt jedes Foto von A, auch wenn die Datei keinen Eigentümer hat');
+select is(private.account_files('a1270000-0000-4000-8000-00000000000a') -> 'story-photos' @> to_jsonb(current_setting('t.pb') || '.jpg'), false, 'P79: aber nicht das von B');
 set local role fact_runtime;
 select private.erase_photo_person('a1270000-0000-4000-8000-00000000000a'), private.erase_photo_person('a1270000-0000-4000-8000-00000000000a');
 reset role;
@@ -318,7 +324,21 @@ reset role;
 select is((select count(*)::int from app.submission_photo_reports where reporter_id = 'a1270000-0000-4000-8000-00000000000c') + (select count(*)::int from app.submission_photos where reviewed_by = 'a1270000-0000-4000-8000-00000000000e'), 0,
   'D9: auch keine Meldung und keine Entscheidung');
 select is((select state from app.submission_photos where id = pg_temp.id('pb')), 'published', 'D10: das Foto von B bleibt');
-delete from app.submission_photos where id = pg_temp.id('pb');
+
+-- Der ganze Weg (P79, E-980): B schließt das Konto, die Function löscht die Dateien, dann Daten, Login, Abschluss.
+select private.close_account('a1270000-0000-4000-8000-00000000000b');
+set local role service_role;
+select is(public.list_account_files('a1270000-0000-4000-8000-00000000000b'), jsonb_build_object('story-photos', jsonb_build_array(current_setting('t.pb') || '.jpg')), 'P79: die Function erfährt das Foto von B');
+reset role;
+-- In echt löscht die Storage-API, von Hand lässt der Speicher es nur mit diesem Schalter zu.
+select set_config('storage.allow_delete_query', 'true', true);
+delete from storage.objects where bucket_id = 'story-photos' and name = current_setting('t.pb') || '.jpg';
+select lives_ok($$ select private.erase_closed_account('a1270000-0000-4000-8000-00000000000b') $$, 'P79: das Konto mit Foto lässt sich leeren');
+select is_empty($$ select * from private.account_leftovers('a1270000-0000-4000-8000-00000000000b') $$, 'P79: nichts zeigt mehr darauf');
+select results_eq($$ select state, owner_id, submission_id from app.submission_photos where id = pg_temp.id('pb') $$, $$ values ('removed', null::uuid, null::uuid) $$, 'P79: vom Foto bleibt eine Zeile ohne Person');
+delete from auth.users where id = 'a1270000-0000-4000-8000-00000000000b';
+select lives_ok($$ select private.finish_account_erasure('a1270000-0000-4000-8000-00000000000b') $$, 'P79: mit dem Login ist der Fall abgeschlossen');
+select isnt((select login_deleted_at from private.account_closures where user_id = 'a1270000-0000-4000-8000-00000000000b'), null, 'P79: und steht als fertig im Löscheintrag');
 
 select * from finish();
 rollback;

@@ -684,8 +684,8 @@ Gebaut und lokal geprüft, noch nicht live: `p128-bilder-der-redaktion.md`. Die 
 
 ### Stand von F9 (23.12.2026)
 
-Als Vorschlag an Dairen gebaut, `p127-vorschlag-fotos.md`, Zweig `vorschlag/p127-fotos`, der auf dem von F10 aufsetzt. Nichts
-davon ist angenommen oder live. F6 bis F8 fehlen, der Vertrag dafür steht im Begleittext.
+Als Vorschlag an Dairen gebaut, `p127-vorschlag-fotos.md`, Zweig `vorschlag/p127-fotos`. Nichts
+davon ist angenommen oder live. Seit dem 25.12.2026 passt er zu Kontolöschung und Redaktionsbildern, wie sie live sind. F6 bis F8 fehlen, der Vertrag dafür steht im Begleittext.
 
 **Anders als geplant:**
 
@@ -699,8 +699,7 @@ davon ist angenommen oder live. F6 bis F8 fehlen, der Vertrag dafür steht im Be
 - **Auch wer das Foto hochgeladen hat, liest den Eingang nicht.** Die Redaktion sieht das Foto erst, wenn es geprüft und
   die Geschichte eingereicht ist.
 - **30 Tage an einem liegen gebliebenen Entwurf**, dann geht das Foto. Diese Frist stand nicht im Plan.
-- `deleteUser` (D9) scheitert heute für jedes Konto an älteren Tabellen. Geprüft ist, dass nach dem Schritt für Fotos
-  hier nichts mehr im Weg steht.
+- D9: Die Kontolöschung (P79) nimmt die Fotos mit, erst die Dateien, dann jeden Verweis auf die Person (E-980).
 
 **Befunde:**
 
@@ -708,7 +707,7 @@ davon ist angenommen oder live. F6 bis F8 fehlen, der Vertrag dafür steht im Be
   Die nächste Anfrage darüber wartet bis zur Zeitgrenze, lokal 60 Sekunden, auch die einer anderen Person. Ohne unseren
   Code nachgemessen (storage 1.70.3). Die App lädt deshalb nie ohne gültige Reservierung hoch. Ob es im gehosteten
   Projekt auch so ist, weiß niemand.
-- **E-537** `deleteUser` scheitert für jedes Konto an `app.profiles` und weiteren Tabellen. Gehört zu P105.
+- **E-537** `deleteUser` scheiterte für jedes Konto an `app.profiles` und weiteren Tabellen. Behoben mit P79.
 - **E-538** Im kostenlosen Tarif sperrt Supabase bei überschrittener Menge alle Dienste aller Projekte, also die ganze App
   und nicht nur die Bilder. Vor den Nutzerfotos braucht es den bezahlten Tarif.
 

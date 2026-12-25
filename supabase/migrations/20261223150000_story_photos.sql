@@ -26,8 +26,9 @@ begin;
 --   werden nur von der Edge Function gerufen. Dafür braucht er usage auf private.
 --
 -- Rückweg: beide Regeln auf storage.objects, die neuen Funktionen und die zwei Tabellen
--- löschen, danach die beiden Speicher über die Storage-API leeren und löschen. An
--- bestehenden Tabellen und Funktionen ändert diese Datei nichts.
+-- löschen, danach die beiden Speicher über die Storage-API leeren und löschen, und
+-- private.account_files aus 20261223119000 wieder einspielen. Sonst ändert diese Datei
+-- an bestehenden Tabellen und Funktionen nichts.
 
 -- 1. Speicher -----------------------------------------------------------------
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
@@ -335,8 +336,10 @@ begin
  return result;
 end $$;
 
--- Ein Schritt der Kontolöschung (P105), vor dem Löschen in auth.users. Danach zeigt hier
--- nichts mehr auf das Konto, die Dateien nimmt das nächste Aufräumen mit.
+-- Ein Schritt der Kontolöschung (P79), erase_closed_account ruft ihn über
+-- erase_feature_data. Danach zeigt hier nichts mehr auf das Konto. Die Dateien hat die
+-- Edge Function dann schon gelöscht, private.account_files nennt sie ihr. Bliebe doch
+-- eine liegen, nimmt sie das nächste Aufräumen mit.
 create function private.erase_photo_person(p_user uuid) returns void language plpgsql security definer set search_path='' as $$
 begin
  update app.submission_photos set state='removed',owner_id=null,submission_id=null,changed_at=clock_timestamp() where owner_id=p_user;
@@ -353,9 +356,20 @@ grant execute on function private.may_upload_photo(text),private.reserve_submiss
  private.remove_submission_photo(uuid,uuid),private.carry_submission_photo(uuid,uuid,uuid),private.report_submission_photo(uuid,text,text,uuid),private.list_submission_photos(integer),
  private.review_submission_photo(uuid,text,text,jsonb,uuid) to authenticated;
 grant execute on function private.finish_photo_check(uuid,jsonb),private.due_photo_files() to service_role;
+-- erase_closed_account (P79) läuft als postgres. Ohne dieses Recht scheitert jede Kontolöschung (E-980).
+grant execute on function private.erase_photo_person(uuid) to postgres;
 
 set local role postgres;
 revoke create on schema private from fact_runtime;
+
+-- P79: „gelöscht“ heißt auch, dass die Fotos weg sind. Der Server legt sie in story-photos
+-- ohne Eigentümer ab, deshalb nennt sie hier die Zeile dazu. Neu ist nur der zweite Teil.
+create or replace function private.account_files(p_user uuid) returns jsonb language sql stable security invoker set search_path='' as $$
+ select coalesce(jsonb_object_agg(bucket_id,names),'{}') from (select bucket_id,jsonb_agg(name order by name) as names from (
+  select o.bucket_id,o.name from storage.objects o where o.owner_id=p_user::text or o.owner=p_user
+   or (o.bucket_id='story-photos' and o.name in (select p.id||'.jpg' from app.submission_photos p where p.owner_id=p_user))
+  order by o.bucket_id,o.name limit 1000) f group by bucket_id) b
+$$;
 grant usage on schema private to service_role;
 
 -- 7. Regeln im Speicher ---------------------------------------------------------------------------
