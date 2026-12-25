@@ -132,9 +132,9 @@ published, you can turn the name on or off in the app at any time. [PRÜFEN:
 whether leaving the switch off is enough as a waiver of the right to be named as
 author (Section 13 UrhG)]
 
-If you delete your account, a published story stays in FACT because other people
-have already collected it. Your name then no longer appears on it, and we remove
-the link to you. [PRÜFEN: depends on the new deletion path (P79, D10)]
+When you delete your account, you decide whether your published stories disappear
+from FACT as well. If you leave them, they stay in the app, but your name no longer
+appears on them.
 
 ## 9. Reporting and blocking
 
@@ -184,7 +184,7 @@ foreseeable, typical damage. [PRÜFEN: liability clause for a free service]
 
 ## 13. Ending use
 
-You can have your account deleted at any time; see [LINK DELETE ACCOUNT PAGE].
+You can delete your account at any time; see [LINK DELETE ACCOUNT PAGE].
 We may terminate the contract of use with two weeks' notice. If you break these
 terms seriously or repeatedly, we may suspend or delete your account
 immediately.

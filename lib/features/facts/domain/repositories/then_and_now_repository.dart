@@ -8,7 +8,7 @@ abstract interface class ThenAndNowRepository {
   Future<ThenAndNow?> of(FactId id);
 }
 
-/// Der Stand, solange der Server keine Bilder liefert (D47): keine.
+/// Der Stand, solange der Schalter aus ist: keine Bilder.
 const ThenAndNowRepository noThenAndNow = _NoThenAndNow();
 
 final class _NoThenAndNow implements ThenAndNowRepository {

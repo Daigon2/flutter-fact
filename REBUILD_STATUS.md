@@ -6157,6 +6157,27 @@ eine Fundstelle.
 | E-931 | **Ein Foto, das schon hochgeladen, aber noch nicht eingereicht ist, löscht der Server erst mit dem nächsten Abschicken,** wenn man es vom Entwurf nimmt, sonst nach 30 Tagen. Sehen kann es bis dahin niemand sonst. | 3 | offen |
 | E-932 | **Der Entwurf #125 lässt beim Entfernen den Ablehnungsgrund stehen.** Ein zurückgezogenes Foto sähe aus wie von der Redaktion entfernt, die App bietet dort deshalb keinen Knopf an. | 4 | offen (D120) |
 | E-933 | **Die Datei eines entfernten Fotos löscht der Entwurf #125 erst bei der nächsten Fotoprüfung,** ohne den stündlichen Lauf (D61) vielleicht nie. Lesen kann sie niemand mehr. | 3 | offen (D120), vor dem Einschalten |
+| E-970 | **Die Function `ask-place` startete nicht.** `x as number <= 0` liest Node, die Laufzeit der Edge Functions aber nicht, deshalb waren alle Tests grün. `runtime-syntax-test.ts` passt jetzt auf. | 2 | behoben (P130), Bündeln mit der echten Laufzeit geprüft |
+| E-960 | **Der Benutzername eines gelöschten Kontos ist sofort wieder frei.** | 4 | so gewollt (J29) |
+| E-961 | **Ein weiches Löschen über die Admin-API ließe den Login als Zeile stehen.** P79 löscht hart. | 3 | behoben (P79) |
+| E-962 | **Freitext im Protokoll der Redaktion kann einen Namen enthalten,** das Löschen findet ihn nicht. | 3 | offen, Regel für die Redaktion |
+| E-963 | **Mit gültigem Token lässt sich ohne das alte Passwort ein neues setzen** (`secure_password_change = false`). | 2 | offen (J348) |
+| E-964 | **`user_banned` verrät bis zum Ende der Löschung, dass ein Konto geschlossen ist.** | 4 | offen, hingenommen |
+| E-965 | **Andere Geräte räumen erst auf, wenn ihre Sitzung endet,** ohne eigene Meldung. | 4 | offen |
+| E-966 | **Eine Mail „dein Konto ist gelöscht“ gibt es noch nicht.** Braucht den Maildienst. | 4 | offen (J76) |
+| E-967 | **Wer eine gelöschte Person blockiert hatte, sieht deren stehen gebliebene Geschichten wieder.** | 4 | offen |
+| E-968 | **Ein Entwurf, der eine Löschfunktion mitbringt, muss sie selbst an `postgres` freigeben,** sonst scheitert jede Kontolöschung. Betrifft #119, #125 und #126. | 1 | offen in den Entwürfen (D79) |
+| E-971 | **Ein Redaktionsbild an einer Geschichte hätte „Geschichten entfernen“ beim Löschen blockiert.** | 2 | behoben (P128) |
+| E-972 | **Ein Faktentwurf mit zurückgezogenem Bild ließ sich nie mehr veröffentlichen.** | 3 | behoben (P128) |
+| E-973 | **Der Server nahm Bilder ohne Urheber, Fundstelle oder Lizenzlink an,** auch NC und ND. Nur das Werkzeug prüfte. | 2 | behoben (P128) |
+| E-974 | **Zurückgezogene Bilder blieben bis zu 24 Stunden im Zwischenspeicher.** Jetzt höchstens eine Stunde. | 3 | behoben (P128) |
+| E-975 | **Die kleine Fassung war im Kopf der Geschichte unscharf und durfte 3 MB groß sein.** Jetzt 800 Pixel und 300 KB. | 3 | behoben (P128, J350) |
+| E-976 | **Der Lesemodus zeigte weder Lizenzlink noch Fundstelle,** die große Ansicht gar keinen Nachweis. | 2 | behoben (P128) |
+| E-977 | **`hint_media` nannte weder Titel noch Lizenzlink.** | 3 | behoben (P128) |
+| E-978 | **Das Werkzeug schickte „PD“, die App hätte es unübersetzt gezeigt.** | 4 | behoben (P128) |
+| E-979 | **Zurückziehen verlangte eine Kennung, die kaum jemand kennt.** Jetzt geht auch Adresse oder `stadt/slug`. | 4 | behoben (P128) |
+| E-980 | **Dem Entwurf #125 fehlt das Recht auf `erase_photo_person`,** siehe E-968. | 1 | offen im Entwurf |
+| E-981 | **Wie viel Speicher FACT belegt, ist nie gemessen.** Google setzt ab 15.02.2027 Grenzen. | 3 | offen (P148) |
 | E-835 | **Drei Teile im Kiosk waren kaum oder gar nicht zu bekommen**, weil zwei Städte nur bis Level 6 reichen: Goldschnitt (7), „Lebende Legende“ (9), goldene Spur (6). Jetzt 5, 6 und 5. | 3 | behoben (P144) |
 | E-836 | **Eine Stufe hieß in der Jagd „Urgestein“ und im Rätsel „schwer“, eine Kategorie mal „Fun-Fact“, mal „Kurioses“.** | 4 | behoben (P144) |
 | E-712 | **Nach dem Löschen eines Kontos steht die E-Mail-Adresse noch in `auth.audit_log_entries`.** Unsere Seite zum Löschen verspricht das Gegenteil. | 2 | offen (D77, J229) |

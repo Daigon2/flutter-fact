@@ -41,7 +41,8 @@ const Map<String, String> pipelineCategories = <String, String>{
   'Wissen & Erfindungen': 'hist',
 };
 
-const String _sourceSystem = 'fact_pipeline';
+/// Unter diesem Namen kennt die Datenbank die Kennungen der Pipeline.
+const String pipelineSourceSystem = 'fact_pipeline';
 
 /// Etwas verbietet den nächsten Schritt. [message] nennt nie einen Wert aus
 /// der Umgebung.
@@ -134,7 +135,7 @@ class PipelineFact {
             },
         ],
         'external_ref': <String, Object?>{
-          'source_system': _sourceSystem,
+          'source_system': pipelineSourceSystem,
           'external_id': externalId,
         },
       };
@@ -144,8 +145,9 @@ class PipelineFact {
 
 /// Die Felder eines Blocks. Kommt eines mehrfach mit verschiedenem Wert vor,
 /// steht es in [conflicts].
-class _Fields {
-  _Fields(String block) {
+class PipelineFields {
+  /// Liest `NAME: Wert`, eine Zeile je Feld.
+  PipelineFields(String block) {
     for (final RegExpMatch m in RegExp(
       r'^([A-Z][A-Z0-9_]*):[ \t]*(.*)$',
       multiLine: true,
@@ -183,7 +185,7 @@ PipelineFact readPipelineFact(
   final String evidence = evidenceAt < 0 ? '' : clean.substring(evidenceAt);
   final RegExp levelLine = RegExp(r'^STUFE ([A-Z_]+):.*$', multiLine: true);
   final List<RegExpMatch> levels = levelLine.allMatches(body).toList();
-  final _Fields head = _Fields(
+  final PipelineFields head = PipelineFields(
     levels.isEmpty ? body : body.substring(0, levels.first.start),
   );
 
@@ -243,7 +245,7 @@ PipelineFact readPipelineFact(
   final List<PipelinePuzzle> puzzles = <PipelinePuzzle>[];
   for (int i = 0; i < levels.length; i++) {
     final String level = levels[i][1]!;
-    final _Fields fields = _Fields(
+    final PipelineFields fields = PipelineFields(
       body.substring(
         levels[i].end,
         i + 1 < levels.length ? levels[i + 1].start : body.length,
@@ -255,7 +257,7 @@ PipelineFact readPipelineFact(
     }
     try {
       puzzles.add(
-        PipelinePuzzle(level, _puzzle(level, fields, '$citySlug/$slug')),
+        PipelinePuzzle(level, pipelinePuzzle(level, fields, '$citySlug/$slug')),
       );
     } on ImportRefused catch (e) {
       skipped.add('$level: ${e.message}');
@@ -340,7 +342,17 @@ const Map<String, String> _difficulties = <String, String>{
   'KENNER': 'schwer',
 };
 
-Map<String, Object?> _puzzle(String level, _Fields f, String factId) {
+/// Ein Rätsel in der Form von `save_editor_puzzle_draft`.
+///
+/// [withPicture] nimmt auch `hotspot` an und liest dessen Liste aus `OPTIONEN`.
+/// Ohne das hält ein Foto das Rätsel auf, dafür gibt es
+/// `tool/import_pictures.dart`.
+Map<String, Object?> pipelinePuzzle(
+  String level,
+  PipelineFields f,
+  String factId, {
+  bool withPicture = false,
+}) {
   final String? difficulty = _difficulties[level];
   if (difficulty == null) {
     throw const ImportRefused(
@@ -348,11 +360,14 @@ Map<String, Object?> _puzzle(String level, _Fields f, String factId) {
     );
   }
   final String type = f['TYP']!;
-  if (!const <String>{'mcq', 'zahl', 'wort'}.contains(type)) {
+  final bool spot = withPicture && type == 'hotspot';
+  if (!spot && !const <String>{'mcq', 'zahl', 'wort'}.contains(type)) {
     throw ImportRefused('Typ $type hat keinen Vertrag');
   }
-  if (f['FOTO_URL'] != null) {
-    throw const ImportRefused('braucht ein Foto, dafür gibt es keinen Vertrag');
+  if (!withPicture && f['FOTO_URL'] != null) {
+    throw const ImportRefused(
+      'braucht ein Foto, das geht über tool/import_pictures.dart',
+    );
   }
   if (f.conflicts.isNotEmpty) {
     throw ImportRefused('${f.conflicts.join(', ')} steht zweimal da');
@@ -374,13 +389,13 @@ Map<String, Object?> _puzzle(String level, _Fields f, String factId) {
 
   final bool counted = type == 'zahl' && f['FORMAT'] == 'F9';
   // Einmal für beide Sprachen, damit dieselbe Kennung dieselbe Antwort meint.
-  final List<int> order = type == 'mcq'
+  final List<int> order = spot || type == 'mcq'
       ? _shuffled(split(need('OPTIONEN')).length, '$factId/$level')
       : const <int>[];
 
   (List<Object?>, Map<String, Object?>) answerIn(String suffix) {
     switch (type) {
-      case 'mcq':
+      case 'mcq' || 'hotspot':
         final List<String> options = split(need('OPTIONEN$suffix'));
         final List<String> german = split(need('OPTIONEN'));
         int correctOf(List<String> all) {
@@ -460,13 +475,13 @@ Map<String, Object?> _puzzle(String level, _Fields f, String factId) {
 
   return <String, Object?>{
     'payload_version': 1,
-    'presentation_type': type == 'mcq'
-        ? 'mcq'
+    'presentation_type': spot || type == 'mcq'
+        ? type
         : counted
         ? 'zaehlen'
         : 'vor-ort',
     'evaluation_type': switch (type) {
-      'mcq' => 'choice',
+      'mcq' || 'hotspot' => 'choice',
       'wort' => 'text',
       _ => counted ? 'count' : 'number',
     },
@@ -671,6 +686,10 @@ class SupabaseSession {
   Future<Object?> rpc(String name, Map<String, Object?> arguments) =>
       _send('POST', _target.replace(path: '/rest/v1/rpc/$name'), arguments);
 
+  /// Ruft eine Edge Function. Eine Absage trägt deren Kürzel als Code.
+  Future<Object?> edgeFunction(String name, Map<String, Object?> arguments) =>
+      _send('POST', _target.replace(path: '/functions/v1/$name'), arguments);
+
   Future<String> cityId(String slug) async {
     final Object? rows = await _send(
       'GET',
@@ -706,6 +725,9 @@ class SupabaseSession {
       error = jsonDecode(text);
     } on FormatException {
       error = null;
+    }
+    if (error case {'error': final String refusal}) {
+      throw RpcError(refusal, 'Edge Function');
     }
     throw error is Map<String, Object?> && error['code'] is String
         ? RpcError(
@@ -752,7 +774,7 @@ class FactImporter {
         // Der Vertrag ändert Veröffentlichtes nicht.
         return <String>['Fakt $id ist kein Entwurf mehr, nichts geändert'];
       }
-      if (_same(_factOf(draft), _factOf(payload))) {
+      if (sameContent(_factOf(draft), _factOf(payload))) {
         log.add('Entwurf $id unverändert');
       } else {
         await _saveFact(id, _version(draft['fact']), payload);
@@ -764,7 +786,10 @@ class FactImporter {
       final Map<String, Object?>? draft = await _puzzleDraft(puzzleId);
       if (draft == null) {
         log.add('Rätsel ${puzzle.level} ist schon veröffentlicht');
-      } else if (_same(_puzzleOf(draft), _puzzleOf(puzzle.payload))) {
+      } else if (sameContent(
+        comparablePuzzle(draft),
+        comparablePuzzle(puzzle.payload),
+      )) {
         log.add('Rätsel ${puzzle.level} unverändert');
       } else {
         await _rpc('save_editor_puzzle_draft', <String, Object?>{
@@ -772,7 +797,7 @@ class FactImporter {
           'p_fact_id': id,
           'p_expected_version': _version(draft['puzzle']),
           'p_payload': puzzle.payload,
-          'p_operation': _randomUuid(),
+          'p_operation': randomOperation(),
         });
         log.add('Rätsel ${puzzle.level} gespeichert');
       }
@@ -799,7 +824,7 @@ class FactImporter {
     }
     final Map<String, Object?>? draft = await _factDraft(id);
     final Map<String, Object?> payload = fact.payload(cityId, approved: true);
-    if (draft != null && !_same(_factOf(draft), _factOf(payload))) {
+    if (draft != null && !sameContent(_factOf(draft), _factOf(payload))) {
       throw const ImportRefused(
         'der Entwurf gleicht der Datei nicht, erst neu anlegen',
       );
@@ -821,7 +846,10 @@ class FactImporter {
         if (now == null) {
           continue;
         }
-        if (!_same(_puzzleOf(now), _puzzleOf(puzzle.payload))) {
+        if (!sameContent(
+          comparablePuzzle(now),
+          comparablePuzzle(puzzle.payload),
+        )) {
           throw ImportRefused(
             'Rätsel ${puzzle.level} gleicht der Datei nicht, erst neu anlegen',
           );
@@ -843,7 +871,7 @@ class FactImporter {
         'p_id': id,
         'p_expected_version': saved['entity_version'],
         'p_reason': reason,
-        'p_operation': _randomUuid(),
+        'p_operation': randomOperation(),
       });
       log.add('Fakt $id veröffentlicht');
     }
@@ -854,7 +882,7 @@ class FactImporter {
         'p_version_id': (now['version']! as Map<String, Object?>)['id'],
         'p_expected_version': _version(now['puzzle']),
         'p_reason': reason,
-        'p_operation': _randomUuid(),
+        'p_operation': randomOperation(),
       });
       log.add('Rätsel $level veröffentlicht');
     }
@@ -870,28 +898,8 @@ class FactImporter {
     }
   }
 
-  /// Der Fakt zur externen Kennung, ohne etwas anzulegen.
-  ///
-  /// Einen Lesevertrag dafür gibt es nicht. Der Entwurfsvertrag prüft die
-  /// Kennung aber vor den Koordinaten: ist sie vergeben, nennt er den Fakt,
-  /// sonst scheitert er an der unmöglichen Breite.
-  Future<int?> _find(PipelineFact fact, String cityId) async {
-    try {
-      await _saveFact(null, 0, <String, Object?>{
-        ...fact.payload(cityId),
-        'latitude': 999,
-      });
-    } on RpcError catch (e) {
-      if (e.code == '23505' && e.details != null) {
-        return int.parse(e.details!);
-      }
-      if (e.code == '22023' && e.message.contains('coordinates')) {
-        return null;
-      }
-      rethrow;
-    }
-    throw const ImportRefused('der Vertrag nahm eine unmögliche Breite an');
-  }
+  Future<int?> _find(PipelineFact fact, String cityId) =>
+      findFact(_rpc, fact.payload(cityId));
 
   Future<Map<String, Object?>> _saveFact(
     int? id,
@@ -902,7 +910,7 @@ class FactImporter {
             'p_id': id,
             'p_expected_version': version,
             'p_payload': payload,
-            'p_operation': _randomUuid(),
+            'p_operation': randomOperation(),
           }))!
           as Map<String, Object?>;
 
@@ -942,7 +950,8 @@ class FactImporter {
     PipelinePuzzle puzzle,
     int factId,
   ) async {
-    final String key = '$_sourceSystem/${fact.externalId}/${puzzle.level}';
+    final String key =
+        '$pipelineSourceSystem/${fact.externalId}/${puzzle.level}';
     // Diese Hülle darf sich nie ändern, sonst passt die Quittung nicht mehr.
     final Object? made = await _rpc(
       'save_editor_puzzle_draft',
@@ -957,7 +966,7 @@ class FactImporter {
           'difficulty': 'mittel',
           'texts': <Object?>[],
         },
-        'p_operation': _uuid(_hash(key), _hash(key, 0x6c62272e)),
+        'p_operation': operationFor(key),
       },
     );
     return _data(made! as Map<String, Object?>)['puzzle_id']! as String;
@@ -968,6 +977,31 @@ class FactImporter {
 
   static int _version(Object? row) =>
       (row! as Map<String, Object?>)['version']! as int;
+}
+
+/// Der Fakt zur externen Kennung in [payload], ohne etwas anzulegen.
+///
+/// Einen Lesevertrag dafür gibt es nicht. Der Entwurfsvertrag prüft die
+/// Kennung aber vor den Koordinaten: ist sie vergeben, nennt er den Fakt,
+/// sonst scheitert er an der unmöglichen Breite.
+Future<int?> findFact(Rpc rpc, Map<String, Object?> payload) async {
+  try {
+    await rpc('save_editor_fact_draft', <String, Object?>{
+      'p_id': null,
+      'p_expected_version': 0,
+      'p_payload': <String, Object?>{...payload, 'latitude': 999},
+      'p_operation': randomOperation(),
+    });
+  } on RpcError catch (e) {
+    if (e.code == '23505' && e.details != null) {
+      return int.parse(e.details!);
+    }
+    if (e.code == '22023' && e.message.contains('coordinates')) {
+      return null;
+    }
+    rethrow;
+  }
+  throw const ImportRefused('der Vertrag nahm eine unmögliche Breite an');
 }
 
 /// Was an einem Fakt verglichen wird, aus dem Entwurf oder aus dem Payload.
@@ -1010,7 +1044,8 @@ Object _factOf(Map<String, Object?> value) {
   ];
 }
 
-Object _puzzleOf(Map<String, Object?> value) => <Object?>[
+/// Was an einem Rätsel verglichen wird, aus dem Entwurf oder aus dem Payload.
+Object comparablePuzzle(Map<String, Object?> value) => <Object?>[
   _pick(value['version'] as Map<String, Object?>? ?? value, const <String>[
     'presentation_type',
     'evaluation_type',
@@ -1046,7 +1081,8 @@ List<Object?> _pick(Map<String, Object?> row, List<String> keys) => <Object?>[
     row[key] is num ? (row[key]! as num).toDouble() : row[key],
 ];
 
-bool _same(Object a, Object b) => jsonEncode(a) == jsonEncode(b);
+/// Ob zwei Vergleichswerte gleich sind.
+bool sameContent(Object a, Object b) => jsonEncode(a) == jsonEncode(b);
 
 /// Breite und Länge aus der Spalte `location`: GeoJSON oder EWKB.
 (double, double) pointOf(Object? location) {
@@ -1066,11 +1102,15 @@ bool _same(Object a, Object b) => jsonEncode(a) == jsonEncode(b);
   return (bytes.getFloat64(start + 8, order), bytes.getFloat64(start, order));
 }
 
-String _randomUuid() {
+/// Eine Vorgangsnummer für etwas, das sich nicht wiederholen soll.
+String randomOperation() {
   final Random random = Random.secure();
   int half() => (random.nextInt(1 << 32) << 32) | random.nextInt(1 << 32);
   return _uuid(half(), half());
 }
+
+/// Die Vorgangsnummer zu [key], in jedem Lauf dieselbe.
+String operationFor(String key) => _uuid(_hash(key), _hash(key, 0x6c62272e));
 
 /// 128 Bit als UUID der Fassung 4.
 String _uuid(int high, int low) {

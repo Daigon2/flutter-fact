@@ -15,9 +15,9 @@ In this order. Everything below this section is detail and background.
 | 1 | Janek's account needs the role `admin` in `private.user_roles`, once Janek has signed up in the app. One role is enough, every editor and moderator check also accepts `admin`. Janek can run the statement in the SQL editor; you only step in if that access is missing | without it no facts can go live | Must before T0, 6 |
 | 2 | Mail: Janek enters the SMTP values (sender name "FACT") if the dashboard access allows it. Yours: site URL, redirect `com.factguide.app://passwort-neu`, and paste the two mail templates | without it no tester gets a confirmation mail | Must before T0, 5 |
 | 3 | Nightly encrypted `pg_dump` plus one restore drill, before the first real content | the only backup without the Pro plan | Must before T0, 3 |
-| 4 | Review **draft PR #130, delete an account inside the app**, and answer D74 to D79. Start with `docs/rebuild/p79-vorschlag-konto-loeschen.md` in that PR | the only draft that version 1 needs: both stores require deletion in the app | Must before store, 1 |
+| 4 | Nothing to decide for **account deletion** and **pictures of the editors** any more. Janek approved both on 24.12.2026; they are built, reviewed and tested locally, and Claude deploys them after the merge (`p79-vorschlag-konto-loeschen.md`, `p128-bilder-der-redaktion.md`). They replace the drafts #130 and #124. New on the live project: pg_cron, pg_net and two values in Vault (project address and publishable key) | tell us if you object | "Update 25.12.2026" |
 | 5 | GitHub: protected environment `release` and its secrets, as soon as Janek hands you the values | needed for the first store build | Must before store, 2 |
-| 6 | Choose macOS access and run a first iOS build | the iOS app has never been built, first builds nearly always need fixes | Must before store, 3 |
+| 6 | Nothing for macOS: the iOS app builds on GitHub since 25.12.2026 (`ios.yml`, unsigned, starts in the simulator). Open are signing and a real iPhone, both need the Apple account | the first signed build | Must before store, 3 |
 | 7 | Nothing to deploy: `walking-route` (with the field `stops`) and `place-search` are live since 24.12.2026. The value of `ORS_API_KEY` still has to be corrected, Janek does that | until then the app shows the straight line instead of the footpath | done, except the key |
 | 8 | Look over the migrations you have not reviewed, run the advisors, close PR #97 | they are live since 23.12.2026; fixes only as new files | "Update 23.12.2026" |
 
@@ -57,7 +57,7 @@ It is live since 24.12.2026 (database was empty, dump taken before). The drafts 
   author, and a story more than 30 km from the centre of a city can no longer be approved for it,
   which closes the shortcut "if a place is urgent" in section 6 of P106. Recommendation: keep both.
 
-**Six about deleting an account (draft PR #130),** each explained in its cover text:
+**Six about deleting an account,** decided as recommended, for information:
 
 - **D74:** may the append-only guard let rows of a closed account go? Recommendation: yes.
 - **D75:** may the foreign key from `profiles` to `auth.users` go? A trigger protects the login instead. Recommendation: yes.
@@ -90,8 +90,8 @@ yes, because `main` goes live. If you want to steer early, read section 5 of a p
 |---|---|---|
 | Walking tour: start points and themed routes as content | `p125-vorschlag-themenrouten.md` in draft PR #127 | D40, D41, D66 |
 | Rally and quick game with friends, guest sessions, Realtime | `p126-vorschlag-rallye.md` in draft PR #121 | D42, D43, D51, D55 to D57 |
-| Pictures of the editors, picture puzzles, then and now | `p128-vorschlag-bildraetsel.md` in draft PR #124 | D47, D59 |
-| Photos of users with their own story | `p127-vorschlag-fotos.md` in draft PR #125, on top of #124 | D46, D60 to D62 |
+| Pictures of the editors, picture puzzles, then and now | built: `p128-bilder-der-redaktion.md` | D47, D59 |
+| Photos of users with their own story | `p127-vorschlag-fotos.md` in draft PR #125, on top of the pictures of the editors | D46, D60 to D62 |
 | Comments, hearts, source addresses in `public.facts` | `p129f-vorschlag-kommentare.md` in draft PR #119 | D48, D53, D54 |
 | Questions about a place to an AI | `p130d-vorschlag-ortsfragen.md` in draft PR #126 | D49, D63, D64 |
 
@@ -106,10 +106,8 @@ before you have decided: `main` goes live. One part is worth taking even without
 text. Both drafts can be accepted alone and in either order. The question that needs the most
 thought is D42 there.
 
-**Two more are ready: pictures of the editors (draft PR #124) and photos of users (draft PR
-#125).** Please look at #124 first: Janek wants a picture for every story, and this is the
-way to get them into the app. #125 can wait until user photos are built. All four drafts can
-be accepted one by one. Whoever merges a second one adjusts two counts in
+**One more is ready: photos of users (draft PR #125).** It builds on the pictures of the editors, which
+are no draft any more. All drafts can be accepted one by one. Whoever merges a second one adjusts two counts in
 `supabase/tests/database/00_katalog.test.sql`.
 
 - **D59:** a public bucket for editorial pictures, and `usage` on schema `private` for `service_role`? The bucket is
@@ -220,11 +218,11 @@ once they are on, so they need more thought.
   the city to UTC, and the server refuses an appointment that is over at the meeting point with
   `22023 appointment in the past`. Without the field the app uses the clock of the phone. Recommendation: yes.
 
-That makes seven drafts. **Suggested order:** #130 (account deletion, needed for version 1), #124 (pictures), #119
+That makes five drafts. **Suggested order:** #119
 (comments), #127 (tours), #121 (rally), #125 (user photos), #126 (questions to an AI).
 
 **Before each merge, check the time stamp of the migration.** `supabase db push` refuses a file
-that sorts before the last one applied. In the order above that happens after #124: give every
+that sorts before the last one applied. In the order above that happens after #119: give every
 following migration a time stamp later than the last one on `main`. Claude can do that in the
 draft, a comment there is enough.
 
@@ -314,6 +312,16 @@ The Anthropic key is not needed: the Flutter app has no chat with a fact today.
 - These files are live and must not be edited any more, only followed by
   new ones. New migrations end a role block with `set local role postgres`, not
   `reset role` (checked by `test/tool/migrations_test.dart`).
+
+## Update 25.12.2026: account deletion and pictures
+
+- **Every draft with its own erase function must grant it to `postgres`** (E-968). Without that line every
+  account deletion fails with 42501. This concerns #119, #125 and #126; Claude fixes the drafts.
+- Hourly clean-up runs in the database (`delete-accounts`, pg_cron). It calls the Edge Function
+  `delete-account` with the publishable key only. The secret key stays out, because pg_net
+  stores its requests in readable form.
+- Editors never upload pictures with their own session, only through `editor-pictures`. Otherwise
+  the file would belong to them and go with their account.
 
 ## Must before T0
 
@@ -418,7 +426,7 @@ Functions. The first, large round runs before that on an emulator with a local S
    deletion during review, end to end, including submitted stories. Until then
    the app sends deletion requests by email (P73). Claude's draft contract
    (name, inputs, error codes, what is deleted when) is
-   `docs/rebuild/p105-vertrag-konto-loeschen.md`. **It is built: draft PR #130** (SQL,
+   `docs/rebuild/p105-vertrag-konto-loeschen.md`. **It is built, see "Update 25.12.2026"** (SQL,
    Edge Function `delete-account`, app side, still switched off). Deletion without the app (J67) also needs:
    who processes requests, log retention, and a list to re-delete after a
    restore.
@@ -521,6 +529,25 @@ Functions. The first, large round runs before that on an emulator with a local S
    within 30 km a story still counts as the city itself (Dachau as Munich).
    Needs one new right: `fact_runtime` may insert places through `create_place`.
    Until then such stories stay "in review".
+5. **Stay signed in on a new Android device.** Google Play requires this from April 2027
+   for apps with sign-in (help article 17492799, "Restore Credentials"). Open question for
+   you: does Supabase Auth accept these keys, or do we need our own server function? Copying
+   the session token does not work well, our refresh tokens rotate. Not needed for launch,
+   it is the first larger update after it.
+
+## Coming up for your sign-off: FACT notifies you as you walk past a story (P147)
+
+Janek calls this the core feature and wants it in the first store release (25.12.2026). Nothing
+is built yet. The concept follows after the clickable sketch. What will need your judgement:
+
+- a new package for local notifications (`flutter_local_notifications`) and a small native
+  module each for iOS and Android;
+- location while the phone is locked: iOS background mode `location` with "while in use"
+  permission; Android first with the app open and a black screen, until Google has answered;
+- a second server path next to `collect_fact`: whoever was within 50 m may still collect until
+  midnight, with coins. The device keeps the measurement and sends it when the user taps;
+- one shared location stream for map and walk;
+- turn-by-turn directions for the guided tour (`walking-route` asks for none today).
 
 ## What Claude builds next (so nothing is done twice)
 

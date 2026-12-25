@@ -19,6 +19,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_pr
 import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
@@ -919,11 +920,27 @@ void main() {
 
     Finder confirm() => find.widgetWithText(PrimaryButton, 'Endgültig löschen');
 
-    Future<void> confirmDeletion(WidgetTester tester) async {
-      await tester.ensureVisible(find.byType(CheckboxListTile));
-      await tester.tap(find.byType(CheckboxListTile));
+    Finder understood() => find.byType(CheckboxListTile).last;
+    Finder removeStories() => find.byType(CheckboxListTile).first;
+
+    Future<void> tapOn(WidgetTester tester, Finder target) async {
+      await tester.ensureVisible(target);
       await tester.pumpAndSettle();
+      await tester.tap(target, warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> typePassword(WidgetTester tester, String password) async {
+      await tester.ensureVisible(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), password);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> confirmDeletion(WidgetTester tester) async {
+      await tapOn(tester, understood());
+      await typePassword(tester, 'geheim');
       await tester.ensureVisible(confirm());
+      await tester.pumpAndSettle();
       await tester.tap(confirm());
     }
 
@@ -945,10 +962,7 @@ void main() {
 
       expect(find.textContaining('nicht rückgängig'), findsOneWidget);
       expect(find.textContaining('Sammlung'), findsOneWidget);
-      expect(
-        find.textContaining('Veröffentlichte Geschichten'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Sonst bleiben sie'), findsOneWidget);
 
       expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
       await tester.ensureVisible(confirm());
@@ -968,13 +982,90 @@ void main() {
     ) async {
       await pumpApp(tester, session: signedIn, inAppDeletion: true);
       await openDialog(tester);
-      await tester.tap(find.byType(CheckboxListTile));
-      await tester.pumpAndSettle();
+      await tapOn(tester, understood());
+      expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
+      await typePassword(tester, 'geheim');
       expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNotNull);
       await tapText(tester, 'Abbrechen');
       await tapText(tester, 'Konto löschen');
 
       expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
+      expect(find.text('geheim'), findsNothing);
+      expect(auth.signInCount, 0);
+    });
+
+    testWidgets('ein falsches Passwort löscht nichts, und man kann es '
+        'verbessern', (WidgetTester tester) async {
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
+      await openDialog(tester);
+      auth.failure = const AuthInvalidCredentials();
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Das Passwort stimmt nicht.'), findsOneWidget);
+      expect(auth.deleteAccountCount, 0);
+
+      auth.failure = null;
+      await typePassword(tester, 'richtig');
+      expect(find.text('Das Passwort stimmt nicht.'), findsNothing);
+      await tapOn(tester, confirm());
+      expect(auth.lastPassword, 'richtig');
+      expect(auth.lastRemoveStories, isFalse);
+      expect(find.text('Dein Konto ist gelöscht'), findsOneWidget);
+    });
+
+    testWidgets('wer während der Prüfung abbricht, löscht nichts', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
+      await openDialog(tester);
+      auth.gate = Completer<void>();
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+      expect(tester.widget<PrimaryButton>(confirm()).onPressed, isNull);
+      await tapText(tester, 'Abbrechen');
+      auth.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(auth.deleteAccountCount, 0);
+      expect(find.byType(ProfilePage), findsOneWidget);
+    });
+
+    testWidgets('auf Wunsch gehen die Geschichten mit', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
+      await openDialog(tester);
+      await tapOn(tester, removeStories());
+      expect(find.textContaining('auch wer sie gesammelt'), findsOneWidget);
+      await confirmDeletion(tester);
+      await tester.pumpAndSettle();
+
+      expect(auth.lastRemoveStories, isTrue);
+    });
+
+    testWidgets('„Passwort vergessen?“ schickt die Mail an das Konto', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, session: signedIn, inAppDeletion: true);
+      await openDialog(tester);
+      await tapText(tester, 'Passwort vergessen?');
+
+      expect(auth.passwordResetRequests, <String>['user-1@fact.test']);
+      expect(find.textContaining('eine E-Mail geschickt'), findsOneWidget);
+      expect(auth.deleteAccountCount, 0);
+    });
+
+    testWidgets('der Dialog ist barrierefrei', (WidgetTester tester) async {
+      holdPlatformViews(tester);
+      await pumpApp(
+        tester,
+        session: signedIn,
+        screen: _tall,
+        inAppDeletion: true,
+      );
+      await openDialog(tester);
+      await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
     });
 
     testWidgets('bestätigt sperrt es die App, meldet ab und sagt es auf dem '
@@ -1052,6 +1143,57 @@ void main() {
       expect(auth.signOutCount, 0);
     });
 
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets(
+        'ist das Konto erst geschlossen, sagt sie genau das, auch bei '
+        '320 px und doppelter Schrift (${language.code})',
+        (WidgetTester tester) async {
+          final bool german = language == AppLanguage.de;
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await pumpApp(
+            tester,
+            session: signedIn,
+            language: language,
+            screen: const Size(320, 568),
+            inAppDeletion: true,
+          );
+          await openProfile(tester);
+          auth.deleteAccountOutcome = AccountDeletionOutcome.closed;
+          unawaited(
+            ProviderScope.containerOf(
+              tester.element(find.byType(ProfilePage)),
+            ).read(accountDeletionProvider.notifier).delete(),
+          );
+          await tester.pumpAndSettle();
+
+          final Finder title = find.text(
+            german ? 'Dein Konto ist geschlossen' : 'Your account is closed',
+          );
+          expect(
+            tester.getSemantics(title),
+            isSemantics(isLiveRegion: true, isHeader: true),
+          );
+          expect(
+            find.textContaining(
+              german ? 'Den Rest löschen wir' : 'the rest on',
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.text(
+              german ? 'Dein Konto ist gelöscht' : 'Your account is deleted',
+            ),
+            findsNothing,
+          );
+          await expectMeetsGuidelines(tester, skip: guidelinesAwaitingDecision);
+          await tapText(tester, german ? 'Schließen' : 'Close');
+          expect(title, findsNothing);
+          expect(find.byType(SplashPage), findsOneWidget);
+        },
+      );
+    }
+
     testWidgets('ein Screenreader hört die Meldung und nichts darunter', (
       WidgetTester tester,
     ) async {
@@ -1093,9 +1235,9 @@ void main() {
           null,
           const AuthBackendUnavailable(),
         ]);
-        await tester.ensureVisible(find.byType(CheckboxListTile));
-        await tester.tap(find.byType(CheckboxListTile));
-        await tester.pumpAndSettle();
+        await tapOn(tester, removeStories());
+        await tapOn(tester, understood());
+        await typePassword(tester, 'geheim');
         final Finder button = find.widgetWithText(
           PrimaryButton,
           german ? 'Endgültig löschen' : 'Delete for good',

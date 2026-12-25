@@ -150,6 +150,7 @@ import 'package:fact_app/features/moderation/presentation/pages/blocked_people_p
 import 'package:fact_app/features/place_questions/application/place_question_providers.dart';
 import 'package:fact_app/features/profile/presentation/pages/imprint_page.dart';
 import 'package:fact_app/features/profile/presentation/pages/profile_page.dart';
+import 'package:fact_app/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:fact_app/features/profile/presentation/widgets/profile_passport.dart';
 import 'package:fact_app/features/progression/application/kiosk_providers.dart';
 import 'package:fact_app/features/progression/application/leaderboard_providers.dart';
@@ -949,13 +950,20 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
             origin: 'app.account.sign_out',
           ),
           signOutNote: ref.watch(signOutNoteProvider),
-          // P73: bis Dairens neuer Löschweg live ist (D10), beantragt man
-          // das Löschen per E-Mail. Der Schalter steht an einer Stelle.
+          // P73, P79: solange der Server Konten nicht selbst löschen kann,
+          // beantragt man es per E-Mail. Der Schalter steht an einer Stelle.
           inAppDeletion: ref.watch(inAppAccountDeletionProvider),
-          onDeleteAccount: () => reportDetached(
-            ref.read(accountDeletionProvider.notifier).delete(),
+          onDeleteAccount: (AccountDeletionConsent consent) => reportDetached(
+            ref
+                .read(accountDeletionProvider.notifier)
+                .delete(removeStories: consent.removeStories),
             origin: 'app.account.delete',
           ),
+          onConfirmPassword: (String password) => ref
+              .read(accountDeletionProvider.notifier)
+              .confirmPassword(password),
+          onForgotPassword: () =>
+              ref.read(accountDeletionProvider.notifier).requestPasswordReset(),
           onReplayTutorial: () {
             ref.read(tutorialReplayProvider.notifier).request();
             const MapRoute().go(context);

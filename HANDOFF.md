@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 24.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 25.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -110,6 +110,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 25.12.2026, Konto löschen, Bilder der Redaktion, erster iOS-Bau (P79, P128, P147)
+
+Konto löschen und Redaktionsbilder sind gebaut und lokal geprüft, eingespielt noch nicht. iOS baut zum ersten Mal
+auf GitHub (`ios.yml`) und startet am Simulator. **Janek hat die Kernfunktion festgelegt:** FACT meldet sich beim
+Vorbeilaufen, schon zum Start (P147, E15); gebaut wird erst nach seiner Wahl an der Skizze. **Überraschend:** Drei
+Entwürfe hätten jede Kontolöschung scheitern lassen, weil ein einziges Recht fehlte (E-968). Und Google
+streicht im Januar den Zweck, den Meldungen am Ort bisher nutzten.
+
 ### 24.12.2026, eigene Fragen, Fotos entfernen, Tastatur (P126 R15, P127, P145)
 
 Eine Rallye kann eigene Fragen, Texte und Nachrichten haben, der Weg einer schnellen Runde lässt sich speichern.
@@ -132,10 +140,3 @@ Die App zeigt keine Emojis mehr als Symbole, `no_emoji_test.dart` hält das fest
 wird die Schrift größer und Seiten stehen als Spalte (`PageColumn`). Eine Rallye lässt sich verabreden,
 verteilen und starten, im Probebetrieb. **Überraschend:** Das Standardfenster der Widgettests (800 × 600) zählt
 jetzt als Tablet. Wer Handymaße prüft, setzt die Fenstergröße selbst.
-
-### 24.12.2026, Janeks Antworten, Namen und Kiosk-Level (P144)
-
-Die Skizze der geplanten Rallye, die Symbole D und die Highlights sind freigegeben. Tablets bleiben im Store, dafür
-kommt P143. Zwei neue Leitplanken stehen in `queue.md` (E13, E14). **Überraschend:** Zwei Teile im Kiosk
-konnte niemand kaufen, und kein Test sah es, weil keiner Preisliste und Levelkurve zusammen rechnet.
-Und eine Funktion, die `fact_runtime` gehört, ersetzt nur `fact_runtime`: Rolle setzen wie in `20261223117000`.

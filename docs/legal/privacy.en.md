@@ -154,12 +154,11 @@ person never finds out. If you block someone, we store who blocked whom and
 whether it applies to the leaderboard or to stories, and for stories the one
 where it happened. The blocked person is not told. You can undo any block in
 your profile, and we then delete it. When you delete your
-account, we delete your reports and every block you set or that concerns you.
+account, we delete your reports, other people's reports about you as a person, and
+every block you set or that concerns you.
 The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is protecting you
 and others from unlawful or hurtful content. [PRÜFEN: publish only once
-reporting and blocking are live on the server (D35); deletion depends on the
-new deletion flow (P79, D10), which also decides what happens to reports other
-people made about you]
+reporting and blocking are live on the server (D35)]
 
 ## 6. Submitted stories
 
@@ -208,9 +207,12 @@ answer you (Art. 6(1)(b) or (f) GDPR). The mailbox is hosted by Hostinger
 
 ## 8. Deleting your account
 
-You can have your account deleted at any time. How it works and what is
-deleted is described at [LINK DELETE ACCOUNT PAGE]. At the moment this works by
-email to support@fact-guide.com, and we complete it within one month.
+You can delete your account in the app at any time, under **Profile**, **Legal &
+account**, **Delete account**. It is then closed right away, and we delete everything
+else usually within an hour and within one month at the latest. Without the app, email
+support@fact-guide.com. We then check with you at your account's address and delete it
+within one month after you confirm. What is deleted and what remains is described at
+[LINK DELETE ACCOUNT PAGE].
 
 ## 9. Service providers and other recipients
 
@@ -367,9 +369,12 @@ it. You decide where the text goes, and the rules of that app apply.
 
 - **Account data** is kept until you delete your account. How deletion works and
   what remains is described on the deletion page.
-- **Published stories** stay in FACT after your account is deleted, but without
-  your name or any link to you. [PRÜFEN: depends on the new deletion path (P79,
-  D10)]
+- **Published stories** are removed with your account if you choose that when you
+  delete it. Otherwise they stay in FACT without your name. In the database, a random
+  number stays attached to them that no longer leads to a name or an address.
+- **The record of the deletion**, meaning this number with the times, is kept so that
+  a deleted account stays deleted even after we restore a backup. [PRÜFEN: period, at
+  least as long as [BACKUP-FRIST]]
 - **Database backups** contain your account until they are overwritten after
   [BACKUP-FRIST]. [PRÜFEN: J73 plans a nightly encrypted dump in a private
   location; decide location and retention]

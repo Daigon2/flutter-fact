@@ -24,7 +24,7 @@ export function readPlaceQuestion(body: Record<string, unknown>): PlaceQuestion 
   onlyFields(body, ['fact_id', 'language', 'question', 'previous', 'operation_id']);
   const { fact_id, language, operation_id } = body;
   if (
-    !Number.isSafeInteger(fact_id) || fact_id as number <= 0 ||
+    !Number.isSafeInteger(fact_id) || (fact_id as number) <= 0 ||
     typeof language !== 'string' || !LANGUAGES.includes(language) ||
     typeof operation_id !== 'string' || !UUID.test(operation_id)
   ) {

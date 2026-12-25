@@ -205,11 +205,13 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
       # Das `stop` muss sein: läuft schon eine Datenbank aus `supabase db
-      # start`, endet `supabase start` mit 0 und startet nichts dazu.
+      # start`, endet `supabase start` mit 0 und startet nichts dazu. Die
+      # Edge Functions laufen mit, weil das Löschen eines Kontos (P79) über
+      # eine davon geht.
       - name: Schnittstelle und Anmeldung dazu starten
         run: |
           supabase stop
-          supabase start -x studio,imgproxy,logflare,vector,postgres-meta,realtime,storage-api,edge-runtime,supavisor > /dev/null
+          supabase start -x studio,imgproxy,logflare,vector,postgres-meta,realtime,storage-api,supavisor > /dev/null
 
       - name: Gate 5e, die App gegen den echten Server
         run: |
