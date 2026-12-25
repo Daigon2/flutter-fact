@@ -4,6 +4,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.InputDevice
+import android.view.KeyEvent
 import android.view.MotionEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.FlutterView
@@ -45,6 +46,16 @@ class MainActivity : FlutterActivity() {
         val flutter = if (isWheel) findViewById<FlutterView>(FLUTTER_VIEW_ID) else null
         return flutter?.onGenericMotionEvent(event) == true ||
             super.dispatchGenericMotionEvent(event)
+    }
+
+    // E-1010: Solange nur getippt und gewischt wird, hat im Fenster nichts den
+    // Fokus, und Android wirft Esc dann weg. Erst Tab oder ein Textfeld gab ihn
+    // Flutter. Jetzt genügt die erste Taste.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (currentFocus == null) {
+            findViewById<FlutterView>(FLUTTER_VIEW_ID)?.requestFocus()
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     // P64: die IANA-Zone des Geräts für den Daily-Tag des Servers
