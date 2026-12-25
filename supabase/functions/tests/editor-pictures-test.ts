@@ -9,8 +9,11 @@ const ID = '7d0f0a52-0000-4000-8000-000000000001';
 const TOKEN = 'token-of-the-editor';
 const SECRET = 'sb_secret_test';
 const LARGE = jpeg({ width: 1600, height: 1200 });
-const SMALL = jpeg({ width: 480, height: 360 });
+const SMALL = jpeg({ width: 800, height: 600 });
 const PICTURE = { license: 'CC0', texts: [] };
+
+/** The same picture with more picture data, `size` bytes in all. */
+const heavy = (bytes: Uint8Array, size: number) => Buffer.concat([bytes.subarray(0, -2), Buffer.alloc(size - bytes.length, 0x42), bytes.subarray(-2)]);
 
 const base64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
 
@@ -56,7 +59,7 @@ test('registers as the editor, stores as the server, then finishes', async () =>
   assert.deepEqual(paths(), [
     'POST /rest/v1/rpc/register_picture',
     `POST /storage/v1/object/published-media/${ID}_1600.jpg`,
-    `POST /storage/v1/object/published-media/${ID}_480.jpg`,
+    `POST /storage/v1/object/published-media/${ID}_800.jpg`,
     'POST /rest/v1/rpc/finish_picture',
     'POST /rest/v1/rpc/unused_picture_files',
   ]);
@@ -67,14 +70,20 @@ test('registers as the editor, stores as the server, then finishes', async () =>
     assert.equal(request.headers.authorization, undefined);
   }
   assert.equal(requests[1].headers['content-type'], 'image/jpeg');
-  assert.equal(requests[1].headers['cache-control'], 'max-age=86400');
+  assert.equal(requests[1].headers['cache-control'], 'max-age=3600');
   const finished = JSON.parse(requests[3].body!);
-  assert.deepEqual([finished.p_large.byte_size, finished.p_large.width, finished.p_small.height], [LARGE.length, 1600, 360]);
+  assert.deepEqual([finished.p_large.byte_size, finished.p_large.width, finished.p_small.height], [LARGE.length, 1600, 600]);
+});
+
+test('takes files of exactly the size allowed', async () => {
+  const { ask } = project();
+  const answer = await ask(question({ large: base64(heavy(LARGE, 1024 * 1024)), small: base64(heavy(SMALL, 300 * 1024)) }));
+  assert.equal(answer.status, 200);
 });
 
 test('the fingerprint in the receipt covers both files', async () => {
   const fingerprints = new Set<string>();
-  for (const more of [{}, { small: base64(jpeg({ width: 480, height: 360, noise: 0x43 })) }, { large: base64(jpeg({ width: 1600, height: 1200, noise: 0x43 })) }]) {
+  for (const more of [{}, { small: base64(jpeg({ width: 800, height: 600, noise: 0x43 })) }, { large: base64(jpeg({ width: 1600, height: 1200, noise: 0x43 })) }]) {
     const { ask, requests } = project();
     await ask(question(more));
     fingerprints.add(JSON.parse(requests[0].body!).p_payload.file_sha256);
@@ -95,12 +104,13 @@ test('refuses bad files before anything is stored or registered', async () => {
     ['rotated_picture', { large: base64(jpeg({ width: 1600, height: 1200, extras: [exif({ orientation: 6 })] })) }],
     ['wrong_dimensions', { large: base64(jpeg({ width: 1601, height: 1200 })) }],
     ['wrong_dimensions', { large: base64(jpeg({ width: 65535, height: 65535 })) }],
-    ['wrong_dimensions', { small: base64(jpeg({ width: 481, height: 361 })) }],
-    ['wrong_dimensions', { small: base64(jpeg({ width: 360, height: 480 })) }],
+    ['wrong_dimensions', { small: base64(jpeg({ width: 801, height: 601 })) }],
+    ['wrong_dimensions', { small: base64(jpeg({ width: 600, height: 800 })) }],
     ['wrong_dimensions', { large: base64(jpeg({ width: 100, height: 75 })) }],
     ['invalid_request', { large: '§§§' }],
     ['invalid_request', { large: 5 }],
-    ['invalid_request', { large: 'A'.repeat(3 * 1024 * 1024 / 3 * 4 + 4) }],
+    ['file_too_large', { large: base64(heavy(jpeg({ width: 1600, height: 1200 }), 1024 * 1024 + 1)) }],
+    ['file_too_large', { small: base64(heavy(jpeg({ width: 800, height: 600 }), 300 * 1024 + 1)) }],
     ['invalid_request', { path: 'somewhere/else.jpg' }],
     ['invalid_request', { action: 'delete' }],
     ['invalid_request', { operation: undefined }],
@@ -130,11 +140,11 @@ test('who may is decided by the database, and nothing is stored without it', asy
 });
 
 test('withdraws, then deletes the files nobody points to', async () => {
-  const { ask, requests } = project({ unused: [`${ID}_1600.jpg`, `${ID}_480.jpg`] });
+  const { ask, requests } = project({ unused: [`${ID}_1600.jpg`, `${ID}_800.jpg`] });
   const answer = await ask({ action: 'withdraw', operation: 'op-2', media_id: ID, reason: 'Rechte' });
   assert.deepEqual(await answer.json(), { media_id: ID, state: 'blocked' });
   assert.equal(requests.at(-1)!.method, 'DELETE');
-  assert.deepEqual(JSON.parse(requests.at(-1)!.body!), { prefixes: [`${ID}_1600.jpg`, `${ID}_480.jpg`] });
+  assert.deepEqual(JSON.parse(requests.at(-1)!.body!), { prefixes: [`${ID}_1600.jpg`, `${ID}_800.jpg`] });
 });
 
 test('a picture that cannot be withdrawn is a conflict, and a failed clean-up is not', async () => {

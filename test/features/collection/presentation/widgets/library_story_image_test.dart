@@ -3,9 +3,11 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/app_theme.dart';
+import 'package:fact_app/core/widgets/picture_credit.dart';
 import 'package:fact_app/features/collection/application/library_reader.dart';
 import 'package:fact_app/features/collection/application/library_shelf.dart';
 import 'package:fact_app/features/collection/presentation/widgets/library_reader_view.dart';
@@ -45,7 +47,7 @@ void main() {
     license: 'CC BY-SA 4.0',
   );
   const String credit =
-      'Der Turm um 1900 · © Sebastian Obermayr-Wittelsbacher, CC BY-SA 4.0';
+      'Der Turm um 1900 · Sebastian Obermayr-Wittelsbacher · CC BY-SA 4.0';
 
   final LibraryVolume munich = LibraryVolume(
     cityKey: 'muenchen',
@@ -307,12 +309,38 @@ void main() {
     });
   });
 
-  testWidgets('ein Tipp auf den Nachweis blättert nicht', (tester) async {
+  testWidgets('ein Tipp auf den Nachweis blättert nicht, er öffnet den ganzen '
+      'mit den Links', (tester) async {
     await serve(tester, small);
     await pumpReader(tester);
     await tester.tapAt(tester.getTopLeft(creditLine) + const Offset(4, 4));
     await tester.pumpAndSettle();
     expect(opened, isEmpty);
+    final PictureCredit shown = tester
+        .widget<PictureAttribution>(find.byType(PictureAttribution))
+        .credit;
+    expect(
+      '${shown.licenseUrl}',
+      'https://creativecommons.org/licenses/by-sa/4.0/',
+    );
+    expect('${shown.sourceUrl}', media.sourceUrl);
+    expect(shown.changes, 'Ausschnitt, verkleinert');
+    await expectMeetsGuidelines(tester);
+  });
+
+  testWidgets('auch das große Bild trägt den Nachweis', (tester) async {
+    await serve(tester, small);
+    await serve(tester, full);
+    await pumpReader(tester);
+    await tester.tap(frame);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(LibraryStoryImage.zoomKey),
+        matching: find.text('Sebastian Obermayr-Wittelsbacher · CC BY-SA 4.0'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('die Bilder der Nachbarseiten laden schon', (tester) async {
@@ -350,7 +378,7 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('View image full size')),
       isSemantics(value: 'A tower', isButton: true),
     );
-    expect(find.textContaining('The tower · ©'), findsOneWidget);
+    expect(find.textContaining('The tower · Sebastian'), findsOneWidget);
     expect(find.textContaining('Das Tor'), findsNothing);
     await tester.tap(find.byKey(LibraryStoryImage.frameKey));
     await tester.pumpAndSettle();
@@ -387,28 +415,29 @@ void main() {
     });
   }
 
-  test('der Nachweis nennt, was da ist', () {
-    String line(FactMedia media) =>
-        libraryStoryImageCredit(media, const PlacePictureText());
+  test('der Nachweis nennt, was da ist, und erfindet nichts', () {
+    final AppStrings de = AppStrings.of(AppLanguage.de);
+    String? line(FactMedia media) => libraryStoryImageCredit(
+      media,
+      const PlacePictureText(),
+      de,
+    )?.shortLine(de);
 
-    expect(libraryStoryImageCredit(media, media.textFor('en')), credit);
-    expect(
-      libraryStoryImageCredit(
-        const FactMedia(),
-        const PlacePictureText(caption: 'Das Tor'),
-      ),
-      'Das Tor',
-    );
     expect(
       line(const FactMedia(attribution: 'Jemand', license: 'unknown')),
       '© Jemand',
     );
-    // Der Ersatzname der Akte, wenn nur die Fundstelle da ist.
+    // Hier stand „© Wikimedia“, dabei hat Wikimedia es nicht aufgenommen.
     expect(
       line(const FactMedia(sourceUrl: 'https://example.invalid/seite')),
-      '© Wikimedia',
+      'Urheber unbekannt',
     );
-    expect(line(const FactMedia(attribution: '')), isEmpty);
+    // Und hier „© Jemand, gemeinfrei“, ein Widerspruch.
+    expect(
+      line(const FactMedia(attribution: 'Jemand', license: 'Public domain')),
+      'Jemand · gemeinfrei',
+    );
+    expect(line(const FactMedia(attribution: '')), isNull);
   });
 }
 

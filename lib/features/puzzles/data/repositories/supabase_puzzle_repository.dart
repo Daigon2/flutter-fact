@@ -15,7 +15,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Rätsel über die RPCs aus P13 und P15.
 ///
 /// Bildrätsel kommen über eine eigene Funktion aus
-/// `20261223140000_editorial_pictures.sql` (P128, D47).
+/// `20261223119500_editorial_pictures.sql` (P128, D47).
 class SupabasePuzzleRepository
     implements PuzzleRepository, PicturePuzzleRepository {
   /// Erzeugt den Adapter.

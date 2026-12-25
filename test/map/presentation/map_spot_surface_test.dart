@@ -93,6 +93,30 @@ void main() {
     );
   });
 
+  testWidgets('fertig ist die Karte, wenn sie gezeichnet hat, nicht schon, '
+      'wenn die Kamera steht (P146)', (tester) async {
+    final MapLibreMap map = await pump(tester, FactTheme.light());
+    int drawn = 0;
+    picker.drawn.listen((_) => drawn++);
+    map.onCameraIdle!();
+    await tester.pump();
+    expect(drawn, 0);
+    map.onMapIdle!();
+    await tester.pump();
+    expect(drawn, 1);
+  });
+
+  testWidgets('die Tab-Taste lässt die Fläche aus (P146)', (tester) async {
+    await pump(tester, FactTheme.light());
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<MapLibreMap>(),
+      isNull,
+    );
+  });
+
   testWidgets('Schieben und Tippen kommen beim Picker an', (tester) async {
     final MapLibreMap map = await pump(tester, FactTheme.light());
     final Future<MapCameraView> settled = picker.settled.first;

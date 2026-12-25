@@ -4,14 +4,17 @@
 // Aufruf:
 //   dart run tool/import_pictures.dart <Ordner> [--nur <name,name>]
 //       [--schreiben] [--projekt <ref>] [--freigeben --grund <Text>]
-//   dart run tool/import_pictures.dart --zurueckziehen <media_id>
-//       --grund <Text> [--projekt <ref>]
+//   dart run tool/import_pictures.dart --zurueckziehen <Bild> --grund <Text>
+//       [--projekt <ref>]
+//
+// <Bild> ist die Kennung des Bildes, seine Adresse oder der Fakt als
+// <stadt>/<slug>. Anleitung: docs/operations/bilder-importieren.md
 //
 // Ohne --schreiben ist es ein Trockenlauf, der nur Dateien liest. Ziel und
 // Sitzung kommen aus der Umgebung, wie bei tool/import_pipeline_facts.dart.
 //
 // Zu jedem Bild gehören drei Dateien: <name>.md, <name>_1600.jpg und
-// <name>_480.jpg. Verkleinern und zuschneiden macht ein Bildprogramm vorher,
+// <name>_800.jpg. Verkleinern und zuschneiden macht ein Bildprogramm vorher,
 // Dart bringt dafür nichts mit.
 //
 // Die .md hat die Felder der Pipeline (PUZZLE_SCHEMA.md): FOTO_*, VERKEHR,
@@ -30,6 +33,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'import_pipeline_facts.dart';
+
+/// `stadt/slug`.
+final RegExp _factName = RegExp(r'^[a-z0-9-]+/[a-z0-9-]+$');
 
 typedef _Size = ({int width, int height});
 
@@ -133,7 +139,7 @@ PictureFile _read(File file) {
   }.contains(result.purpose)) {
     problems.add('BILD muss titelbild, damals, heute oder raetsel sein');
   }
-  if (!RegExp(r'^[a-z0-9-]+/[a-z0-9-]+$').hasMatch(result.fact)) {
+  if (!_factName.hasMatch(result.fact)) {
     problems.add('FAKT ist keine Kennung wie stadt/slug');
   }
   if (result.today != null && result.purpose != 'damals') {
@@ -159,7 +165,11 @@ PictureFile _read(File file) {
 /// Liest beide Fassungen und liefert die Größe der großen.
 _Size? _readFiles(String base, PictureFile result) {
   final List<_Size?> sizes = <_Size?>[];
-  for (final int longest in const <int>[1600, 480]) {
+  // Dieselben Grenzen wie in der Edge Function editor-pictures.
+  for (final (int longest, int kilobytes) in const <(int, int)>[
+    (1600, 1024),
+    (800, 300),
+  ]) {
     final File file = File('${base}_$longest.jpg');
     final String name = '${result.name}_$longest.jpg';
     if (!file.existsSync()) {
@@ -175,11 +185,11 @@ _Size? _readFiles(String base, PictureFile result) {
         '$name ist ${size.width} x ${size.height} groß, erlaubt sind '
         'höchstens $longest',
       );
-    } else if (bytes.length > 3 * 1024 * 1024) {
-      result.problems.add('$name ist größer als 3 MB');
+    } else if (bytes.length > kilobytes * 1024) {
+      result.problems.add('$name ist größer als $kilobytes KB');
     } else {
       sizes.add(size);
-      longest == 480 ? result.small = bytes : result.large = bytes;
+      longest == 800 ? result.small = bytes : result.large = bytes;
     }
   }
   if (sizes case [final _Size large, final _Size small]) {
@@ -324,7 +334,8 @@ Map<String, Object?> _pictureOf(PipelineFields f, List<String> problems) {
   return <String, Object?>{
     'title': f['FOTO_TITEL'],
     'author': f['FOTO_URHEBER'],
-    'license': license,
+    // Unter diesem Namen übersetzt die App es.
+    'license': license == 'PD' ? 'Public domain' : license,
     'license_url': f['FOTO_LIZENZ_URL'],
     'source_url': f['FOTO_URL'],
     'year': year == null ? null : int.parse(year[2]!),
@@ -492,7 +503,7 @@ class PictureImporter {
   /// noch nichts davon in der App.
   Future<List<String>> save(PictureFile file) async {
     _requireSound(file);
-    final int fact = await _factOf(file);
+    final int fact = await _factOf(file.fact);
     final String media = await _upload(file);
     final List<String> log = <String>['Bild $media liegt im Speicher'];
     if (file.puzzle case final Map<String, Object?> payload) {
@@ -536,7 +547,7 @@ class PictureImporter {
     String reason,
   ) async {
     _requireSound(file);
-    final int fact = await _factOf(file);
+    final int fact = await _factOf(file.fact);
     switch (file.purpose) {
       case 'heute':
         return <String>['kommt mit seinem Damals-Bild'];
@@ -573,24 +584,79 @@ class PictureImporter {
       today = await _upload(other);
     }
     final String media = await _upload(file);
-    await _rpc('attach_fact_media', <String, Object?>{
-      'p_fact_id': fact,
-      'p_media_id': media,
-      'p_role': file.purpose == 'damals' ? 'historical' : 'hero',
-      'p_counterpart_media_id': today,
-      'p_operation': operationFor('fact_pictures/attach/$fact/$media/$today'),
-    });
+    try {
+      await _rpc('attach_fact_media', <String, Object?>{
+        'p_fact_id': fact,
+        'p_media_id': media,
+        'p_role': file.purpose == 'damals' ? 'historical' : 'hero',
+        'p_counterpart_media_id': today,
+        'p_operation': operationFor('fact_pictures/attach/$fact/$media/$today'),
+      });
+    } on RpcError catch (e) {
+      if (e.message.contains('already has a picture')) {
+        throw ImportRefused(
+          'am Fakt hängt schon ein anderes Bild, erst zurückziehen: '
+          '${e.details}',
+        );
+      }
+      rethrow;
+    }
     return <String>['Bild $media hängt am Fakt $fact'];
   }
 
-  /// Nimmt ein Bild aus der App und löscht seine Dateien. Endgültig.
-  Future<void> withdraw(String media, String reason) =>
-      _edgeFunction(_function, <String, Object?>{
-        'action': 'withdraw',
-        'operation': randomOperation(),
-        'media_id': media,
-        'reason': reason,
-      });
+  static final RegExp _mediaId = RegExp(
+    '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}',
+  );
+
+  /// Nimmt ein Bild aus der App, löscht seine Dateien und liefert die Kennung.
+  /// Endgültig.
+  ///
+  /// [which] ist die Kennung, eine Adresse mit ihr darin oder ein Fakt. Wer sich
+  /// beschwert, kennt höchstens eine Adresse oder die Geschichte.
+  Future<String> withdraw(String which, String reason) async {
+    final String media =
+        _mediaId.firstMatch(which)?.group(0) ?? await _onlyPictureOf(which);
+    await _edgeFunction(_function, <String, Object?>{
+      'action': 'withdraw',
+      'operation': randomOperation(),
+      'media_id': media,
+      'reason': reason,
+    });
+    return media;
+  }
+
+  Future<String> _onlyPictureOf(String fact) async {
+    if (!_factName.hasMatch(fact)) {
+      throw ImportRefused('$fact ist weder ein Bild noch ein Fakt');
+    }
+    final List<Object?> rows =
+        (await _rpc('get_fact_media', <String, Object?>{
+              'p_fact_id': await _factOf(fact),
+            }))!
+            as List<Object?>;
+    String? idIn(Object? picture) => switch (picture) {
+      {'large': final String path} => _mediaId.firstMatch(path)?.group(0),
+      _ => null,
+    };
+    final Map<String, String> found = <String, String>{
+      for (final Map<String, Object?> row
+          in rows.cast<Map<String, Object?>>()) ...<String, String>{
+        row['role'] == 'hero' ? 'titelbild' : 'damals': ?idIn(row),
+        'heute': ?idIn(row['today']),
+      },
+    };
+    return switch (found.values.toList()) {
+      [] => throw ImportRefused(
+        'an $fact hängt weder ein Titelbild noch ein Damals-Bild. Ein '
+        'Rätselbild geht nur über seine Kennung',
+      ),
+      [final String media] => media,
+      _ => throw ImportRefused(
+        'an $fact hängen mehrere Bilder, nimm eine Kennung davon: '
+        '${found.entries.map((MapEntry<String, String> e) => '${e.key} ${e.value}').join(', ')}',
+      ),
+    };
+  }
 
   void _requireSound(PictureFile file) {
     if (file.problems.isNotEmpty) {
@@ -598,20 +664,20 @@ class PictureImporter {
     }
   }
 
-  Future<int> _factOf(PictureFile file) async {
+  Future<int> _factOf(String fact) async {
     final int? id = await findFact(_rpc, <String, Object?>{
       'payload_version': 1,
-      'city_id': await _cityId(file.fact.split('/').first),
+      'city_id': await _cityId(fact.split('/').first),
       'category_id': 'hist',
       'longitude': 0,
       'texts': const <Object?>[],
       'sources': const <Object?>[],
       'external_ref': <String, Object?>{
         'source_system': pipelineSourceSystem,
-        'external_id': file.fact,
+        'external_id': fact,
       },
     });
-    return id ?? (throw ImportRefused('den Fakt ${file.fact} gibt es nicht'));
+    return id ?? (throw ImportRefused('den Fakt $fact gibt es nicht'));
   }
 
   Future<String> _upload(PictureFile file) async {
@@ -753,8 +819,8 @@ Future<int> runPictures(
     } else {
       out.writeln('Trockenlauf, es wird nichts geschrieben.');
     }
-    if (options.values['--zurueckziehen'] case final String media) {
-      await importer!.withdraw(media, options.reason);
+    if (options.values['--zurueckziehen'] case final String which) {
+      final String media = await importer!.withdraw(which, options.reason);
       out.writeln('Bild $media ist zurückgezogen, die Dateien sind gelöscht.');
       return 0;
     }

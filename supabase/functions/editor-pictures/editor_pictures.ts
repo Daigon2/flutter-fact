@@ -3,14 +3,22 @@ import { cleanJpeg, type CleanJpeg } from '../_shared/jpeg.ts';
 import { Project, SqlRefusal } from '../_shared/project.ts';
 
 const BUCKET = 'published-media';
-/** The bucket allows as much. */
-const MAX_FILE_BYTES = 3 * 1024 * 1024;
-/** Two files in base64 and the texts. */
-const MAX_REQUEST_BYTES = 2 * Math.ceil(MAX_FILE_BYTES / 3) * 4 + 64 * 1024;
-const LARGE = 1600;
-const SMALL = 480;
-/** Long enough to save traffic, short enough that a withdrawn picture is gone the next day. */
-const CACHE = 'max-age=86400';
+/**
+ * The two sizes of every picture. The app opens a story with the small one: 800
+ * pixels are still sharp enough at the top of the page, 480 were not. A picture
+ * at quality 80 stays well below both limits, and they keep one careless export
+ * from eating the monthly traffic of everybody. The bucket allows the larger.
+ */
+const LARGE = { longest: 1600, maxBytes: 1024 * 1024 };
+const SMALL = { longest: 800, maxBytes: 300 * 1024 };
+/** Both files in base64, and the texts. */
+const MAX_REQUEST_BYTES = Math.ceil((LARGE.maxBytes + SMALL.maxBytes) / 3) * 4 + 64 * 1024;
+/**
+ * Without a paid plan nothing can clear the CDN, so this is how long a
+ * withdrawn picture can still be loaded by someone who kept its address. The
+ * app keeps no picture on the phone, a longer time would only save the CDN work.
+ */
+const CACHE = 'max-age=3600';
 
 /**
  * Puts a picture of the editors into the public bucket, or takes one back.
@@ -56,8 +64,8 @@ async function publish(project: Project, request: Request, body: Record<string, 
     throw new Refusal('upstream_down');
   }
   await Promise.all([
-    project.store(BUCKET, `${id}_${LARGE}.jpg`, large.bytes, CACHE),
-    project.store(BUCKET, `${id}_${SMALL}.jpg`, small.bytes, CACHE),
+    project.store(BUCKET, `${id}_${LARGE.longest}.jpg`, large.bytes, CACHE),
+    project.store(BUCKET, `${id}_${SMALL.longest}.jpg`, small.bytes, CACHE),
   ]);
   const state = await project.callAsServer('finish_picture', {
     p_media_id: id,
@@ -89,15 +97,22 @@ async function sweep(project: Project): Promise<void> {
   }
 }
 
-function pictureIn(value: unknown, longest: number): CleanJpeg {
-  if (typeof value !== 'string' || value.length > Math.ceil(MAX_FILE_BYTES / 3) * 4) {
+function pictureIn(value: unknown, { longest, maxBytes }: { longest: number; maxBytes: number }): CleanJpeg {
+  if (typeof value !== 'string') {
     throw new Refusal('invalid_request');
+  }
+  // Before decoding: a decoded file is a second copy in memory.
+  if (value.length > Math.ceil(maxBytes / 3) * 4) {
+    throw new Refusal('file_too_large');
   }
   let bytes: Uint8Array;
   try {
     bytes = Uint8Array.from(atob(value), (letter) => letter.charCodeAt(0));
   } catch {
     throw new Refusal('invalid_request');
+  }
+  if (bytes.length > maxBytes) {
+    throw new Refusal('file_too_large');
   }
   const picture = cleanJpeg(bytes);
   if (typeof picture === 'string') {

@@ -85,6 +85,9 @@ class _RevealPageState extends ConsumerState<RevealPage>
     with LeadSheets<RevealPage> {
   Timer? _silence;
 
+  /// Kam der letzte Schritt von der Tastatur?
+  bool _isByKey = false;
+
   RoundSnapshot get _round => widget.round;
   RoundReveal get _reveal => widget.round.planned!.reveal!;
 
@@ -240,12 +243,16 @@ class _RevealPageState extends ConsumerState<RevealPage>
       _Settled(
         // Mit dem Schritt fängt die Sperre neu an.
         key: ValueKey<int>(reveal.step),
+        isChosen: _isByKey,
         child: RoundMainButton(
           key: RevealPage.nextKey,
           label: strings.text(_nextKey(reveal.stage)),
           onPressed: isSending
               ? null
-              : () => _do(isLast ? const EndRound() : RevealNext(reveal.step)),
+              : () {
+                  _isByKey = _Settled.isChosenByKey;
+                  _do(isLast ? const EndRound() : RevealNext(reveal.step));
+                },
         ),
       ),
       if (!isLast)
@@ -278,19 +285,61 @@ class _RevealPageState extends ConsumerState<RevealPage>
 
 /// Nimmt im ersten Augenblick nichts an: Ein Doppeltipp soll nicht zwei
 /// Schritte weit gehen, zurück geht es nicht.
-class _Settled extends StatelessWidget {
-  const _Settled({required this.child, super.key});
+class _Settled extends StatefulWidget {
+  const _Settled({required this.isChosen, required this.child, super.key});
 
   static const Duration _pause = Duration(milliseconds: 700);
+
+  /// Hat gerade die Tastatur einen Knopf in so einer Sperre gewählt?
+  static bool get isChosenByKey {
+    final FocusManager manager = FocusManager.instance;
+    return manager.highlightMode == FocusHighlightMode.traditional &&
+        manager.primaryFocus?.context
+                ?.findAncestorWidgetOfExactType<_Settled>() !=
+            null;
+  }
+
+  /// Nach der Pause wieder gewählt: Die Seite ist neu, und wer mit Enter
+  /// blättert, fing sonst nach jedem Schritt von vorn an (P146).
+  final bool isChosen;
 
   final Widget child;
 
   @override
+  State<_Settled> createState() => _SettledState();
+}
+
+class _SettledState extends State<_Settled> {
+  final FocusNode _node = FocusNode(
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  void _onSettled() {
+    // Wer inzwischen selbst etwas gewählt hat, behält es.
+    if (widget.isChosen &&
+        FocusManager.instance.primaryFocus is FocusScopeNode) {
+      _node.traversalDescendants.firstOrNull?.requestFocus();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween<double>(begin: 0, end: 1),
-    duration: _pause,
+    duration: _Settled._pause,
+    onEnd: _onSettled,
     builder: (BuildContext context, double t, Widget? child) =>
         IgnorePointer(ignoring: t < 1, child: child),
-    child: child,
+    child: Focus(
+      focusNode: _node,
+      includeSemantics: false,
+      child: widget.child,
+    ),
   );
 }

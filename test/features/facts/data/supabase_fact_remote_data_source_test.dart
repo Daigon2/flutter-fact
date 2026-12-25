@@ -87,7 +87,7 @@ void main() {
               'id': 1,
               'hint_media': <String, Object?>{
                 'url': 'published-media/${id}_1600.jpg',
-                'thumb_url': 'published-media/${id}_480.jpg',
+                'thumb_url': 'published-media/${id}_800.jpg',
                 'width': 1600,
               },
             },
@@ -102,7 +102,7 @@ void main() {
           'id': 1,
           'hint_media': <String, Object?>{
             'url': '$bucket/${id}_1600.jpg',
-            'thumb_url': '$bucket/${id}_480.jpg',
+            'thumb_url': '$bucket/${id}_800.jpg',
             'width': 1600,
           },
         },

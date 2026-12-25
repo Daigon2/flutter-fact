@@ -164,7 +164,7 @@ function documentOf(value: unknown): SourceDocument | null {
 }
 
 function isCount(value: unknown): value is number {
-  return Number.isSafeInteger(value) && value as number > 0;
+  return Number.isSafeInteger(value) && (value as number) > 0;
 }
 
 function fieldsOf(value: unknown): Fields {

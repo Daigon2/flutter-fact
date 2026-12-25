@@ -20,6 +20,7 @@ import 'package:fact_app/features/rally/presentation/widgets/reveal_page.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_answers.dart';
 import 'package:fact_app/features/rally/presentation/widgets/round_look.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/in_memory_rally_world.dart';
@@ -151,6 +152,34 @@ void main() {
 
       await tapRound(tester, find.text('Rallye beenden'));
       expect((await tom.look()).state, RoundState.finished);
+    });
+
+    testWidgets('blättert auch mit Enter, je Druck eine Seite (P146)', (
+      tester,
+    ) async {
+      await played();
+      await showLead(tester);
+      final int before = await step();
+      bool isChosen() =>
+          FocusManager.instance.primaryFocus?.context
+              ?.findAncestorWidgetOfExactType<RoundMainButton>()
+              ?.key ==
+          RevealPage.nextKey;
+      for (int i = 0; i < 9 && !isChosen(); i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
+      expect(isChosen(), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      // Zu früh, wie ein Doppeltipp.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(await step(), before + 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(await step(), before + 2);
     });
 
     testWidgets('E-858: ändert vorher noch Punkte, danach nicht mehr', (

@@ -219,9 +219,4 @@ void accountContract(World Function() world) {
     await device.auth.signOut();
     await device.auth.signInWithPassword(email: address, password: next);
   });
-
-  test('das Löschen lehnt der Server ab, solange P79 fehlt', () async {
-    await expectLater(anna.auth.deleteAccount(), rejected('PGRST202'));
-    expect(await anna.auth.accountExists(), isTrue);
-  });
 }

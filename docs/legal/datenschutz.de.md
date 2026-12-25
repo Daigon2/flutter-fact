@@ -163,12 +163,11 @@ Blockierst du jemanden, speichern wir, wer wen blockiert und ob es um die
 Rangliste oder um Geschichten geht, bei Geschichten auch, an welcher es
 geschah. Die blockierte Person erfährt davon nichts. Du kannst jeden Block im
 Profil wieder aufheben, dann löschen wir ihn. Löschst du dein Konto,
-löschen wir deine Meldungen und jeden Block, den du gesetzt hast oder der dich
-betrifft. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes
+löschen wir deine Meldungen, die Meldungen anderer über dich als Person und jeden
+Block, den du gesetzt hast oder der dich betrifft. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes
 Interesse ist, dich und andere vor rechtswidrigen oder verletzenden Inhalten zu
 schützen. [PRÜFEN: erst veröffentlichen, wenn Melden und Blockieren auf dem
-Server live sind (D35); Löschen hängt am neuen Löschweg (P79, D10); was mit
-Meldungen anderer über dich geschieht, legt dieser Weg fest]
+Server live sind (D35)]
 
 ## 6. Eingereichte Geschichten
 
@@ -219,9 +218,12 @@ Postfach liegt bei Hostinger (Abschnitt 9.3).
 
 ## 8. Konto löschen
 
-Du kannst dein Konto jederzeit löschen lassen. Wie das geht und was dabei
-gelöscht wird, steht unter [LINK KONTO-LÖSCHEN-SEITE]. Zurzeit geht das per
-E-Mail an support@fact-guide.com, und wir erledigen es innerhalb eines Monats.
+Du kannst dein Konto jederzeit in der App löschen, unter **Profil**, **Rechtliches &
+Konto**, **Konto löschen**. Es ist dann sofort geschlossen, und alles Übrige löschen
+wir in der Regel innerhalb einer Stunde, spätestens innerhalb eines Monats. Ohne die
+App geht es per E-Mail an support@fact-guide.com. Dann fragen wir an der Adresse
+deines Kontos nach und löschen es innerhalb eines Monats nach deiner Zustimmung. Was
+gelöscht wird und was bleibt, steht unter [LINK KONTO-LÖSCHEN-SEITE].
 
 ## 9. Dienstleister und andere Empfänger
 
@@ -382,9 +384,13 @@ Wohin der Text geht, entscheidest du; für diese App gelten deren Regeln.
 
 - **Kontodaten** speichern wir, bis du dein Konto löschst. Wie gelöscht wird
   und was dann bleibt, steht auf der Seite zum Löschen.
-- **Veröffentlichte Geschichten** bleiben nach dem Löschen deines Kontos in
-  FACT, aber ohne deinen Namen und ohne Verbindung zu dir. [PRÜFEN: hängt am
-  neuen Löschweg (P79, D10)]
+- **Veröffentlichte Geschichten** entfernen wir mit deinem Konto, wenn du das beim
+  Löschen auswählst. Sonst bleiben sie in FACT ohne deinen Namen. In der Datenbank
+  steht daran dann noch eine zufällige Nummer, die zu keinem Namen und keiner
+  Adresse mehr führt.
+- **Den Vermerk über das Löschen**, also diese Nummer mit den Zeitpunkten, behalten
+  wir, damit ein gelöschtes Konto auch nach dem Einspielen einer Sicherungskopie
+  gelöscht bleibt. [PRÜFEN: Frist, mindestens so lange wie [BACKUP-FRIST]]
 - **Sicherungskopien** der Datenbank enthalten dein Konto, bis sie nach
   [BACKUP-FRIST] überschrieben werden. [PRÜFEN: J73 sieht einen nächtlichen
   verschlüsselten Dump an einem privaten Ort vor; Ort und Frist festlegen]

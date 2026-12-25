@@ -57,12 +57,17 @@ Bausteine in `lib/core/widgets/` machen das, keine Seite muss etwas davon wissen
 
 - `TapArea` statt eines nackten `GestureDetector` überall, wo ein Tipp etwas auslöst. Für Finger und Vorleser ist sie dasselbe.
 - `FocusRing` liegt einmal über der App und rahmt ein, was gerade gewählt ist. Nur mit Tastatur: Nach einem Tipp ist er weg.
-  Er lässt aus, was kein Finger trifft, etwa die Tabs dahinter, und rollt Gewähltes unter den Leisten hervor.
+  Er lässt aus, was kein Finger trifft, etwa die Tabs dahinter, und rollt Gewähltes unter den Leisten hervor. Steht der Fokus
+  noch in einem Tab, den man verlassen hat, fängt der nächste Druck auf der sichtbaren Seite an (P146).
 - `FocusTrap` für Ebenen über der Seite, die keine eigene Route sind, etwa die Einführung.
 
 `test/app/accessibility/keyboard_test.dart` geht jeden Hauptbildschirm mit der Tab-Taste durch und schlägt an, sobald etwas
 Antippbares fehlt. Ballons weit weg und Haufen zeichnet die Karte selbst, sie bleiben der Maus und dem Finger. Nah am
-eigenen Standort sind Ballons Widgets und erreichbar. Das Mausrad ist über der Figur auch in anderen Tabs noch tot (E-875).
+eigenen Standort sind Ballons Widgets und erreichbar. Das Mausrad gibt
+`MainActivity` direkt an Flutter, sonst schluckt es die WebView der Figur, auch in anderen Tabs (E-875).
+
+Zum Nachsehen am Emulator: `adb shell input keyevent` zeigt den Rahmen nie, Android meldet die Tasten ohne Gerät. Es braucht
+eine Tastatur über `uinput`. Das Mausrad geht mit `adb shell input mouse scroll <x> <y> --axis VSCROLL,-3`.
 
 ## Android und iOS
 

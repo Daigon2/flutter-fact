@@ -39,6 +39,11 @@ void main() {
     expect(const FactMedia().textFor('en'), const PlacePictureText());
   });
 
+  test('zwei Bilder mit anderem Titel oder Lizenztext auch nicht', () {
+    expect(media, isNot(media.copyWith(title: 'x')));
+    expect(media, isNot(media.copyWith(licenseUrl: 'https://x.test')));
+  });
+
   test('zwei Bilder mit anderen Texten sind nicht gleich', () {
     expect(media, isNot(media.copyWith(texts: const {})));
     expect(media, media.copyWith());
