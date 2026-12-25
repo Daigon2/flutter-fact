@@ -1,0 +1,79 @@
+# Baut die App für iOS, ohne Signatur. Auf unseren Rechnern gibt es keinen Mac,
+# deshalb ist das der einzige Ort, an dem ein Fehler im iOS-Teil auffällt.
+#
+# Standard-Läufer sind für öffentliche Repositories kostenlos. Der Bau dauert
+# lange, darum läuft er nur, wenn sich etwas ändert, das iOS betrifft.
+
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - "ios/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Bauen ohne Signatur, am Simulator starten
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Quelltext holen
+        uses: actions/checkout@v4
+
+      # Derselbe Stand wie in `gates.yml`.
+      - name: Flutter-SDK auf 3.44.1 festnageln
+        run: |
+          git clone --depth 1 --branch 3.44.1 \
+            https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Stand ausgeben
+        run: |
+          flutter --version
+          xcodebuild -version
+
+      - name: Pakete holen
+        run: flutter pub get
+
+      - name: Bau für den Simulator
+        run: flutter build ios --simulator --debug
+
+      - name: Am Simulator starten
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE"
+          xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' build/ios/iphonesimulator/Runner.app/Info.plist)
+          xcrun simctl launch "$DEVICE" "$BUNDLE"
+          sleep 45
+          mkdir -p bilder
+          xcrun simctl io "$DEVICE" screenshot bilder/start.png
+          # Läuft sie nach 45 Sekunden noch? Ein Absturz beim Start sähe sonst grün aus.
+          xcrun simctl spawn "$DEVICE" launchctl list | grep "$BUNDLE"
+
+      - name: Bild ablegen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-start
+          path: bilder
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Bau für das Gerät, ohne Signatur
+        run: flutter build ios --release --no-codesign

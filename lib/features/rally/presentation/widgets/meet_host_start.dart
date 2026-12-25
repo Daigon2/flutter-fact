@@ -48,15 +48,17 @@ extension _AtTheStart on _MeetHostState {
         Semantics(
           liveRegion: true,
           child: RoundKicker(
-            strings.text(
-              there == people.length
-                  ? 'rally.meet.missing.all'
-                  : 'rally.meet.missing.some',
-              params: <String, String>{
-                'n': '$there',
-                if (there != people.length) 'total': '${people.length}',
-              },
-            ),
+            there == 1 && people.length == 1
+                ? strings.text('rally.meet.missing.one')
+                : strings.text(
+                    there == people.length
+                        ? 'rally.meet.missing.all'
+                        : 'rally.meet.missing.some',
+                    params: <String, String>{
+                      'n': '$there',
+                      if (there != people.length) 'total': '${people.length}',
+                    },
+                  ),
             color: context.factColors.ink2,
           ),
         ),

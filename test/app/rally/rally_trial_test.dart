@@ -2,6 +2,7 @@ import 'package:fact_app/app/rally/rally_trial.dart';
 import 'package:fact_app/app/rally/rally_trial_strip.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/theme/app_theme.dart';
 import 'package:fact_app/core/types/operation_id.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
@@ -12,6 +13,8 @@ import 'package:fact_app/features/rally/domain/entities/round_snapshot.dart';
 import 'package:fact_app/features/rally/domain/rally_plans.dart';
 import 'package:fact_app/features/rally/domain/rally_rounds.dart';
 import 'package:fact_app/features/rally/domain/round_rules.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/rally/support/in_memory_rally_world.dart';
@@ -148,6 +151,45 @@ void main() {
       <PlanNumber>[const PlanNumber.whole(31), const PlanNumber.whole(43)],
     );
     trial.dispose();
+  });
+
+  testWidgets('Der Streifen nimmt der Seite keine Höhe, wenn die Tastatur '
+      'kommt, und lässt keine Lücke darüber (P146)', (tester) async {
+    final RallyTrial trial = RallyTrial(server: InMemoryRallyWorld().server);
+    addTearDown(trial.dispose);
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(400, 900)
+      ..padding = const FakeViewPadding(bottom: 24)
+      ..viewPadding = const FakeViewPadding(bottom: 24);
+    addTearDown(tester.view.reset);
+    double keyboard = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [rallyTrialProvider.overrideWithValue(trial)],
+        child: MaterialApp(
+          theme: FactTheme.light(),
+          home: RallyTrialStrip(
+            child: Builder(
+              key: const Key('page'),
+              builder: (BuildContext context) {
+                keyboard = MediaQuery.viewInsetsOf(context).bottom;
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    final Rect page = tester.getRect(find.byKey(const Key('page')));
+    expect(page.bottom, lessThan(900));
+
+    tester.view
+      ..padding = FakeViewPadding.zero
+      ..viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pump();
+    expect(tester.getRect(find.byKey(const Key('page'))), page);
+    expect(page.bottom - keyboard, 600);
   });
 
   test('mehr als drei Gespielte gibt es nicht', () async {

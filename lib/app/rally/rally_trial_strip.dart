@@ -1,6 +1,8 @@
 /// Der Streifen „Probebetrieb“ unter jeder Seite der Rallye.
 library;
 
+import 'dart:math' as math;
+
 import 'package:fact_app/app/rally/rally_trial.dart';
 import 'package:fact_app/app/rally/rally_trial_plan.dart';
 import 'package:fact_app/core/async/detached_work.dart';
@@ -128,10 +130,25 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeBottom: trial != null,
-            child: widget.child,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints page) {
+              final MediaQueryData media = MediaQuery.of(context);
+              // Die Tastatur verdeckt zuerst den Streifen. Zöge die Seite ihn
+              // nicht ab, bliebe über der Tastatur eine Lücke (P146).
+              final double strip = trial == null
+                  ? 0
+                  : media.size.height - page.maxHeight;
+              return MediaQuery(
+                data: media
+                    .removePadding(removeBottom: trial != null)
+                    .copyWith(
+                      viewInsets: media.viewInsets.copyWith(
+                        bottom: math.max(0, media.viewInsets.bottom - strip),
+                      ),
+                    ),
+                child: widget.child,
+              );
+            },
           ),
         ),
         if (trial != null) _strip(trial),
@@ -171,6 +188,8 @@ class _RallyTrialStripState extends ConsumerState<RallyTrialStrip> {
       color: ground,
       child: SafeArea(
         top: false,
+        // Sonst schrumpfte er mit der Tastatur, und die Karte wüchse mit.
+        maintainBottomViewPadding: true,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height / 2,

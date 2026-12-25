@@ -29,6 +29,7 @@ import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
 import 'package:fact_app/features/facts/application/user_photo_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
+import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/domain/failures/save_fact_failure.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
@@ -1216,6 +1217,11 @@ class _FactPageState extends ConsumerState<FactPage> {
   ) {
     final FactMedia media = fact.media!;
     final PictureCredit? credit = factPictureCreditOf(media, strings);
+    // Beschreibung und Unterschrift in der Sprache der App (E-542).
+    final PlacePictureText described = media.textFor(
+      strings.language.code,
+      fallbackLanguageCode: AppLanguage.fallback.code,
+    );
     // `min(50dvh, 480px)` mit `minHeight: 280`, gezählt ab dem oberen
     // Bildschirmrand.
     final double height = math.max(
@@ -1241,35 +1247,43 @@ class _FactPageState extends ConsumerState<FactPage> {
                 tint: look.color,
                 palette: palette,
                 height: height,
-                image: Image.network(
-                  imageUrl,
-                  key: FactPage.heroImageKey,
-                  fit: BoxFit.cover,
-                  // `objectPosition: 'center 25%'`, `:276`. In
-                  // Alignment-Einheiten ist 25 Prozent von oben
-                  // `2 * 0.25 - 1 = -0.5`.
-                  alignment: const Alignment(0, -0.5),
-                  // `loading="lazy"` ohne Platzhalter (`:405`): bis das erste
-                  // Bild da ist, sieht man den Verlauf darunter. Ein eigener
-                  // Schlüssel macht den Zustand prüfbar, ohne etwas zu zeigen.
-                  frameBuilder:
-                      (
-                        BuildContext context,
-                        Widget child,
-                        int? frame,
-                        bool wasSynchronouslyLoaded,
-                      ) => wasSynchronouslyLoaded || frame != null
-                      ? child
-                      : const SizedBox.shrink(
-                          key: FactPage.heroImageLoadingKey,
-                        ),
-                  errorBuilder: (_, _, _) {
-                    _pictureBroke(imageUrl);
-                    return const SizedBox.shrink();
-                  },
+                // Ein eigener Knoten: sonst liest der Vorleser die Beschreibung
+                // mit der Bildzeile in einem Satz.
+                image: Semantics(
+                  container: described.altText != null,
+                  image: described.altText != null,
+                  label: described.altText,
+                  child: Image.network(
+                    imageUrl,
+                    key: FactPage.heroImageKey,
+                    excludeFromSemantics: true,
+                    fit: BoxFit.cover,
+                    // `objectPosition: 'center 25%'`, `:276`. In
+                    // Alignment-Einheiten ist 25 Prozent von oben
+                    // `2 * 0.25 - 1 = -0.5`.
+                    alignment: const Alignment(0, -0.5),
+                    // `loading="lazy"` ohne Platzhalter (`:405`): bis das erste
+                    // Bild da ist, sieht man den Verlauf darunter. Ein eigener
+                    // Schlüssel macht den Zustand prüfbar, ohne etwas zu zeigen.
+                    frameBuilder:
+                        (
+                          BuildContext context,
+                          Widget child,
+                          int? frame,
+                          bool wasSynchronouslyLoaded,
+                        ) => wasSynchronouslyLoaded || frame != null
+                        ? child
+                        : const SizedBox.shrink(
+                            key: FactPage.heroImageLoadingKey,
+                          ),
+                    errorBuilder: (_, _, _) {
+                      _pictureBroke(imageUrl);
+                      return const SizedBox.shrink();
+                    },
+                  ),
                 ),
               ),
-              ?_heroCaption(content, media),
+              ?_heroCaption(content, described.caption),
               if (credit != null) _heroCredit(credit),
               ..._headButtons(context, fact, content, strings),
             ],
@@ -1280,13 +1294,13 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   /// Die Bildzeile, `:414-426`, oder `null`, wenn sie nichts zu sagen hat.
-  Widget? _heroCaption(FactText content, FactMedia media) {
+  Widget? _heroCaption(FactText content, String? pictureCaption) {
     // Die Bildbeschreibung, sonst die Bildunterschrift ohne die Klammern der
     // Pipeline („[ Ort ]“), bei mehr als 60 Zeichen mit Auslassungszeichen.
     // Der Ort steht in der Pille im Blatt und nicht noch einmal hier (J172).
     // Die Quelle setzt „Historisches Foto“ unter jedes Bild ohne Unterschrift;
     // ob es eines ist, sagt der Server nicht (N7).
-    final String described = (media.caption ?? '').trim();
+    final String described = (pictureCaption ?? '').trim();
     final String caption = described.isNotEmpty
         ? described
         : (content.caption ?? '').replaceAll(_pipelineBrackets, '').trim();

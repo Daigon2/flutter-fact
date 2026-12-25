@@ -227,8 +227,8 @@ select is(jsonb_array_length(public.get_my_archived_facts()), 1, 'A: X steht im 
 select is(public.get_my_archived_facts() #>> '{0,id}', current_setting('t.x'), 'genau X');
 select is((select array_agg(k order by k) from jsonb_object_keys(public.get_my_archived_facts() -> 0) k),
   (select array_agg(attname::text order by attname::text) from pg_attribute
-    where attrelid = 'public.facts'::regclass and attnum > 0 and not attisdropped),
-  'in derselben Form wie eine Zeile aus public.facts');
+    where attrelid = 'public.facts'::regclass and attnum > 0 and not attisdropped and attname <> 'hint_media'),
+  'in derselben Form wie eine Zeile aus public.facts, nur ohne Titelbild (P128)');
 select is(public.get_my_archived_facts() #> '{0,puzzle_fit}', '[]'::jsonb, 'ohne Rätsel');
 select ok(public.get_my_archived_facts() #>> '{0,titel}' is not null and public.get_my_archived_facts() #> '{0,_i18n,en}' is not null,
   'mit Titel und beiden Sprachen');

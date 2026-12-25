@@ -49,10 +49,12 @@ import 'package:fact_app/features/facts/application/collected_facts_providers.da
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/read_days_providers.dart';
 import 'package:fact_app/features/facts/application/saved_facts_providers.dart';
+import 'package:fact_app/features/facts/application/then_and_now_providers.dart';
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/repositories/fact_repository.dart';
+import 'package:fact_app/features/facts/domain/repositories/then_and_now_repository.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
 import 'package:fact_app/features/identity/data/key_value_last_username_store.dart';
@@ -451,39 +453,50 @@ void main() {
       );
     });
 
-    test('Bildrätsel kommen nur mit eingeschaltetem Schalter (F4)', () {
-      PicturePuzzleRepository read(Set<NewFeature> on) {
-        final container = ProviderContainer(
-          overrides: [
-            ..._overrides(),
-            newFeaturesProvider.overrideWithValue(on),
-            supabaseConfigProvider.overrideWithValue(
-              const SupabaseConfig(url: '', publishableKey: ''),
-            ),
-          ],
-        );
-        addTearDown(container.dispose);
-        return container.read(picturePuzzleRepositoryProvider);
-      }
-
-      expect(
-        read(<NewFeature>{
-          for (final NewFeature feature in NewFeature.values)
-            if (feature != NewFeature.picturePuzzles) feature,
-        }),
-        same(noPicturePuzzles),
-      );
-      expect(
-        () => read(<NewFeature>{NewFeature.picturePuzzles}),
-        throwsA(
-          isA<Object>().having(
-            (error) => error.toString(),
-            'toString',
-            contains('Supabase ist nicht konfiguriert'),
+    for (final (NewFeature feature, Provider<Object> port, Object off)
+        in <(NewFeature, Provider<Object>, Object)>[
+          (
+            NewFeature.picturePuzzles,
+            picturePuzzleRepositoryProvider,
+            noPicturePuzzles,
           ),
-        ),
-      );
-    });
+          (NewFeature.thenAndNow, thenAndNowRepositoryProvider, noThenAndNow),
+        ]) {
+      test('${feature.switchName} fragt nur mit eingeschaltetem Schalter '
+          '(F2, F4)', () {
+        Object read(Set<NewFeature> on) {
+          final container = ProviderContainer(
+            overrides: [
+              ..._overrides(),
+              newFeaturesProvider.overrideWithValue(on),
+              supabaseConfigProvider.overrideWithValue(
+                const SupabaseConfig(url: '', publishableKey: ''),
+              ),
+            ],
+          );
+          addTearDown(container.dispose);
+          return container.read(port);
+        }
+
+        expect(
+          read(<NewFeature>{
+            for (final NewFeature other in NewFeature.values)
+              if (other != feature) other,
+          }),
+          same(off),
+        );
+        expect(
+          () => read(<NewFeature>{feature}),
+          throwsA(
+            isA<Object>().having(
+              (error) => error.toString(),
+              'toString',
+              contains('Supabase ist nicht konfiguriert'),
+            ),
+          ),
+        );
+      });
+    }
 
     test('bindet dailyRepositoryProvider an die Supabase-Umsetzung (P22)', () {
       final overrides = _overrides();

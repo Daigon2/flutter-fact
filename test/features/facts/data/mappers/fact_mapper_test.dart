@@ -1,5 +1,6 @@
 import 'package:fact_app/features/facts/data/mappers/fact_mapper.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/then_and_now.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_defect.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -366,6 +367,43 @@ void main() {
       // Vorschau bevorzugt thumb_url, die Lightbox die volle Auflösung.
       expect(media.previewUrl, media.thumbnailUrl);
       expect(media.fullUrl, media.imageUrl);
+    });
+
+    test('die Texte kommen je Sprache an, ein kaputter kostet nur sich '
+        '(E-542)', () {
+      final result = mapper.mapRecords(<Object?>[
+        factRow(
+          overrides: <String, Object?>{
+            'hint_media': <String, Object?>{
+              'url': 'https://bilder.test/tor.jpg',
+              'texts': <String, Object?>{
+                'de': <String, Object?>{
+                  'alt_text': 'Ein Tor',
+                  'caption': 'Das Tor',
+                  'year_label': 'um 1890',
+                  'changes_note': 'beschnitten',
+                },
+                'en': <String, Object?>{'alt_text': 'A gate', 'caption': 7},
+                'fr': 'kaputt',
+              },
+            },
+          },
+        ),
+      ]);
+
+      expect(result.facts.single.media!.texts, <String, PlacePictureText>{
+        'de': const PlacePictureText(
+          altText: 'Ein Tor',
+          caption: 'Das Tor',
+          year: 'um 1890',
+          changes: 'beschnitten',
+        ),
+        'en': const PlacePictureText(altText: 'A gate'),
+      });
+      expect(result.defects.map((FactDefect d) => d.field), <String>[
+        'hint_media.texts.en.caption',
+        'hint_media.texts.fr',
+      ]);
     });
 
     test('als reiner URL-String wird toleriert', () {

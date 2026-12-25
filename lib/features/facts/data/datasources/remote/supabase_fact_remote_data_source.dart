@@ -1,5 +1,6 @@
 import 'package:fact_app/features/facts/data/datasources/remote/fact_remote_data_source.dart';
 import 'package:fact_app/features/facts/domain/failures/fact_failure.dart';
+import 'package:fact_app/services/supabase/stored_picture_address.dart';
 import 'package:fact_app/services/supabase/supabase_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -55,21 +56,48 @@ class SupabaseFactRemoteDataSource implements FactRemoteDataSource {
     required int? after,
     required int pageSize,
   }) {
-    return _translateFailures(() {
+    return _translateFailures(() async {
       final published = _client.from(table).select().eq('is_approved', true);
-      return (after == null ? published : published.gt('id', after))
-          .order('id', ascending: true)
-          .limit(pageSize);
+      return _withPictureAddresses(
+        await (after == null ? published : published.gt('id', after))
+            .order('id', ascending: true)
+            .limit(pageSize),
+      );
     });
   }
 
   @override
   Future<Object?> fetchFactById(int id) {
     return _translateFailures(
-      () =>
-          _client.from(table).select().eq('id', id).limit(1).timeout(_timeout),
+      () async => _withPictureAddresses(
+        await _client
+            .from(table)
+            .select()
+            .eq('id', id)
+            .limit(1)
+            .timeout(_timeout),
+      ),
     );
   }
+
+  /// Die View nennt für das Titelbild Pfade im Speicher, der Mapper braucht
+  /// Adressen (P128).
+  List<Map<String, dynamic>> _withPictureAddresses(
+    List<Map<String, dynamic>> rows,
+  ) => <Map<String, dynamic>>[
+    for (final Map<String, dynamic> row in rows)
+      if (row['hint_media'] case final Map<String, dynamic> media)
+        <String, dynamic>{
+          ...row,
+          'hint_media': <String, dynamic>{
+            ...media,
+            for (final String size in const <String>['url', 'thumb_url'])
+              size: storedPictureAddress(_client, media[size])?.toString(),
+          },
+        }
+      else
+        row,
+  ];
 
   @override
   Future<Object?> fetchMyArchivedFacts() {

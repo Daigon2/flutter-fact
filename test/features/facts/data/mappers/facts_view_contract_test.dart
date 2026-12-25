@@ -20,7 +20,6 @@ const Map<String, String> knownAbsent = <String, String>{
   'bewertungen': 'Bewertungen sind nach v1 geparkt (E3)',
   'created_by': 'Autor ist per Spaltenrecht verborgen',
   'created_at': 'die View liefert published_at',
-  'hint_media': 'Medien-Finalisierung fehlt im Schema',
   'next_station_hint': 'Stationshinweise ohne öffentlichen Lesezugriff (P15)',
 };
 
