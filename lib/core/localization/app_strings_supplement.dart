@@ -2047,6 +2047,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.missing.bodyOwn':
         'Wer FACT heute geöffnet hat, gilt als da. Tipp an, wenn das nicht stimmt.',
     'rally.meet.missing.all': 'Alle {n} sind da',
+    'rally.meet.missing.one': 'Eine Person ist da',
     'rally.meet.missing.some': '{n} von {total} sind da',
     'rally.meet.missing.notJoined': 'Noch nicht beigetreten: {names}',
     'rally.meet.missing.few':
@@ -4668,6 +4669,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'rally.meet.missing.bodyOwn':
         'Anyone who has opened FACT today counts as here. Tap a name if that’s wrong.',
     'rally.meet.missing.all': 'All {n} are here',
+    'rally.meet.missing.one': 'One person is here',
     'rally.meet.missing.some': '{n} of {total} are here',
     'rally.meet.missing.notJoined': 'Not joined yet: {names}',
     'rally.meet.missing.few': 'You need at least two people for two teams.',

@@ -169,6 +169,17 @@ void main() {
       expect(events, <String>['round']);
     });
 
+    testWidgets('mit einem Gast steht da kein „Alle 1“ (P146)', (tester) async {
+      final RoundSnapshot round = await game.openPlanned(
+        tom,
+        settings: settings(),
+        guests: <String>['Eva'],
+      );
+      await show(tester, tom, round);
+      await tapRound(tester, find.byKey(MeetHost.goKey));
+      expect(find.text('Eine Person ist da'), findsOneWidget);
+    });
+
     testWidgets('eigene Handys: wer lange weg war, fehlt, und Beitritte '
         'stehen in der Liste', (tester) async {
       final RoundSnapshot round = await game.openPlanned(

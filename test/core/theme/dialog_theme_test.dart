@@ -35,5 +35,46 @@ void main() {
         ),
       );
     });
+
+    for (final (String kind, Widget picker) in <(String, Widget)>[
+      (
+        'Datum',
+        DatePickerDialog(
+          initialDate: DateTime(2026, 12, 25),
+          firstDate: DateTime(2026, 12, 25),
+          lastDate: DateTime(2027, 12, 25),
+        ),
+      ),
+      (
+        'Uhrzeit',
+        const TimePickerDialog(
+          initialTime: TimeOfDay(hour: 14, minute: 0),
+          initialEntryMode: TimePickerEntryMode.input,
+        ),
+      ),
+    ]) {
+      testWidgets('auch die Auswahl für $kind, $name (P146)', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(MaterialApp(theme: theme, home: picker));
+
+        final Material card = tester.widget<Material>(
+          find
+              .descendant(
+                of: find.byType(Dialog),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        expect(card.color, colors.surface2);
+        expect(
+          card.shape,
+          RoundedRectangleBorder(
+            borderRadius: const BorderRadius.all(Radius.circular(20)),
+            side: BorderSide(color: colors.border2),
+          ),
+        );
+      });
+    }
   }
 }

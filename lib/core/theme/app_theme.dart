@@ -59,6 +59,10 @@ abstract final class FactTheme {
     ColorScheme scheme,
   ) {
     final base = ThemeData(brightness: brightness, useMaterial3: true);
+    final ShapeBorder dialogShape = RoundedRectangleBorder(
+      borderRadius: const BorderRadius.all(Radius.circular(20)),
+      side: BorderSide(color: tokens.border2),
+    );
 
     return base.copyWith(
       extensions: <ThemeExtension<dynamic>>[tokens],
@@ -83,9 +87,21 @@ abstract final class FactTheme {
         // P143: ohne Obergrenze zöge sich ein Satz über das ganze Tablet.
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 480),
         backgroundColor: tokens.surface2,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(20)),
-          side: BorderSide(color: tokens.border2),
+        shape: dialogShape,
+      ),
+      // Die beiden lesen `dialogTheme` nicht und blieben rosa (P146).
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: tokens.surface2,
+        shape: dialogShape,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: tokens.surface2,
+        shape: dialogShape,
+        dialBackgroundColor: tokens.surface,
+        hourMinuteColor: WidgetStateColor.resolveWith(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? scheme.primaryContainer
+              : tokens.surface,
         ),
       ),
       splashFactory: NoSplash.splashFactory,

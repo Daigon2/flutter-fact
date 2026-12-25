@@ -56,6 +56,48 @@ void main() {
     expect(done, <String>['eins', 'eins', 'zwei']);
   });
 
+  testWidgets('wer beim Senden kurz gesperrt ist, bleibt gewählt (P146)', (
+    WidgetTester tester,
+  ) async {
+    int sent = 0;
+    final ValueNotifier<bool> isSending = ValueNotifier<bool>(false);
+    addTearDown(isSending.dispose);
+    await show(
+      tester,
+      ValueListenableBuilder<bool>(
+        valueListenable: isSending,
+        builder: (_, bool isLocked, _) => Column(
+          children: <Widget>[
+            button('davor', () {}),
+            button('senden', isLocked ? null : () => sent++),
+            button('danach', () {}),
+          ],
+        ),
+      ),
+    );
+    await press(tester, LogicalKeyboardKey.tab);
+    await press(tester, LogicalKeyboardKey.tab);
+    isSending.value = true;
+    await tester.pumpAndSettle();
+    expect(ring(tester), tester.getRect(find.byKey(const Key('senden'))));
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(sent, 0);
+
+    isSending.value = false;
+    await tester.pumpAndSettle();
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(sent, 1);
+
+    // Einmal weg, lässt die Tab-Taste ihn aus wie jeden gesperrten Knopf.
+    isSending.value = true;
+    await tester.pumpAndSettle();
+    await press(tester, LogicalKeyboardKey.tab);
+    expect(ring(tester), tester.getRect(find.byKey(const Key('danach'))));
+    await press(tester, LogicalKeyboardKey.tab);
+    await press(tester, LogicalKeyboardKey.tab);
+    expect(ring(tester), tester.getRect(find.byKey(const Key('danach'))));
+  });
+
   testWidgets('ein Finger zeigt keinen Rahmen und nimmt den alten weg', (
     WidgetTester tester,
   ) async {
