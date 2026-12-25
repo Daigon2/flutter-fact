@@ -160,8 +160,9 @@ update private.account_closures set stories_read_on = current_date where user_id
 ## Nach dem Einspielen einer Sicherung
 
 In einer alten Sicherung sind Konten wieder da, die seitdem gelöscht wurden. Deshalb
-gehört zu jeder nächtlichen Sicherung diese Liste, getrennt davon aufbewahrt. Jede Zeile
-ist schon der fertige Befehl:
+gehört zu jeder nächtlichen Sicherung diese Liste, getrennt davon aufbewahrt.
+`tool/backup/` erzeugt sie und führt sie beim Zurückspielen aus, siehe `sicherung.md`.
+Von Hand geht es so, jede Zeile ist schon der fertige Befehl:
 
 ```sql
 select format('select private.close_account(%L, ''restore'', null, %L);', user_id, remove_stories)
