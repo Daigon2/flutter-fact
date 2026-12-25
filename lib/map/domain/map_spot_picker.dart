@@ -42,6 +42,8 @@ final class MapSpotPicker {
 
   final StreamController<bool> _moving = StreamController<bool>.broadcast();
 
+  final StreamController<void> _drawn = StreamController<void>.broadcast();
+
   MapSpotDriver? _driver;
   MapCameraView _view;
   bool _isMoving = false;
@@ -59,6 +61,10 @@ final class MapSpotPicker {
   /// Ob sich die Karte gerade bewegt, bei jedem Wechsel. Solange hebt sich der
   /// Ballon (P107).
   Stream<bool> get moving => _moving.stream;
+
+  /// Jedes Mal, wenn die Karte fertig gezeichnet ist. Ihre Kamera steht viel
+  /// früher, und bis dahin ist die Fläche einfarbig (P146).
+  Stream<void> get drawn => _drawn.stream;
 
   /// Ob die Karte noch dort steht, wo sie erschien.
   bool get isUntouched => _isSame(view, initialView);
@@ -93,6 +99,13 @@ final class MapSpotPicker {
       _target = null;
     }
     _report();
+  }
+
+  /// Die Karte hat alles gezeichnet, was zu sehen ist.
+  void handleDrawn() {
+    if (!_drawn.isClosed) {
+      _drawn.add(null);
+    }
   }
 
   /// Bringt [target] unter die Nadel.
@@ -132,6 +145,7 @@ final class MapSpotPicker {
   /// Schließt die Ströme.
   void dispose() {
     _driver = null;
+    unawaited(_drawn.close());
     unawaited(_moving.close());
     unawaited(_settled.close());
   }

@@ -66,6 +66,14 @@ class _Card extends StatelessWidget {
       'profil.deleteDoneTitle',
       'profil.deleteDoneBody',
     ),
+    AccountDeletionStatus.closed => (
+      'profil.deleteClosedTitle',
+      'profil.deleteClosedBody',
+    ),
+    AccountDeletionStatus.leftoversOnDevice => (
+      'profil.deleteClosedTitle',
+      'profil.deleteLeftoversBody',
+    ),
     AccountDeletionStatus.notDeleted => (
       'profil.deleteStillThereTitle',
       'profil.deleteFailed',

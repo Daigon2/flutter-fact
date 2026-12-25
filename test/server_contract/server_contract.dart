@@ -24,7 +24,9 @@ import 'collection_contract.dart';
 import 'comments_contract.dart';
 import 'creator_contract.dart';
 import 'daily_contract.dart';
+import 'deletion_contract.dart';
 import 'guest_contract.dart';
+import 'picture_contract.dart';
 import 'puzzle_contract.dart';
 import 'support/world.dart';
 
@@ -36,8 +38,10 @@ void main() {
   group('Konto:', () => accountContract(() => world));
   group('Sammeln:', () => collectionContract(() => world));
   group('Rätsel:', () => puzzleContract(() => world));
+  group('Bilder:', () => pictureContract(() => world));
   group('Geschichte des Tages:', () => dailyContract(() => world));
   group('Eigene Geschichten:', () => creatorContract(() => world));
+  group('Konto löschen:', () => deletionContract(() => world));
   // Zuletzt: legt rund hundert Geschichten in die Stadt aus dem Seed.
   group('Kommentare:', () => commentsContract(() => world));
 }

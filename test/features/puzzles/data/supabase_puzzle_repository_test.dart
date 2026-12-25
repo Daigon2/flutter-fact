@@ -135,8 +135,8 @@ void main() {
   });
 
   final Map<String, Object?> image = <String, Object?>{
-    'small': 'https://bilder.invalid/m1_480.jpg',
-    'large': 'https://bilder.invalid/m1_1600.jpg',
+    'small': 'published-media/7d0f0a52-0000-4000-8000-000000000001_800.jpg',
+    'large': 'published-media/7d0f0a52-0000-4000-8000-000000000001_1600.jpg',
     'width': 1600,
     'height': 1200,
     'alt_text': 'Eine Häuserzeile um 1890',
@@ -171,8 +171,11 @@ void main() {
       });
       expect(puzzle.form, PuzzleForm.choice);
       final PuzzleImage read = puzzle.image!;
-      expect('${read.small}', endsWith('/m1_480.jpg'));
-      expect('${read.large}', endsWith('/m1_1600.jpg'));
+      const String bucket =
+          'https://projekt.test/storage/v1/object/public/published-media';
+      const String id = '7d0f0a52-0000-4000-8000-000000000001';
+      expect('${read.small}', '$bucket/${id}_800.jpg');
+      expect('${read.large}', '$bucket/${id}_1600.jpg');
       expect((read.width, read.height), (1600, 1200));
       expect(read.altText, 'Eine Häuserzeile um 1890');
       expect(read.title, 'Blick zum Turm');
@@ -234,9 +237,12 @@ void main() {
               ...pictureRow,
               'image': <String, Object?>{...image, 'height': 0},
             },
-            'keine Webadresse': <String, Object?>{
+            'nicht aus unserem Speicher': <String, Object?>{
               ...pictureRow,
-              'image': <String, Object?>{...image, 'large': 'file:///x.jpg'},
+              'image': <String, Object?>{
+                ...image,
+                'large': 'https://fremd.invalid/x.jpg',
+              },
             },
           };
       for (final MapEntry<String, Map<String, Object?>> entry

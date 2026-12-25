@@ -98,6 +98,8 @@ class _MapSpotSurfaceState extends State<MapSpotSurface> {
 
   void _onCameraIdle() => widget.picker.handleIdle();
 
+  void _onMapIdle() => widget.picker.handleDrawn();
+
   /// Ein Tipp holt die Stelle unter die Nadel, für alle, denen genaues
   /// Schieben schwerfällt.
   void _onMapClick(Point<double> point, LatLng coordinates) {
@@ -126,26 +128,31 @@ class _MapSpotSurfaceState extends State<MapSpotSurface> {
       return ColoredBox(color: context.factColors.mapBg);
     }
     final MapCameraView start = widget.picker.view;
-    return MapLibreMap(
-      styleString: style,
-      initialCameraPosition: CameraPosition(
-        target: LatLng(start.center.latitude, start.center.longitude),
-        zoom: start.zoom,
+    // Mit Tasten lässt sich eine Kartenfläche nicht bedienen, siehe
+    // `map_surface.dart`.
+    return ExcludeFocusTraversal(
+      child: MapLibreMap(
+        styleString: style,
+        initialCameraPosition: CameraPosition(
+          target: LatLng(start.center.latitude, start.center.longitude),
+          zoom: start.zoom,
+        ),
+        trackCameraPosition: true,
+        // Stabile Methodenreferenzen: das Paket liest die Rückrufe genau
+        // einmal, siehe `map_surface.dart`.
+        onMapCreated: _onMapCreated,
+        onCameraMove: _onCameraMove,
+        onCameraIdle: _onCameraIdle,
+        onMapIdle: _onMapIdle,
+        onMapClick: _onMapClick,
+        // Norden bleibt oben, sonst stimmten die Richtungstasten nicht, und von
+        // oben gesehen liegt die Nadel genau auf der Mitte.
+        rotateGesturesEnabled: false,
+        tiltGesturesEnabled: false,
+        compassEnabled: false,
+        attributionButtonMargins: mapCreditButtonAway,
+        minMaxZoomPreference: const MinMaxZoomPreference(null, factMapMaxZoom),
       ),
-      trackCameraPosition: true,
-      // Stabile Methodenreferenzen: das Paket liest die Rückrufe genau einmal,
-      // siehe `map_surface.dart`.
-      onMapCreated: _onMapCreated,
-      onCameraMove: _onCameraMove,
-      onCameraIdle: _onCameraIdle,
-      onMapClick: _onMapClick,
-      // Norden bleibt oben, sonst stimmten die Richtungstasten nicht, und von
-      // oben gesehen liegt die Nadel genau auf der Mitte.
-      rotateGesturesEnabled: false,
-      tiltGesturesEnabled: false,
-      compassEnabled: false,
-      attributionButtonMargins: mapCreditButtonAway,
-      minMaxZoomPreference: const MinMaxZoomPreference(null, factMapMaxZoom),
     );
   }
 }

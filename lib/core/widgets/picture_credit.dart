@@ -68,6 +68,16 @@ final class PictureCredit {
 
   /// Die erste Veröffentlichung bei Flickr.
   final Uri? originalUrl;
+
+  /// Urheber und Lizenz in einer Zeile, für das Schild und unter einem Bild.
+  String shortLine(AppStrings strings) => switch ((author, licenseName)) {
+    // „©“ nur, wenn gar keine Lizenz dabeisteht (E-410).
+    (final String author, null) => '© $author',
+    (final String? author, final String? license) => <String>[
+      author ?? strings.text('pictureCredit.noAuthor'),
+      ?license,
+    ].join(' · '),
+  };
 }
 
 /// Urheber und Lizenz als Schild auf dem Bild. Ein Tipp öffnet den ganzen
@@ -98,14 +108,7 @@ class PictureCreditBadge extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final String short = switch ((credit.author, credit.licenseName)) {
-      // „©“ nur, wenn gar keine Lizenz dabeisteht (E-410).
-      (final String author, null) => '© $author',
-      (final String? author, final String? license) => <String>[
-        author ?? strings.text('pictureCredit.noAuthor'),
-        ?license,
-      ].join(' · '),
-    };
+    final String short = credit.shortLine(strings);
     void open() => unawaited(
       showPictureCredit(
         context,

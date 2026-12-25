@@ -13,6 +13,7 @@ import 'package:fact_app/features/daily/data/supabase_daily_repository.dart';
 import 'package:fact_app/features/facts/data/datasources/remote/supabase_fact_remote_data_source.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_fact_repository.dart';
 import 'package:fact_app/features/facts/data/repositories/supabase_saved_facts_repository.dart';
+import 'package:fact_app/features/facts/data/repositories/supabase_then_and_now_repository.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/identity/data/datasources/remote/supabase_auth_remote_data_source.dart';
 import 'package:fact_app/features/identity/data/password_reset_link.dart';
@@ -67,6 +68,8 @@ class Device {
     dataSource: SupabaseFactRemoteDataSource(client),
     diagnostics: diagnostics,
   );
+  late final SupabaseThenAndNowRepository thenAndNow =
+      SupabaseThenAndNowRepository(client);
   late final SupabaseSavedFactsRepository saved = SupabaseSavedFactsRepository(
     client,
   );

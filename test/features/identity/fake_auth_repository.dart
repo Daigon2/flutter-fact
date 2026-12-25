@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/entities/home_city_claim.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
@@ -374,6 +375,21 @@ class FakeAuthRepository implements AuthRepository {
     return accountIsThere;
   }
 
+  /// Was [canDeleteAccount] antwortet.
+  bool serverCanDelete = true;
+
+  /// Wie oft [canDeleteAccount] gerufen wurde.
+  int canDeleteAccountCount = 0;
+
+  @override
+  Future<bool> canDeleteAccount() async {
+    canDeleteAccountCount++;
+    return serverCanDelete;
+  }
+
+  /// Was [deleteAccount] antwortet, wenn es nicht wirft.
+  AccountDeletionOutcome deleteAccountOutcome = AccountDeletionOutcome.deleted;
+
   /// Was [deleteAccount] wirft, oder `null` für Erfolg.
   AuthFailure? deleteAccountFailure;
 
@@ -387,9 +403,19 @@ class FakeAuthRepository implements AuthRepository {
   /// Wie oft [deleteAccount] gerufen wurde.
   int deleteAccountCount = 0;
 
+  /// Ob zuletzt auch die veröffentlichten Geschichten gehen sollten.
+  bool? lastRemoveStories;
+
   @override
-  Future<void> deleteAccount() async {
+  String? signedInEmail() =>
+      _current.isSignedIn ? '${_current.userId}@fact.test' : null;
+
+  @override
+  Future<AccountDeletionOutcome> deleteAccount({
+    bool removeStories = false,
+  }) async {
     deleteAccountCount++;
+    lastRemoveStories = removeStories;
     await deleteAccountGate?.future;
     final problem = deleteAccountFailure;
     if (problem == null || deletesDespiteFailure) {
@@ -398,6 +424,7 @@ class FakeAuthRepository implements AuthRepository {
     if (problem != null) {
       throw problem;
     }
+    return deleteAccountOutcome;
   }
 
   /// Läuft zu Beginn von [signOut]: was vorher schon erledigt sein muss.

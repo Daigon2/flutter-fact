@@ -43,8 +43,7 @@ class GuessField extends StatelessWidget {
   Widget build(BuildContext context) {
     final FactColors colors = context.factColors;
     final String draft = field.draft.trim();
-    final bool isBad =
-        draft.isNotEmpty && draft != '-' && !isReadable(draft, strings);
+    final bool isBad = !isHalfNumber(draft) && !isReadable(draft, strings);
     OutlineInputBorder border(Color color, [double width = 1.5]) =>
         OutlineInputBorder(
           borderRadius: const BorderRadius.all(Radius.circular(14)),

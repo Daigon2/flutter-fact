@@ -115,6 +115,16 @@ final class AuthAccountHasRole extends AuthFailure {
   String get kind => 'accountHasRole';
 }
 
+/// Das Konto ist geschlossen und wird gerade gelöscht (P79). Anmelden geht
+/// nicht mehr, die Adresse wird frei, sobald der Login weg ist.
+final class AuthAccountClosed extends AuthFailure {
+  /// Siehe [AuthFailure].
+  const AuthAccountClosed({super.code, super.stackTrace});
+
+  @override
+  String get kind => 'accountClosed';
+}
+
 /// Es kam gar keine brauchbare Antwort.
 ///
 /// Kein Netz, Zeitüberschreitung (Code `timeout`, nach 15 bzw. 8 Sekunden wie

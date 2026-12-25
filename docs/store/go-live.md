@@ -83,13 +83,17 @@ die Frage vor die Kontoanlage.
 | Release-Signatur, AAB, Play App Signing | Google | seit P82 aus `key.properties`, AAB ohne Datei gesperrt (`release-builds.md`) | Upload-Schlüssel anlegen, CI-Secrets | P82, Dairen |
 | Target API 36 | Google | erfüllt (Flutter 3.44.1) | nichts | |
 | 16-KB-Speicherseiten (Updates ohne ab 01.02.2027 gesperrt) | Google | alle 64-Bit-Bibliotheken bestehen, auch MapLibre (E-253) | `libapp.so` und ZIP-Ausrichtung am fertigen AAB | P82 |
-| Xcode 26, iOS-26-SDK, Mindest-iOS 13 | Apple | Deployment-Target 15.0 seit P88 (E-263); iOS nie gebaut | macOS, erster Build | P82, Dairen |
+| Erklärung zum genauen Standort (Pflicht ab 27.01.2027, um 60 Tage verlängerbar) | Google | Text liegt bereit in [eintrag-google-play.md](eintrag-google-play.md), Abschnitt 5 | in der Play Console eintragen, am besten mit dem ersten hochgeladenen Stand | P86, Janek |
+| Grenzen für Arbeitsspeicher ab 15.02.2027 (Handy mit 4 GB: höchstens 2 GB sichtbar, 1 GB im Hintergrund, Bilder höchstens 200 MB, solange die App unsichtbar ist) | Google | nie gemessen | einmal auf einem Handy mit 4 GB messen, Karte und 3D-Figur an und in der Tasche | P148 |
+| Java- und Kotlin-Code über 10 MB muss ab 15.02.2027 verkleinert sein; Dart-Code zählt nicht | Google | die Verkleinerung (R8) ist über den Flutter-Standard an, steht aber nicht ausdrücklich in `build.gradle.kts`; Größe unbekannt | ausdrücklich eintragen, beim ersten Hochladen im App-Bundle-Explorer nachsehen | P148 |
+| Nach dem Wechsel auf ein neues Android-Gerät angemeldet bleiben (ab April 2027) | Google | nicht erfüllt | klären, ob Supabase die Schlüssel von „Restore Credentials“ annimmt; erstes größeres Update nach dem Start | nach dem Start, Dairen |
+| Xcode 26, iOS-26-SDK, Mindest-iOS 13 | Apple | Deployment-Target 15.0 seit P88 (E-263); baut seit 25.12.2026 auf GitHub mit Xcode 26.6 und startet am Simulator, ohne Signatur | Apple-Konto, signierter Build, echtes iPhone | P82, Dairen |
 | Datenschutz-Manifest `PrivacyInfo.xcprivacy` | Apple | seit P82 angelegt, Plugins geprüft (E-254) | Privacy Report beim ersten Archiv-Build | P82 |
 | Verschlüsselungsangabe `ITSAppUsesNonExemptEncryption` | Apple | seit P82 `false` | nichts | P82 |
 | Standort-Text Deutsch und Englisch | Apple | seit P82 über `InfoPlist.strings`, wortgleich mit dem kurzen Satz auf der Erklärkarte der App (J173), `knownRegions` mit `de` | nichts | P82 |
 | Nur iPhone oder auch iPad | Apple | seit P82 nur iPhone (`TARGETED_DEVICE_FAMILY = 1`) | nichts | P82 |
 | Melden von Inhalten **und** Nutzern, Blockieren, Namensfilter | beide (Google UGC, Apple 1.2) | Moderation vor Veröffentlichung, Melden nur bei Touren | Melden an Geschichte und Spielerkarte, Blockieren, Filter für Benutzernamen, Serverteil | P84, Dairen |
-| Konto löschen in der App und als Webseite | beide | App ja, Serverteil im Umbau; Seitentext mit Platzhaltern | neuer Löschweg live, Seite online | P79, P14b |
+| Konto löschen in der App und als Webseite | beide | App und Server live seit 25.12.2026; Seitentext mit Platzhaltern | echtes Testkonto löschen, Seite online | P79, P14b |
 | Datenschutzerklärung als öffentliche URL, Link in der App | beide | Link offen | Text, Hosting, Link | P72, P89 |
 | Impressum, Support-Kontakt, Lizenzen, Kartennachweis OpenStreetMap | Recht, Apple 1.2 | Impressum ausgeblendet; Kartennachweis [ungeprüft] | einblenden, Support-Adresse, Lizenzseite | P83 |
 | Formulare Datensicherheit (Google) und App Privacy (Apple) | beide | nichts | Antworten aus dem Code ableiten | P86 |
@@ -118,9 +122,9 @@ wirken. Bei einer Zielgruppe unter 13 gilt die Families-Richtlinie. In
 Deutschland braucht die Einwilligung unter 16 die Eltern (DSGVO Art. 8).
 Empfehlung: Zielgruppe ab 16.
 
-**Erster iOS-Build.** Die App ist für iOS nie gebaut worden. Beim ersten Build
-gibt es fast sicher Probleme mit Pods, Plugins oder Signatur. Deshalb früh,
-nicht am Ende.
+**iOS auf echten Geräten.** Bauen und Starten am Simulator gehen (`ios.yml`).
+Signatur und ein echtes iPhone sind noch nie probiert. Beides braucht das
+Apple-Konto, deshalb früh, nicht am Ende.
 
 **Konto löschen.** Beide Stores prüfen den Ablauf. Er muss am Prüftag gegen den
 Server vollständig funktionieren, eingereichte Geschichten eingeschlossen.
@@ -190,7 +194,9 @@ Google: support.google.com/googleplay/android-developer, Artikel 6112435
 (Konto), 13628312 (Organisation), 17594752 (DSA), 14151465 (Testpflicht),
 11926878 (Target API), 9842756 (App Signing), 10787469 (Datensicherheit),
 13327111 (Konto löschen), 9876937 (UGC), 9867159 (Zielgruppe), 15748846
-(Prüferzugang), 9799150 (Standort), 9859751 (Prüfzeit);
+(Prüferzugang), 9799150 (Standort), 9859751 (Prüfzeit),
+17033915 (genauer Standort), 18852573 und 18948494 (Speicher und Code),
+17492799 (Anmeldung auf neuem Gerät), alle vier gelesen am 25.12.2026;
 developer.android.com/guide/practices/page-sizes.
 
 Apple: developer.apple.com/programs/enroll; developer.apple.com/help/account

@@ -520,9 +520,55 @@ void main() {
       await go(tester, phone.planning.next);
       await go(tester, phone.planning.openSearch);
       await go(tester, phone.planning.openPin);
-      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pump(change);
+      phone.pin!.handleDrawn();
+      await tester.pump();
       await tester.pump(change);
     }
+
+    double shown(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.byKey(const Key('pin-map')),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+
+    testWidgets('ihre Karte erscheint erst, wenn sie gezeichnet hat (P146)', (
+      tester,
+    ) async {
+      await phone.pump(
+        tester,
+        pinMap: const ColoredBox(key: Key('pin-map'), color: Colors.green),
+      );
+      await go(tester, phone.planning.next);
+      await go(tester, phone.planning.openSearch);
+      await go(tester, phone.planning.openPin);
+      await tester.pump(change);
+      // Die Kamera steht, die Fläche ist aber noch leer.
+      phone.pin!.handleIdle();
+      await tester.pump(const Duration(seconds: 2));
+      expect(shown(tester), 0);
+      phone.pin!.handleDrawn();
+      await tester.pump();
+      await tester.pump();
+      expect(shown(tester), 1);
+    });
+
+    testWidgets('meldet sie sich nie, erscheint sie trotzdem', (tester) async {
+      await phone.pump(
+        tester,
+        pinMap: const ColoredBox(key: Key('pin-map'), color: Colors.green),
+      );
+      await go(tester, phone.planning.next);
+      await go(tester, phone.planning.openSearch);
+      await go(tester, phone.planning.openPin);
+      await tester.pump(change);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      expect(shown(tester), 1);
+    });
 
     testWidgets('die Fahne steht mitten in der freien Karte', (tester) async {
       await open(tester);

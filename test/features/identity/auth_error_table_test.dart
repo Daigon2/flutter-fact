@@ -74,6 +74,15 @@ void main() {
       const AuthException('invalid login credentials'),
       'onboarding.errInvalidLogin',
     ),
+    // P79: das Konto wird gerade gelöscht. Die PWA kennt den Fall nicht.
+    'user_banned': (
+      const AuthApiException(
+        'User is banned',
+        statusCode: '400',
+        code: 'user_banned',
+      ),
+      'login.errAccountClosed',
+    ),
     'email_not_confirmed': (
       const AuthApiException(
         'x',

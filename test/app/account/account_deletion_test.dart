@@ -13,6 +13,7 @@ import 'package:fact_app/features/facts/application/collected_facts_providers.da
 import 'package:fact_app/features/facts/data/key_value_collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/identity/data/key_value_first_launch_store.dart';
+import 'package:fact_app/features/identity/domain/entities/account_deletion_outcome.dart';
 import 'package:fact_app/features/identity/domain/entities/auth_session.dart';
 import 'package:fact_app/features/identity/domain/failures/auth_failure.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
@@ -132,14 +133,93 @@ void main() {
     expect(auth.signOutCount, 0);
   }
 
-  // P73: bis Dairens neuer Löschweg live ist (D10), darf nichts in der App
-  // den alten Server-Aufruf erreichen, auch kein Aufruf am Knopf vorbei.
-  group('Schalter aus (P73)', () {
-    test('der Standard ist aus, solange D10 offen ist', () {
-      expect(inAppAccountDeletionLive, isFalse);
-      final ProviderContainer plain = ProviderContainer();
+  // P73, P79: solange der Löschweg nicht läuft (D10), darf nichts in der App
+  // den Server rufen, auch kein Aufruf am Knopf vorbei.
+  group('Schalter und Server', () {
+    ProviderContainer containerFor(
+      FakeAuthRepository server, {
+      bool switchedOn = true,
+    }) {
+      final ProviderContainer plain = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(server),
+          inAppAccountDeletionSwitchProvider.overrideWithValue(switchedOn),
+        ],
+      );
       addTearDown(plain.dispose);
+      addTearDown(server.close);
+      return plain;
+    }
+
+    FakeAuthRepository signedIn() => FakeAuthRepository(
+      initial: const AuthSession.signedIn(userId: 'user-1'),
+    );
+
+    /// Öffnet das Profil, wartet auf die Antwort und schließt es wieder.
+    Future<bool> visit(ProviderContainer plain) async {
+      final ProviderSubscription<bool> profile = plain.listen<bool>(
+        inAppAccountDeletionProvider,
+        (_, _) {},
+      );
+      await pumpEventQueue();
+      final bool inApp = profile.read();
+      profile.close();
+      await pumpEventQueue();
+      return inApp;
+    }
+
+    // Die App darf vor dem Server fertig sein: ohne Function oder ohne ihren
+    // Schlüssel antwortet er nicht mit Ja, und es bleibt bei der E-Mail.
+    test(
+      'an, aber ohne eingerichteten Server bleibt es bei der E-Mail',
+      () async {
+        expect(inAppAccountDeletionLive, isTrue);
+        final FakeAuthRepository server = signedIn()..serverCanDelete = false;
+        final ProviderContainer plain = ProviderContainer(
+          overrides: [authRepositoryProvider.overrideWithValue(server)],
+        );
+        addTearDown(plain.dispose);
+        addTearDown(server.close);
+
+        expect(await visit(plain), isFalse);
+        await plain.read(accountDeletionProvider.notifier).delete();
+        expect(server.deleteAccountCount, 0);
+      },
+    );
+
+    test('ausgeschaltet fragt niemand den Server', () async {
+      final FakeAuthRepository server = signedIn();
+      final ProviderContainer plain = containerFor(server, switchedOn: false);
+
+      expect(await visit(plain), isFalse);
+      expect(server.canDeleteAccountCount, 0);
+    });
+
+    test('ein Server, der es kann, wird nur einmal gefragt', () async {
+      final FakeAuthRepository server = signedIn();
+      final ProviderContainer plain = containerFor(server);
+
       expect(plain.read(inAppAccountDeletionProvider), isFalse);
+      expect(await visit(plain), isTrue);
+      expect(await visit(plain), isTrue);
+      expect(server.canDeleteAccountCount, 1);
+    });
+
+    test('ein alter Server führt zur E-Mail und wird wieder gefragt', () async {
+      final FakeAuthRepository server = signedIn()..serverCanDelete = false;
+      final ProviderContainer plain = containerFor(server);
+
+      expect(await visit(plain), isFalse);
+      server.serverCanDelete = true;
+      expect(await visit(plain), isTrue);
+    });
+
+    test('ein Gast fragt nicht', () async {
+      final FakeAuthRepository server = FakeAuthRepository(
+        initial: const AuthSession.signedOut(),
+      );
+      expect(await visit(containerFor(server)), isFalse);
+      expect(server.canDeleteAccountCount, 0);
     });
 
     test('delete() fragt den Server nicht und rührt nichts an', () async {
@@ -169,6 +249,17 @@ void main() {
       // Danach ist man Gast am Anfang, wie nach dem Abmelden.
       expect(device.readBool(KeyValueFirstLaunchStore.storageKey), isNull);
       expect(container.read(collectedFactsProvider), <FactId>[const FactId(9)]);
+    });
+
+    test('geschlossen, der Rest folgt am Server: hier ist trotzdem alles '
+        'weg', () async {
+      start();
+      auth.deleteAccountOutcome = AccountDeletionOutcome.closed;
+      await delete();
+
+      expect(status(), AccountDeletionStatus.closed);
+      expect(auth.signOutCount, 1);
+      expectAccountGone();
     });
 
     test('auf einem anderen Gerät schon gelöscht: räumt genauso auf', () async {
@@ -262,6 +353,112 @@ void main() {
     });
   });
 
+  group('Das Passwort davor', () {
+    Future<String?> confirm([String password = 'geheim']) => container
+        .read(accountDeletionProvider.notifier)
+        .confirmPassword(password);
+
+    test('meldet dasselbe Konto neu an und löscht noch nichts', () async {
+      start();
+      expect(await confirm(' mit Rand '), isNull);
+
+      expect(auth.lastEmail, 'user-1@fact.test');
+      expect(auth.lastPassword, ' mit Rand ');
+      expect(auth.deleteAccountCount, 0);
+      expect(stored(pending), isNull);
+      expectNothingTouched();
+    });
+
+    for (final (AuthFailure failure, String key) in <(AuthFailure, String)>[
+      (const AuthInvalidCredentials(), 'profil.deleteWrongPassword'),
+      (noNetwork, 'auth.error.network'),
+      (const AuthRateLimited(), 'auth.error.rateLimit'),
+      (const AuthRequestRejected(), 'auth.error.generic'),
+    ]) {
+      test('${failure.kind} sagt $key', () async {
+        start();
+        auth.failure = failure;
+        expect(await confirm(), key);
+        expectNothingTouched();
+      });
+    }
+
+    test('anderswo schon geschlossen: es geht weiter und räumt auf', () async {
+      start();
+      auth
+        ..failure = const AuthAccountClosed()
+        ..accountIsThere = false
+        ..deleteAccountOutcome = AccountDeletionOutcome.closed;
+      expect(await confirm(), isNull);
+      await delete();
+
+      expect(status(), AccountDeletionStatus.closed);
+      expectAccountGone();
+    });
+
+    test('„Vergessen“ schreibt an die Adresse des Kontos', () async {
+      start();
+      final AccountDeletionNotifier deletion = container.read(
+        accountDeletionProvider.notifier,
+      );
+      expect(await deletion.requestPasswordReset(), isNull);
+      expect(auth.passwordResetRequests, <String>['user-1@fact.test']);
+
+      auth.passwordResetFailure = const AuthRateLimited();
+      expect(await deletion.requestPasswordReset(), 'auth.error.rateLimit');
+    });
+  });
+
+  test('der Wunsch zu den Geschichten kommt an', () async {
+    start();
+    await delete();
+    expect(auth.lastRemoveStories, isFalse);
+
+    start();
+    await container
+        .read(accountDeletionProvider.notifier)
+        .delete(removeStories: true);
+    expect(auth.lastRemoveStories, isTrue);
+  });
+
+  group('Das Aufräumen am Gerät scheitert', () {
+    late void Function(FlutterErrorDetails)? report;
+    setUp(() {
+      report = FlutterError.onError;
+      FlutterError.onError = (_) {};
+    });
+    tearDown(() {
+      FlutterError.onError = report;
+      photos.isStuck = false;
+    });
+
+    test('es bleibt keine Sperrfläche stehen, und der nächste Anlass räumt '
+        'weiter auf', () async {
+      start();
+      photos.isStuck = true;
+      await delete();
+
+      expect(status(), AccountDeletionStatus.leftoversOnDevice);
+      expect(stored(pending), 'user-1');
+      expect(container.read(authSessionProvider).isSignedIn, isFalse);
+
+      photos.isStuck = false;
+      container.read(accountDeletionProvider.notifier).acknowledge();
+      container.read(appForegroundProvider.notifier)
+        ..apply(AppLifecycleState.paused)
+        ..apply(AppLifecycleState.resumed);
+      await pumpEventQueue();
+      expectAccountGone();
+    });
+
+    test('ein unerwarteter Fehler gibt die App wieder frei', () async {
+      start(server: _BrokenSignOut());
+      await expectLater(delete(), throwsStateError);
+      expect(status(), AccountDeletionStatus.unknown);
+      expect(stored(pending), 'user-1');
+    });
+  });
+
   group('Kein Erfolg', () {
     test('ohne Netz geht gar kein Auftrag hinaus', () async {
       start();
@@ -311,25 +508,56 @@ void main() {
   });
 
   group('Die Antwort ging verloren', () {
-    test('das Konto ist weg: gilt als gelöscht', () async {
+    // Der Server zeigt das Profil schon nach dem ersten Schritt nicht mehr.
+    // Ob auch die Daten weg sind, weiß die App dann nicht.
+    test('kein Profil mehr: gilt als geschlossen', () async {
       start();
       auth
         ..deleteAccountFailure = noNetwork
         ..deletesDespiteFailure = true;
       await delete();
 
-      expect(status(), AccountDeletionStatus.deleted);
+      expect(status(), AccountDeletionStatus.closed);
       expectAccountGone();
     });
 
-    test('das Konto ist noch da: gilt als nicht gelöscht', () async {
+    // Der Auftrag kann noch unterwegs sein und das Konto gleich schließen.
+    testWidgets('das Konto ist noch da: das beweist erst nach einer Minute '
+        'etwas', (WidgetTester tester) async {
       start();
       auth.deleteAccountFailure = noNetwork;
-      await delete();
+      await container.read(accountDeletionProvider.notifier).delete();
 
+      expect(status(), AccountDeletionStatus.unknown);
+      expect(stored(pending), 'user-1');
+      expectNothingTouched();
+
+      // Früher nachgefragt, etwa beim Zurückkommen, bleibt es offen.
+      container.read(accountDeletionProvider.notifier).acknowledge();
+      await container.read(accountDeletionProvider.notifier).settlePending();
+      expect(status(), AccountDeletionStatus.idle);
+      expect(stored(pending), 'user-1');
+
+      await tester.pump(AccountDeletionNotifier.mayStillArrive);
+      await tester.pump();
       expect(status(), AccountDeletionStatus.notDeleted);
       expect(stored(pending), isNull);
       expectNothingTouched();
+    });
+
+    testWidgets('kam der Auftrag doch noch an, räumt die App von selbst '
+        'auf', (WidgetTester tester) async {
+      start();
+      auth.deleteAccountFailure = noNetwork;
+      await container.read(accountDeletionProvider.notifier).delete();
+      auth
+        ..deleteAccountFailure = null
+        ..accountIsThere = false;
+
+      await tester.pump(AccountDeletionNotifier.mayStillArrive);
+      await tester.pump();
+      expect(status(), AccountDeletionStatus.deleted);
+      expectAccountGone();
     });
 
     test('auch Nachfragen scheitert: nichts behaupten, nichts löschen, '
@@ -470,6 +698,15 @@ void main() {
       expectNothingTouched();
     });
   });
+}
+
+/// Scheitert, wo der Vertrag keinen Fehler vorsieht.
+class _BrokenSignOut extends FakeAuthRepository {
+  _BrokenSignOut()
+    : super(initial: const AuthSession.signedIn(userId: 'user-1'));
+
+  @override
+  Future<void> signOut() async => throw StateError('kaputt');
 }
 
 /// Meldet am Gerät ab, aber der Server antwortet nie.
