@@ -87,7 +87,7 @@ die Frage vor die Kontoanlage.
 | Grenzen für Arbeitsspeicher ab 15.02.2027 (Handy mit 4 GB: höchstens 2 GB sichtbar, 1 GB im Hintergrund, Bilder höchstens 200 MB, solange die App unsichtbar ist) | Google | nie gemessen | einmal auf einem Handy mit 4 GB messen, Karte und 3D-Figur an und in der Tasche | P148 |
 | Java- und Kotlin-Code über 10 MB muss ab 15.02.2027 verkleinert sein; Dart-Code zählt nicht | Google | die Verkleinerung (R8) ist über den Flutter-Standard an, steht aber nicht ausdrücklich in `build.gradle.kts`; Größe unbekannt | ausdrücklich eintragen, beim ersten Hochladen im App-Bundle-Explorer nachsehen | P148 |
 | Nach dem Wechsel auf ein neues Android-Gerät angemeldet bleiben (ab April 2027) | Google | nicht erfüllt | klären, ob Supabase die Schlüssel von „Restore Credentials“ annimmt; erstes größeres Update nach dem Start | nach dem Start, Dairen |
-| Xcode 26, iOS-26-SDK, Mindest-iOS 13 | Apple | Deployment-Target 15.0 seit P88 (E-263); iOS nie gebaut | macOS, erster Build | P82, Dairen |
+| Xcode 26, iOS-26-SDK, Mindest-iOS 13 | Apple | Deployment-Target 15.0 seit P88 (E-263); baut seit 25.12.2026 auf GitHub mit Xcode 26.6 und startet am Simulator, ohne Signatur | Apple-Konto, signierter Build, echtes iPhone | P82, Dairen |
 | Datenschutz-Manifest `PrivacyInfo.xcprivacy` | Apple | seit P82 angelegt, Plugins geprüft (E-254) | Privacy Report beim ersten Archiv-Build | P82 |
 | Verschlüsselungsangabe `ITSAppUsesNonExemptEncryption` | Apple | seit P82 `false` | nichts | P82 |
 | Standort-Text Deutsch und Englisch | Apple | seit P82 über `InfoPlist.strings`, wortgleich mit dem kurzen Satz auf der Erklärkarte der App (J173), `knownRegions` mit `de` | nichts | P82 |
@@ -122,9 +122,9 @@ wirken. Bei einer Zielgruppe unter 13 gilt die Families-Richtlinie. In
 Deutschland braucht die Einwilligung unter 16 die Eltern (DSGVO Art. 8).
 Empfehlung: Zielgruppe ab 16.
 
-**Erster iOS-Build.** Die App ist für iOS nie gebaut worden. Beim ersten Build
-gibt es fast sicher Probleme mit Pods, Plugins oder Signatur. Deshalb früh,
-nicht am Ende.
+**iOS auf echten Geräten.** Bauen und Starten am Simulator gehen (`ios.yml`).
+Signatur und ein echtes iPhone sind noch nie probiert. Beides braucht das
+Apple-Konto, deshalb früh, nicht am Ende.
 
 **Konto löschen.** Beide Stores prüfen den Ablauf. Er muss am Prüftag gegen den
 Server vollständig funktionieren, eingereichte Geschichten eingeschlossen.

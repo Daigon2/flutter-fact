@@ -140,6 +140,12 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   3. Konzept mit Empfehlung, 4. Skizze. Der technische Unterbau steht im Entwurf #127 (Themenroute = feste
   Stoppliste der Redaktion, J137, D40). Zehn ist ein Beispiel, keine feste Zahl (E13). **Später, nicht
   jetzt:** Touren von Nutzern, teilen, Likes, Empfehlungen.
+- [ ] **P151 Damals und heute als Erlebnis** (Janek, 25.12.2026: „super wichtig, komplett refinen“), nach
+  P147. An einer Geschichte einen Knopf antippen, das Handy hochhalten und das alte Foto an der
+  richtigen Stelle sehen, wie bei zeigmal. FACT führt dorthin, wo man stehen und wohin man schauen
+  soll. Zu prüfen sind drei Wege: Foto über dem Kamerabild, im Foto umschauen, Foto fest im Raum.
+  Baut auf P128 auf. Größte Hürde sind Bilder mit sauberer Lizenz, bekanntem Standort und bekannter
+  Blickrichtung. Recherche, Varianten, Gegenlesen, Skizze, Entscheidung durch Janek.
 
 ### Fundament
 
@@ -444,10 +450,10 @@ ausstehenden SQL-Stand, bevor er den Deploy wieder einschaltet.
   `validate_puzzle` weist bekannte Lösungsmarker ab. Migration mit pgTAP.
 - [x] **P77 Messalter statt Geräteuhr beim Sammeln** (D13, P49). Erledigt am 22.12.2026: Android liefert keine monotone Fixzeit, also bleibt `p_measured_at`; unplausibles Alter heißt einmal neu messen, nie senden (`p77-messalter.md`, E-234 bis E-237).
 - [x] **P78 entfällt** (J75, 21.12.2026): keine Ausnahme „nur Deutsch“, jeder Fakt in jeder Sprache der App.
-- [ ] **P79 Neuer Löschweg über die Admin-API** (D10). Sperrt beide Stores. **Janek, 24.12.2026: nicht auf
-  Dairen warten, mit durchdachtem Konzept selbst bauen.** Der Entwurf (PR #130) ist unabhängig geprüft, die
-  Funde werden eingebaut: frische Anmeldung vor dem Löschen, Anmeldeprotokoll leeren, Wahl für veröffentlichte
-  Geschichten (J346). Danach einspielen, Function ausrollen, ein Testkonto löschen.
+- [x] **P79 Konto löschen in der App** (D10, J346). Gebaut und lokal geprüft, unabhängig gegengelesen,
+  `p79-vorschlag-konto-loeschen.md` samt Einspielen und Rückweg. Die Person gibt ihr Passwort ein und wählt, ob
+  auch ihre veröffentlichten Geschichten gehen. Bis der Server „bereit“ sagt, zeigt die App weiter den
+  Weg per E-Mail. **Offen:** einspielen, Function ausrollen, ein Testkonto löschen.
 
 ## Go-live in den Stores (Janek, 21.12.2026)
 
@@ -660,6 +666,9 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   Schalter. Vor dem Einschalten: F13 (Texte). Server als Entwurf bei Dairen (PR 124 und
   125, nie selbst mergen; D46, D47, D59 bis D62).
 - [x] **P128 Damals/Heute** (Schritt 24, J50, D4). F1 bis F3 fertig, Bilder liefert erst D47.
+  **Bilder der Redaktion (D47)** seit 25.12.2026 gebaut: Migration `20261223119500`, Function
+  `editor-pictures`, Werkzeug zum Importieren, Nachweis und Bildbeschreibung in beiden Sprachen
+  (`p128-bilder-der-redaktion.md`, Anleitung `docs/operations/bilder-importieren.md`).
 - [ ] **P129 Kommentare und Herzen** (Schritt 23). Plan `nv1-kommentare-und-guide.md`, Fälle
   `nv1-kommentare-faelle.md`. a bis f fertig: Der Datenbankvorschlag liegt als Entwurf bei Dairen (PR 119, nie selbst
   mergen). Offen: g (Rechtstexte), Server: D48, D53, D54.
@@ -698,7 +707,7 @@ und Dairen und nie im Repository. Reihenfolge nach Vorlaufzeit.
   weil P108 seit dem 23.12.2026 live ist.
 - [?] **P105 Vertrag zum Löschen des Kontos** (D10, P79). Der Entwurf liegt seit
   22.12.2026 bei Dairen: `docs/rebuild/p105-vertrag-konto-loeschen.md`.
-  P79 hat ihn seit 24.12.2026 gebaut (PR #130), geprüft wird dort.
+  P79 hat ihn gebaut.
 - [?] **P106 Orte außerhalb einer FACT-Stadt** (D36, D27). Der Vorschlag liegt seit
   23.12.2026 bei Dairen: `docs/rebuild/p106-orte-ausserhalb.md`. Orte werden Zeilen
   in `app.cities` mit einer neuen Art und fester Bezugsstadt. *Fertig, wenn* Dairen

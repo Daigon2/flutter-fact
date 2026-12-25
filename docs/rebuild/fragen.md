@@ -1233,6 +1233,17 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J347 bis J352 Konto löschen und Bilder der Redaktion (P79, P128)
+- **J347 Jemand will per E-Mail löschen, hat aber keinen Zugriff mehr auf die Adresse?** **Empfehlung, so
+  beschrieben:** nicht löschen, als Einzelfall an Janek geben. Sonst könnte jeder fremde Konten löschen.
+- **J348 Neues Passwort nur nach frischer Anmeldung?** **Empfehlung:** ja, als eigener kleiner Schritt (E-963).
+- **J349 Wie lange bleibt der Vermerk, dass ein Konto gelöscht wurde?** Nur Nummer und Zeitpunkte.
+  **Empfehlung:** so lange wie die älteste Sicherung, sonst käme das Konto beim Zurückspielen wieder.
+- **J350 Kleine Bildfassung 800 statt 480 Pixel?** **Empfehlung, so gebaut:** ja, 480 war unscharf.
+- **J351 Auch eigene Fotos und Fotos mit schriftlicher Erlaubnis, etwa vom Stadtarchiv?** **Empfehlung:** ja,
+  als eigener kleiner Schritt, sobald es ein solches Bild gibt.
+- **J352 Bezahlter Tarif vor etwa 2.000 Bildern?** **Empfehlung:** ja. Kostenlos reicht es bis rund 2.300.
+
 ### J336 und J337 Eigenes Foto entfernen (P127, E-816)
 - **J336 Kein Netz beim Entfernen: gleich sagen oder später nachholen?** **Empfehlung, so gebaut:**
   gleich sagen. Vorgemerkt stünde das Foto für andere weiter da, während die App „weg“ sagt.
