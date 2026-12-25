@@ -23,6 +23,12 @@ void main() {
       expect(gradle, contains('namespace = "$appId"'));
     });
 
+    test('der Release-Bau verkleinert den Code (P148)', () {
+      final String release = gradle.split('buildTypes {').last;
+      expect(release, contains('isMinifyEnabled = true'));
+      expect(release, contains('isShrinkResources = true'));
+    });
+
     test('MainActivity liegt im Paket der Kennung', () {
       final File activity = File(
         'android/app/src/main/kotlin/com/factguide/app/MainActivity.kt',

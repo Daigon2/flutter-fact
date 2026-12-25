@@ -114,11 +114,12 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   **Stand 25.12.2026:** Schritte 1 bis 3 fertig, erste Fragerunde beantwortet (E15), klickbare Skizze
   „Losspazieren“ fertig. Offen: zweite Fragerunde (Knopf, Takt, Abendmeldung, Postkarte), Probe der
   Technik auf Android außerhalb der App, Regel für ernste Orte (keine Coins, zurückhaltender Ton).
-- [ ] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
+- [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in
   der Tasche. Auf dem Emulator vorab, gültig ist ein echtes Handy mit 4 GB. *Fertig, wenn* die Werte
-  im Dokument stehen und unter den Grenzen liegen.
+  im Dokument stehen und unter den Grenzen liegen. **Stand 25.12.2026:** R8 steht fest in der Datei, ein
+  Test hält es fest. Beide Messungen fehlen noch.
 
 - [?] **P149 Was Nutzer ähnlicher Apps wirklich sagen** (Janek, 25.12.2026). Ausgewertet sind
   Rezensionen von Field Trip, zeigmal., Lauschtour, Autio, GuideAlong, VoiceMap, Questo und
