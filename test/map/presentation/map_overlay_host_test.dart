@@ -10,6 +10,7 @@ import 'package:fact_app/map/presentation/map_overlay_driver.dart';
 import 'package:fact_app/map/presentation/map_overlay_host.dart';
 import 'package:flutter/foundation.dart'
     show FlutterError, FlutterErrorDetails, FlutterExceptionHandler;
+import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -753,6 +754,31 @@ void main() {
       await host.debugSettled;
 
       expect(strict.calls, <String>['setGeoJsonSource:discovery.facts.source']);
+    });
+
+    test('verschwindet die Karte mitten im Vorgang, ist das kein Fehler '
+        '(E-1012)', () async {
+      // Beim Abmelden geht die Karte weg, während noch eine Überlagerung
+      // heruntergenommen wird. Das SDK kennt den Kanal dann nicht mehr, und
+      // das landete als Absturzbericht.
+      final FlutterExceptionHandler? previous = FlutterError.onError;
+      final List<FlutterErrorDetails> reported = <FlutterErrorDetails>[];
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+
+      final VanishingOverlayDriver vanishing = VanishingOverlayDriver(
+        host.unbindSurface,
+      );
+      host
+        ..setOverlay(grouped)
+        ..bindSurface(vanishing);
+      await host.debugSettled;
+      host.removeOverlay(grouped.id);
+      await host.debugSettled;
+      await pumpEventQueue();
+
+      expect(vanishing.calls.last, startsWith('removeLayer:'));
+      expect(reported, isEmpty);
     });
 
     test('dispose vergisst alles', () async {
@@ -1513,6 +1539,20 @@ class FailingOnceOverlayDriver extends RecordingOverlayDriver {
       throw StateError('Quelle $sourceId ließ sich nicht anlegen');
     }
     await super.addSource(sourceId, properties);
+  }
+}
+
+/// Ein Treiber, dessen Karte beim ersten `removeLayer` verschwindet.
+class VanishingOverlayDriver extends RecordingOverlayDriver {
+  VanishingOverlayDriver(this.onVanish);
+
+  final void Function() onVanish;
+
+  @override
+  Future<void> removeLayer(String layerId) async {
+    await super.removeLayer(layerId);
+    onVanish();
+    throw MissingPluginException('style#removeLayer');
   }
 }
 
