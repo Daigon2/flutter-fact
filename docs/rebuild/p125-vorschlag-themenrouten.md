@@ -13,7 +13,9 @@ A **start point** is a known place where a walk is worthwhile, with a name in Ge
 editors, for any city.
 
 **The walk of a person stays on their phone.** There is no table for it. A stored walk would be a movement profile, and nothing we want
-needs it. So there is nothing to do when an account is deleted, and nothing about blocking either.
+needs it. So there is nothing to do when an account is deleted, and nothing about blocking either. Tested together with the account
+deletion that is live (P79): the author of a story on a route and the editor who made the route can both delete their account, and the
+route stays, without the removed story.
 
 | Part | Content |
 |---|---|
@@ -68,7 +70,7 @@ shows them. The database stays below 1 MB with 100 cities.
 
 ## What was attacked
 
-161 database tests. All 70 deliberate defects in the migration were caught. That was measured before the emoji column was taken out and not
+172 database tests. All 70 deliberate defects in the migration were caught. That was measured before the emoji column was taken out and not
 repeated since.
 
 | Two connections at the same moment | Result |

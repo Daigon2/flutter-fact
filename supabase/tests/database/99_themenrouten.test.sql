@@ -5,7 +5,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(161);
+select plan(172);
 
 -- Helfer ------------------------------------------------------------------------------------------
 create function pg_temp.id(p_tag text) returns uuid language sql immutable as $$ select md5('p125 ' || p_tag)::uuid $$;
@@ -270,6 +270,31 @@ select is(jsonb_array_length(pg_temp.call('red', format('public.get_editor_tour_
 select is(pg_temp.call('red', format('public.get_editor_tour_content(%L)', pg_temp.kept('fern'))), '{"starts": [], "routes": []}'::jsonb, 'und in der anderen Stadt nichts');
 select is(pg_temp.call('red', format('public.get_editor_tour_content(%L)', pg_temp.kept('stadt'))) #> '{starts,0}', jsonb_build_object('tour_start_id', pg_temp.kept('s3'), 'slug', 'tt-' || repeat('a', 57), 'latitude', -90, 'longitude', 180,
   'sort_order', 0, 'state', 'draft', 'version', 1, 'texts', jsonb_build_array(jsonb_build_object('language_code', 'de', 'name', repeat('ä', 60)))), 'mit allem, was zum Ändern nötig ist');
+
+-- Konto löschen (P79) ---------------------------------------------------------------------------------------
+-- Hier steht nichts über eine Person. Aber eine Geschichte von Vera ist Stopp einer Route, und Red hat die Route
+-- angelegt. Beide sollen ihr Konto trotzdem löschen können, und die Route soll bleiben.
+update app.facts set origin = 'community', author_id = pg_temp.id('vera') where id = pg_temp.fact('f4');
+select is(pg_temp.save_start('s9', null, 0, pg_temp.start_payload('tt-ende')), 'draft 1', 'P79: ein Startpunkt');
+select is(pg_temp.move('publish_tour_start', pg_temp.kept('s9'), 1), 'published 2', 'P79: freigegeben');
+select is(pg_temp.save_route('r9', null, 0, pg_temp.route_payload('tt-abschied', array['f1', 'f2', 'f3', 'f4'], p_start => 's9')), 'draft 1', 'P79: eine Route über Veras Geschichte');
+select is(pg_temp.move('publish_tour_route', pg_temp.kept('r9'), 1), 'published 2', 'P79: freigegeben');
+select is(pg_temp.routes(), 'tt-abschied:4', 'P79: vier Stopps');
+-- Jeder veröffentlichte Fakt braucht seine Fassung, sonst gehen die Wächter nicht wieder an.
+insert into private.fact_revisions (fact_id, revision_no, published_by, snapshot) select f.id, 1, pg_temp.id('red'), '{"titel":"Test"}' from app.facts f
+ where f.published_revision = 1 and not exists (select 1 from private.fact_revisions r where r.fact_id = f.id);
+set constraints all immediate;
+alter table app.facts enable trigger user;
+select private.close_account(pg_temp.id('vera'), 'request', null, true);
+select lives_ok($$ select private.erase_closed_account(pg_temp.id('vera')) $$, 'P79: Vera löscht ihr Konto samt Geschichten');
+select is(pg_temp.routes(), 'tt-abschied:3', 'P79: die Route bleibt ohne ihren Stopp');
+update private.user_roles set revoked_at = now() where user_id = pg_temp.id('red');
+select private.close_account(pg_temp.id('red'));
+select lives_ok($$ select private.erase_closed_account(pg_temp.id('red')) $$, 'P79: auch die Redakteurin, die sie angelegt hat');
+select is((select count(*)::int from unnest(array['vera', 'red']) w, lateral private.account_leftovers(pg_temp.id(w))), 0, 'P79: nichts zeigt mehr auf die beiden');
+delete from auth.users where id in (pg_temp.id('vera'), pg_temp.id('red'));
+select lives_ok($$ select private.finish_account_erasure(pg_temp.id(w)) from unnest(array['vera', 'red']) w $$, 'P79: mit dem Login sind beide Fälle abgeschlossen');
+select is(pg_temp.routes(), 'tt-abschied:3', 'P79: die Route steht weiter da');
 
 select * from finish();
 rollback;
