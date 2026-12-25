@@ -796,6 +796,8 @@ grant execute on function private.get_fact_comments(bigint,text,integer) to anon
 grant execute on function private.get_my_comments(text,integer),private.get_comment_news(),private.mark_comment_news_seen(bigint,timestamptz),
  private.post_comment(bigint,text,text,uuid),private.delete_comment(uuid,uuid),private.set_fact_like(bigint,boolean,uuid),
  private.list_comments_for_review(text,text,integer),private.decide_comment(uuid,text,text,text,uuid) to authenticated;
+-- erase_closed_account (P79) läuft als postgres. Ohne dieses Recht scheitert jede Kontolöschung (E-968).
+grant execute on function private.erase_account_comments(uuid) to postgres;
 set local role postgres;
 revoke create on schema private from fact_runtime;
 

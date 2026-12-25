@@ -35,10 +35,12 @@ word, an `@` or a phone number. Receipts and the audit log never contain the tex
 2. **D53, who cleans up after six months?** Texts of refused comments and copies in closed reports must go then. Today
    `private.forget_old_comment_decisions()` runs with every moderator decision, so in a quiet month nothing is removed.
    Recommendation: call it from the scheduled run that P105 needs anyway.
-3. **D54, comments and account deletion (P105).** `private.erase_account_comments(user)` removes comments, hearts, the
-   seen state and all reports on those comments. Recommendation: call it when the account is **closed**, not only when it
-   is erased. Then the comments vanish at once and no reading query needs a filter on `closed_at`. P105 must also delete
-   `private.reward_sources` by `comment_user_id`, because there the acting account can be the moderator.
+3. **D54, comments and account deletion: answered by P79**, which is live since 24.12.2026. `erase_closed_account` calls
+   `private.erase_account_comments(user)`, which removes comments, hearts, the seen state and all reports on those comments, and
+   then deletes the `private.reward_sources` behind them. The step runs as `postgres`, so this migration now grants it the
+   function. Without that line every account deletion fails, with or without comments (E-968). The comments go with the
+   erasing, normally in the same call that closes the account. If that call breaks off, they stay visible without a name
+   until the hourly run.
 
 Not included: source addresses in `public.facts` (E-422), which `dairen-todo.md` lists in the same row.
 
@@ -53,7 +55,7 @@ Not included: source addresses in `public.facts` (E-422), which `dairen-todo.md`
 - **Later migrations** that replace one of the five bodies must start from this file.
 - **The word list** is a first draft, chosen for few false alarms. A hit only sends a comment to review.
 - `private.command_receipts` keeps a SHA-256 of the arguments, so someone with database access could guess a very short
-  comment after its deletion. P105 deletes receipts with the account.
+  comment after its deletion. The account deletion (P79) deletes receipts with the account.
 
 ## What was measured
 
@@ -88,7 +90,7 @@ npx supabase@2.116.0 db start
 npx supabase@2.116.0 test db supabase/tests/database/99_kommentare.test.sql
 ```
 
-That is 156 tests. To run the app's own adapters against it (20 contract tests plus two):
+That is 162 tests, six of them delete an account with comments the whole way. To run the app's own adapters against it (20 contract tests plus two):
 
 ```
 npx supabase@2.116.0 stop

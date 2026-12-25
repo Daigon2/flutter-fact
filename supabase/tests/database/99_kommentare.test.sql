@@ -5,7 +5,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(156);
+select plan(162);
 
 -- Helfer ------------------------------------------------------------------------------------------
 create function pg_temp.id(p_tag text) returns uuid language sql immutable as $$ select md5('p129f ' || p_tag)::uuid $$;
@@ -531,6 +531,22 @@ select is_empty($$ select 1 from app.content_reports where comment_id = current_
 select results_eq($$ select (conrelid::regclass::text || '.' || a.attname) collate "default" from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
     where c.contype = 'f' and c.confrelid = 'app.profiles'::regclass and (conrelid::regclass::text ~ '(comment|like)' or a.attname ~ 'comment') order by 1 $$,
   $$ values ('app.comment_news_seen.user_id'), ('app.fact_comments.author_id'), ('app.fact_likes.user_id'), ('private.reward_sources.comment_user_id') $$, 'F19: das sind alle Verweise auf ein Konto');
+
+-- F19 über den ganzen Weg (P79, E-968): die Kontolöschung ruft den Baustein selbst, als postgres.
+select set_config('t.w', pg_temp.put('ende', 'f6', 'visible', '1 hour', true)::text, true);
+select pg_temp.report('m1', current_setting('t.w')), pg_temp.heart('ende', 'f6', true);
+select pg_temp.run($$ insert into app.comment_news_seen values (pg_temp.id('ende'), pg_temp.fact('f6'), now()) $$);
+select is((select count(*)::int from app.fact_comments where author_id = pg_temp.id('ende')) + (select count(*)::int from app.fact_likes where user_id = pg_temp.id('ende'))
+  + (select count(*)::int from app.comment_news_seen where user_id = pg_temp.id('ende')), 3, 'P79: Kommentar, Herz und Gesehen-Stand sind wieder da');
+select private.close_account(pg_temp.id('ende'));
+select lives_ok($$ select private.erase_closed_account(pg_temp.id('ende')) $$, 'P79: das Konto mit Kommentaren lässt sich leeren');
+select is_empty($$ select * from private.account_leftovers(pg_temp.id('ende')) $$, 'P79: nichts zeigt mehr darauf');
+select is_empty($$ select 1 from app.fact_comments where author_id = pg_temp.id('ende') union all select 1 from app.fact_likes where user_id = pg_temp.id('ende')
+  union all select 1 from app.comment_news_seen where user_id = pg_temp.id('ende') union all select 1 from app.content_reports where comment_id = current_setting('t.w')::uuid $$,
+  'P79: Kommentar, Herz, Gesehen-Stand und Meldung sind weg');
+delete from auth.users where id = pg_temp.id('ende');
+select lives_ok($$ select private.finish_account_erasure(pg_temp.id('ende')) $$, 'P79: mit dem Login ist der Fall abgeschlossen');
+select isnt((select login_deleted_at from private.account_closures where user_id = pg_temp.id('ende')), null, 'P79: und steht als fertig im Löscheintrag');
 
 select * from finish();
 rollback;
