@@ -112,11 +112,18 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Berechtigung, neue Pakete und Datenschutztexte brauchen Zustimmung. Janeks erste Idee
   (einige Stunden aktiv, Reagieren verlängert) ist eine Möglichkeit von mehreren, kein Maßstab.
   **Stand 25.12.2026:** Schritte 1 bis 3 fertig, erste Fragerunde beantwortet (E15), klickbare Skizze
-  „Losspazieren“ fertig. Takt an 356 künstlichen Wegen durchgerechnet: nach einer Meldung drei
-  Minuten Pause, vor einer besonderen Geschichte eine. Lange Stille kommt von fehlenden Orten. Offen:
-  zweite Fragerunde (J354 bis J358) und ein Nachmittag auf der Straße mit der Test-App. Am Emulator
+  „Losspazieren“ fertig. Takt an 356 künstlichen Wegen durchgerechnet: ohne Pause rund 21 Meldungen je
+  Stunde in der Altstadt, 8 bis 9 im Schnitt. Lange Stille kommt von fehlenden Orten. Offen:
+  zweite Fragerunde (J354, J357, J358) und ein Nachmittag auf der Straße mit der Test-App. Am Emulator
   blieb sie auch mit gesperrtem Handy wach und meldete rund 30 Sekunden vor dem Ort.
   Konzept für Dairen: `p147-walk-notices.md`.
+  **Entschieden am 25.12.2026:** kein schwarzer Bildschirm, frei laufen, Ziel ist immer die nächste noch offene
+  Geschichte, es vibriert nur bei der Ankunft und an jeder, nach etwa fünf ohne Reaktion ist Ruhe. Offen: Skizze v2,
+  der Zweck bei Google, Fußwege auf dem Gerät statt vom Dienst (Abschnitt 9 im Konzept).
+- [?] **P154 Stadt wünschen** (Idee Janek, 25.12.2026: Geschichten auch dort, wo es noch keine gibt). Vorschlag:
+  In einer leeren Stadt fragt FACT, ob sie als Nächstes kommen soll, zählt die Wünsche und meldet sich, wenn sie da
+  ist. Geschichten entstehen einmal je Stadt, geprüft, nicht beim Öffnen der App. **Erst Skizze, dann Bau.** Braucht
+  eine Tabelle (Dairen) und nichts, was laufend kostet.
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in

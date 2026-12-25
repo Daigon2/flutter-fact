@@ -1259,8 +1259,8 @@ Skripte und Anleitung sind fertig, eingeschaltet ist nichts: `docs/operations/si
 
 ### J354 bis J366 Losspazieren, ernste Orte, fertige Touren, Damals und heute (P147, P150, P151)
 - **J354 Wo sitzt der Knopf „Losspazieren“?** **Empfehlung:** unten beim Daumen, er verdeckt dort nichts.
-- **J355 Wie dicht melden?** **Empfehlung:** der dichte Takt, in der Altstadt rund 13 je Stunde. Auf der Straße
-  gegen den ruhigen Takt vergleichen.
+- **J355 Wie dicht melden?** **Janek, 25.12.2026:** an jeder Geschichte, ohne Auswahl und ohne Pause. Wer nicht
+  reagiert, hat nach etwa fünf Meldungen Ruhe, die Geschichten sammeln sich still. Die Zahl prüfen echte Menschen.
 - **J356 Abends eine leise Erinnerung?** **Janek, 25.12.2026:** ja, einmal, nur wenn noch etwas einzusammeln ist.
 - **J357 Postkarte zum Verschicken schon zum Start?** **Empfehlung:** ja.
 - **J358 Ernste Orte (Verfolgung, Mord, Trauer)?** **Empfehlung:** erzählen, aber nicht spielen. Sachliche Meldung, Coins

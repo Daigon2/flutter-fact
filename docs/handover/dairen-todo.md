@@ -555,11 +555,14 @@ is built yet. **The concept in English:** `docs/rebuild/p147-walk-notices.md`. W
 - a new package for local notifications (`flutter_local_notifications`) and a small native
   module each for iOS and Android;
 - location while the phone is locked: iOS background mode `location` with "while in use"
-  permission; Android first with the app open and a black screen, until Google has answered;
+  permission; Android with a location service that shows the current destination and its distance. The
+  black-screen mode is dropped (Janek, 25.12.2026). Which use case to declare to Google is still open;
+- **D130:** walking routes calculated on the device from a footpath network per city, because a new route at every
+  change of destination does not fit into the free openrouteservice plan (section 9 of the concept).
+  Recommendation: yes;
 - a second server path next to `collect_fact`: whoever was within 50 m may still collect until
   midnight, with coins. The device keeps the measurement and sends it when the user taps;
 - one shared location stream for map and walk;
-- turn-by-turn directions for the guided tour (`walking-route` asks for none today);
 - **D125:** a new field per story with three values: normal, serious, serious without notification. It must stay
   editable after publishing. Serious stories get no puzzle, no hunt and no rally. Recommendation: yes;
 - **D126:** an optional radius per place, so that large buildings count from their facade. Recommendation: yes.
