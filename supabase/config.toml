@@ -431,6 +431,11 @@ verify_jwt = false
 [functions.editor-pictures]
 verify_jwt = false
 
+# For people with an account. The database decides whose photo it is. `sweep` takes
+# no session: a schedule calls it, and it only deletes what is due anyway.
+[functions.submission-photo]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327
