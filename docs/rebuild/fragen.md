@@ -1233,6 +1233,18 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J384 Kleine Orte: die Täterorte (E17, P158)
+52 Orte sind als Täterort markiert, bewusst weit gefasst. **Sollen sie auf die Karte, und wenn ja alle oder nur
+die mit Gedenkort am selben Platz?** **Empfehlung:** zeigen, nüchtern, aber erst nachdem du die Liste gesehen hast.
+
+### J385 Entdecken: wohin mit „Andere Städte“? (P161)
+Als Reihe auf der Seite „Entdecken“ oder im Menü hinter dem Stadtnamen? Fünf von neun Teststimmen wollen sie
+ins Menü. **Empfehlung:** ins Menü, als Reihe nur, wenn eine neue Stadt dazukommt.
+
+### J386 Audio: allgemeine Guides und Umfang zum Start (E18, P162)
+Soll es allgemeine Audio-Guides neben den Hör-Touren geben, und zum Start Hör-Touren nur für die drei bis fünf
+stärksten Touren? **Empfehlung:** ja zu beidem.
+
 ### J383 Ohne „Spielen“: was noch von Rätseln spricht (P157)
 „Spielen“ ist aus (E16). Vier Stellen passen dazu noch nicht:
 - **Drei Texte nennen Rätsel oder Jagd:** `map.coinsWithAccount` verspricht Coins „für gelöste Rätsel“,

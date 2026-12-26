@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 26.12.2026 (P157), davor nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 26.12.2026 (P158), davor nach P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -110,6 +110,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 26.12.2026, kleine Orte für München und zwei Arten Audio (P158, E17, E18, E-1021)
+
+996 kleine Orte sind ausgewählt und auf Deutsch getextet (außerhalb des Repos, nichts in App oder Datenbank), die
+Tabelle liegt als Vorschlag bei Dairen (D132). **Überraschend:** Jeden fünften gezeigten Ort hätte ein Vorfilter per
+Skript verworfen. In der Stichprobe stimmte trotz ganzem Artikel jeder zehnte Text nicht genau, erst das Gegenlesen
+fängt das. Die ganzen Artikel liefern zugleich das Ortswissen, das den Hör-Kapiteln fehlt.
+**Als Nächstes:** P159 bis P162 und die offenen Fragen J384 bis J386.
+
 ### 26.12.2026, „Spielen“ erst in Version 2 (P157, E16, E-1020)
 
 Janek hat entschieden: Reiter, Schnitzeljagd, Rätsel und Rallye kommen in Version 2, der Einstieg wird die Seite
@@ -133,17 +141,3 @@ warten auf Janeks Ja zur Skizze und auf Dairen (D131). Die Karte „Nächster Fa
 GPS-Schwankung. **Überraschend:** Ohne Pause galt in der Altstadt nur jede zweite Meldung dem angezeigten Ziel.
 Deshalb wird der gemeldete Ort jetzt selbst zum Ziel, bis man da ist. Und bei schlechtem GPS galt Sitzen als Gehen,
 während langsame Leute nie eine Meldung bekamen (E-1018): Der Café-Test hatte nur guten Empfang geprüft.
-
-### 25.12.2026, Konto löschen, Bilder der Redaktion, erster iOS-Bau (P79, P128, P146, P147)
-
-Konto löschen und der Bildspeicher der Redaktion sind live; ein echtes Konto wurde noch nicht gelöscht. Rallye und
-Tastatur liefen am Emulator durch, 21 Funde behoben (E-935 bis E-953). iOS baut zum ersten Mal
-auf GitHub (`ios.yml`) und startet am Simulator. **Janek hat die Kernfunktion festgelegt:** FACT meldet sich beim
-Vorbeilaufen, schon zum Start (P147, E15); gebaut wird erst nach seiner Wahl an der Skizze. Konzepte für fertige Touren (P150) und Damals und heute
-(P151) warten auf ihn (J354 bis J366). **Überraschend:** Drei
-Entwürfe hätten jede Kontolöschung scheitern lassen, weil ein einziges Recht fehlte (E-968). Und Google
-streicht im Januar den Zweck, den Meldungen am Ort bisher nutzten. Der grüne iOS-Lauf hatte nur die
-Fehlerseite gezeigt (E-982), jetzt steht der Startbildschirm. Nächtliche Sicherung gebaut, nicht eingeschaltet (P152).
-Die Store-Fassung lief am Emulator ganz durch, samt Konto löschen; beim Schreiben gingen Buchstaben verloren (P153, E-1011).
-Für P147 gilt jetzt: Ziel ist immer die nächste noch offene Geschichte, es vibriert nur bei der Ankunft (`p147-walk-notices.md`).
-Die Karte „Nächster Fakt“ springt nicht mehr bei jeder GPS-Schwankung (E-1017).
