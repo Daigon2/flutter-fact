@@ -1233,6 +1233,37 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J387 Wie heißen die kleinen Orte in der App? (E17, P160)
+Erfundene Testleser lehnen „Notiz“ ab (7 von 9), es klingt für sie nach selbst Geschriebenem. Vorschlag aus der
+Runde: „Ortsinfo“. **Empfehlung:** Ortsinfo.
+
+### J388 Meldet sich FACT auch ohne „Losspazieren“? (P147)
+**Empfehlung:** zum Start nur nach „Losspazieren“ und auf einer Tour. Später eine zweite Stufe zum Einschalten,
+angeboten mit einer Nachfrage.
+
+### J389 „Dein Tag“ als Zeitachse: Was wird vom Standort gespeichert? (P161)
+Du willst durch mehrere Tage wischen und vorbeigekommene Geschichten nachträglich öffnen. Damit speichert die App,
+wo jemand war. Das sind neue sensible Daten, **vor dem Bau braucht es deine Entscheidung.** **Empfehlung:** nur auf
+dem Gerät, ohne aufgezeichneten Weg, nachträglich einsammeln nur, wo die App den Nutzer vor Ort gesehen hat. Dein
+Wunsch „ohne Grenze bis Mitternacht“ weicht von E15 ab, das müsste auch am Server so gelten (Dairen).
+
+### J390 Aufbau: „Zwei Reiter“ oder „Karte zuerst“? (P161)
+Erfundene Testleser: 7 zu 2 für zwei Reiter. **Empfehlung:** zwei Reiter, auf dem Reiter Karte ein Blatt zum
+Hochziehen.
+
+### J391 Hör-Tour am Halt: eine Zeile zum Thema vor dem Hören? (E18, P162)
+Ohne Pointe. **Empfehlung:** ja.
+
+### J392 Kleine Orte für Deutschland: wie viel Wochennutzung je Woche? (E19, P163)
+Gemessen rund 2 Punkte je 1.500 Artikel, Deutschland hat rund 137.000 Artikel. Zur Wahl stehen bis 10 Punkte je
+Woche (etwa vier Monate), bis 20 (etwa zwei) oder nur, was am Ende der Woche übrig ist. **Empfehlung:** bis 10
+Punkte je Woche, zuerst Münchner Umland und Bayern, damit die Arbeit an der App Vorrang behält.
+**Bis zu deiner Antwort läuft keine weitere Tranche.**
+
+### J393 Positionen der kleinen Orte: reicht Wikidata? (E19)
+Am 24.12. wurde festgelegt, dass Positionen nie allein aus Wikipedia kommen. Die kleinen Orte nehmen ihre
+Koordinate aus Wikidata. **Reicht das für diese einfache Stufe?** **Empfehlung:** ja, mit Kennzeichnung der Quelle.
+
 ### J384 Kleine Orte: die Täterorte (E17, P158)
 52 Orte sind als Täterort markiert, bewusst weit gefasst. **Sollen sie auf die Karte, und wenn ja alle oder nur
 die mit Gedenkort am selben Platz?** **Empfehlung:** zeigen, nüchtern, aber erst nachdem du die Liste gesehen hast.
