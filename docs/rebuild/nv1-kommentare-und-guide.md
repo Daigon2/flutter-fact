@@ -1,8 +1,8 @@
 # Kommentare, Herzen und Fragen zum Ort (P129, P130)
 
 Stand 23.12.2026, am selben Tag von außen nachgeprüft. Die App-Seite der Kommentare (P129a bis P129e) ist gebaut, hinter dem
-Schalter `comments`: was steht und was beim Bauen anders wurde, sagt Abschnitt 10. Migration und Ortsfragen fehlen noch. Pfade
-mit `pwa:` meinen `02_Frontend/app/` im Lese-Repo. Fälle, Tests und Texte in beiden Sprachen: `nv1-kommentare-faelle.md`.
+Schalter `comments`: was steht und was beim Bauen anders wurde, sagt Abschnitt 10. Die Ortsfragen stehen in
+Abschnitt 11, ihr Teil in der Datenbank in Abschnitt 12. Pfade mit `pwa:` meinen `02_Frontend/app/` im Lese-Repo. Fälle, Tests und Texte in beiden Sprachen: `nv1-kommentare-faelle.md`.
 
 Zwei Verwechslungen vorweg. `p25-kommentare.md` handelt von Kommentaren im Quellcode und hilft hier nicht. Und was der Bauplan
 „KI-Guide“ oder „Frag Claude“ nennt, heißt im Prototyp seit Oktober „Erfahre mehr über diesen Ort“. Weil „Audio-Guide“ in der
@@ -362,13 +362,15 @@ beide mit dem Zeitpunkt im `detail`, ab dem es wieder geht.
 
 ### Ortsfragen (D49)
 
+Seit dem 24.12.2026 gebaut, als Vorschlag. Diese Tabellen sagen, was gebaut ist; was dabei anders wurde und warum, steht in
+Abschnitt 12.
+
 | Tabelle | Spalten und Regeln |
 |---|---|
-| `private.place_sheets` | `fact_id`, `language_code`, `fact_revision` (gilt nur, solange sie `published_revision` gleicht), `sections jsonb` (Überschrift, Text, Kennung aus `fact_sources`), zusammen höchstens 12.000 Codepunkte, `status`, `version` |
+| `private.place_sheets` | `fact_id`, `language_code`, `fact_revision` (gilt nur, solange sie `published_revision` gleicht), `sections jsonb` (Überschrift, Text, Name und Link der Quelle), zusammen höchstens 12.000 Codepunkte, mit dem Fakttext 16.000, `status`, `version` |
 | `private.place_questions` | `operation_id`, `user_id`, `fact_id`, `kind` (`free`, `extra`), `state`, `attempt`, `repeated`, `week` (Beginn), Zeiten. **Kein Text**, auch keine Prüfsumme davon, denn kurze Fragen ließen sich erraten |
 | `private.place_question_attempts` | `operation_id`, `attempt`, Beginn, Ende, Ergebnis, Token, `reserved_micro`, `cost_micro` (Millionstel Dollar). Ohne Konto und ohne Fremdschlüssel: diese Zeilen überleben das Löschen eines Kontos, sonst sänke damit das verbrauchte Budget. 13 Monate |
-| `app.place_question_credits` | `user_id`, `balance >= 0` |
-| `private.place_question_purchases` | `user_id`, Zeit, Fragen, gezahlte Coins, `left`. Verbraucht wird die älteste zuerst, daraus folgt die Rückzahlung |
+| `private.place_question_purchases` | `user_id`, Zeit, Fragen, gezahlte Coins, `questions_left`. Die Summe davon ist das Guthaben. Verbraucht wird die älteste zuerst, daraus folgt die Rückzahlung |
 | `private.place_question_settings` | eine Zeile: `enabled`, `consent_version`, `timezone`, Wochenzahl, Paketgröße, Preis, Pakete je Woche, `model`, Preise je Million Token, Höchstwerte für Ein- und Ausgabe, Tages- und Monatsbudget, `paused_until`, `paused_reason` |
 | `private.place_answer_reports` | Konto, Fakt, Kennung der Frage (eindeutig), Frage, Antwort, Grund, Notiz, Zustand. Text weg sechs Monate nach der Entscheidung, spätestens nach zwölf |
 | `app.account_consents` | `user_id`, `kind`, `version`, `given_at`, `withdrawn_at`. Neue Zeile je Vorgang, damit sich die Einwilligung nachweisen lässt |
@@ -383,7 +385,8 @@ beide mit dem Zeitpunkt im `detail`, ab dem es wieder geht.
 | `report_place_answer(p_question, p_text, p_answer, p_reason, p_details, p_operation)` | Konto | nur zu einer eigenen beantworteten Frage und nur einmal. Frage und Antwort kommen vom Gerät und können gefälscht sein, sie sind ein Hinweis und kein Beweis |
 | `list_place_answer_reports()`, `decide_place_answer_report(p_id, p_decision, p_operation)` | Moderation | `sheet_wrong`, `answer_wrong` oder `no_issue`. Eine Zeile auf der Prüfseite aus P129e |
 | `get_place_question_health()` | Moderation | Verbrauch und Budget des Monats, Anteil ohne Antwort, Pause samt Grund |
-| `retire_place_questions(p_operation)` | nur Migration und Dairen | schaltet ab und zahlt übrige Fragen in Coins zurück, je Konto einmal, wiederholbar nach Abbruch |
+| `save_editor_place_sheet`, `publish_place_sheet`, `get_editor_place_sheets` | Redaktion | Ortsblätter speichern, freigeben, lesen |
+| `retire_place_questions(p_reason, p_operation)` | nur Dairen, von Hand | schaltet ab und zahlt übrige Fragen in Coins zurück, alles oder nichts, ein zweiter Lauf zahlt nichts |
 
 **Reihenfolge in `begin_place_question`** und Fehler: Konto offen, sonst `42501`. Eingeschaltet und nicht in Pause, sonst `55000
 paused`. Fakt veröffentlicht mit gültigem Ortsblatt, sonst `55000 no sheet`. Gesammelt, sonst `55000 fact not collected`.
@@ -394,8 +397,8 @@ Ohne sie nähmen zwei Geräte dieselbe letzte Frage.
 
 - **Vorrat** ist gerechnet: Wochenzahl minus beantwortete und gerade reservierte freie Fragen dieser Woche, nie unter null. Senkt
   jemand die Wochenzahl mitten in der Woche, nimmt das niemandem etwas weg, es kommt nur nichts dazu.
-- **Aufbewahren:** wer wann zu welchem Fakt gefragt hat, brauchen wir für Woche, Wiederholung und Meldung. `begin` löscht die
-  eigenen Zeilen der Person, die älter als 60 Tage sind. Mit einem geplanten Lauf (D48) geht das auch ohne neue Frage.
+- **Aufbewahren:** wer wann zu welchem Fakt gefragt hat, brauchen wir für Woche, Wiederholung und Meldung. Jede Frage
+  löscht alle Zeilen, die älter als 60 Tage sind, auch die anderer Konten. Mit einem geplanten Lauf (D48, D64) geht das auch ohne neue Frage.
 - **Hingenommen:** wird der Fakt zwischen Buchung und Wiederholung archiviert oder korrigiert, gibt es die verlorene Antwort nicht
   mehr, und die Frage bleibt gezählt. Dafür müssten zwei seltene Dinge in derselben Minute passieren.
 - **Budget** ist die Summe der Versuche von heute und diesem Monat, laufende mit `reserved_micro`.
@@ -725,3 +728,27 @@ Hand“ aus `nv1-kommentare-faelle.md`.
 **Zwei Dinge für Janek.** J167: gibt es Ortsblätter von Anfang an auf Deutsch und Englisch? Empfehlung: ja, wegen E-494. Und beim
 Satz „Noch einmal holen kostet nichts“ stimmt eine Kleinigkeit nicht: kam die Frage nie an, zählt sie beim zweiten Mal ganz
 normal. „Noch einmal holen zählt nicht doppelt“ träfe es immer.
+
+## 12. Ortsfragen: der Teil in der Datenbank (P130d, 24.12.2026)
+
+Gebaut als Vorschlag D49, nicht angenommen und nirgends eingespielt: `supabase/migrations/20261223160000_place_questions.sql`, Text
+für Dairen in `p130d-vorschlag-ortsfragen.md`. Die Fälle I1 bis I15 stehen in `99_ortsfragen.test.sql`. Dazu lief `ask-place` zum
+ersten Mal wirklich, auf dem lokalen Stapel und mit fester Antwort. Eine KI wurde nicht gefragt.
+
+**E-578: `ask-place` startete nicht.** `fact_id as number <= 0` liest Node als Vergleich, die Edge Runtime als Anfang einer
+Typangabe. Jede Anfrage hätte `BOOT_ERROR` ergeben, bei 113 grünen Tests. Jetzt stehen Klammern da, und ein Test sucht nach dem
+Muster. Die Lehre: eine Function gilt erst als fertig, wenn sie einmal in der Edge Runtime geantwortet hat.
+
+**Anders als geplant**
+
+- **Kein eigenes Guthaben.** Es ist die Summe der übrigen gekauften Fragen. Zwei Zahlen für dasselbe könnten nur voneinander abweichen.
+- **Ein Weg für Ortsblätter.** Der Plan hatte nur die Tabelle, ohne Prüfung und Protokoll. Speichern macht ein veröffentlichtes Blatt
+  wieder zum Entwurf. Unsichtbare Zeichen werden abgewiesen, denn darin ließe sich ein Befehl an die KI verstecken.
+- **Das Blatt nennt seine Quellen selbst.** Es darf mehr nutzen als der Fakt, und nach einer Korrektur haben dessen Quellen neue Kennungen.
+- **Aufgeräumt wird für alle.** Sonst blieben die Zeilen derer liegen, die nie wieder fragen.
+- **Eine Meldung nimmt genau das Blatt zurück, das geantwortet hat.** Ist es inzwischen verbessert, bleibt es stehen.
+- `finish` liefert nach dem Löschen des Kontos `null` und bucht nur noch den Preis.
+- `available` verlangt ein Blatt in der Grundsprache des Fakts. Nur ein englisches reicht nicht, sonst stünde das Feld für deutsche
+  Leser da und führte zu „kein Ortsblatt“.
+
+**Offen:** Dairens Ja (D49, D63, D64), Janeks Ja zu einer echten KI (J155), die Messung (P130c) und P130e.
