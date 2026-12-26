@@ -1,7 +1,10 @@
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_overlay.dart';
+import 'package:fact_app/app/onboarding/tutorial_steps.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/core/theme/typography.dart';
+import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter/material.dart';
@@ -151,6 +154,11 @@ class OnboardingHost extends ConsumerWidget {
             type: MaterialType.transparency,
             textStyle: overlayTextStyle,
             child: TutorialOverlay(
+              // P157: ohne „Spielen“ zeigt kein Schritt auf den Reiter.
+              steps: TutorialSteps.forSwitcher(
+                switcherVisible: MapMode.switcherVisible,
+                playVisible: ref.watch(playIsOnProvider),
+              ),
               // Der Zustand liegt im Provider und nicht im Overlay: verschwinden
               // soll es, weil die Merkung gesetzt ist, nicht weil es sich selbst
               // ausblendet. Sonst gäbe es zwei Wahrheiten darüber, ob das Tutorial

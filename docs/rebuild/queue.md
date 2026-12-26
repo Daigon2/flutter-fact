@@ -93,6 +93,11 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Android darf vorerst anders sein (App offen, Bildschirm schwarz), dazu eine Anfrage an Google, die
   Janek abschickt. Großzügig melden: „Nervig ist es eher, wenn er sich fast gar nicht meldet.“
   Hebt J138 („in der Hosentasche springt nichts auf“) für den Spaziergang auf.
+- E16 (Janek, 26.12.2026): **„Spielen“ kommt erst in Version 2.** Reiter, Schnitzeljagd, Rätsel und Rallye
+  bleiben im Code und liegen hinter dem Schalter `play` (P157). Coins, Level, Medaillen und Kiosk bleiben.
+  Dazu am selben Tag: Der Einstieg wird die Seite „Entdecken“ mit Touren und Audio-Guides (Skizze, noch kein
+  Bau). Kleine Orte aus Wikipedia kommen zum Start, ein kleines Modell wählt aus, ein besseres schreibt.
+  Ernste Orte werden nüchtern gezeigt. Coins gibt es überall gleich. Nach München kommt Weimar.
 - **Richtung in Klärung** (Janek, 25.12.2026, mittags): FACT soll wie Komoot aufgebaut sein, für Tourismus. Lesen und
   hören geht überall, auch zu Hause, einsammeln nur vor Ort. Erst München, dann andere Städte. Bis eine Skizze
   freigegeben ist, beginnt kein neuer Bildschirm, auch nicht für P147, P150 und P155.
@@ -141,6 +146,12 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   aus jeder Entfernung, darunter die vorhandene Karte zum Einsammeln mit Entfernung. Knopf, Coins und Rätsel
   bleiben am Ort. Im Regelkern von Losspazieren erledigt nur noch das Einsammeln eine Geschichte, Lesen lässt sie
   offen. Offen: der Weg von der Karte zur Akte und ein Satz der Vorschau (J382), E-1019.
+- [x] **P157 „Spielen“ ist zum Start aus, hinter dem Schalter `play`** (E16). Ab Werk aus: Die Leiste hat
+  drei Reiter (Karte, Reisebuch, Profil), die Karte zeigt keine Jagd- und Runden-Pille, die Akte keine Rätsel,
+  das Tutorial hat drei Schritte, und `/challenges`, `/puzzle/…`, `/hunt/…`, `/hunt-story/…` und
+  `/rally/…` führen auf die Karte. `rally` und `picture-puzzles` zählen nur zusammen mit `play`. An: alles
+  wie bisher. Eine gespeicherte Jagd bleibt auf dem Gerät und wird ohne Schalter nicht gelesen. Offen: Texte,
+  die Rätsel versprechen, die Medaille „Rätselfuchs“ und die Store-Unterlagen (J383, E-1020).
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in

@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
@@ -56,6 +57,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          // P157: hier geht es um „Spielen“.
+          newFeaturesProvider.overrideWithValue(const <NewFeature>{
+            NewFeature.play,
+          }),
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),

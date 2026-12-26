@@ -95,6 +95,10 @@ yes, because `main` goes live. If you want to steer early, read section 5 of a p
 | Comments, hearts, source addresses in `public.facts` | `p129f-vorschlag-kommentare.md` in draft PR #119 | D48, D53, D54 |
 | Questions about a place to an AI | `p130d-vorschlag-ortsfragen.md` in draft PR #126 | D49, D63, D64 |
 
+**26.12.2026, decision by Janek:** the whole "Play" area (tab, scavenger hunt, puzzles, rally) moves to
+version 2. It sits behind the new switch `play`, off by default; `rally` and `picture-puzzles` only count
+together with it. Nothing changes on the server. Build with `--dart-define=NEW_FEATURES=play` to see it.
+
 The most important one is D42 (guests without an account), because it touches sign-in.
 **The first proposal is ready: comments and hearts, draft PR #119.** Start with its two-page cover
 text, it contains the three decisions with a recommendation. The app side is finished and

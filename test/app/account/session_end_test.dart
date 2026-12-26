@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fact_app/app/account/account_data_wipe.dart';
 import 'package:fact_app/app/account/account_deletion_marker.dart';
 import 'package:fact_app/app/bootstrap.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
@@ -64,6 +65,10 @@ void main() {
         supabaseClientProvider.overrideWithValue(client),
         authRepositoryProvider.overrideWithValue(auth),
         readClockProvider.overrideWithValue(() => DateTime(2026, 12, 24, 12)),
+        // P157: hier geht es um „Spielen“.
+        newFeaturesProvider.overrideWithValue(const <NewFeature>{
+          NewFeature.play,
+        }),
       ],
     );
     addTearDown(container.dispose);

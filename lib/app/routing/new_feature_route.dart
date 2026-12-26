@@ -9,6 +9,6 @@ String? mapUnlessOn(BuildContext context, NewFeature feature) =>
     ProviderScope.containerOf(
       context,
       listen: false,
-    ).read(newFeaturesProvider).contains(feature)
+    ).read(newFeaturesProvider).isOn(feature)
     ? null
     : const MapRoute().location;

@@ -389,23 +389,26 @@ class MapRoute extends GoRouteData with $MapRoute {
           // hereingereicht, siehe seinen Kopfkommentar.
           // P126: in einer Runde mit Freunden ruht die Jagd, und an ihrer
           // Stelle führt eine Pille zur Runde.
-          huntOverlay: RoundPillOr(
-            onOpen: () =>
-                unawaited(const RallyRoundRoute().push<void>(context)),
-            otherwise: HuntPill(
-              userPosition: fix == null
-                  ? null
-                  : MapPosition(
-                      latitude: fix.latitude,
-                      longitude: fix.longitude,
+          // P157: ohne „Spielen“ steht hier nichts.
+          huntOverlay: ref.watch(playIsOnProvider)
+              ? RoundPillOr(
+                  onOpen: () =>
+                      unawaited(const RallyRoundRoute().push<void>(context)),
+                  otherwise: HuntPill(
+                    userPosition: fix == null
+                        ? null
+                        : MapPosition(
+                            latitude: fix.latitude,
+                            longitude: fix.longitude,
+                          ),
+                    // P21: das Rätsel der Station und das Ergebnis im Reiter.
+                    onOpenPuzzle: (int stopIndex) => unawaited(
+                      HuntPuzzleRoute(stopIndex: stopIndex).push<void>(context),
                     ),
-              // P21: das Rätsel der Station und das Ergebnis im Reiter.
-              onOpenPuzzle: (int stopIndex) => unawaited(
-                HuntPuzzleRoute(stopIndex: stopIndex).push<void>(context),
-              ),
-              onShowResult: () => const ChallengesRoute().go(context),
-            ),
-          ),
+                    onShowResult: () => const ChallengesRoute().go(context),
+                  ),
+                )
+              : null,
           // P125: der Rundgang, derselbe Grund. Ohne Schalter gibt es ihn
           // nicht, siehe `tours_composition.dart`.
           tourPin: const TourPinOnMainMap(),
@@ -613,7 +616,11 @@ class _FactDetail extends StatelessWidget {
           // gesammelt ist, der Zugang bleibt also hinter dem Besuch vor Ort.
           // Unterwegs auf einem Rundgang gibt es keine (R6-1), danach wieder.
           // Über der Jagd auch nicht, dort führt der Weg zur nächsten Station.
-          puzzles: isOverHunt || ref.watch(tourIsWalkingProvider)
+          // P157: ohne „Spielen“ gar keine.
+          puzzles:
+              !ref.watch(playIsOnProvider) ||
+                  isOverHunt ||
+                  ref.watch(tourIsWalkingProvider)
               ? null
               : FactPuzzleSection(
                   factId: factId,
@@ -828,6 +835,12 @@ class CollectionRoute extends GoRouteData with $CollectionRoute {
 class ChallengesRoute extends GoRouteData with $ChallengesRoute {
   /// Erzeugt die Route.
   const ChallengesRoute();
+
+  /// P157: der Zweig bleibt im Baum, damit die Nummern der übrigen Reiter
+  /// stehen. Ohne „Spielen“ führt er auf die Karte.
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.play);
 
   @override
   Widget build(BuildContext context, GoRouterState state) => _OverviewAware(
@@ -1205,6 +1218,10 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
   /// Die Stelle in der Liste der Akte, ab 1.
   final int number;
 
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.play);
+
   /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
@@ -1278,12 +1295,13 @@ class HuntPuzzleRoute extends GoRouteData with $HuntPuzzleRoute {
   /// In einer Runde mit Freunden ruht die Jagd (P126).
   @override
   String? redirect(BuildContext context, GoRouterState state) =>
-      ProviderScope.containerOf(
-        context,
-        listen: false,
-      ).read(roundIsActiveProvider)
-      ? const RallyRoundRoute().location
-      : null;
+      mapUnlessOn(context, NewFeature.play) ??
+      (ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(roundIsActiveProvider)
+          ? const RallyRoundRoute().location
+          : null);
 
   /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
   @override
@@ -1324,9 +1342,13 @@ class HuntStoryRoute extends GoRouteData with $HuntStoryRoute {
 
   @override
   String? redirect(BuildContext context, GoRouterState state) =>
-      huntStoryIsOpen(ProviderScope.containerOf(context, listen: false), factId)
-      ? null
-      : const MapRoute().location;
+      mapUnlessOn(context, NewFeature.play) ??
+      (huntStoryIsOpen(
+            ProviderScope.containerOf(context, listen: false),
+            factId,
+          )
+          ? null
+          : const MapRoute().location);
 
   /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
   @override

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 25.12.2026, nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 26.12.2026 (P157), davor nach P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -110,6 +110,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 26.12.2026, „Spielen“ erst in Version 2 (P157, E16, E-1020)
+
+Janek hat entschieden: Reiter, Schnitzeljagd, Rätsel und Rallye kommen in Version 2, der Einstieg wird die Seite
+„Entdecken“ mit Touren und Audio-Guides (bisher nur Skizze unter `.deck/`, nicht im Repo). Gebaut ist der
+Schalter `play`, ab Werk aus; `rally` und `picture-puzzles` zählen nur noch mit ihm. **Überraschend:** Der
+Reiter ließ sich nicht einfach aus dem Baum nehmen, weil die Nummer eines Zweigs überall als `ShellTab.index`
+gilt: Er bleibt und leitet um. Eine gespeicherte Jagd hätte Pille und Sperren ohne Weg zu ihr zurückgebracht.
+
 ### 25.12.2026, überall lesen hinter einem Schalter (P156, E-1019)
 
 Janek hat entschieden: Lesen geht überall, eingesammelt wird nur vor Ort, und FACT bekommt kuratierte Touren mit
@@ -139,11 +147,3 @@ Fehlerseite gezeigt (E-982), jetzt steht der Startbildschirm. Nächtliche Sicher
 Die Store-Fassung lief am Emulator ganz durch, samt Konto löschen; beim Schreiben gingen Buchstaben verloren (P153, E-1011).
 Für P147 gilt jetzt: Ziel ist immer die nächste noch offene Geschichte, es vibriert nur bei der Ankunft (`p147-walk-notices.md`).
 Die Karte „Nächster Fakt“ springt nicht mehr bei jeder GPS-Schwankung (E-1017).
-
-### 24.12.2026, eigene Fragen, Fotos entfernen, Tastatur (P126 R15, P127, P145)
-
-Eine Rallye kann eigene Fragen, Texte und Nachrichten haben, der Weg einer schnellen Runde lässt sich speichern.
-Das eigene Foto geht jederzeit wieder weg (E-816). Knöpfe sind jetzt `TapArea` statt `GestureDetector`, sonst
-erreicht die Tastatur sie nicht; `keyboard_test.dart` passt auf. Der Server zu alldem ist nur Vorschlag.
-**Überraschend:** Ein neuer Vorschlag im Planer hätte alle eigenen Fragen gelöscht (E-923), und 1,4 galt nicht als
-„0,1 neben 1,5“ (E-920). Wer Zahlen von Menschen vergleicht, rechnet in ganzen Tausendsteln.

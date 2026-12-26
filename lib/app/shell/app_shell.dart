@@ -1,5 +1,6 @@
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/comments/comments_composition.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/mini_player_slot.dart';
 import 'package:fact_app/app/shell/planning_mode.dart';
@@ -76,6 +77,10 @@ class AppShell extends ConsumerWidget {
         navigationShell.currentIndex == ShellTab.map.index &&
         ref.watch(planningModeProvider);
 
+    // P157: ohne „Spielen“ fehlt der Reiter. Sein Zweig bleibt, deshalb gilt
+    // `ShellTab.index` weiter als Nummer des Zweigs.
+    final bool hasPlay = ref.watch(playIsOnProvider);
+
     final Widget shell = Scaffold(
       extendBody: true,
       // P21b: „Schnitzeljagd fortgesetzt" liegt über jedem Reiter, wie in
@@ -84,7 +89,7 @@ class AppShell extends ConsumerWidget {
         fit: StackFit.expand,
         children: <Widget>[
           navigationShell,
-          const HuntResumedToast(),
+          if (hasPlay) const HuntResumedToast(),
           // P62: der Hinweis beim Aufstieg, über jedem Reiter.
           const MedalRankUpToast(),
           // P44b: der Hinweis beim Level-Aufstieg, nach den Medaillen.
@@ -107,6 +112,10 @@ class AppShell extends ConsumerWidget {
                   _Sinking(
                     isAway: planning,
                     child: FloatingTabBar(
+                      tabs: <ShellTab>[
+                        for (final ShellTab tab in ShellTab.values)
+                          if (hasPlay || tab != ShellTab.challenges) tab,
+                      ],
                       current: ShellTab.values[navigationShell.currentIndex],
                       onSelected: (ShellTab tab) => _select(ref, tab),
                       // P129d: neue Kommentare an eigenen Geschichten.

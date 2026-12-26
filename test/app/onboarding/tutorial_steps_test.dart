@@ -19,6 +19,25 @@ void main() {
     );
   });
 
+  test('ohne „Spielen“ zeigt kein Schritt auf den Reiter (P157)', () {
+    for (final bool switcherVisible in <bool>[false, true]) {
+      final List<TutorialStep> steps = TutorialSteps.forSwitcher(
+        switcherVisible: switcherVisible,
+        playVisible: false,
+      );
+      expect(steps.map((s) => s.id), <String>[
+        'you',
+        'balloon',
+        if (switcherVisible) 'route',
+        'journal',
+      ]);
+      expect(
+        steps.expand((s) => s.anchors),
+        isNot(contains(ShellTab.challenges.anchorId)),
+      );
+    }
+  });
+
   test('dieser Build folgt dem Schalter für den Umschalter', () {
     expect(
       TutorialSteps.all.map((s) => s.id),
