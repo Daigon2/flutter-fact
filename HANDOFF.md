@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 26.12.2026 (P158), davor nach P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 26.12.2026 nachmittags (P159, P163), davor nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,7 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. Stand 23.12.2026: P72 bis P75, P77, P81 bis P101,
+Das oberste offene Paket ist dran. **Stand 26.12.2026:** P160 bis P162 warten auf Janek und Dairen (J384 bis
+J393, Skizze „Entdecken“, D132). Für die kleinen Orte läuft bis J392 keine weitere Tranche (E19). Stand 23.12.2026: P72 bis P75, P77, P81 bis P101,
 P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 liegt als
 Vorschlag bei Dairen. P110, P41 und P109
 (Fußweg und Adresssuche über den Server) auch; beide Functions sind live, im Feld
@@ -110,13 +111,20 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 26.12.2026 nachmittags, kleine Orte für ganz Deutschland (P159, P163, E19, E-1022)
+
+München ist abgeschlossen (1.059 Orte, deutsch und englisch), dazu liegt eine erste Tranche Umland vor, alles
+außerhalb des Repos. **Überraschend:** Bekannte Orte fielen durch die Auswahlregel, gefunden erst durch Janeks
+Nachfrage. Erfundene Testleser lehnen den Namen „Notiz“ ab und hielten eine Münchner Geschichte auf der Seite
+einer fremden Stadt für einen Fehler. Die erste Kostenschätzung für Deutschland war um etwa das Dreifache zu niedrig.
+**Als Nächstes:** J384 bis J393.
+
 ### 26.12.2026, kleine Orte für München und zwei Arten Audio (P158, E17, E18, E-1021)
 
 996 kleine Orte sind ausgewählt und auf Deutsch getextet (außerhalb des Repos, nichts in App oder Datenbank), die
 Tabelle liegt als Vorschlag bei Dairen (D132). **Überraschend:** Jeden fünften gezeigten Ort hätte ein Vorfilter per
 Skript verworfen. In der Stichprobe stimmte trotz ganzem Artikel jeder zehnte Text nicht genau, erst das Gegenlesen
 fängt das. Die ganzen Artikel liefern zugleich das Ortswissen, das den Hör-Kapiteln fehlt.
-**Als Nächstes:** P159 bis P162 und die offenen Fragen J384 bis J386.
 
 ### 26.12.2026, „Spielen“ erst in Version 2 (P157, E16, E-1020)
 
@@ -133,11 +141,3 @@ Hörfassung. Gebaut ist davon nur der sichere Teil: der Schalter `read-anywhere`
 beim Losspazieren erst das Einsammeln eine Geschichte erledigt. Alles Sichtbare wartet auf seine Antworten und
 eine neue Skizze. **Überraschend:** Die Lesesperre saß an genau einer Stelle der Akte, aber die Karte führt aus
 der Ferne gar nicht dorthin. Der Schalter allein macht also fast nichts lesbar (J382).
-
-### 25.12.2026, Regelkern von Losspazieren, ruhigere Karte (P147, E-1017)
-
-Die Regeln der Meldungen stehen als reines Dart in `lib/features/walk/domain/`, noch an nichts angeschlossen. Sie
-warten auf Janeks Ja zur Skizze und auf Dairen (D131). Die Karte „Nächster Fakt“ springt nicht mehr bei jeder
-GPS-Schwankung. **Überraschend:** Ohne Pause galt in der Altstadt nur jede zweite Meldung dem angezeigten Ziel.
-Deshalb wird der gemeldete Ort jetzt selbst zum Ziel, bis man da ist. Und bei schlechtem GPS galt Sitzen als Gehen,
-während langsame Leute nie eine Meldung bekamen (E-1018): Der Café-Test hatte nur guten Empfang geprüft.

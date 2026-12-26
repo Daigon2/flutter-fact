@@ -109,7 +109,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   2.849 Artikel gelesen. 996 Orte gezeigt (122 bekannte Sehenswürdigkeiten, 874 kleine Orte). 1.630 in beiden
   Durchgängen nicht gezeigt, 223 danach gestrichen. 394 waren zwischen den Durchgängen strittig (14 %), davon
   zeigt das bessere Modell 189. 207 ernste Orte, 52 davon als Täterort markiert (bewusst weit gefasst, zum
-  Durchsehen). 215 mit einem Hinweis zum Nachsehen. Texte nur deutsch, die englische Fassung fehlt noch.
+  Durchsehen). 215 mit einem Hinweis zum Nachsehen. Das war der Stand vor der englischen Fassung (P159) und dem
+  Abschlussdurchgang (P163).
 - E18 (Janek, 26.12.2026): **Zwei Arten von Audio, und nie Spoiler.** „Audio-Guide“: allgemein zu einem Thema
   oder Viertel, rund 20 Minuten, ohne Weg, für unterwegs und zu Hause (Empfehlung, von Janek noch nicht
   ausdrücklich bestätigt, J386). „Hör-Tour“: an eine Tour gebunden, ein Kapitel je Halt, vor Ort Halt für Halt,
@@ -124,6 +125,13 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   - Das Wort „Podcast“ kommt in der App nicht vor.
 
   Alles ist Skizze, nichts davon ist gebaut.
+- E19 (Janek, 26.12.2026): **Kleine Orte für ganz Deutschland statt Stadt für Stadt,** später weltweit. Die
+  Artikel kommen aus einem lokalen Abzug der deutschen Wikipedia, den Download hat Janek freigegeben. Länge und
+  Feinheiten der Regel hat er Claude überlassen, festgelegt ist:
+  - Bekanntheit geht vor Art: Ein bekannter Ort fällt nicht heraus, weil er ein Geschäft oder eine Sporthalle ist.
+  - Leere Artikel werden gemeldet und nicht stillschweigend aussortiert.
+  - Zwei Sätze sind der Standard. Ein dritter nur, wenn er sagt, was heute dort ist, warum etwas so ist oder wer
+    die Person war, und dann höchstens 50 Wörter.
 - **Richtung in Klärung** (Janek, 25.12.2026, mittags): FACT soll wie Komoot aufgebaut sein, für Tourismus. Lesen und
   hören geht überall, auch zu Hause, einsammeln nur vor Ort. Erst München, dann andere Städte. Bis eine Skizze
   freigegeben ist, beginnt kein neuer Bildschirm, auch nicht für P147, P150 und P155.
@@ -180,13 +188,32 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   die Rätsel versprechen, die Medaille „Rätselfuchs“ und die Store-Unterlagen (J383, E-1020).
 - [x] **P158 Kleine Orte München ausgewählt und getextet** (außerhalb des Repos), Entscheidungen E17 und E18
   festgehalten, Tabellenvorschlag an Dairen (D132). Nur Dokumente, kein Code (E-1021).
-- [ ] **P159 Englische Fassung der kleinen Orte** (E17). Blockiert: nichts, entsteht wie die deutsche außerhalb
-  des Repos.
+- [x] **P159 Englische Fassung der kleinen Orte** (E17), außerhalb des Repos. Nachweis: 996 Texte übersetzt,
+  Skriptprüfung ohne Fehler, elf von Hand gegen das Deutsche gelesen.
 - [?] **P160 Kleine Orte in der App, hinter einem Schalter** (E17). Blockiert: D132 (Dairen) und Janeks Blick auf
   die Ergebnisseite, dazu J384.
 - [?] **P161 Seite „Entdecken“** (E16, E18). Blockiert: Janeks „passt so“ zur Skizze, dazu J385.
 - [?] **P162 Hör-Tour** (E18). Blockiert: die Hörprobe und die Pakete für Ton und Benachrichtigungen, die nicht
   freigegeben sind.
+- [x] **P163 Kleine Orte: Abschluss München und Verfahren für ganz Deutschland** (E19). Alles liegt außerhalb
+  von Git, in der App und in der Datenbank ist nichts.
+  - **Streichregel geprüft** (200 Orte blind, erfundene Besucher): Die Regel trennt richtig. Bekannte Orte
+    scheiterten an ihrer Art, 14 Artikel waren ohne Text (E-1022).
+  - **Abschlussdurchgang München:** 1.059 gezeigte Orte, 63 zurückgeholt, 176 mit drittem Satz. Das Englisch
+    der dabei neuen Texte ist nur per Skript geprüft.
+  - **Lesetest zur Länge** (erfundene Leser): Die längere Fassung gewann klar, beide standen aber
+    nebeneinander. Daraus folgt die Regel zum dritten Satz (E19).
+  - **Schlankes Verfahren,** ersetzt für Deutschland die Stufen aus E17: ein Durchgang kleines Modell zur
+    Vorauswahl, ein besseres entscheidet und schreibt deutsch und englisch, danach Gegenlesen aller Texte.
+    Gemessen an 300 Münchner Orten: Die Vorauswahl verliert 6 von 110 gezeigten, keinen bekannten. Aufwand
+    rund 30 % des alten. Die Entscheidung des besseren Modells schwankt zwischen zwei Läufen.
+  - **Probelauf** Dachau und Fürstenfeldbruck: 292 Artikel, 104 gezeigt.
+  - **Erste Tranche Münchner Umland:** 1.500 Artikel, 723 gezeigt.
+  - **Kosten, gemessen:** rund 2 Punkte Wochennutzung je 1.500 Artikel (andere Arbeit lief teils mit).
+    Deutschland hat laut Abzug rund 137.000 Artikel, hochgerechnet 150 bis 180 Punkte, also anderthalb bis
+    knapp zwei ganze Wochen. Die frühere Hochrechnung war zu niedrig.
+  - **Vor der nächsten Tranche offen:** Ereignisse rutschen durch den Artenfilter, ein frisches Unglück soll
+    nicht erscheinen, die Zuordnung „Teil von“ ist nicht geprüft. Keine weitere Tranche vor J392.
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in

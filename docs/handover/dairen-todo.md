@@ -588,8 +588,20 @@ Two more ideas of Janek, concept ready, he has not decided yet:
 **This is a proposal only. Nothing is live and no migration has been written.**
 
 Next to the stories, the map will show "small places" (Janek, 26.12.2026, E17): two sentences and a link to
-Wikipedia, with their own pin. There is no collecting and there are no coins. The Munich set has 996 places,
-in German only so far. It was produced outside this repository and is in neither the app nor the database.
+Wikipedia, with their own pin. There is no collecting and there are no coins. The Munich set has 1,059 places
+in German and English. It was produced outside this repository and is in neither the app nor the database.
+
+**Update, 26.12.2026 afternoon (E19).** The places are now meant for all of Germany, later worldwide, not city by
+city. Please read the table below with these changes:
+
+- `city_id` must **not** be required: places lie outside every city we run. `wikidata_id` then has to be unique
+  on its own, not per city, and public access cannot depend only on an active city.
+- A link `part_of` is needed (a place is part of a larger place).
+- The position is needed as `lat`, `lon` together with its source (the `location` column can hold the values,
+  plus a source column). Today the coordinates come from Wikidata.
+- About two sentences per text, sometimes a third one (at most 50 words).
+- The volume is not 996 rows but, in the long run, six digits (Germany-wide, about 137,000 source articles,
+  roughly half shown).
 
 Proposed table, scoped by city like everything else:
 
@@ -618,7 +630,7 @@ Questions for you:
 
 1. A table of its own, or a type on an existing one?
 2. Should `kind` be an enum?
-3. How should the 996 Munich rows arrive: as a seed migration or as an import?
+3. How should the rows arrive (1,059 for Munich, far more later): as a seed migration or as an import?
 
 ## What Claude builds next (so nothing is done twice)
 
