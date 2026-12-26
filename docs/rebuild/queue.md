@@ -98,6 +98,32 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Dazu am selben Tag: Der Einstieg wird die Seite „Entdecken“ mit Touren und Audio-Guides (Skizze, noch kein
   Bau). Kleine Orte aus Wikipedia kommen zum Start, ein kleines Modell wählt aus, ein besseres schreibt.
   Ernste Orte werden nüchtern gezeigt. Coins gibt es überall gleich. Nach München kommt Weimar.
+- E17 (Janek, 26.12.2026): **Kleine Orte.** Neben den Geschichten zeigt die Karte „kleine Orte“: funktionale
+  Einträge mit zwei Sätzen und Link zu Wikipedia, eigener Pin, kein Sammeln, keine Coins. Ausgewählt wird ohne
+  Vorfilter per Skript. Ein kleines Modell liest jeden ganzen Wikipedia-Artikel im Stadtgebiet zweimal
+  unabhängig, ein besseres entscheidet die strittigen und schreibt jeden gezeigten Text neu, ein Gegenleser
+  hält jeden Text Satz für Satz gegen den Artikel. Ernste Orte werden nüchtern gezeigt, Opfer mit Namen nur,
+  wenn die Quelle sie nennt und sie vor 1950 starben. Die Quelle steht unter CC BY-SA 4.0 und wird je Ort
+  verlinkt. Das Verfahren ist stadtunabhängig, nach München kommt Weimar.
+  **Ergebnis München** (gemessen am 26.12.2026, außerhalb des Repos erzeugt, nichts in App oder Datenbank):
+  2.849 Artikel gelesen. 996 Orte gezeigt (122 bekannte Sehenswürdigkeiten, 874 kleine Orte). 1.630 in beiden
+  Durchgängen nicht gezeigt, 223 danach gestrichen. 394 waren zwischen den Durchgängen strittig (14 %), davon
+  zeigt das bessere Modell 189. 207 ernste Orte, 52 davon als Täterort markiert (bewusst weit gefasst, zum
+  Durchsehen). 215 mit einem Hinweis zum Nachsehen. Texte nur deutsch, die englische Fassung fehlt noch.
+- E18 (Janek, 26.12.2026): **Zwei Arten von Audio, und nie Spoiler.** „Audio-Guide“: allgemein zu einem Thema
+  oder Viertel, rund 20 Minuten, ohne Weg, für unterwegs und zu Hause (Empfehlung, von Janek noch nicht
+  ausdrücklich bestätigt, J386). „Hör-Tour“: an eine Tour gebunden, ein Kapitel je Halt, vor Ort Halt für Halt,
+  zu Hause am Stück. Fest entschieden:
+  - Wo man etwas hören kann, steht es vorher nicht zum Lesen.
+  - Am Halt einer Hör-Tour kommt erst der Abspielknopf, nach dem Hören „Eingesammelt“ und der Text. „Lieber
+    lesen“ geht immer.
+  - Auf der Themenseite stehen neben dem Audio-Guide nur Geschichten, die er nicht erzählt.
+  - Zwischen den Halten sagen die Sprecher einen Satz, dann ist Stille, am Ort kommt die Meldung.
+  - Jedes Kapitel braucht außer der Geschichte ein Ortsblatt (was das hier ist, seit wann, wer, wie genutzt),
+    sonst fehlt am Halt der Zusammenhang.
+  - Das Wort „Podcast“ kommt in der App nicht vor.
+
+  Alles ist Skizze, nichts davon ist gebaut.
 - **Richtung in Klärung** (Janek, 25.12.2026, mittags): FACT soll wie Komoot aufgebaut sein, für Tourismus. Lesen und
   hören geht überall, auch zu Hause, einsammeln nur vor Ort. Erst München, dann andere Städte. Bis eine Skizze
   freigegeben ist, beginnt kein neuer Bildschirm, auch nicht für P147, P150 und P155.
@@ -152,6 +178,15 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   `/rally/…` führen auf die Karte. `rally` und `picture-puzzles` zählen nur zusammen mit `play`. An: alles
   wie bisher. Eine gespeicherte Jagd bleibt auf dem Gerät und wird ohne Schalter nicht gelesen. Offen: Texte,
   die Rätsel versprechen, die Medaille „Rätselfuchs“ und die Store-Unterlagen (J383, E-1020).
+- [x] **P158 Kleine Orte München ausgewählt und getextet** (außerhalb des Repos), Entscheidungen E17 und E18
+  festgehalten, Tabellenvorschlag an Dairen (D132). Nur Dokumente, kein Code (E-1021).
+- [ ] **P159 Englische Fassung der kleinen Orte** (E17). Blockiert: nichts, entsteht wie die deutsche außerhalb
+  des Repos.
+- [?] **P160 Kleine Orte in der App, hinter einem Schalter** (E17). Blockiert: D132 (Dairen) und Janeks Blick auf
+  die Ergebnisseite, dazu J384.
+- [?] **P161 Seite „Entdecken“** (E16, E18). Blockiert: Janeks „passt so“ zur Skizze, dazu J385.
+- [?] **P162 Hör-Tour** (E18). Blockiert: die Hörprobe und die Pakete für Ton und Benachrichtigungen, die nicht
+  freigegeben sind.
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in

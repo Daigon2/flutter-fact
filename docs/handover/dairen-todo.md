@@ -20,6 +20,7 @@ In this order. Everything below this section is detail and background.
 | 6 | Nothing for macOS: the iOS app builds on GitHub since 25.12.2026 (`ios.yml`, unsigned, starts in the simulator). Open are signing and a real iPhone, both need the Apple account | the first signed build | Must before store, 3 |
 | 7 | Nothing to deploy: `walking-route` (with the field `stops`) and `place-search` are live since 24.12.2026. The value of `ORS_API_KEY` still has to be corrected, Janek does that | until then the app shows the straight line instead of the footpath | done, except the key |
 | 8 | Look over the migrations you have not reviewed, run the advisors, close PR #97 | they are live since 23.12.2026; fixes only as new files | "Update 23.12.2026" |
+| 9 | **D132** (26.12.2026): sign off or change a proposed table for "small places" on the map. Proposal only, nothing is live, no migration written | the app cannot show them without a table | "Coming up for your sign-off: small places" |
 
 Can wait until after launch: D36 (P106) and D37. Janek answered his part of D36: a city reaches 100 km, same country only (J95).
 
@@ -581,6 +582,43 @@ Two more ideas of Janek, concept ready, he has not decided yet:
   last walk. Recommendation: add them before the draft is accepted.
 - **D124 (then and now with the camera, P151):** the package `camera` and the camera permission. Its Android
   part also asks for the microphone, which must be removed. Recommendation: yes, after a test on real phones.
+
+## Coming up for your sign-off: small places on the map (D132)
+
+**This is a proposal only. Nothing is live and no migration has been written.**
+
+Next to the stories, the map will show "small places" (Janek, 26.12.2026, E17): two sentences and a link to
+Wikipedia, with their own pin. There is no collecting and there are no coins. The Munich set has 996 places,
+in German only so far. It was produced outside this repository and is in neither the app nor the database.
+
+Proposed table, scoped by city like everything else:
+
+| column | type | note |
+|---|---|---|
+| `id` | uuid, pk | |
+| `city_id` | fk to cities | multi-city from the start |
+| `wikidata_id` | text | unique per city, stable key for re-runs |
+| `title` | text | |
+| `kind` | text, check | church, palace, museum, art, fountain, memorial, park, square, cemetery, structure, house, inn |
+| `tier` | text, check | `known` or `small` (drives the pin) |
+| `sensitive` | boolean | sober presentation |
+| `sensitive_kind` | text, null, check | `victims`, `perpetrators`, `accident` |
+| `location` | geography(Point, 4326) | |
+| `text_de`, `text_en` | text | two sentences each; both required before publishing |
+| `source_url` | text | the Wikipedia article |
+| `source_license` | text | `CC BY-SA 4.0` |
+| `checked_at` | date | when the text was last checked against the source |
+| `is_published` | boolean, default false | |
+
+Access: everyone may read a row when it is published and its city is active. Writes happen only through the
+service side, never from the client. There are no coins, no collecting and no moderation flow, which is why
+this is proposed as a table of its own rather than as rows in the facts table.
+
+Questions for you:
+
+1. A table of its own, or a type on an existing one?
+2. Should `kind` be an enum?
+3. How should the 996 Munich rows arrive: as a seed migration or as an import?
 
 ## What Claude builds next (so nothing is done twice)
 
