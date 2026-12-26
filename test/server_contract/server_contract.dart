@@ -13,12 +13,15 @@
 /// Der Lauf bricht ab, wenn die Adresse nicht auf diesen Rechner zeigt
 /// (`support/local_stack.dart`). Er lässt sich beliebig oft wiederholen, räumt
 /// aber nicht auf: vor `supabase test db` einmal `supabase db reset`.
+// Ein Vertragstest für Kommentare legt bis zu 47 Konten samt Geschichte an.
+@Timeout(Duration(minutes: 5))
 library;
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'account_contract.dart';
 import 'collection_contract.dart';
+import 'comments_contract.dart';
 import 'creator_contract.dart';
 import 'daily_contract.dart';
 import 'deletion_contract.dart';
@@ -39,4 +42,6 @@ void main() {
   group('Geschichte des Tages:', () => dailyContract(() => world));
   group('Eigene Geschichten:', () => creatorContract(() => world));
   group('Konto löschen:', () => deletionContract(() => world));
+  // Zuletzt: legt rund hundert Geschichten in die Stadt aus dem Seed.
+  group('Kommentare:', () => commentsContract(() => world));
 }

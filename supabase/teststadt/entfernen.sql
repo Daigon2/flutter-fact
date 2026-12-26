@@ -8,7 +8,7 @@
 -- Braucht die Migrationen aus Frage D2.
 --
 -- Was es tut: löscht die Stadt teststadt-goettingen mit allem, was Konten dort
--- gesammelt, gemerkt, gelöst und gekauft haben. Münzen, XP und Punkte aus der
+-- gesammelt, gemerkt, gelöst, gekauft und kommentiert haben. Münzen, XP und Punkte aus der
 -- Teststadt werden abgezogen, dort bezahlte Hinweise erstattet. Wer Münzen aus
 -- der Teststadt schon woanders ausgegeben hat, behält das Gekaufte und steht bei
 -- null statt im Minus; der Rest steht als Korrektur im Münzjournal.
@@ -51,7 +51,8 @@ perform pg_advisory_xact_lock(hashtextextended('fact.teststadt', 0));
 
 select string_agg(name, ', ' order by name) into v_fehlt from (values
   ('20261216110000_puzzle_answers', to_regclass('app.puzzle_attempts') is not null),
-  ('20261216130000_puzzle_hints', to_regclass('app.puzzle_hint_purchases') is not null)
+  ('20261216130000_puzzle_hints', to_regclass('app.puzzle_hint_purchases') is not null),
+  ('20261223120000_comments', to_regclass('app.fact_comments') is not null)
 ) m(name, da) where not da;
 if v_fehlt is not null then
   raise exception 'Abbruch: diese Migrationen fehlen noch: %.', v_fehlt;
@@ -74,14 +75,15 @@ lock table app.cities, app.city_texts, app.city_aliases, app.city_zones, app.acc
   app.puzzles, app.puzzle_versions, app.puzzle_texts, app.puzzle_choices, private.puzzle_solutions, private.puzzle_hints,
   app.puzzle_attempts, app.puzzle_hint_purchases, private.command_receipts,
   private.reward_claims, private.reward_sources, private.reward_cause_claims, private.wallet_entries, private.progress_entries,
-  app.wallet_balances, app.progress_totals, app.user_medals, app.user_medal_showcase in share row exclusive mode;
+  app.wallet_balances, app.progress_totals, app.user_medals, app.user_medal_showcase,
+  app.fact_comments, app.fact_likes, app.comment_news_seen in share row exclusive mode;
 
 -- Was gehört zur Teststadt? Alles Weitere unten hängt nur an diesen Listen.
 select coalesce(array_agg(id), '{}') into v_facts from app.facts where city_id = v_city;
 select coalesce(array_agg(id), '{}') into v_puzzles from app.puzzles where fact_id = any(v_facts);
 select coalesce(array_agg(id), '{}') into v_versions from app.puzzle_versions where puzzle_id = any(v_puzzles);
 select coalesce(array_agg(id), '{}') into v_claims from private.reward_claims where fact_id = any(v_facts);
-select coalesce(array_agg(id), '{}') into v_sources from private.reward_sources where puzzle_id = any(v_puzzles);
+select coalesce(array_agg(id), '{}') into v_sources from private.reward_sources where puzzle_id = any(v_puzzles) or comment_fact_id = any(v_facts);
 select coalesce(array_agg(id), '{}') into v_cause_claims from private.reward_cause_claims where source_id = any(v_sources);
 -- Verdientes, dort bezahlte Hinweise und deren Erstattungen.
 select coalesce(array_agg(w.id), '{}') into v_wallet from private.wallet_entries w
@@ -151,6 +153,7 @@ delete from app.puzzle_attempts where puzzle_id = any(v_puzzles);
 delete from app.collected_facts where fact_id = any(v_facts);
 get diagnostics n_gesammelt = row_count;
 delete from app.saved_facts where fact_id = any(v_facts);
+-- Kommentare, Herzen und Meldungen dazu gehen unten mit dem Fakt (cascade).
 -- Medaillen (P23): genau das, was ohne die Teststadt noch verdient ist. Eine
 -- Medaille, die nur aus der Teststadt kam, geht samt Vitrinenplatz. Fehlt die
 -- Migration 20261218100000 noch, gibt es auch keine Stufen nachzurechnen.

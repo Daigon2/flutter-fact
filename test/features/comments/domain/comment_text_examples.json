@@ -1,5 +1,5 @@
 {
-  "note": "Shared examples. The app and the server (P129f, pgTAP F17) clean and check against this list.",
+  "note": "Shared examples. The app and the server (P129f, Gate 5e) clean and check against this list.",
   "clean": [
     ["  Die Glocke l\u00e4utet. ", "Die Glocke l\u00e4utet."],
     ["a\r\nb\rc", "a\nb\nc"],
