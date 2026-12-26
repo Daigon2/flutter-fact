@@ -1,6 +1,7 @@
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/tours/application/generated/tour_starts.g.dart';
 import 'package:fact_app/features/tours/application/tour_start_spots.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:flutter_test/flutter_test.dart';
 

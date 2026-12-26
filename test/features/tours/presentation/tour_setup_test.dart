@@ -14,6 +14,7 @@ import 'package:fact_app/features/tours/application/generated/highlights.g.dart'
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_minutes_question.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_overview.dart';
@@ -362,6 +363,54 @@ void main() {
         tester.widgetList<StepChoice>(find.byType(StepChoice)).first.detail,
         matches(RegExp(r'^Mitten in den Highlights, [45],\d km von dir$')),
       );
+    });
+  });
+
+  group('Startpunkte vom Server (D40)', () {
+    const TourStartSpot served = TourStartSpot(
+      id: 'muc-neu',
+      names: <String, String>{'de': 'Neuer Ort', 'en': 'New place'},
+      latitude: centerLatitude,
+      longitude: centerLongitude,
+    );
+
+    testWidgets('sie stehen da, und die Übersicht kennt den Namen auch nach '
+        'einem Neustart', (tester) async {
+      phone.servedSpots = () async => <TourStartSpot>[served];
+      await phone.pump(tester);
+      await tapText(tester, 'Weiter');
+      await tapText(tester, 'Neuer Ort');
+      await tapText(tester, 'Weiter');
+      expect(find.text('Neuer Ort'), findsOneWidget);
+      expect(proposal().plan.start.spotId, 'muc-neu');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await phone.pump(tester, language: AppLanguage.en);
+      expect(find.text('New place'), findsOneWidget);
+    });
+
+    testWidgets('antwortet er erst, wenn die Frage offen ist, bleiben ihre '
+        'Zeilen stehen', (tester) async {
+      final Completer<List<TourStartSpot>> answer =
+          Completer<List<TourStartSpot>>();
+      phone.servedSpots = () => answer.future;
+      await phone.pump(tester);
+      await tapText(tester, 'Weiter');
+      List<String> rows() => <String>[
+        for (final StepChoice row in tester.widgetList<StepChoice>(
+          find.byType(StepChoice),
+        ))
+          row.title,
+      ];
+      final List<String> before = rows();
+      answer.complete(<TourStartSpot>[served]);
+      await tester.pump();
+      await tester.pump(change);
+      expect(rows(), before);
+
+      await goBack(tester);
+      await tapText(tester, 'Weiter');
+      expect(rows(), contains('Neuer Ort'));
     });
   });
 

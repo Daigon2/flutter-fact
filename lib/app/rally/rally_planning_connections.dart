@@ -12,7 +12,6 @@ import 'package:fact_app/features/creator/application/creator_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/entities/fact_puzzle.dart';
-import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/rally/application/plan_facts.dart';
 import 'package:fact_app/features/rally/application/round_setup_providers.dart';
@@ -20,7 +19,8 @@ import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/station_fact.dart';
 import 'package:fact_app/features/rally/domain/plan_rules.dart';
 import 'package:fact_app/features/rally/domain/value_objects/round_ids.dart';
-import 'package:fact_app/features/tours/application/tour_start_spots.dart';
+import 'package:fact_app/features/tours/application/tour_content_providers.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
 import 'package:fact_app/features/tours/presentation/tour_texts.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/domain/map_position.dart';
@@ -152,8 +152,8 @@ List<OwnPlace> _placesOf(Ref ref) {
       .toList();
   final List<OwnPlace> known = <OwnPlace>[
     if (city != null)
-      for (final TourStartSpot spot in tourStartSpotsForCity(
-        FactCity(city.slug),
+      for (final TourStartSpot spot in ref.watch(
+        tourStartSpotsProvider(city.slug),
       ))
         OwnPlace(
           RoundPoint(spot.start.latitude, spot.start.longitude),

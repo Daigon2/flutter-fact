@@ -10,6 +10,7 @@ import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planner.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
+import 'package:fact_app/features/tours/application/tour_start_choices.dart';
 import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_minutes_question.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_overview.dart';
@@ -98,6 +99,9 @@ class TourPlannerSheet extends ConsumerWidget {
     final TourPlanningNotifier planning = ref.read(
       tourPlanningProvider.notifier,
     );
+    // Schon bei der ersten Frage geladen, damit der Server geantwortet hat,
+    // bevor die zweite ihre Zeilen festlegt.
+    ref.listen(tourSpotsProvider, (_, _) {});
     final TourPlanning wish = view.wish;
     final TourStep step = wish.step;
     final MapSpotPicker? picker = this.picker;

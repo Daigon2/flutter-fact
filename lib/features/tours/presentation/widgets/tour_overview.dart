@@ -22,7 +22,9 @@ import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_start_choices.dart';
 import 'package:fact_app/features/tours/application/tour_walk.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
 import 'package:fact_app/features/tours/presentation/tour_texts.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_look.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_stop_line.dart';
@@ -58,6 +60,10 @@ class TourOverview extends ConsumerWidget {
     final TourPlanningNotifier planning = ref.read(
       tourPlanningProvider.notifier,
     );
+    final TourStartSpot? spot = switch (plan.start.spotId) {
+      null => null,
+      final String id => ref.watch(tourSpotProvider(id)),
+    };
     final TourWalk? walk = this.walk;
     final double minutes = walk?.minutes ?? plan.totalMinutes;
     return Column(
@@ -76,7 +82,11 @@ class TourOverview extends ConsumerWidget {
               ('topics', _topics(plan, strings), TourStep.wish),
               (
                 'start',
-                tourStartName(plan.start, wish.startName, strings),
+                tourStartName(
+                  plan.start,
+                  spot?.nameIn(strings.language.code) ?? wish.startName,
+                  strings,
+                ),
                 TourStep.start,
               ),
               (

@@ -5,15 +5,16 @@ library;
 import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
-import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_city.dart';
+import 'package:fact_app/features/tours/application/tour_content_providers.dart';
 import 'package:fact_app/features/tours/application/tour_first_choice.dart';
 import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/application/tour_start_spots.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,13 +46,25 @@ final Provider<List<TourStartSpot>> tourSpotsProvider =
       final City? city = ref.watch(tourCityProvider);
       return city == null
           ? const <TourStartSpot>[]
-          : tourStartSpotsForCity(FactCity(city.slug));
+          : ref.watch(tourStartSpotsProvider(city.slug));
     });
+
+/// Der bekannte Startpunkt mit dieser Kennung. Ein Vorschlag merkt sich nur
+/// sie, und er kann in einer anderen Stadt beginnen.
+final tourSpotProvider = Provider.autoDispose.family<TourStartSpot?, String>(
+  (ref, String id) =>
+      ref
+          .watch(tourSpotsProvider)
+          .where((TourStartSpot spot) => spot.id == id)
+          .firstOrNull ??
+      tourStartSpotOf(id),
+);
 
 /// Die Vorschläge, je nachdem ob Highlights gewünscht sind.
 ///
-/// Der Standort zählt so, wie er beim Öffnen war. Sonst tauschten Zeilen unter
-/// dem Finger die Plätze, sobald eine Ortung kommt (E-525).
+/// Der Standort und die Startpunkte zählen so, wie sie beim Öffnen waren. Sonst
+/// tauschten Zeilen unter dem Finger die Plätze, sobald eine Ortung oder der
+/// Server antwortet (E-525).
 final tourStartChoicesProvider = Provider.autoDispose
     .family<TourStartChoices, bool>((ref, bool wantsHighlights) {
       final List<Fact> stories = ref.watch(tourCityStoriesProvider);
@@ -63,7 +76,7 @@ final tourStartChoicesProvider = Provider.autoDispose
       TourSpotChoice choice(TourStartSpot spot) =>
           (spot: spot, meters: here?.distanceInMetersTo(spot.start.position));
 
-      final List<TourStartSpot> spots = ref.watch(tourSpotsProvider);
+      final List<TourStartSpot> spots = ref.read(tourSpotsProvider);
       final Set<FactId> ids = ref.watch(tourHighlightIdsProvider);
       final List<Fact> highlights = <Fact>[
         if (wantsHighlights)
