@@ -109,6 +109,8 @@ final class RallyApp {
       retry: (_, _) => null,
       overrides: [
         newFeaturesProvider.overrideWithValue(<NewFeature>{
+          // P157: die Rallye liegt unter „Spielen“.
+          NewFeature.play,
           if (isOn) NewFeature.rally,
         }),
         ...switch (player.phone) {

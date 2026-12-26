@@ -41,6 +41,8 @@ void main() {
       overrides: [
         ...toursOverrides(),
         newFeaturesProvider.overrideWithValue(<NewFeature>{
+          // P157: die Rätsel der Akte liegen unter „Spielen“.
+          NewFeature.play,
           if (isOn) NewFeature.walkingTour,
         }),
         huntRunningProvider.overrideWithValue(false),

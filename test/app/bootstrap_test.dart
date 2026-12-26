@@ -486,7 +486,8 @@ void main() {
           same(off),
         );
         expect(
-          () => read(<NewFeature>{feature}),
+          // P157: die Bildrätsel brauchen „Spielen“ dazu.
+          () => read(<NewFeature>{feature, NewFeature.play}),
           throwsA(
             isA<Object>().having(
               (error) => error.toString(),
@@ -1103,6 +1104,9 @@ void main() {
       )!;
       final container = ProviderContainer(
         overrides: [
+          newFeaturesProvider.overrideWithValue(const <NewFeature>{
+            NewFeature.play,
+          }),
           ..._overrides(
             preferences: InMemoryKeyValueStore(<String, Object>{
               KeyValueActiveHuntStore.storageKey: jsonEncode(hunt.toPayload()),
@@ -1367,6 +1371,9 @@ void main() {
       // auf dem Gerät nicht zu sehen. Nachgewiesen über die erzeugte Zeile.
       final container = ProviderContainer(
         overrides: [
+          newFeaturesProvider.overrideWithValue(const <NewFeature>{
+            NewFeature.play,
+          }),
           ..._overrides(
             preferences: InMemoryKeyValueStore(<String, Object>{
               KeyValueActiveHuntStore.storageKey: 'kein json',

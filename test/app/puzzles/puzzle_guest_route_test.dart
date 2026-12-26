@@ -1,4 +1,5 @@
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/routing/app_router.dart';
@@ -37,6 +38,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          // P157: hier geht es um „Spielen“.
+          newFeaturesProvider.overrideWithValue(const <NewFeature>{
+            NewFeature.play,
+          }),
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(AppLanguage.de),
           ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/app_version.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_overlay.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
@@ -80,6 +81,7 @@ void main() {
     Size screen = const Size(390, 844),
     bool linkOpens = true,
     bool inAppDeletion = false,
+    bool play = false,
   }) async {
     links = FakeLinkOpener(succeeds: linkOpens);
     auth = FakeAuthRepository(initial: session);
@@ -109,6 +111,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          newFeaturesProvider.overrideWithValue(<NewFeature>{
+            if (play) NewFeature.play,
+          }),
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(language),
           ),
@@ -1471,6 +1476,8 @@ void main() {
           size: TextSize.large,
           language: language,
           screen: const Size(320, 568),
+          // P157: der Test geht auch durch „Spielen“.
+          play: true,
         );
         // Karte, Reisebuch und Spielen samt Tab-Leiste.
         for (final String path in <String>[

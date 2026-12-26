@@ -31,6 +31,7 @@ import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/preferences/key_value_store.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
 import 'package:fact_app/features/challenges/data/key_value_active_hunt_store.dart';
+import 'package:fact_app/features/challenges/domain/active_hunt_store.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
@@ -451,8 +452,7 @@ List<Override> productionOverrides({
     // hinaus. Kennt der Server die Funktion noch nicht (D47), fehlen sie auch
     // mit Schalter.
     picturePuzzleRepositoryProvider.overrideWith(
-      (ref) =>
-          ref.watch(newFeaturesProvider).contains(NewFeature.picturePuzzles)
+      (ref) => ref.watch(newFeaturesProvider).isOn(NewFeature.picturePuzzles)
           ? SupabasePuzzleRepository(ref.watch(supabaseClientProvider))
           : noPicturePuzzles,
     ),
@@ -721,12 +721,17 @@ List<Override> productionOverrides({
     // P21b: die Jagd je Konto, der Gast unter dem Schlüssel der Quelle. Ohne
     // den Kontoschlüssel fände ein zweites Konto nach einem Neustart die
     // Jagd des ersten vor.
+    // P157: ohne „Spielen“ liest niemand eine gespeicherte Jagd, sonst kämen
+    // Pille, Hinweis und Sperren ohne einen Weg zu ihr zurück. Der Stand
+    // bleibt auf dem Gerät.
     activeHuntStoreForAccountProvider.overrideWith(
-      (ref, String? account) => KeyValueActiveHuntStore(
-        preferences,
-        sink: ref.watch(diagnosticSinkProvider),
-        account: account,
-      ),
+      (ref, String? account) => ref.watch(playIsOnProvider)
+          ? KeyValueActiveHuntStore(
+              preferences,
+              sink: ref.watch(diagnosticSinkProvider),
+              account: account,
+            )
+          : InMemoryActiveHuntStore(),
     ),
     huntAccountProvider.overrideWith(
       (ref) => ref.watch(authSessionProvider).userId,

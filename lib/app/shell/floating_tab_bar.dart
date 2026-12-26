@@ -50,6 +50,7 @@ class FloatingTabBar extends ConsumerWidget {
     required this.current,
     required this.onSelected,
     this.marked = const <ShellTab>{},
+    this.tabs = ShellTab.values,
     super.key,
   });
 
@@ -110,6 +111,9 @@ class FloatingTabBar extends ConsumerWidget {
   /// (P129d).
   final Set<ShellTab> marked;
 
+  /// Die sichtbaren Tabs in ihrer Reihenfolge (P157).
+  final List<ShellTab> tabs;
+
   /// Der gerade aktive Tab.
   final ShellTab current;
 
@@ -121,11 +125,10 @@ class FloatingTabBar extends ConsumerWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final strings = ref.watch(appStringsProvider);
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-    const int count = 4;
-    assert(
-      ShellTab.values.length == count,
-      'Die Linse rechnet mit vier Spalten, chrome.jsx:126.',
-    );
+    final int count = tabs.length;
+    assert(count > 1, 'Die Linse braucht zwei Spalten, um zu gleiten.');
+    // Ein Zweig ohne Reiter leitet um; bis dahin liegt die Linse vorn.
+    final int column = max(0, tabs.indexOf(current));
 
     // P143: auf einem Tablet mittig und nicht breiter als [narrowColumn].
     final double side =
@@ -176,11 +179,13 @@ class FloatingTabBar extends ConsumerWidget {
                     padding: const EdgeInsets.all(6),
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final TextScaler labelScaler =
-                            _labelScaler(context, <String>[
-                              for (final tab in ShellTab.values)
-                                strings.text(tab.labelKey),
-                            ], constraints.maxWidth / count);
+                        final TextScaler labelScaler = _labelScaler(
+                          context,
+                          <String>[
+                            for (final tab in tabs) strings.text(tab.labelKey),
+                          ],
+                          constraints.maxWidth / count,
+                        );
                         return Stack(
                           children: <Widget>[
                             Positioned.fill(
@@ -189,9 +194,9 @@ class FloatingTabBar extends ConsumerWidget {
                                     ? Duration.zero
                                     : lensDuration,
                                 curve: lensCurve,
-                                // Spalte i von vier: -1, -1/3, 1/3, 1.
+                                // Bei vier Spalten -1, -1/3, 1/3, 1.
                                 alignment: Alignment(
-                                  -1 + current.index * 2 / (count - 1),
+                                  -1 + column * 2 / (count - 1),
                                   0,
                                 ),
                                 child: FractionallySizedBox(
@@ -211,7 +216,7 @@ class FloatingTabBar extends ConsumerWidget {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: <Widget>[
-                                  for (final tab in ShellTab.values)
+                                  for (final tab in tabs)
                                     Expanded(
                                       child: _TabButton(
                                         tab: tab,

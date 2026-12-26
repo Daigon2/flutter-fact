@@ -32,7 +32,7 @@ import 'package:go_router/go_router.dart';
 
 /// Ob die Rallye in diesem Bau an ist.
 final Provider<bool> rallyIsOnProvider = Provider<bool>(
-  (Ref ref) => ref.watch(newFeaturesProvider).contains(NewFeature.rally),
+  (Ref ref) => ref.watch(newFeaturesProvider).isOn(NewFeature.rally),
 );
 
 /// Die Einsetzungen für `bootstrap.dart`. Tests geben ein eigenes [rounds] und

@@ -1233,6 +1233,18 @@ Alle nach der Empfehlung gebaut, bis auf J335.
 - **J335 Soll eine zweite Leitung die Lösungen schon während der Rallye sehen?** **Empfehlung:** ja, wenn sie in
   keinem Team ist. Noch nicht gebaut, der Server muss sie dafür mitschicken. Heute sieht sie sie erst am Ende.
 
+### J383 Ohne „Spielen“: was noch von Rätseln spricht (P157)
+„Spielen“ ist aus (E16). Vier Stellen passen dazu noch nicht:
+- **Drei Texte nennen Rätsel oder Jagd:** `map.coinsWithAccount` verspricht Coins „für gelöste Rätsel“,
+  `ranking.pointsNote` zählt Rätsel mit, `editorial.quality.title` heißt „Rundgang und Jagd“.
+  **Empfehlung:** für Version 1 ohne Rätsel formulieren, Wortlaut in Deutsch und Englisch von dir.
+- **Die Medaille „Rätselfuchs“ ist ohne Rätsel nicht zu bekommen,** steht im Profil aber weiter in der Liste.
+  **Empfehlung:** in Version 1 ausblenden, in Version 2 kommt sie zurück.
+- **Die Geschichte des Tages stellt weiter eine Quizfrage,** und in ihrem Kopf steht „Rätselstadt“.
+  **Empfehlung:** bleibt, sie gehört nicht zum Bereich „Spielen“. Das Wort „Rätselstadt“ prüfen.
+- **Die Store-Unterlagen bewerben Rätsel und Schnitzeljagd** (`docs/store/`, Bilder 04 und 05, das
+  Prüferpaket). **Empfehlung:** vor dem Einreichen neu fassen, zusammen mit der Seite „Entdecken“.
+
 ### J382 Überall lesen: der Weg von der Karte und ein Satz der Vorschau (P156)
 Der Schalter `read-anywhere` ist gebaut und aus. Bevor er angeht, fehlen zwei Entscheidungen:
 - **Wie kommt man von der Karte aus der Ferne zur ganzen Geschichte?** Heute öffnet der Ballon nur die Vorschau.

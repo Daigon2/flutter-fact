@@ -44,7 +44,11 @@ enum NewFeature {
 
   /// Jede Geschichte überall ganz lesen und hören. Eingesammelt wird weiter
   /// nur vor Ort, das prüft der Server.
-  readAnywhere('read-anywhere');
+  readAnywhere('read-anywhere'),
+
+  /// Der Bereich „Spielen“: Reiter, Schnitzeljagd, Rätsel und Rallye (P157,
+  /// Version 2). Er klammert [rally] und [picturePuzzles].
+  play('play');
 
   const NewFeature(this.switchName);
 
@@ -61,6 +65,21 @@ const String newFeatureNames = String.fromEnvironment('NEW_FEATURES');
 final Provider<Set<NewFeature>> newFeaturesProvider = Provider<Set<NewFeature>>(
   (ref) => newFeaturesOf(newFeatureNames),
 );
+
+/// Ob „Spielen“ an ist.
+final Provider<bool> playIsOnProvider = Provider<bool>(
+  (ref) => ref.watch(newFeaturesProvider).contains(NewFeature.play),
+);
+
+/// Die Frage nach einem Schalter, der unter [NewFeature.play] liegen kann.
+extension NewFeatureSet on Set<NewFeature> {
+  /// Rallye und Bildrätsel zählen nur zusammen mit [NewFeature.play].
+  bool isOn(NewFeature feature) =>
+      contains(feature) &&
+      (contains(NewFeature.play) ||
+          (feature != NewFeature.rally &&
+              feature != NewFeature.picturePuzzles));
+}
 
 /// Liest [names], getrennt durch Kommas; `all` schaltet alles ein.
 ///

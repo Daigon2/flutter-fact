@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
@@ -260,6 +261,9 @@ void main() {
       addTearDown(location.close);
       final container = ProviderContainer(
         overrides: [
+          newFeaturesProvider.overrideWithValue(const <NewFeature>{
+            NewFeature.play,
+          }),
           languagePreferenceStoreProvider.overrideWithValue(
             InMemoryLanguagePreferenceStore(),
           ),

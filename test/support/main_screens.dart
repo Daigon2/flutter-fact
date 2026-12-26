@@ -217,10 +217,12 @@ Future<ProviderContainer> showMainScreen(
         kiosk: const _Kiosk(),
         hasLaunched: screen != MainScreen.splash,
       ),
+      // P157: die Bildschirme von „Spielen“ werden weiter mitgeprüft.
+      newFeaturesProvider.overrideWithValue(<NewFeature>{
+        NewFeature.play,
+        if (screen == MainScreen.mapTour) NewFeature.walkingTour,
+      }),
       if (screen == MainScreen.mapTour) ...<Override>[
-        newFeaturesProvider.overrideWithValue(const <NewFeature>{
-          NewFeature.walkingTour,
-        }),
         ...toursOverrides(),
         tourClockProvider.overrideWithValue(() => storeNow),
       ],

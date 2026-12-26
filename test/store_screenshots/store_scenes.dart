@@ -7,6 +7,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/core/localization/app_language.dart';
@@ -101,10 +102,15 @@ class StoreSceneApp extends StatelessWidget {
     return MediaQuery(
       data: device.copyWith(padding: safeArea, viewPadding: safeArea),
       child: ProviderScope(
-        overrides: storeOverrides(
-          language: language,
-          standpoint: scene.standpoint,
-        ),
+        overrides: [
+          ...storeOverrides(language: language, standpoint: scene.standpoint),
+          // P157: nur diese zwei Bilder zeigen „Spielen“, die übrigen sehen
+          // aus wie die ausgelieferte App.
+          if (scene == StoreScene.puzzle || scene == StoreScene.hunt)
+            newFeaturesProvider.overrideWithValue(const <NewFeature>{
+              NewFeature.play,
+            }),
+        ],
         child: const FactApp(),
       ),
     );

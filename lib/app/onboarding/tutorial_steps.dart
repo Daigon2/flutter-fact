@@ -151,16 +151,18 @@ abstract final class TutorialSteps {
     bodyKey: 'tour.v3.more.body',
   );
 
-  /// Die vier Schritte, je nachdem, ob der Modus-Umschalter sichtbar ist.
-  static List<TutorialStep> forSwitcher({required bool switcherVisible}) =>
-      List<TutorialStep>.unmodifiable(<TutorialStep>[
-        you,
-        balloon,
-        if (switcherVisible) ...<TutorialStep>[
-          route,
-          more,
-        ] else ...<TutorialStep>[play, journal],
-      ]);
+  /// Die Schritte, je nachdem, ob der Modus-Umschalter sichtbar ist und ob
+  /// es „Spielen“ gibt. Ohne den Reiter (P157) fällt [play] weg und [journal]
+  /// steht für [more].
+  static List<TutorialStep> forSwitcher({
+    required bool switcherVisible,
+    bool playVisible = true,
+  }) => List<TutorialStep>.unmodifiable(<TutorialStep>[
+    you,
+    balloon,
+    if (switcherVisible) route else if (playVisible) play,
+    if (switcherVisible && playVisible) more else journal,
+  ]);
 
   /// Die Schritte dieses Builds.
   static final List<TutorialStep> all = forSwitcher(

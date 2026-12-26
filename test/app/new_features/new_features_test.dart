@@ -33,6 +33,7 @@ void main() {
           'comments',
           'ai-guide',
           'read-anywhere',
+          'play',
         ])
           name: newFeaturesOf(name).single,
       },
@@ -45,6 +46,7 @@ void main() {
         'comments': NewFeature.comments,
         'ai-guide': NewFeature.aiGuide,
         'read-anywhere': NewFeature.readAnywhere,
+        'play': NewFeature.play,
       },
     );
   });
@@ -71,6 +73,18 @@ void main() {
       newFeaturesOf('then-and-now,koments', rejectUnknown: false),
       <NewFeature>{NewFeature.thenAndNow},
     );
+  });
+
+  test('Rallye und Bildrätsel zählen nur innerhalb von play', () {
+    for (final NewFeature part in <NewFeature>[
+      NewFeature.rally,
+      NewFeature.picturePuzzles,
+    ]) {
+      expect(<NewFeature>{part}.isOn(part), isFalse, reason: part.switchName);
+      expect(<NewFeature>{part, NewFeature.play}.isOn(part), isTrue);
+    }
+    expect(<NewFeature>{NewFeature.comments}.isOn(NewFeature.comments), isTrue);
+    expect(<NewFeature>{NewFeature.play}.isOn(NewFeature.rally), isFalse);
   });
 
   group('eine Route hinter einem Schalter', () {
