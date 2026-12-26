@@ -22,7 +22,7 @@ import 'rally_game.dart';
 import 'rally_world.dart';
 
 /// Meldet alle Tests an. [world] liefert je Aufruf eine frische Welt.
-void rallyContract(FutureOr<RallyWorld> Function() world) {
+void rallyContract(FutureOr<RallyWorld> Function() world, {Timeout? timeout}) {
   void scenario(
     String title,
     Future<void> Function(RallyGame game) body, {
@@ -42,7 +42,7 @@ void rallyContract(FutureOr<RallyWorld> Function() world) {
         return;
       }
       await body(RallyGame(w));
-    });
+    }, timeout: timeout);
   }
 
   const Set<RallyAbility> time = <RallyAbility>{RallyAbility.time};
@@ -1741,6 +1741,7 @@ Future<void> _playRound(RallyGame g, RoundCase c) async {
     );
     expect(row.points.answers, expected.answers, reason: 'Team ${t + 1}');
     expect(row.points.speed, expected.speed, reason: 'Team ${t + 1}');
+    expect(row.speedRefused, expected.refused, reason: 'Team ${t + 1}');
     expect(row.rank, expected.rank, reason: 'Team ${t + 1}');
   }
 }

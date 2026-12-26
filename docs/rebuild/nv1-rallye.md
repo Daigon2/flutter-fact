@@ -1,6 +1,7 @@
 # Rallye und alles, was man zusammen spielt: Analyse und Vorschlag
 
-Stand 24.12.2026. **Gebaut sind R1 bis R7, R13 und R16**, alles ohne Server und hinter dem Schalter `rally`. Wie man auf R2 aufbaut, steht in
+Stand 24.12.2026. **Gebaut sind R1 bis R7, R13 und R16** hinter dem Schalter `rally`, dazu R8, R10 und der Server von R11 als Vorschlag an Dairen
+(`p126-vorschlag-rallye.md`, Einzelheiten in 6.20). Eingespielt ist davon nichts. Wie man auf R2 aufbaut, steht in
 6.6, das Spiel und das Ergebnis in 6.7, die Einbindung in die App und der Probebetrieb in 6.8, die Pläne in 6.9, die geplante Runde in 6.10. Grundlage sind der Prototyp (Stand 26.10.2026), seine zwei
 Migrationen vom 17. und 18.10., die Entwürfe vom 03.06., 05.06. und 17.10. und das Schema in `supabase/migrations`.
 Umfasst Schritt 40 aus `steps.md` (Gruppe, Koop, Teams), die Rallye mit Spielleitung, den Schnellstart mit Freunden
@@ -690,7 +691,7 @@ Order of checks: lead, state, content, limits. All of them return the caller's o
 
 | Action | State | Rule |
 |---|---|---|
-| `message` with `phrase` or `text` | running | 50 per round, text goes through the word check. `54000 entry limit`, `22023 text not allowed` |
+| `message` with `phrase` or `text` | running | 50 per round, text goes through the word check. `54000 entry limit`, `22023 text not allowed`. If the sender also plays, their own team counts as having read it at once: `rally_teams.news_read` goes up to this `no` in the same transaction. Otherwise the lead sees "read by 2 of 3" forever (D122, E-951) |
 | `extend` with `number` | running | only `extensions + 1`, at most 2, only with a time limit. A `number` already done returns the current state |
 | `close_station` | running | takes the points of that station from every team, moves on everybody who was heading there. Twice is harmless. If no team has an open station left, the round finishes in the same transaction |
 | `adjust` with `team`, `points`, `reason` | running | 1 to 500 either way, reason required, 100 per round. Sum the entries first, then stop the total at 0. After the finish `55000 result is final` |
@@ -1584,6 +1585,36 @@ Station ohne Frage. Die Gespielten antworten auch auf Fragen, die man selbst ges
   gewöhnliche Weg führt über die Frage nach der Art und war nicht betroffen, gefunden hat es der Bildlauf.
 - **E-927, Schwere 3, behoben. Die Vorschau verriet die Art einer FACT-Frage falsch.** Sie zeigte immer ein Textfeld, auch bei einer Auswahl.
 
+### 6.20 Was die Datenbank anders macht als Abschnitt 5 (R8, R10, R11)
+
+Der Vorschlag steht in `supabase/migrations/20261223130000_rally.sql`, der Begleittext in `p126-vorschlag-rallye.md`. Der Vertrag aus R2
+läuft gegen beide Server, die Datenbank hängt in `test/server_contract/rally_server_contract.dart`. Übersprungen wird dort nur S16, weil
+niemand die Uhr der Datenbank auf die Millisekunde stellt (dafür pgTAP), und ohne anonyme Anmeldung fallen fünf Fälle mit Gästen weg.
+
+| Abschnitt 5 | Gebaut | Warum |
+|---|---|---|
+| zehn Funktionen für Aktionen | eine, `rally_act` | die Reihenfolge der Prüfungen ist Teil des Vertrags und steht so nur an einer Stelle |
+| Anlass in `reward_causes` (D45) | eigener Beleg im Münzjournal | ein Anlass verlangt eine Quittung mit Profil, und jeder neue schreibt dieselben Prüflisten um (D55) |
+| `p_known_version`, „unverändert“ | jeder Abruf liefert den ganzen Stand | das letzte Lebenszeichen muss ohnehin frisch sein (E-462, E-470). Kostet Datenverkehr, siehe E-496 |
+| `rallyetauglich` am Rätsel | dieselben Bedingungen wie `round_route_planner.dart`, beim Anlegen geprüft | kein neues Feld für die Redaktion |
+| Cron in der Migration | `rally_sweep()` liegt bereit, geplant ist nichts | Dairen entscheidet, wer es ruft (D56) |
+
+**Funde**
+
+- **E-495**, Schwere 2, behoben. Ist niemand angemeldet, wäre `current()` am Konto gescheitert, und die App hätte deshalb alle 15 Sekunden
+  wieder gefragt, auf jedem Handy ohne Konto. Der Adapter fragt ohne Sitzung gar nicht erst.
+- **E-496**, Schwere 3, offen. Eine Runde mit 8 Handys, 2 Teams und 8 Stationen schickt 40 Signale, nicht 25, das sind höchstens 360
+  Nachrichten. Mehr wiegt das Lesen: rund 5 KB je Stand, zusammen etwa 4 MB je Runde. Eine Antwort „nichts Neues“, die nur die
+  Lebenszeichen trägt, halbierte das ungefähr.
+- **E-497**, Schwere 3, behoben. Schaltete der Server die Rallye aus, fragten Handys mit eingeschalteter App weiter alle 15 Sekunden.
+  Der Adapter macht aus `55000 rally disabled` jetzt `RallySwitchedOff`, und der Strom einer laufenden Runde endet damit. Gefragt wird
+  erst wieder über den Knopf oder beim nächsten Öffnen.
+- **Zu E-476:** Der Stand trägt jetzt `speed_refused` je Zeile der Rangliste (`not_finished`, `skipped`, `too_many_reported`, `too_fast`). Die App
+  liest es. Einen Grund, den sie nicht kennt, lässt sie weg, statt eine neue Version zu verlangen.
+- **Zu E-463:** offen, die Datenbank hält die Runde nicht davon ab. Gehört zu J165.
+
+**Fehlt bis zum Einschalten:** Dairens Ja, der Putzlauf (D56), die Antwort auf E-463, für Gäste R9 in der App.
+
 ## 7. Arbeitspakete
 
 Jedes Paket beginnt mit dem Test an der genannten Naht. **[ohne]** geht jetzt mit `InMemoryRallyServer`, **[Dairen]**
@@ -1600,10 +1631,10 @@ wartet auf die Datenbank.
 | R5 [ohne], **gebaut** | Spielen: Weg, Ankunft, „Wir kommen nicht hin“, Frage, Teamantwort, Reihe wartender Aktionen, Sammeln | Seite mit Fake, T67 bis T77 | R2 |
 | R6 [ohne], **gebaut** | Ergebnis, Coins, Einladung zum Konto, Wiederkommen nach Neustart | `RoundView` und Seite, T78 bis T80 | R2 |
 | R7 [ohne], gebaut | Schalter, Routen, Spielen-Tab, Karte der eigenen Runde, Ruhe für Jagd und Rundgang, Abmelden, Streifen „Probebetrieb“ mit gespielter Mitspielerin, Ablauf am Stück auf dem Emulator | `rally_full_round_test.dart` (zwei Handys, Funkloch, Neustart, Gastgeber geht, Gast), T81 bis T86. Der Ablauf auf dem Emulator steht aus (P121) | R3 bis R6 |
-| R8 [Dairen] | Tabellen, Funktionen, Rechte, Frist für Stufe 1; Kennzeichen „rallyetauglich“ | Datenbanktests T87 bis T89, dazu T6 und T7 | D42 bis D45, D51 |
+| R8 [Dairen], **Vorschlag gebaut** | Tabellen, Funktionen, Rechte, Frist für Stufe 1; Kennzeichen „rallyetauglich“ | Datenbanktests T87 bis T89, dazu T6 und T7 | D42 bis D45, D51 |
 | R9 [Dairen] | Gastkonten samt E-404, Umwandeln, E-444 und der Frage „angemeldet?“ in der App. `lib` kennt heute keine anonymen Konten, ein Gast sähe wie angemeldet aus | Zustand der Anmeldung in `identity`; jede bestehende Funktion weist Gäste ab, T90 bis T93, T50 | J140, D42 |
-| R10 [Dairen] | `SupabaseRallyRounds` mit Broadcast und Nachfragen | Vertragstest aus R2 gegen die lokale Datenbank, T94 bis T96 | R8, R9 |
-| R11 [Dairen] | Bonus und Medaille | T48, T49 | J142, R8 |
+| R10 [Dairen], **gebaut** | `SupabaseRallyRounds` mit Broadcast und Nachfragen | Vertragstest aus R2 gegen die lokale Datenbank, T94 bis T96 | R8, R9 |
+| R11 [Dairen], **Vorschlag gebaut**, Medaille bleibt Entwurf | Bonus und Medaille | T48, T49 | J142, R8 |
 | R12 | Link `/join/CODE` öffnet die App, Code übersteht den ersten Start, Seite auf der Website; QR-Bild in `RoundCodePicture` | Zerlegen der Adresse, T63, T97, T98; Rest nur am Gerät | Website, J144 |
 
 R1 bis R7 ergeben eine Fassung, die man auf einem Handy vollständig durchspielen und Janek zeigen kann, bevor eine

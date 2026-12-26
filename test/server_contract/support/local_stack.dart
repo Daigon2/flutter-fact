@@ -64,26 +64,31 @@ class LocalStack {
   /// Nur für das, was in der App niemand kann: Rollen vergeben und Lösungen
   /// nachschlagen.
   Future<List<Map<String, Object?>>> sql(String statement) async {
+    final Object? answer = _jsonIn(await _query(statement));
+    // Ruft ein Agent die CLI auf, steckt sie die Zeilen in eine Hülle.
+    final Object? rows = answer is Map<String, Object?>
+        ? answer['rows']
+        : answer;
+    return (rows! as List<Object?>).cast<Map<String, Object?>>();
+  }
+
+  /// Wie [sql], für eine Anweisung ohne Zeilen, etwa einen `do`-Block.
+  Future<void> run(String statement) => _query(statement);
+
+  Future<String> _query(String statement) async {
     final Directory folder = await Directory.systemTemp.createTemp('fact_sql');
     try {
       final File file = File('${folder.path}/anweisung.sql');
       await file.writeAsString(statement);
-      final Object? answer = _jsonIn(
-        await _cli(<String>[
-          'db',
-          'query',
-          '--local',
-          '--file',
-          file.path,
-          '--output',
-          'json',
-        ]),
-      );
-      // Ruft ein Agent die CLI auf, steckt sie die Zeilen in eine Hülle.
-      final Object? rows = answer is Map<String, Object?>
-          ? answer['rows']
-          : answer;
-      return (rows! as List<Object?>).cast<Map<String, Object?>>();
+      return await _cli(<String>[
+        'db',
+        'query',
+        '--local',
+        '--file',
+        file.path,
+        '--output',
+        'json',
+      ]);
     } finally {
       await folder.delete(recursive: true);
     }

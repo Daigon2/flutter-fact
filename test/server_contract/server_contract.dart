@@ -25,6 +25,7 @@ import 'deletion_contract.dart';
 import 'guest_contract.dart';
 import 'picture_contract.dart';
 import 'puzzle_contract.dart';
+import 'rally_server_contract.dart';
 import 'support/world.dart';
 
 void main() {
@@ -37,6 +38,7 @@ void main() {
   group('Rätsel:', () => puzzleContract(() => world));
   group('Bilder:', () => pictureContract(() => world));
   group('Geschichte des Tages:', () => dailyContract(() => world));
+  group('Runde:', () => rallyServerContract(() => world));
   group('Eigene Geschichten:', () => creatorContract(() => world));
   group('Konto löschen:', () => deletionContract(() => world));
 }
