@@ -214,6 +214,26 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     knapp zwei ganze Wochen. Die frühere Hochrechnung war zu niedrig.
   - **Vor der nächsten Tranche offen:** Ereignisse rutschen durch den Artenfilter, ein frisches Unglück soll
     nicht erscheinen, die Zuordnung „Teil von“ ist nicht geprüft. Keine weitere Tranche vor J392.
+  - **Nachtrag 27.12.:** Die Tranche ist nachgebessert, 713 Orte statt 723. Der Lauf hat jetzt einen Filter für
+    Ereignisse, Unglücke ab 1997 erscheinen nicht. Die geänderten Aufträge sind erst an der nächsten Tranche
+    erprobt. Der Filter lief nie über München: Dort stecken vier Ereignisse als Orte (E-1023), der Bestand hat
+    1.055 statt 1.059 Orte. Zwei Umland-Orte sind noch nicht als ernst markiert.
+- [?] **P164 Entscheidungsgrundlage für den Aufbau** (J390, J394 bis J396). Wartet auf Janek. Außerhalb von Git
+  liegt eine Seite mit 25 Fragen, jede Möglichkeit als Handy-Ansicht aus der Skizze. Grundlage:
+  - **Drei Aufbauten** durchspielbar: Karte zuerst, Zwei Reiter, eine Seite mit Kartenknopf.
+  - **Code gelesen:** Die Hülle hat ab Werk schon Karte, Reisebuch, Profil. Kein hochziehbares Blatt, keine
+    Seite Entdecken, keine Meldungen, kein „Dein Tag“. Alle drei Aufbauten gehen hinter einem neuen Schalter mit
+    einem Zweig am Ende von `ShellTab` (Muster P157). Kartenknopf ist der kleinste Umbau, Karte zuerst der
+    heikelste (Gesten von Blatt und Karte, nur am Gerät prüfbar).
+  - **Test mit zwölf erfundenen Nutzern** auf Standbildern, Zahlen in J390. Die Reihenfolge des Zeigens hat
+    das Ergebnis mitbestimmt.
+  - **Baubar ohne Freigabe,** mit Beispieldaten: Schalter, Entdecken als Seite oder Blatt, Tour-, Themen- und
+    Viertelseite, Stadtmenü, Zurück per Wischen, Hör-Ablauf im Vordergrund, Punkt und Karte der kleinen Orte,
+    „Dein Tag“ aus Eingesammeltem. **Nicht ohne Freigabe:** Meldungen, Ton und Standort bei gesperrtem Handy,
+    Standortverlauf, Tabellen.
+  - **Widersprüche, die mit der Wahl zu klären sind:** „Zurück per Wischen“ gegen J135; „ohne Schnitt um
+    Mitternacht“ gegen E15 und den Regelkern von P147; E11 „Karte bleibt“ gegen jeden Aufbau mit Blatt; E18 gegen
+    `read-anywhere`; „Tour starten“ braucht den Schalter `walking-tour`.
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in

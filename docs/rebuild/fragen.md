@@ -1247,9 +1247,33 @@ wo jemand war. Das sind neue sensible Daten, **vor dem Bau braucht es deine Ents
 dem Gerät, ohne aufgezeichneten Weg, nachträglich einsammeln nur, wo die App den Nutzer vor Ort gesehen hat. Dein
 Wunsch „ohne Grenze bis Mitternacht“ weicht von E15 ab, das müsste auch am Server so gelten (Dairen).
 
-### J390 Aufbau: „Zwei Reiter“ oder „Karte zuerst“? (P161)
-Erfundene Testleser: 7 zu 2 für zwei Reiter. **Empfehlung:** zwei Reiter, auf dem Reiter Karte ein Blatt zum
-Hochziehen.
+### J390 Aufbau: „Karte zuerst“, „Zwei Reiter“ oder „Eine Seite mit Kartenknopf“? (P161, P164)
+Drei Aufbauten sind als Skizze durchspielbar. Zwölf erfundene Nutzer am 27.12.: Karte zuerst 8 erste Plätze,
+Zwei Reiter 3, Kartenknopf 1 (8 wollen ihn nicht); Stichwahl 8 zu 4 für Karte zuerst. Am 26.12. stand es noch
+7 zu 2 für Zwei Reiter, damals war Karte zuerst kaum bebildert. Der Vorsprung ist weich: Wer einen Aufbau zuerst
+sah, wählte ihn meist, und niemand hat wirklich am Blatt gezogen. Im Code hat die App heute schon genau die drei
+Reiter von „Karte zuerst“, das Risiko liegt in den Gesten von Blatt und Karte.
+**Empfehlung (geändert):** Karte zuerst, als erster Bauschritt nur das Blatt über der echten Karte zum Ausprobieren
+am Handy. Trägt es nicht, Zwei Reiter. Die Seiten dahinter sind in beiden Aufbauten dieselben.
+
+### J394 Karte zuerst: Blatthöhe beim Öffnen, Schnellwahl, was oben steht (P164)
+**Empfehlung:** Blatt beim Öffnen als schmaler Streifen, zu Hause wie unterwegs. Keine vier Knöpfe unter der
+Suche. Die Geschichte des Tages als schmaler Streifen, damit Touren ohne Wischen zu sehen sind („Touren erst nach
+zweimal Wischen“ war die häufigste Stolperstelle).
+
+### J395 Touren: nach Zeit wählen, großer Knopf am Pin, „Tour beenden“ (P164)
+Aus dem Test. **Empfehlung:** Wahl nach Zeit über den Touren (beliebteste Idee der Nutzer), „Geschichte lesen“
+als großer Knopf am Pin, „Tour beenden“ als ausgeschriebener Knopf mit Rückfrage.
+
+### J396 Freigaben für Meldungen und Ton (P164)
+Das Paket für lokale Meldungen und die Pakete für Ton bei gesperrtem Handy sind nicht freigegeben. Standort bei
+gesperrtem Handy ist zusätzlich Dairens Entscheidung. **Empfehlung:** Meldungen freigeben, Ton als Vorschlag an
+Dairen.
+
+Testwerte zu den älteren Fragen (zwölf erfundene Nutzer, 27.12.): Wort am kleinen Ort (J387) „Am Weg“ 5,
+„Kurz erklärt“ 3, „Ortsinfo“ 3, „Notiz“ 1. Meldungen (J388) nur auf Tour und nach „Losspazieren“ 10, die Nachfrage
+„auch ohne Start“ würden 11 verneinen. „Dein Tag“ (J389) nur der letzte Ausflug 9, Zeitachse 3; beim Standort war
+niemandem einfach wohl. Alle Fragen stehen mit Bildern auf der Entscheidungsseite (P164).
 
 ### J391 Hör-Tour am Halt: eine Zeile zum Thema vor dem Hören? (E18, P162)
 Ohne Pointe. **Empfehlung:** ja.
