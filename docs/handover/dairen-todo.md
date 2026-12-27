@@ -605,9 +605,14 @@ city. Please read the table below with these changes:
 
 **Note, 27.12.2026.** The Munich set still contains four articles about events (two attacks, a plane crash, an
 exhibition). They are not places and will be removed before anything is handed over: 1,055 places, not 1,059.
-Nothing for you to do. Also still open on Janek's side, not yours: how the app's entry is laid out (map first with
-a pull-up sheet, or a separate "Discover" tab). Depending on his choice, proposals for tables (tours, themes,
-quarters, audio) and for packages (local notifications, background audio) will follow here.
+Nothing for you to do.
+
+**Note, 27.12.2026, evening.** Janek has decided the layout: two tabs, a separate "Discover" tab next to the map
+(decision E20 in `docs/rebuild/queue.md`). No pull-up sheet over the map. Nothing for you to do yet. What will
+follow here as proposals: tables for tours, themes, quarters and audio, and packages for local notifications and
+background audio. One question is coming your way with them: Janek wants the walk-by notification to work even
+when the user has not started anything. That needs location access while the app is closed ("always"), so it
+is your call on privacy and store review. Until then the app only notifies during a tour or a started walk.
 
 Proposed table, scoped by city like everything else:
 

@@ -132,6 +132,25 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   - Leere Artikel werden gemeldet und nicht stillschweigend aussortiert.
   - Zwei Sätze sind der Standard. Ein dritter nur, wenn er sagt, was heute dort ist, warum etwas so ist oder wer
     die Person war, und dann höchstens 50 Wörter.
+- E20 (Janek, 27.12.2026 abends): **Zwei Reiter.** „Entdecken“ ist ein eigener Reiter links, die Karte steht
+  daneben. „Karte zuerst“ hat er durchgeklickt und verworfen: Blatt und Karte stritten um denselben Platz (kein
+  klarer Weg zurück, das Blatt sprang), und die App wirkte wie „Google Maps für Sehenswürdigkeiten“. Der Weg
+  dorthin bleibt offen, die Seiten dahinter sind dieselben. Dazu festgelegt:
+  - **Entdecken:** oben ein großes echtes Bild, dessen Inhalt wechselt (Geschichte des Tages oder Ratefrage).
+    Touren nach Dauer wählbar, sobald eine Stadt genug Touren hat (Annahme: ab sechs). Jede Seite endet mit zwei
+    oder drei Karten verschiedener Art, damit man von einem zum nächsten kommt.
+  - **Karte:** „Losspazieren“ ist dort der eine Knopf unten, in normaler Größe. Nach dem Antippen bleibt nur eine
+    schmale Leiste. Vorschläge „in der Nähe“ stehen dort nicht.
+  - **Pin angetippt:** Die Geschichte beginnt gleich als Vorschau, „Weg zeigen“ steht klein daneben. Lesen geht
+    überall, eingesammelt wird vor Ort. Nur in einer laufenden Tour bleibt der nächste Halt bis zur Ankunft zu.
+  - **Tour beenden:** ausgeschriebener Knopf mit Rückfrage. **Am Halt:** eine Zeile vor dem Hören, als ganzer Satz.
+  - **Kleine Orte:** drei Arten von Punkten wie in der Skizze, das Wort „Kurz erklärt“, ernste Orte alle nüchtern.
+  - **Meldungen:** keine für kleine Orte. Stufe 1 ist „auf Tour und nach Losspazieren“; ohne Start siehe J401.
+  - **„Dein Tag“** als Zeitachse über mehrere Tage; was darin steht, ist J389.
+  - **Bilder:** echte Bilder zuerst (Foto, historisches Foto, Gemälde, Stich), eigene Zeichnung nur als Ausnahme.
+  - **Arbeitsweise:** Claude bewertet eine Idee erst und sagt, ob sie sinnvoll ist, bevor er sie umsetzt.
+  Noch offen: Reiter „Spielen“ (Tendenz: zurückholen, J397), eines oder zwei Hör-Formate (J400), die Fragen zur
+  Startseite (J398).
 - **Richtung in Klärung** (Janek, 25.12.2026, mittags): FACT soll wie Komoot aufgebaut sein, für Tourismus. Lesen und
   hören geht überall, auch zu Hause, einsammeln nur vor Ort. Erst München, dann andere Städte. Bis eine Skizze
   freigegeben ist, beginnt kein neuer Bildschirm, auch nicht für P147, P150 und P155.
@@ -218,7 +237,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     Ereignisse, Unglücke ab 1997 erscheinen nicht. Die geänderten Aufträge sind erst an der nächsten Tranche
     erprobt. Der Filter lief nie über München: Dort stecken vier Ereignisse als Orte (E-1023), der Bestand hat
     1.055 statt 1.059 Orte. Zwei Umland-Orte sind noch nicht als ernst markiert.
-- [?] **P164 Entscheidungsgrundlage für den Aufbau** (J390, J394 bis J396). Wartet auf Janek. Außerhalb von Git
+- [?] **P164 Entscheidungsgrundlage für den Aufbau** (J390, J394 bis J396). Der Aufbau ist entschieden (E20,
+  Zwei Reiter), einzelne Fragen sind noch offen. Außerhalb von Git
   liegt eine Seite mit 25 Fragen, jede Möglichkeit als Handy-Ansicht aus der Skizze. Grundlage:
   - **Drei Aufbauten** durchspielbar: Karte zuerst, Zwei Reiter, eine Seite mit Kartenknopf.
   - **Code gelesen:** Die Hülle hat ab Werk schon Karte, Reisebuch, Profil. Kein hochziehbares Blatt, keine
@@ -234,6 +254,17 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   - **Widersprüche, die mit der Wahl zu klären sind:** „Zurück per Wischen“ gegen J135; „ohne Schnitt um
     Mitternacht“ gegen E15 und den Regelkern von P147; E11 „Karte bleibt“ gegen jeden Aufbau mit Blatt; E18 gegen
     `read-anywhere`; „Tour starten“ braucht den Schalter `walking-tour`.
+- [?] **P165 Startseite: fester Aufbau, wechselnder Inhalt, Rätsel und Spiele** (J397, J398, J400, J401).
+  Teilweise entschieden (E20). Wartet auf Janek,
+  die Fragen stehen als Abschnitt „Startseite“ auf der Seite aus P164. Inventur dazu: Was die App schon hat
+  (Schnitzeljagd, Rallye, Rätsel am Ort, Geschichte des Tages, Medaillen, Rangliste) und was geplant ist („Dein
+  Tag“, „Damals und heute“), bekommt entweder einen festen Platz, einen Platz mit Anlass oder bleibt bewusst
+  draußen (Coins, Kommentare, Einstellungen). *Fertig, wenn* Janek gewählt hat und die Regeln als Tests stehen.
+- [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
+  Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
+  Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):
+  Widerspruch zu „keine live erzeugten Texte“ vom 25.12., Kosten je Nutzung, Schlüssel auf dem Server. Der
+  Schalter `ai-guide` aus dem Prototyp ist dafür schon angelegt.
 - [~] **P148 Googles neue Grenzen für Speicher und Code** (gelten ab 15.02.2027, `go-live.md`
   Abschnitt 3). R8 ausdrücklich in `android/app/build.gradle.kts` eintragen, Größe des Java- und
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in
