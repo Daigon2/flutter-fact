@@ -48,7 +48,11 @@ enum NewFeature {
 
   /// Der Bereich „Spielen“: Reiter, Schnitzeljagd, Rätsel und Rallye (P157,
   /// Version 2). Er klammert [rally] und [picturePuzzles].
-  play('play');
+  play('play'),
+
+  /// Der Reiter „Entdecken“ links von der Karte (E20). Sein Inhalt ist noch
+  /// Beispielinhalt.
+  discover('discover');
 
   const NewFeature(this.switchName);
 

@@ -1,0 +1,52 @@
+/// Die Verträge von „Entdecken“: der Inhalt der Seite und die gemerkte
+/// Mischung. Vorschlag, die echten Tabellen gibt es noch nicht.
+library;
+
+import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
+
+/// Woher der Inhalt kommt.
+abstract interface class DiscoverRepository {
+  /// Der Inhalt für die Stadt [citySlug] (`null`: keine gewählt) in der
+  /// Sprache [languageCode].
+  Future<DiscoverContent> load({
+    required String? citySlug,
+    required String languageCode,
+  });
+}
+
+/// Der untätige Standard: nichts zu zeigen.
+const DiscoverRepository noDiscoverRepository = _NoDiscoverRepository();
+
+final class _NoDiscoverRepository implements DiscoverRepository {
+  const _NoDiscoverRepository();
+
+  @override
+  Future<DiscoverContent> load({
+    required String? citySlug,
+    required String languageCode,
+  }) async => DiscoverContent();
+}
+
+/// Merkt die Mischung am Gerät, damit kurzes Schließen nichts ändert.
+abstract interface class DiscoverMixStore {
+  /// Der gemerkte Stand, `null` ohne.
+  DiscoverMix? read();
+
+  /// Merkt [mix].
+  Future<void> write(DiscoverMix mix);
+}
+
+/// Flüchtig, für Tests und als Standard.
+final class InMemoryDiscoverMixStore implements DiscoverMixStore {
+  /// Erzeugt den Speicher.
+  InMemoryDiscoverMixStore([this._mix]);
+
+  DiscoverMix? _mix;
+
+  @override
+  DiscoverMix? read() => _mix;
+
+  @override
+  Future<void> write(DiscoverMix mix) async => _mix = mix;
+}

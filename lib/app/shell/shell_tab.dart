@@ -1,4 +1,5 @@
-/// Die vier Tabs der App-Shell, in der Reihenfolge der PWA.
+/// Die Tabs der App-Shell: die vier der PWA in ihrer Reihenfolge, dahinter
+/// „Entdecken“ (E20).
 ///
 /// Quelle ist `02_Frontend/app/chrome.jsx:55-60`:
 ///
@@ -11,7 +12,7 @@
 /// ];
 /// ```
 ///
-/// Es sind genau vier. `ModeBar` in derselben Datei (`chrome.jsx:150-207`) ist
+/// In der PWA sind es genau vier. `ModeBar` in derselben Datei (`chrome.jsx:150-207`) ist
 /// **keine** fünfte Tab-Leiste, sondern der Modus-Umschalter innerhalb des
 /// Karten-Bildschirms zwischen "Entdecken" und "Challenge". Deshalb steht
 /// `tab.entdecken` hier nicht.
@@ -38,7 +39,11 @@ enum ShellTab {
   challenges('tab.challenge', AnchorId('tab-challenge')),
 
   /// `profil` in der PWA. Besitzende Domäne: Profile.
-  profile('tab.profil', AnchorId('tab-profil'));
+  profile('tab.profil', AnchorId('tab-profil')),
+
+  /// „Entdecken“ (E20), nur mit dem Schalter `discover`. Steht in der Leiste
+  /// ganz links, hier am Ende: die Nummern der übrigen Zweige bleiben stehen.
+  discover('tab.discover', AnchorId('tab-discover'));
 
   const ShellTab(this.labelKey, this.anchorId);
 

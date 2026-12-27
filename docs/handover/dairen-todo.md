@@ -675,6 +675,17 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 | P89, P90, P84, P83, P82, P81, P86, P85 | Store packages: legal pages, age 16 confirmation, report and block, imprint and licences, release build prep, app id, store texts, reviewer kit | P84 review, P82 secrets (Submission 2) |
 | P87 | Store screenshots: built 22.12.2026, `docs/rebuild/p87-screenshots.md`. One command (`dart run tool/store_screenshots.dart`, needs a running Android emulator, uses no Supabase). About 6 MB of PNGs in `docs/store/screenshots/google-play/`; the App Store set is git-ignored. Not part of CI, only quick widget and file checks run there | E-270: our map draws the underground level of the Marienplatz station as a building on the square. Say if you prefer a fix in OpenStreetMap or in our style. On the first macOS build, please capture the App Store set in the simulator |
 
+## Note, 27.12.2026, night: Discover tab, step 1
+
+- The Discover tab exists behind the switch `discover` (off by default) with sample content only. Nothing
+  for you to do yet.
+- Coming as a proposal, not built: tables for themes, quarters, tours and the mixed stage on top, and a new
+  repository contract `DiscoverRepository` in `lib/features/discover_home/domain/`. Please look at the
+  contract when you have time; it is a new public contract and needs your blessing before real data.
+- New key on the device: `fact_discover_mix` (a counter and a timestamp, no personal data).
+- Janek approved the package `flutter_local_notifications` (local notifications). He wants `just_audio`,
+  `audio_service` and `audio_session` (audio while the phone is locked) as a proposal to you: yes or no?
+
 ## Nothing needed from you
 
 - Archiving facts: Claude built the RPC with P92 (see the table above). Janek

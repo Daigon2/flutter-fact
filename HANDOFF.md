@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 27.12.2026 abends (E20), davor 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 27.12.2026 nachts (P167, E21), davor 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,6 +112,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 27.12.2026 nachts, Reiter „Entdecken“, Schritt 1 (P167, E21)
+
+Hinter dem Schalter `discover` (ab Werk aus) steht „Entdecken“ links in der Leiste: Bühne, Zeile für Neues und
+Reihen, mit Beispielinhalt. **Überraschend:** Der fünfte Wert in `ShellTab` machte 21 Tests rot, weil die Leiste
+ohne Angabe alle Werte zeigte; die Voreinstellung sind jetzt die vier alten Reiter, „Entdecken“ stellt die Shell
+mit dem Schalter davor. Fünf Reiter passen auf 320 Pixel. Angesehen hat die Seite noch niemand, weder im
+Emulator noch am Gerät. **Als Nächstes:** P168 (Ziele der Karten, Tür in den Feed, echter Inhalt), J402.
+
 ### 27.12.2026 abends, Zwei Reiter (E20, P164, P165)
 
 Janek hat den Aufbau entschieden: „Entdecken“ als eigener Reiter, die Karte daneben, „Losspazieren“ als der eine
@@ -138,10 +146,3 @@ außerhalb des Repos. **Überraschend:** Bekannte Orte fielen durch die Auswahlr
 Nachfrage. Erfundene Testleser lehnen den Namen „Notiz“ ab und hielten eine Münchner Geschichte auf der Seite
 einer fremden Stadt für einen Fehler. Die erste Kostenschätzung für Deutschland war um etwa das Dreifache zu niedrig.
 **Als Nächstes:** J384 bis J393.
-
-### 26.12.2026, kleine Orte für München und zwei Arten Audio (P158, E17, E18, E-1021)
-
-996 kleine Orte sind ausgewählt und auf Deutsch getextet (außerhalb des Repos, nichts in App oder Datenbank), die
-Tabelle liegt als Vorschlag bei Dairen (D132). **Überraschend:** Jeden fünften gezeigten Ort hätte ein Vorfilter per
-Skript verworfen. In der Stichprobe stimmte trotz ganzem Artikel jeder zehnte Text nicht genau, erst das Gegenlesen
-fängt das. Die ganzen Artikel liefern zugleich das Ortswissen, das den Hör-Kapiteln fehlt.

@@ -30,6 +30,7 @@ bool isRestoredPage(String path) {
   final List<String> parts = Uri.parse(path).pathSegments;
   return path == const SplashRoute().location ||
       path == const MapRoute().location ||
+      path == const DiscoverRoute().location ||
       path == const CollectionRoute().location ||
       path == const ChallengesRoute().location ||
       path == const ProfileRoute().location ||

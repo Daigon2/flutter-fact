@@ -62,6 +62,10 @@ import 'package:fact_app/features/daily/data/key_value_daily_map_settings_store.
 import 'package:fact_app/features/daily/data/key_value_daily_zone_version_store.dart';
 import 'package:fact_app/features/daily/data/key_value_trip_wishlist_store.dart';
 import 'package:fact_app/features/daily/data/supabase_daily_repository.dart';
+import 'package:fact_app/features/discover_home/application/discover_providers.dart';
+import 'package:fact_app/features/discover_home/data/key_value_discover_mix_store.dart';
+import 'package:fact_app/features/discover_home/data/sample_discover_repository.dart';
+import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discovery/application/location_prime_providers.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/application/map_kiosk_effects.dart';
@@ -486,6 +490,16 @@ List<Override> productionOverrides({
     ...commentsOverrides(preferences),
     // P125: der Rundgang, hinter dem Schalter `walking-tour`.
     ...toursOverrides(),
+    // E20: „Entdecken“ hinter `discover`. Der Inhalt ist Beispielinhalt, die
+    // Tabellen gibt es noch nicht. Die Mischung bleibt am Gerät.
+    discoverRepositoryProvider.overrideWith(
+      (ref) => ref.watch(newFeaturesProvider).contains(NewFeature.discover)
+          ? const SampleDiscoverRepository()
+          : noDiscoverRepository,
+    ),
+    discoverMixStoreProvider.overrideWithValue(
+      KeyValueDiscoverMixStore(preferences),
+    ),
     commentRepositoryProvider.overrideWith(
       (ref) => ref.watch(commentsAreOnProvider)
           ? SupabaseCommentRepository(

@@ -57,6 +57,13 @@ String _markup(ShellTab tab, {required bool filled}) {
   final fill = filled ? 'currentColor' : 'none';
   final inner = filled ? 'white' : 'currentColor';
   switch (tab) {
+    // Kompass, ohne Vorlage in der PWA (E20).
+    case ShellTab.discover:
+      return '''
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+  <circle cx="12" cy="12" r="9.5" fill="$fill" stroke="currentColor" stroke-width="1.6"/>
+  <path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z" fill="$inner" stroke="$inner" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>''';
     // Icon.tabModus (icons.jsx:31): Karten-Pin.
     case ShellTab.map:
       return '''

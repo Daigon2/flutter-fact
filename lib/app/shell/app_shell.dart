@@ -80,6 +80,10 @@ class AppShell extends ConsumerWidget {
     // P157: ohne „Spielen“ fehlt der Reiter. Sein Zweig bleibt, deshalb gilt
     // `ShellTab.index` weiter als Nummer des Zweigs.
     final bool hasPlay = ref.watch(playIsOnProvider);
+    // E20: „Entdecken“ steht ganz links, sein Zweig liegt am Ende.
+    final bool hasDiscover = ref
+        .watch(newFeaturesProvider)
+        .contains(NewFeature.discover);
 
     final Widget shell = Scaffold(
       extendBody: true,
@@ -113,8 +117,11 @@ class AppShell extends ConsumerWidget {
                     isAway: planning,
                     child: FloatingTabBar(
                       tabs: <ShellTab>[
+                        if (hasDiscover) ShellTab.discover,
                         for (final ShellTab tab in ShellTab.values)
-                          if (hasPlay || tab != ShellTab.challenges) tab,
+                          if (tab != ShellTab.discover &&
+                              (hasPlay || tab != ShellTab.challenges))
+                            tab,
                       ],
                       current: ShellTab.values[navigationShell.currentIndex],
                       onSelected: (ShellTab tab) => _select(ref, tab),
