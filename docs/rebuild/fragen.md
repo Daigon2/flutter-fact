@@ -1248,6 +1248,9 @@ dem Gerät, ohne aufgezeichneten Weg, nachträglich einsammeln nur, wo die App d
 Wunsch „ohne Grenze bis Mitternacht“ weicht von E15 ab, das müsste auch am Server so gelten (Dairen).
 
 ### J390 Aufbau: „Karte zuerst“, „Zwei Reiter“ oder „Eine Seite mit Kartenknopf“? (P161, P164)
+**Entschieden am 27.12.2026 abends: Zwei Reiter (E20).** Janek hat „Karte zuerst“ durchgeklickt und verworfen.
+Die Empfehlung unten war falsch begründet: Die erfundenen Nutzer sahen Standbilder und konnten das Zusammenspiel
+von Blatt und Karte nicht beurteilen, an dem es dann hakte.
 Drei Aufbauten sind als Skizze durchspielbar. Zwölf erfundene Nutzer am 27.12.: Karte zuerst 8 erste Plätze,
 Zwei Reiter 3, Kartenknopf 1 (8 wollen ihn nicht); Stichwahl 8 zu 4 für Karte zuerst. Am 26.12. stand es noch
 7 zu 2 für Zwei Reiter, damals war Karte zuerst kaum bebildert. Der Vorsprung ist weich: Wer einen Aufbau zuerst
@@ -1274,6 +1277,48 @@ Testwerte zu den älteren Fragen (zwölf erfundene Nutzer, 27.12.): Wort am klei
 „Kurz erklärt“ 3, „Ortsinfo“ 3, „Notiz“ 1. Meldungen (J388) nur auf Tour und nach „Losspazieren“ 10, die Nachfrage
 „auch ohne Start“ würden 11 verneinen. „Dein Tag“ (J389) nur der letzte Ausflug 9, Zeitachse 3; beim Standort war
 niemandem einfach wohl. Alle Fragen stehen mit Bildern auf der Entscheidungsseite (P164).
+
+### J397 Rätsel und Spiele in Entdecken? (P165, Janek am 27.12. abends)
+Janek hört von vielen, dass sie die Rätsel und Quizze mögen, und will sie auf der Startseite sehen. Seit E-1020
+liegt „Spielen“ hinter dem Schalter `play` und ist ab Werk aus. Zur Wahl: eine Reihe „Rätsel und Spiele“ in
+Entdecken (Eingang zu Schnitzeljagd, Rallye, Rätsel am Ort), der Reiter „Spielen“ wie vor P157, oder zum Start
+nichts davon. **Empfehlung:** die Reihe, kein eigener Reiter. Die Reihe zeigt sich erst, wenn es zu einer Stadt
+wirklich etwas zu spielen gibt. Das Quiz gibt es schon: Die Geschichte des Tages beginnt mit einer Ratefrage und
+führt danach durch weitere (P22). Janek kannte es nicht mehr als Quiz, weil vorn ein Titel steht. **Empfehlung:**
+die Frage vorn zeigen („Rate mal“). Die neue Pipeline muss je Geschichte eine Ratefrage liefern, sonst ist der Feed leer.
+
+### J398 Startseite: Was wechselt, was bleibt? (P165)
+Janek will beides: Bei jedem Öffnen etwas, das man noch nie gesehen hat, und trotzdem dort weitermachen können,
+wo man war. **Empfehlung:** Die Plätze bleiben fest, der Inhalt wechselt.
+- Neu gemischt wird nach 30 Minuten Pause, an einem neuen Tag oder von Hand. Kurz zu und wieder auf ändert nichts.
+- Ganz oben beim ersten Öffnen am Tag die Geschichte des Tages, danach je Mischung eine ungelesene Geschichte.
+- Angefangenes steht als Reihe „Weiter“ direkt darunter und mischt nicht mit.
+- Medaillen, Rangliste, „Dein Tag“, „Damals und heute“, Einladungen: ein einziger Platz, höchstens eine Karte,
+  nur mit Anlass.
+- Unten geht die Seite mit ungelesenen Geschichten weiter.
+Ohne Testwerte, die erfundenen Nutzer haben diese Fragen nicht gesehen.
+
+### J400 Hören: eines oder zwei? (P162, Janek am 27.12. abends)
+Janek findet „Audio-Guide“ und „Hör-Tour“ nicht unterscheidbar und fragt, ob es überhaupt zwei Dinge braucht. Die
+Trennung aus E18 (allgemeines Stück zum Thema, eigenes Stück je Halt) war Claudes Vorschlag. **Empfehlung:** nur
+noch die Tour, mit zwei Arten sie zu nutzen. „Anhören“ spielt sie am Stück, egal wo. „Tour starten“ geht sie ab,
+Halt für Halt, der nächste Halt bleibt zu. Derselbe Ton, einmal erzeugt. Verloren geht das freie Stück ohne feste
+Orte. Dazu offen: die Namen der beiden Stimmen (in allen Städten dieselben, „Vroni“ ist zu münchnerisch) und eine
+Begrüßung von einem Satz am Anfang jeder Tour. Noch ist kein Ton erzeugt, die Entscheidung kostet jetzt nichts.
+
+### J401 Meldungen, ohne dass man etwas gestartet hat (P150, P151)
+Janek fürchtet, dass viele „Losspazieren“ nie drücken und FACT dann den ganzen Tag stumm bleibt. Er hat recht, es
+ist die Kernfunktion. „Immer, ohne Nachfrage“ geht technisch nicht: Für die Meldung bei geschlossener App braucht
+es den Standort „immer“, und diese Frage stellt das Handy selbst, getrennt von der Erlaubnis für Meldungen.
+**Empfehlung:** Stufe 1 wie entschieden (auf Tour und nach Losspazieren). Stufe 2 so früh wie möglich: direkt nach
+dem ersten Losspazieren ein eigener Bildschirm, dann die Frage des Handys. Stufe 2 braucht Janeks Ja zum Brief an
+Google, Dairens Zustimmung zum Standort bei geschlossener App und die Freigabe der Pakete (J396).
+
+### J399 Persönlicher Stadtführer, der live erzeugt wird? (P166, Backlog)
+Janeks Idee: eine eigene Route bauen, auf Start drücken, und ein Sprachmodell erzählt aus unseren Fakten, mit
+erzeugter Stimme, für jeden Nutzer neu. Das widerspricht der Festlegung vom 25.12. („keine live erzeugten Texte“)
+und kostet je Nutzung Geld. Beides entscheidet Janek, wenn das Paket an der Reihe ist. Der Schlüssel für ein
+Sprachmodell gehört auf den Server, das ist zusätzlich Dairens Entscheidung.
 
 ### J391 Hör-Tour am Halt: eine Zeile zum Thema vor dem Hören? (E18, P162)
 Ohne Pointe. **Empfehlung:** ja.

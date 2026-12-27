@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 27.12.2026 (P164), davor 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 27.12.2026 abends (E20), davor 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. **Stand 27.12.2026:** Der Aufbau des Einstiegs wartet auf Janeks Wahl (P164,
-J390, J394 bis J396); bis dahin entsteht in der App kein neuer Bildschirm. P160 bis P162 warten auf Janek und
+Das oberste offene Paket ist dran. **Stand 27.12.2026 abends:** Der Aufbau ist entschieden, Zwei Reiter (E20). Offen sind
+J397 bis J401; der Reiter „Entdecken“ entsteht danach hinter einem Schalter. P160 bis P162 warten auf Janek und
 Dairen (J384 bis J393, D132). Für die kleinen Orte läuft bis J392 keine weitere Tranche (E19). Stand 23.12.2026: P72 bis P75, P77, P81 bis P101,
 P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 liegt als
 Vorschlag bei Dairen. P110, P41 und P109
@@ -112,6 +112,16 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 27.12.2026 abends, Zwei Reiter (E20, P164, P165)
+
+Janek hat den Aufbau entschieden: „Entdecken“ als eigener Reiter, die Karte daneben, „Losspazieren“ als der eine
+Knopf auf der Karte. In der App ist nichts gebaut, die Skizze liegt außerhalb des Repos. **Überraschend:** Die
+Empfehlung „Karte zuerst“ hielt genau so lange, bis er die Skizze wirklich durchklickte. Erfundene Nutzer auf
+Standbildern konnten das Zusammenspiel von Blatt und Karte nicht beurteilen. Das Quiz, das er sich wünschte, gibt
+es seit P22 als Geschichte des Tages: Es war nur nicht als Quiz zu erkennen, weil vorn ein Titel steht. Mehrere
+seiner Einwände hat Claude sofort umgesetzt statt erst zu bewerten, das Ergebnis gefiel ihm nicht.
+**Als Nächstes:** seine restlichen Antworten (J397 bis J401), dann der Reiter „Entdecken“ hinter einem Schalter.
+
 ### 27.12.2026, Entscheidungsgrundlage für den Aufbau (P164, E-1023)
 
 Drei Aufbauten des Einstiegs sind als Skizze durchspielbar, dazu eine Seite mit 25 Fragen für Janek (außerhalb des
@@ -135,11 +145,3 @@ einer fremden Stadt für einen Fehler. Die erste Kostenschätzung für Deutschla
 Tabelle liegt als Vorschlag bei Dairen (D132). **Überraschend:** Jeden fünften gezeigten Ort hätte ein Vorfilter per
 Skript verworfen. In der Stichprobe stimmte trotz ganzem Artikel jeder zehnte Text nicht genau, erst das Gegenlesen
 fängt das. Die ganzen Artikel liefern zugleich das Ortswissen, das den Hör-Kapiteln fehlt.
-
-### 26.12.2026, „Spielen“ erst in Version 2 (P157, E16, E-1020)
-
-Janek hat entschieden: Reiter, Schnitzeljagd, Rätsel und Rallye kommen in Version 2, der Einstieg wird die Seite
-„Entdecken“ mit Touren und Audio-Guides (bisher nur Skizze unter `.deck/`, nicht im Repo). Gebaut ist der
-Schalter `play`, ab Werk aus; `rally` und `picture-puzzles` zählen nur noch mit ihm. **Überraschend:** Der
-Reiter ließ sich nicht einfach aus dem Baum nehmen, weil die Nummer eines Zweigs überall als `ShellTab.index`
-gilt: Er bleibt und leitet um. Eine gespeicherte Jagd hätte Pille und Sperren ohne Weg zu ihr zurückgebracht.
