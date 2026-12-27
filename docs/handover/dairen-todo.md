@@ -603,6 +603,12 @@ city. Please read the table below with these changes:
 - The volume is not 996 rows but, in the long run, six digits (Germany-wide, about 137,000 source articles,
   roughly half shown).
 
+**Note, 27.12.2026.** The Munich set still contains four articles about events (two attacks, a plane crash, an
+exhibition). They are not places and will be removed before anything is handed over: 1,055 places, not 1,059.
+Nothing for you to do. Also still open on Janek's side, not yours: how the app's entry is laid out (map first with
+a pull-up sheet, or a separate "Discover" tab). Depending on his choice, proposals for tables (tours, themes,
+quarters, audio) and for packages (local notifications, background audio) will follow here.
+
 Proposed table, scoped by city like everything else:
 
 | column | type | note |

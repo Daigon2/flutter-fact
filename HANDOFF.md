@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 26.12.2026 nachmittags (P159, P163), davor nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 27.12.2026 (P164), davor 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,9 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. **Stand 26.12.2026:** P160 bis P162 warten auf Janek und Dairen (J384 bis
-J393, Skizze „Entdecken“, D132). Für die kleinen Orte läuft bis J392 keine weitere Tranche (E19). Stand 23.12.2026: P72 bis P75, P77, P81 bis P101,
+Das oberste offene Paket ist dran. **Stand 27.12.2026:** Der Aufbau des Einstiegs wartet auf Janeks Wahl (P164,
+J390, J394 bis J396); bis dahin entsteht in der App kein neuer Bildschirm. P160 bis P162 warten auf Janek und
+Dairen (J384 bis J393, D132). Für die kleinen Orte läuft bis J392 keine weitere Tranche (E19). Stand 23.12.2026: P72 bis P75, P77, P81 bis P101,
 P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 liegt als
 Vorschlag bei Dairen. P110, P41 und P109
 (Fußweg und Adresssuche über den Server) auch; beide Functions sind live, im Feld
@@ -111,6 +112,15 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 27.12.2026, Entscheidungsgrundlage für den Aufbau (P164, E-1023)
+
+Drei Aufbauten des Einstiegs sind als Skizze durchspielbar, dazu eine Seite mit 25 Fragen für Janek (außerhalb des
+Repos). In der App ist nichts gebaut. **Überraschend:** Die Hülle hat ab Werk schon genau die Reiter von „Karte
+zuerst“, der kleinste Umbau an der Navigation ist damit der heikelste an den Gesten. Erfundene Nutzer drehten ihr
+Urteil vom Vortag um (8 zu 3 für Karte zuerst statt 7 zu 2 für Zwei Reiter): Es hing daran, welchen Aufbau sie
+zuerst sahen und wie viele Bilder es gab. Im Münchner Bestand der kleinen Orte stecken vier Ereignisse, gefunden
+beim Ansehen eines Bilds. **Als Nächstes:** Janeks Wahl, dann der Bau hinter einem Schalter.
+
 ### 26.12.2026 nachmittags, kleine Orte für ganz Deutschland (P159, P163, E19, E-1022)
 
 München ist abgeschlossen (1.059 Orte, deutsch und englisch), dazu liegt eine erste Tranche Umland vor, alles
@@ -133,11 +143,3 @@ Janek hat entschieden: Reiter, Schnitzeljagd, Rätsel und Rallye kommen in Versi
 Schalter `play`, ab Werk aus; `rally` und `picture-puzzles` zählen nur noch mit ihm. **Überraschend:** Der
 Reiter ließ sich nicht einfach aus dem Baum nehmen, weil die Nummer eines Zweigs überall als `ShellTab.index`
 gilt: Er bleibt und leitet um. Eine gespeicherte Jagd hätte Pille und Sperren ohne Weg zu ihr zurückgebracht.
-
-### 25.12.2026, überall lesen hinter einem Schalter (P156, E-1019)
-
-Janek hat entschieden: Lesen geht überall, eingesammelt wird nur vor Ort, und FACT bekommt kuratierte Touren mit
-Hörfassung. Gebaut ist davon nur der sichere Teil: der Schalter `read-anywhere` (ab Werk aus) und die Regel, dass
-beim Losspazieren erst das Einsammeln eine Geschichte erledigt. Alles Sichtbare wartet auf seine Antworten und
-eine neue Skizze. **Überraschend:** Die Lesesperre saß an genau einer Stelle der Akte, aber die Karte führt aus
-der Ferne gar nicht dorthin. Der Schalter allein macht also fast nichts lesbar (J382).
