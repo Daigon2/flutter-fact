@@ -15,8 +15,9 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Öffnet das Städte-Blatt und führt die Wahl aus.
-Future<void> openCityOverview(BuildContext context, WidgetRef ref) async {
+/// Öffnet das Städte-Blatt und führt die Wahl aus. Gibt zurück, ob ein Flug
+/// zur Karte bestellt ist; wer nicht auf der Karte steht, wechselt dann (E20).
+Future<bool> openCityOverview(BuildContext context, WidgetRef ref) async {
   // Vor dem Warten gelesen: danach ist `ref` vielleicht nicht mehr gültig.
   final MapFlightRequestNotifier flights = ref.read(
     mapFlightRequestProvider.notifier,
@@ -24,7 +25,7 @@ Future<void> openCityOverview(BuildContext context, WidgetRef ref) async {
   final CityOverviewChoice? choice = await showCityOverviewSheet(context);
   switch (choice) {
     case null:
-      return;
+      return false;
     case CityFlightChoice(:final City city):
       final CityPoint? center = city.center;
       if (center != null) {
@@ -32,10 +33,12 @@ Future<void> openCityOverview(BuildContext context, WidgetRef ref) async {
           MapPosition(latitude: center.latitude, longitude: center.longitude),
         );
       }
+      return center != null;
     case CityIntroChoice(:final City city):
       if (context.mounted) {
-        await openCityIntro(context, ref, city);
+        return openCityIntro(context, ref, city);
       }
+      return false;
   }
 }
 

@@ -1,0 +1,71 @@
+/// Die Provider von „Entdecken“. Echte Umsetzungen setzt `bootstrap.dart` ein.
+library;
+
+import 'package:fact_app/core/async/detached_work.dart';
+import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
+import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Woher der Inhalt kommt.
+final Provider<DiscoverRepository> discoverRepositoryProvider =
+    Provider<DiscoverRepository>((ref) => noDiscoverRepository);
+
+/// Wo die Mischung liegt.
+final Provider<DiscoverMixStore> discoverMixStoreProvider =
+    Provider<DiscoverMixStore>((ref) => InMemoryDiscoverMixStore());
+
+/// Die Uhr, in Tests fest.
+final Provider<DateTime Function()> discoverClockProvider =
+    Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Was die Seite für eine Stadt und Sprache zeigt.
+final discoverContentProvider =
+    FutureProvider.family<
+      DiscoverContent,
+      ({String? citySlug, String languageCode})
+    >(
+      (ref, key) => ref
+          .watch(discoverRepositoryProvider)
+          .load(citySlug: key.citySlug, languageCode: key.languageCode),
+    );
+
+/// Die Mischungsnummer. Der erste Zugriff zählt als Besuch.
+final NotifierProvider<DiscoverMixNotifier, int> discoverMixProvider =
+    NotifierProvider<DiscoverMixNotifier, int>(DiscoverMixNotifier.new);
+
+/// Besitzer von [discoverMixProvider].
+class DiscoverMixNotifier extends Notifier<int> {
+  @override
+  int build() {
+    final DiscoverMix next = mixOnVisit(
+      ref.watch(discoverMixStoreProvider).read(),
+      now: ref.watch(discoverClockProvider)(),
+    );
+    _remember(next);
+    return next.number;
+  }
+
+  /// Die Seite ist wieder zu sehen.
+  void visit() => _apply(mixOnVisit(_stored, now: _now));
+
+  /// Die Seite verschwindet: ab jetzt läuft die Pause.
+  void leave() => _apply(DiscoverMix(number: state, seenAt: _now));
+
+  /// Von Hand neu mischen.
+  void reshuffle() => _apply(reshuffledMix(_stored, now: _now));
+
+  DiscoverMix? get _stored => ref.read(discoverMixStoreProvider).read();
+
+  DateTime get _now => ref.read(discoverClockProvider)();
+
+  void _apply(DiscoverMix mix) {
+    state = mix.number;
+    _remember(mix);
+  }
+
+  void _remember(DiscoverMix mix) => reportDetached(
+    ref.read(discoverMixStoreProvider).write(mix),
+    origin: 'discover_home.mix',
+  );
+}

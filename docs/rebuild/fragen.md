@@ -1314,6 +1314,16 @@ es den Standort „immer“, und diese Frage stellt das Handy selbst, getrennt v
 dem ersten Losspazieren ein eigener Bildschirm, dann die Frage des Handys. Stufe 2 braucht Janeks Ja zum Brief an
 Google, Dairens Zustimmung zum Standort bei geschlossener App und die Freigabe der Pakete (J396).
 
+### J402 Entdecken, Schritt 1: was beim Bau entschieden wurde (P167)
+Der Reiter steht hinter dem Schalter `discover`. Diese Punkte hat der Bau nach Empfehlung gesetzt, Janek kann
+jeden ändern: (1) Nach der Stadtwahl in „Entdecken“ wechselt die App zur Karte, weil die Wahl die Karte
+bewegt. (2) Von Hand neu mischen heißt: die Seite von oben ziehen, einen sichtbaren Knopf gibt es nicht.
+(3) Die 30 Minuten zählen, seit die Seite zuletzt zu sehen war, auch auf einem anderen Reiter. (4) Die Stufen
+der Dauerwahl sind bis 60 Minuten, bis 120 Minuten und darüber. (5) Der Reiter heißt auf Englisch „Discover“.
+(6) Alle neuen Wortlaute sind vorläufig, auf Deutsch und Englisch. **Empfehlung:** so lassen bis zur Ansicht am
+Gerät. Offen für Schritt 2: Der Beispielinhalt beachtet die Stadt nicht, und die Beispielkarte der Bühne öffnet
+die echte Geschichte des Tages, die anders heißt.
+
 ### J399 Persönlicher Stadtführer, der live erzeugt wird? (P166, Backlog)
 Janeks Idee: eine eigene Route bauen, auf Start drücken, und ein Sprachmodell erzählt aus unseren Fakten, mit
 erzeugter Stimme, für jeden Nutzer neu. Das widerspricht der Festlegung vom 25.12. („keine live erzeugten Texte“)

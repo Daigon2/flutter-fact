@@ -6,7 +6,10 @@
 /// erzeugten Klassen, also `const ProfileRoute().go(context)`, nie über einen
 /// Pfad.
 ///
-/// ## Warum die vier Zweige so heißen
+/// ## Warum die Zweige so heißen
+///
+/// `/discover` (E20, hinter dem Schalter `discover`) kommt nicht aus der PWA
+/// und liegt am Ende der Zweige, in der Leiste aber vorn.
 ///
 /// Die Tabs stammen aus `02_Frontend/app/chrome.jsx:55-60`. Die PWA kennt
 /// keine URLs, sie schaltet mit `setRoute(...)` (`app.jsx:476-490`) zwischen
@@ -53,6 +56,7 @@ import 'package:fact_app/app/comments/comments_composition.dart';
 import 'package:fact_app/app/creator/creator_on_main_map.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
+import 'package:fact_app/app/discover/discover_composition.dart';
 import 'package:fact_app/app/editorial/editorial_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
@@ -114,6 +118,7 @@ import 'package:fact_app/features/creator/presentation/widgets/my_stories_sectio
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
+import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
@@ -235,6 +240,11 @@ part 'app_routes.g.dart';
         ),
       ],
     ),
+    TypedStatefulShellBranch<DiscoverBranch>(
+      routes: <TypedRoute<RouteData>>[
+        TypedGoRoute<DiscoverRoute>(path: '/discover'),
+      ],
+    ),
   ],
 )
 class AppShellRoute extends StatefulShellRouteData {
@@ -326,6 +336,48 @@ class ChallengesBranch extends StatefulShellBranchData {
 class ProfileBranch extends StatefulShellBranchData {
   /// Erzeugt den Zweig.
   const ProfileBranch();
+}
+
+/// Zweig "Entdecken", Wurzel `/discover` (E20).
+class DiscoverBranch extends StatefulShellBranchData {
+  /// Erzeugt den Zweig.
+  const DiscoverBranch();
+}
+
+/// „Entdecken“, hinter dem Schalter `discover`. Ohne ihn geht es zur Karte.
+class DiscoverRoute extends GoRouteData with $DiscoverRoute {
+  /// Erzeugt die Route.
+  const DiscoverRoute();
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.discover);
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => _OverviewAware(
+    tab: ShellTab.discover,
+    builder: (int overviewRequests) => Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? child) {
+        final City? city = ref.watch(currentCityProvider);
+        final String language = ref.watch(appLanguageProvider).code;
+        return DiscoverPage(
+          overviewRequests: overviewRequests,
+          citySlug: city?.slug,
+          cityName: city?.nameIn(language),
+          // Die Stadtwahl fliegt die Karte, also dorthin.
+          onOpenCities: () => unawaited(() async {
+            if (await openCityOverview(context, ref) && context.mounted) {
+              const MapRoute().go(context);
+            }
+          }()),
+          onOpenDaily: () => unawaited(const DailyRoute().push<void>(context)),
+          pictureOf: discoverPictureOf,
+          hasGames: ref.watch(playIsOnProvider),
+          blockedNews: blockedDiscoverNews(ref.watch(newFeaturesProvider)),
+        );
+      },
+    ),
+  ).inColumn(maxWidth: PageColumn.tiles);
 }
 
 /// Wurzelseite des Karten-Tabs.

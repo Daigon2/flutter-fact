@@ -106,6 +106,15 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
         ),
       ],
     ),
+    StatefulShellBranchData.$branch(
+      routes: [
+        GoRouteData.$route(
+          path: '/discover',
+          hasOverriddenOnExit: false,
+          factory: $DiscoverRoute._fromState,
+        ),
+      ],
+    ),
   ],
 );
 
@@ -309,6 +318,26 @@ mixin $CommentReviewRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/profile/review');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $DiscoverRoute on GoRouteData {
+  static DiscoverRoute _fromState(GoRouterState state) => const DiscoverRoute();
+
+  @override
+  String get location => GoRouteData.$location('/discover');
 
   @override
   void go(BuildContext context) => context.go(location);

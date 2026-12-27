@@ -148,7 +148,7 @@ void main() {
     testWidgets('folgt jedem der vier Tabs', (tester) async {
       await pumpBar(tester);
 
-      for (final tab in ShellTab.values.reversed) {
+      for (final tab in FloatingTabBar.defaultTabs.reversed) {
         await tester.tap(
           find.byWidgetPredicate(
             (w) => w is AnchorTarget && w.anchorId == tab.anchorId,
@@ -265,7 +265,7 @@ void main() {
               textScale: scale,
             );
             // Der aktive Tab ist fetter und damit breiter, also jeder einmal.
-            for (final ShellTab active in ShellTab.values) {
+            for (final ShellTab active in FloatingTabBar.defaultTabs) {
               await tester.tap(
                 find.byWidgetPredicate(
                   (w) => w is AnchorTarget && w.anchorId == active.anchorId,
@@ -336,7 +336,7 @@ void main() {
 
     testWidgets('jeder Tab ist mindestens 48 Pixel hoch', (tester) async {
       await pumpBar(tester);
-      for (final tab in ShellTab.values) {
+      for (final tab in FloatingTabBar.defaultTabs) {
         expect(
           tabRect(tester, tab).height,
           greaterThanOrEqualTo(48),

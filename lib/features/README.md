@@ -69,6 +69,7 @@ bevor jemand in `library` baut, siehe ADR-006.
 | `creator` | Fakt einreichen, Kategorie-Vorschlag, Foto-Upload, Wikipedia-Suche | `facts` besitzt veröffentlichten Inhalt, die Erzeugungs-Pipeline gilt laut Domain-Map als externes System. Nutzer-Einreichung ist ein eigener Arbeitsablauf mit eigenem Zustand. |
 | `editorial` | Eingereichte Geschichten lesen, zurückgeben, freigeben; die zehn Sekunden Rückgängig, die halbe Arbeit am Gerät | Liest dieselben Einreichungen wie `creator`, aber mit den Rechten der Redaktion und eigenen Abläufen. Kommentare prüft weiter `comments`. Verdrahtet in `lib/app/editorial/` (P141). |
 | `walk` | „Losspazieren“ (P147): wann sich eine Geschichte meldet, das eine Ziel, die Ruhe, die Liste des Tages, das Ende | Eigener Zustand, der ohne Karte und Oberfläche weiterläuft, wenn das Handy gesperrt ist. `discovery` gehört die Karte, `tours` die Route mit festen Stopps. Heute nur die Domäne, noch an nichts angeschlossen; die Abnahme durch Dairen steht aus. |
+| `discover_home` | Die Seite „Entdecken“ (E20): Bühne, Zeile für Neues, Reihen, wann neu gemischt wird | `discovery` gehört die Karte und alles darauf. Die Seite zeigt Verweise aus mehreren Features und besitzt keinen ihrer Inhalte. Verdrahtet in `lib/app/discover/`, hinter dem Schalter `discover`; Inhalt ist noch Beispielinhalt. |
 
 ## Was bewusst kein Feature ist
 

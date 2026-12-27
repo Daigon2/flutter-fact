@@ -119,6 +119,8 @@ void main() {
       '/collection',
       '/challenges',
       '/profile',
+      // E20: hinten angehängt, in der Leiste vorn.
+      '/discover',
     ]);
   });
 

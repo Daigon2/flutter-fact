@@ -151,6 +151,19 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   - **Arbeitsweise:** Claude bewertet eine Idee erst und sagt, ob sie sinnvoll ist, bevor er sie umsetzt.
   Noch offen: Reiter „Spielen“ (Tendenz: zurückholen, J397), eines oder zwei Hör-Formate (J400), die Fragen zur
   Startseite (J398).
+- E21 (Janek, 27.12.2026 nachts): **Entdecken, die Einzelheiten.** Oben steht eine Bühne zum Wischen mit
+  höchstens fünf Karten verschiedener Art (Geschichte des Tages, Ratefrage, Tour, Thema, andere Stadt), vorn
+  bei jedem Öffnen eine andere Art („wie die Story bei Instagram“). Darunter eine schmale Zeile für Neues,
+  höchstens eine, an den meisten Tagen leer; Rang: Einladung zur Rallye, „Dein Tag gestern“, neue Tour oder
+  Stadt, „Damals und heute“ in der Nähe, Medaille. Die Rangliste steht dort nicht. Die Seite endet nach den
+  Städten mit einer Tür in den Feed der Geschichten und Rätsel (P22), der über alle Städte geht; eine endlose
+  Liste auf der Seite selbst gibt es nicht. „Dein Tag“: auch Vorbeigekommenes, nur auf dem Gerät, ohne
+  Uhrzeiten. Hören: Es bleiben zwei Dinge, das Stück zu einem Thema oder Viertel und die Tour; die Wörter sind
+  noch offen (Vorschlag „Einführung“ und „Tour“, J400). Auf der Entscheidungsseite freigegeben: das Paket
+  `flutter_local_notifications` für lokale Meldungen, und `just_audio`, `audio_service`, `audio_session` als
+  Vorschlag an Dairen. Baufreigabe für den Reiter hinter einem Schalter: „Damit soll die heute Nacht anfangen.“
+  Neue Idee, noch im Refinement: ein fertiges Hörstück je Ort, aus dem Touren, Losspazieren und eigene Routen
+  zusammengesetzt werden (löst die Frage J399, weil nichts live erzeugt wird).
 - **Richtung in Klärung** (Janek, 25.12.2026, mittags): FACT soll wie Komoot aufgebaut sein, für Tourismus. Lesen und
   hören geht überall, auch zu Hause, einsammeln nur vor Ort. Erst München, dann andere Städte. Bis eine Skizze
   freigegeben ist, beginnt kein neuer Bildschirm, auch nicht für P147, P150 und P155.
@@ -260,6 +273,14 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   (Schnitzeljagd, Rallye, Rätsel am Ort, Geschichte des Tages, Medaillen, Rangliste) und was geplant ist („Dein
   Tag“, „Damals und heute“), bekommt entweder einen festen Platz, einen Platz mit Anlass oder bleibt bewusst
   draußen (Coins, Kommentare, Einstellungen). *Fertig, wenn* Janek gewählt hat und die Regeln als Tests stehen.
+- [x] **P167 Reiter „Entdecken“, Schritt 1 (E20, E21).** Hinter dem Schalter `discover`, ab Werk aus. Mit ihm
+  steht „Entdecken“ in der Leiste ganz links (Route `/discover`, ohne ihn Umleitung zur Karte). Neues Feature
+  `discover_home`: Bühne mit höchstens fünf gemischten Karten, neu gemischt nach 30 Minuten Pause, an einem
+  neuen Tag oder von Hand; Zeile für Neues mit Rangfolge; Reihen Weiter, Themen, Viertel, Touren, Zum Reinlesen,
+  Rätsel und Spiele, Städte; Dauerwahl ab sechs Touren. Der Inhalt ist Beispielinhalt, die Tabellen gibt es
+  noch nicht. Antippen führt nur bei Geschichte des Tages und Ratefrage weiter (`/daily`). Offen: J402.
+- [ ] **P168 Reiter „Entdecken“, Schritt 2.** Ziele für Tour, Thema, Viertel und Stadt, die Tür in den Feed am
+  Ende, echter Inhalt statt Beispielinhalt (braucht Tabellen, Vorschlag an Dairen), Wortlaute (J402).
 - [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
   Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
   Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):
