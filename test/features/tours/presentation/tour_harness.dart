@@ -18,13 +18,18 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/generated/highlights.g.dart';
+import 'package:fact_app/features/tours/application/tour_content_providers.dart';
 import 'package:fact_app/features/tours/application/tour_highlights.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_start_spots.dart';
 import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/data/key_value_active_tour_store.dart';
+import 'package:fact_app/features/tours/domain/entities/themed_tour_route.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_start_spot.dart';
+import 'package:fact_app/features/tours/domain/tour_content_repository.dart';
 import 'package:fact_app/features/tours/presentation/tour_overlay.dart';
 import 'package:fact_app/features/tours/presentation/tour_pin.dart';
 import 'package:fact_app/features/tours/presentation/tour_underway.dart';
@@ -61,6 +66,9 @@ class TourHarness {
 
   /// Die bestätigten Highlight-Orte. Ohne sie fehlt das Feld.
   List<TourHighlightRecord> highlights = const <TourHighlightRecord>[];
+
+  /// Die Startpunkte vom Server, sonst gelten die mitgelieferten.
+  Future<List<TourStartSpot>> Function()? servedSpots;
 
   /// Wer echte Fußwege kennt, sonst niemand.
   FakeTourWalks? walks;
@@ -171,6 +179,10 @@ class TourHarness {
             ],
           ),
           tourHighlightRecordsProvider.overrideWithValue(highlights),
+          tourContentRepositoryProvider.overrideWithValue(switch (servedSpots) {
+            null => bundledTourContent,
+            final spots => _ServedContent(spots),
+          }),
           askTourWalkProvider.overrideWithValue(walks?.ask),
           positionCityProvider.overrideWithValue(city),
           currentCityProvider.overrideWithValue(null),
@@ -236,6 +248,19 @@ class TourHarness {
     }
     await tester.pump(const Duration(milliseconds: 500));
   }
+}
+
+class _ServedContent implements TourContentRepository {
+  const _ServedContent(this._spots);
+
+  final Future<List<TourStartSpot>> Function() _spots;
+
+  @override
+  Future<List<TourStartSpot>> startSpots(String citySlug) => _spots();
+
+  @override
+  Future<List<ThemedTourRoute>> themedRoutes(String citySlug) async =>
+      const <ThemedTourRoute>[];
 }
 
 /// Eine Suche, deren Antworten der Test einzeln gibt.

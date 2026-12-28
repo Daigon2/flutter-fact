@@ -23,6 +23,7 @@ import 'package:fact_app/features/progression/data/supabase_medal_repository.dar
 import 'package:fact_app/features/progression/data/supabase_progress_repository.dart';
 import 'package:fact_app/features/progression/data/supabase_showcase_repository.dart';
 import 'package:fact_app/features/puzzles/data/repositories/supabase_puzzle_repository.dart';
+import 'package:fact_app/features/tours/data/supabase_tour_content_repository.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -89,6 +90,8 @@ class Device {
       SupabaseLeaderboardRepository(client, diagnostics: diagnostics);
   late final SupabaseModerationRepository moderation =
       SupabaseModerationRepository(client, diagnostics: diagnostics);
+  late final SupabaseTourContentRepository tourContent =
+      SupabaseTourContentRepository(client, diagnostics: diagnostics);
   late final SupabaseSubmissionRepository submissions =
       SupabaseSubmissionRepository(client);
 

@@ -168,8 +168,8 @@ void main() {
   });
 }
 
-/// Erzeugt aus der PWA, die den geraden schreibt. `TourStartSpot.nameIn` setzt
-/// den typografischen ein.
+/// Erzeugt aus der PWA, die den geraden schreibt. `tour_start_spots.dart` setzt
+/// beim Lesen den typografischen ein.
 const String _straightAtSource =
     'lib/features/tours/application/generated/tour_starts.g.dart';
 

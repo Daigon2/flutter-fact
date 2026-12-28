@@ -338,11 +338,11 @@ es bei Kontolöschung und Blockieren auf dem Server nichts Neues zu tun.
 **Vorhanden:** `app.cities`, `city_texts`, `facts`, `categories`, `genres`, `private.app_languages()`,
 `private.command_receipts`, `private.audit_log`, das Muster der Redaktionsverträge (P93).
 
-**Vorschlag, nur für Inhalte (D40):**
+**Vorschlag, nur für Inhalte (D40).** Seit dem 24.12.2026 gebaut, was dabei anders wurde, steht in 7c:
 
 | Tabelle | Spalten | Regeln |
 |---|---|---|
-| `app.tour_starts` | `id uuid`, `city_id`, `slug`, `location geography(point,4326)`, `sort_order`, `status`, `version` | `unique(city_id, slug)`, Status `draft/published/archived` |
+| `app.tour_starts` | `id uuid`, `city_id`, `slug`, `location geography(point,4326)`, `sort_order`, `status`, `version` | `slug` eindeutig über alle Städte und unveränderlich, Status `draft/published/archived` |
 | `app.tour_start_texts` | `tour_start_id`, `language_code`, `name` | Schlüssel auf beide, Name 1 bis 60 Zeichen |
 | `app.tour_routes` | `id uuid`, `city_id`, `slug`, `tour_start_id`, `sort_order`, `status`, `version` | wie oben |
 | `app.tour_route_texts` | `route_id`, `language_code`, `name`, `description` | 1 bis 60 und 1 bis 300 Zeichen |
@@ -389,8 +389,8 @@ TourPlan editTour(TourPlan plan, TourEdit edit, Iterable<Fact> facts);
 **Speicher** (`domain/active_tour_store.dart`), Port mit zwei Adaptern: Schlüsselspeicher und
 Arbeitsspeicher, nach `key_value_active_hunt_store.dart`. Inhalt und Regeln in 4b.
 
-**Kein Port für Startpunkte.** Solange es nur die mitgelieferte Liste gibt, wäre er eine leere
-Naht. Er kommt mit D40, wenn der zweite Adapter da ist.
+**Startpunkte und Themenrouten** (`domain/tour_content_repository.dart`), Port mit zwei Adaptern: mitgelieferte
+Liste und Supabase. Siehe 7c.
 
 | Stelle | Wiederverwendet |
 |---|---|
@@ -509,6 +509,33 @@ echter Ortung ist noch nichts davon gelaufen. Es fehlen RG9 und die Handliste.
 | E-482 | N5 verlangte eine Frage, die nie gestellt werden kann | behoben im Plan |
 | E-483 | RG4 ließ verschwundene Stopps still aus dem Vorschlag fallen. Die Vorschau sagt es jetzt | behoben |
 | E-484 | RG4 prüfte Fristen nur beim Start, und eine Ortung hätte die Frage „weitergehen?“ nach 24 Stunden von selbst beantwortet | behoben |
+
+## 7c. Stand nach RG10 und RG11 (24.12.2026)
+
+Beides ist ein Vorschlag, nicht angenommen und nirgends eingespielt: `supabase/migrations/20261223170000_tour_content.sql`, Text für
+Dairen in `p125-vorschlag-themenrouten.md`. Die Fälle R1 und R3 bis R6 prüft `99_themenrouten.test.sql`, W1 bis W4
+`walking-route-test.ts` (seit P142 in `main`). R2 braucht die Oberfläche.
+
+**Was die App jetzt kann.** Startpunkte kommen vom Server, sobald er für die Stadt welche hat, und ersetzen dann die mitgelieferten ganz:
+in der Frage „Wo geht’s los?“, in der Suche und in der Übersicht. Lädt er noch, fällt er aus oder hat er keine, bleibt die mitgelieferte
+Liste. Gefragt wird, sobald das Blatt aufgeht. Antwortet er erst, wenn die Frage schon offen ist, bleiben ihre Zeilen bis zum nächsten Öffnen
+stehen (E-525). Ohne Schalter `walking-tour` fragt niemand.
+
+**Anders als geplant**
+
+- **Die Kennung gilt über alle Städte und bleibt.** Ein gespeicherter Rundgang merkt sich nur sie.
+- **Kein Symbolfeld.** Der erste Entwurf hatte ein Emoji je Startpunkt. Seit Janek eigene Zeichen will (J187, P140), gibt die App
+  Startpunkten und Routen ihr Zeichen selbst.
+- **Veröffentlichtes lässt sich ändern** und ist danach wieder Entwurf. Eine Route hat niemand gesammelt, sie muss nicht unveränderlich sein.
+- **Ein Startpunkt mit veröffentlichter Route lässt sich nicht archivieren.** Sonst verschwände die Route mit, und keiner merkte es.
+- **`get_editor_tour_content`** zeigt der Redaktion auch, welche Route die App nicht mehr bekommt.
+- **W2 ergibt `too_far` (422) statt 400.** Denselben Grund beantwortet die Function heute schon so.
+- **Der Rückweg zum Start geht mit vier Stellen hinaus**, wie der Start. Mit fünf verriete das Ende, was der Anfang verschweigt (E-603).
+
+**Themenrouten** liest die App über `TourContentRepository.themedRoutes`, gezeigt werden sie nirgends. Ihre Oberfläche kommt nach einer
+neuen Skizze (E10). Die Regeln stehen fest: Gesammelte Stopps fallen weg, die Reihenfolge der Redaktion bleibt, und hat jemand einen
+geänderten Vorschlag offen, wird vorher gefragt (K12). Für „Diese Route kennst du schon“ (R2) fehlt der Text auf Deutsch und Englisch.
+Ein erster Bau dieser Regeln für das alte Blatt steht in Commit `ed9c466f`.
 
 ## 8. Harte Fragen an den Entwurf
 **Produkt: Anfangs gibt es wenige Fakten. Fällt das nicht auseinander?** Es wird enger. Mit den
