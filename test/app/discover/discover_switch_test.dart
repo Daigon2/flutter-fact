@@ -16,9 +16,11 @@ import 'package:fact_app/features/discover_home/application/discover_providers.d
 import 'package:fact_app/features/discover_home/data/key_value_discover_mix_store.dart';
 import 'package:fact_app/features/discover_home/data/sample_discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
+import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_news_line.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_row.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_stage.dart';
@@ -287,9 +289,8 @@ void main() {
       expect(find.byType(DailyPage), findsOneWidget);
     });
 
-    testWidgets('führt auch die Ratefrage auf /daily, die Tour nirgendwohin', (
-      tester,
-    ) async {
+    testWidgets('führt auch die Ratefrage auf /daily, die Tour auf ihre '
+        'Seite', (tester) async {
       // Mischung 2: die Tour steht vorn.
       store = InMemoryDiscoverMixStore(DiscoverMix(number: 2, seenAt: now));
       await pumpApp(tester);
@@ -298,7 +299,7 @@ void main() {
       await tester.tap(find.byKey(DiscoverStage.cardKey('tour')));
       await tester.pumpAndSettle();
       expect(find.byType(DailyPage), findsNothing);
-      expect(find.byType(DiscoverPage), findsOneWidget);
+      expect(find.byType(DiscoverTourPage), findsOneWidget);
 
       store = InMemoryDiscoverMixStore();
       await tester.pumpWidget(const SizedBox.shrink());
@@ -513,4 +514,22 @@ final class _FixedRepository implements DiscoverRepository {
     required String? citySlug,
     required String languageCode,
   }) async => content;
+
+  @override
+  Future<TourDetail?> loadTour(
+    String id, {
+    required String languageCode,
+  }) async => null;
+
+  @override
+  Future<TopicDetail?> loadTopic(
+    String id, {
+    required String languageCode,
+  }) async => null;
+
+  @override
+  Future<TopicDetail?> loadDistrict(
+    String id, {
+    required String languageCode,
+  }) async => null;
 }

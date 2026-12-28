@@ -21,6 +21,7 @@ In this order. Everything below this section is detail and background.
 | 7 | Nothing to deploy: `walking-route` (with the field `stops`) and `place-search` are live since 24.12.2026. The value of `ORS_API_KEY` still has to be corrected, Janek does that | until then the app shows the straight line instead of the footpath | done, except the key |
 | 8 | Look over the migrations you have not reviewed, run the advisors, close PR #97 | they are live since 23.12.2026; fixes only as new files | "Update 23.12.2026" |
 | 9 | **D132** (26.12.2026): sign off or change a proposed table for "small places" on the map. Proposal only, nothing is live, no migration written | the app cannot show them without a table | "Coming up for your sign-off: small places" |
+| 10 | **D133** (28.12.2026): sign off or change the proposed tables for the Discover tab (tours, themes, quarters). Proposal only, nothing is live, no migration written. Eight decisions with a recommendation each | until then the tab shows sample content | `docs/handover/discover-content-proposal.md` |
 
 Can wait until after launch: D36 (P106) and D37. Janek answered his part of D36: a city reaches 100 km, same country only (J95).
 
@@ -679,9 +680,11 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
 
 - The Discover tab exists behind the switch `discover` (off by default) with sample content only. Nothing
   for you to do yet.
-- Coming as a proposal, not built: tables for themes, quarters, tours and the mixed stage on top, and a new
-  repository contract `DiscoverRepository` in `lib/features/discover_home/domain/`. Please look at the
-  contract when you have time; it is a new public contract and needs your blessing before real data.
+- Update 28.12.2026: the proposal for the tables is written, `docs/handover/discover-content-proposal.md` (D133).
+  It extends our open draft PR #127 (P125) instead of adding a second tour model, names the existing `city_zones` for
+  quarters, and adds only themes. The stage and the news line need no table.
+- The repository contract `DiscoverRepository` in `lib/features/discover_home/domain/` is new and public. Please
+  look at it together with the tables; it needs your blessing before real data.
 - New key on the device: `fact_discover_mix` (a counter and a timestamp, no personal data).
 - Janek approved the package `flutter_local_notifications` (local notifications). He wants `just_audio`,
   `audio_service` and `audio_session` (audio while the phone is locked) as a proposal to you: yes or no?

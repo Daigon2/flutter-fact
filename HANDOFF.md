@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 27.12.2026 nachts (P167, E21), davor 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 28.12.2026 nachts (P168), davor 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,6 +112,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 28.12.2026 nachts, Reiter „Entdecken“, Schritt 2 (P168, E-1024)
+
+Jede Karte führt jetzt irgendwohin: Tourseite, Themen- und Viertelseite, Städte, Spiele, am Ende die Tür in den
+Feed. Alles hinter `discover`, mit Beispielinhalt. Der Vorschlag für die Tabellen liegt bei Dairen (D133).
+**Überraschend:** go_router 18 erkennt unser `MaterialApp` nicht. Alle Seiten ohne eigenen Übergang springen
+deshalb ohne Bewegung auf und lassen sich auf dem iPhone nicht zurückwischen, seit Monaten unbemerkt. Und der
+vorhandene Rundgang taugt nicht für fertige Touren, weil er immer am Start endet. **Als Nächstes:** P169.
+
 ### 27.12.2026 nachts, Reiter „Entdecken“, Schritt 1 (P167, E21)
 
 Hinter dem Schalter `discover` (ab Werk aus) steht „Entdecken“ links in der Leiste: Bühne, Zeile für Neues und
@@ -138,11 +146,3 @@ zuerst“, der kleinste Umbau an der Navigation ist damit der heikelste an den G
 Urteil vom Vortag um (8 zu 3 für Karte zuerst statt 7 zu 2 für Zwei Reiter): Es hing daran, welchen Aufbau sie
 zuerst sahen und wie viele Bilder es gab. Im Münchner Bestand der kleinen Orte stecken vier Ereignisse, gefunden
 beim Ansehen eines Bilds. **Als Nächstes:** Janeks Wahl, dann der Bau hinter einem Schalter.
-
-### 26.12.2026 nachmittags, kleine Orte für ganz Deutschland (P159, P163, E19, E-1022)
-
-München ist abgeschlossen (1.059 Orte, deutsch und englisch), dazu liegt eine erste Tranche Umland vor, alles
-außerhalb des Repos. **Überraschend:** Bekannte Orte fielen durch die Auswahlregel, gefunden erst durch Janeks
-Nachfrage. Erfundene Testleser lehnen den Namen „Notiz“ ab und hielten eine Münchner Geschichte auf der Seite
-einer fremden Stadt für einen Fehler. Die erste Kostenschätzung für Deutschland war um etwa das Dreifache zu niedrig.
-**Als Nächstes:** J384 bis J393.

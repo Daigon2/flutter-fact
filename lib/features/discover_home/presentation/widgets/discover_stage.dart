@@ -45,7 +45,7 @@ class DiscoverStage extends ConsumerStatefulWidget {
   const DiscoverStage({
     required this.cards,
     required this.pictureOf,
-    required this.onOpenDaily,
+    required this.onOpen,
     super.key,
   });
 
@@ -55,8 +55,8 @@ class DiscoverStage extends ConsumerStatefulWidget {
   /// Die Bilder.
   final DiscoverPictureOf pictureOf;
 
-  /// Geschichte des Tages und Ratefrage.
-  final VoidCallback onOpenDaily;
+  /// Öffnet das Ziel einer Karte.
+  final ValueChanged<DiscoverTarget> onOpen;
 
   /// Kennung der Karte [id], für Tests.
   static Key cardKey(String id) => Key('discover-stage-$id');
@@ -106,13 +106,9 @@ class _DiscoverStageState extends ConsumerState<DiscoverStage> {
                     final String id => widget.pictureOf(id),
                     null => null,
                   },
-                  onTap: switch (card.kind) {
-                    StageKind.dailyStory ||
-                    StageKind.guessQuestion => widget.onOpenDaily,
-                    // Ohne Ziel in Schritt 1.
-                    StageKind.tour ||
-                    StageKind.theme ||
-                    StageKind.otherCity => null,
+                  onTap: switch (card.target) {
+                    final DiscoverTarget target => () => widget.onOpen(target),
+                    null => null,
                   },
                 ),
               );
@@ -256,7 +252,8 @@ class _StageTile extends ConsumerWidget {
                 ),
               ),
             ),
-          if (credit != null) Positioned(top: 0, right: 0, child: credit),
+          if (credit != null)
+            Align(alignment: Alignment.topRight, child: credit),
         ],
       ),
     );

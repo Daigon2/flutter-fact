@@ -1324,6 +1324,17 @@ der Dauerwahl sind bis 60 Minuten, bis 120 Minuten und darüber. (5) Der Reiter 
 Gerät. Offen für Schritt 2: Der Beispielinhalt beachtet die Stadt nicht, und die Beispielkarte der Bühne öffnet
 die echte Geschichte des Tages, die anders heißt.
 
+### J403 Entdecken, Schritt 2: was beim Bau entschieden wurde (P168)
+Nach Empfehlung gesetzt, Janek kann jeden Punkt ändern: (1) Auf der Tourseite stehen die Halte als Namen, nicht
+antippbar, mit der Zeile „Jede Geschichte geht am Ort auf.“ (2) Einen Knopf „Tour starten“ gibt es erst, wenn die
+App eine fertige Tour gehen kann (P170). (3) Oben steht das Bild. Eine Karte mit der Linie kommt, wenn es echte
+Halte mit Koordinaten gibt. (4) Die Tür am Ende heißt „Weiterstöbern“, darunter „Geschichten und Rätsel aus allen
+Städten“. (5) Ein Tipp auf eine andere Stadt bewegt die Karte dorthin, wie in der Stadtübersicht. Eine eigene
+Stadtseite gibt es nicht. (6) Der Abschnitt zum Anhören fehlt, weil es noch keinen Ton gibt. (7) Kacheln
+zeigen ein Bild, ohne Nachweis auf der Kachel: Er steht auf der Seite dahinter und unter „Bildnachweise“ im
+Profil. Fehlt nur einem Eintrag der Reihe das Bild, steht dort ein brauner Verlauf. **Empfehlung:** so lassen bis
+zur Ansicht am Gerät.
+
 ### J399 Persönlicher Stadtführer, der live erzeugt wird? (P166, Backlog)
 Janeks Idee: eine eigene Route bauen, auf Start drücken, und ein Sprachmodell erzählt aus unseren Fakten, mit
 erzeugter Stimme, für jeden Nutzer neu. Das widerspricht der Festlegung vom 25.12. („keine live erzeugten Texte“)

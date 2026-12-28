@@ -118,7 +118,10 @@ import 'package:fact_app/features/creator/presentation/widgets/my_stories_sectio
 import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
+import 'package:fact_app/features/discover_home/domain/discover_content.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
+import 'package:fact_app/features/discover_home/presentation/pages/discover_topic_page.dart';
+import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
@@ -242,7 +245,14 @@ part 'app_routes.g.dart';
     ),
     TypedStatefulShellBranch<DiscoverBranch>(
       routes: <TypedRoute<RouteData>>[
-        TypedGoRoute<DiscoverRoute>(path: '/discover'),
+        TypedGoRoute<DiscoverRoute>(
+          path: '/discover',
+          routes: <TypedRoute<RouteData>>[
+            TypedGoRoute<DiscoverTourRoute>(path: 'tour/:id'),
+            TypedGoRoute<DiscoverTopicRoute>(path: 'topic/:id'),
+            TypedGoRoute<DiscoverDistrictRoute>(path: 'district/:id'),
+          ],
+        ),
       ],
     ),
   ],
@@ -364,13 +374,9 @@ class DiscoverRoute extends GoRouteData with $DiscoverRoute {
           overviewRequests: overviewRequests,
           citySlug: city?.slug,
           cityName: city?.nameIn(language),
-          // Die Stadtwahl fliegt die Karte, also dorthin.
-          onOpenCities: () => unawaited(() async {
-            if (await openCityOverview(context, ref) && context.mounted) {
-              const MapRoute().go(context);
-            }
-          }()),
-          onOpenDaily: () => unawaited(const DailyRoute().push<void>(context)),
+          onOpenCities: () => unawaited(openCitiesFromDiscover(context, ref)),
+          onOpen: (DiscoverTarget target) =>
+              openDiscoverTarget(context, ref, target),
           pictureOf: discoverPictureOf,
           hasGames: ref.watch(playIsOnProvider),
           blockedNews: blockedDiscoverNews(ref.watch(newFeaturesProvider)),
@@ -379,6 +385,114 @@ class DiscoverRoute extends GoRouteData with $DiscoverRoute {
     ),
   ).inColumn(maxWidth: PageColumn.tiles);
 }
+
+/// Zurück von einer Detailseite; ohne Stapel nach „Entdecken“.
+void _closeDiscoverDetail(BuildContext context) =>
+    context.canPop() ? context.pop() : const DiscoverRoute().go(context);
+
+/// P168: eine Geschichte von „Entdecken“. Aus der Ferne steht dort nur der
+/// erste Absatz, solange sie nicht gesammelt ist (`_canReadAll`).
+void openDiscoverStory(BuildContext context, int factId) =>
+    FactRoute(factId: factId).go(context);
+
+/// Eine Seite, die man auf iOS vom linken Rand zurückwischen kann. go_router
+/// erkennt unser `MaterialApp` nicht und baut sonst eine Seite ohne Übergang,
+/// deshalb steht sie hier wie bei der Shell ausdrücklich.
+MaterialPage<void> _swipeablePage(GoRouterState state, Widget child) =>
+    MaterialPage<void>(
+      key: state.pageKey,
+      name: state.name ?? state.path,
+      restorationId: state.pageKey.value,
+      child: child,
+    );
+
+/// Eine Tour, `/discover/tour/:id` (P168). Im Zweig von „Entdecken“, damit die
+/// Leiste unten stehen bleibt.
+class DiscoverTourRoute extends GoRouteData with $DiscoverTourRoute {
+  /// Die Tour [id].
+  const DiscoverTourRoute({required this.id});
+
+  /// Die Kennung der Tour.
+  final String id;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.discover);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _swipeablePage(state, build(context, state));
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => Consumer(
+    builder: (BuildContext context, WidgetRef ref, Widget? child) =>
+        DiscoverTourPage(
+          key: ValueKey<String>(id),
+          id: id,
+          onClose: () => _closeDiscoverDetail(context),
+          onOpen: (DiscoverTarget target) =>
+              openDiscoverTarget(context, ref, target),
+          pictureOf: discoverPictureOf,
+          hasGames: ref.watch(playIsOnProvider),
+        ),
+  ).inColumn(maxWidth: PageColumn.tiles);
+}
+
+/// Ein Thema, `/discover/topic/:id` (P168).
+class DiscoverTopicRoute extends GoRouteData with $DiscoverTopicRoute {
+  /// Das Thema [id].
+  const DiscoverTopicRoute({required this.id});
+
+  /// Die Kennung des Themas.
+  final String id;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.discover);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _swipeablePage(state, build(context, state));
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      _topicPage(id, isDistrict: false);
+}
+
+/// Ein Viertel, `/discover/district/:id` (P168).
+class DiscoverDistrictRoute extends GoRouteData with $DiscoverDistrictRoute {
+  /// Das Viertel [id].
+  const DiscoverDistrictRoute({required this.id});
+
+  /// Die Kennung des Viertels.
+  final String id;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.discover);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _swipeablePage(state, build(context, state));
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      _topicPage(id, isDistrict: true);
+}
+
+Widget _topicPage(String id, {required bool isDistrict}) => Consumer(
+  builder: (BuildContext context, WidgetRef ref, Widget? child) =>
+      DiscoverTopicPage(
+        key: ValueKey<String>(id),
+        id: id,
+        isDistrict: isDistrict,
+        onClose: () => _closeDiscoverDetail(context),
+        onOpen: (DiscoverTarget target) =>
+            openDiscoverTarget(context, ref, target),
+        pictureOf: discoverPictureOf,
+        hasGames: ref.watch(playIsOnProvider),
+      ),
+).inColumn(maxWidth: PageColumn.tiles);
 
 /// Wurzelseite des Karten-Tabs.
 class MapRoute extends GoRouteData with $MapRoute {

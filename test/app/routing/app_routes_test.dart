@@ -373,11 +373,11 @@ void main() {
       // importiert (Regel 27).
       //
       // Der Test nagelt drei Dinge fest: außerhalb von `app_routes.dart` ruft
-      // niemand `FactRoute(`; in `app_routes.dart` stehen genau die fünf
+      // niemand `FactRoute(`; in `app_routes.dart` stehen genau die sechs
       // bekannten Aufrufe, der Sammelweg über `onOpenFact`, das Gemerkte aus
       // dem Reisebuch (`_openSaved`, J40), „Meine Kommentare“ (P129d), der
-      // Rückweg aus F2 und die Runde mit Freunden (P126); und `onOpenFact` wird weiter aus
-      // dem Sammelweg der Karte (`_onOpenFact`) gerufen. Gezählt wird je Ort
+      // Rückweg aus F2, die Runde mit Freunden (P126) und „Entdecken“ (P168); und
+      // `onOpenFact` wird weiter aus dem Sammelweg der Karte (`_onOpenFact`) gerufen. Gezählt wird je Ort
       // und nicht insgesamt: eine Prüfung auf „höchstens zwei" bliebe grün,
       // wenn einer woanders läge und der Sammelweg seinen verloren hätte.
       //
@@ -413,6 +413,9 @@ void main() {
 
       expect(callers, isEmpty);
       expect(routeCalls, <String>[
+        // P168: eine Geschichte von „Entdecken“. Aus der Ferne ebenfalls nur
+        // der erste Absatz.
+        'FactRoute(factId: factId).go(context);',
         // Der Ballon einer offenen Station öffnet ihr Rätsel (E-520).
         'FactRoute(factId: factId).go(context);',
         'FactRoute(factId: fact.id.value).go(context);',

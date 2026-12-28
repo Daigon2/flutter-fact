@@ -4,6 +4,10 @@
 /// Abzugrenzen von `features/discovery`, das gehört zur Karte.
 library;
 
+import 'package:fact_app/features/discover_home/domain/discover_target.dart';
+
+export 'package:fact_app/features/discover_home/domain/discover_target.dart';
+
 /// Die Arten von Karten auf der Bühne. Die Reihenfolge ist die, in der die
 /// vordere Art mit jeder Mischung weiterrückt.
 enum StageKind { dailyStory, guessQuestion, tour, theme, otherCity }
@@ -32,6 +36,7 @@ final class StageCard {
     this.pictureId,
     this.minutes,
     this.storyCount,
+    this.target,
   });
 
   /// Die Kennung innerhalb der Seite.
@@ -39,6 +44,9 @@ final class StageCard {
 
   /// Die Art.
   final StageKind kind;
+
+  /// Wohin ein Tipp führt, `null` ohne.
+  final DiscoverTarget? target;
 
   /// Der Titel in der Sprache der App.
   final String title;
@@ -60,11 +68,12 @@ final class StageCard {
       other.title == title &&
       other.pictureId == pictureId &&
       other.minutes == minutes &&
-      other.storyCount == storyCount;
+      other.storyCount == storyCount &&
+      other.target == target;
 
   @override
   int get hashCode =>
-      Object.hash(id, kind, title, pictureId, minutes, storyCount);
+      Object.hash(id, kind, title, pictureId, minutes, storyCount, target);
 
   @override
   String toString() => 'StageCard($id)';
@@ -73,7 +82,10 @@ final class StageCard {
 /// Ein Anlass für die Zeile für Neues.
 final class NewsItem {
   /// Erzeugt den Anlass.
-  const NewsItem({required this.kind, required this.title});
+  const NewsItem({required this.kind, required this.title, this.target});
+
+  /// Wohin ein Tipp führt, `null` ohne.
+  final DiscoverTarget? target;
 
   /// Die Art.
   final NewsKind kind;
@@ -88,12 +100,20 @@ final class DiscoverItem {
   const DiscoverItem({
     required this.id,
     required this.title,
+    this.pictureId,
     this.minutes,
     this.storyCount,
+    this.target,
   });
 
   /// Die Kennung innerhalb der Seite.
   final String id;
+
+  /// Die Kennung eines mitgelieferten Stadtbilds, `null` ohne.
+  final String? pictureId;
+
+  /// Wohin ein Tipp führt, `null` ohne.
+  final DiscoverTarget? target;
 
   /// Der Titel in der Sprache der App.
   final String title;
