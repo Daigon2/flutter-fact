@@ -4,17 +4,35 @@ import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/chip_label.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
+import 'package:fact_app/core/widgets/picture_over_gradient.dart';
+import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
 import 'package:fact_app/features/discover_home/domain/page_rules.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_entry_row.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Eine Reihe: Überschrift und eine waagrechte Liste. Bei den Touren kommt ab
-/// sechs die Wahl nach Dauer dazu. Die Einträge haben in Schritt 1 kein Ziel.
+/// sechs die Wahl nach Dauer dazu.
 class DiscoverRow extends ConsumerStatefulWidget {
   /// Erzeugt die Reihe.
-  const DiscoverRow({required this.kind, required this.items, super.key});
+  const DiscoverRow({
+    required this.kind,
+    required this.items,
+    required this.pictureOf,
+    required this.onOpen,
+    super.key,
+  });
+
+  /// Die mitgelieferten Bilder.
+  final DiscoverPictureOf pictureOf;
+
+  /// Öffnet das Ziel eines Eintrags.
+  final ValueChanged<DiscoverTarget> onOpen;
+
+  /// Kennung des Eintrags [id], für Tests.
+  static Key tileKey(String id) => Key('discover-tile-$id');
 
   /// Welche Reihe.
   final DiscoverRowKind kind;
@@ -36,7 +54,6 @@ class _DiscoverRowState extends ConsumerState<DiscoverRow> {
   @override
   Widget build(BuildContext context) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final FactColors colors = context.factColors;
     final bool offersChoice =
         widget.kind == DiscoverRowKind.tours &&
         offersLengthChoice(widget.items.length);
@@ -48,22 +65,13 @@ class _DiscoverRowState extends ConsumerState<DiscoverRow> {
                 TourLength.ofMinutes(item.minutes!) == _length))
           item,
     ];
+    final bool hasPictures = widget.items.any(
+      (DiscoverItem item) => item.pictureId != null,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
-          child: Semantics(
-            header: true,
-            child: Text(
-              _title(strings),
-              style: FactTypography.emphasis.copyWith(
-                fontSize: 20,
-                color: colors.ink,
-              ),
-            ),
-          ),
-        ),
+        DiscoverHeading(_title(strings)),
         if (offersChoice)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -92,7 +100,13 @@ class _DiscoverRowState extends ConsumerState<DiscoverRow> {
                 for (final DiscoverItem item in shown)
                   Padding(
                     padding: const EdgeInsets.only(right: 10),
-                    child: _Tile(item: item),
+                    child: _Tile(
+                      key: DiscoverRow.tileKey(item.id),
+                      item: item,
+                      pictureOf: widget.pictureOf,
+                      hasPictures: hasPictures,
+                      onOpen: widget.onOpen,
+                    ),
                   ),
               ],
             ),
@@ -128,9 +142,21 @@ class _DiscoverRowState extends ConsumerState<DiscoverRow> {
 }
 
 class _Tile extends ConsumerWidget {
-  const _Tile({required this.item});
+  const _Tile({
+    required this.item,
+    required this.pictureOf,
+    required this.hasPictures,
+    required this.onOpen,
+    super.key,
+  });
 
   final DiscoverItem item;
+  final DiscoverPictureOf pictureOf;
+
+  /// Ob die Reihe Bilder hat. Ein Eintrag ohne eigenes zeigt dann den
+  /// Verlauf, damit die Titel auf einer Höhe stehen.
+  final bool hasPictures;
+  final ValueChanged<DiscoverTarget> onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -144,21 +170,35 @@ class _Tile extends ConsumerWidget {
     // Mit großer Schrift wird die Kachel breiter, damit Wörter ganz bleiben.
     final double width = (MediaQuery.textScalerOf(context).scale(16) * 10.5)
         .clamp(168, MediaQuery.sizeOf(context).width - 48);
-    return MergeSemantics(
-      child: Container(
-        width: width,
-        constraints: const BoxConstraints(minHeight: 92),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border.all(color: colors.border),
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            KeepWordsWhole(
+    final Widget box = Container(
+      width: width,
+      constraints: const BoxConstraints(minHeight: 92),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.border),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // Ohne Schild: der Nachweis steht auf der Seite dahinter und in
+          // „Bildnachweise“ im Profil.
+          if (hasPictures)
+            SizedBox(
+              height: 104,
+              child: PictureOverGradient(
+                start: const Color(0xFF3B2A1E),
+                end: const Color(0xFF8A6A4A),
+                asset: switch (item.pictureId) {
+                  final String id => pictureOf(id)?.asset,
+                  null => null,
+                },
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: KeepWordsWhole(
               child: Text(
                 item.title,
                 style: FactTypography.heading.copyWith(
@@ -168,20 +208,40 @@ class _Tile extends ConsumerWidget {
                 ),
               ),
             ),
-            if (meta != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  meta,
-                  style: FactTypography.mono.copyWith(
-                    fontSize: 11,
-                    color: colors.ink3Text,
-                  ),
+          ),
+          const Spacer(),
+          if (meta == null)
+            const SizedBox(height: 12)
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              child: Text(
+                meta,
+                style: FactTypography.mono.copyWith(
+                  fontSize: 11,
+                  color: colors.ink3Text,
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
+    final VoidCallback? onTap = switch (item.target) {
+      final DiscoverTarget target => () => onOpen(target),
+      null => null,
+    };
+    // Ohne Ziel weder antippbar noch als Knopf vorgelesen.
+    return onTap == null
+        ? MergeSemantics(child: box)
+        : MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: TapArea(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: box,
+              ),
+            ),
+          );
   }
 }

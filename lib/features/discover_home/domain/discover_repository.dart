@@ -3,6 +3,7 @@
 library;
 
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
 
 /// Woher der Inhalt kommt.
@@ -13,6 +14,15 @@ abstract interface class DiscoverRepository {
     required String? citySlug,
     required String languageCode,
   });
+
+  /// Die Tour [id], `null`, wenn es sie nicht gibt.
+  Future<TourDetail?> loadTour(String id, {required String languageCode});
+
+  /// Das Thema [id], `null`, wenn es es nicht gibt.
+  Future<TopicDetail?> loadTopic(String id, {required String languageCode});
+
+  /// Das Viertel [id], `null`, wenn es es nicht gibt.
+  Future<TopicDetail?> loadDistrict(String id, {required String languageCode});
 }
 
 /// Der untätige Standard: nichts zu zeigen.
@@ -26,6 +36,24 @@ final class _NoDiscoverRepository implements DiscoverRepository {
     required String? citySlug,
     required String languageCode,
   }) async => DiscoverContent();
+
+  @override
+  Future<TourDetail?> loadTour(
+    String id, {
+    required String languageCode,
+  }) async => null;
+
+  @override
+  Future<TopicDetail?> loadTopic(
+    String id, {
+    required String languageCode,
+  }) async => null;
+
+  @override
+  Future<TopicDetail?> loadDistrict(
+    String id, {
+    required String languageCode,
+  }) async => null;
 }
 
 /// Merkt die Mischung am Gerät, damit kurzes Schließen nichts ändert.

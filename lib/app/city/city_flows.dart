@@ -27,19 +27,24 @@ Future<bool> openCityOverview(BuildContext context, WidgetRef ref) async {
     case null:
       return false;
     case CityFlightChoice(:final City city):
-      final CityPoint? center = city.center;
-      if (center != null) {
-        flights.toPlace(
-          MapPosition(latitude: center.latitude, longitude: center.longitude),
-        );
-      }
-      return center != null;
+      return flyToCity(flights, city);
     case CityIntroChoice(:final City city):
       if (context.mounted) {
         return openCityIntro(context, ref, city);
       }
       return false;
   }
+}
+
+/// Bestellt den Flug zur Mitte von [city]. `false`, wenn keine gepflegt ist.
+bool flyToCity(MapFlightRequestNotifier flights, City city) {
+  final CityPoint? center = city.center;
+  if (center != null) {
+    flights.toPlace(
+      MapPosition(latitude: center.latitude, longitude: center.longitude),
+    );
+  }
+  return center != null;
 }
 
 /// Öffnet das Stadt-Intro und fliegt danach zum gewählten Fakt.

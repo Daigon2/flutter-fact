@@ -279,8 +279,23 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   neuen Tag oder von Hand; Zeile für Neues mit Rangfolge; Reihen Weiter, Themen, Viertel, Touren, Zum Reinlesen,
   Rätsel und Spiele, Städte; Dauerwahl ab sechs Touren. Der Inhalt ist Beispielinhalt, die Tabellen gibt es
   noch nicht. Antippen führt nur bei Geschichte des Tages und Ratefrage weiter (`/daily`). Offen: J402.
-- [ ] **P168 Reiter „Entdecken“, Schritt 2.** Ziele für Tour, Thema, Viertel und Stadt, die Tür in den Feed am
-  Ende, echter Inhalt statt Beispielinhalt (braucht Tabellen, Vorschlag an Dairen), Wortlaute (J402).
+- [x] **P168 Reiter „Entdecken“, Schritt 2.** Weiter hinter dem Schalter `discover`. Tourseite
+  (`/discover/tour/:id`), Themen- und Viertelseite (`/discover/topic/:id`, `/discover/district/:id`), Ziele für
+  Städte, Spiele und die Zeile für Neues, am Ende die Tür „Weiterstöbern“ in den Feed (`/daily`). Jede Seite endet
+  mit zwei oder drei Einträgen verschiedener Art. Inhalt bleibt Beispielinhalt. Auf der Tourseite fehlt „Tour
+  starten“ (P170). Der Vorschlag für die Tabellen liegt bei Dairen (D133,
+  `docs/handover/discover-content-proposal.md`). Offen: J403.
+- [ ] **P169 Zurück per Wischen, überall (Janek, 26.12.2026; E-1024).** Seiten ohne eigenen Übergang haben auf dem
+  iPhone heute gar kein Zurückwischen, weil go_router 18 unser `MaterialApp` nicht erkennt. Fakt, Rätsel und
+  Geschichte des Tages haben es wegen ihrer eigenen Bewegung nicht (J135). *Fertig, wenn* jede Seite mit einem
+  Zurück-Knopf sich auf iOS vom linken Rand schließen lässt und ein Test das über alle Routen festhält.
+- [ ] **P170 Eine fertige Tour gehen.** Der vorhandene Rundgang ist ein Ring: Er endet, wo er beginnt, und wählt
+  seine Halte selbst. Eine fertige Tour hat feste Halte und ein eigenes Ziel. Gebraucht werden ein Plan mit
+  Anfang und Ende, die Anzeige unterwegs, der geschlossene nächste Halt (E20), „Tour beenden“ mit Rückfrage und
+  die eine Zeile vor dem Hören. Braucht den Schalter `walking-tour`. Danach bekommt die Tourseite ihren Knopf.
+- [ ] **P171 Echter Inhalt, soweit er ohne neue Tabellen geht.** Städte aus dem Katalog, „Zum Reinlesen“ aus den
+  vorhandenen Fakten der Stadt, die Geschichte des Tages mit ihrem echten Titel. Touren, Themen und Viertel
+  brauchen D133. Zu sehen ist das erst, wenn Fakten in der Datenbank stehen.
 - [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
   Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
   Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):

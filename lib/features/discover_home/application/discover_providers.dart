@@ -3,6 +3,7 @@ library;
 
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,33 @@ final discoverContentProvider =
       (ref, key) => ref
           .watch(discoverRepositoryProvider)
           .load(citySlug: key.citySlug, languageCode: key.languageCode),
+    );
+
+/// Kennung und Sprache einer Detailseite.
+typedef DiscoverDetailKey = ({String id, String languageCode});
+
+/// Eine Tour, `null`, wenn es sie nicht gibt.
+final discoverTourProvider = FutureProvider.autoDispose
+    .family<TourDetail?, DiscoverDetailKey>(
+      (ref, key) => ref
+          .watch(discoverRepositoryProvider)
+          .loadTour(key.id, languageCode: key.languageCode),
+    );
+
+/// Ein Thema, `null`, wenn es es nicht gibt.
+final discoverTopicProvider = FutureProvider.autoDispose
+    .family<TopicDetail?, DiscoverDetailKey>(
+      (ref, key) => ref
+          .watch(discoverRepositoryProvider)
+          .loadTopic(key.id, languageCode: key.languageCode),
+    );
+
+/// Ein Viertel, `null`, wenn es es nicht gibt.
+final discoverDistrictProvider = FutureProvider.autoDispose
+    .family<TopicDetail?, DiscoverDetailKey>(
+      (ref, key) => ref
+          .watch(discoverRepositoryProvider)
+          .loadDistrict(key.id, languageCode: key.languageCode),
     );
 
 /// Die Mischungsnummer. Der erste Zugriff zählt als Besuch.

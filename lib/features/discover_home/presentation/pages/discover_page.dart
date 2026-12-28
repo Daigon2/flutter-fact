@@ -14,6 +14,7 @@ import 'package:fact_app/features/discover_home/domain/discover_content.dart';
 import 'package:fact_app/features/discover_home/domain/news_rule.dart';
 import 'package:fact_app/features/discover_home/domain/page_rules.dart';
 import 'package:fact_app/features/discover_home/domain/stage_rules.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_entry_row.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_news_line.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_row.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_stage.dart';
@@ -29,7 +30,7 @@ class DiscoverPage extends ConsumerStatefulWidget {
     required this.citySlug,
     required this.cityName,
     required this.onOpenCities,
-    required this.onOpenDaily,
+    required this.onOpen,
     required this.pictureOf,
     required this.hasGames,
     this.blockedNews = const <NewsKind>{},
@@ -46,8 +47,8 @@ class DiscoverPage extends ConsumerStatefulWidget {
   /// Öffnet die Stadtwahl.
   final VoidCallback onOpenCities;
 
-  /// Geschichte des Tages und Ratefrage.
-  final VoidCallback onOpenDaily;
+  /// Öffnet das Ziel einer Karte.
+  final ValueChanged<DiscoverTarget> onOpen;
 
   /// Die mitgelieferten Bilder.
   final DiscoverPictureOf pictureOf;
@@ -63,6 +64,9 @@ class DiscoverPage extends ConsumerStatefulWidget {
 
   /// Kennung des Stadtnamens, für Tests.
   static const Key cityKey = Key('discover-city');
+
+  /// Kennung der Tür am Ende, für Tests.
+  static const Key doorKey = Key('discover-door');
 
   @override
   ConsumerState<DiscoverPage> createState() => _DiscoverPageState();
@@ -262,9 +266,9 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
           key: ValueKey<int>(mix),
           cards: stage,
           pictureOf: widget.pictureOf,
-          onOpenDaily: widget.onOpenDaily,
+          onOpen: widget.onOpen,
         ),
-      if (news != null) DiscoverNewsLine(item: news),
+      if (news != null) DiscoverNewsLine(item: news, onOpen: widget.onOpen),
       for (final DiscoverRowKind kind in visibleRows(
         content,
         hasGames: widget.hasGames,
@@ -273,7 +277,19 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
           key: DiscoverRow.rowKey(kind),
           kind: kind,
           items: content.itemsOf(kind),
+          pictureOf: widget.pictureOf,
+          onOpen: widget.onOpen,
         ),
+      // Die Tür in den Feed der Geschichten und Rätsel (E21).
+      Padding(
+        padding: const EdgeInsets.only(top: 22),
+        child: DiscoverEntryRow(
+          key: DiscoverPage.doorKey,
+          title: strings.text('discover.door.title'),
+          meta: strings.text('discover.door.body'),
+          onTap: () => widget.onOpen(const DailyTarget()),
+        ),
+      ),
     ];
   }
 

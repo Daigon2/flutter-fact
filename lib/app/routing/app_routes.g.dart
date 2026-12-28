@@ -112,6 +112,23 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
           path: '/discover',
           hasOverriddenOnExit: false,
           factory: $DiscoverRoute._fromState,
+          routes: [
+            GoRouteData.$route(
+              path: 'tour/:id',
+              hasOverriddenOnExit: false,
+              factory: $DiscoverTourRoute._fromState,
+            ),
+            GoRouteData.$route(
+              path: 'topic/:id',
+              hasOverriddenOnExit: false,
+              factory: $DiscoverTopicRoute._fromState,
+            ),
+            GoRouteData.$route(
+              path: 'district/:id',
+              hasOverriddenOnExit: false,
+              factory: $DiscoverDistrictRoute._fromState,
+            ),
+          ],
         ),
       ],
     ),
@@ -338,6 +355,79 @@ mixin $DiscoverRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/discover');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $DiscoverTourRoute on GoRouteData {
+  static DiscoverTourRoute _fromState(GoRouterState state) =>
+      DiscoverTourRoute(id: state.pathParameters['id']!);
+
+  DiscoverTourRoute get _self => this as DiscoverTourRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/discover/tour/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $DiscoverTopicRoute on GoRouteData {
+  static DiscoverTopicRoute _fromState(GoRouterState state) =>
+      DiscoverTopicRoute(id: state.pathParameters['id']!);
+
+  DiscoverTopicRoute get _self => this as DiscoverTopicRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/discover/topic/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $DiscoverDistrictRoute on GoRouteData {
+  static DiscoverDistrictRoute _fromState(GoRouterState state) =>
+      DiscoverDistrictRoute(id: state.pathParameters['id']!);
+
+  DiscoverDistrictRoute get _self => this as DiscoverDistrictRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/discover/district/${Uri.encodeComponent(_self.id)}',
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
