@@ -3017,6 +3017,9 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'discover.city.choose': 'Stadt wählen',
     'discover.city.aria': '{city}. Andere Stadt wählen',
     'discover.shuffle': 'Neu mischen',
+    // P173: Vorlesetexte am Blatt über der Karte.
+    'discover.sheet.larger': 'Entdecken größer machen',
+    'discover.sheet.smaller': 'Entdecken kleiner machen',
     'discover.kind.guessQuestion': 'Rate mal',
     'discover.kind.tour': 'Stadttour',
     'discover.kind.theme': 'Thema',
@@ -5746,6 +5749,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'discover.city.choose': 'Choose a city',
     'discover.city.aria': '{city}. Choose another city',
     'discover.shuffle': 'Shuffle',
+    'discover.sheet.larger': 'Make Discover larger',
+    'discover.sheet.smaller': 'Make Discover smaller',
     'discover.kind.guessQuestion': 'Take a guess',
     'discover.kind.tour': 'Walking tour',
     'discover.kind.theme': 'Topic',

@@ -89,11 +89,23 @@ class DiscoverMixNotifier extends Notifier<int> {
     return next.number;
   }
 
-  /// Die Seite ist wieder zu sehen.
-  void visit() => _apply(mixOnVisit(_stored, now: _now));
+  /// Wo der Inhalt gerade zu sehen ist. Reiter und Blatt stehen zugleich im
+  /// Baum und überlappen sich beim Überblenden, das ist ein Besuch.
+  final Set<Object> _viewers = <Object>{};
 
-  /// Die Seite verschwindet: ab jetzt läuft die Pause.
-  void leave() => _apply(DiscoverMix(number: state, seenAt: _now));
+  /// Bei [viewer] ist der Inhalt zu sehen.
+  void enter(Object viewer) {
+    if (ref.mounted && _viewers.add(viewer) && _viewers.length == 1) {
+      _apply(mixOnVisit(_stored, now: _now));
+    }
+  }
+
+  /// Bei [viewer] nicht mehr. War es der letzte, läuft ab jetzt die Pause.
+  void exit(Object viewer) {
+    if (ref.mounted && _viewers.remove(viewer) && _viewers.isEmpty) {
+      _apply(DiscoverMix(number: state, seenAt: _now));
+    }
+  }
 
   /// Von Hand neu mischen.
   void reshuffle() => _apply(reshuffledMix(_stored, now: _now));

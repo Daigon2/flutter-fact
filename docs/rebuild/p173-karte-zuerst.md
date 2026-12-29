@@ -134,10 +134,18 @@ Stufe; Flug und Stadtwahl ergeben klein; Laden ändert nie die Stufe. Für S3: B
 der das Blatt zur Ruhe kommt, sonst führt Zurück auf eine Zwischenstufe. Für S6: Ist das Blatt ausgeblendet, darf
 `back()` nicht greifen.
 
-**S3, Blatt auf der Karte. Mechanik frei, Maße als Konstanten vorläufig.** Einbau in `MapPage`, der Reiter bleibt
+**S3, Blatt auf der Karte. Gebaut am 29.12.2026.** Maße als Konstanten vorläufig. Einbau in `MapPage`, der Reiter bleibt
 noch. Rot: `discover_sheet_test.dart`: drei Raststufen; Knöpfe führen in jede; Ziehen auf dem Blatt erreicht die
 Ersatz-Kartenfläche nicht, ein Tipp daneben schon; 320 Pixel und Schrift 2,0 ohne Überlauf; Rollposition bleibt
 nach Reiterwechsel.
+Am Emulator geprüft (Debug-Bau, lokale Datenbank, nur hochkant, die App dreht sich nicht): drei Stufen durch Ziehen und
+über Knöpfe, schräges Wischen auf der Bühne, Tipp neben die Pille, Karte steht beim Ziehen still und lässt sich in
+„klein“ schieben, Zurück aus einer Tour führt ins Blatt. Gefunden, für die nächsten Schritte:
+- In „klein“ liegt die Pille über der Karte „Heute“ und berührt „Nächste Geschichte“ (S4).
+- In „mittel“ schaut von der Figur nur der Hut heraus (S9, D1).
+- Von „voll“ auf „mittel“ bleibt das Blatt mitten im Inhalt stehen. Ein Tipp auf „Karte“ soll laut E24 die oberste
+  Karte zeigen (S6).
+Offen bleibt ein echtes Handy: Ruckeln lässt sich an einem Debug-Bau im Emulator nicht beurteilen.
 
 **S4, Vorrang auf der Karte. Frei.** Meldung der unteren Karte, Tutorial, Stadt-Einladung, Rundgang, Jagd.
 Rot: „Ballon antippen blendet das Blatt aus, Schließen holt es zurück“, „ohne Fakt in der Nähe keine zweite Karte

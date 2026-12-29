@@ -184,6 +184,21 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Stadtmenü nur Städte mit Geschichten. Nach dem ersten „Losspazieren“ darf die App nach „immer“ fragen, Dairen
   muss zustimmen (J401). Kleine Orte pausieren, bis München geschrieben ist (J392). Start mit München, Weimar kurz
   danach. Test draußen, sobald die erste Tour fertig ist. Vorgezogen wird nur „Eine Stadt wünschen“.
+- E24 (Janek, 29.12.2026 spätabends, zur zweiten Skizze): **Wie „Karte zuerst“ sich verhält.**
+  - Proben sieht er nur noch als echte Flutter-App, keine HTML-Skizze mit gemalter Karte mehr.
+  - Ein Tipp auf den Reiter „Karte“ zeigt das Blatt halb offen. Eingeklappt bleibt immer ein Streifen zu sehen.
+  - Vier Reiter: Karte, Spielen, Reisebuch, Profil (J406).
+  - Die Linie der vorgeschlagenen Tour ist überall antippbar. Sie leuchtet auf, die Karte zeigt die ganze Tour, das
+    Blatt ihre Halte, ein Tipp auf einen Halt springt dorthin.
+  - Die Vorstellung der Stadt ist die oberste Karte im Blatt, bis man sie angeschaut hat. Sie öffnet sich nie von
+    selbst. Darunter „Wie viel Zeit hast du?“ und die Touren.
+  - Gemerktes und geplante Touren stehen in Entdecken, das Reisebuch zeigt nur Erlebtes.
+  - Knöpfe und Pillen werden kleiner, „Hinlaufen“ ist kein Hauptknopf mehr. Ortstexte werden länger als zwei Sätze.
+  - Es muss klar sein, dass Meldungen erst nach „Losspazieren“ kommen. Dafür entsteht ein neues Tutorial.
+  - Blatt, Karte und Figur bewegen sich als eine Bewegung.
+  - Jedes Rätsel hat ein Foto und etwas, woraus man die Antwort schließen kann. Die Arten wechseln.
+  - Jeder Ort in Deutschland zeigt nach der Suche ein schönes Bild (P177). Am Ende steht für Bilder, Ortstexte und
+    Rätsel je eine Strecke, die für jede Stadt läuft.
 - **Richtung in Klärung** (Janek, 25.12.2026, mittags): FACT soll wie Komoot aufgebaut sein, für Tourismus. Lesen und
   hören geht überall, auch zu Hause, einsammeln nur vor Ort. Erst München, dann andere Städte. Bis eine Skizze
   freigegeben ist, beginnt kein neuer Bildschirm, auch nicht für P147, P150 und P155.
@@ -328,8 +343,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - [~] **P173 „Karte zuerst“ (E22).** Erst die klickbare Skizze mit Ortssuche, „In die Tour“ und Reiter „Spiele“,
   dann Janeks Urteil, dann der Umbau hinter dem Schalter `discover`: Entdecken als Blatt über der Karte. Heikel
   sind die Gesten von Blatt und Karte, gültig geprüft wird das nur am Gerät. Plan in neun Schritten:
-  `p173-karte-zuerst.md`. S1 (Inhalt vom Gerüst gelöst) und S2 (Regel und Stufe) sind gebaut, S8 wartet auf
-  Janeks Urteil zur Skizze und J407. *Fertig, wenn* der Reiter „Entdecken“
+  `p173-karte-zuerst.md`. S1 (Inhalt vom Gerüst gelöst), S2 (Regel und Stufe) und S3 (Blatt auf der Karte) sind
+  gebaut, S8 wartet auf Janeks Urteil zur Flutter-Probe (E24) und J407. *Fertig, wenn* der Reiter „Entdecken“
   weg ist und alle Wege aus P167 bis P172 vom Blatt aus gehen.
 - [ ] **P174 Orte suchen und eine eigene Tour bauen (E22).** Suche über Städte, Geschichten und kleine Orte. Eigene
   Tour aus dem vorhandenen Rundgang, auch von zu Hause geplant. Wartet auf P173; kleine Orte brauchen eine Tabelle
@@ -338,6 +353,14 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   dafür ein Reiter „Spiele“ kommt, entscheidet Janek an der Skizze aus P173. Braucht Ratefragen aus der
   Fakten-Strecke.
 - [ ] **P176 Eine Stadt wünschen (E23).** Kleine Tabelle als Vorschlag an Dairen.
+- [ ] **P177 Ein Bild für jeden Ort in Deutschland (E24).** Wer einen Ort sucht, sieht oben ein Bild von ihm, nie eine
+  leere Seite. Strecke: Liste aller Gemeinden, Foto suchen (Wahrzeichen, Altstadt, Ansicht; keine Wappen und Karten),
+  Lizenz und Urheber festhalten, Motiv ansehen, Zweifelsfälle an Janek. Ohne gutes Foto ein ehrlich beschriftetes
+  Bild aus der Gegend. Tabelle und Speicherplatz sind ein Vorschlag an Dairen. *Fertig, wenn* eine Stichprobe von
+  100 Orten ohne leere Seite und ohne falsches Motiv ist.
+- [ ] **P178 Rätsel-Strecke (E24, zu P175).** Aus jeder Geschichte das eine passende Rätsel, oder bewusst keins:
+  Art wählen, schreiben, Foto suchen, Zweifler, Blindtest. *Fertig, wenn* sie nach München auch in Weimar ohne
+  Nachhelfen trägt und Janek die Rätsel gern spielt.
 - [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
   Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
   Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):

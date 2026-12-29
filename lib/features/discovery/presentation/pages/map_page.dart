@@ -161,6 +161,7 @@ class MapPage extends ConsumerStatefulWidget {
     this.huntOverlay,
     this.tourPin,
     this.tourOverlay,
+    this.discoverSheet,
     this.ownStories,
     this.storyPrompt,
     this.nudge,
@@ -220,6 +221,10 @@ class MapPage extends ConsumerStatefulWidget {
   /// [huntOverlay]. Er liegt zuoberst: Sein Blatt deckt bei großer Schrift auch
   /// die Knöpfe oben, und schließen lässt es sich dort selbst.
   final Widget? tourOverlay;
+
+  /// Das Blatt „Entdecken“ (P173), hereingereicht wie [tourOverlay]. Voll
+  /// deckt es die Knöpfe oben. `null`, wenn der Schalter aus ist.
+  final Widget? discoverSheet;
 
   /// Die eigenen, noch ungeprüften Geschichten (P107). Sie gehören `creator`
   /// (Regel 8), siehe [FactCollectOverlay.ownStories].
@@ -1584,6 +1589,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           // P36: `mapDark = theme === 'dark'` (`screen-map.jsx:2168`).
           isDark: Theme.of(context).brightness == Brightness.dark,
         ),
+        ?widget.discoverSheet,
         // Die Standort-Erklärkarte über dem Top-Chrome (J173).
         const LocationPrimeLayer(),
         ?widget.tourOverlay,

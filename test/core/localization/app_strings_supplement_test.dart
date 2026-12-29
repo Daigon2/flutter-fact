@@ -2160,6 +2160,8 @@ void main() {
         'discover.city.choose',
         'discover.city.aria',
         'discover.shuffle',
+        'discover.sheet.larger',
+        'discover.sheet.smaller',
         'discover.kind.guessQuestion',
         'discover.kind.tour',
         'discover.kind.theme',
