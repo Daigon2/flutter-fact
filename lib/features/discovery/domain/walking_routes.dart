@@ -32,14 +32,16 @@ final class WalkingQuestion {
     : from = coarseWalkingPoint(from),
       via = const <WalkingPoint>[];
 
-  /// Ein ganzer Rundgang: von [start] über alle [stops] und zurück. Der Start
-  /// ist beide Male gerundet, die Stopps sind Fakten und öffentlich.
+  /// Ein ganzer Rundgang: von [start] über alle [stops] und zurück, oder zum
+  /// [goal] einer fertigen Tour. Der Start ist gerundet, die Stopps und das
+  /// Ziel sind Orte der Redaktion und öffentlich.
   WalkingQuestion.tour({
     required WalkingPoint start,
     required List<WalkingPoint> stops,
+    WalkingPoint? goal,
   }) : from = coarseWalkingPoint(start),
        via = List<WalkingPoint>.unmodifiable(stops),
-       to = coarseWalkingPoint(start);
+       to = goal ?? coarseWalkingPoint(start);
 
   /// Der Start, gerundet.
   final WalkingPoint from;

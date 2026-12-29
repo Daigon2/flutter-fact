@@ -8,8 +8,11 @@ import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/application/viewing_guide.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_guide.dart';
 import 'package:fact_app/features/tours/application/tour_start_spots.dart';
+import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
+import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 
 /// „90 Minuten“.
@@ -80,4 +83,14 @@ String tourWayText(TourWay way, AppStrings strings) {
       },
     ),
   };
+}
+
+/// Die Frage vor dem Beenden: Eine fertige Tour ist kein Rundgang (P170).
+String tourEndQuestion(ActiveTour? tour, AppStrings strings) {
+  final bool isCurated = switch (tour) {
+    TourRunning(:final TourRun run) ||
+    TourWaiting(saved: SavedTourRun(:final TourRun run)) => run.isCurated,
+    _ => false,
+  };
+  return strings.text(isCurated ? 'walk.endTourAsk' : 'walk.endAsk');
 }

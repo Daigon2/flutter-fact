@@ -289,11 +289,11 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   und lässt sich auf iOS vom linken Rand schließen, auch Fakt, Rätsel und Geschichte des Tages (J135). Wo eine
   Seite nachfragt oder einen Schritt zurückgeht (Creator, Redaktion), tut sie das auch beim Wischen. Ein Test geht
   über alle Routen, neue Seiten nehmen `SwipeBackRoute` (`lib/app/routing/swipe_back.dart`).
-- [ ] **P170 Eine fertige Tour gehen.** Der vorhandene Rundgang ist ein Ring: Er endet, wo er beginnt, und wählt
-  seine Halte selbst. Eine fertige Tour hat feste Halte und ein eigenes Ziel. Gebraucht werden ein Plan mit
-  Anfang und Ende, die Anzeige unterwegs, der geschlossene nächste Halt (E20), „Tour beenden“ mit Rückfrage und
-  die eine Zeile vor dem Hören. Braucht den Schalter `walking-tour`. Danach bekommt die Tourseite ihren Knopf.
-  Plan mit Fällen: `p170-fertige-tour.md`. Offen: J404.
+- [x] **P170 Eine fertige Tour gehen.** Der Rundgang kann jetzt auch ein eigenes Ziel haben, feste Halte und eine
+  Kennung. Der nächste Halt bleibt zu, bis man da ist, darunter „Trotzdem lesen“ (E20). „Tour beenden“ steht
+  ausgeschrieben und fragt nach. Die Tourseite hat den Knopf „Tour starten“, sobald eine Tour drei Halte mit
+  vorhandenen Geschichten hat; die Beispieltouren haben keine. Braucht `discover` und `walking-tour`. Plan mit
+  Fällen: `p170-fertige-tour.md`. Echte Touren brauchen D133. Offen: J404.
 - [ ] **P171 Echter Inhalt, soweit er ohne neue Tabellen geht.** Städte aus dem Katalog, „Zum Reinlesen“ aus den
   vorhandenen Fakten der Stadt, die Geschichte des Tages mit ihrem echten Titel. Touren, Themen und Viertel
   brauchen D133. Zu sehen ist das erst, wenn Fakten in der Datenbank stehen.

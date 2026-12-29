@@ -123,6 +123,8 @@ class FactPage extends ConsumerStatefulWidget {
     this.reactions,
     this.conversation,
     this.tourNote,
+    this.isSealed = false,
+    this.onReadAnyway,
     this.cityPicture,
     this.photoReport,
     super.key,
@@ -305,6 +307,10 @@ class FactPage extends ConsumerStatefulWidget {
   @visibleForTesting
   static const Key moreToggleKey = Key('fact-more-toggle');
 
+  /// „Trotzdem lesen“ an einem geschlossenen Halt.
+  @visibleForTesting
+  static const Key readAnywayKey = Key('fact-read-anyway');
+
   /// Die Hinweiskarte des fernen Fakts, `:593-609`.
   @visibleForTesting
   static const Key teaserNoteKey = Key('fact-teaser-note');
@@ -396,6 +402,14 @@ class FactPage extends ConsumerStatefulWidget {
 
   /// „Stopp 2 von 9“ während eines Rundgangs (P125), sonst `null`.
   final String? tourNote;
+
+  /// Ob die Akte zu bleibt, weil jemand auf einer fertigen Tour noch nicht am
+  /// Halt ist (P170). Dann gibt es Bild und Kategorie, aber weder Titel noch
+  /// Text, auch nicht für die Vorlesehilfe.
+  final bool isSealed;
+
+  /// „Trotzdem lesen“.
+  final VoidCallback? onReadAnyway;
 
   /// Das Bild der Stadt für eine Geschichte ohne eigenes Bild (J172), oder
   /// `null`, wenn die Stadt keines hat. Von außen, weil die Stadtbilder `city`
@@ -502,6 +516,9 @@ class _FactPageState extends ConsumerState<FactPage> {
       _reveal = null;
       _brokenPictures.clear();
       _listenToFact();
+    } else if (oldWidget.isSealed && !widget.isSealed) {
+      // Aufgegangen: jetzt darf auch vorgelesen werden.
+      _maybeSpeakOnOpen();
     }
   }
 
@@ -624,7 +641,7 @@ class _FactPageState extends ConsumerState<FactPage> {
   }
 
   void _speakOnOpenNow() {
-    if (!mounted) {
+    if (!mounted || widget.isSealed) {
       return;
     }
     if (!ref.read(audioModeProvider)) {
@@ -813,18 +830,30 @@ class _FactPageState extends ConsumerState<FactPage> {
                   Stack(
                     clipBehavior: Clip.none,
                     children: <Widget>[
-                      _sheet(
-                        context,
-                        fact,
-                        content,
-                        look,
-                        palette,
-                        strings,
-                        language,
-                        sources,
-                        collected: collected,
-                        underCoin: head.isFlat,
-                      ),
+                      if (widget.isSealed)
+                        _sealedSheet(
+                          context,
+                          fact,
+                          content,
+                          look,
+                          palette,
+                          strings,
+                          language,
+                          underCoin: head.isFlat,
+                        )
+                      else
+                        _sheet(
+                          context,
+                          fact,
+                          content,
+                          look,
+                          palette,
+                          strings,
+                          language,
+                          sources,
+                          collected: collected,
+                          underCoin: head.isFlat,
+                        ),
                       if (head.isFlat)
                         Positioned(
                           top: -FactStoryHead.coinSize / 2,
@@ -1133,7 +1162,7 @@ class _FactPageState extends ConsumerState<FactPage> {
         isFlat: false,
       );
     }
-    final String place = (content.place ?? '').trim();
+    final String place = widget.isSealed ? '' : (content.place ?? '').trim();
     final List<Widget> buttons = _headButtons(context, fact, content, strings);
     final FactHeadPhoto? photo = _headPhoto(fact, strings);
     final FactCityPicture? city = widget.cityPicture?.call(fact);
@@ -1172,7 +1201,8 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// Das Nutzerfoto (P127, F14), `null` wenn es hier keines geben kann. Dann
   /// geht auch keine Anfrage hinaus.
   FactHeadPhoto? _headPhoto(Fact fact, AppStrings strings) {
-    if (!fact.isUserCreated ||
+    if (widget.isSealed ||
+        !fact.isUserCreated ||
         fact.isArchived ||
         !ref.watch(userPhotosAreOnProvider)) {
       return null;
@@ -1217,8 +1247,12 @@ class _FactPageState extends ConsumerState<FactPage> {
     AppStrings strings,
   ) => <Widget>[
     _navigationRow(context, strings),
-    ?_saveButton(fact, strings),
-    if (!fact.isArchived) _shareButton(fact.id, content.title, strings),
+    // Ein geschlossener Halt wird weder gemerkt noch geteilt: beides nennt
+    // den Titel.
+    if (!widget.isSealed) ...<Widget>[
+      ?_saveButton(fact, strings),
+      if (!fact.isArchived) _shareButton(fact.id, content.title, strings),
+    ],
   ];
 
   /// Der Kopf mit dem eigenen Bild. Er steht 40 Pixel unter das Blatt hinein,
@@ -1239,6 +1273,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       strings.language.code,
       fallbackLanguageCode: AppLanguage.fallback.code,
     );
+    final String? altText = widget.isSealed ? null : described.altText;
     // `min(50dvh, 480px)` mit `minHeight: 280`, gezählt ab dem oberen
     // Bildschirmrand.
     final double height = math.max(
@@ -1267,9 +1302,9 @@ class _FactPageState extends ConsumerState<FactPage> {
                 // Ein eigener Knoten: sonst liest der Vorleser die Beschreibung
                 // mit der Bildzeile in einem Satz.
                 image: Semantics(
-                  container: described.altText != null,
-                  image: described.altText != null,
-                  label: described.altText,
+                  container: altText != null,
+                  image: altText != null,
+                  label: altText,
                   child: Image.network(
                     imageUrl,
                     key: FactPage.heroImageKey,
@@ -1300,7 +1335,7 @@ class _FactPageState extends ConsumerState<FactPage> {
                   ),
                 ),
               ),
-              ?_heroCaption(content, described.caption),
+              if (!widget.isSealed) ?_heroCaption(content, described.caption),
               if (credit != null) _heroCredit(credit),
               ..._headButtons(context, fact, content, strings),
             ],
@@ -1758,6 +1793,80 @@ class _FactPageState extends ConsumerState<FactPage> {
     );
   }
 
+  /// Die geschlossene Akte (P170): Kategorie, Nummer, der Satz und
+  /// „Trotzdem lesen“.
+  Widget _sealedSheet(
+    BuildContext context,
+    Fact fact,
+    FactText content,
+    FactCategory look,
+    FactDetailPalette palette,
+    AppStrings strings,
+    AppLanguage language, {
+    required bool underCoin,
+  }) {
+    final Widget? pills = _pills(fact, content, palette, strings, language);
+    return DecoratedBox(
+      key: FactPage.sheetKey,
+      decoration: BoxDecoration(
+        color: palette.background,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FactPage.sheetCornerRadius),
+        ),
+      ),
+      child: Padding(
+        padding: FactPage.sheetPadding.copyWith(
+          bottom:
+              FactPage.sheetBottomPaddingWithButton +
+              MediaQuery.paddingOf(context).bottom,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            if (underCoin)
+              const SizedBox(height: FactStoryHead.coinSize / 2 + 6)
+            else
+              FactPullHandle(palette: palette),
+            FactCategoryChip(
+              look: look,
+              palette: palette,
+              label: _categoryName(fact, look, strings),
+            ),
+            if (widget.tourNote case final String note) ...<Widget>[
+              const SizedBox(height: 8),
+              FactTourNote(note),
+            ],
+            const SizedBox(height: 12),
+            WholeWordText(
+              strings.text('walk.sealed'),
+              style: FactTypography.emphasis.copyWith(
+                fontSize: 20,
+                height: 1.3,
+                color: palette.ink,
+              ),
+            ),
+            const SizedBox(height: 14),
+            if (pills != null) ...<Widget>[pills, const SizedBox(height: 14)],
+            OutlinedButton(
+              key: FactPage.readAnywayKey,
+              onPressed: widget.onReadAnyway,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: palette.ink,
+                minimumSize: const Size(48, 48),
+                side: BorderSide(color: palette.border, width: 1.5),
+                textStyle: FactTypography.heading.copyWith(fontSize: 15),
+              ),
+              child: Text(
+                strings.text('walk.readAnyway'),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Ein Satz unter der Aktenzeile, dass dieser Fakt archiviert ist (P96, J79).
   ///
   /// Kein Gegenstück in der PWA, die kennt kein Archiv. Er erklärt, warum
@@ -1940,7 +2049,8 @@ class _FactPageState extends ConsumerState<FactPage> {
   ) {
     // Ohne eigenes Bild steht der Ort schon im Kopf (J172).
     final String? own = fact.media?.previewUrl;
-    final String place = own == null || _brokenPictures.contains(own)
+    final String place =
+        widget.isSealed || own == null || _brokenPictures.contains(own)
         ? ''
         : (content.place ?? '').trim();
     final double? distance = _distanceInMeters(fact.coordinates);

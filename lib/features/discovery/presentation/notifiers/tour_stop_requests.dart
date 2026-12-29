@@ -34,6 +34,15 @@ final class TourStopCollect extends TourStopRequest {
   final int factId;
 }
 
+/// Die Geschichte öffnen, ohne zu sammeln („Trotzdem lesen“, P170).
+final class TourStopRead extends TourStopRequest {
+  /// Erzeugt die Bitte.
+  TourStopRead(this.factId);
+
+  /// Welcher Fakt.
+  final int factId;
+}
+
 /// Den Weg zurück zum Start zeigen oder ausblenden (P142).
 final class TourHomeWay extends TourStopRequest {
   /// Erzeugt die Bitte.
@@ -60,6 +69,9 @@ class TourStopRequestNotifier extends Notifier<TourStopRequest?> {
 
   /// Bittet um den Weg zurück nach [start].
   void toggleHomeWay(MapPosition start) => state = TourHomeWay(start);
+
+  /// Bittet, die Geschichte zu öffnen.
+  void read(int factId) => state = TourStopRead(factId);
 
   /// Bittet ums Einsammeln.
   void collect(int factId) => state = TourStopCollect(factId);

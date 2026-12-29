@@ -4,6 +4,20 @@ library;
 
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
 
+/// Ein Halt einer gehbaren Tour: eine Geschichte, dazu höchstens eine Zeile
+/// in der Sprache der App.
+typedef DiscoverWalkStop = ({int factId, String? line});
+
+/// Start oder Ziel einer gehbaren Tour.
+typedef DiscoverPlace = ({String name, double latitude, double longitude});
+
+/// Was zum Gehen einer Tour nötig ist (P170).
+typedef DiscoverWalk = ({
+  List<DiscoverWalkStop> stops,
+  DiscoverPlace start,
+  DiscoverPlace goal,
+});
+
 /// Eine fertige Tour zum Ansehen.
 final class TourDetail {
   /// Erzeugt die Tour.
@@ -18,6 +32,7 @@ final class TourDetail {
     Iterable<String> stops = const <String>[],
     Iterable<DiscoverItem> next = const <DiscoverItem>[],
     this.pictureId,
+    this.walk,
   }) : stops = List<String>.unmodifiable(stops),
        next = List<DiscoverItem>.unmodifiable(next);
 
@@ -50,6 +65,10 @@ final class TourDetail {
 
   /// Kandidaten für „Weiter“.
   final List<DiscoverItem> next;
+
+  /// Womit man die Tour gehen kann, `null` bei den Beispieltouren: Ihre Halte
+  /// haben keine Geschichten.
+  final DiscoverWalk? walk;
 }
 
 /// Ein Thema oder ein Viertel.

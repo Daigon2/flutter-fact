@@ -80,13 +80,17 @@ final class TourPlan {
     Set<FactTopic> topics = const <FactTopic>{},
     Set<FactId> highlights = const <FactId>{},
     Set<FactId> removed = const <FactId>{},
+    this.goal,
   }) : stops = List<Fact>.unmodifiable(stops),
        topics = Set<FactTopic>.unmodifiable(topics),
        highlights = Set<FactId>.unmodifiable(highlights),
        removed = Set<FactId>.unmodifiable(removed);
 
-  /// Wo der Weg beginnt und endet.
+  /// Wo der Weg beginnt und, ohne [goal], endet.
   final TourStart start;
+
+  /// Das Ziel einer fertigen Tour, `null` beim Rundweg. Vorschläge haben keines.
+  final MapPosition? goal;
 
   /// Die gewünschte Zeit.
   final int minutes;
@@ -104,12 +108,12 @@ final class TourPlan {
   /// Was jemand aus dieser Route entfernt hat.
   final Set<FactId> removed;
 
-  /// Der Rundweg als Folge gerader Stücke: Start, alle Stopps, Start.
+  /// Der Weg als Folge gerader Stücke: Start, alle Stopps, Ziel oder Start.
   late final List<MapPosition> ring =
       List<MapPosition>.unmodifiable(<MapPosition>[
         start.position,
         for (final Fact stop in stops) tourStopPosition(stop),
-        start.position,
+        goal ?? start.position,
       ]);
 
   /// Alle Teilstücke in Metern Luftlinie, auch hin und zurück.

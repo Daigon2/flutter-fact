@@ -1337,11 +1337,13 @@ Profil. Fehlt nur einem Eintrag der Reihe das Bild, steht dort ein brauner Verla
 zur Ansicht am Gerät.
 
 ### J404 Fertige Tour: der geschlossene nächste Halt (P170)
-Festgelegt ist: In einer laufenden Tour bleibt der nächste Halt zu, bis man da ist (E20). Drei Dinge daran sind noch
+Festgelegt ist: In einer laufenden Tour bleibt der nächste Halt zu, bis man da ist (E20). Fünf Dinge daran sind noch
 Annahmen: (1) Unter dem geschlossenen Halt steht klein „Trotzdem lesen“, damit schlechter Empfang niemanden
 aussperrt. Das sammelt nichts ein. (2) Geschlossen heißt: Bild, Nummer und Kategorie sind zu sehen, Titel und Text
 nicht. (3) Es gilt nur für fertige Touren. Beim selbst geplanten Rundgang bleibt alles lesbar wie heute, denn dort
-sucht man sich die Halte nach ihren Geschichten aus. **Empfehlung:** so bauen.
+sucht man sich die Halte nach ihren Geschichten aus. (4) Wer einen Halt auslässt, darf ihn lesen. (5) Während einer
+Runde mit Freunden fehlt der Startknopf, denn die Runde lässt sich von dort nicht beenden. **Empfehlung, so
+gebaut:** so lassen, bis die erste echte Tour am Ort ausprobiert ist.
 
 ### J399 Persönlicher Stadtführer, der live erzeugt wird? (P166, Backlog)
 Janeks Idee: eine eigene Route bauen, auf Start drücken, und ein Sprachmodell erzählt aus unseren Fakten, mit

@@ -9,6 +9,7 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
 import 'package:fact_app/features/tours/application/tour_guide.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
 import 'package:fact_app/features/tours/presentation/tour_texts.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_flag.dart';
@@ -45,6 +46,7 @@ class TourStopsSheet extends ConsumerWidget {
     final AppStrings strings = ref.watch(appStringsProvider);
     final Map<int, Fact> facts = ref.watch(tourRunFactsProvider);
     final int? due = run.nextStopIndex;
+    final Map<int, int> sealed = ref.watch(tourSealedStopsProvider);
     return TourSheet(
       maxHeightShare: 0.6,
       onDragDown: onClose,
@@ -60,6 +62,7 @@ class TourStopsSheet extends ConsumerWidget {
             stop: stop,
             fact: facts[stop.factId],
             isDue: index == due,
+            isSealed: sealed.containsKey(stop.factId),
             way: switch (facts[stop.factId]) {
               final Fact fact => wayTo(fact),
               null => null,
@@ -67,7 +70,10 @@ class TourStopsSheet extends ConsumerWidget {
           ),
       ],
       footer: <Widget>[
-        TourQuietButton(label: strings.text('walk.end'), onPressed: onEnd),
+        TourQuietButton(
+          label: strings.text(run.isCurated ? 'walk.endTour' : 'walk.end'),
+          onPressed: onEnd,
+        ),
       ],
     );
   }
@@ -79,6 +85,7 @@ class _Row extends ConsumerWidget {
     required this.stop,
     required this.fact,
     required this.isDue,
+    required this.isSealed,
     required this.way,
   });
 
@@ -86,6 +93,7 @@ class _Row extends ConsumerWidget {
   final TourRunStop stop;
   final Fact? fact;
   final bool isDue;
+  final bool isSealed;
   final TourWay? way;
 
   @override
@@ -99,7 +107,9 @@ class _Row extends ConsumerWidget {
       TourStopState.open => way == null ? '' : tourWayText(way!, strings),
     };
     final String category = fact == null ? '' : tourStopCategory(fact, strings);
-    final String? hook = fact == null
+    final String? hook = isSealed
+        ? strings.text('walk.sealed')
+        : fact == null
         ? null
         : tourStopHook(fact, strings.language);
     final Widget line = Padding(
@@ -131,6 +141,7 @@ class _Row extends ConsumerWidget {
           ),
           fact: fact,
           distance: detail,
+          isSealed: isSealed,
         ),
       ),
     );

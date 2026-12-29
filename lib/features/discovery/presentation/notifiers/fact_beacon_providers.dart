@@ -33,8 +33,10 @@ import 'package:fact_app/features/discovery/presentation/fact_proximity.dart';
 import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/sealed_fact_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_category.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/application/fact_speech_providers.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
@@ -235,6 +237,12 @@ class FactBeaconNotifier extends Notifier<int> {
     final List<Fact> facts = ref.read(allFactsProvider).value ?? const <Fact>[];
     for (final Fact fact in facts) {
       if (fact.id.value == numeric) {
+        // P170: ein geschlossener Halt wird mit seiner Kategorie angesagt.
+        if (ref.read(sealedFactsProvider).containsKey(numeric)) {
+          return ref
+              .read(appStringsProvider)
+              .text(FactCategory.ofId(fact.categoryId).nameKey);
+        }
         return fact
                 .contentFor(
                   ref.read(appLanguageProvider).code,

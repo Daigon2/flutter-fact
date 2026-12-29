@@ -43,6 +43,7 @@ import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/tours/tour_fixtures.dart';
@@ -94,6 +95,9 @@ class TourMapHarness {
 
   /// Der Hinweis auf den Kiosk.
   Widget? nudge;
+
+  /// Was ein Test zusätzlich einsetzt.
+  List<Override> more = <Override>[];
 
   /// Welche Akten aufgingen.
   final List<int> opened = <int>[];
@@ -194,6 +198,7 @@ class TourMapHarness {
         retry: (_, _) => null,
         overrides: [
           ...toursOverrides(),
+          ...more,
           newFeaturesProvider.overrideWithValue(<NewFeature>{
             if (isOn) NewFeature.walkingTour,
           }),

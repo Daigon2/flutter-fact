@@ -139,6 +139,9 @@ class TourMarkerImages {
   }
 
   static Color _color(TourMarker marker) => switch (marker.look) {
+    // Dunkel ist der Start, rot das Ziel einer fertigen Tour.
+    TourMarkerLook.chosen when marker.number == null =>
+      FactColors.light.redFill,
     _ when marker.number == null => tourInk,
     TourMarkerLook.open => FactColors.light.redFill,
     TourMarkerLook.chosen => tourInk,

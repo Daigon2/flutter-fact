@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 29.12.2026 (P169), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 29.12.2026 (P169, P170), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,6 +112,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 29.12.2026, eine fertige Tour gehen (P170)
+
+Der vorhandene Rundgang trägt jetzt auch fertige Touren: eigenes Ziel, feste Halte, der nächste Halt bleibt zu, bis
+man da ist. Hinter `discover` und `walking-tour`. **Überraschend:** Der Titel einer Geschichte steht an viel mehr
+Stellen als in der Akte. Auch Vorlesehilfe, Bildbeschreibung, Teilen, Merken und der Ansagepunkt der Karte hätten
+ihn verraten. Und wer eine Geschichte schon gesammelt hat, hätte die Tour nie beginnen können, weil der Rundgang
+Gesammeltes herauswirft. Ausprobiert ist es nur in Tests, es gibt noch keine echte Tour. **Als Nächstes:** P171.
+
 ### 29.12.2026, Zurück per Wischen, überall (P169, E-1024)
 
 Alle Unterseiten haben einen Übergang und gehen auf iOS vom linken Rand zu. **Überraschend:** Es braucht zwei
@@ -134,13 +142,3 @@ Reihen, mit Beispielinhalt. **Überraschend:** Der fünfte Wert in `ShellTab` ma
 ohne Angabe alle Werte zeigte; die Voreinstellung sind jetzt die vier alten Reiter, „Entdecken“ stellt die Shell
 mit dem Schalter davor. Fünf Reiter passen auf 320 Pixel. Angesehen hat die Seite noch niemand, weder im
 Emulator noch am Gerät. **Als Nächstes:** P168 (Ziele der Karten, Tür in den Feed, echter Inhalt), J402.
-
-### 27.12.2026 abends, Zwei Reiter (E20, P164, P165)
-
-Janek hat den Aufbau entschieden: „Entdecken“ als eigener Reiter, die Karte daneben, „Losspazieren“ als der eine
-Knopf auf der Karte. In der App ist nichts gebaut, die Skizze liegt außerhalb des Repos. **Überraschend:** Die
-Empfehlung „Karte zuerst“ hielt genau so lange, bis er die Skizze wirklich durchklickte. Erfundene Nutzer auf
-Standbildern konnten das Zusammenspiel von Blatt und Karte nicht beurteilen. Das Quiz, das er sich wünschte, gibt
-es seit P22 als Geschichte des Tages: Es war nur nicht als Quiz zu erkennen, weil vorn ein Titel steht. Mehrere
-seiner Einwände hat Claude sofort umgesetzt statt erst zu bewerten, das Ergebnis gefiel ihm nicht.
-**Als Nächstes:** seine restlichen Antworten (J397 bis J401), dann der Reiter „Entdecken“ hinter einem Schalter.
