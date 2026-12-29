@@ -45,8 +45,17 @@ mapFlightRequestProvider =
 
 /// Besitzer von [mapFlightRequestProvider].
 class MapFlightRequestNotifier extends Notifier<MapFlightRequest?> {
+  MapFlightRequest? _flown;
+
   @override
   MapFlightRequest? build() => null;
+
+  /// Ob [request] noch nicht geflogen ist.
+  bool isOpen(MapFlightRequest request) => !identical(request, _flown);
+
+  /// [request] ist geflogen oder verfallen. Ohne Zustandswechsel, weil das
+  /// auch während eines Aufbaus gerufen wird.
+  void done(MapFlightRequest request) => _flown = request;
 
   /// Fliegt zu [position], etwa zum Mittelpunkt einer Stadt.
   void toPlace(MapPosition position) => state = MapFlightToPlace(position);

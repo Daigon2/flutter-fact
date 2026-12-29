@@ -117,7 +117,8 @@ den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 Am Emulator gegen eine lokale Datenbank, kein Absturz. Sechs Funde behoben (E-1025 bis E-1030). **Überraschend:**
 Alle sechs waren in grünen Tests unsichtbar. „Hinlaufen“ schloss nur die Seite, weil der Knopf von einer Karte
 darunter ausgeht. Und Beispielinhalt ist ohne Netz schlimmer als nichts, weil ihn niemand von echtem
-unterscheiden kann. `supabase start` scheitert in diesem Arbeitsordner an der verknüpften Version, eine Kopie
+unterscheiden kann. Die Nachprüfung am Emulator fand noch einen Rest, den der erste Test nicht zeigte: Ein
+Flugwunsch vor der ersten Kartenfläche ging verloren, jetzt wartet er. `supabase start` scheitert in diesem Arbeitsordner an der verknüpften Version, eine Kopie
 ohne `supabase/.temp` geht. **Als Nächstes:** Janeks Antworten im Entscheidungsbaum.
 
 ### 29.12.2026, echter Inhalt in „Entdecken“ (P171)

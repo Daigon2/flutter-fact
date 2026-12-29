@@ -684,16 +684,17 @@ class MapCameraHost implements MapHost {
   /// nachholen, oder alle aufheben. **Hier ist es „fallen lassen", mit
   /// eigenem Diagnose-Ereignis.**
   ///
-  /// Der Grund ist der Bestand an Aufrufern: der einzige belegte Fall für
-  /// „aufheben und nachholen" ist der Sky-Fall, der sich in der Quelle in
-  /// einem Ref merkt und später gerufen wird (`screen-map.jsx:1743-1747`).
-  /// Im Neubau hält das Feature ihn selbst zurück, bis die Karte steuerbar
-  /// ist (`map_page.dart`, `_deliverPendingSkyFall`). Eine Warteschlange auf
+  /// Der Grund ist der Bestand an Aufrufern: „aufheben und nachholen" brauchen
+  /// nur der Sky-Fall, den sich die Quelle in einem Ref merkt
+  /// (`screen-map.jsx:1743-1747`), und ein Flugwunsch von außerhalb der Karte.
+  /// Beide hält das Feature selbst zurück, bis die Karte steuerbar ist
+  /// (`map_page.dart`, `_deliverPendingSkyFall`;
+  /// `fact_collect_overlay.dart`, `_deliverPendingFlight`). Eine Warteschlange auf
   /// Vorrat wäre Zustand, den niemand prüft, und ADR-002 lässt die Struktur
   /// mit dem belegten Bedarf wachsen.
   ///
-  /// **Der Auslöser, ab dem das zu ändern ist:** die erste Absicht, die
-  /// zuverlässig vor dem Mounten der Karte entsteht. Dann ist die Antwort
+  /// **Der Auslöser, ab dem das zu ändern ist:** eine Absicht vor der ersten
+  /// Karte, die kein Feature selbst zurückhalten kann. Dann ist die Antwort
   /// „die letzte aufheben und beim Binden nachholen", und die Stelle dafür ist
   /// [bindSurface].
   @override

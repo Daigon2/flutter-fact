@@ -23,6 +23,7 @@ import 'package:fact_app/features/daily/domain/failures/daily_failure.dart';
 import 'package:fact_app/features/discover_home/application/discover_providers.dart';
 import 'package:fact_app/features/discover_home/data/sample_discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/live_content.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
@@ -144,6 +145,7 @@ void main() {
     double textScale = 1,
     String? location,
     bool stays = false,
+    DiscoverRepository repository = const SampleDiscoverRepository(),
   }) async {
     tester.view
       ..physicalSize = size
@@ -156,9 +158,7 @@ void main() {
         retry: (_, _) => null,
         overrides: [
           newFeaturesProvider.overrideWithValue(on),
-          discoverRepositoryProvider.overrideWithValue(
-            const SampleDiscoverRepository(),
-          ),
+          discoverRepositoryProvider.overrideWithValue(repository),
           discoverLiveProvider.overrideWith(discoverLiveOf),
           // Wie in der App: die Karte lädt den Feed, „Entdecken“ liest mit.
           mapDailyInviteProvider.overrideWith(mapDailyInviteOf),
@@ -349,6 +349,28 @@ void main() {
     });
   });
 
+  testWidgets('beim Stadtwechsel steht der alte Inhalt, bis der neue da ist', (
+    tester,
+  ) async {
+    final NotifierProvider<_Chosen, City> chosen =
+        NotifierProvider<_Chosen, City>(() => _Chosen(munich));
+    final _SlowVienna repository = _SlowVienna();
+    final ProviderContainer container = await pumpApp(
+      tester,
+      chosen: chosen,
+      repository: repository,
+    );
+
+    container.read(chosen.notifier).choose(vienna);
+    await tester.pump();
+
+    expect(find.byType(DiscoverStage), findsOneWidget);
+    expect(row(DiscoverRowKind.themes), findsOneWidget);
+    repository.gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(DiscoverStage), findsOneWidget);
+  });
+
   testWidgets('ein Stadtwechsel zieht die Reihen nach', (tester) async {
     final NotifierProvider<_Chosen, City> chosen =
         NotifierProvider<_Chosen, City>(() => _Chosen(munich));
@@ -479,6 +501,26 @@ void main() {
       expect(find.byType(DiscoverStage), findsOneWidget);
       // Städte und Geschichten sind da, also keine Zeile.
       expect(note, findsNothing);
+    });
+
+    testWidgets('die Zeile steht ganz oben, vor der Bühne', (tester) async {
+      await pumpApp(
+        tester,
+        size: const Size(390, 844),
+        loadFacts: () => Future<List<Fact>>.error(StateError('kein Netz')),
+      );
+
+      final Rect line = tester.getRect(note);
+      expect(
+        line.top,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byKey(DiscoverPage.cityKey)).bottom,
+        ),
+      );
+      expect(
+        line.bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(DiscoverStage)).top),
+      );
     });
 
     testWidgets('scheitert der Katalog, ebenso', (tester) async {
@@ -718,4 +760,40 @@ class _Chosen extends Notifier<City> {
   City build() => _first;
 
   void choose(City city) => state = city;
+}
+
+/// Antwortet für Wien erst, wenn der Test es sagt.
+class _SlowVienna implements DiscoverRepository {
+  final Completer<void> gate = Completer<void>();
+
+  static const DiscoverRepository _sample = SampleDiscoverRepository();
+
+  @override
+  Future<DiscoverContent> load({
+    required String? citySlug,
+    required String languageCode,
+  }) async {
+    if (citySlug == 'wien') {
+      await gate.future;
+    }
+    return _sample.load(citySlug: citySlug, languageCode: languageCode);
+  }
+
+  @override
+  Future<List<DiscoverItem>> loadStoryNext({required String languageCode}) =>
+      _sample.loadStoryNext(languageCode: languageCode);
+
+  @override
+  Future<TourDetail?> loadTour(String id, {required String languageCode}) =>
+      _sample.loadTour(id, languageCode: languageCode);
+
+  @override
+  Future<TopicDetail?> loadTopic(String id, {required String languageCode}) =>
+      _sample.loadTopic(id, languageCode: languageCode);
+
+  @override
+  Future<TopicDetail?> loadDistrict(
+    String id, {
+    required String languageCode,
+  }) => _sample.loadDistrict(id, languageCode: languageCode);
 }

@@ -7,6 +7,7 @@ import 'package:fact_app/app/onboarding/tutorial_store.dart';
 import 'package:fact_app/app/routing/app_router.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
+import 'package:fact_app/core/diagnostics/diagnostic_sink.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -23,9 +24,12 @@ import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
+import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
+import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/sealed_fact_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
+import 'package:fact_app/features/discovery/presentation/pages/map_page.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
@@ -39,6 +43,10 @@ import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/kernel/city_id.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
+import 'package:fact_app/map/domain/map_camera.dart';
+import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/presentation/map_camera_driver.dart';
+import 'package:fact_app/map/presentation/map_camera_host.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,6 +92,7 @@ void main() {
     double textScale = 1,
     AppLanguage language = AppLanguage.de,
     bool stays = false,
+    bool realHost = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -120,7 +129,7 @@ void main() {
             (ref) async => <Fact>[for (final int id in ids) fact(id)],
           ),
           collectedFactsStoreProvider.overrideWithValue(collected),
-          mapHostProvider.overrideWithValue(host),
+          if (!realHost) mapHostProvider.overrideWithValue(host),
           // Rund zwei Kilometer vom Fakt entfernt.
           userLocationProvider.overrideWithBuild(
             (ref, notifier) => UserLocationState(
@@ -218,15 +227,42 @@ void main() {
     testWidgets('fliegt auch, wenn die Karte noch nie da war', (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/discover';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      final ProviderContainer container = await pumpApp(tester, stays: true);
+      // Der echte Host: ohne Fläche lässt er jede Absicht fallen.
+      final ProviderContainer container = await pumpApp(
+        tester,
+        stays: true,
+        realHost: true,
+      );
+      expect(find.byType(MapPage, skipOffstage: false), findsNothing);
       await openStory(tester, container);
-      expect(host.intents, isEmpty);
 
       await tester.tap(find.byKey(FactPage.collectButtonKey));
       await tester.pumpAndSettle();
-
       expect(path(container), '/map');
-      expect(host.intents, isNotEmpty);
+
+      // Erst jetzt lebt die Karte.
+      final _Driver driver = _Driver();
+      final MapCameraHost camera = MapCameraHost(
+        diagnostics: const SilentDiagnosticSink(),
+      );
+      container.read(mapHostRegistryProvider).attach(camera);
+      camera.bindSurface(
+        driver: driver,
+        camera: const MapCameraView(
+          center: MapPosition(latitude: 48, longitude: 11),
+          zoom: 14,
+          bearing: 0,
+          pitch: 0,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+
+      // Genau ein Flug, und der Anflug auf den Standort überschreibt ihn nicht.
+      expect(driver.targets, hasLength(1));
+      expect(driver.targets.single.center.latitude, 48.19);
+      expect(driver.targets.single.zoom, factFlightZoom);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
     });
 
     testWidgets('der Reiter „Entdecken“ behält die Geschichte', (tester) async {
@@ -410,4 +446,24 @@ void main() {
       expect(find.text('Zurück zur Karte'), findsOneWidget);
     });
   });
+}
+
+/// Das SDK, so schmal wie die Naht [MapCameraDriver].
+class _Driver implements MapCameraDriver {
+  final List<MapCameraView> targets = <MapCameraView>[];
+
+  @override
+  Future<bool?> animate(MapCameraView target, Duration duration) async {
+    targets.add(target);
+    return true;
+  }
+
+  @override
+  Future<bool?> jump(MapCameraView target) async {
+    targets.add(target);
+    return true;
+  }
+
+  @override
+  Future<void> setTopInset(double insetInScreenPixels) async {}
 }

@@ -919,15 +919,11 @@ void _walkToStory(
   final MapFlightRequestNotifier flights = ref.read(
     mapFlightRequestProvider.notifier,
   );
-  const MapRoute().go(context);
-  // Erst nach dem nächsten Bild: Wachte die App auf „Entdecken“ auf, entsteht
-  // die Karte erst jetzt und hörte einen früheren Wunsch nicht.
-  WidgetsBinding.instance.addPostFrameCallback(
-    (_) => flights.toFact(
-      factId: '$factId',
-      position: MapPosition(latitude: at.latitude, longitude: at.longitude),
-    ),
+  flights.toFact(
+    factId: '$factId',
+    position: MapPosition(latitude: at.latitude, longitude: at.longitude),
   );
+  const MapRoute().go(context);
 }
 
 /// P24: die freigeschalteten Städte als Filter der Rangliste, mit Namen in

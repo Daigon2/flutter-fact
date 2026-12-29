@@ -88,6 +88,10 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
   final ScrollController _scroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
 
+  /// Der zuletzt gezeigte Inhalt. Eine andere Stadt ist ein neuer Schlüssel
+  /// und kurz leer; so lange bleibt er stehen.
+  ({String languageCode, DiscoverContent content})? _last;
+
   /// Ob der Reiter gerade zu sehen ist, `null` vor dem ersten Bild.
   bool? _isShown;
 
@@ -174,6 +178,14 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     final AsyncValue<DiscoverContent> content = ref.watch(
       discoverContentProvider(key),
     );
+    if (content.value case final DiscoverContent value) {
+      _last = (languageCode: key.languageCode, content: value);
+    }
+    final DiscoverContent? shown =
+        content.value ??
+        (content.isLoading && _last?.languageCode == key.languageCode
+            ? _last?.content
+            : null);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -188,23 +200,18 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
               ),
               children: <Widget>[
                 _header(strings),
-                ...switch (content) {
-                  AsyncValue<DiscoverContent>(
-                    value: final DiscoverContent loaded?,
-                  ) =>
-                    _sections(strings, loaded, mix),
-                  AsyncValue<DiscoverContent>(hasError: true) => <Widget>[
-                    _note(strings.text('discover.failed')),
-                    Center(
-                      child: TextButton(
-                        onPressed: () =>
-                            ref.invalidate(discoverContentProvider(key)),
-                        child: Text(strings.text('discover.retry')),
-                      ),
+                if (shown != null)
+                  ..._sections(strings, shown, mix)
+                else if (content.hasError) ...<Widget>[
+                  _note(strings.text('discover.failed')),
+                  Center(
+                    child: TextButton(
+                      onPressed: () =>
+                          ref.invalidate(discoverContentProvider(key)),
+                      child: Text(strings.text('discover.retry')),
                     ),
-                  ],
-                  _ => const <Widget>[],
-                },
+                  ),
+                ],
               ],
             ),
           ),
@@ -280,6 +287,9 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     final List<StageCard> stage = composeStage(content.stage, mix: mix);
     final NewsItem? news = pickNews(content.news, blocked: widget.blockedNews);
     return <Widget>[
+      // Ganz oben, damit man sie ohne Rollen sieht.
+      if (live.missing case final DiscoverMissing missing)
+        _missing(strings, missing, isRetrying: live.isRetrying),
       if (stage.isNotEmpty)
         DiscoverStage(
           // Nach dem Mischen beginnt die Bühne wieder vorn.
@@ -289,20 +299,14 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
           onOpen: widget.onOpen,
         ),
       if (news != null) DiscoverNewsLine(item: news, onOpen: widget.onOpen),
-      for (final DiscoverRowKind kind in DiscoverRowKind.values) ...<Widget>[
-        // Die Zeile steht dort, wo die Geschichten fehlen.
-        if (kind == DiscoverRowKind.reading)
-          if (live.missing case final DiscoverMissing missing)
-            _missing(strings, missing, isRetrying: live.isRetrying),
-        if (rows.contains(kind))
-          DiscoverRow(
-            key: DiscoverRow.rowKey(kind),
-            kind: kind,
-            items: content.itemsOf(kind),
-            pictureOf: widget.pictureOf,
-            onOpen: widget.onOpen,
-          ),
-      ],
+      for (final DiscoverRowKind kind in rows)
+        DiscoverRow(
+          key: DiscoverRow.rowKey(kind),
+          kind: kind,
+          items: content.itemsOf(kind),
+          pictureOf: widget.pictureOf,
+          onOpen: widget.onOpen,
+        ),
       // Die Tür in den Feed der Geschichten und Rätsel (E21).
       Padding(
         padding: const EdgeInsets.only(top: 22),

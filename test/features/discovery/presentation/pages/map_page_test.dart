@@ -36,6 +36,7 @@ import 'package:fact_app/features/discovery/presentation/map_mode.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
@@ -720,6 +721,24 @@ void main() {
       await mapComesAlive(tester);
 
       expect(host.intents.single.change.center?.latitude, 48.4);
+    });
+
+    testWidgets('nach einem Flugwunsch fällt er nicht mehr darüber (P172)', (
+      tester,
+    ) async {
+      final ProviderContainer container = newContainer();
+      container
+          .read(mapFlightRequestProvider.notifier)
+          .toPlace(const MapPosition(latitude: 41.9, longitude: 12.48));
+      await pumpPage(tester, container: container);
+      await mapComesAlive(tester);
+
+      await emitFix(tester, fixAt());
+
+      expect(
+        host.intents.where((intent) => intent.change.zoom == skyFallZoom),
+        isEmpty,
+      );
     });
 
     testWidgets('der Sky-Fall passiert genau einmal', (tester) async {
