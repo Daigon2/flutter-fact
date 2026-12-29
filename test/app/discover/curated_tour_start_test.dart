@@ -1,4 +1,5 @@
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/discover/discover_sheet_stage.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
@@ -14,6 +15,8 @@ import 'package:fact_app/features/discover_home/data/sample_discover_repository.
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
 import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
+import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_sheet.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
@@ -116,6 +119,18 @@ void main() {
       const MapRoute().location,
     );
     expect(find.text('Stopp 1 von 3'), findsOneWidget);
+  });
+
+  testWidgets('auf der Karte liegt dann kein Blatt', (tester) async {
+    final ProviderContainer container = await pumpPage(tester);
+
+    await tester.tap(button());
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(DiscoverSheet), findsNothing, reason: 'Bild $i');
+    }
+    expect(find.byType(DiscoverSheet, skipOffstage: false), findsOneWidget);
+    expect(container.read(discoverSheetStageProvider), SheetStage.medium);
   });
 
   testWidgets('läuft schon ein Rundgang, fragt er erst', (tester) async {

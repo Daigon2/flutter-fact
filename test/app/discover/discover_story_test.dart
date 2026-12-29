@@ -1,6 +1,7 @@
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/discover/discover_composition.dart';
+import 'package:fact_app/app/discover/discover_sheet_stage.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
@@ -21,8 +22,10 @@ import 'package:fact_app/features/discover_home/application/discover_providers.d
 import 'package:fact_app/features/discover_home/data/sample_discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
+import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_sheet.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
 import 'package:fact_app/features/discovery/presentation/map_camera_intents.dart';
@@ -196,6 +199,30 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Ab jetzt nimmt der echte Host Fahrten an.
+  Future<_Driver> bringMapToLife(
+    WidgetTester tester,
+    ProviderContainer container,
+  ) async {
+    final _Driver driver = _Driver();
+    final MapCameraHost camera = MapCameraHost(
+      diagnostics: const SilentDiagnosticSink(),
+    );
+    container.read(mapHostRegistryProvider).attach(camera);
+    camera.bindSurface(
+      driver: driver,
+      camera: const MapCameraView(
+        center: MapPosition(latitude: 48, longitude: 11),
+        zoom: 14,
+        bearing: 0,
+        pitch: 0,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    return driver;
+  }
+
   Finder next(String id) => find.descendant(
     of: find.byType(FactPage),
     matching: find.byKey(Key('discover-entry-$id')),
@@ -240,29 +267,73 @@ void main() {
       await tester.pumpAndSettle();
       expect(path(container), '/map');
 
-      // Erst jetzt lebt die Karte.
-      final _Driver driver = _Driver();
-      final MapCameraHost camera = MapCameraHost(
-        diagnostics: const SilentDiagnosticSink(),
-      );
-      container.read(mapHostRegistryProvider).attach(camera);
-      camera.bindSurface(
-        driver: driver,
-        camera: const MapCameraView(
-          center: MapPosition(latitude: 48, longitude: 11),
-          zoom: 14,
-          bearing: 0,
-          pitch: 0,
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 3));
+      final _Driver driver = await bringMapToLife(tester, container);
 
       // Genau ein Flug, und der Anflug auf den Standort überschreibt ihn nicht.
       expect(driver.targets, hasLength(1));
       expect(driver.targets.single.center.latitude, 48.19);
       expect(driver.targets.single.zoom, factFlightZoom);
       expect(find.byType(FactTeaserCard), findsOneWidget);
+    });
+
+    /// Kaltstart in „Entdecken“, dann „Hinlaufen“. Die Karte lebt noch nicht.
+    Future<ProviderContainer> walkFromColdStart(WidgetTester tester) async {
+      tester.platformDispatcher.defaultRouteNameTestValue = '/discover';
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      final ProviderContainer container = await pumpApp(
+        tester,
+        stays: true,
+        realHost: true,
+      );
+      expect(find.byType(MapPage, skipOffstage: false), findsNothing);
+      await openStory(tester, container);
+      await tester.tap(find.byKey(FactPage.collectButtonKey));
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    testWidgets('nach Kaltstart: Blatt klein, dann die Karte zum Fakt', (
+      tester,
+    ) async {
+      final ProviderContainer container = await walkFromColdStart(tester);
+
+      expect(find.byKey(DiscoverSheet.pillKey).hitTestable(), findsOneWidget);
+      expect(find.byKey(DiscoverSheet.surfaceKey).hitTestable(), findsNothing);
+
+      await bringMapToLife(tester, container);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+      // Die Karte unten meldet sich nach dem Bild, das Blatt weicht im nächsten.
+      await tester.pump();
+      expect(find.byType(DiscoverSheet), findsNothing);
+
+      // Nach dem Flug bleibt es klein.
+      await tester.drag(find.byType(FactTeaserCard), const Offset(0, 80));
+      await tester.pumpAndSettle();
+      expect(find.byType(FactTeaserCard), findsNothing);
+      expect(find.byKey(DiscoverSheet.pillKey).hitTestable(), findsOneWidget);
+      expect(container.read(discoverSheetStageProvider), SheetStage.small);
+    });
+
+    testWidgets('wer das Blatt bedient, verwirft den wartenden Flug nicht', (
+      tester,
+    ) async {
+      final ProviderContainer container = await walkFromColdStart(tester);
+
+      await tester.tap(find.byKey(DiscoverSheet.pillKey));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(DiscoverSheet.gripKey),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(container.read(discoverSheetStageProvider), SheetStage.full);
+
+      final _Driver driver = await bringMapToLife(tester, container);
+
+      expect(driver.targets.single.center.latitude, 48.19);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+      // Der Flug ändert nicht noch einmal, was danach eingestellt wurde.
+      expect(container.read(discoverSheetStageProvider), SheetStage.full);
     });
 
     testWidgets('der Reiter „Entdecken“ behält die Geschichte', (tester) async {

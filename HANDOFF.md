@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 29.12.2026 nachts (E22 bis E24, P173 S1 bis S4), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 30.12.2026 nachts (E22 bis E25, P173 S1 bis S5), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,12 +112,19 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 30.12.2026 nachts, wer ein Ziel wählt, sieht die Karte (P173, S5; E25)
+
+Stadt gewählt oder „Hinlaufen“ getippt: Das Blatt wird klein, und die Karte fliegt hin, auch direkt nach dem Start.
+Aus 30 Münchner Texten sind 19 Rätsel geworden, Janek bewertet sie. Das Rätsel der Woche entfällt (E25).
+**Überraschend:** Ein Neustart mitten im Schreiben hatte eine Testdatei in lauter Nullbytes verwandelt. Nach einem
+Abbruch also erst nachsehen, ob die zuletzt geschriebenen Dateien noch Inhalt haben.
+**Als Nächstes:** S6, Zurück.
+
 ### 29.12.2026 nachts, unten liegt immer nur eine Sache (P173, S4)
 
 Tippt jemand einen Ballon an, sammelt er ein oder plant er einen Weg, macht das Blatt Platz und kommt danach in alter
 Höhe zurück. Die Karte „Heute“ und die Pille entfallen mit dem Schalter. **Überraschend:** Neben einer Geschichte
 ließ sich die Karte zum Einsammeln nie schließen, „Entdecken“ wäre dort unerreichbar gewesen. Kein Test fragte danach.
-**Als Nächstes:** S5, Flüge und Ziele, und Janeks Urteil zur Probe.
 
 ### 29.12.2026 nachts, das Blatt liegt auf der Karte (P173, S3; E24)
 
@@ -139,11 +146,3 @@ Nach einem Gespräch mit Dairen ist Entdecken kein eigener Reiter mehr, sondern 
 steht noch der Reiter, erst kommt die Skizze (P173). Neu sind P174 bis P176. Dairens Liste ist neu geschrieben, mit
 einem Satz für seinen Codex; der alte Text liegt in `docs/protocol/dairen-todo-archive-2026-12.md`. **Überraschend:**
 „München, 34 von 120“ meint gelöste Rätsel, der Server zählt bisher nur eingesammelte Geschichten.
-
-### 29.12.2026, „Entdecken“ zum ersten Mal in der laufenden App (P172)
-
-Am Emulator gegen eine lokale Datenbank, kein Absturz. Sechs Funde behoben (E-1025 bis E-1030). **Überraschend:**
-Alle sechs waren in grünen Tests unsichtbar. „Hinlaufen“ schloss nur die Seite, weil der Knopf von einer Karte
-darunter ausgeht. Und Beispielinhalt ist ohne Netz schlimmer als nichts, weil ihn niemand von echtem
-unterscheiden kann. Ein Flugwunsch vor der ersten Kartenfläche ging verloren, jetzt wartet er. `supabase start`
-scheitert hier an der verknüpften Version, eine Kopie ohne `supabase/.temp` geht.

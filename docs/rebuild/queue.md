@@ -199,6 +199,13 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   - Jedes Rätsel hat ein Foto und etwas, woraus man die Antwort schließen kann. Die Arten wechseln.
   - Jeder Ort in Deutschland zeigt nach der Suche ein schönes Bild (P177). Am Ende steht für Bilder, Ortstexte und
     Rätsel je eine Strecke, die für jede Stadt läuft.
+- E25 (Janek, 29.12.2026 nachts, nach den ersten Rätselproben): **Welche Rätsel ihm Spaß machen.**
+  - Gern mehr: „Was war früher?“ mit zwei leicht abwegigen Geschichten, „Wer gehört wozu?“, „Wer war’s?“ (Beschreibungen,
+    nie drei Namen), Schätzen. Seltener: „Wo ist das?“, „Zeig drauf“, die einfache Frage mit drei Antworten.
+  - Ohne ein wirklich gutes, passendes Foto kommt ein Rätsel nicht hinein.
+  - Nach der Lösung stehen zwei, drei Sätze mit der Geschichte dahinter.
+  - Das Rätsel der Woche entfällt, für ihn unterscheidet es sich nicht von den anderen. Kein Bild öffnet sich über Tage.
+  - Supabase Pro (D62) trägt er.
 - **Richtung in Klärung** (Janek, 25.12.2026, mittags): FACT soll wie Komoot aufgebaut sein, für Tourismus. Lesen und
   hören geht überall, auch zu Hause, einsammeln nur vor Ort. Erst München, dann andere Städte. Bis eine Skizze
   freigegeben ist, beginnt kein neuer Bildschirm, auch nicht für P147, P150 und P155.
@@ -349,9 +356,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
 - [ ] **P174 Orte suchen und eine eigene Tour bauen (E22).** Suche über Städte, Geschichten und kleine Orte. Eigene
   Tour aus dem vorhandenen Rundgang, auch von zu Hause geplant. Wartet auf P173; kleine Orte brauchen eine Tabelle
   (D132).
-- [ ] **P175 Rätsel vom Sofa (E23).** „Nur Rätsel“, eine Stadt durchspielen mit Fortschritt, Rätsel der Woche. Ob
-  dafür ein Reiter „Spiele“ kommt, entscheidet Janek an der Skizze aus P173. Braucht Ratefragen aus der
-  Fakten-Strecke.
+- [ ] **P175 Rätsel vom Sofa (E23).** „Nur Rätsel“, eine Stadt durchspielen mit Fortschritt, im Reiter
+  „Spielen“ (J406). Kein Rätsel der Woche (E25). Braucht die Rätsel aus P178.
 - [ ] **P176 Eine Stadt wünschen (E23).** Kleine Tabelle als Vorschlag an Dairen.
 - [~] **P177 Ein Bild für jeden Ort in Deutschland (E24).** Wer einen Ort sucht, sieht oben ein Bild von ihm, nie eine
   leere Seite. Strecke: Liste aller Gemeinden, Foto suchen (Wahrzeichen, Altstadt, Ansicht; keine Wappen und Karten),
@@ -365,9 +371,11 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Das reicht nicht: Falkenberg/Elster bekam ein Bild der Partnerstadt Warburg. Pflicht ist darum der Abgleich mit der
   Lage des Fotos, und Bilder aus Nachbarorten heißen immer so. Offen: Berlin, Hamburg und Stadtteile fehlen in der Liste,
   Commons drosselt die Abfragen, und für die Gegend besser gleich das beste Bild des Nachbarorts nehmen.
-- [ ] **P178 Rätsel-Strecke (E24, zu P175).** Aus jeder Geschichte das eine passende Rätsel, oder bewusst keins:
+- [~] **P178 Rätsel-Strecke (E24, E25, zu P175).** Aus jeder Geschichte das eine passende Rätsel, oder bewusst keins:
   Art wählen, schreiben, Foto suchen, Zweifler, Blindtest. *Fertig, wenn* sie nach München auch in Weimar ohne
-  Nachhelfen trägt und Janek die Rätsel gern spielt.
+  Nachhelfen trägt und Janek die Rätsel gern spielt. **Stand 29.12.2026:** Aus 30 Münchner Texten sind 19 Rätsel in acht
+  Arten geworden, zehn Texte haben bewusst keins. Er bewertet sie einzeln. Danach führt die Faktensitzung die Inhalte
+  weiter, hier bleiben Arten, Bedienung und Format.
 - [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
   Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
   Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):
