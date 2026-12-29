@@ -3,12 +3,13 @@
 /// In der PWA sind alle drei Blätter über der Karte und haben je eine eigene
 /// Bewegung. Hier sind es Routen, also sitzt die Bewegung am Seitenwechsel.
 ///
-/// Zwei Folgen, die man kennen muss: das Zurückwischen vom linken Rand auf iOS
-/// gibt es auf diesen Seiten nicht (es hängt am Seitenwechsel von Apple), und
-/// Android zeigt beim Zurückwischen keine Vorschau. Zurück geht es überall über
-/// den Knopf auf der Seite, auf Android auch weiter mit der Zurück-Geste.
+/// Die mitlaufende Zurück-Geste von Apple hängt am Seitenwechsel von Apple und
+/// fehlt hier deshalb. Auf iOS schließt stattdessen der Streifen aus
+/// [SwipeBack] die Seite (P169), ohne dass sie mitläuft. Android zeigt beim
+/// Zurückwischen keine Vorschau.
 library;
 
+import 'package:fact_app/app/routing/swipe_back.dart';
 import 'package:fact_app/core/widgets/page_column.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -71,9 +72,11 @@ CustomTransitionPage<void> sheetTransitionPage({
         ),
     // Im Kartenreiter liegt das `Scaffold` der Shell darunter, über der Jagd
     // nichts: dann unterstreicht Flutter jeden Text gelb (E-723).
-    child: Material(
-      type: MaterialType.transparency,
-      child: PageColumn(child: child),
+    child: SwipeBack(
+      child: Material(
+        type: MaterialType.transparency,
+        child: PageColumn(child: child),
+      ),
     ),
   );
 }

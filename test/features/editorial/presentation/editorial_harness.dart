@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:fact_app/app/editorial/editorial_composition.dart';
+import 'package:fact_app/app/routing/swipe_back.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -123,11 +124,19 @@ class EditorialApp {
           routes: <RouteBase>[
             GoRoute(
               path: 'editorial',
-              builder: (BuildContext context, _) => EditorialPage(
-                parts: testParts,
-                onClose: () => context.pop(),
-                onSignIn: () => signIns++,
-              ),
+              // Wie in der App (P169): mit Übergang und Zurückwischen.
+              pageBuilder: (BuildContext context, GoRouterState state) =>
+                  NormalPage(
+                    key: state.pageKey,
+                    isStill: false,
+                    child: Builder(
+                      builder: (BuildContext context) => EditorialPage(
+                        parts: testParts,
+                        onClose: () => context.pop(),
+                        onSignIn: () => signIns++,
+                      ),
+                    ),
+                  ),
             ),
           ],
         ),

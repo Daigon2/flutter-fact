@@ -592,6 +592,35 @@ void main() {
     expect(phone.store.read('anna')?['body'], story);
   });
 
+  testWidgets(
+    'Wischen vom Rand geht einen Schritt zurück und verliert nichts',
+    (tester) async {
+      phone.write(step: StoryStep.write, title: 'Klavier');
+      await phone.pump(tester, isNormalPage: true);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(CreatorWrite.bodyKey), story);
+      await tester.pumpAndSettle();
+      Future<void> swipe() async {
+        await tester.flingFrom(
+          const Offset(5, 500),
+          const Offset(250, 0),
+          1000,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await swipe();
+      expect(find.text('Diesen Ort nehmen'), findsOneWidget);
+      expect(phone.store.read('anna')?['body'], story);
+      // Beim Ort darf die Seite zu, der Entwurf liegt im Speicher.
+      await swipe();
+      expect(find.text('davor'), findsOneWidget);
+      expect(phone.store.read('anna')?['body'], story);
+      expect(phone.store.read('anna')?['title'], 'Klavier');
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('„Ort ändern“ führt zur Karte und danach zurück zur Vorschau', (
     tester,
   ) async {

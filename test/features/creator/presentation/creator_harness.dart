@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:fact_app/app/routing/swipe_back.dart';
 import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/core/localization/language_preference_store.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
@@ -174,6 +175,7 @@ class CreatorHarness {
     CreatorEntry? entry,
     MapHost? host,
     bool isRouted = false,
+    bool isNormalPage = false,
   }) async {
     who = account;
     tester.view
@@ -233,7 +235,22 @@ class CreatorHarness {
                 lat > 40 ? (cityId: 'muc', name: 'München') : null,
           ),
         ],
-        child: router == null
+        child: isNormalPage
+            // Wie in der App (P169): die Seite mit Übergang und Zurückwischen.
+            ? MaterialApp(
+                theme: theme ?? FactTheme.light(),
+                builder: scaled,
+                home: Navigator(
+                  pages: <Page<void>>[
+                    const MaterialPage<void>(
+                      child: Scaffold(body: Text('davor')),
+                    ),
+                    NormalPage(isStill: false, child: shown),
+                  ],
+                  onDidRemovePage: (_) {},
+                ),
+              )
+            : router == null
             ? MaterialApp(
                 theme: theme ?? FactTheme.light(),
                 builder: scaled,
