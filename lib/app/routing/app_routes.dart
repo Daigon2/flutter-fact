@@ -259,6 +259,7 @@ part 'app_routes.g.dart';
             TypedGoRoute<DiscoverTourRoute>(path: 'tour/:id'),
             TypedGoRoute<DiscoverTopicRoute>(path: 'topic/:id'),
             TypedGoRoute<DiscoverDistrictRoute>(path: 'district/:id'),
+            TypedGoRoute<DiscoverStoryRoute>(path: 'story/:factId'),
           ],
         ),
       ],
@@ -398,10 +399,35 @@ class DiscoverRoute extends GoRouteData with $DiscoverRoute {
 void _closeDiscoverDetail(BuildContext context) =>
     context.canPop() ? context.pop() : const DiscoverRoute().go(context);
 
-/// P168: eine Geschichte von „Entdecken“. Aus der Ferne steht dort nur der
+/// Eine Geschichte, `/discover/story/:factId` (P171). Dieselbe Seite wie
+/// [FactRoute], aber im Zweig von „Entdecken“: so führt jedes Zurück dorthin,
+/// wo man war, und nicht auf die Karte. Aus der Ferne steht auch hier nur der
 /// erste Absatz, solange sie nicht gesammelt ist (`_canReadAll`).
-void openDiscoverStory(BuildContext context, int factId) =>
-    FactRoute(factId: factId).go(context);
+class DiscoverStoryRoute extends GoRouteData with $DiscoverStoryRoute {
+  /// Die Geschichte [factId].
+  const DiscoverStoryRoute({required this.factId});
+
+  /// `facts.id`, ein `int` aus demselben Grund wie bei [FactRoute].
+  final int factId;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      mapUnlessOn(context, NewFeature.discover);
+
+  /// Kommt herein wie auf der Karte, siehe [SheetEntrance] (P123).
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      sheetTransitionPage(
+        context: context,
+        state: state,
+        entrance: SheetEntrance.fact,
+        child: build(context, state),
+      );
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      _FactDetail(factId: factId);
+}
 
 /// Eine Tour, `/discover/tour/:id` (P168). Im Zweig von „Entdecken“, damit die
 /// Leiste unten stehen bleibt.
@@ -695,7 +721,8 @@ class FactRoute extends GoRouteData with $FactRoute {
       _FactDetail(factId: factId);
 }
 
-/// Setzt die Fakt-Akte zusammen, für [FactRoute] und [HuntStoryRoute].
+/// Setzt die Fakt-Akte zusammen, für [FactRoute], [DiscoverStoryRoute] und
+/// [HuntStoryRoute].
 class _FactDetail extends StatelessWidget {
   const _FactDetail({required this.factId, this.isOverHunt = false});
 

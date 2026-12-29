@@ -128,6 +128,11 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
               hasOverriddenOnExit: false,
               factory: $DiscoverDistrictRoute._fromState,
             ),
+            GoRouteData.$route(
+              path: 'story/:factId',
+              hasOverriddenOnExit: false,
+              factory: $DiscoverStoryRoute._fromState,
+            ),
           ],
         ),
       ],
@@ -427,6 +432,31 @@ mixin $DiscoverDistrictRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/discover/district/${Uri.encodeComponent(_self.id)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $DiscoverStoryRoute on GoRouteData {
+  static DiscoverStoryRoute _fromState(GoRouterState state) =>
+      DiscoverStoryRoute(factId: int.parse(state.pathParameters['factId']!));
+
+  DiscoverStoryRoute get _self => this as DiscoverStoryRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/discover/story/${Uri.encodeComponent(_self.factId.toString())}',
   );
 
   @override

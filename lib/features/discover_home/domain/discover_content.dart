@@ -101,6 +101,7 @@ final class DiscoverItem {
     required this.id,
     required this.title,
     this.pictureId,
+    this.pictureUrl,
     this.minutes,
     this.storyCount,
     this.target,
@@ -111,6 +112,9 @@ final class DiscoverItem {
 
   /// Die Kennung eines mitgelieferten Stadtbilds, `null` ohne.
   final String? pictureId;
+
+  /// Die Adresse des eigenen Bilds einer Geschichte, `null` ohne.
+  final String? pictureUrl;
 
   /// Wohin ein Tipp führt, `null` ohne.
   final DiscoverTarget? target;

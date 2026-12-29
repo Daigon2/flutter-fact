@@ -685,6 +685,8 @@ Dairens Antworten" and "Go-live in den Stores". Top open packages, in order:
   quarters, and adds only themes. The stage and the news line need no table.
 - The repository contract `DiscoverRepository` in `lib/features/discover_home/domain/` is new and public. Please
   look at it together with the tables; it needs your blessing before real data.
+- Update 29.12.2026: cities, the reading row and the story of the day now come from data the app already loads (P171),
+  with no extra request. Tours, themes and quarters still show samples until D133 is decided.
 - New key on the device: `fact_discover_mix` (a counter and a timestamp, no personal data).
 - Janek approved the package `flutter_local_notifications` (local notifications). He wants `just_audio`,
   `audio_service` and `audio_session` (audio while the phone is locked) as a proposal to you: yes or no?

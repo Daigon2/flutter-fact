@@ -1345,6 +1345,15 @@ sucht man sich die Halte nach ihren Geschichten aus. (4) Wer einen Halt ausläss
 Runde mit Freunden fehlt der Startknopf, denn die Runde lässt sich von dort nicht beenden. **Empfehlung, so
 gebaut:** so lassen, bis die erste echte Tour am Ort ausprobiert ist.
 
+### J405 „Entdecken“, wenn echter Inhalt fehlt (P171)
+Fünf Annahmen, bis die ersten Geschichten in der Datenbank stehen: (1) Hat eine Stadt keine Geschichten oder sind
+alle eingesammelt, verschwindet „Zum Reinlesen“. Beispiele aus einer anderen Stadt erscheinen dort nicht. (2) Ist die
+Geschichte des Tages geladen, fällt die Karte „Ratefrage“ auf der Bühne weg, denn beide führten auf dieselbe
+Geschichte. (3) Titel in „Zum Reinlesen“ enden nach drei Zeilen. (4) Vor dem Start der App müssen die
+Beispieltouren, Themen und Viertel raus, wenn es bis dahin keine echten gibt. (5) Der Bildnachweis eines Faktbilds
+steht erst in der Geschichte, nicht auf der kleinen Kachel. **Empfehlung, so gebaut:** so lassen; Punkt 4 gehört
+auf die Liste vor dem Start.
+
 ### J399 Persönlicher Stadtführer, der live erzeugt wird? (P166, Backlog)
 Janeks Idee: eine eigene Route bauen, auf Start drücken, und ein Sprachmodell erzählt aus unseren Fakten, mit
 erzeugter Stimme, für jeden Nutzer neu. Das widerspricht der Festlegung vom 25.12. („keine live erzeugten Texte“)

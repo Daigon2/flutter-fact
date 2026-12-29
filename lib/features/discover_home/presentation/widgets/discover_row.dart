@@ -65,9 +65,11 @@ class _DiscoverRowState extends ConsumerState<DiscoverRow> {
                 TourLength.ofMinutes(item.minutes!) == _length))
           item,
     ];
-    final bool hasPictures = widget.items.any(
-      (DiscoverItem item) => item.pictureId != null,
-    );
+    // „Zum Reinlesen“ hält immer Platz für Bild und Titel: Echte Geschichten
+    // kommen später, und darunter soll dann nichts springen.
+    final bool hasPictures =
+        widget.kind == DiscoverRowKind.reading ||
+        widget.items.any((DiscoverItem item) => item.pictureId != null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -105,6 +107,9 @@ class _DiscoverRowState extends ConsumerState<DiscoverRow> {
                       item: item,
                       pictureOf: widget.pictureOf,
                       hasPictures: hasPictures,
+                      titleLines: widget.kind == DiscoverRowKind.reading
+                          ? 3
+                          : null,
                       onOpen: widget.onOpen,
                     ),
                   ),
@@ -146,6 +151,7 @@ class _Tile extends ConsumerWidget {
     required this.item,
     required this.pictureOf,
     required this.hasPictures,
+    required this.titleLines,
     required this.onOpen,
     super.key,
   });
@@ -156,6 +162,10 @@ class _Tile extends ConsumerWidget {
   /// Ob die Reihe Bilder hat. Ein Eintrag ohne eigenes zeigt dann den
   /// Verlauf, damit die Titel auf einer Höhe stehen.
   final bool hasPictures;
+
+  /// So viele Zeilen bekommt der Titel, auch wenn er kürzer ist. `null`: so
+  /// viele, wie er braucht.
+  final int? titleLines;
   final ValueChanged<DiscoverTarget> onOpen;
 
   @override
@@ -170,6 +180,11 @@ class _Tile extends ConsumerWidget {
     // Mit großer Schrift wird die Kachel breiter, damit Wörter ganz bleiben.
     final double width = (MediaQuery.textScalerOf(context).scale(16) * 10.5)
         .clamp(168, MediaQuery.sizeOf(context).width - 48);
+    final TextStyle titleStyle = FactTypography.heading.copyWith(
+      fontSize: 15,
+      height: 1.25,
+      color: colors.ink,
+    );
     final Widget box = Container(
       width: width,
       constraints: const BoxConstraints(minHeight: 92),
@@ -187,27 +202,56 @@ class _Tile extends ConsumerWidget {
           if (hasPictures)
             SizedBox(
               height: 104,
-              child: PictureOverGradient(
-                start: const Color(0xFF3B2A1E),
-                end: const Color(0xFF8A6A4A),
-                asset: switch (item.pictureId) {
-                  final String id => pictureOf(id)?.asset,
-                  null => null,
-                },
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  PictureOverGradient(
+                    start: const Color(0xFF3B2A1E),
+                    end: const Color(0xFF8A6A4A),
+                    asset: switch (item.pictureId) {
+                      final String id => pictureOf(id)?.asset,
+                      null => null,
+                    },
+                  ),
+                  // Ohne Netz bleibt der Verlauf stehen.
+                  if (item.pictureUrl case final String url)
+                    Image.network(
+                      url,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                      cacheWidth:
+                          (width * MediaQuery.devicePixelRatioOf(context))
+                              .round(),
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                ],
               ),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-            child: KeepWordsWhole(
-              child: Text(
-                item.title,
-                style: FactTypography.heading.copyWith(
-                  fontSize: 15,
-                  height: 1.25,
-                  color: colors.ink,
+            child: switch (titleLines) {
+              null => KeepWordsWhole(
+                child: Text(item.title, style: titleStyle),
+              ),
+              final int lines => ConstrainedBox(
+                constraints: BoxConstraints(
+                  // Aufgerundet wie die Zeilen selbst.
+                  minHeight:
+                      (MediaQuery.textScalerOf(context).scale(15) *
+                              1.25 *
+                              lines)
+                          .ceilToDouble(),
+                ),
+                child: KeepWordsWhole(
+                  child: Text(
+                    item.title,
+                    style: titleStyle,
+                    maxLines: lines,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
-            ),
+            },
           ),
           const Spacer(),
           if (meta == null)

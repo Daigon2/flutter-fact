@@ -11,6 +11,7 @@ import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/discover_home/application/discover_providers.dart';
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/live_content.dart';
 import 'package:fact_app/features/discover_home/domain/news_rule.dart';
 import 'package:fact_app/features/discover_home/domain/page_rules.dart';
 import 'package:fact_app/features/discover_home/domain/stage_rules.dart';
@@ -253,7 +254,12 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     );
   }
 
-  List<Widget> _sections(AppStrings strings, DiscoverContent content, int mix) {
+  List<Widget> _sections(AppStrings strings, DiscoverContent loaded, int mix) {
+    final DiscoverContent content = withLiveContent(
+      loaded,
+      ref.watch(discoverLiveProvider(ref.watch(appLanguageProvider).code)),
+      mix: mix,
+    );
     if (content.isEmpty) {
       return <Widget>[_note(strings.text('discover.empty'))];
     }

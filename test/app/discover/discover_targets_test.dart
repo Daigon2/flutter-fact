@@ -297,7 +297,11 @@ void main() {
 
       await tap(tester, find.text('Eins'));
 
-      expect(path(container), '/map/fact/7');
+      expect(path(container), '/discover/story/7');
+
+      container.read(appRouterProvider).pop();
+      await tester.pumpAndSettle();
+      expect(path(container), '/discover/topic/x');
     });
 
     testWidgets('ohne Ziel ist eine Kachel nicht antippbar und kein Knopf', (

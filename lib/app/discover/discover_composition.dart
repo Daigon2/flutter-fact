@@ -5,16 +5,27 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/app/city/city_flows.dart';
+import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/localization/app_language.dart';
 import 'package:fact_app/features/city/application/city_pictures.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/entities/city_picture.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_picture_credit.dart';
+import 'package:fact_app/features/daily/application/daily_providers.dart';
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/live_content.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_stage.dart';
+import 'package:fact_app/features/discovery/domain/map_daily.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/sealed_fact_providers.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,7 +43,7 @@ void openDiscoverTarget(
     case DistrictTarget(:final String id):
       unawaited(DiscoverDistrictRoute(id: id).push<void>(context));
     case StoryTarget(:final int factId):
-      openDiscoverStory(context, factId);
+      unawaited(DiscoverStoryRoute(factId: factId).push<void>(context));
     case CityTarget(:final String slug):
       final City? city = (ref.read(citiesProvider).value ?? const <City>[])
           .where((City city) => city.slug == slug)
@@ -72,6 +83,96 @@ DiscoverPicture? discoverPictureOf(String pictureId) {
             picture: picture,
             tint: CityPictureTint.none,
           ),
+        );
+}
+
+/// Was „Entdecken“ schon echt zeigen kann (P171): nur, was die Karte ohnehin
+/// lädt. Was davon statt des Beispiels erscheint, entscheidet `live_content`.
+DiscoverLive discoverLiveOf(Ref ref, String languageCode) {
+  // Ohne den Schalter wird nichts gelesen.
+  if (!ref.watch(newFeaturesProvider).isOn(NewFeature.discover)) {
+    return const DiscoverLive();
+  }
+  final List<City> cities = ref.watch(citiesProvider).value ?? const <City>[];
+  final City? current = ref.watch(currentCityProvider);
+  return DiscoverLive(
+    citySlug: current?.slug,
+    hasAnyStories: ref.watch(
+      allFactsProvider.select(
+        (AsyncValue<List<Fact>> facts) => facts.value?.isNotEmpty ?? false,
+      ),
+    ),
+    cities: <DiscoverItem>[
+      for (final City city in cities)
+        DiscoverItem(
+          id: city.slug,
+          title: city.nameIn(languageCode),
+          pictureId: _cityPictureIdOf(city),
+          target: CityTarget(city.slug),
+        ),
+    ],
+    stories: current == null
+        ? const <DiscoverItem>[]
+        : _storiesOf(ref, current, languageCode),
+    withheld: current == null
+        ? const <int>{}
+        : <int>{
+            for (final FactId id in ref.watch(collectedFactsProvider)) id.value,
+            ...ref.watch(sealedFactsProvider).keys,
+          },
+    daily: _dailyOf(ref, languageCode),
+  );
+}
+
+String? _cityPictureIdOf(City city) {
+  final String id = '${city.slug}_1';
+  return cityPicturesById.containsKey(id) ? id : null;
+}
+
+List<DiscoverItem> _storiesOf(
+  Ref ref,
+  City city,
+  String languageCode,
+) => <DiscoverItem>[
+  for (final Fact fact in ref.watch(allFactsProvider).value ?? const <Fact>[])
+    if (fact.isApproved &&
+        !fact.isArchived &&
+        (fact.city?.isIn(city.id, slug: city.slug) ?? false))
+      if (fact
+              .contentFor(
+                languageCode,
+                fallbackLanguageCode: AppLanguage.fallback.code,
+              )
+              .title
+          case final String title when title.isNotEmpty)
+        DiscoverItem(
+          id: 'story-${fact.id.value}',
+          title: title,
+          pictureUrl: fact.media?.previewUrl,
+          target: StoryTarget(fact.id.value),
+        ),
+];
+
+/// Titel und Bild wie auf der Karte: vor der Antwort der Teaser, und ein Bild
+/// nur, wenn die Stadt nicht das Rätsel ist. Nur ein schon geladener Feed
+/// zählt, „Entdecken“ fragt den Server nicht selbst.
+DiscoverDaily? _dailyOf(Ref ref, String languageCode) {
+  final DailyKey key = (
+    account: ref.watch(dailyAccountProvider),
+    languageCode: languageCode,
+  );
+  if (!ref.exists(dailyFeedProvider(key))) {
+    return null;
+  }
+  final MapDailyInvite? invite = mapDailyInviteOf(ref);
+  return invite == null
+      ? null
+      : (
+          title: invite.headline,
+          pictureId: cityPicturesById.values
+              .where((CityPicture p) => p.assetPath == invite.pictureAsset)
+              .firstOrNull
+              ?.id,
         );
 }
 
