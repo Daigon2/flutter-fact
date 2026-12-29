@@ -952,7 +952,8 @@ Für Dairen: D40 bis D49 und D51, ebenfalls in den Plänen.
 **Lage (P123):** Die drei Seiten schieben sich jetzt wie im Prototyp von unten herein. Das Wischen
 vom linken Rand schließt sie auf dem iPhone deshalb nicht mehr, der Knopf bleibt.
 
-**Empfehlung, so gebaut:** so lassen und auf einem echten iPhone ausprobieren.
+**Entschieden (Janek, 26.12.2026), gebaut in P169:** Zurück geht überall auch per Wischen vom linken Rand. Die drei
+Seiten kommen weiter von unten, auf iOS schließt sie ein Streifen am Rand. Die Seite läuft dabei nicht mit.
 
 ### J134 „Mehr aus einer Stadt“ schon vor der Antwort?
 **Lage (P123):** Im Prototyp steht die Reihe auch vor der Antwort. Dann lässt sich die Frage des
@@ -1334,6 +1335,13 @@ Stadtseite gibt es nicht. (6) Der Abschnitt zum Anhören fehlt, weil es noch kei
 zeigen ein Bild, ohne Nachweis auf der Kachel: Er steht auf der Seite dahinter und unter „Bildnachweise“ im
 Profil. Fehlt nur einem Eintrag der Reihe das Bild, steht dort ein brauner Verlauf. **Empfehlung:** so lassen bis
 zur Ansicht am Gerät.
+
+### J404 Fertige Tour: der geschlossene nächste Halt (P170)
+Festgelegt ist: In einer laufenden Tour bleibt der nächste Halt zu, bis man da ist (E20). Drei Dinge daran sind noch
+Annahmen: (1) Unter dem geschlossenen Halt steht klein „Trotzdem lesen“, damit schlechter Empfang niemanden
+aussperrt. Das sammelt nichts ein. (2) Geschlossen heißt: Bild, Nummer und Kategorie sind zu sehen, Titel und Text
+nicht. (3) Es gilt nur für fertige Touren. Beim selbst geplanten Rundgang bleibt alles lesbar wie heute, denn dort
+sucht man sich die Halte nach ihren Geschichten aus. **Empfehlung:** so bauen.
 
 ### J399 Persönlicher Stadtführer, der live erzeugt wird? (P166, Backlog)
 Janeks Idee: eine eigene Route bauen, auf Start drücken, und ein Sprachmodell erzählt aus unseren Fakten, mit

@@ -285,14 +285,15 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   mit zwei oder drei Einträgen verschiedener Art. Inhalt bleibt Beispielinhalt. Auf der Tourseite fehlt „Tour
   starten“ (P170). Der Vorschlag für die Tabellen liegt bei Dairen (D133,
   `docs/handover/discover-content-proposal.md`). Offen: J403.
-- [ ] **P169 Zurück per Wischen, überall (Janek, 26.12.2026; E-1024).** Seiten ohne eigenen Übergang haben auf dem
-  iPhone heute gar kein Zurückwischen, weil go_router 18 unser `MaterialApp` nicht erkennt. Fakt, Rätsel und
-  Geschichte des Tages haben es wegen ihrer eigenen Bewegung nicht (J135). *Fertig, wenn* jede Seite mit einem
-  Zurück-Knopf sich auf iOS vom linken Rand schließen lässt und ein Test das über alle Routen festhält.
+- [x] **P169 Zurück per Wischen, überall (Janek, 26.12.2026; E-1024).** Jede Unterseite hat jetzt einen Übergang
+  und lässt sich auf iOS vom linken Rand schließen, auch Fakt, Rätsel und Geschichte des Tages (J135). Wo eine
+  Seite nachfragt oder einen Schritt zurückgeht (Creator, Redaktion), tut sie das auch beim Wischen. Ein Test geht
+  über alle Routen, neue Seiten nehmen `SwipeBackRoute` (`lib/app/routing/swipe_back.dart`).
 - [ ] **P170 Eine fertige Tour gehen.** Der vorhandene Rundgang ist ein Ring: Er endet, wo er beginnt, und wählt
   seine Halte selbst. Eine fertige Tour hat feste Halte und ein eigenes Ziel. Gebraucht werden ein Plan mit
   Anfang und Ende, die Anzeige unterwegs, der geschlossene nächste Halt (E20), „Tour beenden“ mit Rückfrage und
   die eine Zeile vor dem Hören. Braucht den Schalter `walking-tour`. Danach bekommt die Tourseite ihren Knopf.
+  Plan mit Fällen: `p170-fertige-tour.md`. Offen: J404.
 - [ ] **P171 Echter Inhalt, soweit er ohne neue Tabellen geht.** Städte aus dem Katalog, „Zum Reinlesen“ aus den
   vorhandenen Fakten der Stadt, die Geschichte des Tages mit ihrem echten Titel. Touren, Themen und Viertel
   brauchen D133. Zu sehen ist das erst, wenn Fakten in der Datenbank stehen.

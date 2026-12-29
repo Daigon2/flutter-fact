@@ -40,6 +40,12 @@
 /// Wer zwischen ihnen und der Karte umleitet, ist nicht die Seite, sondern die
 /// Weiche in `route_guards.dart`.
 ///
+/// ## Übergänge
+///
+/// Jede Unterseite nimmt [SwipeBackRoute] oder `sheetTransitionPage`, sonst
+/// hat sie keinen Übergang und auf iOS kein Zurückwischen (`swipe_back.dart`).
+/// Die Wurzeln der Reiter und der Startbildschirm bleiben ohne.
+///
 /// `/` bleibt frei.
 library;
 
@@ -78,6 +84,7 @@ import 'package:fact_app/app/rally/round_pill_or.dart';
 import 'package:fact_app/app/routing/fact_detail_composition.dart';
 import 'package:fact_app/app/routing/new_feature_route.dart';
 import 'package:fact_app/app/routing/sheet_transition_page.dart';
+import 'package:fact_app/app/routing/swipe_back.dart';
 import 'package:fact_app/app/shell/app_shell.dart';
 import 'package:fact_app/app/shell/branch_cross_fade.dart';
 import 'package:fact_app/app/shell/planning_mode.dart';
@@ -395,20 +402,10 @@ void _closeDiscoverDetail(BuildContext context) =>
 void openDiscoverStory(BuildContext context, int factId) =>
     FactRoute(factId: factId).go(context);
 
-/// Eine Seite, die man auf iOS vom linken Rand zurückwischen kann. go_router
-/// erkennt unser `MaterialApp` nicht und baut sonst eine Seite ohne Übergang,
-/// deshalb steht sie hier wie bei der Shell ausdrücklich.
-MaterialPage<void> _swipeablePage(GoRouterState state, Widget child) =>
-    MaterialPage<void>(
-      key: state.pageKey,
-      name: state.name ?? state.path,
-      restorationId: state.pageKey.value,
-      child: child,
-    );
-
 /// Eine Tour, `/discover/tour/:id` (P168). Im Zweig von „Entdecken“, damit die
 /// Leiste unten stehen bleibt.
-class DiscoverTourRoute extends GoRouteData with $DiscoverTourRoute {
+class DiscoverTourRoute extends GoRouteData
+    with $DiscoverTourRoute, SwipeBackRoute {
   /// Die Tour [id].
   const DiscoverTourRoute({required this.id});
 
@@ -418,10 +415,6 @@ class DiscoverTourRoute extends GoRouteData with $DiscoverTourRoute {
   @override
   String? redirect(BuildContext context, GoRouterState state) =>
       mapUnlessOn(context, NewFeature.discover);
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      _swipeablePage(state, build(context, state));
 
   @override
   Widget build(BuildContext context, GoRouterState state) => Consumer(
@@ -439,7 +432,8 @@ class DiscoverTourRoute extends GoRouteData with $DiscoverTourRoute {
 }
 
 /// Ein Thema, `/discover/topic/:id` (P168).
-class DiscoverTopicRoute extends GoRouteData with $DiscoverTopicRoute {
+class DiscoverTopicRoute extends GoRouteData
+    with $DiscoverTopicRoute, SwipeBackRoute {
   /// Das Thema [id].
   const DiscoverTopicRoute({required this.id});
 
@@ -451,16 +445,13 @@ class DiscoverTopicRoute extends GoRouteData with $DiscoverTopicRoute {
       mapUnlessOn(context, NewFeature.discover);
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      _swipeablePage(state, build(context, state));
-
-  @override
   Widget build(BuildContext context, GoRouterState state) =>
       _topicPage(id, isDistrict: false);
 }
 
 /// Ein Viertel, `/discover/district/:id` (P168).
-class DiscoverDistrictRoute extends GoRouteData with $DiscoverDistrictRoute {
+class DiscoverDistrictRoute extends GoRouteData
+    with $DiscoverDistrictRoute, SwipeBackRoute {
   /// Das Viertel [id].
   const DiscoverDistrictRoute({required this.id});
 
@@ -470,10 +461,6 @@ class DiscoverDistrictRoute extends GoRouteData with $DiscoverDistrictRoute {
   @override
   String? redirect(BuildContext context, GoRouterState state) =>
       mapUnlessOn(context, NewFeature.discover);
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      _swipeablePage(state, build(context, state));
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
@@ -1176,7 +1163,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
 ///
 /// Im Zweig des Profils und nicht als Vollbild wie der Kiosk: es ist eine
 /// Leseseite, und die Tab-Leiste darf bleiben. Die PWA hat keine (E-249).
-class ImprintRoute extends GoRouteData with $ImprintRoute {
+class ImprintRoute extends GoRouteData with $ImprintRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const ImprintRoute();
 
@@ -1190,7 +1177,7 @@ class ImprintRoute extends GoRouteData with $ImprintRoute {
 /// Alle Bildnachweise der Stadt-Intros, `/profile/image-credits` (P95). Im
 /// Zweig des Profils wie das Impressum.
 class CityPictureCreditsRoute extends GoRouteData
-    with $CityPictureCreditsRoute {
+    with $CityPictureCreditsRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const CityPictureCreditsRoute();
 
@@ -1204,7 +1191,8 @@ class CityPictureCreditsRoute extends GoRouteData
 
 /// Die eigenen Blocks, `/profile/blocked` (P98). Im Zweig des Profils wie das
 /// Impressum.
-class BlockedPeopleRoute extends GoRouteData with $BlockedPeopleRoute {
+class BlockedPeopleRoute extends GoRouteData
+    with $BlockedPeopleRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const BlockedPeopleRoute();
 
@@ -1218,7 +1206,8 @@ class BlockedPeopleRoute extends GoRouteData with $BlockedPeopleRoute {
 }
 
 /// „Meine Kommentare“, `/profile/comments` (P129d). Hinter `NEW_FEATURES`.
-class MyCommentsRoute extends GoRouteData with $MyCommentsRoute {
+class MyCommentsRoute extends GoRouteData
+    with $MyCommentsRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const MyCommentsRoute();
 
@@ -1240,7 +1229,8 @@ class MyCommentsRoute extends GoRouteData with $MyCommentsRoute {
 
 /// Die Prüfseite der Moderation, `/profile/review` (P129e). Ohne Eintrag im
 /// Profil; ob jemand darf, entscheidet der Server. Hinter `NEW_FEATURES`.
-class CommentReviewRoute extends GoRouteData with $CommentReviewRoute {
+class CommentReviewRoute extends GoRouteData
+    with $CommentReviewRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const CommentReviewRoute();
 
@@ -1415,7 +1405,8 @@ class FactPuzzleRoute extends GoRouteData with $FactPuzzleRoute {
 /// Neben der Shell wie das Rätsel, die Reiter lägen sonst auf dem Bild. Wer die
 /// Adresse direkt öffnet und den Fakt nicht hat, landet auf der Fakt-Seite.
 @TypedGoRoute<ThenAndNowRoute>(path: '/then-and-now/:factId')
-class ThenAndNowRoute extends GoRouteData with $ThenAndNowRoute {
+class ThenAndNowRoute extends GoRouteData
+    with $ThenAndNowRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const ThenAndNowRoute({required this.factId});
 
@@ -1536,7 +1527,7 @@ class HuntStoryRoute extends GoRouteData with $HuntStoryRoute {
 /// Alle Wege der Rallye liegen als Vollbild über der Shell und stehen hinter
 /// dem Schalter `rally`.
 @TypedGoRoute<RallyNewRoute>(path: '/rally/new')
-class RallyNewRoute extends GoRouteData with $RallyNewRoute {
+class RallyNewRoute extends GoRouteData with $RallyNewRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const RallyNewRoute();
 
@@ -1555,7 +1546,7 @@ class RallyNewRoute extends GoRouteData with $RallyNewRoute {
 
 /// Mit einem Code beitreten, `/rally/join` (P126).
 @TypedGoRoute<RallyJoinRoute>(path: '/rally/join')
-class RallyJoinRoute extends GoRouteData with $RallyJoinRoute {
+class RallyJoinRoute extends GoRouteData with $RallyJoinRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const RallyJoinRoute();
 
@@ -1576,7 +1567,8 @@ class RallyJoinRoute extends GoRouteData with $RallyJoinRoute {
 
 /// Die eigenen Rallyes, `/rally/plans` (P126, R14).
 @TypedGoRoute<RallyPlansRoute>(path: '/rally/plans')
-class RallyPlansRoute extends GoRouteData with $RallyPlansRoute {
+class RallyPlansRoute extends GoRouteData
+    with $RallyPlansRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const RallyPlansRoute();
 
@@ -1598,7 +1590,8 @@ class RallyPlansRoute extends GoRouteData with $RallyPlansRoute {
 /// Eine Rallye planen, `/rally/plans/:id` (P126, R14). Die Karte füllt auch ein
 /// Tablet, deshalb ohne Spalte.
 @TypedGoRoute<RallyPlannerRoute>(path: '/rally/plans/:id')
-class RallyPlannerRoute extends GoRouteData with $RallyPlannerRoute {
+class RallyPlannerRoute extends GoRouteData
+    with $RallyPlannerRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const RallyPlannerRoute({required this.id});
 
@@ -1626,7 +1619,7 @@ class RallyPlannerRoute extends GoRouteData with $RallyPlannerRoute {
 
 /// Eine Rallye mit Termin verabreden, `/rally/plan` (P126, R16).
 @TypedGoRoute<RallyPlanRoute>(path: '/rally/plan')
-class RallyPlanRoute extends GoRouteData with $RallyPlanRoute {
+class RallyPlanRoute extends GoRouteData with $RallyPlanRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const RallyPlanRoute({this.plan});
 
@@ -1653,7 +1646,7 @@ class RallyPlanRoute extends GoRouteData with $RallyPlanRoute {
 
 /// Eine Verabredung bis zum eigenen Team, `/rally/meet/:id` (P126, R16).
 @TypedGoRoute<RallyMeetRoute>(path: '/rally/meet/:id')
-class RallyMeetRoute extends GoRouteData with $RallyMeetRoute {
+class RallyMeetRoute extends GoRouteData with $RallyMeetRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const RallyMeetRoute({required this.id});
 
@@ -1676,7 +1669,8 @@ class RallyMeetRoute extends GoRouteData with $RallyMeetRoute {
 /// nach Stand. Ein Weg für alles, damit Zurück nie in einen vergangenen Stand
 /// führt.
 @TypedGoRoute<RallyRoundRoute>(path: '/rally/round')
-class RallyRoundRoute extends GoRouteData with $RallyRoundRoute {
+class RallyRoundRoute extends GoRouteData
+    with $RallyRoundRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const RallyRoundRoute();
 
@@ -1769,7 +1763,7 @@ class DailyRoute extends GoRouteData with $DailyRoute {
 /// eigener Steuerung (P99). Fläche, Nachweis und Vorschau setzt die Route ein
 /// (Regeln 8 und 18).
 @TypedGoRoute<CreatorRoute>(path: '/creator')
-class CreatorRoute extends GoRouteData with $CreatorRoute {
+class CreatorRoute extends GoRouteData with $CreatorRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const CreatorRoute();
 
@@ -1814,7 +1808,7 @@ class CreatorRoute extends GoRouteData with $CreatorRoute {
 /// Ein Vollbild über dem Profil wie der Creator. Wer die Adresse ohne Rolle
 /// öffnet, liest einen Satz und kommt zurück; entschieden wird am Server.
 @TypedGoRoute<EditorialRoute>(path: '/editorial')
-class EditorialRoute extends GoRouteData with $EditorialRoute {
+class EditorialRoute extends GoRouteData with $EditorialRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const EditorialRoute();
 
@@ -1851,7 +1845,7 @@ class EditorialRoute extends GoRouteData with $EditorialRoute {
 /// Ein Vollbild über Karte oder Reisebuch, wie der Creator. Kein Fakt und darum
 /// auch nicht unter dessen Route: hier gilt weder Abstand noch Sammeln.
 @TypedGoRoute<MyStoryRoute>(path: '/my-story/:submissionId')
-class MyStoryRoute extends GoRouteData with $MyStoryRoute {
+class MyStoryRoute extends GoRouteData with $MyStoryRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const MyStoryRoute({required this.submissionId});
 
@@ -1939,7 +1933,7 @@ Widget _storyPreview({
 /// Münz-Blase und „Dein Weg“. Figur, Münzen je Geschichte und Städtenamen
 /// gehören `settings`, `discovery` und `city`; die Route reicht sie herein.
 @TypedGoRoute<KioskRoute>(path: '/kiosk')
-class KioskRoute extends GoRouteData with $KioskRoute {
+class KioskRoute extends GoRouteData with $KioskRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const KioskRoute();
 
@@ -1986,7 +1980,7 @@ class KioskRoute extends GoRouteData with $KioskRoute {
 
 /// Die Anmeldung, `/login`.
 @TypedGoRoute<LoginRoute>(path: '/login')
-class LoginRoute extends GoRouteData with $LoginRoute {
+class LoginRoute extends GoRouteData with $LoginRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const LoginRoute({this.returnToOrigin = false});
 
@@ -2014,7 +2008,8 @@ class LoginRoute extends GoRouteData with $LoginRoute {
 /// Dorthin führt die Weiche in `route_guards.dart`, sobald Supabase
 /// `PASSWORD_RECOVERY` meldet.
 @TypedGoRoute<NewPasswordRoute>(path: '/new-password')
-class NewPasswordRoute extends GoRouteData with $NewPasswordRoute {
+class NewPasswordRoute extends GoRouteData
+    with $NewPasswordRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const NewPasswordRoute();
 
@@ -2025,7 +2020,7 @@ class NewPasswordRoute extends GoRouteData with $NewPasswordRoute {
 
 /// Die Registrierung, `/signup`.
 @TypedGoRoute<SignupRoute>(path: '/signup')
-class SignupRoute extends GoRouteData with $SignupRoute {
+class SignupRoute extends GoRouteData with $SignupRoute, SwipeBackRoute {
   /// Erzeugt die Route.
   const SignupRoute({this.returnToOrigin = false});
 

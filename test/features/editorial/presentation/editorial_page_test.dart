@@ -88,6 +88,48 @@ void main() {
     });
   });
 
+  testWidgets(
+    'Wischen vom Rand geht einen Halt zurück und verliert nichts',
+    (tester) async {
+      final EditorialApp app = EditorialApp();
+      await app.pump(tester);
+      await tap(tester, EditorialKeys.begin);
+      await tap(tester, EditorialKeys.take);
+      app.clipboard = sheet;
+      await tap(tester, EditorialKeys.paste);
+      await tester.enterText(
+        find.byKey(StoryTextsForm.fieldKey('title')),
+        'The backwards clock',
+      );
+      await tester.pumpAndSettle();
+      Future<void> swipe() async {
+        await tester.flingFrom(
+          const Offset(5, 500),
+          const Offset(250, 0),
+          1000,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await swipe();
+      expect(headline('Klingt das richtig?'), findsNothing);
+      expect(
+        app.works.read('anna')['s1']?.translatedTitle,
+        'The backwards clock',
+      );
+      // Bis zur Übersicht, erst von dort verlässt man die Seite.
+      for (int i = 0; i < 6 && find.text('PROFIL').evaluate().isEmpty; i++) {
+        await swipe();
+      }
+      expect(find.text('PROFIL'), findsOneWidget);
+      expect(
+        app.works.read('anna')['s1']?.translatedTitle,
+        'The backwards clock',
+      );
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   group('Der ganze Weg', () {
     testWidgets('lesen, nehmen, übersetzen, freigeben, abwarten', (
       tester,
