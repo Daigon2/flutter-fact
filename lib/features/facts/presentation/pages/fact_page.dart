@@ -127,6 +127,8 @@ class FactPage extends ConsumerStatefulWidget {
     this.onReadAnyway,
     this.cityPicture,
     this.photoReport,
+    this.onWalkThere,
+    this.next,
     super.key,
   });
 
@@ -407,6 +409,13 @@ class FactPage extends ConsumerStatefulWidget {
   /// Halt ist (P170). Dann gibt es Bild und Kategorie, aber weder Titel noch
   /// Text, auch nicht für die Vorlesehilfe.
   final bool isSealed;
+
+  /// „Hinlaufen“, `null`: die Seite schließen.
+  final VoidCallback? onWalkThere;
+
+  /// Was nach der Geschichte steht, „Weiter“ aus „Entdecken“ (E20). Nie unter
+  /// einem geschlossenen Halt.
+  final Widget? next;
 
   /// „Trotzdem lesen“.
   final VoidCallback? onReadAnyway;
@@ -1048,11 +1057,9 @@ class _FactPageState extends ConsumerState<FactPage> {
   /// „Noch {dist} · Hinlaufen“, `:883-892`.
   ///
   /// Die Quelle schließt die Akte und zentriert die Karte auf den Fakt
-  /// (`handleWalkThere`, `:267-270`, Ereignis `fact-focus`). Hier geht es
-  /// zurück auf die Karte; das Zentrieren fehlt noch, weil die Karte dafür
-  /// keine Absicht von außen annimmt. Heute erreicht kein ferner Fakt die
-  /// Akte über einen eigenen Einstieg (`docs/rebuild/p38-akte.md`,
-  /// Abschnitt 2), wer den ersten baut, bringt das Zentrieren mit.
+  /// (`handleWalkThere`, `:267-270`, Ereignis `fact-focus`). Liegt die Karte
+  /// darunter, reicht das Schließen. Kommt die Akte von woanders, sagt
+  /// [FactPage.onWalkThere], wie es zur Karte geht.
   Widget _walkThereButton(
     BuildContext context,
     String label,
@@ -1066,7 +1073,7 @@ class _FactPageState extends ConsumerState<FactPage> {
       child: TapArea(
         key: FactPage.collectButtonKey,
         behavior: HitTestBehavior.opaque,
-        onTap: context.pop,
+        onTap: widget.onWalkThere ?? () => context.pop(),
         child: Container(
           constraints: const BoxConstraints(
             minHeight: FactPage.collectButtonMinHeight,
@@ -1695,18 +1702,16 @@ class _FactPageState extends ConsumerState<FactPage> {
           top: Radius.circular(FactPage.sheetCornerRadius),
         ),
       ),
-      child: Padding(
-        padding: FactPage.sheetPadding.copyWith(
-          // Die Tab-Leiste schwebt über dem Inhalt; `Scaffold.extendBody`
-          // meldet ihre Höhe als unteres `MediaQuery`-Padding
-          // (`app/shell/app_shell.dart`). Ein eigenes `padding` hebelt das
-          // aus, wenn es die Zahl nicht dazurechnet.
-          bottom:
-              (collected
-                  ? FactPage.sheetBottomPadding
-                  : FactPage.sheetBottomPaddingWithButton) +
-              MediaQuery.paddingOf(context).bottom,
-        ),
+      child: _withNext(
+        // Die Tab-Leiste schwebt über dem Inhalt; `Scaffold.extendBody`
+        // meldet ihre Höhe als unteres `MediaQuery`-Padding
+        // (`app/shell/app_shell.dart`). Ein eigenes `padding` hebelt das aus,
+        // wenn es die Zahl nicht dazurechnet.
+        bottom:
+            (collected
+                ? FactPage.sheetBottomPadding
+                : FactPage.sheetBottomPaddingWithButton) +
+            MediaQuery.paddingOf(context).bottom,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -1791,6 +1796,27 @@ class _FactPageState extends ConsumerState<FactPage> {
         ),
       ),
     );
+  }
+
+  /// Der Inhalt des Blatts, darunter [FactPage.next]. Der untere Abstand hält
+  /// den schwebenden Knopf frei und steht deshalb ganz am Ende.
+  Widget _withNext({required double bottom, required Widget child}) {
+    final Widget? next = widget.next;
+    final Widget body = Padding(
+      padding: FactPage.sheetPadding.copyWith(
+        bottom: next == null ? bottom : 0,
+      ),
+      child: child,
+    );
+    return next == null
+        ? body
+        : Padding(
+            padding: EdgeInsets.only(bottom: bottom),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[body, next],
+            ),
+          );
   }
 
   /// Die geschlossene Akte (P170): Kategorie, Nummer, der Satz und

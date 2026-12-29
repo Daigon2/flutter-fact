@@ -324,6 +324,28 @@ void main() {
       expect(find.text('Entlang der Isar'), findsNothing);
     });
 
+    for (final AppLanguage language in AppLanguage.values) {
+      testWidgets('stehen die Stufen ab 360 Pixel in einer Zeile, '
+          '${language.code}', (tester) async {
+        await pumpApp(tester, size: const Size(360, 2400), language: language);
+        await tester.tap(
+          tabLabel(language == AppLanguage.de ? 'Entdecken' : 'Discover'),
+        );
+        await tester.pumpAndSettle();
+
+        final Finder chips = find.byType(ChoiceChip);
+        expect(chips, findsNWidgets(4));
+        final Set<double> lines = <double>{
+          for (int i = 0; i < 4; i++) tester.getCenter(chips.at(i)).dy,
+        };
+        expect(lines, hasLength(1));
+        for (int i = 0; i < 4; i++) {
+          expect(tester.getSize(chips.at(i)).height, greaterThanOrEqualTo(44));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('hat bei fünf Touren keine Wahl', (tester) async {
       await pumpApp(
         tester,
@@ -514,6 +536,11 @@ final class _FixedRepository implements DiscoverRepository {
     required String? citySlug,
     required String languageCode,
   }) async => content;
+
+  @override
+  Future<List<DiscoverItem>> loadStoryNext({
+    required String languageCode,
+  }) async => const <DiscoverItem>[];
 
   @override
   Future<TourDetail?> loadTour(

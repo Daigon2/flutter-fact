@@ -2178,6 +2178,122 @@ void main() {
     });
   });
 
+  group('Ein Flugwunsch wartet auf die Karte (P172)', () {
+    const MapPosition rome = MapPosition(latitude: 41.9, longitude: 12.48);
+
+    void wish(ProviderContainer container, [String factId = '7']) => container
+        .read(mapFlightRequestProvider.notifier)
+        .toFact(factId: factId, position: northOf(900));
+
+    ProviderContainer withFact({Completer<MapOverlay>? overlayGate}) =>
+        newContainer(
+          points: <MapOverlayPoint>[pointAt('7', 900)],
+          facts: <Fact>[factWith(7, 'Alter Peter')],
+          overlayGate: overlayGate,
+        );
+
+    testWidgets('er kam vor dem Overlay: ein Flug, sobald die Karte lebt', (
+      tester,
+    ) async {
+      final ProviderContainer container = withFact();
+      wish(container);
+      await pumpOverlay(tester, container: container);
+      expect(host.submitted, isEmpty);
+
+      await mapComesAlive(tester);
+      await mapComesAlive(tester, zoom: 15);
+
+      expect(host.submitted, hasLength(1));
+      expect(host.submitted.single.change.center, northOf(900));
+      expect(host.submitted.single.change.zoom, factFlightZoom);
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+    });
+
+    testWidgets('er kam danach, aber vor der Karte: ebenso', (tester) async {
+      final ProviderContainer container = withFact();
+      await pumpOverlay(tester, container: container);
+      wish(container);
+      await tester.pump();
+      expect(host.submitted, isEmpty);
+
+      await mapComesAlive(tester);
+
+      expect(host.submitted, hasLength(1));
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+    });
+
+    testWidgets('kommen die Punkte später, kommt die Karte unten nach', (
+      tester,
+    ) async {
+      final Completer<MapOverlay> points = Completer<MapOverlay>();
+      final ProviderContainer container = withFact(overlayGate: points);
+      wish(container);
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      expect(host.submitted, hasLength(1));
+      expect(find.byType(FactTeaserCard), findsNothing);
+
+      points.complete(
+        MapOverlay(
+          id: factOverlayId,
+          points: <MapOverlayPoint>[pointAt('7', 900)],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(FactTeaserCard), findsOneWidget);
+      expect(host.submitted, hasLength(1));
+    });
+
+    testWidgets('ein neuerer Wunsch ersetzt den wartenden', (tester) async {
+      final ProviderContainer container = withFact();
+      await pumpOverlay(tester, container: container);
+      wish(container);
+      container.read(mapFlightRequestProvider.notifier).toPlace(rome);
+      await tester.pump();
+
+      await mapComesAlive(tester);
+
+      expect(host.submitted, hasLength(1));
+      expect(host.submitted.single.change.center, rome);
+      expect(find.byType(FactTeaserCard), findsNothing);
+    });
+
+    testWidgets('greift der Nutzer vorher in die Karte, verfällt er', (
+      tester,
+    ) async {
+      final ProviderContainer container = withFact();
+      await pumpOverlay(tester, container: container);
+      wish(container);
+      await tester.pump();
+
+      host.panByUser();
+      await tester.pump();
+      await mapComesAlive(tester);
+
+      expect(host.submitted, isEmpty);
+      expect(find.byType(FactTeaserCard), findsNothing);
+    });
+
+    testWidgets('ein ausgeführter fliegt beim Neubau nicht noch einmal', (
+      tester,
+    ) async {
+      final ProviderContainer container = withFact();
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+      wish(container);
+      await tester.pump();
+      expect(host.submitted, hasLength(1), reason: 'Vorbedingung');
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpOverlay(tester, container: container);
+      await mapComesAlive(tester);
+
+      expect(host.submitted, hasLength(1));
+    });
+  });
+
   group('Die Karte „Nächster Fakt“ (P27c, sm:5918-6006)', () {
     final AppStrings de = AppStrings.of(AppLanguage.de);
     final String showWay = de.text('tour.cta.showWay').toUpperCase();

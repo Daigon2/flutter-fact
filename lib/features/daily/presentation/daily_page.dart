@@ -43,6 +43,7 @@ class DailyPage extends ConsumerWidget {
   const DailyPage({
     required this.onClose,
     required this.onBackToMap,
+    this.backLabel,
     this.onOpenCity,
     this.creditBuilder,
     super.key,
@@ -58,8 +59,12 @@ class DailyPage extends ConsumerWidget {
   /// Schließen.
   final VoidCallback onClose;
 
-  /// „Zurück zur Karte“ am Ende des Feeds.
+  /// Der Ausgang am Ende des Feeds.
   final VoidCallback onBackToMap;
+
+  /// Seine Beschriftung, `null`: „Zurück zur Karte“. Wer von woanders kommt,
+  /// geht dorthin zurück.
+  final String? backLabel;
 
   /// Kennungen für Tests.
   static const Key retryLoadKey = Key('daily-retry-load');
@@ -146,6 +151,7 @@ class DailyPage extends ConsumerWidget {
           DailyPhase.ready when card == null => _End(
             state: state,
             onBackToMap: onBackToMap,
+            backLabel: backLabel ?? strings.text('daily.feed.endCta'),
             onOpenCity: onOpenCity,
             creditBuilder: creditBuilder,
           ),
@@ -157,6 +163,7 @@ class DailyPage extends ConsumerWidget {
             session: session,
             isLast: shown && ahead == null,
             onBackToMap: onBackToMap,
+            backLabel: backLabel ?? strings.text('daily.feed.endCta'),
             onOpenCity: onOpenCity,
             creditBuilder: creditBuilder,
           ),
@@ -376,9 +383,10 @@ class _Message extends StatelessWidget {
 /// Das Ende des Vorrats: kein stummes Ende, sondern klare Auskunft und ein
 /// Ausgang (`daily-story.jsx:1003-1014`).
 class _EndCard extends ConsumerWidget {
-  const _EndCard({required this.onBackToMap});
+  const _EndCard({required this.onBackToMap, required this.backLabel});
 
   final VoidCallback onBackToMap;
+  final String backLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -407,10 +415,7 @@ class _EndCard extends ConsumerWidget {
             minHeight: 50,
             fontSize: 16,
             onPressed: onBackToMap,
-            child: Text(
-              strings.text('daily.feed.endCta'),
-              textAlign: TextAlign.center,
-            ),
+            child: Text(backLabel, textAlign: TextAlign.center),
           ),
         ],
       ),
@@ -423,12 +428,14 @@ class _End extends ConsumerWidget {
   const _End({
     required this.state,
     required this.onBackToMap,
+    required this.backLabel,
     required this.onOpenCity,
     required this.creditBuilder,
   });
 
   final DailySessionState state;
   final VoidCallback onBackToMap;
+  final String backLabel;
   final ValueChanged<String>? onOpenCity;
   final Widget? Function(BuildContext context, String cityId)? creditBuilder;
 
@@ -464,12 +471,12 @@ class _End extends ConsumerWidget {
                       minHeight: 50,
                       fontSize: 16,
                       onPressed: onBackToMap,
-                      child: Text(strings.text('daily.feed.endCta')),
+                      child: Text(backLabel, textAlign: TextAlign.center),
                     ),
                   ),
                 )
               else ...<Widget>[
-                _EndCard(onBackToMap: onBackToMap),
+                _EndCard(onBackToMap: onBackToMap, backLabel: backLabel),
                 _StatsView(stats: stats),
               ],
               DailyWishList(onOpenCity: onOpenCity),
@@ -487,6 +494,7 @@ class _CardView extends ConsumerStatefulWidget {
     required this.session,
     required this.isLast,
     required this.onBackToMap,
+    required this.backLabel,
     required this.onOpenCity,
     required this.creditBuilder,
     super.key,
@@ -498,6 +506,7 @@ class _CardView extends ConsumerStatefulWidget {
   /// Ist nach dieser Geschichte nichts mehr offen?
   final bool isLast;
   final VoidCallback onBackToMap;
+  final String backLabel;
   final ValueChanged<String>? onOpenCity;
   final Widget? Function(BuildContext context, String cityId)? creditBuilder;
 
@@ -752,7 +761,11 @@ class _CardViewState extends ConsumerState<_CardView>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               DailyWishList(onOpenCity: widget.onOpenCity),
-              if (widget.isLast) _EndCard(onBackToMap: widget.onBackToMap),
+              if (widget.isLast)
+                _EndCard(
+                  onBackToMap: widget.onBackToMap,
+                  backLabel: widget.backLabel,
+                ),
             ],
           ),
         ),

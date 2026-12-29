@@ -1346,12 +1346,13 @@ Runde mit Freunden fehlt der Startknopf, denn die Runde lässt sich von dort nic
 gebaut:** so lassen, bis die erste echte Tour am Ort ausprobiert ist.
 
 ### J405 „Entdecken“, wenn echter Inhalt fehlt (P171)
-Fünf Annahmen, bis die ersten Geschichten in der Datenbank stehen: (1) Hat eine Stadt keine Geschichten oder sind
+Sechs Annahmen, bis die ersten Geschichten in der Datenbank stehen: (1) Hat eine Stadt keine Geschichten oder sind
 alle eingesammelt, verschwindet „Zum Reinlesen“. Beispiele aus einer anderen Stadt erscheinen dort nicht. (2) Ist die
 Geschichte des Tages geladen, fällt die Karte „Ratefrage“ auf der Bühne weg, denn beide führten auf dieselbe
 Geschichte. (3) Titel in „Zum Reinlesen“ enden nach drei Zeilen. (4) Vor dem Start der App müssen die
 Beispieltouren, Themen und Viertel raus, wenn es bis dahin keine echten gibt. (5) Der Bildnachweis eines Faktbilds
-steht erst in der Geschichte, nicht auf der kleinen Kachel. **Empfehlung, so gebaut:** so lassen; Punkt 4 gehört
+steht erst in der Geschichte, nicht auf der kleinen Kachel. (6) Ohne Netz fehlen Städte, Geschichten und die Karte
+des Tages, dafür steht dort „Nochmal versuchen“ (P172). Beispieltouren und Themen bleiben stehen. **Empfehlung, so gebaut:** so lassen; Punkt 4 gehört
 auf die Liste vor dem Start.
 
 ### J399 Persönlicher Stadtführer, der live erzeugt wird? (P166, Backlog)

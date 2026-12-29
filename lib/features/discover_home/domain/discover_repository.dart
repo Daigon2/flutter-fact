@@ -15,6 +15,9 @@ abstract interface class DiscoverRepository {
     required String languageCode,
   });
 
+  /// Die Kandidaten für „Weiter“ unter einer Geschichte.
+  Future<List<DiscoverItem>> loadStoryNext({required String languageCode});
+
   /// Die Tour [id], `null`, wenn es sie nicht gibt.
   Future<TourDetail?> loadTour(String id, {required String languageCode});
 
@@ -36,6 +39,11 @@ final class _NoDiscoverRepository implements DiscoverRepository {
     required String? citySlug,
     required String languageCode,
   }) async => DiscoverContent();
+
+  @override
+  Future<List<DiscoverItem>> loadStoryNext({
+    required String languageCode,
+  }) async => const <DiscoverItem>[];
 
   @override
   Future<TourDetail?> loadTour(

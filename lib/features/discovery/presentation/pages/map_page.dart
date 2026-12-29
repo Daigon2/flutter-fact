@@ -28,6 +28,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_beacon_p
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_card_target_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_settle_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
@@ -620,6 +621,17 @@ class _MapPageState extends ConsumerState<MapPage> {
         .read(mapHostProvider)
         .groupTaps
         .listen(_onGroupTap);
+
+    // Ein offener Flugwunsch ist der Anflug beim ersten Öffnen (P172).
+    ref.listenManual<MapFlightRequest?>(mapFlightRequestProvider, (
+      MapFlightRequest? previous,
+      MapFlightRequest? next,
+    ) {
+      if (next != null &&
+          ref.read(mapFlightRequestProvider.notifier).isOpen(next)) {
+        _flightTakesOver = true;
+      }
+    }, fireImmediately: true);
 
     // Der Kompass. Keine Reihenfolge-Zwangslage wie
     // bei den beiden Strömen oben: `OrientationService` hängt an keinem Kind
@@ -1222,6 +1234,9 @@ class _MapPageState extends ConsumerState<MapPage> {
         .submitIntent(userPositionFollowIntent(mapPositionOf(fix)));
   }
 
+  /// Ob ein Flugwunsch an die Stelle des Sky-Falls tritt.
+  bool _flightTakesOver = false;
+
   /// Gibt den Sky-Fall ab, sobald er abgegeben werden kann.
   ///
   /// Drei Auslöser rufen das: eine neue Ortung, die erste Kamerameldung und
@@ -1238,6 +1253,13 @@ class _MapPageState extends ConsumerState<MapPage> {
   /// fallen, wo er steht, und nicht dorthin, wo er stand.
   void _deliverPendingSkyFall() {
     if (_skyFallDone || !_canSteer) {
+      return;
+    }
+    // Wer schon woandershin will, fällt nicht mehr: der Sky-Fall überschriebe
+    // den Flug.
+    if (_flightTakesOver) {
+      _skyFallDone = true;
+      _armSettle(factFlightDuration + mapSettleCalm);
       return;
     }
     final DevicePosition? fix = ref.read(userLocationProvider).fix;

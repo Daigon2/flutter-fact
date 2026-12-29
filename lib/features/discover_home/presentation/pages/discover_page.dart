@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -34,6 +35,7 @@ class DiscoverPage extends ConsumerStatefulWidget {
     required this.onOpen,
     required this.pictureOf,
     required this.hasGames,
+    required this.onRetry,
     this.blockedNews = const <NewsKind>{},
     this.overviewRequests = 0,
     super.key,
@@ -57,6 +59,9 @@ class DiscoverPage extends ConsumerStatefulWidget {
   /// Ob „Spielen“ an ist.
   final bool hasGames;
 
+  /// Lädt nach, was an der Verbindung scheiterte.
+  final VoidCallback onRetry;
+
   /// Anlässe, die in diesem Stand der App nicht erscheinen dürfen.
   final Set<NewsKind> blockedNews;
 
@@ -65,6 +70,12 @@ class DiscoverPage extends ConsumerStatefulWidget {
 
   /// Kennung des Stadtnamens, für Tests.
   static const Key cityKey = Key('discover-city');
+
+  /// Kennung der Zeile „kein Netz“, für Tests.
+  static const Key missingKey = Key('discover-missing');
+
+  /// „Nochmal versuchen“, für Tests.
+  static const Key retryKey = Key('discover-missing-retry');
 
   /// Kennung der Tür am Ende, für Tests.
   static const Key doorKey = Key('discover-door');
@@ -76,6 +87,10 @@ class DiscoverPage extends ConsumerStatefulWidget {
 class _DiscoverPageState extends ConsumerState<DiscoverPage> {
   final ScrollController _scroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
+
+  /// Der zuletzt gezeigte Inhalt. Eine andere Stadt ist ein neuer Schlüssel
+  /// und kurz leer; so lange bleibt er stehen.
+  ({String languageCode, DiscoverContent content})? _last;
 
   /// Ob der Reiter gerade zu sehen ist, `null` vor dem ersten Bild.
   bool? _isShown;
@@ -163,6 +178,14 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     final AsyncValue<DiscoverContent> content = ref.watch(
       discoverContentProvider(key),
     );
+    if (content.value case final DiscoverContent value) {
+      _last = (languageCode: key.languageCode, content: value);
+    }
+    final DiscoverContent? shown =
+        content.value ??
+        (content.isLoading && _last?.languageCode == key.languageCode
+            ? _last?.content
+            : null);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -177,23 +200,18 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
               ),
               children: <Widget>[
                 _header(strings),
-                ...switch (content) {
-                  AsyncValue<DiscoverContent>(
-                    value: final DiscoverContent loaded?,
-                  ) =>
-                    _sections(strings, loaded, mix),
-                  AsyncValue<DiscoverContent>(hasError: true) => <Widget>[
-                    _note(strings.text('discover.failed')),
-                    Center(
-                      child: TextButton(
-                        onPressed: () =>
-                            ref.invalidate(discoverContentProvider(key)),
-                        child: Text(strings.text('discover.retry')),
-                      ),
+                if (shown != null)
+                  ..._sections(strings, shown, mix)
+                else if (content.hasError) ...<Widget>[
+                  _note(strings.text('discover.failed')),
+                  Center(
+                    child: TextButton(
+                      onPressed: () =>
+                          ref.invalidate(discoverContentProvider(key)),
+                      child: Text(strings.text('discover.retry')),
                     ),
-                  ],
-                  _ => const <Widget>[],
-                },
+                  ),
+                ],
               ],
             ),
           ),
@@ -255,10 +273,13 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
   }
 
   List<Widget> _sections(AppStrings strings, DiscoverContent loaded, int mix) {
-    final DiscoverContent content = withLiveContent(
-      loaded,
-      ref.watch(discoverLiveProvider(ref.watch(appLanguageProvider).code)),
-      mix: mix,
+    final DiscoverLive live = ref.watch(
+      discoverLiveProvider(ref.watch(appLanguageProvider).code),
+    );
+    final DiscoverContent content = withLiveContent(loaded, live, mix: mix);
+    final List<DiscoverRowKind> rows = visibleRows(
+      content,
+      hasGames: widget.hasGames,
     );
     if (content.isEmpty) {
       return <Widget>[_note(strings.text('discover.empty'))];
@@ -266,6 +287,9 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     final List<StageCard> stage = composeStage(content.stage, mix: mix);
     final NewsItem? news = pickNews(content.news, blocked: widget.blockedNews);
     return <Widget>[
+      // Ganz oben, damit man sie ohne Rollen sieht.
+      if (live.missing case final DiscoverMissing missing)
+        _missing(strings, missing, isRetrying: live.isRetrying),
       if (stage.isNotEmpty)
         DiscoverStage(
           // Nach dem Mischen beginnt die Bühne wieder vorn.
@@ -275,10 +299,7 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
           onOpen: widget.onOpen,
         ),
       if (news != null) DiscoverNewsLine(item: news, onOpen: widget.onOpen),
-      for (final DiscoverRowKind kind in visibleRows(
-        content,
-        hasGames: widget.hasGames,
-      ))
+      for (final DiscoverRowKind kind in rows)
         DiscoverRow(
           key: DiscoverRow.rowKey(kind),
           kind: kind,
@@ -298,6 +319,34 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
       ),
     ];
   }
+
+  /// Ruhig wie auf der Karte: was fehlt, woran es liegt, und ein Knopf.
+  Widget _missing(
+    AppStrings strings,
+    DiscoverMissing missing, {
+    required bool isRetrying,
+  }) => Column(
+    key: DiscoverPage.missingKey,
+    children: <Widget>[
+      _note(
+        ref.watch(
+          failedTextProvider(switch (missing) {
+            DiscoverMissing.cities => 'map.cities.failed',
+            DiscoverMissing.stories => 'map.stories.failed',
+          }),
+        ),
+      ),
+      TextButton(
+        key: DiscoverPage.retryKey,
+        onPressed: isRetrying ? null : widget.onRetry,
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+        child: Text(
+          strings.text(isRetrying ? 'rally.ui.loading' : 'rally.ui.retry'),
+          textAlign: TextAlign.center,
+        ),
+      ),
+    ],
+  );
 
   Widget _note(String text) => Padding(
     padding: const EdgeInsets.all(24),

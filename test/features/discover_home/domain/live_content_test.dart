@@ -190,6 +190,23 @@ void main() {
       expect(next.map((DiscoverItem i) => i.id), <String>['beer']);
     });
 
+    test('ließ sie sich nicht laden, steht kein Beispiel da', () {
+      const DiscoverLive live = DiscoverLive(isDailyMissing: true);
+      final DiscoverContent content = withLiveContent(_sample, live, mix: 0);
+
+      expect(_card(content, 'story'), isNull);
+      expect(_card(content, 'quiz'), isNull);
+      expect(_card(content, 'city'), isNotNull);
+      expect(
+        withLiveNext(
+          const <DiscoverItem>[_dailyEntry, _themeEntry],
+          live,
+          mix: 0,
+        ),
+        <DiscoverItem>[_themeEntry],
+      );
+    });
+
     test('ohne alles bleibt „Weiter“ wie es ist', () {
       expect(
         withLiveNext(

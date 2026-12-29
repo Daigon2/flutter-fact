@@ -411,17 +411,24 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     _host = ref.read(mapHostProvider);
     _pointTapSubscription = _host.pointTaps.listen(_onPointTap);
     _cameraSubscription = _host.cameraChanges.listen(_onCameraChange);
-    _userPanSubscription = _host.cameraFreedByUser.listen((_) => _onUserPan());
+    _userPanSubscription = _host.cameraFreedByUser.listen((_) {
+      _dropFlight();
+      _onUserPan();
+    });
 
-    // P42, P43: Flüge in eine Stadt oder zu einem Fakt.
+    // P42, P43: Flüge in eine Stadt oder zu einem Fakt. `fireImmediately`,
+    // weil der Wunsch älter sein kann als diese Karte (P172).
     ref.listenManual<MapFlightRequest?>(mapFlightRequestProvider, (
       MapFlightRequest? previous,
       MapFlightRequest? next,
     ) {
-      if (next != null) {
-        _onFlightRequest(next);
+      if (next != null &&
+          ref.read(mapFlightRequestProvider.notifier).isOpen(next)) {
+        _awaitedCard = null;
+        _pendingFlight = next;
+        _deliverPendingFlight();
       }
-    });
+    }, fireImmediately: true);
 
     // P125: der Rundgang.
     ref
@@ -501,6 +508,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     ) {
       _latestOverlay = next.value ?? _latestOverlay;
       _syncSearchTimer();
+      _showAwaitedCard();
       // Die Karte „Nächster Fakt“ wählt aus diesen Punkten (P27c). Nicht beim
       // sofortigen Feuern in `initState`, dort folgt das erste Bild ohnehin.
       if (previous != null) {
@@ -2034,6 +2042,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Übersicht-Absicht auf `false` stellt; ein eigener Rückweg je Knopf wäre
   /// eine zweite Wahrheit.
   void _onCameraChange(MapCameraView view) {
+    _deliverPendingFlight();
     final _FactTeaser? teaser = _teaser;
     if (teaser == null || !teaser.inOverview || !_host.followsUser) {
       return;
@@ -2064,6 +2073,60 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     }
   }
 
+  /// Der Flugwunsch, für den es noch keine Karte gibt.
+  MapFlightRequest? _pendingFlight;
+
+  /// Der Fakt eines Flugs, dessen Punkt noch fehlt, und was in dem Moment
+  /// unten stand. Steht inzwischen etwas anderes da, verfällt er.
+  ({String factId, _FactTeaser? before})? _awaitedCard;
+
+  /// Gibt den wartenden Flug ab, sobald die Karte steht. Der Host verwirft
+  /// jede Absicht davor (`MapHost.submitIntent`), deshalb hält das Feature
+  /// ihn selbst zurück, wie den Sky-Fall (`map_page.dart`).
+  void _deliverPendingFlight() {
+    final MapFlightRequest? request = _pendingFlight;
+    if (request == null || _host.camera == null) {
+      return;
+    }
+    _dropFlight();
+    _onFlightRequest(request);
+  }
+
+  void _dropFlight() {
+    final MapFlightRequest? request = _pendingFlight;
+    _awaitedCard = null;
+    if (request != null) {
+      _pendingFlight = null;
+      ref.read(mapFlightRequestProvider.notifier).done(request);
+    }
+  }
+
+  /// Die Karte unten zum Fakt eines Flugs, sobald sein Punkt da ist.
+  void _showAwaitedCard() {
+    final ({String factId, _FactTeaser? before})? awaited = _awaitedCard;
+    if (awaited == null) {
+      return;
+    }
+    if (!identical(_teaser, awaited.before)) {
+      _awaitedCard = null;
+      return;
+    }
+    final MapOverlayPoint? point = _latestOverlay?.points
+        .where((MapOverlayPoint point) => point.id == awaited.factId)
+        .firstOrNull;
+    if (point == null) {
+      return;
+    }
+    _awaitedCard = null;
+    setState(() {
+      _teaser = _FactTeaser(
+        factId: point.id,
+        position: point.position,
+        style: factBalloonCategoryOf(point.styleId) ?? unknownFactCategoryStyle,
+      );
+    });
+  }
+
   /// Ein Flug in eine Stadt (`mapFlyToCity`, `screen-map.jsx:4706-4714`) oder
   /// zu einem Fakt (`fact-focus`, `:4193-4211`).
   ///
@@ -2076,21 +2139,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       case MapFlightToPlace():
         _host.submitIntent(cityFlightIntent(request.position));
       case MapFlightToFact():
-        final MapOverlayPoint? point = _latestOverlay?.points
-            .where((MapOverlayPoint point) => point.id == request.factId)
-            .firstOrNull;
-        // Ohne Punkt fliegt die Karte trotzdem, nur ohne Karte unten.
-        if (point != null) {
-          setState(() {
-            _teaser = _FactTeaser(
-              factId: point.id,
-              position: point.position,
-              style:
-                  factBalloonCategoryOf(point.styleId) ??
-                  unknownFactCategoryStyle,
-            );
-          });
-        }
+        // Ohne Punkt fliegt die Karte trotzdem, die Karte unten folgt.
+        _awaitedCard = (factId: request.factId, before: _teaser);
+        _showAwaitedCard();
         _host.submitIntent(factFlightIntent(request.position));
     }
   }
