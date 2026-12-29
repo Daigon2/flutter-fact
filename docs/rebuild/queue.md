@@ -327,7 +327,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   echtes Handy, Ruckeln, eine Tour gehen.
 - [~] **P173 „Karte zuerst“ (E22).** Erst die klickbare Skizze mit Ortssuche, „In die Tour“ und Reiter „Spiele“,
   dann Janeks Urteil, dann der Umbau hinter dem Schalter `discover`: Entdecken als Blatt über der Karte. Heikel
-  sind die Gesten von Blatt und Karte, gültig geprüft wird das nur am Gerät. *Fertig, wenn* der Reiter „Entdecken“
+  sind die Gesten von Blatt und Karte, gültig geprüft wird das nur am Gerät. Plan in neun Schritten:
+  `p173-karte-zuerst.md`. S1 (Inhalt vom Gerüst gelöst) und S2 (Regel und Stufe) sind gebaut, S8 wartet auf
+  Janeks Urteil zur Skizze und J407. *Fertig, wenn* der Reiter „Entdecken“
   weg ist und alle Wege aus P167 bis P172 vom Blatt aus gehen.
 - [ ] **P174 Orte suchen und eine eigene Tour bauen (E22).** Suche über Städte, Geschichten und kleine Orte. Eigene
   Tour aus dem vorhandenen Rundgang, auch von zu Hause geplant. Wartet auf P173; kleine Orte brauchen eine Tabelle
