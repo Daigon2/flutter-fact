@@ -7,6 +7,9 @@ import 'package:fact_app/features/discover_home/domain/reading_rule.dart';
 /// Die Geschichte des Tages, so wie der Feed sie vorn zeigt.
 typedef DiscoverDaily = ({String title, String? pictureId});
 
+/// Welche Quelle sich nicht laden ließ, ohne dass etwas von früher da ist.
+enum DiscoverMissing { cities, stories }
+
 /// Was es schon echt gibt, ungefiltert. Ohne alles bleibt es beim Beispiel.
 final class DiscoverLive {
   /// Erzeugt den Stand.
@@ -17,12 +20,15 @@ final class DiscoverLive {
     this.stories = const <DiscoverItem>[],
     this.withheld = const <int>{},
     this.daily,
+    this.isDailyMissing = false,
+    this.missing,
+    this.isRetrying = false,
   });
 
   /// Die gewählte Stadt, `null` ohne.
   final String? citySlug;
 
-  /// Der Stadtkatalog, die gewählte eingeschlossen.
+  /// Die Städte mit Geschichten, die gewählte eingeschlossen.
   final List<DiscoverItem> cities;
 
   /// Ob es in irgendeiner Stadt schon echte Geschichten gibt.
@@ -36,6 +42,15 @@ final class DiscoverLive {
 
   /// Die Geschichte von heute, `null`, solange sie nicht geladen ist.
   final DiscoverDaily? daily;
+
+  /// Ob das Laden der Geschichte des Tages scheiterte.
+  final bool isDailyMissing;
+
+  /// Was fehlt, weil das Laden scheiterte, `null`, wenn nichts.
+  final DiscoverMissing? missing;
+
+  /// Ob gerade neu geladen wird.
+  final bool isRetrying;
 }
 
 // Hier und nur hier steht, was echt und was Beispiel ist. Eine Reihe ist ganz
@@ -48,14 +63,18 @@ DiscoverContent withLiveContent(
   DiscoverLive live, {
   required int mix,
 }) {
-  // Ein leerer Katalog zählt als nicht da. Gibt es irgendwo echte
-  // Geschichten, zeigt eine Stadt ohne eigene keine aus dem Beispiel.
-  final bool hasCities = live.cities.isNotEmpty;
-  final bool hasStories = live.hasAnyStories || live.stories.isNotEmpty;
+  // Gibt es nirgends Geschichten, bleibt das Beispiel als Vorschau. Gibt es
+  // irgendwo welche, zeigt eine Stadt ohne eigene keine aus dem Beispiel.
+  // Scheiterte das Laden, stehen weder Städte noch Geschichten da, auch keine
+  // erfundenen.
+  final bool isMissing = live.missing != null;
+  final bool hasCities = isMissing || live.cities.isNotEmpty;
+  final bool hasStories =
+      isMissing || live.hasAnyStories || live.stories.isNotEmpty;
   final DiscoverDaily? daily = live.daily;
   final List<DiscoverItem> otherCities = <DiscoverItem>[
     for (final DiscoverItem city in live.cities)
-      if (city.id != live.citySlug) city,
+      if (!isMissing && city.id != live.citySlug) city,
   ];
 
   StageCard? stageCard(StageCard card) => switch (card.kind) {
@@ -68,6 +87,8 @@ DiscoverContent withLiveContent(
     ),
     // Die Beispielfrage führte auf dieselbe echte Geschichte.
     StageKind.guessQuestion when daily != null => null,
+    StageKind.dailyStory ||
+    StageKind.guessQuestion when live.isDailyMissing => null,
     StageKind.otherCity when hasCities =>
       otherCities.isEmpty
           ? null
@@ -84,7 +105,7 @@ DiscoverContent withLiveContent(
       for (final DiscoverRowKind kind in DiscoverRowKind.values)
         kind: switch (kind) {
           DiscoverRowKind.reading when hasStories => pickReading(
-            live.stories,
+            isMissing ? const <DiscoverItem>[] : live.stories,
             mix: mix,
             withheld: live.withheld,
           ),
@@ -105,17 +126,21 @@ StageCard _cityCard(StageCard card, DiscoverItem city) => StageCard(
 
 /// Die Kandidaten für „Weiter“. Der Beispieleintrag zur Geschichte des Tages
 /// bekommt den echten Titel. Ist der nicht geladen und gibt es echte
-/// Geschichten, steht eine davon an seiner Stelle.
+/// Geschichten, steht eine davon an seiner Stelle, nie die offene [self].
 List<DiscoverItem> withLiveNext(
   List<DiscoverItem> sample,
   DiscoverLive live, {
   required int mix,
+  DiscoverTarget? self,
 }) {
   final DiscoverDaily? daily = live.daily;
   final DiscoverItem? story = pickReading(
     live.stories,
     mix: mix,
-    withheld: live.withheld,
+    withheld: <int>{
+      ...live.withheld,
+      if (self case StoryTarget(:final int factId)) factId,
+    },
   ).firstOrNull;
 
   DiscoverItem? entry(DiscoverItem item) {
@@ -125,7 +150,9 @@ List<DiscoverItem> withLiveNext(
     if (daily != null) {
       return DiscoverItem(id: item.id, title: daily.title, target: item.target);
     }
-    return live.hasAnyStories || live.stories.isNotEmpty ? story : item;
+    return live.isDailyMissing || live.hasAnyStories || live.stories.isNotEmpty
+        ? story
+        : item;
   }
 
   return <DiscoverItem>[for (final DiscoverItem item in sample) ?entry(item)];

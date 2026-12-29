@@ -758,6 +758,11 @@ final class _Fixed implements DiscoverRepository {
   }) async => content ?? DiscoverContent();
 
   @override
+  Future<List<DiscoverItem>> loadStoryNext({
+    required String languageCode,
+  }) async => const <DiscoverItem>[];
+
+  @override
   Future<TourDetail?> loadTour(
     String id, {
     required String languageCode,
@@ -786,6 +791,11 @@ final class _Flaky implements DiscoverRepository {
     required String? citySlug,
     required String languageCode,
   }) => _inner.load(citySlug: citySlug, languageCode: languageCode);
+
+  @override
+  Future<List<DiscoverItem>> loadStoryNext({
+    required String languageCode,
+  }) async => const <DiscoverItem>[];
 
   @override
   Future<TourDetail?> loadTour(
@@ -820,6 +830,11 @@ final class _Slow implements DiscoverRepository {
     required String? citySlug,
     required String languageCode,
   }) => _inner.load(citySlug: citySlug, languageCode: languageCode);
+
+  @override
+  Future<List<DiscoverItem>> loadStoryNext({
+    required String languageCode,
+  }) async => const <DiscoverItem>[];
 
   @override
   Future<TourDetail?> loadTour(String id, {required String languageCode}) =>

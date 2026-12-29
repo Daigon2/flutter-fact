@@ -184,6 +184,11 @@ class _WalkRepository implements DiscoverRepository {
   const _WalkRepository();
 
   @override
+  Future<List<DiscoverItem>> loadStoryNext({
+    required String languageCode,
+  }) async => const <DiscoverItem>[];
+
+  @override
   Future<TourDetail?> loadTour(
     String id, {
     required String languageCode,

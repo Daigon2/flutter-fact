@@ -38,6 +38,14 @@ final discoverLiveProvider = Provider.autoDispose.family<DiscoverLive, String>(
   (ref, languageCode) => const DiscoverLive(),
 );
 
+/// Die Kandidaten für „Weiter“ unter einer Geschichte, je Sprache.
+final discoverStoryNextProvider = FutureProvider.autoDispose
+    .family<List<DiscoverItem>, String>(
+      (ref, languageCode) => ref
+          .watch(discoverRepositoryProvider)
+          .loadStoryNext(languageCode: languageCode),
+    );
+
 /// Kennung und Sprache einer Detailseite.
 typedef DiscoverDetailKey = ({String id, String languageCode});
 

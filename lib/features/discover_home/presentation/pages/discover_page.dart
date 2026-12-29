@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:fact_app/core/localization/app_strings.dart';
+import 'package:fact_app/core/localization/failed_text.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
 import 'package:fact_app/core/theme/typography.dart';
@@ -34,6 +35,7 @@ class DiscoverPage extends ConsumerStatefulWidget {
     required this.onOpen,
     required this.pictureOf,
     required this.hasGames,
+    required this.onRetry,
     this.blockedNews = const <NewsKind>{},
     this.overviewRequests = 0,
     super.key,
@@ -57,6 +59,9 @@ class DiscoverPage extends ConsumerStatefulWidget {
   /// Ob „Spielen“ an ist.
   final bool hasGames;
 
+  /// Lädt nach, was an der Verbindung scheiterte.
+  final VoidCallback onRetry;
+
   /// Anlässe, die in diesem Stand der App nicht erscheinen dürfen.
   final Set<NewsKind> blockedNews;
 
@@ -65,6 +70,12 @@ class DiscoverPage extends ConsumerStatefulWidget {
 
   /// Kennung des Stadtnamens, für Tests.
   static const Key cityKey = Key('discover-city');
+
+  /// Kennung der Zeile „kein Netz“, für Tests.
+  static const Key missingKey = Key('discover-missing');
+
+  /// „Nochmal versuchen“, für Tests.
+  static const Key retryKey = Key('discover-missing-retry');
 
   /// Kennung der Tür am Ende, für Tests.
   static const Key doorKey = Key('discover-door');
@@ -255,10 +266,13 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
   }
 
   List<Widget> _sections(AppStrings strings, DiscoverContent loaded, int mix) {
-    final DiscoverContent content = withLiveContent(
-      loaded,
-      ref.watch(discoverLiveProvider(ref.watch(appLanguageProvider).code)),
-      mix: mix,
+    final DiscoverLive live = ref.watch(
+      discoverLiveProvider(ref.watch(appLanguageProvider).code),
+    );
+    final DiscoverContent content = withLiveContent(loaded, live, mix: mix);
+    final List<DiscoverRowKind> rows = visibleRows(
+      content,
+      hasGames: widget.hasGames,
     );
     if (content.isEmpty) {
       return <Widget>[_note(strings.text('discover.empty'))];
@@ -275,17 +289,20 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
           onOpen: widget.onOpen,
         ),
       if (news != null) DiscoverNewsLine(item: news, onOpen: widget.onOpen),
-      for (final DiscoverRowKind kind in visibleRows(
-        content,
-        hasGames: widget.hasGames,
-      ))
-        DiscoverRow(
-          key: DiscoverRow.rowKey(kind),
-          kind: kind,
-          items: content.itemsOf(kind),
-          pictureOf: widget.pictureOf,
-          onOpen: widget.onOpen,
-        ),
+      for (final DiscoverRowKind kind in DiscoverRowKind.values) ...<Widget>[
+        // Die Zeile steht dort, wo die Geschichten fehlen.
+        if (kind == DiscoverRowKind.reading)
+          if (live.missing case final DiscoverMissing missing)
+            _missing(strings, missing, isRetrying: live.isRetrying),
+        if (rows.contains(kind))
+          DiscoverRow(
+            key: DiscoverRow.rowKey(kind),
+            kind: kind,
+            items: content.itemsOf(kind),
+            pictureOf: widget.pictureOf,
+            onOpen: widget.onOpen,
+          ),
+      ],
       // Die Tür in den Feed der Geschichten und Rätsel (E21).
       Padding(
         padding: const EdgeInsets.only(top: 22),
@@ -298,6 +315,34 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
       ),
     ];
   }
+
+  /// Ruhig wie auf der Karte: was fehlt, woran es liegt, und ein Knopf.
+  Widget _missing(
+    AppStrings strings,
+    DiscoverMissing missing, {
+    required bool isRetrying,
+  }) => Column(
+    key: DiscoverPage.missingKey,
+    children: <Widget>[
+      _note(
+        ref.watch(
+          failedTextProvider(switch (missing) {
+            DiscoverMissing.cities => 'map.cities.failed',
+            DiscoverMissing.stories => 'map.stories.failed',
+          }),
+        ),
+      ),
+      TextButton(
+        key: DiscoverPage.retryKey,
+        onPressed: isRetrying ? null : widget.onRetry,
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+        child: Text(
+          strings.text(isRetrying ? 'rally.ui.loading' : 'rally.ui.retry'),
+          textAlign: TextAlign.center,
+        ),
+      ),
+    ],
+  );
 
   Widget _note(String text) => Padding(
     padding: const EdgeInsets.all(24),

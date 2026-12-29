@@ -8,10 +8,14 @@ import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/async/load_recovery.dart';
 import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/features/city/application/city_overview_providers.dart';
 import 'package:fact_app/features/city/application/city_pictures.dart';
 import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
+import 'package:fact_app/features/city/domain/city_overview.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/entities/city_picture.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_picture_credit.dart';
@@ -57,7 +61,7 @@ void openDiscoverTarget(
         unawaited(openCitiesFromDiscover(context, ref));
       }
     case DailyTarget():
-      unawaited(const DailyRoute().push<void>(context));
+      unawaited(const DailyRoute(fromDiscover: true).push<void>(context));
     case PlayTarget():
       const ChallengesRoute().go(context);
     case BookTarget():
@@ -93,17 +97,29 @@ DiscoverLive discoverLiveOf(Ref ref, String languageCode) {
   if (!ref.watch(newFeaturesProvider).isOn(NewFeature.discover)) {
     return const DiscoverLive();
   }
-  final List<City> cities = ref.watch(citiesProvider).value ?? const <City>[];
+  final AsyncValue<List<City>> catalog = ref.watch(citiesProvider);
+  final AsyncValue<List<Fact>> facts = ref.watch(allFactsProvider);
+  // Während eines neuen Versuchs bleibt der Fehler stehen, sonst blinkte es.
+  final DiscoverMissing? missing = _failed(catalog)
+      ? DiscoverMissing.cities
+      : _failed(facts)
+      ? DiscoverMissing.stories
+      : null;
   final City? current = ref.watch(currentCityProvider);
   return DiscoverLive(
+    missing: missing,
+    isRetrying: switch (missing) {
+      DiscoverMissing.cities => catalog.isLoading,
+      DiscoverMissing.stories => facts.isLoading,
+      null => false,
+    },
     citySlug: current?.slug,
-    hasAnyStories: ref.watch(
-      allFactsProvider.select(
-        (AsyncValue<List<Fact>> facts) => facts.value?.isNotEmpty ?? false,
-      ),
-    ),
+    hasAnyStories: facts.value?.isNotEmpty ?? false,
+    // Dieselbe Regel wie im Stadtblatt: nur Städte mit Geschichten.
     cities: <DiscoverItem>[
-      for (final City city in cities)
+      for (final CityOverviewEntry(:City city)
+          in ref.watch(cityOverviewProvider).value ??
+              const <CityOverviewEntry>[])
         DiscoverItem(
           id: city.slug,
           title: city.nameIn(languageCode),
@@ -120,8 +136,37 @@ DiscoverLive discoverLiveOf(Ref ref, String languageCode) {
             for (final FactId id in ref.watch(collectedFactsProvider)) id.value,
             ...ref.watch(sealedFactsProvider).keys,
           },
-    daily: _dailyOf(ref, languageCode),
+    daily: _dailyOf(ref),
+    isDailyMissing: _failed(
+      ref.watch(
+        dailyFeedProvider((
+          account: ref.watch(dailyAccountProvider),
+          languageCode: languageCode,
+        )),
+      ),
+    ),
   );
+}
+
+bool _failed(AsyncValue<Object?> source) => source.hasError && !source.hasValue;
+
+/// „Nochmal versuchen“ auf „Entdecken“, wie auf der leeren Karte.
+void retryDiscoverLive(WidgetRef ref) {
+  if (_failed(ref.read(citiesProvider))) {
+    ref.invalidate(citiesProvider);
+  }
+  final DailyKey today = (
+    account: ref.read(dailyAccountProvider),
+    languageCode: ref.read(appLanguageProvider).code,
+  );
+  if (_failed(ref.read(dailyFeedProvider(today)))) {
+    ref.invalidate(dailyFeedProvider(today));
+  }
+  ref
+      .read(loadRecoveryProvider)
+      .retryNow(
+        also: _failed(ref.read(allFactsProvider)) ? allFactsProvider : null,
+      );
 }
 
 String? _cityPictureIdOf(City city) {
@@ -154,16 +199,9 @@ List<DiscoverItem> _storiesOf(
 ];
 
 /// Titel und Bild wie auf der Karte: vor der Antwort der Teaser, und ein Bild
-/// nur, wenn die Stadt nicht das Rätsel ist. Nur ein schon geladener Feed
-/// zählt, „Entdecken“ fragt den Server nicht selbst.
-DiscoverDaily? _dailyOf(Ref ref, String languageCode) {
-  final DailyKey key = (
-    account: ref.watch(dailyAccountProvider),
-    languageCode: languageCode,
-  );
-  if (!ref.exists(dailyFeedProvider(key))) {
-    return null;
-  }
+/// nur, wenn die Stadt nicht das Rätsel ist. Gelesen wird derselbe Feed wie
+/// dort, wer zuerst da ist, lädt ihn.
+DiscoverDaily? _dailyOf(Ref ref) {
   final MapDailyInvite? invite = mapDailyInviteOf(ref);
   return invite == null
       ? null

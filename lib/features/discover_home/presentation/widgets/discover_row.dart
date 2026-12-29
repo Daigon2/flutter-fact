@@ -78,7 +78,7 @@ class _DiscoverRowState extends ConsumerState<DiscoverRow> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Wrap(
-              spacing: 8,
+              spacing: 6,
               runSpacing: 4,
               children: <Widget>[
                 _choice(strings.text('discover.length.all'), null),
@@ -121,8 +121,12 @@ class _DiscoverRowState extends ConsumerState<DiscoverRow> {
     );
   }
 
+  // Eng gesetzt, damit die vier ab 360 Pixeln in eine Zeile passen.
   Widget _choice(String label, TourLength? length) => ChoiceChip(
     label: ChipLabel(label),
+    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     showCheckmark: false,
     selected: _length == length,
     onSelected: (_) => setState(() => _length = length),

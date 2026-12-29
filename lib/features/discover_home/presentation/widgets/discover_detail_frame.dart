@@ -225,6 +225,7 @@ class DiscoverNextSection extends ConsumerWidget {
         candidates,
         ref.watch(discoverLiveProvider(ref.watch(appLanguageProvider).code)),
         mix: ref.watch(discoverMixProvider),
+        self: self,
       ),
       self: self,
       hasGames: hasGames,

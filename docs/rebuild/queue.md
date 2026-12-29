@@ -300,6 +300,11 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   öffnet sich jetzt im Zweig von „Entdecken“ (`/discover/story/:factId`), Zurück führt also dorthin und nicht auf
   die Karte. Touren, Themen und Viertel brauchen D133. Zu sehen ist das erst, wenn Fakten in der Datenbank
   stehen. Offen: J405.
+- [x] **P172 „Entdecken“ am Emulator durchgespielt** (29.12.2026, lokale Datenbank, Debug-Bau). Kein Absturz, keine
+  Meldung über abgeschnittene Inhalte, Deutsch, Englisch, Schrift 1,3 und 2,0. Behoben: E-1025 bis E-1030. Unter
+  einer Geschichte aus „Entdecken“ stehen jetzt Karten zum Weitermachen. Bekannt und offen: Am Ende einer langen
+  Geschichte ist der Pfeil oben nicht mehr zu sehen, Wischen und die Zurück-Taste gehen. Nicht geprüft: iPhone,
+  echtes Handy, Ruckeln, eine Tour gehen.
 - [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
   Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
   Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):

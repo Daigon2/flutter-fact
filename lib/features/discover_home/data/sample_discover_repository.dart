@@ -316,6 +316,18 @@ final class SampleDiscoverRepository implements DiscoverRepository {
   }
 
   @override
+  Future<List<DiscoverItem>> loadStoryNext({
+    required String languageCode,
+  }) async {
+    final AppStrings strings = _strings(languageCode);
+    return <DiscoverItem>[
+      _themeItem(strings, 'history'),
+      _tourItem(strings, 'old-town'),
+      _dailyItem(strings),
+    ];
+  }
+
+  @override
   Future<TourDetail?> loadTour(
     String id, {
     required String languageCode,

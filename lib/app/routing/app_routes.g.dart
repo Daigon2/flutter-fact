@@ -843,10 +843,26 @@ RouteBase get $dailyRoute => GoRouteData.$route(
 );
 
 mixin $DailyRoute on GoRouteData {
-  static DailyRoute _fromState(GoRouterState state) => const DailyRoute();
+  static DailyRoute _fromState(GoRouterState state) => DailyRoute(
+    fromDiscover:
+        _$convertMapValue(
+          'from-discover',
+          state.uri.queryParameters,
+          _$boolConverter,
+        ) ??
+        false,
+  );
+
+  DailyRoute get _self => this as DailyRoute;
 
   @override
-  String get location => GoRouteData.$location('/daily');
+  String get location => GoRouteData.$location(
+    '/daily',
+    queryParams: {
+      if (_self.fromDiscover != false)
+        'from-discover': _self.fromDiscover.toString(),
+    },
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -860,6 +876,17 @@ mixin $DailyRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+bool _$boolConverter(String value) {
+  switch (value) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    default:
+      throw UnsupportedError('Cannot convert "$value" into a bool.');
+  }
 }
 
 RouteBase get $creatorRoute => GoRouteData.$route(
@@ -1012,17 +1039,6 @@ mixin $LoginRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
-}
-
-bool _$boolConverter(String value) {
-  switch (value) {
-    case 'true':
-      return true;
-    case 'false':
-      return false;
-    default:
-      throw UnsupportedError('Cannot convert "$value" into a bool.');
-  }
 }
 
 RouteBase get $newPasswordRoute => GoRouteData.$route(

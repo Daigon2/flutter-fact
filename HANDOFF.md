@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 29.12.2026 (P169 bis P171), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,6 +112,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 29.12.2026, „Entdecken“ zum ersten Mal in der laufenden App (P172)
+
+Am Emulator gegen eine lokale Datenbank, kein Absturz. Sechs Funde behoben (E-1025 bis E-1030). **Überraschend:**
+Alle sechs waren in grünen Tests unsichtbar. „Hinlaufen“ schloss nur die Seite, weil der Knopf von einer Karte
+darunter ausgeht. Und Beispielinhalt ist ohne Netz schlimmer als nichts, weil ihn niemand von echtem
+unterscheiden kann. `supabase start` scheitert in diesem Arbeitsordner an der verknüpften Version, eine Kopie
+ohne `supabase/.temp` geht. **Als Nächstes:** Janeks Antworten im Entscheidungsbaum.
+
 ### 29.12.2026, echter Inhalt in „Entdecken“ (P171)
 
 Städte, „Zum Reinlesen“ und die Geschichte des Tages kommen aus dem, was die Karte ohnehin lädt, ohne eigenen
@@ -134,11 +142,3 @@ Alle Unterseiten haben einen Übergang und gehen auf iOS vom linken Rand zu. **�
 Gesten. Die mitlaufende von Apple fällt weg, sobald eine Seite nachfragen will (`PopScope`), dann passierte beim
 Wischen gar nichts, ohne Hinweis. Dort hilft ein eigener Streifen am Rand, der den Weg der Android-Geste geht.
 Geprüft in Tests, nicht auf einem echten iPhone. **Als Nächstes:** P170, Plan in `docs/rebuild/p170-fertige-tour.md`.
-
-### 28.12.2026 nachts, Reiter „Entdecken“, Schritt 2 (P168, E-1024)
-
-Jede Karte führt jetzt irgendwohin: Tourseite, Themen- und Viertelseite, Städte, Spiele, am Ende die Tür in den
-Feed. Alles hinter `discover`, mit Beispielinhalt. Der Vorschlag für die Tabellen liegt bei Dairen (D133).
-**Überraschend:** go_router 18 erkennt unser `MaterialApp` nicht. Alle Seiten ohne eigenen Übergang springen
-deshalb ohne Bewegung auf und lassen sich auf dem iPhone nicht zurückwischen, seit Monaten unbemerkt. Und der
-vorhandene Rundgang taugt nicht für fertige Touren, weil er immer am Start endet. **Als Nächstes:** P169.

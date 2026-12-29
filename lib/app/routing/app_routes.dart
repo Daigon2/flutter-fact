@@ -130,6 +130,7 @@ import 'package:fact_app/features/discover_home/domain/discover_content.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_topic_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_story_next.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart';
 import 'package:fact_app/features/discovery/presentation/fact_collect_booking.dart';
@@ -388,6 +389,7 @@ class DiscoverRoute extends GoRouteData with $DiscoverRoute {
               openDiscoverTarget(context, ref, target),
           pictureOf: discoverPictureOf,
           hasGames: ref.watch(playIsOnProvider),
+          onRetry: () => retryDiscoverLive(ref),
           blockedNews: blockedDiscoverNews(ref.watch(newFeaturesProvider)),
         );
       },
@@ -426,7 +428,7 @@ class DiscoverStoryRoute extends GoRouteData with $DiscoverStoryRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      _FactDetail(factId: factId);
+      _FactDetail(factId: factId, isFromDiscover: true);
 }
 
 /// Eine Tour, `/discover/tour/:id` (P168). Im Zweig von „Entdecken“, damit die
@@ -724,12 +726,19 @@ class FactRoute extends GoRouteData with $FactRoute {
 /// Setzt die Fakt-Akte zusammen, für [FactRoute], [DiscoverStoryRoute] und
 /// [HuntStoryRoute].
 class _FactDetail extends StatelessWidget {
-  const _FactDetail({required this.factId, this.isOverHunt = false});
+  const _FactDetail({
+    required this.factId,
+    this.isOverHunt = false,
+    this.isFromDiscover = false,
+  });
 
   final int factId;
 
   /// Über der Schnitzeljagd geöffnet.
   final bool isOverHunt;
+
+  /// Aus „Entdecken“: ohne Karte darunter, und am Ende steht „Weiter“.
+  final bool isFromDiscover;
 
   @override
   Widget build(BuildContext context) {
@@ -779,6 +788,17 @@ class _FactDetail extends StatelessWidget {
               ref.watch(newFeaturesProvider).contains(NewFeature.readAnywhere),
           isSealed: seal.isSealed,
           onReadAnyway: seal.readAnyway,
+          onWalkThere: isFromDiscover && at != null
+              ? () => _walkToStory(context, ref, factId, at)
+              : null,
+          next: isFromDiscover
+              ? DiscoverStoryNext(
+                  factId: factId,
+                  hasGames: ref.watch(playIsOnProvider),
+                  onOpen: (DiscoverTarget target) =>
+                      openDiscoverTarget(context, ref, target),
+                )
+              : null,
           collectReward: factDetailCollectReward,
           // P117, E-336: gefragt wird nur, wenn der Knopf dasteht und das
           // Konto überhaupt Coins bekäme.
@@ -887,6 +907,27 @@ class _FactDetail extends StatelessWidget {
       },
     );
   }
+}
+
+/// „Hinlaufen“ aus „Entdecken“: auf die Karte und zum Ort der Geschichte.
+void _walkToStory(
+  BuildContext context,
+  WidgetRef ref,
+  int factId,
+  FactCoordinates at,
+) {
+  final MapFlightRequestNotifier flights = ref.read(
+    mapFlightRequestProvider.notifier,
+  );
+  const MapRoute().go(context);
+  // Erst nach dem nächsten Bild: Wachte die App auf „Entdecken“ auf, entsteht
+  // die Karte erst jetzt und hörte einen früheren Wunsch nicht.
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => flights.toFact(
+      factId: '$factId',
+      position: MapPosition(latitude: at.latitude, longitude: at.longitude),
+    ),
+  );
 }
 
 /// P24: die freigeschalteten Städte als Filter der Rangliste, mit Namen in
@@ -1759,7 +1800,10 @@ void _closeToMap(BuildContext context) {
 @TypedGoRoute<DailyRoute>(path: '/daily')
 class DailyRoute extends GoRouteData with $DailyRoute {
   /// Erzeugt die Route.
-  const DailyRoute();
+  const DailyRoute({this.fromDiscover = false});
+
+  /// Aus „Entdecken“ geöffnet: der Ausgang am Ende führt dorthin zurück.
+  final bool fromDiscover;
 
   /// Kommt herein wie in der PWA, siehe [SheetEntrance] (P123).
   @override
@@ -1775,7 +1819,12 @@ class DailyRoute extends GoRouteData with $DailyRoute {
   Widget build(BuildContext context, GoRouterState state) => Consumer(
     builder: (BuildContext context, WidgetRef ref, Widget? child) => DailyPage(
       onClose: () => _closeToMap(context),
-      onBackToMap: () => const MapRoute().go(context),
+      onBackToMap: () => fromDiscover
+          ? _closeDiscoverDetail(context)
+          : const MapRoute().go(context),
+      backLabel: fromDiscover
+          ? ref.watch(appStringsProvider).text('common.back')
+          : null,
       creditBuilder: (BuildContext context, String cityId) =>
           dailyCityCredit(ref, cityId),
       // P64: „Mehr über …“ und die Reiseliste, über `lib/app/daily/`.
