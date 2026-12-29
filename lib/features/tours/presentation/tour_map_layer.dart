@@ -10,6 +10,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
+import 'package:fact_app/features/tours/domain/value_objects/tour_goal.dart';
 import 'package:fact_app/features/tours/presentation/tour_marker_images.dart';
 import 'package:fact_app/map/application/map_host_providers.dart';
 import 'package:fact_app/map/domain/map_host.dart';
@@ -137,6 +138,7 @@ List<TourMapPoint> tourRunPoints(TourRun run, Map<int, Fact> facts) {
   final int? due = run.nextStopIndex;
   return <TourMapPoint>[
     tourStartPoint(run.start.position),
+    ?_goalPoint(run),
     for (final (int index, TourRunStop stop) in run.stops.indexed)
       if (facts[stop.factId] case final Fact fact)
         (
@@ -154,6 +156,30 @@ List<TourMapPoint> tourRunPoints(TourRun run, Map<int, Fact> facts) {
           ),
         ),
   ];
+}
+
+/// Die rote Fahne am Ziel einer fertigen Tour (P170), `null`, wenn sie dort
+/// endet, wo sie beginnt.
+TourMapPoint? _goalPoint(TourRun run) {
+  final TourGoal? goal = run.goal;
+  if (goal == null) {
+    return null;
+  }
+  final MapPosition at = MapPosition(
+    latitude: goal.latitude,
+    longitude: goal.longitude,
+  );
+  return at.distanceInMetersTo(run.start.position) <= _besideMeters
+      ? null
+      : (
+          id: 'goal',
+          at: at,
+          marker: (
+            number: null,
+            look: TourMarkerLook.chosen,
+            place: TourMarkerPlace.onSpot,
+          ),
+        );
 }
 
 /// Die Nummern und die Fahne auf der Karte.

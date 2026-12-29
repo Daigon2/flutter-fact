@@ -91,6 +91,7 @@ import 'package:fact_app/app/shell/planning_mode.dart';
 import 'package:fact_app/app/shell/reading_mode.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
+import 'package:fact_app/app/tours/curated_tour.dart';
 import 'package:fact_app/app/tours/hunt_or_tour.dart';
 import 'package:fact_app/app/tours/tours_composition.dart';
 import 'package:fact_app/app/tours/tours_on_main_map.dart';
@@ -427,6 +428,7 @@ class DiscoverTourRoute extends GoRouteData
               openDiscoverTarget(context, ref, target),
           pictureOf: discoverPictureOf,
           hasGames: ref.watch(playIsOnProvider),
+          startOf: curatedTourStartOf,
         ),
   ).inColumn(maxWidth: PageColumn.tiles);
 }
@@ -733,15 +735,23 @@ class _FactDetail extends StatelessWidget {
         final String? account = ref.watch(collectedFactsAccountProvider);
         final bool hasComments = ref.watch(commentsAreOnProvider);
         final AppStrings strings = ref.watch(appStringsProvider);
+        // P170: in einer fertigen Tour bleibt der Halt zu, bis man da ist.
+        final TourSeal seal = tourSealOf(
+          ref,
+          factId: factId,
+          isOnSite: factCollectGateOf(decision).onSite,
+        );
         return FactPage(
           factId: FactId(factId),
           userPosition: fix,
           collectGate: factCollectGateOf(decision),
           // Der ganze Text aus jeder Entfernung, hinter dem Schalter
           // `read-anywhere`. Am Sammeln ändert er nichts.
-          readableAnywhere: ref
-              .watch(newFeaturesProvider)
-              .contains(NewFeature.readAnywhere),
+          readableAnywhere:
+              seal.isReadByChoice ||
+              ref.watch(newFeaturesProvider).contains(NewFeature.readAnywhere),
+          isSealed: seal.isSealed,
+          onReadAnyway: seal.readAnyway,
           collectReward: factDetailCollectReward,
           // P117, E-336: gefragt wird nur, wenn der Knopf dasteht und das
           // Konto überhaupt Coins bekäme.

@@ -3,6 +3,7 @@
 library;
 
 import 'package:fact_app/app/new_features/new_features.dart';
+import 'package:fact_app/app/tours/curated_tour.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/application/active_hunt_providers.dart';
@@ -10,10 +11,14 @@ import 'package:fact_app/features/discovery/application/way_route.dart';
 import 'package:fact_app/features/discovery/domain/fact_arrival.dart';
 import 'package:fact_app/features/discovery/domain/location_status.dart';
 import 'package:fact_app/features/discovery/domain/walking_routes.dart';
+import 'package:fact_app/features/discovery/presentation/fact_collect_decision.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/sealed_fact_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
+import 'package:fact_app/features/tours/application/tour_opened_stops.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_stop_lines.dart';
 import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
@@ -34,6 +39,24 @@ String? tourNoteFor(WidgetRef ref, int factId) {
   };
 }
 
+/// Was die Akte über einen Halt einer fertigen Tour wissen muss (P170).
+typedef TourSeal = ({
+  bool isSealed,
+  bool isReadByChoice,
+  void Function() readAnyway,
+});
+
+/// Siehe [TourSeal]. Wer am Ort ist, liest ohnehin.
+TourSeal tourSealOf(
+  WidgetRef ref, {
+  required int factId,
+  required bool isOnSite,
+}) => (
+  isSealed: ref.watch(sealedFactsProvider).containsKey(factId) && !isOnSite,
+  isReadByChoice: ref.watch(tourReadByChoiceProvider(factId)),
+  readAnyway: () => ref.read(readSealedFactProvider)(factId),
+);
+
 /// [at] in der Sprache des Fußweg-Dienstes.
 WalkingPoint walkingPointOf(MapPosition at) =>
     (latitude: at.latitude, longitude: at.longitude);
@@ -45,9 +68,12 @@ TourWalkCall? _askForWalk(WalkingRoutes routes, List<MapPosition> ring) {
       return null;
     }
   }
+  // Ein Rundweg endet, wo er beginnt; eine fertige Tour an ihrem Ziel.
+  final bool isOpen = ring.last != ring.first;
   final WalkingRouteCall? call = routes.find(
     WalkingQuestion.tour(
       start: walkingPointOf(ring.first),
+      goal: isOpen ? walkingPointOf(ring.last) : null,
       stops: <WalkingPoint>[
         for (final MapPosition stop in ring.sublist(1, ring.length - 1))
           walkingPointOf(stop),
@@ -79,6 +105,15 @@ List<Override> toursOverrides() => <Override>[
         // Liegt beides da, gewinnt die Jagd, und der Rundgang wartet (N6).
         !ref.watch(huntRunningProvider),
   ),
+  // P170: Karte und Akte fragen über `discovery`, die Regel gehört `tours`.
+  sealedFactsProvider.overrideWith((ref) => ref.watch(tourSealedStopsProvider)),
+  readSealedFactProvider.overrideWith(
+    (ref) =>
+        (int factId) =>
+            ref.read(tourOpenedStopsProvider.notifier).readAnyway(factId),
+  ),
+  // Die Zeile vor dem Halt steht bei der Tour, in der Sprache der App.
+  tourStopLineProvider.overrideWith(curatedStopLine),
   tourFixProvider.overrideWith((ref) {
     final DevicePosition? fix = ref.watch(
       userLocationProvider.select((UserLocationState state) => state.fix),
@@ -100,6 +135,19 @@ List<Override> toursOverrides() => <Override>[
     return routes == null
         ? null
         : (List<MapPosition> ring) => _askForWalk(routes, ring);
+  }),
+  // Am Halt ist, wer auf der Karte „nah“ wäre, auch mit gesperrtem Sammeln.
+  tourIsAtStopProvider.overrideWithValue((
+    MapPosition at,
+    double accuracyInMeters,
+    MapPosition stop,
+  ) {
+    final FactTapDecision decision = decideFactTap(
+      user: at,
+      accuracyInMeters: accuracyInMeters,
+      fact: stop,
+    );
+    return decision.collects || decision.isLocked;
   }),
   tourLocationAccessProvider.overrideWith(
     (ref) => switch (ref.watch(locationAccessProvider)) {

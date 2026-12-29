@@ -44,15 +44,19 @@ final class TourWalk {
   /// Straße, das Stück vom Start dorthin kommt dazu.
   TourWalk(TourPlan plan, List<MapPosition> path)
     : start = plan.start,
+      goal = plan.goal,
       stopIds = _idsOf(plan),
       path = List<MapPosition>.unmodifiable(<MapPosition>[
         plan.start.position,
         ...path,
-        plan.start.position,
+        plan.goal ?? plan.start.position,
       ]);
 
-  /// Wo er beginnt und endet.
+  /// Wo er beginnt und, ohne [goal], endet.
   final TourStart start;
+
+  /// Das Ziel einer fertigen Tour, `null` beim Rundweg.
+  final MapPosition? goal;
 
   /// Die Nummern der Stopps in Gehreihenfolge.
   final List<int> stopIds;
@@ -86,19 +90,24 @@ List<int> _idsOf(TourPlan plan) => <int>[
 /// Findet den Weg zu einem Rundgang.
 extension FindTourWalk on List<TourWalk> {
   /// Der zu [plan].
-  TourWalk? of(TourPlan plan) => between(plan.start, _idsOf(plan));
+  TourWalk? of(TourPlan plan) =>
+      between(plan.start, _idsOf(plan), goal: plan.goal);
 
   /// Der von [start] über [stopIds].
-  TourWalk? between(TourStart start, List<int> stopIds) => where(
-    (TourWalk walk) =>
-        _isSameRing((walk.start, walk.stopIds), (start, stopIds)),
-  ).firstOrNull;
+  TourWalk? between(TourStart start, List<int> stopIds, {MapPosition? goal}) =>
+      where(
+        (TourWalk walk) => _isSameRing(
+          (walk.start, walk.stopIds, walk.goal),
+          (start, stopIds, goal),
+        ),
+      ).firstOrNull;
 }
 
-typedef _Ring = (TourStart, List<int>);
+typedef _Ring = (TourStart, List<int>, MapPosition?);
 
 bool _isSameRing(_Ring a, _Ring b) =>
     a.$1 == b.$1 &&
+    a.$3 == b.$3 &&
     a.$2.length == b.$2.length &&
     Iterable<int>.generate(a.$2.length).every((int i) => a.$2[i] == b.$2[i]);
 
@@ -147,7 +156,7 @@ class TourWalks extends Notifier<List<TourWalk>> {
       }
       return;
     }
-    final _Ring ring = (plan.start, _idsOf(plan));
+    final _Ring ring = (plan.start, _idsOf(plan), plan.goal);
     if (_wanted case final _Ring wanted when _isSameRing(wanted, ring)) {
       return;
     }

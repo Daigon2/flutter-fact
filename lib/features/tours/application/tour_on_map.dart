@@ -4,12 +4,21 @@
 /// Rundgang“, und niemand liest den gespeicherten Stand (A1).
 library;
 
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/active_tour_providers.dart';
+import 'package:fact_app/features/tours/application/tour_opened_stops.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
+import 'package:fact_app/features/tours/application/tour_planner.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
+import 'package:fact_app/features/tours/domain/tour_seal.dart';
+import 'package:fact_app/features/tours/domain/value_objects/tour_goal.dart';
+import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Ob der Rundgang auf die Karte darf. `lib/app/tours/` verbindet ihn mit dem
@@ -83,9 +92,12 @@ final Provider<TourTargets> tourTargetsProvider = Provider<TourTargets>((ref) {
 final Provider<TourWalk?> tourWalkOnMapProvider = Provider<TourWalk?>((ref) {
   switch (ref.watch(tourOnMapProvider)) {
     case TourRunning(:final TourRun run) when run.phase == TourPhase.underway:
-      return ref.watch(tourWalksProvider).between(run.start, <int>[
-        for (final TourRunStop stop in run.stops) stop.factId,
-      ]);
+      final TourPlan? curated = ref.watch(tourCuratedPlanProvider);
+      return curated != null
+          ? ref.watch(tourWalksProvider).of(curated)
+          : ref.watch(tourWalksProvider).between(run.start, <int>[
+              for (final TourRunStop stop in run.stops) stop.factId,
+            ]);
     case TourProposed(:final TourPlan plan)
         when ref.watch(tourSheetOpenProvider):
       final TourPlanning wish = ref.watch(tourPlanningProvider);
@@ -96,6 +108,85 @@ final Provider<TourWalk?> tourWalkOnMapProvider = Provider<TourWalk?>((ref) {
     case _:
       return null;
   }
+});
+
+/// Der Weg einer laufenden fertigen Tour, wie ihn die Karte fragt: vom Start
+/// über alle Halte, die es noch gibt, zum Ziel. `null` beim Rundgang.
+final Provider<TourPlan?> tourCuratedPlanProvider = Provider<TourPlan?>((ref) {
+  if (ref.watch(tourOnMapProvider) case TourRunning(
+    :final TourRun run,
+  ) when run.isCurated && run.phase == TourPhase.underway) {
+    final Map<int, Fact> facts = <int, Fact>{
+      for (final Fact fact in tourCandidates(
+        ref.watch(allFactsProvider).value ?? const <Fact>[],
+        collected: const <FactId>{},
+      ))
+        fact.id.value: fact,
+    };
+    final List<Fact> stops = <Fact>[
+      for (final TourRunStop stop in run.stops) ?facts[stop.factId],
+    ];
+    return stops.isEmpty
+        ? null
+        : TourPlan(
+            start: run.start,
+            minutes: run.plannedMinutes,
+            stops: stops,
+            goal: switch (run.goal) {
+              final TourGoal goal => MapPosition(
+                latitude: goal.latitude,
+                longitude: goal.longitude,
+              ),
+              null => null,
+            },
+          );
+  }
+  return null;
+});
+
+/// Welche Halte gerade geschlossen sind (P170), nach Fakt-Nummer, mit ihrer
+/// Nummer auf der Tour. Leer ohne fertige Tour.
+final Provider<Map<int, int>> tourSealedStopsProvider = Provider<Map<int, int>>(
+  (ref) {
+    final TourRun? run = switch (ref.watch(tourOnMapProvider)) {
+      TourRunning(:final TourRun run) ||
+      TourWaiting(saved: SavedTourRun(:final TourRun run)) => run,
+      _ => null,
+    };
+    if (run == null || !run.isCurated) {
+      return const <int, int>{};
+    }
+    final Set<FactId> collected = ref.watch(collectedFactsProvider).toSet();
+    final TourOpenedStops opened = ref.watch(tourOpenedStopsProvider);
+    return <int, int>{
+      for (final (int index, TourRunStop stop) in run.stops.indexed)
+        if (isTourStopSealed(
+          run,
+          stop.factId,
+          isCollected: collected.contains(FactId(stop.factId)),
+          isOpened:
+              opened.visited.contains((run.startedAt, stop.factId)) ||
+              opened.chosen.contains((run.startedAt, stop.factId)),
+        ))
+          stop.factId: index + 1,
+    };
+  },
+);
+
+/// Ob jemand bei diesem Halt „Trotzdem lesen“ gewählt hat.
+final tourReadByChoiceProvider = Provider.autoDispose.family<bool, int>((
+  ref,
+  int factId,
+) {
+  if (ref.watch(tourOnMapProvider) case TourRunning(
+    :final TourRun run,
+  ) when run.phase != TourPhase.ended) {
+    return ref.watch(tourOpenedStopsProvider).chosen.contains((
+      run.startedAt,
+      factId,
+    ));
+  }
+  return false;
 });
 
 /// Was die Akte des Fakts zum Rundgang sagt.

@@ -26,6 +26,7 @@ import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_guide.dart';
 import 'package:fact_app/features/tours/application/tour_on_map.dart';
+import 'package:fact_app/features/tours/application/tour_opened_stops.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/presentation/tour_overlay.dart';
@@ -128,6 +129,11 @@ class ToursOnMainMap extends ConsumerWidget {
       ),
       canCollect: (FactId id) => _canCollect(stops[id.value], fix),
       onWay: (FactId id) => requests.toggleWay(id.value),
+      // „Trotzdem lesen“: erst die Wahl merken, dann die Akte öffnen.
+      onRead: (FactId id) {
+        ref.read(tourOpenedStopsProvider.notifier).readAnyway(id.value);
+        requests.read(id.value);
+      },
       onCollect: (FactId id) => requests.collect(id.value),
       // Der Start kann die eigene Haustür sein: Er geht so gerundet hinaus wie
       // der eigene Standort.

@@ -1,5 +1,5 @@
-/// Die Tourseite (P168). Ohne „Tour starten“: eine fertige Tour gehen kann
-/// die App noch nicht.
+/// Die Tourseite (P168). „Tour starten“ reicht `lib/app/` herein (P170):
+/// `discover_home` kennt den Rundgang nicht.
 library;
 
 import 'package:fact_app/core/localization/app_strings.dart';
@@ -26,6 +26,7 @@ class DiscoverTourPage extends ConsumerWidget {
     required this.onOpen,
     required this.pictureOf,
     required this.hasGames,
+    this.startOf,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class DiscoverTourPage extends ConsumerWidget {
 
   /// Ob „Spielen“ an ist.
   final bool hasGames;
+
+  /// Der Knopf zum Losgehen, `null`, wenn man die Tour nicht gehen kann.
+  final Widget? Function(TourDetail tour)? startOf;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -145,6 +149,7 @@ class DiscoverTourPage extends ConsumerWidget {
           ],
         ),
       ),
+      ?startOf?.call(tour),
       Column(
         key: const Key('discover-section-stops'),
         crossAxisAlignment: CrossAxisAlignment.start,

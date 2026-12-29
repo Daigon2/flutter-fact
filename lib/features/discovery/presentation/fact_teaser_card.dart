@@ -141,6 +141,9 @@ class FactTeaserCard extends StatelessWidget {
     required this.onOpen,
     this.wayLength,
     this.wholeLine = false,
+    this.lineSpoken,
+    this.readLabel,
+    this.onRead,
     this.onCollapse,
     this.entrance = FactTeaserEntrance.fade,
     this.maxHeight = double.infinity,
@@ -175,6 +178,9 @@ class FactTeaserCard extends StatelessWidget {
   /// `cubic-bezier(.2,.8,.2,1)`, die Kurve von `nfbCardIn` und `nfbPillIn`.
   static const Curve nfbCurve = Cubic(0.2, 0.8, 0.2, 1);
 
+  /// „Trotzdem lesen“.
+  static const Key readKey = ValueKey<String>('fact-teaser-read');
+
   /// Der Lichtfleck, Kennung für Tests.
   static const Key glowKey = Key('fact-teaser-glow');
 
@@ -202,6 +208,16 @@ class FactTeaserCard extends StatelessWidget {
 
   /// Die Zeile neben dem Ballonkopf, `title` (`:2045`).
   final String line;
+
+  /// Wie die Vorlesehilfe [line] sagt, sonst wie sie dasteht.
+  final String? lineSpoken;
+
+  /// „Trotzdem lesen“ unter der Handlung, nur an einem geschlossenen Halt
+  /// einer Tour (P170). Sonst gibt es auf der Karte keinen zweiten Weg.
+  final String? readLabel;
+
+  /// Der Tipp darauf.
+  final VoidCallback? onRead;
 
   /// Ob [line] ganz dasteht, auch über zwei Zeilen hinaus. Für einen Hinweis,
   /// der auch bei großer Schrift nicht enden darf, bevor er das Wichtige
@@ -291,7 +307,13 @@ class FactTeaserCard extends StatelessWidget {
             // Schrift die ganze Karte ein, samt Text und Pfeil (E-760).
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 2.3,
-              child: _pill(),
+              child: onRead == null
+                  ? _pill()
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[_pill(), _readButton()],
+                    ),
             ),
           ),
         ],
@@ -508,7 +530,13 @@ class FactTeaserCard extends StatelessWidget {
         _balloonHead(),
         const SizedBox(width: bodyGap),
         Expanded(
-          child: whole
+          child: lineSpoken != null
+              ? Semantics(
+                  label: lineSpoken,
+                  excludeSemantics: true,
+                  child: WholeWordText(line, style: lineStyle),
+                )
+              : whole
               ? WholeWordText(line, style: lineStyle)
               : Text(
                   line,
@@ -561,6 +589,39 @@ class FactTeaserCard extends StatelessWidget {
         height: 1.25,
         color: const Color(0xFFFFFFFF),
         shadows: const <Shadow>[FactTeaserPalette.lineShadow],
+      ),
+    ),
+  );
+
+  Widget _readButton() => Padding(
+    padding: const EdgeInsets.only(left: 38),
+    child: Semantics(
+      container: true,
+      button: true,
+      child: TapArea(
+        key: readKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: onRead,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: WholeWordText(
+                readLabel!,
+                style: FactTypography.emphasis.copyWith(
+                  fontSize: 14,
+                  color: FactTeaserPalette.text,
+                  decoration: TextDecoration.underline,
+                  decorationColor: FactTeaserPalette.text,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );

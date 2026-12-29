@@ -106,6 +106,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_prov
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/sealed_fact_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/tour_stop_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/user_location_providers.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
@@ -924,6 +925,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
             style: factBalloonCategoryOf(point.styleId),
           );
         }
+      case TourStopRead(:final int factId):
+        _onCardFactChange(null);
+        setState(() => _teaser = null);
+        widget.onOpenFact('$factId');
       case TourStopWay(:final int factId):
         if (pointOf(factId) case final MapOverlayPoint point) {
           _toggleTourWay(
@@ -1538,6 +1543,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final String verb = strings.text(
       wayActive ? 'map.cta.hideWay' : 'tour.cta.showWay',
     );
+    // P170: ein geschlossener Halt verrät nichts, auch nicht den Anreißer.
+    final int? sealedStop = near
+        ? null
+        : ref.watch(sealedFactsProvider)[int.tryParse(teaser.factId)];
     final String cta = near
         ? strings.text(collected ? 'map.nfb.openFact' : 'map.nfb.collect')
         : teaser.inOverview
@@ -1568,8 +1577,18 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       // Gäste bekommen nie welche (E-721).
       coins: collected || offline || isGuest ? null : widget.coinAmount,
       coinsLabel: strings.text('fact.coinsLabel'),
-      wholeLine: offline,
-      line: collected
+      wholeLine: offline || sealedStop != null,
+      lineSpoken: sealedStop == null
+          ? null
+          : strings.text(
+              'walk.sealedSpoken',
+              params: <String, String>{'n': '$sealedStop'},
+            ),
+      readLabel: sealedStop == null ? null : strings.text('walk.readAnyway'),
+      onRead: sealedStop == null ? null : () => _readSealed(teaser.factId),
+      line: sealedStop != null
+          ? strings.text('walk.sealed')
+          : collected
           ? strings.text('map.teaser.collected')
           : offline
           ? strings.text('collect.offlineHint')
@@ -1594,6 +1613,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           ? FactTeaserEntrance.expand
           : FactTeaserEntrance.fade,
     );
+  }
+
+  /// „Trotzdem lesen“ unter einem geschlossenen Halt.
+  void _readSealed(String factId) {
+    ref.read(readSealedFactProvider)(int.parse(factId));
+    _onCardFactChange(null);
+    setState(() => _teaser = null);
+    widget.onOpenFact(factId);
   }
 
   /// Der Hook zu [factId] **nur** in der Sprache der App, oder `null` (P28).
@@ -1650,6 +1677,15 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final AppStrings strings = ref.watch(appStringsProvider);
     final List<FactId> collected = ref.watch(collectedFactsProvider);
     final bool hunting = ref.watch(huntRunningProvider);
+    // P170: statt des Anreißers die Nummer und dass er sich vor Ort öffnet.
+    final Map<int, int> sealed = ref.watch(sealedFactsProvider);
+    String? sentenceOf(String factId) => switch (sealed[int.tryParse(factId)]) {
+      final int number => strings.text(
+        'walk.sealedSpoken',
+        params: <String, String>{'n': '$number'},
+      ),
+      null => _hookOf(factId),
+    };
     return <String, String>{
       for (final FactProximityPoint point
           in ref.watch(factProximityProvider).points)
@@ -1669,7 +1705,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
               ),
             },
           ),
-          if (!hunting) ?_hookOf(point.id),
+          if (!hunting) ?sentenceOf(point.id),
         ].join('. '),
     };
   }

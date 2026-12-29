@@ -1,10 +1,11 @@
 /// Der laufende Rundgang und seine Übergänge, `nv1-rundgang.md` 4b.
 ///
-/// Unveränderlich, ohne Uhr und ohne Koordinaten außer dem Startpunkt: Wie weit
-/// jemand gelaufen ist und ob er am Start steht, rechnet
+/// Unveränderlich, ohne Uhr und ohne Koordinaten außer Start und Ziel: Wie weit
+/// jemand gelaufen ist und ob er am Ende steht, rechnet
 /// `ActiveTourNotifier` aus der Ortung.
 library;
 
+import 'package:fact_app/features/tours/domain/value_objects/tour_goal.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 
 /// Mehr Stopps hat kein Rundgang.
@@ -71,6 +72,16 @@ final class TourCollectionSynced extends TourEvent {
   final Set<int> factIds;
 }
 
+/// Jemand steht am Stopp [factId], der schon gesammelt ist. Zählt nur bei
+/// einer fertigen Tour: Dort hakt die Sammlung nichts von selbst ab (P170).
+final class TourStopVisited extends TourEvent {
+  /// Erzeugt das Ereignis.
+  const TourStopVisited(this.factId);
+
+  /// Der Fakt des Stopps.
+  final int factId;
+}
+
 /// Der Stopp [factId] wird ausgelassen.
 final class TourStopSkipped extends TourEvent {
   /// Erzeugt das Ereignis.
@@ -106,7 +117,7 @@ final class TourLocated extends TourEvent {
   /// Was seit der letzten gezählten Ortung dazukam.
   final double walkedInMeters;
 
-  /// Ob das am Startpunkt ist.
+  /// Ob das dort ist, wo der Weg endet: am Ziel, ohne Ziel am Start.
   final bool isAtStart;
 }
 
@@ -136,6 +147,8 @@ final class TourRun {
     required this.lastSeenAt,
     required this.arrivedAt,
     required this.endedAt,
+    this.goal,
+    this.curatedId,
     this._gone = const <int>{},
     this._isAtStart = false,
   });
@@ -148,8 +161,12 @@ final class TourRun {
     required double plannedMeters,
     required List<int> factIds,
     required DateTime at,
+    TourGoal? goal,
+    String? curatedId,
   }) => TourRun._(
     start: start,
+    goal: goal,
+    curatedId: curatedId,
     plannedMinutes: plannedMinutes,
     plannedMeters: plannedMeters,
     stops: List<TourRunStop>.unmodifiable(<TourRunStop>[
@@ -176,8 +193,17 @@ final class TourRun {
   /// speichern hieße, jede Sekunde zu schreiben.
   static const Duration _seenEvery = Duration(minutes: 1);
 
-  /// Wo es losging und endet.
+  /// Wo es losging und, ohne [goal], endet.
   final TourStart start;
+
+  /// Das eigene Ziel einer fertigen Tour, `null` beim Rundgang.
+  final TourGoal? goal;
+
+  /// Die Kennung der fertigen Tour, `null` beim Rundgang (P170).
+  final String? curatedId;
+
+  /// Ob das eine fertige Tour ist.
+  bool get isCurated => curatedId != null;
 
   /// Die geplante Zeit.
   final int plannedMinutes;
@@ -291,10 +317,14 @@ final class TourRun {
     final DateTime now = at.toUtc();
     final TourRun next = switch (event) {
       TourFactCollected(:final int factId) => _collected(factId),
+      // Die Halte einer fertigen Tour stehen fest: Gesammelt heißt dort nicht
+      // gewesen.
+      TourCollectionSynced() when isCurated => this,
       TourCollectionSynced(:final Set<int> factIds) => _withStops(
         (TourRunStop stop) => factIds.contains(stop.factId),
         TourStopState.reached,
       ),
+      TourStopVisited(:final int factId) => isCurated ? _visited(factId) : this,
       TourStopSkipped(:final int factId) => _withStops(
         (TourRunStop stop) =>
             stop.factId == factId && stop.state == TourStopState.open,
@@ -330,6 +360,14 @@ final class TourRun {
         ? reached
         : reached._copy(lastReachedIndex: index);
   }
+
+  TourRun _visited(int factId) =>
+      stops.any(
+        (TourRunStop stop) =>
+            stop.factId == factId && stop.state != TourStopState.reached,
+      )
+      ? _collected(factId)
+      : this;
 
   /// Setzt alle Stopps, auf die [applies] zutrifft, auf [state].
   TourRun _withStops(
@@ -401,6 +439,8 @@ final class TourRun {
     bool? isAtStart,
   }) => TourRun._(
     start: start,
+    goal: goal,
+    curatedId: curatedId,
     plannedMinutes: plannedMinutes,
     plannedMeters: plannedMeters,
     stops: stops ?? this.stops,
@@ -421,6 +461,9 @@ final class TourRun {
       return null;
     }
     final TourStart? start = TourStart.tryFromPayload(payload['start']);
+    // Beide dürfen fehlen: Der Rundgang hat sie nicht.
+    final TourGoal? goal = TourGoal.tryFromPayload(payload['goal']);
+    final Object? curatedId = payload['curated'];
     final Object? minutes = payload['minutes'];
     final double? meters = _tryMeters(payload['meters']);
     final double? walked = _tryMeters(payload['walked']);
@@ -432,6 +475,8 @@ final class TourRun {
     final DateTime? arrivedAt = tryTourTime(payload['arrivedAt']);
     final DateTime? endedAt = tryTourTime(payload['endedAt']);
     if (start == null ||
+        goal == null && payload['goal'] != null ||
+        curatedId is! String? ||
         minutes is! int ||
         meters == null ||
         walked == null ||
@@ -448,6 +493,8 @@ final class TourRun {
     }
     return TourRun._(
       start: start,
+      goal: goal,
+      curatedId: curatedId,
       plannedMinutes: minutes,
       plannedMeters: meters,
       stops: stops,
@@ -493,6 +540,8 @@ final class TourRun {
   /// Die gespeicherte Form.
   Map<String, Object?> toPayload() => <String, Object?>{
     'start': start.toPayload(),
+    if (goal case final TourGoal goal) 'goal': goal.toPayload(),
+    if (curatedId case final String id) 'curated': id,
     'minutes': plannedMinutes,
     'meters': plannedMeters,
     'stops': <Object?>[

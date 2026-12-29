@@ -71,6 +71,17 @@ enum TourLocationAccess {
   off,
 }
 
+/// Ob jemand bei [at] im Sammelradius von [stop] steht.
+typedef TourIsAtStop =
+    bool Function(MapPosition at, double accuracyInMeters, MapPosition stop);
+
+/// Dieselbe Regel wie beim Sammeln; sie gehört `discovery`, `lib/app/tours/`
+/// setzt sie ein (P170).
+final Provider<TourIsAtStop> tourIsAtStopProvider = Provider<TourIsAtStop>(
+  (ref) =>
+      (MapPosition at, double accuracyInMeters, MapPosition stop) => false,
+);
+
 /// Die letzte Ortung, `null` ohne.
 final Provider<TourFix?> tourFixProvider = Provider<TourFix?>((ref) => null);
 

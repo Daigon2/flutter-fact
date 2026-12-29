@@ -22,6 +22,7 @@ class TourStopLine extends ConsumerWidget {
     required this.fact,
     required this.distance,
     this.inks,
+    this.isSealed = false,
     super.key,
   });
 
@@ -38,12 +39,15 @@ class TourStopLine extends ConsumerWidget {
   /// die der Blätter.
   final ({Color hook, Color distance})? inks;
 
+  /// Ein geschlossener Halt zeigt keinen Anreißer (P170).
+  final bool isSealed;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final FactColors colors = context.factColors;
     final Fact? fact = this.fact;
-    final String? hook = fact == null
+    final String? hook = fact == null || isSealed
         ? null
         : tourStopHook(fact, strings.language);
     final TextStyle lineStyle =

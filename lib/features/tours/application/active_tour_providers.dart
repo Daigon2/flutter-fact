@@ -11,11 +11,15 @@ import 'package:fact_app/features/facts/application/fact_topic.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/tours/application/tour_highlights.dart';
+import 'package:fact_app/features/tours/application/tour_opened_stops.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planner.dart';
+import 'package:fact_app/features/tours/application/tour_position.dart';
 import 'package:fact_app/features/tours/domain/active_tour_store.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
+import 'package:fact_app/features/tours/domain/value_objects/tour_goal.dart';
+import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
 import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/map/domain/walked_step.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -234,6 +238,48 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
     return (started: true, alreadyCollected: dropped);
   }
 
+  /// Geht mit einer fertigen Tour los (P170), ohne Vorschlag davor. Läuft schon
+  /// etwas, passiert nichts: Danach fragt die Oberfläche vorher.
+  bool startCurated({
+    required String curatedId,
+    required TourStart start,
+    required TourGoal goal,
+    required List<int> factIds,
+    required int minutes,
+    required double meters,
+  }) {
+    if (isBusy || !isTourStopList(factIds)) {
+      return false;
+    }
+    _anchor = null;
+    _set(
+      TourRunning(
+        TourRun.start(
+          start: start,
+          goal: goal,
+          curatedId: curatedId,
+          plannedMinutes: minutes,
+          plannedMeters: meters,
+          factIds: factIds,
+          at: _now,
+        ),
+      ),
+    );
+    // Sind die Fakten schon da, meldet sie niemand mehr.
+    _onFacts(ref.read(allFactsProvider));
+    return true;
+  }
+
+  /// Ob jemand unterwegs ist, auch wenn die Fakten noch fehlen. Ein Vorschlag
+  /// und ein Ergebnis zählen nicht.
+  bool get isBusy => switch (state) {
+    TourRunning(:final TourRun run) ||
+    TourWaiting(
+      saved: SavedTourRun(:final TourRun run),
+    ) => run.phase != TourPhase.ended,
+    _ => false,
+  };
+
   /// [factId] wurde gerade an diesem Gerät eingesammelt, auch vorgemerkt ohne
   /// Netz. Was ein anderes Gerät sammelt, kommt von selbst über die Sammlung.
   void collectedHere(FactId factId) => _apply(TourFactCollected(factId.value));
@@ -271,16 +317,50 @@ class ActiveTourNotifier extends Notifier<ActiveTour?> {
     if (step != WalkedStep.ignored) {
       _anchor = at;
     }
+    final MapPosition end = switch (current.run.goal) {
+      final TourGoal goal => MapPosition(
+        latitude: goal.latitude,
+        longitude: goal.longitude,
+      ),
+      null => current.run.start.position,
+    };
     _apply(
       TourLocated(
         walkedInMeters: step == WalkedStep.walked
             ? anchor!.distanceInMetersTo(at)
             : 0,
-        isAtStart:
-            current.run.start.position.distanceInMetersTo(at) <=
-            tourArrivalRadiusInMeters,
+        isAtStart: end.distanceInMetersTo(at) <= tourArrivalRadiusInMeters,
       ),
     );
+    // Erst danach: Wer am letzten Halt schon am Ziel steht, ist angekommen.
+    _visitStops(at, accuracyInMeters);
+  }
+
+  /// Die Halte, an denen jemand gerade steht, gehen auf; gesammelte sind damit
+  /// erreicht (P170).
+  void _visitStops(MapPosition at, double accuracyInMeters) {
+    final ActiveTour? current = state;
+    if (current is! TourRunning || !current.run.isCurated) {
+      return;
+    }
+    final TourRun run = current.run;
+    final TourIsAtStop isAtStop = ref.read(tourIsAtStopProvider);
+    final Set<int> stops = <int>{
+      for (final TourRunStop stop in run.stops) stop.factId,
+    };
+    final Set<FactId> collected = ref.read(collectedFactsProvider).toSet();
+    for (final Fact fact in tourCandidates(
+      ref.read(allFactsProvider).value ?? const <Fact>[],
+      collected: const <FactId>{},
+    )) {
+      if (stops.contains(fact.id.value) &&
+          isAtStop(at, accuracyInMeters, tourStopPosition(fact))) {
+        ref.read(tourOpenedStopsProvider.notifier).visit(run, fact.id.value);
+        if (collected.contains(fact.id)) {
+          _apply(TourStopVisited(fact.id.value));
+        }
+      }
+    }
   }
 
   /// „Weitergehen“ nach der Frage, ob es weitergeht.

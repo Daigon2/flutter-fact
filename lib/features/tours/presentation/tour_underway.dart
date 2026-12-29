@@ -20,9 +20,11 @@ import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:fact_app/features/tours/application/tour_plan.dart';
 import 'package:fact_app/features/tours/application/tour_planning.dart';
 import 'package:fact_app/features/tours/application/tour_position.dart';
+import 'package:fact_app/features/tours/application/tour_stop_lines.dart';
 import 'package:fact_app/features/tours/application/tour_walk.dart';
 import 'package:fact_app/features/tours/domain/entities/saved_tour.dart';
 import 'package:fact_app/features/tours/domain/entities/tour_run.dart';
+import 'package:fact_app/features/tours/domain/value_objects/tour_goal.dart';
 import 'package:fact_app/features/tours/presentation/tour_map_layer.dart';
 import 'package:fact_app/features/tours/presentation/tour_texts.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_result_sheet.dart';
@@ -30,6 +32,7 @@ import 'package:fact_app/features/tours/presentation/widgets/tour_stop_line.dart
 import 'package:fact_app/features/tours/presentation/widgets/tour_stops_sheet.dart';
 import 'package:fact_app/features/tours/presentation/widgets/tour_walk_card.dart';
 import 'package:fact_app/map/domain/map_position.dart';
+import 'package:fact_app/map/domain/walked_step.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +47,7 @@ class TourMapLink {
     this.wayLength,
     this.canCollect,
     this.onWay,
+    this.onRead,
     this.onCollect,
     this.onHomeWay,
   });
@@ -66,6 +70,9 @@ class TourMapLink {
 
   /// Zeigt den Weg zum Fakt oder blendet ihn aus.
   final ValueChanged<FactId>? onWay;
+
+  /// Öffnet die Geschichte eines geschlossenen Halts, ohne zu sammeln.
+  final ValueChanged<FactId>? onRead;
 
   /// Sammelt den Fakt ein.
   final ValueChanged<FactId>? onCollect;
@@ -100,6 +107,9 @@ class TourUnderway extends ConsumerStatefulWidget {
   /// „Auslassen“.
   static const Key skipKey = Key('tour-skip');
 
+  /// „Trotzdem lesen“.
+  static const Key readKey = Key('tour-read');
+
   /// „Weg zeigen“ oder „Einsammeln“.
   static const Key wayKey = Key('tour-way');
 
@@ -124,7 +134,17 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
           }
         });
       })
-      ..listenManual<ActiveTour?>(activeTourProvider, _announce);
+      ..listenManual<ActiveTour?>(activeTourProvider, _announce)
+      // P170: eine fertige Tour hat keine Übersicht, die den Weg erfragt.
+      ..listenManual<TourPlan?>(tourCuratedPlanProvider, (_, TourPlan? plan) {
+        if (plan != null) {
+          scheduleMicrotask(() {
+            if (mounted) {
+              ref.read(tourWalksProvider.notifier).follow(plan);
+            }
+          });
+        }
+      }, fireImmediately: true);
     // Wer steht, bekommt vielleicht keine neue Ortung mehr.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -180,7 +200,9 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
     }
     if (run.phase == TourPhase.arrived &&
         before.run.phase != TourPhase.arrived) {
-      _say(strings.text('walk.homeAnnounce'));
+      _say(
+        strings.text(run.isCurated ? 'walk.goalAnnounce' : 'walk.homeAnnounce'),
+      );
     }
   }
 
@@ -270,7 +292,7 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
     }
     if (_isEnding) {
       return TourWalkCard(
-        title: strings.text('walk.endAsk'),
+        title: tourEndQuestion(tour, strings),
         primary: (
           label: strings.text('walk.goOn'),
           onTap: _closeAll,
@@ -307,25 +329,30 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
     if (run.hasOnlyLostStops) {
       return TourWalkCard(
         title: strings.text('walk.storiesGone'),
-        primary: (
-          label: strings.text('walk.replan'),
-          onTap: _planAgain,
-          key: null,
-        ),
-        secondary: (
-          label: strings.text('walk.end'),
-          onTap: _tour.end,
-          key: null,
-        ),
+        // Eine fertige Tour plant niemand neu.
+        primary: run.isCurated
+            ? (label: strings.text('walk.endTour'), onTap: _tour.end, key: null)
+            : (
+                label: strings.text('walk.replan'),
+                onTap: _planAgain,
+                key: null,
+              ),
+        secondary: run.isCurated
+            ? null
+            : (label: strings.text('walk.end'), onTap: _tour.end, key: null),
       );
     }
     return switch (run.nextStopIndex) {
       final int index => _nextStop(tour, index, strings),
       null when run.phase == TourPhase.arrived => TourWalkCard(
         title: strings.text('walk.done'),
-        corner: _corner(strings, canEnd: false),
+        corner: _corner(run, strings, canEnd: false),
         lines: <Widget>[
-          Text(strings.text('walk.doneSub'), style: TourWalkCard.text),
+          Text(
+            strings.text(run.isCurated ? 'walk.doneAtGoal' : 'walk.doneSub'),
+            style: TourWalkCard.text,
+          ),
+          ..._stopLine(run),
         ],
         primary: (
           label: strings.text('walk.showResult'),
@@ -360,15 +387,19 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
     );
   }
 
-  List<Widget> _corner(AppStrings strings, {bool canEnd = true}) => <Widget>[
-    if (canEnd)
-      TourCornerButton(label: strings.text('walk.end'), onPressed: _askToEnd),
-    TourCornerButton(
-      label: strings.text('walk.allStops'),
-      icon: Icons.format_list_numbered,
-      onPressed: () => setState(() => _isListOpen = true),
-    ),
-  ];
+  List<Widget> _corner(TourRun run, AppStrings strings, {bool canEnd = true}) =>
+      <Widget>[
+        if (canEnd)
+          TourCornerButton(
+            label: strings.text(run.isCurated ? 'walk.endTour' : 'walk.end'),
+            onPressed: _askToEnd,
+          ),
+        TourCornerButton(
+          label: strings.text('walk.allStops'),
+          icon: Icons.format_list_numbered,
+          onPressed: () => setState(() => _isListOpen = true),
+        ),
+      ];
 
   Widget _nextStop(TourRunning tour, int index, AppStrings strings) {
     final TourRun run = tour.run;
@@ -383,6 +414,9 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
     );
     final bool isWayShown = widget.map.wayTo == id.value;
     final bool canCollect = widget.map.canCollect?.call(id) ?? false;
+    final bool isSealed = ref
+        .watch(tourSealedStopsProvider)
+        .containsKey(id.value);
     return TourWalkCard(
       title: strings.text(
         tour.isResumed ? 'walk.resume' : 'walk.stop',
@@ -391,9 +425,9 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
           'total': '${run.stops.length}',
         },
       ),
-      corner: _corner(strings),
+      corner: _corner(run, strings),
       lines: <Widget>[
-        if (leftOut > 0 && isUntouched)
+        if (!run.isCurated && leftOut > 0 && isUntouched)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
@@ -405,6 +439,7 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
           TourStopLine(
             mark: _mark(way),
             fact: fact,
+            isSealed: isSealed,
             distance: way == null ? '' : tourWayText(way, strings),
             inks: (
               hook: Colors.white,
@@ -413,6 +448,19 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
                   : Colors.white,
             ),
           ),
+        if (isSealed && fact != null) ...<Widget>[
+          const SizedBox(height: 6),
+          Text(strings.text('walk.sealed'), style: TourWalkCard.text),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TourCornerButton(
+              key: TourUnderway.readKey,
+              label: strings.text('walk.readAnyway'),
+              onPressed: () => widget.map.onRead?.call(id),
+            ),
+          ),
+        ],
+        ..._stopLine(run),
         if (isWayShown) ..._wayLength(),
         ..._signal(strings, way),
       ],
@@ -439,6 +487,41 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
     );
   }
 
+  /// Die eine Zeile zu dem Halt, an dem jemand gerade steht (P170): der zuletzt
+  /// erreichte, sonst der, der dran ist.
+  List<Widget> _stopLine(TourRun run) {
+    final String? id = run.curatedId;
+    final TourFix? fix = ref.watch(tourFreshFixProvider(tourSignalLostAfter));
+    // Dieselbe brauchbare Ortung, mit der ein Halt aufgeht.
+    if (id == null ||
+        fix == null ||
+        !isUsableForWalking(fix.accuracyInMeters)) {
+      return const <Widget>[];
+    }
+    final Map<int, Fact> facts = ref.watch(tourRunFactsProvider);
+    for (final int? index in <int?>[run.lastReachedIndex, run.nextStopIndex]) {
+      final Fact? fact = index == null ? null : facts[run.stops[index].factId];
+      if (fact != null &&
+          ref.watch(tourIsAtStopProvider)(
+            fix.position,
+            fix.accuracyInMeters,
+            tourStopPosition(fact),
+          )) {
+        final String? line = ref.watch(
+          tourStopLineProvider((curatedId: id, factId: fact.id.value)),
+        );
+        return <Widget>[
+          if (line != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(line, style: TourWalkCard.text),
+            ),
+        ];
+      }
+    }
+    return const <Widget>[];
+  }
+
   /// Wie lang der gezeigte Weg ist.
   List<Widget> _wayLength() => <Widget>[
     if (widget.map.wayLength case final String length)
@@ -448,12 +531,17 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
       ),
   ];
 
-  /// Der Rückweg: Entfernung und Richtung, der Fußweg auf Wunsch.
+  /// Der Rückweg, oder der Weg zum Ziel: Entfernung und Richtung, der Fußweg
+  /// auf Wunsch.
   Widget _toStart(TourRun run, AppStrings strings) {
-    final TourWay? way = _way(run.start.position);
+    final TourGoal? goal = run.goal;
+    final MapPosition end = goal == null
+        ? run.start.position
+        : MapPosition(latitude: goal.latitude, longitude: goal.longitude);
+    final TourWay? way = _way(end);
     return TourWalkCard(
-      title: strings.text('walk.toStart'),
-      corner: _corner(strings, canEnd: false),
+      title: strings.text(goal == null ? 'walk.toStart' : 'walk.toGoal'),
+      corner: _corner(run, strings, canEnd: false),
       lines: <Widget>[
         Row(
           children: <Widget>[
@@ -471,6 +559,7 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
                         color: way.isStale ? TourWalkCard.staleText : null,
                       ),
                     ),
+                  if (goal != null) Text(goal.name, style: TourWalkCard.text),
                   Text(
                     strings.text('walk.toStartSub'),
                     style: TourWalkCard.text,
@@ -480,6 +569,7 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
             ),
           ],
         ),
+        ..._stopLine(run),
         if (widget.map.isHomeWayShown) ..._wayLength(),
         ..._signal(strings, way),
       ],
@@ -491,7 +581,7 @@ class _TourUnderwayState extends ConsumerState<TourUnderway> {
                   ? 'map.cta.hideWay'
                   : 'tour.cta.showWay',
             ),
-            onTap: () => widget.map.onHomeWay?.call(run.start.position),
+            onTap: () => widget.map.onHomeWay?.call(end),
             key: TourUnderway.wayKey,
           ),
       secondary: (

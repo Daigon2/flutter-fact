@@ -1692,6 +1692,17 @@ void main() {
         // `nv1-kommentare-faelle.md` Abschnitt 3, vorläufig.
         // P125: der Rundgang. Der Prototyp zeigt andere Zahlen und hat für die meisten
         // Lagen keinen Satz.
+        // P170: eine fertige Tour gehen.
+        'walk.startTour',
+        'walk.endTour',
+        'walk.endTourAsk',
+        'walk.toGoal',
+        'walk.doneAtGoal',
+        'walk.goalAnnounce',
+        'walk.sealed',
+        'walk.sealedSpoken',
+        'walk.readAnyway',
+        'walk.oneAtATime',
         'walk.wish.title',
         'walk.wish.highlights',
         'walk.wish.all',
