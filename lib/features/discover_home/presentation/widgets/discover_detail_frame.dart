@@ -5,7 +5,9 @@ import 'package:fact_app/core/theme/typography.dart';
 import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/page_back_header.dart';
 import 'package:fact_app/core/widgets/picture_over_gradient.dart';
+import 'package:fact_app/features/discover_home/application/discover_providers.dart';
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/live_content.dart';
 import 'package:fact_app/features/discover_home/domain/next_rule.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_entry_row.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_stage.dart';
@@ -219,7 +221,11 @@ class DiscoverNextSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
     final List<DiscoverItem> next = pickNext(
-      candidates,
+      withLiveNext(
+        candidates,
+        ref.watch(discoverLiveProvider(ref.watch(appLanguageProvider).code)),
+        mix: ref.watch(discoverMixProvider),
+      ),
       self: self,
       hasGames: hasGames,
     );

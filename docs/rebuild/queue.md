@@ -294,9 +294,12 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   ausgeschrieben und fragt nach. Die Tourseite hat den Knopf „Tour starten“, sobald eine Tour drei Halte mit
   vorhandenen Geschichten hat; die Beispieltouren haben keine. Braucht `discover` und `walking-tour`. Plan mit
   Fällen: `p170-fertige-tour.md`. Echte Touren brauchen D133. Offen: J404.
-- [ ] **P171 Echter Inhalt, soweit er ohne neue Tabellen geht.** Städte aus dem Katalog, „Zum Reinlesen“ aus den
-  vorhandenen Fakten der Stadt, die Geschichte des Tages mit ihrem echten Titel. Touren, Themen und Viertel
-  brauchen D133. Zu sehen ist das erst, wenn Fakten in der Datenbank stehen.
+- [x] **P171 Echter Inhalt, soweit er ohne neue Tabellen geht.** Städte aus dem Katalog, „Zum Reinlesen“ aus den
+  vorhandenen Fakten der Stadt (höchstens zehn, ohne Gesammeltes und ohne geschlossene Halte), die Geschichte des
+  Tages mit ihrem echten Titel. Was echt und was Beispiel ist, steht nur in `live_content.dart`. Eine Geschichte
+  öffnet sich jetzt im Zweig von „Entdecken“ (`/discover/story/:factId`), Zurück führt also dorthin und nicht auf
+  die Karte. Touren, Themen und Viertel brauchen D133. Zu sehen ist das erst, wenn Fakten in der Datenbank
+  stehen. Offen: J405.
 - [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
   Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
   Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):

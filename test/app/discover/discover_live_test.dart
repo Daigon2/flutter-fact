@@ -1,0 +1,582 @@
+import 'dart:async';
+
+import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/bootstrap.dart';
+import 'package:fact_app/app/daily/map_daily_composition.dart';
+import 'package:fact_app/app/discover/discover_composition.dart';
+import 'package:fact_app/app/new_features/new_features.dart';
+import 'package:fact_app/app/onboarding/onboarding_providers.dart';
+import 'package:fact_app/app/onboarding/tutorial_store.dart';
+import 'package:fact_app/app/routing/app_router.dart';
+import 'package:fact_app/app/routing/app_routes.dart';
+import 'package:fact_app/core/localization/app_language.dart';
+import 'package:fact_app/core/localization/language_preference_store.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
+import 'package:fact_app/core/preferences/key_value_store.dart';
+import 'package:fact_app/features/city/application/city_providers.dart';
+import 'package:fact_app/features/city/application/current_city_providers.dart';
+import 'package:fact_app/features/city/domain/entities/city.dart';
+import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
+import 'package:fact_app/features/daily/application/daily_providers.dart';
+import 'package:fact_app/features/daily/domain/entities/daily_story.dart';
+import 'package:fact_app/features/discover_home/application/discover_providers.dart';
+import 'package:fact_app/features/discover_home/data/sample_discover_repository.dart';
+import 'package:fact_app/features/discover_home/domain/discover_content.dart';
+import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
+import 'package:fact_app/features/discover_home/domain/live_content.dart';
+import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_row.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_stage.dart';
+import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/sealed_fact_providers.dart';
+import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
+import 'package:fact_app/features/facts/application/fact_providers.dart';
+import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
+import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/entities/fact_media.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+import 'package:fact_app/features/identity/data/password_reset_link.dart';
+import 'package:fact_app/features/identity/domain/first_launch_store.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/auth_providers.dart';
+import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
+import 'package:fact_app/kernel/city_id.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../features/daily/fake_daily_repository.dart';
+import '../../support/app_fonts.dart';
+import '../../support/fake_notifiers.dart';
+
+/// Echter Inhalt auf „Entdecken“ (P171): Städte aus dem Katalog, Geschichten
+/// der Stadt, der Titel der Geschichte des Tages.
+void main() {
+  setUpAll(loadAppFonts);
+
+  final DateTime now = DateTime(2026, 12, 29, 12);
+
+  const City munich = City(
+    id: CityId('m'),
+    slug: 'muenchen',
+    name: 'München',
+    names: <String, String>{'en': 'Munich'},
+    center: CityPoint(latitude: 48.14, longitude: 11.57),
+  );
+  const City vienna = City(
+    id: CityId('w'),
+    slug: 'wien',
+    name: 'Wien',
+    names: <String, String>{'en': 'Vienna'},
+    center: CityPoint(latitude: 48.2, longitude: 16.37),
+  );
+
+  Fact fact(
+    int id, {
+    String city = 'm',
+    bool approved = true,
+    bool archived = false,
+    String? picture,
+    String? title,
+  }) => Fact(
+    id: FactId(id),
+    content: FactText(title: title ?? 'Geschichte $id'),
+    translations: <String, FactText>{'en': FactText(title: 'Story $id')},
+    city: FactCity(city == 'm' ? 'München' : 'Wien', id: CityId(city)),
+    isApproved: approved,
+    isArchived: archived,
+    media: picture == null ? null : FactMedia(imageUrl: picture),
+  );
+
+  DailyFeed feed({
+    DailyRecord? record,
+    DailyFormat format = DailyFormat.city,
+    String? cityId,
+  }) => DailyFeed(
+    serverDay: FakeDailyRepository.day,
+    today: DailyEntry(
+      question: DailyQuestion(
+        storyId: 's1',
+        versionId: 'v1',
+        format: format,
+        cityId: cityId,
+        teaser: 'Wo stand ein Elefant?',
+        question: 'Welche Stadt?',
+      ),
+      record: record,
+      reveal: record == null
+          ? null
+          : const DailyReveal(
+              title: 'Der Elefant von Wien',
+              body: '',
+              source: '',
+            ),
+    ),
+  );
+
+  late FakeDailyRepository daily;
+  late InMemoryCollectedFactsStore collected;
+
+  setUp(() {
+    daily = FakeDailyRepository(feed());
+    collected = InMemoryCollectedFactsStore();
+  });
+
+  Future<ProviderContainer> pumpApp(
+    WidgetTester tester, {
+    List<Fact>? facts,
+    Future<List<Fact>> Function()? loadFacts,
+    Future<List<City>> Function()? loadCities,
+    Set<int> sealed = const <int>{},
+    Set<NewFeature> on = const <NewFeature>{NewFeature.discover},
+    City? current = munich,
+    NotifierProvider<_Chosen, City>? chosen,
+    AppLanguage language = AppLanguage.de,
+    Size size = const Size(390, 3000),
+    double textScale = 1,
+    String? location,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          newFeaturesProvider.overrideWithValue(on),
+          discoverRepositoryProvider.overrideWithValue(
+            const SampleDiscoverRepository(),
+          ),
+          discoverLiveProvider.overrideWith(discoverLiveOf),
+          // Wie in der App: die Karte lädt den Feed, „Entdecken“ liest mit.
+          mapDailyInviteProvider.overrideWith(mapDailyInviteOf),
+          discoverMixStoreProvider.overrideWithValue(
+            InMemoryDiscoverMixStore(DiscoverMix(number: 0, seenAt: now)),
+          ),
+          discoverClockProvider.overrideWithValue(() => now),
+          dailyRepositoryProvider.overrideWithValue(daily),
+          citiesProvider.overrideWith(
+            (ref) => loadCities?.call() ?? Future.value(<City>[munich, vienna]),
+          ),
+          if (chosen == null)
+            currentCityProvider.overrideWithValue(current)
+          else
+            currentCityProvider.overrideWith((ref) => ref.watch(chosen)),
+          sealedFactsProvider.overrideWithValue(<int, int>{
+            for (final int id in sealed) id: 1,
+          }),
+          allFactsProvider.overrideWith(
+            (ref) => loadFacts?.call() ?? Future.value(facts ?? const <Fact>[]),
+          ),
+          languagePreferenceStoreProvider.overrideWithValue(
+            InMemoryLanguagePreferenceStore(language),
+          ),
+          firstLaunchStoreProvider.overrideWithValue(
+            InMemoryFirstLaunchStore(hasLaunched: true),
+          ),
+          tutorialStoreProvider.overrideWithValue(
+            InMemoryTutorialStore(hasSeenTutorial: true),
+          ),
+          collectedFactsStoreProvider.overrideWithValue(collected),
+        ],
+        child: const FactApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(FactApp)),
+    );
+    container
+        .read(appRouterProvider)
+        .go(location ?? const DiscoverRoute().location);
+    await tester.pumpAndSettle();
+    return container;
+  }
+
+  Finder row(DiscoverRowKind kind) => find.byKey(DiscoverRow.rowKey(kind));
+
+  Finder tile(DiscoverRowKind kind, String id) => find.descendant(
+    of: row(kind),
+    matching: find.byKey(DiscoverRow.tileKey(id)),
+  );
+
+  Finder inStage(String id, String text) => find.descendant(
+    of: find.byKey(DiscoverStage.cardKey(id)),
+    matching: find.text(text),
+  );
+
+  String path(ProviderContainer container) => container
+      .read(appRouterProvider)
+      .routerDelegate
+      .currentConfiguration
+      .last
+      .matchedLocation;
+
+  group('Zum Reinlesen', () {
+    testWidgets('zeigt Geschichten der gewählten Stadt, sonst keine', (
+      tester,
+    ) async {
+      await collected.collectFact(const FactId(2));
+      await pumpApp(
+        tester,
+        facts: <Fact>[
+          fact(1),
+          fact(2),
+          fact(3, approved: false),
+          fact(4, archived: true),
+          fact(5, city: 'w'),
+          fact(6),
+        ],
+        sealed: <int>{6},
+      );
+
+      expect(tile(DiscoverRowKind.reading, 'story-1'), findsOneWidget);
+      expect(find.text('Geschichte 1'), findsOneWidget);
+      for (final int id in <int>[2, 3, 4, 5, 6]) {
+        expect(find.text('Geschichte $id'), findsNothing, reason: '$id');
+      }
+      expect(tile(DiscoverRowKind.reading, 'read-gates'), findsNothing);
+    });
+
+    testWidgets('ein Tipp öffnet die Geschichte', (tester) async {
+      final ProviderContainer container = await pumpApp(
+        tester,
+        facts: <Fact>[fact(1)],
+      );
+
+      await tester.tap(tile(DiscoverRowKind.reading, 'story-1'));
+      await tester.pumpAndSettle();
+
+      expect(path(container), '/discover/story/1');
+
+      // Zurück geht es dorthin, wo man war, und nicht auf die Karte.
+      container.read(appRouterProvider).pop();
+      await tester.pumpAndSettle();
+      expect(path(container), '/discover');
+    });
+
+    testWidgets('zeigt das Bild der Geschichte, ohne Bild den Verlauf', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        facts: <Fact>[
+          fact(1, picture: 'https://example.invalid/a.jpg'),
+          fact(2),
+        ],
+      );
+
+      Finder picture(int id) => find.descendant(
+        of: tile(DiscoverRowKind.reading, 'story-$id'),
+        matching: find.byType(Image),
+      );
+      expect(picture(1), findsOneWidget);
+      expect(picture(2), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('eine Stadt ohne Geschichten zeigt keine fremden', (
+      tester,
+    ) async {
+      await pumpApp(tester, facts: <Fact>[fact(1)], current: vienna);
+
+      expect(row(DiscoverRowKind.reading), findsNothing);
+    });
+
+    testWidgets('ohne gewählte Stadt stehen dort keine Beispiele', (
+      tester,
+    ) async {
+      await pumpApp(tester, facts: <Fact>[fact(1)], current: null);
+
+      expect(row(DiscoverRowKind.reading), findsNothing);
+    });
+
+    testWidgets('ohne Fakten bleibt das Beispiel', (tester) async {
+      await pumpApp(tester);
+
+      expect(tile(DiscoverRowKind.reading, 'read-gates'), findsOneWidget);
+    });
+
+    testWidgets('scheitert das Laden, bleibt das Beispiel und die Seite', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        loadFacts: () => Future<List<Fact>>.error(StateError('kein Netz')),
+      );
+
+      expect(tile(DiscoverRowKind.reading, 'read-gates'), findsOneWidget);
+      expect(find.byType(DiscoverStage), findsOneWidget);
+      expect(tile(DiscoverRowKind.cities, 'wien'), findsOneWidget);
+    });
+
+    testWidgets('kommen die Fakten später, springt darunter nichts', (
+      tester,
+    ) async {
+      final Completer<List<Fact>> facts = Completer<List<Fact>>();
+      await pumpApp(tester, loadFacts: () => facts.future);
+      expect(tile(DiscoverRowKind.reading, 'read-gates'), findsOneWidget);
+      final double before = tester.getTopLeft(row(DiscoverRowKind.cities)).dy;
+
+      facts.complete(<Fact>[
+        fact(1, title: 'Ein langer Titel über drei ganze Zeilen hinweg'),
+        fact(2, picture: 'https://example.invalid/a.jpg'),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(tile(DiscoverRowKind.reading, 'story-1'), findsOneWidget);
+      expect(tester.getTopLeft(row(DiscoverRowKind.cities)).dy, before);
+    });
+
+    testWidgets('ein Sprachwechsel zieht die Reihen nach', (tester) async {
+      final ProviderContainer container = await pumpApp(
+        tester,
+        facts: <Fact>[fact(1)],
+      );
+
+      await container.read(appLanguageProvider.notifier).select(AppLanguage.en);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Story 1'), findsOneWidget);
+      expect(find.text('Vienna'), findsWidgets);
+    });
+  });
+
+  testWidgets('ein Stadtwechsel zieht die Reihen nach', (tester) async {
+    final NotifierProvider<_Chosen, City> chosen =
+        NotifierProvider<_Chosen, City>(() => _Chosen(munich));
+    final ProviderContainer container = await pumpApp(
+      tester,
+      facts: <Fact>[
+        fact(1),
+        fact(5, city: 'w'),
+      ],
+      chosen: chosen,
+    );
+    expect(tile(DiscoverRowKind.reading, 'story-1'), findsOneWidget);
+
+    container.read(chosen.notifier).choose(vienna);
+    await tester.pumpAndSettle();
+
+    expect(tile(DiscoverRowKind.reading, 'story-1'), findsNothing);
+    expect(tile(DiscoverRowKind.reading, 'story-5'), findsOneWidget);
+    expect(tile(DiscoverRowKind.cities, 'muenchen'), findsOneWidget);
+    expect(tile(DiscoverRowKind.cities, 'wien'), findsNothing);
+  });
+
+  group('Städte', () {
+    testWidgets('aus dem Katalog, ohne die gewählte, mit Stadtbild', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      expect(tile(DiscoverRowKind.cities, 'wien'), findsOneWidget);
+      expect(tile(DiscoverRowKind.cities, 'muenchen'), findsNothing);
+      expect(tile(DiscoverRowKind.cities, 'salzburg'), findsNothing);
+      expect(
+        find.descendant(
+          of: tile(DiscoverRowKind.cities, 'wien'),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+      );
+      await tester.dragUntilVisible(
+        find.byKey(DiscoverStage.cardKey('city')),
+        find.byType(PageView),
+        const Offset(-300, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(inStage('city', 'Wien'), findsOneWidget);
+    });
+
+    testWidgets('scheitert der Katalog, bleibt das Beispiel', (tester) async {
+      await pumpApp(
+        tester,
+        current: null,
+        loadCities: () => Future<List<City>>.error(StateError('kein Netz')),
+      );
+
+      expect(tile(DiscoverRowKind.cities, 'salzburg'), findsOneWidget);
+    });
+  });
+
+  group('Geschichte des Tages', () {
+    testWidgets('trägt vor der Antwort nur den Teaser', (tester) async {
+      await pumpApp(tester);
+
+      expect(inStage('story', 'Wo stand ein Elefant?'), findsOneWidget);
+      expect(find.text('Der Elefant von Wien'), findsNothing);
+      expect(find.byKey(DiscoverStage.cardKey('quiz')), findsNothing);
+      // Die Stadt ist das Rätsel: kein Bild, das sie verrät oder vortäuscht.
+      expect(
+        find.descendant(
+          of: find.byKey(DiscoverStage.cardKey('story')),
+          matching: find.byType(Image),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('trägt nach der Antwort den Titel', (tester) async {
+      daily = FakeDailyRepository(
+        feed(
+          record: DailyRecord(
+            storyId: 's1',
+            versionId: 'v1',
+            action: DailyAction.read,
+            day: FakeDailyRepository.day,
+          ),
+        ),
+      );
+      await pumpApp(tester);
+
+      expect(inStage('story', 'Der Elefant von Wien'), findsOneWidget);
+    });
+
+    testWidgets('zeigt das Bild der Stadt, wenn sie nicht das Rätsel ist', (
+      tester,
+    ) async {
+      daily = FakeDailyRepository(
+        feed(format: DailyFormat.trueFalse, cityId: 'w'),
+      );
+      await pumpApp(tester);
+
+      expect(
+        find.descendant(
+          of: find.byKey(DiscoverStage.cardKey('story')),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('steht auch bei „Weiter“, und es bleibt ein Abruf', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        location: const DiscoverTourRoute(id: 'old-town').location,
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('discover-entry-daily')),
+          matching: find.text('Wo stand ein Elefant?'),
+        ),
+        findsOneWidget,
+      );
+      expect(daily.excludes, hasLength(1));
+    });
+
+    test('lädt den Feed nicht selbst', () async {
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          newFeaturesProvider.overrideWithValue(<NewFeature>{
+            NewFeature.discover,
+          }),
+          discoverLiveProvider.overrideWith(discoverLiveOf),
+          dailyRepositoryProvider.overrideWithValue(daily),
+          citiesProvider.overrideWith((ref) async => <City>[]),
+          currentCityProvider.overrideWithValue(null),
+          allFactsProvider.overrideWith((ref) async => <Fact>[]),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final DiscoverLive live = container.read(discoverLiveProvider('de'));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(live.daily, isNull);
+      expect(daily.excludes, isEmpty);
+    });
+  });
+
+  test('ohne den Schalter liest die Quelle nichts', () {
+    int asked = 0;
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        newFeaturesProvider.overrideWithValue(<NewFeature>{}),
+        discoverLiveProvider.overrideWith(discoverLiveOf),
+        citiesProvider.overrideWith((ref) async {
+          asked++;
+          return <City>[];
+        }),
+        allFactsProvider.overrideWith((ref) async {
+          asked++;
+          return <Fact>[];
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final DiscoverLive live = container.read(discoverLiveProvider('de'));
+
+    expect(live.cities, isEmpty);
+    expect(asked, 0);
+  });
+
+  test('die App setzt die echten Quellen ein', () async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        ...productionOverrides(
+          preferences: InMemoryKeyValueStore(),
+          passwordResetLinks: PasswordResetLinkInbox(),
+        ),
+        authSessionProvider.overrideWith(SignedOutSession.new),
+        newFeaturesProvider.overrideWithValue(<NewFeature>{
+          NewFeature.discover,
+        }),
+        citiesProvider.overrideWith((ref) async => <City>[vienna]),
+        currentCityProvider.overrideWithValue(null),
+      ],
+    );
+    addTearDown(container.dispose);
+    final ProviderSubscription<DiscoverLive> live = container.listen(
+      discoverLiveProvider('de'),
+      (_, _) {},
+    );
+
+    await container.read(citiesProvider.future);
+
+    expect(live.read().cities, hasLength(1));
+  });
+
+  for (final AppLanguage language in AppLanguage.values) {
+    testWidgets('Schrift 2 auf 320 Pixel, ${language.code}', (tester) async {
+      await pumpApp(
+        tester,
+        language: language,
+        size: const Size(320, 640),
+        textScale: 2,
+        facts: <Fact>[
+          fact(1, title: 'Donaudampfschifffahrtsgesellschaft am Hafen'),
+          fact(2, picture: 'https://example.invalid/a.jpg'),
+        ],
+      );
+
+      for (int i = 0; i < 12; i++) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+        await tester.pumpAndSettle();
+      }
+
+      expect(tester.takeException(), isNull);
+      expect(row(DiscoverRowKind.cities), findsOneWidget);
+    });
+  }
+}
+
+/// Die gewählte Stadt, im Test umschaltbar.
+class _Chosen extends Notifier<City> {
+  _Chosen(this._first);
+
+  final City _first;
+
+  @override
+  City build() => _first;
+
+  void choose(City city) => state = city;
+}

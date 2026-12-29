@@ -413,9 +413,6 @@ void main() {
 
       expect(callers, isEmpty);
       expect(routeCalls, <String>[
-        // P168: eine Geschichte von „Entdecken“. Aus der Ferne ebenfalls nur
-        // der erste Absatz.
-        'FactRoute(factId: factId).go(context);',
         // Der Ballon einer offenen Station öffnet ihr Rätsel (E-520).
         'FactRoute(factId: factId).go(context);',
         'FactRoute(factId: fact.id.value).go(context);',

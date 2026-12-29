@@ -5,6 +5,7 @@ import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
 import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
+import 'package:fact_app/features/discover_home/domain/live_content.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,6 +31,12 @@ final discoverContentProvider =
           .watch(discoverRepositoryProvider)
           .load(citySlug: key.citySlug, languageCode: key.languageCode),
     );
+
+/// Was es je Sprache schon echt gibt (P171). Die Quellen kennt nur
+/// `lib/app/`, ohne sie bleibt alles beim Beispiel.
+final discoverLiveProvider = Provider.autoDispose.family<DiscoverLive, String>(
+  (ref, languageCode) => const DiscoverLive(),
+);
 
 /// Kennung und Sprache einer Detailseite.
 typedef DiscoverDetailKey = ({String id, String languageCode});

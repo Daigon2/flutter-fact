@@ -9,6 +9,7 @@ import 'package:fact_app/app/creator/creator_photos.dart';
 import 'package:fact_app/app/creator/place_search_choice.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
+import 'package:fact_app/app/discover/discover_composition.dart';
 import 'package:fact_app/app/editorial/editorial_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_effect_preview.dart';
@@ -490,8 +491,11 @@ List<Override> productionOverrides({
     ...commentsOverrides(preferences),
     // P125: der Rundgang, hinter dem Schalter `walking-tour`.
     ...toursOverrides(),
-    // E20: „Entdecken“ hinter `discover`. Der Inhalt ist Beispielinhalt, die
-    // Tabellen gibt es noch nicht. Die Mischung bleibt am Gerät.
+    // E20: „Entdecken“ hinter `discover`. Touren, Themen und Viertel sind
+    // Beispielinhalt, die Tabellen gibt es noch nicht. Städte, Geschichten und
+    // die Geschichte des Tages kommen aus dem, was die App schon hat (P171).
+    // Die Mischung bleibt am Gerät.
+    discoverLiveProvider.overrideWith(discoverLiveOf),
     discoverRepositoryProvider.overrideWith(
       (ref) => ref.watch(newFeaturesProvider).contains(NewFeature.discover)
           ? const SampleDiscoverRepository()

@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 29.12.2026 (P169, P170), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 29.12.2026 (P169 bis P171), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,6 +112,14 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 29.12.2026, echter Inhalt in „Entdecken“ (P171)
+
+Städte, „Zum Reinlesen“ und die Geschichte des Tages kommen aus dem, was die Karte ohnehin lädt, ohne eigenen
+Abruf. Der Rest bleibt Beispiel, bis es Tabellen gibt (D133). **Überraschend:** Eine Geschichte aus „Entdecken“
+öffnete sich im Zweig der Karte, Zurück landete also auf der Karte. Der Test dazu prüfte nur den Hinweg. Sie hat
+jetzt eine eigene Route im Zweig. Und eine Stadt ohne Geschichten zeigte Münchner Beispieltitel. Am Gerät
+angesehen ist nichts davon. **Als Nächstes:** Janeks Antworten im Entscheidungsbaum, davor J405.
+
 ### 29.12.2026, eine fertige Tour gehen (P170)
 
 Der vorhandene Rundgang trägt jetzt auch fertige Touren: eigenes Ziel, feste Halte, der nächste Halt bleibt zu, bis
@@ -134,11 +142,3 @@ Feed. Alles hinter `discover`, mit Beispielinhalt. Der Vorschlag für die Tabell
 **Überraschend:** go_router 18 erkennt unser `MaterialApp` nicht. Alle Seiten ohne eigenen Übergang springen
 deshalb ohne Bewegung auf und lassen sich auf dem iPhone nicht zurückwischen, seit Monaten unbemerkt. Und der
 vorhandene Rundgang taugt nicht für fertige Touren, weil er immer am Start endet. **Als Nächstes:** P169.
-
-### 27.12.2026 nachts, Reiter „Entdecken“, Schritt 1 (P167, E21)
-
-Hinter dem Schalter `discover` (ab Werk aus) steht „Entdecken“ links in der Leiste: Bühne, Zeile für Neues und
-Reihen, mit Beispielinhalt. **Überraschend:** Der fünfte Wert in `ShellTab` machte 21 Tests rot, weil die Leiste
-ohne Angabe alle Werte zeigte; die Voreinstellung sind jetzt die vier alten Reiter, „Entdecken“ stellt die Shell
-mit dem Schalter davor. Fünf Reiter passen auf 320 Pixel. Angesehen hat die Seite noch niemand, weder im
-Emulator noch am Gerät. **Als Nächstes:** P168 (Ziele der Karten, Tür in den Feed, echter Inhalt), J402.
