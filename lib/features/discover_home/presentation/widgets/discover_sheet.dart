@@ -5,6 +5,8 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fact_app/core/anchors/anchor_id.dart';
+import 'package:fact_app/core/anchors/anchor_target.dart';
 import 'package:fact_app/core/localization/app_strings.dart';
 import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/core/theme/colors.dart';
@@ -28,8 +30,17 @@ class DiscoverSheet extends ConsumerStatefulWidget {
     required this.stage,
     required this.onStage,
     required this.content,
+    this.surfaceAnchor,
+    this.pillAnchor,
     super.key,
   });
+
+  /// Unter diesen Kennungen melden sich Fläche und Pille, damit die Karte
+  /// ihnen ausweichen kann.
+  final AnchorId? surfaceAnchor;
+
+  /// Siehe [surfaceAnchor].
+  final AnchorId? pillAnchor;
 
   /// Die gewünschte Stufe.
   final SheetStage stage;
@@ -271,6 +282,7 @@ class _DiscoverSheetState extends ConsumerState<DiscoverSheet> {
           _floating(
             barHeight,
             fadesAway: true,
+            anchor: widget.pillAnchor,
             _Pill(
               key: DiscoverSheet.pillKey,
               icon: Icons.explore_outlined,
@@ -313,7 +325,12 @@ class _DiscoverSheetState extends ConsumerState<DiscoverSheet> {
 
   /// Unten in der Mitte, knapp über der Leiste. Daneben liegt nichts, was
   /// Finger schluckt.
-  Widget _floating(double barHeight, Widget pill, {bool fadesAway = false}) {
+  Widget _floating(
+    double barHeight,
+    Widget pill, {
+    bool fadesAway = false,
+    AnchorId? anchor,
+  }) {
     final Widget placed = _pullable(pill);
     return Positioned(
       left: 12,
@@ -321,20 +338,27 @@ class _DiscoverSheetState extends ConsumerState<DiscoverSheet> {
       bottom: barHeight + DiscoverSheet.pillGap,
       child: Center(
         heightFactor: 1,
-        child: fadesAway
-            ? ListenableBuilder(
-                listenable: _sheet,
-                child: placed,
-                builder: (BuildContext context, Widget? child) => _Present(
-                  share: 1 - _emerged,
-                  isActive: _emerged == 0,
-                  child: child,
-                ),
-              )
-            : placed,
+        child: _anchored(
+          anchor,
+          fadesAway
+              ? ListenableBuilder(
+                  listenable: _sheet,
+                  child: placed,
+                  builder: (BuildContext context, Widget? child) => _Present(
+                    share: 1 - _emerged,
+                    isActive: _emerged == 0,
+                    child: child,
+                  ),
+                )
+              : placed,
+        ),
       ),
     );
   }
+
+  /// Außen um das Ausblenden: ein unsichtbarer Anker gälte als keiner.
+  static Widget _anchored(AnchorId? id, Widget child) =>
+      id == null ? child : AnchorTarget(anchorId: id, child: child);
 
   Widget _surface(
     BuildContext context,
@@ -362,7 +386,7 @@ class _DiscoverSheetState extends ConsumerState<DiscoverSheet> {
         ),
       ).inColumn(maxWidth: PageColumn.tiles),
     );
-    return ListenableBuilder(
+    final Widget surface = ListenableBuilder(
       listenable: _sheet,
       builder: (BuildContext context, Widget? child) =>
           _Present(share: _emerged, isActive: _emerged > 0, child: child),
@@ -389,6 +413,7 @@ class _DiscoverSheetState extends ConsumerState<DiscoverSheet> {
         ),
       ),
     );
+    return _anchored(widget.surfaceAnchor, surface);
   }
 
   Widget _header(AppStrings strings, SheetStage shown) {

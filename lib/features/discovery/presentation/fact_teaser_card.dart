@@ -48,6 +48,7 @@ import 'package:fact_app/core/widgets/longest_word.dart';
 import 'package:fact_app/core/widgets/rolling_area.dart';
 import 'package:fact_app/core/widgets/tap_area.dart';
 import 'package:fact_app/features/discovery/presentation/fact_categories.dart';
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
 /// [text] in Großbuchstaben, die Einheit bleibt klein: „263 M“ sind keine Meter
@@ -145,6 +146,7 @@ class FactTeaserCard extends StatelessWidget {
     this.readLabel,
     this.onRead,
     this.onCollapse,
+    this.closes = false,
     this.entrance = FactTeaserEntrance.fade,
     this.maxHeight = double.infinity,
     super.key,
@@ -246,6 +248,11 @@ class FactTeaserCard extends StatelessWidget {
   /// **`null` heißt: kein Pfeil.** Die Quelle übergibt im Sammelradius `null`
   /// (`:6000`), und `NextFactBadge` zeichnet ihn dann nicht (P27c).
   final VoidCallback? onCollapse;
+
+  /// Ob [onCollapse] die Karte ganz schließt: dann steht ein Kreuz statt des
+  /// Pfeils. So, wenn es keine Pille gibt, in die sie sich einklappen könnte
+  /// (P173).
+  final bool closes;
 
   /// Wie die Karte erscheint, siehe [FactTeaserEntrance].
   final FactTeaserEntrance entrance;
@@ -471,16 +478,18 @@ class FactTeaserCard extends StatelessWidget {
       // `gap: 2`, dann der Platz, den der Pfeil in der Zeile belegt. Gezeichnet
       // wird er hier, getroffen wird er über [_collapseTarget]. Ohne
       // [onCollapse] gibt es ihn nicht (`{onCollapse && …}`, `:2028`).
-      if (onCollapse != null) ...const <Widget>[
-        SizedBox(width: 2),
+      if (onCollapse != null) ...<Widget>[
+        const SizedBox(width: 2),
         SizedBox(
           width: collapseSlotWidth,
           child: Align(
-            alignment: Alignment(0.4, 0),
-            child: CustomPaint(
-              size: Size(16, 16),
-              painter: _ChevronDownPainter(),
-            ),
+            alignment: const Alignment(0.4, 0),
+            child: closes
+                ? Icon(Icons.close, size: 16, color: FactTeaserPalette.text)
+                : const CustomPaint(
+                    size: Size(16, 16),
+                    painter: _ChevronDownPainter(),
+                  ),
           ),
         ),
       ],

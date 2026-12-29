@@ -118,6 +118,12 @@ abstract final class DiscoveryAnchors {
   /// Die Frage nach dem Standort unten, siehe [bottomCard].
   static const AnchorId locationQuestion = AnchorId('location-question');
 
+  /// Die Fläche des Blatts „Entdecken“ (P173), siehe [bottomCard].
+  static const AnchorId sheet = AnchorId('discover-sheet');
+
+  /// Seine Pille in der Stufe „klein“, siehe [bottomCard].
+  static const AnchorId sheetPill = AnchorId('discover-sheet-pill');
+
   /// Alle Kennungen, die auch das Tutorial kennt.
   ///
   /// Die Reihenfolge folgt der des Tutorials (`screen-tour.jsx:140-169`);

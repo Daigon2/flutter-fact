@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 29.12.2026 nachts (E22 bis E24, P173 S1 bis S3), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 29.12.2026 nachts (E22 bis E24, P173 S1 bis S4), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,13 +112,19 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 29.12.2026 nachts, unten liegt immer nur eine Sache (P173, S4)
+
+Tippt jemand einen Ballon an, sammelt er ein oder plant er einen Weg, macht das Blatt Platz und kommt danach in alter
+Höhe zurück. Die Karte „Heute“ und die Pille entfallen mit dem Schalter. **Überraschend:** Neben einer Geschichte
+ließ sich die Karte zum Einsammeln nie schließen, „Entdecken“ wäre dort unerreichbar gewesen. Kein Test fragte danach.
+**Als Nächstes:** S5, Flüge und Ziele, und Janeks Urteil zur Probe.
+
 ### 29.12.2026 nachts, das Blatt liegt auf der Karte (P173, S3; E24)
 
 Hinter `discover` liegt Entdecken jetzt als Blatt in drei Höhen über der Karte. Janek hat dazu genau gesagt, wie es sich
 verhalten soll (E24). Neu sind P177 (ein Bild für jeden Ort) und P178 (Rätsel-Strecke). **Überraschend:** Die Gesten,
 vor denen der Plan warnte, hielten am Emulator auf Anhieb. Dafür schaut in „mittel“ von der Figur nur noch der Hut
 heraus, das sieht kein Test.
-**Als Nächstes:** S4, Vorrang auf der Karte, und Janeks Urteil zur Probe.
 
 ### 29.12.2026 spätabends, Vorarbeit für „Karte zuerst“ (P173, S1 und S2)
 
@@ -141,10 +147,3 @@ Alle sechs waren in grünen Tests unsichtbar. „Hinlaufen“ schloss nur die Se
 darunter ausgeht. Und Beispielinhalt ist ohne Netz schlimmer als nichts, weil ihn niemand von echtem
 unterscheiden kann. Ein Flugwunsch vor der ersten Kartenfläche ging verloren, jetzt wartet er. `supabase start`
 scheitert hier an der verknüpften Version, eine Kopie ohne `supabase/.temp` geht.
-
-### 29.12.2026, echter Inhalt in „Entdecken“ (P171)
-
-Städte, „Zum Reinlesen“ und die Geschichte des Tages kommen aus dem, was die Karte ohnehin lädt, ohne eigenen
-Abruf. Der Rest bleibt Beispiel, bis es Tabellen gibt (D133). **Überraschend:** Eine Geschichte aus „Entdecken“
-öffnete sich im Zweig der Karte, Zurück landete also auf der Karte. Der Test dazu prüfte nur den Hinweg. Sie hat
-jetzt eine eigene Route im Zweig. Und eine Stadt ohne Geschichten zeigte Münchner Beispieltitel.

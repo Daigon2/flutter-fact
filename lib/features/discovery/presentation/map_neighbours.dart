@@ -52,6 +52,20 @@ final class MapNeighbours {
   /// Der sichtbare Kartennachweis.
   late final Rect? credit = _rectOf(DiscoveryAnchors.mapCredit);
 
+  /// Die höchste Oberkante des Blatts „Entdecken“ und seiner Pille, `null`,
+  /// wenn es weg ist (P173).
+  late final double? sheetTop =
+      <Rect>[
+            ?_rectOf(DiscoveryAnchors.sheet),
+            ?_rectOf(DiscoveryAnchors.sheetPill),
+          ]
+          .map((Rect rect) => rect.top)
+          .fold<double?>(
+            null,
+            (double? top, double next) =>
+                top == null ? next : math.min(top, next),
+          );
+
   /// Was unten über der Tab-Leiste steht.
   late final List<Rect> cards = <Rect>[
     for (final Rect? rect in <Rect?>[
