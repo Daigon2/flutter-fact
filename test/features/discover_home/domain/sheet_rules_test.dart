@@ -4,6 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// Wie das Blatt „Entdecken“ und die Karte zusammenleben (P173, S2; Tabelle im
 /// Plan, Abschnitt 2).
 void main() {
+  test('die Einladung zur Stadt kommt nur bei klein oder mittel', () {
+    expect(allowsCityInvite(SheetStage.small), isTrue);
+    expect(allowsCityInvite(SheetStage.medium), isTrue);
+    expect(allowsCityInvite(SheetStage.full), isFalse);
+  });
+
   group('was zu sehen ist', () {
     for (final SheetStage wanted in SheetStage.values) {
       test('freie Karte zeigt die gewünschte Stufe ${wanted.name}', () {

@@ -104,6 +104,7 @@ import 'package:fact_app/features/discovery/presentation/notifiers/fact_overlay_
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_touch_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/fact_way_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/location_access_providers.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_bottom_card_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_mode_providers.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/sealed_fact_providers.dart';
@@ -157,6 +158,7 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
     this.nudge,
     this.onOpenDaily,
     this.onHideDailyToday,
+    this.onlyWhenNeeded = false,
     super.key,
   });
 
@@ -238,6 +240,11 @@ class FactCollectOverlay extends ConsumerStatefulWidget {
   /// „Für heute ausblenden“ an der Karte unten (P54).
   final VoidCallback? onHideDailyToday;
 
+  /// Unten steht nur, was jemand angetippt hat, was zum Einsammeln einlädt,
+  /// oder ein Hinweis: keine Pille und keine Karte zum nächsten Fakt. So, wenn
+  /// dort sonst das Blatt „Entdecken“ liegt (P173).
+  final bool onlyWhenNeeded;
+
   @override
   ConsumerState<FactCollectOverlay> createState() => _FactCollectOverlayState();
 }
@@ -297,6 +304,11 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// nicht nachgebaut. Im Sammelradius und mit einem angetippten Ballon geht
   /// die Karte trotzdem auf, ohne diesen Wert zu ändern.
   bool _nextCollapsed = true;
+
+  /// Geschichten, deren Karte jemand in Sammelweite geschlossen hat (P173,
+  /// nur mit [FactCollectOverlay.onlyWhenNeeded]). Sie bleiben zu, bis man sie
+  /// klar verlassen hat, siehe [_releaseClosedCards].
+  final Set<String> _closedNear = <String>{};
 
   /// Ob die Karte gerade aus der Pille aufgeklappt wurde, `nfbJustExpanded`
   /// (`:2229-2233`): nur dann erscheint sie mit `nfbCardIn`.
@@ -534,6 +546,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       UserLocationState next,
     ) {
       _fix = next.fix;
+      _releaseClosedCards();
       _syncSearchTimer();
       // P27d, der GPS-Takt des Wegs (`screen-map.jsx:4008-4017`): Ankunft
       // oder neue Linie. Vor dem Scan, damit ein Fakt, der gleich von selbst
@@ -567,6 +580,26 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       (LocationPhase? previous, LocationPhase next) => _syncSearchTimer(),
       fireImmediately: true,
     );
+  }
+
+  /// Gibt die geschlossenen Karten frei, deren Geschichte klar außer
+  /// Reichweite ist. Derselbe Rand wie beim Aufspringen
+  /// ([factArrivalReleaseMarginInMeters]), nur um den Sammelradius: sonst
+  /// klappte die Karte mit jedem Zittern der Ortung wieder auf.
+  void _releaseClosedCards() {
+    final DevicePosition? fix = _fix;
+    final MapOverlay? overlay = _latestOverlay;
+    if (_closedNear.isEmpty || fix == null || overlay == null) {
+      return;
+    }
+    final MapPosition user = mapPositionOf(fix);
+    final double release =
+        factCollectLimits.radiusInMeters + factArrivalReleaseMarginInMeters;
+    for (final MapOverlayPoint point in overlay.points) {
+      if (user.distanceInMetersTo(point.position) > release) {
+        _closedNear.remove(point.id);
+      }
+    }
   }
 
   /// Startet die Wartezeit, wenn eine Suche beginnt, und beendet sie mit ihr
@@ -1106,6 +1139,10 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     // Aufbau hängt nicht an seinem eigenen Ergebnis.
     ref.listen(factCardTargetProvider, (_, _) {});
     _publishCardTarget();
+    ref.listen(mapBottomCardProvider, (_, _) {});
+    // Beim Einsammeln bleibt der Platz belegt, sonst führe das Blatt für die
+    // Dauer des Münzflugs dazwischen.
+    _publishBottomCard(isShown: bottomCard != null || _collecting);
     final bool isPlanningTour = ref.watch(mapIsPlanningTourProvider);
     return Stack(
       // **`expand` und nicht der Standard**, aus demselben Grund wie in
@@ -1240,6 +1277,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     if (card == null || live == null) {
       return null;
     }
+    if (widget.onlyWhenNeeded && _teaser == null && !near) {
+      return null;
+    }
     // P65: ab hier zeigt unten etwas auf genau diesen Fakt, Karte oder
     // Pille, und sein Ballon bekommt den Ring. Steht stattdessen die
     // Geschichte des Tages unten (oben zurückgekehrt), gibt es keinen Ring;
@@ -1278,7 +1318,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       );
     }
     Widget child = _teaserCard(card, decision: decision);
-    if (!near) {
+    if (!near || widget.onlyWhenNeeded) {
       // Wegwischen nach unten, über 40 Pixel (`:5982-5987`). Ein `Listener`
       // und kein Wisch-Erkenner, wie `touchstart`/`touchend` der Quelle:
       // er tritt nicht gegen den Tipp der Karte an, und ein Tipp bewegt den
@@ -1290,7 +1330,7 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           final double? start = _swipeStartY;
           _swipeStartY = null;
           if (start != null && event.position.dy - start > 40) {
-            _collapseCard();
+            _collapseCard(near: near ? card.factId : null);
           }
         },
         onPointerCancel: (_) => _swipeStartY = null,
@@ -1353,6 +1393,24 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         ref.read(factCardTargetProvider.notifier).show(_publishedCardTargetId);
+      }
+    });
+  }
+
+  /// Der zuletzt an [mapBottomCardProvider] gemeldete Wert.
+  bool _publishedBottomCard = false;
+
+  /// Meldet nach dem Bild, wie [_publishCardTarget].
+  void _publishBottomCard({required bool isShown}) {
+    if (isShown == _publishedBottomCard) {
+      return;
+    }
+    _publishedBottomCard = isShown;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref
+            .read(mapBottomCardProvider.notifier)
+            .show(isShown: _publishedBottomCard);
       }
     });
   }
@@ -1448,7 +1506,9 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
     final MapOverlayPoint? next = pickNextFact(
       user: mapPositionOf(fix),
       candidates: overlay.points,
-      isOpen: (String factId) => _isNextCandidate(factId, collected),
+      // Eine geschlossene gibt den Platz für die nächste in Reichweite frei.
+      isOpen: (String factId) =>
+          _isNextCandidate(factId, collected) && !_closedNear.contains(factId),
       shownId: _shownNextId,
     );
     _shownNextId = next?.id;
@@ -1480,8 +1540,14 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
   /// Pfeil oder Wischen: Weg weg, Karte zu, eingeklappt (`:5986`, `:6000`).
   /// Die Kamera bleibt, wo sie ist, auch in der Übersicht, wie in der
   /// Quelle (`mapClearOverview` fasst `camMode` nicht an).
-  void _collapseCard() {
+  ///
+  /// [near] ist die Geschichte, wenn ihre Karte in Sammelweite geschlossen
+  /// wird.
+  void _collapseCard({String? near}) {
     _clearWay();
+    if (near != null && widget.onlyWhenNeeded) {
+      _closedNear.add(near);
+    }
     final bool hasTour = ref.read(tourUnderwayProvider);
     setState(() {
       _teaser = null;
@@ -1610,13 +1676,19 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
           : _hookOf(teaser.factId) ?? strings.text('map.teaser.fallback'),
       cta: cta,
       wayLength: wayLength,
-      collapseLabel: strings.text('map.nfb.collapse'),
+      collapseLabel: strings.text(
+        widget.onlyWhenNeeded ? 'common.close' : 'map.nfb.collapse',
+      ),
       onOpen: () => _onTeaserAction(teaser),
       // Auf einem Rundgang liegt die Karte des nächsten Stopps darunter, da
       // muss diese sich immer schließen lassen.
-      onCollapse: near && !ref.watch(tourUnderwayProvider)
+      // Mit dem Blatt „Entdecken“ lässt sie sich auch dort schließen, sonst
+      // käme niemand an ihm vorbei, der neben einer Geschichte steht (P173).
+      onCollapse:
+          near && !widget.onlyWhenNeeded && !ref.watch(tourUnderwayProvider)
           ? null
-          : _collapseCard,
+          : () => _collapseCard(near: near ? teaser.factId : null),
+      closes: widget.onlyWhenNeeded,
       entrance: _justExpanded
           ? FactTeaserEntrance.expand
           : FactTeaserEntrance.fade,

@@ -353,11 +353,18 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   dafür ein Reiter „Spiele“ kommt, entscheidet Janek an der Skizze aus P173. Braucht Ratefragen aus der
   Fakten-Strecke.
 - [ ] **P176 Eine Stadt wünschen (E23).** Kleine Tabelle als Vorschlag an Dairen.
-- [ ] **P177 Ein Bild für jeden Ort in Deutschland (E24).** Wer einen Ort sucht, sieht oben ein Bild von ihm, nie eine
+- [~] **P177 Ein Bild für jeden Ort in Deutschland (E24).** Wer einen Ort sucht, sieht oben ein Bild von ihm, nie eine
   leere Seite. Strecke: Liste aller Gemeinden, Foto suchen (Wahrzeichen, Altstadt, Ansicht; keine Wappen und Karten),
   Lizenz und Urheber festhalten, Motiv ansehen, Zweifelsfälle an Janek. Ohne gutes Foto ein ehrlich beschriftetes
   Bild aus der Gegend. Tabelle und Speicherplatz sind ein Vorschlag an Dairen. *Fertig, wenn* eine Stichprobe von
   100 Orten ohne leere Seite und ohne falsches Motiv ist.
+  **Stichprobe vom 29.12.2026** (40 Städte, 60 Gemeinden): 90 von 100 Orten haben ein brauchbares Bild, 8 ein schwaches,
+  2 keins. Drei Stufen tragen: Fotos aus dem Wikipedia-Artikel, dann Fotos im Umkreis, zuletzt das schönste Motiv der
+  Gegend mit Entfernung (Gückingen zeigt den Limburger Dom). Der Dateiname allein wählt oft falsch (Landkarte, Porträt,
+  Landebahn), deshalb sieht ein kleines Modell jedes Bild an.
+  Das reicht nicht: Falkenberg/Elster bekam ein Bild der Partnerstadt Warburg. Pflicht ist darum der Abgleich mit der
+  Lage des Fotos, und Bilder aus Nachbarorten heißen immer so. Offen: Berlin, Hamburg und Stadtteile fehlen in der Liste,
+  Commons drosselt die Abfragen, und für die Gegend besser gleich das beste Bild des Nachbarorts nehmen.
 - [ ] **P178 Rätsel-Strecke (E24, zu P175).** Aus jeder Geschichte das eine passende Rätsel, oder bewusst keins:
   Art wählen, schreiben, Foto suchen, Zweifler, Blindtest. *Fertig, wenn* sie nach München auch in Weimar ohne
   Nachhelfen trägt und Janek die Rätsel gern spielt.

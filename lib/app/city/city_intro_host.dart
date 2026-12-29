@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fact_app/app/city/city_flows.dart';
 import 'package:fact_app/app/city/city_intro_conditions.dart';
+import 'package:fact_app/app/discover/discover_sheet_situation.dart';
 import 'package:fact_app/app/onboarding/onboarding_host.dart';
 import 'package:fact_app/core/async/detached_work.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
@@ -183,7 +184,11 @@ class _CityIntroHostState extends ConsumerState<CityIntroHost> {
       fit: StackFit.expand,
       children: <Widget>[
         widget.child,
-        if (city != null && intro != null && _mapOnTop && !tutorial)
+        if (city != null &&
+            intro != null &&
+            _mapOnTop &&
+            !tutorial &&
+            !ref.watch(discoverSheetBlocksCityInviteProvider))
           // Warum `Material` und dieser Textstil: siehe [OnboardingHost].
           Material(
             type: MaterialType.transparency,

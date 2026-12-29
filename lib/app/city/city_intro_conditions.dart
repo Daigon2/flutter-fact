@@ -5,6 +5,7 @@
 /// `city/domain/city_intro_rule.dart`, den Zeitpunkt führt `CityIntroHost`.
 library;
 
+import 'package:fact_app/app/discover/discover_sheet_situation.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/features/city/application/city_intro_providers.dart';
 import 'package:fact_app/features/city/application/current_city_providers.dart';
@@ -41,7 +42,11 @@ final Provider<CityIntroConditions> cityIntroConditionsProvider =
             ref.watch(tutorialNewcomerProvider) &&
             !ref.watch(accountHasProgressProvider),
         tutorialPending: ref.watch(tutorialPendingProvider),
-        mapSettled: !hasTour && ref.watch(mapSettledProvider),
+        // P173: über dem vollen Blatt wartet sie ebenso.
+        mapSettled:
+            !hasTour &&
+            !ref.watch(discoverSheetBlocksCityInviteProvider) &&
+            ref.watch(mapSettledProvider),
         locationCardShown:
             ref.watch(locationAccessProvider) == LocationPhase.primeCard,
       );

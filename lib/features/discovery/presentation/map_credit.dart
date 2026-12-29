@@ -1,7 +1,8 @@
 /// Der Platz des Kartennachweises auf der Hauptkarte (P83, E-754).
 ///
 /// Ohne Karte unten steht er links knapp über der Tab-Leiste. Liegt dort eine,
-/// rückt er über sie. Neben einer schmalen Pille bleibt er unten, wenn auch
+/// rückt er über sie. Über dem Blatt „Entdecken“ und seiner Pille steht er
+/// immer (P173). Neben einer schmalen Pille bleibt er unten, wenn auch
 /// sein längster Text daneben passt: so springt er nicht, wenn der Text nach
 /// fünf Sekunden zum „i“ wird.
 library;
@@ -61,21 +62,34 @@ class _MapCreditState extends State<MapCredit>
     final _Place place = _placeAmong(near);
     if (place != _place) {
       setState(() {
-        _isMoving = _place != null;
+        // Dem Blatt folgt er ohne eigene Fahrt, sonst läge er beim Ziehen
+        // darunter.
+        _isMoving = _place != null && near.sheetTop == null;
         _place = place;
       });
     }
   }
 
   _Place _placeAmong(MapNeighbours near) {
-    if (near.cards.isEmpty) {
+    final EdgeInsets padding = MediaQuery.paddingOf(context);
+    // Ganz oben deckt das Blatt die Karte, dann braucht sie keinen Nachweis.
+    final double? sheet = switch (near.sheetTop) {
+      final double top
+          when top - padding.top >
+              MapAttribution.infoSize + 2 * MapCredit.gap =>
+        top,
+      _ => null,
+    };
+    if (near.cards.isEmpty && sheet == null) {
       return _aboveBar;
     }
     final double width = near.screen.width;
-    final double cardLeft = near.cards
-        .map((Rect card) => card.left)
-        .reduce(math.min);
-    if (_fitsIn(cardLeft - MapCredit.sideGap - MapAttribution.sideInset)) {
+    final double cardLeft = near.cards.fold(
+      width,
+      (double left, Rect card) => math.min(left, card.left),
+    );
+    if (sheet == null &&
+        _fitsIn(cardLeft - MapCredit.sideGap - MapAttribution.sideInset)) {
       return (
         bottom: MapCredit.gap,
         // Beim Drehen ist die Breite schon neu und die Lage der Pille noch alt
@@ -88,8 +102,7 @@ class _MapCreditState extends State<MapCredit>
       );
     }
 
-    final EdgeInsets padding = MediaQuery.paddingOf(context);
-    double foot = near.cardTop - MapCredit.gap;
+    double foot = math.min(near.cardTop, sheet ?? near.cardTop) - MapCredit.gap;
     double right = MapAttribution.sideInset;
     void keepLeftOf(Rect? rect, {double outline = 0}) {
       if (rect != null) {

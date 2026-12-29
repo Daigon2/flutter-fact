@@ -41,6 +41,10 @@ enum MapSituation {
   tutorial,
 }
 
+/// Ob die Einladung zur Stadt neben dem Blatt stehen darf (E24). Nie über dem
+/// vollen.
+bool allowsCityInvite(SheetStage wanted) => wanted != SheetStage.full;
+
 /// Die Stufe, in der das Blatt zu sehen ist, `null`, wenn es weg ist.
 ///
 /// [wanted] bleibt dabei unberührt: endet die Lage, kommt die alte Stufe

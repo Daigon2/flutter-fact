@@ -224,6 +224,9 @@ class MapPage extends ConsumerStatefulWidget {
 
   /// Das Blatt „Entdecken“ (P173), hereingereicht wie [tourOverlay]. Voll
   /// deckt es die Knöpfe oben. `null`, wenn der Schalter aus ist.
+  ///
+  /// Mit ihm entfallen Tageskreis, Karte „Heute“ und die Karte zum nächsten
+  /// Fakt: die Geschichte des Tages steht im Blatt.
   final Widget? discoverSheet;
 
   /// Die eigenen, noch ungeprüften Geschichten (P107). Sie gehören `creator`
@@ -1479,15 +1482,18 @@ class _MapPageState extends ConsumerState<MapPage> {
           // P134: Er beobachtet die Einladung selbst, dieser Bildschirm baut
           // dafür nie neu.
           dailyCircle: switch (widget.onOpenDaily) {
-            final VoidCallback open when !ref.watch(mapHasTourProvider) =>
+            final VoidCallback open
+                when widget.discoverSheet == null &&
+                    !ref.watch(mapHasTourProvider) =>
               MapDailyCircle(onOpen: open),
             _ => null,
           },
           ownStories: widget.ownStories,
           storyPrompt: widget.storyPrompt,
           nudge: widget.nudge,
-          onOpenDaily: widget.onOpenDaily,
+          onOpenDaily: widget.discoverSheet == null ? widget.onOpenDaily : null,
           onHideDailyToday: widget.onHideDailyToday,
+          onlyWhenNeeded: widget.discoverSheet != null,
           coinAmount: MapPage.collectCoinAmount,
           onCollected: _onFactCollected,
           onOpenFact: _onOpenFact,

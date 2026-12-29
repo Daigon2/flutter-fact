@@ -223,7 +223,8 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
   timestamp after the last applied one, or `db push` refuses it. Keep the function lists in `00_katalog.test.sql` together.
   Each erase function needs a grant to `postgres` (E-968).
 - Two simultaneous reports can pass the daily limit of 10 (E-485); the fix sits in draft #119 and can be taken alone.
-- D62: Pro plan before user photos, because an exceeded free quota stops the whole app.
+- D62: Pro plan. **Decided by Janek on 29.12.2026, he pays the 25 dollars a month.** Nothing is switched yet: do it together
+  right before the first real photo upload (facts and town pictures, about 4 GB for all towns), and leave the spend cap on.
 - D36 stories outside our cities (`docs/rebuild/p106-orte-ausserhalb.md`).
 - D123 extra tour fields (with D-09 when the owner decides P150). D124 package `camera` for "then and now".
 - Stay signed in on a new Android device (Google requirement from April 2027).

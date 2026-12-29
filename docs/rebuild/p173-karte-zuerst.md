@@ -147,10 +147,18 @@ Am Emulator geprüft (Debug-Bau, lokale Datenbank, nur hochkant, die App dreht s
   Karte zeigen (S6).
 Offen bleibt ein echtes Handy: Ruckeln lässt sich an einem Debug-Bau im Emulator nicht beurteilen.
 
-**S4, Vorrang auf der Karte. Frei.** Meldung der unteren Karte, Tutorial, Stadt-Einladung, Rundgang, Jagd.
+**S4, Vorrang auf der Karte. Gebaut am 29.12.2026.** Meldung der unteren Karte, Tutorial, Stadt-Einladung, Rundgang, Jagd.
 Rot: „Ballon antippen blendet das Blatt aus, Schließen holt es zurück“, „ohne Fakt in der Nähe keine zweite Karte
 unten“, „Sammelkarte geht vor“, „beim Planen kein Blatt“, „Tutorial-Anker nicht verdeckt“, „Nachweis über den
 Pillen“.
+Das Blatt bleibt im Baum und wird nur ausgeblendet, darum kommen Höhe und Rollposition zurück. Die Karte in
+Sammelweite hat mit dem Schalter ein Kreuz. Geschlossen bleibt sie, bis man mehr als 60 Meter von der Geschichte
+weg ist (Sammelradius plus der vorhandene Rand gegen Zittern der Ortung). Offen:
+- Die Erklärung zum Standort liegt noch über dem Blatt, also zwei Sachen zugleich. Janek soll es am Gerät beurteilen.
+- Bei sehr großer Schrift kann der Hinweis „Geschichten fehlen“ unter dem Blatt verschwinden, nur gerechnet.
+Am Emulator geprüft (Debug-Bau, lokale Datenbank): In Sammelweite macht das Blatt der Karte Platz. Kreuz und Wegwischen
+bringen es in alter Höhe zurück, kleine Sprünge der Ortung öffnen die Karte nicht wieder, Weggehen und Wiederkommen
+schon. In „klein“ liegt nur noch die Pille unten, das „i“ sitzt darüber.
 
 **S5, Flüge und Ziele. Frei.** Rot: „Hinlaufen nach Kaltstart: klein und Karte zum Fakt“, „Stadtkachel: klein und
 Flug“, „Stadtwahl an der Stadt-Pille stellt klein ein“, „Tour starten: kein Blatt“.
