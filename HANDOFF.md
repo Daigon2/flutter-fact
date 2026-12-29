@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 29.12.2026 abends (E22, E23), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 29.12.2026 abends (E22, E23, P173 S1 und S2), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -38,8 +38,8 @@ steht in den Dokumenten der Tabelle.
 ## Als Nächstes
 
 Die Reihenfolge steht in `docs/rebuild/queue.md` und wird nur dort gepflegt.
-Das oberste offene Paket ist dran. **Stand 27.12.2026 abends:** Der Aufbau ist entschieden, Zwei Reiter (E20). Offen sind
-J397 bis J401; der Reiter „Entdecken“ entsteht danach hinter einem Schalter. P160 bis P162 warten auf Janek und
+Das oberste offene Paket ist dran. **Stand 29.12.2026 abends:** „Karte zuerst“ gilt (E22), P173 läuft hinter `discover`.
+Offen an Janek: die Skizze und J407. P160 bis P162 warten auf Janek und
 Dairen (J384 bis J393, D132). Für die kleinen Orte läuft bis J392 keine weitere Tranche (E19). Stand 23.12.2026: P72 bis P75, P77, P81 bis P101,
 P103, P104, P107 (neuer Creator) und P108 (sein Server-Teil) sind gebaut, P106 liegt als
 Vorschlag bei Dairen. P110, P41 und P109
@@ -112,13 +112,19 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 29.12.2026 spätabends, Vorarbeit für „Karte zuerst“ (P173, S1 und S2)
+
+Der Inhalt von „Entdecken“ hängt nicht mehr an seiner Seite, und die Regel für die drei Blatthöhen steht. Zu sehen
+ist davon nichts. Der Plan mit neun Schritten liegt in `docs/rebuild/p173-karte-zuerst.md`. **Überraschend:** Das
+Blatt braucht kein neues Paket, aber „von oben ziehen mischt neu“ verträgt sich nicht mit ihm (J407). **Als
+Nächstes:** S3, das Blatt auf der Karte, und direkt danach ein Bau auf echte Geräte.
+
 ### 29.12.2026 abends, „Karte zuerst“ gilt fest (E22, E23)
 
 Nach einem Gespräch mit Dairen ist Entdecken kein eigener Reiter mehr, sondern das Blatt über der Karte. In der App
 steht noch der Reiter, erst kommt die Skizze (P173). Neu sind P174 bis P176. Dairens Liste ist neu geschrieben, mit
 einem Satz für seinen Codex; der alte Text liegt in `docs/protocol/dairen-todo-archive-2026-12.md`. **Überraschend:**
-„München, 34 von 120“ meint gelöste Rätsel, der Server zählt bisher nur eingesammelte Geschichten. **Als
-Nächstes:** Janeks Urteil zur Skizze, danach der Umbau hinter `discover`.
+„München, 34 von 120“ meint gelöste Rätsel, der Server zählt bisher nur eingesammelte Geschichten.
 
 ### 29.12.2026, „Entdecken“ zum ersten Mal in der laufenden App (P172)
 
@@ -142,9 +148,3 @@ man da ist. Hinter `discover` und `walking-tour`. **Überraschend:** Der Titel e
 Stellen als in der Akte. Auch Vorlesehilfe, Bildbeschreibung, Teilen, Merken und der Ansagepunkt der Karte hätten
 ihn verraten. Und wer eine Geschichte schon gesammelt hat, hätte die Tour nie beginnen können, weil der Rundgang
 Gesammeltes herauswirft. Ausprobiert ist es nur in Tests, es gibt noch keine echte Tour.
-
-### 29.12.2026, Zurück per Wischen, überall (P169, E-1024)
-
-Alle Unterseiten haben einen Übergang und gehen auf iOS vom linken Rand zu. **Überraschend:** Es braucht zwei
-Gesten. Die mitlaufende von Apple fällt weg, sobald eine Seite nachfragen will (`PopScope`), dann passierte beim
-Wischen gar nichts. Dort hilft ein eigener Streifen am Rand. Geprüft in Tests, nicht auf einem echten iPhone.
