@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 29.12.2026 abends (E22, E23), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,22 +112,28 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 29.12.2026 abends, „Karte zuerst“ gilt fest (E22, E23)
+
+Nach einem Gespräch mit Dairen ist Entdecken kein eigener Reiter mehr, sondern das Blatt über der Karte. In der App
+steht noch der Reiter, erst kommt die Skizze (P173). Neu sind P174 bis P176. Dairens Liste ist neu geschrieben, mit
+einem Satz für seinen Codex; der alte Text liegt in `docs/protocol/dairen-todo-archive-2026-12.md`. **Überraschend:**
+„München, 34 von 120“ meint gelöste Rätsel, der Server zählt bisher nur eingesammelte Geschichten. **Als
+Nächstes:** Janeks Urteil zur Skizze, danach der Umbau hinter `discover`.
+
 ### 29.12.2026, „Entdecken“ zum ersten Mal in der laufenden App (P172)
 
 Am Emulator gegen eine lokale Datenbank, kein Absturz. Sechs Funde behoben (E-1025 bis E-1030). **Überraschend:**
 Alle sechs waren in grünen Tests unsichtbar. „Hinlaufen“ schloss nur die Seite, weil der Knopf von einer Karte
 darunter ausgeht. Und Beispielinhalt ist ohne Netz schlimmer als nichts, weil ihn niemand von echtem
-unterscheiden kann. Die Nachprüfung am Emulator fand noch einen Rest, den der erste Test nicht zeigte: Ein
-Flugwunsch vor der ersten Kartenfläche ging verloren, jetzt wartet er. `supabase start` scheitert in diesem Arbeitsordner an der verknüpften Version, eine Kopie
-ohne `supabase/.temp` geht. **Als Nächstes:** Janeks Antworten im Entscheidungsbaum.
+unterscheiden kann. Ein Flugwunsch vor der ersten Kartenfläche ging verloren, jetzt wartet er. `supabase start`
+scheitert hier an der verknüpften Version, eine Kopie ohne `supabase/.temp` geht.
 
 ### 29.12.2026, echter Inhalt in „Entdecken“ (P171)
 
 Städte, „Zum Reinlesen“ und die Geschichte des Tages kommen aus dem, was die Karte ohnehin lädt, ohne eigenen
 Abruf. Der Rest bleibt Beispiel, bis es Tabellen gibt (D133). **Überraschend:** Eine Geschichte aus „Entdecken“
 öffnete sich im Zweig der Karte, Zurück landete also auf der Karte. Der Test dazu prüfte nur den Hinweg. Sie hat
-jetzt eine eigene Route im Zweig. Und eine Stadt ohne Geschichten zeigte Münchner Beispieltitel. Am Gerät
-angesehen ist nichts davon. **Als Nächstes:** Janeks Antworten im Entscheidungsbaum, davor J405.
+jetzt eine eigene Route im Zweig. Und eine Stadt ohne Geschichten zeigte Münchner Beispieltitel.
 
 ### 29.12.2026, eine fertige Tour gehen (P170)
 
@@ -135,11 +141,10 @@ Der vorhandene Rundgang trägt jetzt auch fertige Touren: eigenes Ziel, feste Ha
 man da ist. Hinter `discover` und `walking-tour`. **Überraschend:** Der Titel einer Geschichte steht an viel mehr
 Stellen als in der Akte. Auch Vorlesehilfe, Bildbeschreibung, Teilen, Merken und der Ansagepunkt der Karte hätten
 ihn verraten. Und wer eine Geschichte schon gesammelt hat, hätte die Tour nie beginnen können, weil der Rundgang
-Gesammeltes herauswirft. Ausprobiert ist es nur in Tests, es gibt noch keine echte Tour. **Als Nächstes:** P171.
+Gesammeltes herauswirft. Ausprobiert ist es nur in Tests, es gibt noch keine echte Tour.
 
 ### 29.12.2026, Zurück per Wischen, überall (P169, E-1024)
 
 Alle Unterseiten haben einen Übergang und gehen auf iOS vom linken Rand zu. **Überraschend:** Es braucht zwei
 Gesten. Die mitlaufende von Apple fällt weg, sobald eine Seite nachfragen will (`PopScope`), dann passierte beim
-Wischen gar nichts, ohne Hinweis. Dort hilft ein eigener Streifen am Rand, der den Weg der Android-Geste geht.
-Geprüft in Tests, nicht auf einem echten iPhone. **Als Nächstes:** P170, Plan in `docs/rebuild/p170-fertige-tour.md`.
+Wischen gar nichts. Dort hilft ein eigener Streifen am Rand. Geprüft in Tests, nicht auf einem echten iPhone.
