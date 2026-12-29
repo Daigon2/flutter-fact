@@ -1287,6 +1287,8 @@ nichts davon. **Empfehlung:** die Reihe, kein eigener Reiter. Die Reihe zeigt si
 wirklich etwas zu spielen gibt. Das Quiz gibt es schon: Die Geschichte des Tages beginnt mit einer Ratefrage und
 führt danach durch weitere (P22). Janek kannte es nicht mehr als Quiz, weil vorn ein Titel steht. **Empfehlung:**
 die Frage vorn zeigen („Rate mal“). Die neue Pipeline muss je Geschichte eine Ratefrage liefern, sonst ist der Feed leer.
+**Entschieden (29.12.2026, Janek, E22, E23):** Die Reihe bleibt, dazu kommt „Nur Rätsel“. Rallye und Schnitzeljagd
+erst in Version 2. Ob es zusätzlich einen Reiter „Spiele“ gibt, steht in J406.
 
 ### J398 Startseite: Was wechselt, was bleibt? (P165)
 Janek will beides: Bei jedem Öffnen etwas, das man noch nie gesehen hat, und trotzdem dort weitermachen können,
@@ -1306,6 +1308,8 @@ noch die Tour, mit zwei Arten sie zu nutzen. „Anhören“ spielt sie am Stück
 Halt für Halt, der nächste Halt bleibt zu. Derselbe Ton, einmal erzeugt. Verloren geht das freie Stück ohne feste
 Orte. Dazu offen: die Namen der beiden Stimmen (in allen Städten dieselben, „Vroni“ ist zu münchnerisch) und eine
 Begrüßung von einem Satz am Anfang jeder Tour. Noch ist kein Ton erzeugt, die Entscheidung kostet jetzt nichts.
+**Entschieden (29.12.2026, Janek, E23):** Es bleiben zwei, sie heißen „Einführung“ und „Tour“. Lena und Max stellen
+sich am Anfang einer Tour mit einem Satz vor.
 
 ### J401 Meldungen, ohne dass man etwas gestartet hat (P150, P151)
 Janek fürchtet, dass viele „Losspazieren“ nie drücken und FACT dann den ganzen Tag stumm bleibt. Er hat recht, es
@@ -1314,6 +1318,8 @@ es den Standort „immer“, und diese Frage stellt das Handy selbst, getrennt v
 **Empfehlung:** Stufe 1 wie entschieden (auf Tour und nach Losspazieren). Stufe 2 so früh wie möglich: direkt nach
 dem ersten Losspazieren ein eigener Bildschirm, dann die Frage des Handys. Stufe 2 braucht Janeks Ja zum Brief an
 Google, Dairens Zustimmung zum Standort bei geschlossener App und die Freigabe der Pakete (J396).
+**Entschieden (29.12.2026, Janek, E23):** Nach dem ersten „Losspazieren“ fragen. Der Brief an Google wird neu
+geschrieben und erst nach seinem Ja verschickt. Offen: Dairens Zustimmung.
 
 ### J402 Entdecken, Schritt 1: was beim Bau entschieden wurde (P167)
 Der Reiter steht hinter dem Schalter `discover`. Diese Punkte hat der Bau nach Empfehlung gesetzt, Janek kann
@@ -1344,6 +1350,15 @@ nicht. (3) Es gilt nur für fertige Touren. Beim selbst geplanten Rundgang bleib
 sucht man sich die Halte nach ihren Geschichten aus. (4) Wer einen Halt auslässt, darf ihn lesen. (5) Während einer
 Runde mit Freunden fehlt der Startknopf, denn die Runde lässt sich von dort nicht beenden. **Empfehlung, so
 gebaut:** so lassen, bis die erste echte Tour am Ort ausprobiert ist.
+**Entschieden (29.12.2026, Janek, E22, E23):** „Trotzdem lesen“ bleibt. Neu: Vor der Tour zeigt jeder Halt eine
+kurze Auskunft zum Ort, damit man planen kann. Die besondere Geschichte kommt erst vor Ort.
+
+### J406 Reiter „Spiele“ und das Rätsel der Woche (P173, P175)
+Mit „Karte zuerst“ hat die Leiste nur noch drei Punkte. Janek fragt, ob jetzt schon ein Reiter „Spiele“ dazukommt,
+zum Start nur mit Rätseln und Städtequiz. **Empfehlung:** ja, sichtbar erst, wenn München genug Fragen hat. Die
+Reihe in Entdecken bleibt als Tür. Zweite Frage: Beim Rätsel der Woche war er unsicher und mag Bilder, „Wo ist
+das?“ mit Ausschnitt oder historischem Foto. **Empfehlung:** genau das, sobald genug Bilder mit geklärten Rechten
+da sind, bis dahin reicht die Frage des Tages. Beides entscheidet er an der Skizze aus P173.
 
 ### J405 „Entdecken“, wenn echter Inhalt fehlt (P171)
 Sechs Annahmen, bis die ersten Geschichten in der Datenbank stehen: (1) Hat eine Stadt keine Geschichten oder sind
@@ -1369,6 +1384,8 @@ Gemessen rund 2 Punkte je 1.500 Artikel, Deutschland hat rund 137.000 Artikel. Z
 Woche (etwa vier Monate), bis 20 (etwa zwei) oder nur, was am Ende der Woche übrig ist. **Empfehlung:** bis 10
 Punkte je Woche, zuerst Münchner Umland und Bayern, damit die Arbeit an der App Vorrang behält.
 **Bis zu deiner Antwort läuft keine weitere Tranche.**
+**Entschieden (29.12.2026, Janek, E23):** Pause, bis München geschrieben ist. Danach 30 % je Woche, zuerst das
+Umland und Bayern.
 
 ### J393 Positionen der kleinen Orte: reicht Wikidata? (E19)
 Am 24.12. wurde festgelegt, dass Positionen nie allein aus Wikipedia kommen. Die kleinen Orte nehmen ihre

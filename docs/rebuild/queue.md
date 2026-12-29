@@ -132,7 +132,7 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   - Leere Artikel werden gemeldet und nicht stillschweigend aussortiert.
   - Zwei Sätze sind der Standard. Ein dritter nur, wenn er sagt, was heute dort ist, warum etwas so ist oder wer
     die Person war, und dann höchstens 50 Wörter.
-- E20 (Janek, 27.12.2026 abends): **Zwei Reiter.** „Entdecken“ ist ein eigener Reiter links, die Karte steht
+- E20 (Janek, 27.12.2026 abends; der Aufbau ist seit E22 überholt): **Zwei Reiter.** „Entdecken“ ist ein eigener Reiter links, die Karte steht
   daneben. „Karte zuerst“ hat er durchgeklickt und verworfen: Blatt und Karte stritten um denselben Platz (kein
   klarer Weg zurück, das Blatt sprang), und die App wirkte wie „Google Maps für Sehenswürdigkeiten“. Der Weg
   dorthin bleibt offen, die Seiten dahinter sind dieselben. Dazu festgelegt:
@@ -164,6 +164,26 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Vorschlag an Dairen. Baufreigabe für den Reiter hinter einem Schalter: „Damit soll die heute Nacht anfangen.“
   Neue Idee, noch im Refinement: ein fertiges Hörstück je Ort, aus dem Touren, Losspazieren und eigene Routen
   zusammengesetzt werden (löst die Frage J399, weil nichts live erzeugt wird).
+- E22 (Janek, 29.12.2026 abends, nach einem Gespräch mit Dairen): **„Karte zuerst“ gilt fest, E20 ist darin
+  überholt.** Entdecken ist kein eigener Reiter mehr, sondern das Blatt über der Karte. Grund: Wer die App neu
+  öffnet und keine Karte sieht, hält sie für eine Sammlung kurzer Geschichten. Die Seiten dahinter bleiben, ebenso
+  der Rest von E20 und E21. Dazu:
+  - **Orte suchen,** nicht nur Städte. Jede Geschichte und jeder kleine Ort lässt sich in eine eigene Tour legen,
+    auch von zu Hause.
+  - **Wikipedia** nur als kleine Quellenzeile, kein auffälliger Knopf.
+  - **Halte einer fertigen Tour:** vorher eine kurze Auskunft zum Ort, die besondere Geschichte erst vor Ort.
+    „Trotzdem lesen“ bleibt (J404).
+  - **Losspazieren** bleibt als Wort, mit einer Zeile darunter. Weniger wuchtig, mit einem anderen Zeichen.
+  - **Rallye und Schnitzeljagd** kommen in Version 2.
+- E23 (Janek, 29.12.2026 abends, Entscheidungsseite): **Inhalt und Start.** Erst 30 Münchner Texte, dann liest er
+  quer; Touren erst, wenn die Texte da sind, am Ende 15 bis 20 oder mehr (je Viertel eine Einführung und ein bis
+  zwei Touren, dazu Thementouren). Zu jeder Geschichte gleich eine Ratefrage, auch zu ernsten, aussortiert wird
+  später. Er liest fünf zufällige je Paket. Rätsel zum Start: Frage des Tages, Rätsel am Stück („Nur Rätsel“),
+  Rätsel der Woche (Form offen, er mag „Wo ist das?“). Eine Tour ist eine durchgehende Aufnahme, einzelne Stücke
+  kommen danach. Wörter „Einführung“ und „Tour“ (J400), Stimmen Lena und Max mit einem Satz am Anfang. Im
+  Stadtmenü nur Städte mit Geschichten. Nach dem ersten „Losspazieren“ darf die App nach „immer“ fragen, Dairen
+  muss zustimmen (J401). Kleine Orte pausieren, bis München geschrieben ist (J392). Start mit München, Weimar kurz
+  danach. Test draußen, sobald die erste Tour fertig ist. Vorgezogen wird nur „Eine Stadt wünschen“.
 - **Richtung in Klärung** (Janek, 25.12.2026, mittags): FACT soll wie Komoot aufgebaut sein, für Tourismus. Lesen und
   hören geht überall, auch zu Hause, einsammeln nur vor Ort. Erst München, dann andere Städte. Bis eine Skizze
   freigegeben ist, beginnt kein neuer Bildschirm, auch nicht für P147, P150 und P155.
@@ -305,6 +325,17 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   einer Geschichte aus „Entdecken“ stehen jetzt Karten zum Weitermachen. Bekannt und offen: Am Ende einer langen
   Geschichte ist der Pfeil oben nicht mehr zu sehen, Wischen und die Zurück-Taste gehen. Nicht geprüft: iPhone,
   echtes Handy, Ruckeln, eine Tour gehen.
+- [~] **P173 „Karte zuerst“ (E22).** Erst die klickbare Skizze mit Ortssuche, „In die Tour“ und Reiter „Spiele“,
+  dann Janeks Urteil, dann der Umbau hinter dem Schalter `discover`: Entdecken als Blatt über der Karte. Heikel
+  sind die Gesten von Blatt und Karte, gültig geprüft wird das nur am Gerät. *Fertig, wenn* der Reiter „Entdecken“
+  weg ist und alle Wege aus P167 bis P172 vom Blatt aus gehen.
+- [ ] **P174 Orte suchen und eine eigene Tour bauen (E22).** Suche über Städte, Geschichten und kleine Orte. Eigene
+  Tour aus dem vorhandenen Rundgang, auch von zu Hause geplant. Wartet auf P173; kleine Orte brauchen eine Tabelle
+  (D132).
+- [ ] **P175 Rätsel vom Sofa (E23).** „Nur Rätsel“, eine Stadt durchspielen mit Fortschritt, Rätsel der Woche. Ob
+  dafür ein Reiter „Spiele“ kommt, entscheidet Janek an der Skizze aus P173. Braucht Ratefragen aus der
+  Fakten-Strecke.
+- [ ] **P176 Eine Stadt wünschen (E23).** Kleine Tabelle als Vorschlag an Dairen.
 - [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
   Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
   Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):
