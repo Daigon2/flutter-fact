@@ -1359,6 +1359,8 @@ zum Start nur mit Rätseln und Städtequiz. **Empfehlung:** ja, sichtbar erst, w
 Reihe in Entdecken bleibt als Tür. Zweite Frage: Beim Rätsel der Woche war er unsicher und mag Bilder, „Wo ist
 das?“ mit Ausschnitt oder historischem Foto. **Empfehlung:** genau das, sobald genug Bilder mit geklärten Rechten
 da sind, bis dahin reicht die Frage des Tages. Beides entscheidet er an der Skizze aus P173.
+**Entschieden (29.12.2026, Janek, E24):** Der Reiter kommt und heißt „Spielen“. Offen bleibt die Form des Rätsels
+der Woche. Dafür entsteht eine Seite zum Ausprobieren.
 
 ### J407 Was oben auf der Karte bleibt, wenn „Karte zuerst“ gilt (P173)
 Heute stehen dort Coins, Level, Stadtname und Kompass, die Skizze zeigt nur das Suchfeld. **Empfehlung:** Das
@@ -1367,6 +1369,12 @@ Einsammeln sieht man sie weiterhin. Der Kompass erscheint nur, wenn die Karte ge
 „Nächste Geschichte“ entfällt, das Blatt ersetzt sie. „Von oben ziehen mischt neu“ geht mit dem Blatt nicht mehr,
 weil dieselbe Bewegung es schließt; stattdessen mischt jedes Öffnen neu, wie am 27.12. beschlossen. Entscheidet
 Janek mit der Skizze, betrifft erst Schritt S8.
+**Teils entschieden (29.12.2026, Janek):** Der Knopf für die eigene Position bleibt immer zu sehen, nicht nur bei
+gedrehter Karte. Coins und Level im Profil sind noch offen.
+
+### J408 „Karte“ antippen, während eine Tour oder ein Spaziergang läuft (P173)
+Ein Tipp auf „Karte“ klappt Entdecken halb auf (E24). Während einer Tour würde das den Weg verdecken.
+**Empfehlung, so in der Probe:** Solange eine Tour oder ein Spaziergang läuft, bleibt das Blatt klein.
 
 ### J405 „Entdecken“, wenn echter Inhalt fehlt (P171)
 Sechs Annahmen, bis die ersten Geschichten in der Datenbank stehen: (1) Hat eine Stadt keine Geschichten oder sind

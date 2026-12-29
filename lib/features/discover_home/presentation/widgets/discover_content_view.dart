@@ -92,6 +92,7 @@ class DiscoverContentView extends ConsumerStatefulWidget {
 
 class _DiscoverContentViewState extends ConsumerState<DiscoverContentView> {
   late final AppLifecycleListener _lifecycle;
+  late final DiscoverMixNotifier _mix = ref.read(discoverMixProvider.notifier);
 
   /// Der zuletzt gezeigte Inhalt. Eine andere Stadt ist ein neuer Schlüssel
   /// und kurz leer; so lange bleibt er stehen.
@@ -104,26 +105,21 @@ class _DiscoverContentViewState extends ConsumerState<DiscoverContentView> {
       onShow: () => _report(isShown: true),
       onHide: () => _report(isShown: false),
     );
+    _tellAfterFrame(isShown: widget.isShown);
   }
 
   @override
   void didUpdateWidget(DiscoverContentView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Den ersten Besuch zählt der Provider selbst.
-    final bool isShown = widget.isShown;
-    if (oldWidget.isShown != isShown) {
-      // Während des Bauens darf sich kein Provider ändern.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _tell(isShown: isShown);
-        }
-      });
+    if (oldWidget.isShown != widget.isShown) {
+      _tellAfterFrame(isShown: widget.isShown);
     }
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _tellAfterFrame(isShown: false);
     super.dispose();
   }
 
@@ -135,16 +131,22 @@ class _DiscoverContentViewState extends ConsumerState<DiscoverContentView> {
     }
   }
 
-  void _tell({required bool isShown}) {
-    final DiscoverMixNotifier mix = ref.read(discoverMixProvider.notifier);
-    if (isShown) {
-      mix.visit();
-    } else {
-      mix.leave();
-    }
+  /// Während des Bauens darf sich kein Provider ändern.
+  void _tellAfterFrame({required bool isShown}) {
+    final DiscoverMixNotifier mix = _mix;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (isShown && mounted) {
+        mix.enter(this);
+      } else if (!isShown) {
+        mix.exit(this);
+      }
+    });
   }
 
-  void _reshuffle() => ref.read(discoverMixProvider.notifier).reshuffle();
+  void _tell({required bool isShown}) =>
+      isShown ? _mix.enter(this) : _mix.exit(this);
+
+  void _reshuffle() => _mix.reshuffle();
 
   @override
   Widget build(BuildContext context) {

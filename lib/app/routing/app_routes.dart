@@ -63,6 +63,7 @@ import 'package:fact_app/app/creator/creator_on_main_map.dart';
 import 'package:fact_app/app/daily/daily_city_links.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/discover/discover_composition.dart';
+import 'package:fact_app/app/discover/discover_sheet_on_map.dart';
 import 'package:fact_app/app/editorial/editorial_composition.dart';
 import 'package:fact_app/app/kiosk/avatar_outfit_composition.dart';
 import 'package:fact_app/app/kiosk/kiosk_nudge_composition.dart';
@@ -596,6 +597,11 @@ class MapRoute extends GoRouteData with $MapRoute {
           // nicht, siehe `tours_composition.dart`.
           tourPin: const TourPinOnMainMap(),
           tourOverlay: const ToursOnMainMap(),
+          // P173: „Entdecken“ als Blatt, derselbe Grund.
+          discoverSheet:
+              ref.watch(newFeaturesProvider).isOn(NewFeature.discover)
+              ? const DiscoverSheetOnMap()
+              : null,
           // P107: der Creator auf der Karte, derselbe Grund.
           ownStories: OwnStoriesOnMainMap(
             onOpen: (String id) =>

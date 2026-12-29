@@ -23,6 +23,7 @@ import 'package:fact_app/features/discover_home/presentation/pages/discover_page
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_news_line.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_row.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_sheet.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_stage.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
@@ -120,6 +121,8 @@ void main() {
       await pumpApp(tester, on: <NewFeature>{});
 
       expect(tabLabel('Entdecken'), findsNothing);
+      expect(find.text('Entdecken'), findsNothing);
+      expect(find.byType(DiscoverSheet, skipOffstage: false), findsNothing);
       final List<double> columns = columnsOf(tester, <String>[
         'Karte',
         'Reisebuch',
@@ -430,7 +433,8 @@ void main() {
       await pumpApp(tester);
       await openDiscover(tester);
 
-      await tester.tap(tabLabel('Karte'));
+      // Nicht die Karte: Dort steht der Inhalt als Blatt (P173).
+      await tester.tap(tabLabel('Profil'));
       await tester.pumpAndSettle();
       now = now.add(const Duration(minutes: 31));
       await openDiscover(tester);

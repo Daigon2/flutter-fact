@@ -201,6 +201,20 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 - D37 statistics for four small tables: SQL in `docs/rebuild/p113-echter-server.md`.
 - D74, D75, D76, D78, D79 (account deletion) were built as recommended: object if you disagree.
 
+### D-33 Map host contract for "map first"
+- Why: the sheet covers part of the map, and the owner wants to tap a tour line like in Komoot.
+- Read: `docs/rebuild/p173-karte-zuerst.md` section 6 (D1 to D4), E24 in `docs/rebuild/queue.md`.
+- Decide: (1) a bottom inset in `MapViewport`, or moving the map with the sheet in Flutter; (2) a `lineTaps` stream on the map
+  host plus a "tappable" flag on route lines, balloons win over lines; (3) detail routes under `/map`, the discover branch goes
+  away; (4) keep the default Android embedding of the map.
+- Recommendation: yes to 2, 3 and 4. For 1 wait for the prototype, Claude reports which way looks right on a phone.
+- Done: answer noted in `fragen.md`. Blocks: the final look of the map screen, not the database.
+
+### D-34 A picture for every town in Germany (P177)
+- Why: whoever types a town into the search must see a picture of it, never an empty page.
+- Decide later, with D-08: one table for towns (name, position, picture address, author, licence, source) and where the
+  picture files live. Claude prepares the data and a proposal first. Nothing to do yet.
+
 ## D) Later (do not start now)
 
 - **Draft PRs, each needs your yes, `main` goes live.** Comments #119 (D48, D53, D54), photos #125 (D46, D60 to D62, D95, D96,
