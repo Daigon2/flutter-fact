@@ -575,6 +575,12 @@ void main() {
       ),
     );
 
+    // Ein Tipp auf den Reiter stellt mittel ein (S6), Zurück nicht.
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('Stufe und Rollposition bleiben nach einem Reiterwechsel', (
       tester,
     ) async {
@@ -590,7 +596,7 @@ void main() {
 
       await openTab(tester, 'Profil');
       expect(surface, findsNothing);
-      await openTab(tester, 'Karte');
+      await back(tester);
 
       expect(stage(), SheetStage.full);
       expect(sheetTop(tester), moreOrLessEquals(top));
@@ -603,7 +609,7 @@ void main() {
       await pumpApp(tester);
       await openTab(tester, 'Profil');
       await show(tester, SheetStage.small);
-      await openTab(tester, 'Karte');
+      await back(tester);
 
       expect(pill.hitTestable(), findsOneWidget);
       expect(stage(), SheetStage.small);

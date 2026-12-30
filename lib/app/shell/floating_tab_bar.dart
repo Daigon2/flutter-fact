@@ -50,6 +50,7 @@ class FloatingTabBar extends ConsumerWidget {
     required this.current,
     required this.onSelected,
     this.marked = const <ShellTab>{},
+    this.hints = const <ShellTab, String>{},
     this.tabs = defaultTabs,
     super.key,
   });
@@ -119,6 +120,9 @@ class FloatingTabBar extends ConsumerWidget {
   /// Tabs mit etwas Neuem: ein Punkt am Symbol und ein Wort im Screenreader
   /// (P129d).
   final Set<ShellTab> marked;
+
+  /// Was ein Tipp noch tut, nur für Vorleser.
+  final Map<ShellTab, String> hints;
 
   /// Die sichtbaren Tabs in ihrer Reihenfolge (P157).
   final List<ShellTab> tabs;
@@ -240,6 +244,7 @@ class FloatingTabBar extends ConsumerWidget {
                                                 },
                                               )
                                             : null,
+                                        hint: hints[tab],
                                         labelScaler: labelScaler,
                                         isActive: tab == current,
                                         isDark: isDark,
@@ -314,6 +319,7 @@ class _TabButton extends StatelessWidget {
     required this.tab,
     required this.label,
     required this.newsLabel,
+    required this.hint,
     required this.labelScaler,
     required this.isActive,
     required this.isDark,
@@ -326,6 +332,9 @@ class _TabButton extends StatelessWidget {
 
   /// Ansage samt Neuem, `null` ohne Punkt.
   final String? newsLabel;
+
+  /// Siehe [FloatingTabBar.hints].
+  final String? hint;
 
   /// Für alle vier gleich, siehe [_labelScaler].
   final TextScaler labelScaler;
@@ -361,6 +370,7 @@ class _TabButton extends StatelessWidget {
         button: true,
         selected: isActive,
         label: newsLabel ?? label,
+        hint: hint,
         excludeSemantics: true,
         child: TapArea(
           behavior: HitTestBehavior.opaque,

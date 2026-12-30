@@ -99,6 +99,7 @@ class SwipeBack extends StatelessWidget {
   const SwipeBack({
     required this.child,
     this.hasSystemSwipe = false,
+    this.worksOnFirstPage = false,
     super.key,
   });
 
@@ -114,6 +115,10 @@ class SwipeBack extends StatelessWidget {
   /// Ob die Seite auch die mitlaufende Geste von Apple hat. Dann hilft der
   /// Streifen nur aus, wo die abgeschaltet ist.
   final bool hasSystemSwipe;
+
+  /// Ob er auch auf der untersten Seite eines Navigators greift. Nur solange
+  /// dort ein `PopScope` etwas zurücknimmt, wie beim vollen Blatt (P173).
+  final bool worksOnFirstPage;
 
   /// Die Seite.
   final Widget child;
@@ -137,6 +142,7 @@ class SwipeBack extends StatelessWidget {
               isRtl: isRtl,
               width: MediaQuery.sizeOf(context).width,
               hasSystemSwipe: hasSystemSwipe,
+              worksOnFirstPage: worksOnFirstPage,
             ),
           ),
       ],
@@ -149,11 +155,13 @@ class _Edge extends StatefulWidget {
     required this.isRtl,
     required this.width,
     required this.hasSystemSwipe,
+    required this.worksOnFirstPage,
   });
 
   final bool isRtl;
   final double width;
   final bool hasSystemSwipe;
+  final bool worksOnFirstPage;
 
   @override
   State<_Edge> createState() => _EdgeState();
@@ -167,7 +175,7 @@ class _EdgeState extends State<_Edge> {
   bool get _isWanted {
     final ModalRoute<Object?>? route = ModalRoute.of(context);
     return route != null &&
-        !route.isFirst &&
+        (widget.worksOnFirstPage || !route.isFirst) &&
         (route.animation?.isCompleted ?? true) &&
         !(widget.hasSystemSwipe && route.popGestureEnabled);
   }

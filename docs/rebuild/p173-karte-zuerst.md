@@ -166,8 +166,14 @@ Die Blatthöhe hört auf den Flugwunsch der Karte, deshalb zählt auch ein Wunsc
 dem Flug bleibt das Blatt klein, wer es selbst verstellt, behält seine Höhe. Nach einem Kaltstart mit „Hinlaufen“
 sind Faktenkarte und Blatt für ein einzelnes Bild zugleich da.
 
-**S6, Zurück. Frei.** Rot: „Android-Zurück aus voll bleibt in der App“, „Esc ebenso“, „iOS-Randwisch schließt das
+**S6, Zurück. Gebaut am 30.12.2026.** Rot: „Android-Zurück aus voll bleibt in der App“, „Esc ebenso“, „iOS-Randwisch schließt das
 volle Blatt“, „bei klein verlässt Zurück die App wie bisher“, „erneuter Tipp auf Karte“.
+Der Tipp auf den Reiter „Karte“ stellt halb offen ein und rollt nach oben, aus jeder Höhe und jedem Reiter. Ein
+Flugwunsch und Zurück aus einem anderen Reiter kommen dort nicht vorbei, sie ändern nichts. Bekannt:
+- Wer das Blatt nach oben schleudert und in derselben Sekunde Zurück drückt, verlässt die App. „Voll“ gilt erst, wenn
+  das Blatt ruht (aus dem Code gelesen, kein Test).
+- Die Ausnahme „bleibt klein“ greift nur bei Touren. Für einen Spaziergang gibt es noch keinen Zustand (P147).
+- Liegt unten eine andere Sache, schließt der Tipp auf „Karte“ sie nicht.
 
 **S7, Routen umziehen, Reiter weg. Frei.** Vier Detailrouten unter `/map`, `DiscoverBranch` und `ShellTab.discover`
 löschen, Code neu erzeugen. Rot: in `discover_targets_test.dart` und `discover_story_test.dart` „Zurück führt ins

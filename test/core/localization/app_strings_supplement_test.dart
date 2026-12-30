@@ -2162,6 +2162,7 @@ void main() {
         'discover.shuffle',
         'discover.sheet.larger',
         'discover.sheet.smaller',
+        'tab.map.sheetHint',
         'discover.kind.guessQuestion',
         'discover.kind.tour',
         'discover.kind.theme',

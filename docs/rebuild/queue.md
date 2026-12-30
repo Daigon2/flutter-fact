@@ -375,7 +375,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Art wählen, schreiben, Foto suchen, Zweifler, Blindtest. *Fertig, wenn* sie nach München auch in Weimar ohne
   Nachhelfen trägt und Janek die Rätsel gern spielt. **Stand 29.12.2026:** Aus 30 Münchner Texten sind 19 Rätsel in acht
   Arten geworden, zehn Texte haben bewusst keins. Er bewertet sie einzeln. Danach führt die Faktensitzung die Inhalte
-  weiter, hier bleiben Arten, Bedienung und Format.
+  weiter, hier bleiben Arten, Bedienung und Format. **Pausiert seit 30.12.2026:** Janek denkt die
+  Rätsel grundsätzlich neu, aus Fakten abgeleitete wirken auf ihn oft zufällig. Die Fragerunde führt die
+  Faktensitzung, bis dahin entstehen keine neuen Rätsel.
 - [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
   Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
   Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):

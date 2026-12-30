@@ -7,6 +7,7 @@ library;
 
 import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
+import 'package:fact_app/features/tours/application/tour_on_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Was gewünscht ist. Was davon zu sehen ist, sagt `visibleSheetStage`.
@@ -15,6 +16,23 @@ discoverSheetStageProvider =
     NotifierProvider<DiscoverSheetStageNotifier, SheetStage>(
       DiscoverSheetStageNotifier.new,
     );
+
+/// Wie oft der Inhalt nach oben rollen sollte. Ein Zähler aus demselben Grund
+/// wie `tabOverviewRequestsProvider`: Die Stufe kann dabei gleich bleiben.
+final NotifierProvider<DiscoverSheetTopRequestsNotifier, int>
+discoverSheetTopRequestsProvider =
+    NotifierProvider<DiscoverSheetTopRequestsNotifier, int>(
+      DiscoverSheetTopRequestsNotifier.new,
+    );
+
+/// Besitzer von [discoverSheetTopRequestsProvider].
+class DiscoverSheetTopRequestsNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Noch einmal nach oben.
+  void request() => state++;
+}
 
 /// Besitzer von [discoverSheetStageProvider].
 class DiscoverSheetStageNotifier extends Notifier<SheetStage> {
@@ -38,6 +56,12 @@ class DiscoverSheetStageNotifier extends Notifier<SheetStage> {
       _beforeFull = state;
     }
     state = stage;
+  }
+
+  /// Ein Tipp auf den Reiter „Karte“, auch wenn sie schon vorn ist (S6).
+  void onMapTab() {
+    show(stageOnMapTab(isUnderway: ref.read(tourUnderwayProvider)));
+    ref.read(discoverSheetTopRequestsProvider.notifier).request();
   }
 
   /// Zurück. `false`, wenn das Blatt nicht voll ist und der Schritt anderen
