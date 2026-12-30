@@ -114,6 +114,20 @@ void main() {
     expect(wanted(), SheetStage.full);
   });
 
+  test('ein Tipp auf den Reiter „Karte“ stellt mittel ein, ein Flug danach '
+      'wieder klein', () {
+    sheet().show(SheetStage.full);
+    sheet().onMapTab();
+    expect(wanted(), SheetStage.medium);
+    expect(container.read(discoverSheetTopRequestsProvider), 1);
+
+    container
+        .read(mapFlightRequestProvider.notifier)
+        .toPlace(const MapPosition(latitude: 41.9, longitude: 12.5));
+    expect(wanted(), SheetStage.small);
+    expect(container.read(discoverSheetTopRequestsProvider), 1);
+  });
+
   group('Zurück', () {
     for (final SheetStage before in <SheetStage>[
       SheetStage.small,

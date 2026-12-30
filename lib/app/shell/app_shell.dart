@@ -1,5 +1,7 @@
 import 'package:fact_app/app/account/account_deletion.dart';
 import 'package:fact_app/app/comments/comments_composition.dart';
+import 'package:fact_app/app/discover/discover_sheet_situation.dart';
+import 'package:fact_app/app/discover/discover_sheet_stage.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/shell/floating_tab_bar.dart';
 import 'package:fact_app/app/shell/mini_player_slot.dart';
@@ -9,7 +11,9 @@ import 'package:fact_app/app/shell/shell_anchors.dart';
 import 'package:fact_app/app/shell/shell_tab.dart';
 import 'package:fact_app/app/shell/tab_overview_requests.dart';
 import 'package:fact_app/core/anchors/anchor_target.dart';
+import 'package:fact_app/core/localization/localization_providers.dart';
 import 'package:fact_app/features/challenges/presentation/widgets/hunt_resumed_toast.dart';
+import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
 import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/progression/presentation/widgets/level_up_toast.dart';
 import 'package:fact_app/features/progression/presentation/widgets/medal_rank_up_toast.dart';
@@ -125,6 +129,21 @@ class AppShell extends ConsumerWidget {
                       ],
                       current: ShellTab.values[navigationShell.currentIndex],
                       onSelected: (ShellTab tab) => _select(ref, tab),
+                      // P173: Auf der Karte klappt ihr Reiter das Blatt auf,
+                      // das hört man ihm sonst nicht an.
+                      hints: <ShellTab, String>{
+                        if (hasDiscover &&
+                            navigationShell.currentIndex ==
+                                ShellTab.map.index &&
+                            ref.watch(
+                              discoverSheetVisibleProvider.select(
+                                (SheetStage? stage) => stage != null,
+                              ),
+                            ))
+                          ShellTab.map: ref
+                              .watch(appStringsProvider)
+                              .text('tab.map.sheetHint'),
+                      },
                       // P129d: neue Kommentare an eigenen Geschichten.
                       marked: <ShellTab>{
                         if (ref.watch(storyNewsProvider).isNotEmpty)
@@ -171,6 +190,12 @@ class AppShell extends ConsumerWidget {
     // Stapel des Ziels stehen, wo der Nutzer ihn verlassen hat. Das ist die
     // Bedingung aus `architecture-overview.md` §11.
     navigationShell.goBranch(tab.index, initialLocation: reselect);
+    // E24: der Tipp zeigt „Entdecken“ halb offen. Nur er: Zurück und ein Flug
+    // kommen nicht hier vorbei.
+    if (tab == ShellTab.map &&
+        ref.read(newFeaturesProvider).isOn(NewFeature.discover)) {
+      ref.read(discoverSheetStageProvider.notifier).onMapTab();
+    }
     if (reselect) {
       // P32, `app.jsx:868-873`: der erneute Tipp führt zur Übersicht. Den
       // Stapel räumt `goBranch` oben, den Zustand **innerhalb** der Wurzelseite

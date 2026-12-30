@@ -1375,6 +1375,7 @@ gedrehter Karte. Coins und Level im Profil sind noch offen.
 ### J408 „Karte“ antippen, während eine Tour oder ein Spaziergang läuft (P173)
 Ein Tipp auf „Karte“ klappt Entdecken halb auf (E24). Während einer Tour würde das den Weg verdecken.
 **Empfehlung, so in der Probe:** Solange eine Tour oder ein Spaziergang läuft, bleibt das Blatt klein.
+**So gebaut (P173 S6),** Janek kann es ändern.
 
 ### J405 „Entdecken“, wenn echter Inhalt fehlt (P171)
 Sechs Annahmen, bis die ersten Geschichten in der Datenbank stehen: (1) Hat eine Stadt keine Geschichten oder sind

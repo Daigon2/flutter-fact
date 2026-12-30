@@ -3020,6 +3020,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     // P173: Vorlesetexte am Blatt über der Karte.
     'discover.sheet.larger': 'Entdecken größer machen',
     'discover.sheet.smaller': 'Entdecken kleiner machen',
+    'tab.map.sheetHint': 'Zeigt Entdecken halb geöffnet',
     'discover.kind.guessQuestion': 'Rate mal',
     'discover.kind.tour': 'Stadttour',
     'discover.kind.theme': 'Thema',
@@ -5751,6 +5752,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'discover.shuffle': 'Shuffle',
     'discover.sheet.larger': 'Make Discover larger',
     'discover.sheet.smaller': 'Make Discover smaller',
+    'tab.map.sheetHint': 'Shows Discover half open',
     'discover.kind.guessQuestion': 'Take a guess',
     'discover.kind.tour': 'Walking tour',
     'discover.kind.theme': 'Topic',

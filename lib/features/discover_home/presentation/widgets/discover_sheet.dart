@@ -30,10 +30,15 @@ class DiscoverSheet extends ConsumerStatefulWidget {
     required this.stage,
     required this.onStage,
     required this.content,
+    this.topRequests = 0,
     this.surfaceAnchor,
     this.pillAnchor,
     super.key,
   });
+
+  /// Steigt der Zähler, rollt der Inhalt nach oben und das Blatt steht in
+  /// [stage], auch wenn es gerade woanders hinfuhr.
+  final int topRequests;
 
   /// Unter diesen Kennungen melden sich Fläche und Pille, damit die Karte
   /// ihnen ausweichen kann.
@@ -110,8 +115,17 @@ class _DiscoverSheetState extends ConsumerState<DiscoverSheet> {
   @override
   void didUpdateWidget(DiscoverSheet oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.stage != widget.stage) {
-      _afterFrame(() => _moveTo(_shown));
+    final bool wantsTop = oldWidget.topRequests != widget.topRequests;
+    if (wantsTop || oldWidget.stage != widget.stage) {
+      _afterFrame(() {
+        // Zurück mitten im Ziehen gilt, wie am Inhalt.
+        _isHeld = false;
+        _moveTo(_shown);
+        // Danach: Die Fahrt hält jedes Rollen an.
+        if (wantsTop) {
+          _rollToTop();
+        }
+      });
     }
   }
 
@@ -141,14 +155,29 @@ class _DiscoverSheetState extends ConsumerState<DiscoverSheet> {
         }
       });
 
+  /// Verdeckt stehen die Ticker still, dann käme eine Fahrt nie an.
+  bool get _canAnimate =>
+      !MediaQuery.disableAnimationsOf(context) &&
+      TickerMode.valuesOf(context).enabled;
+
+  void _rollToTop() {
+    final ScrollController scroll = _scroll!;
+    if (!scroll.hasClients || scroll.offset <= 0) {
+      return;
+    }
+    if (_canAnimate) {
+      unawaited(
+        scroll.animateTo(0, duration: _moveTime, curve: Curves.easeOutCubic),
+      );
+    } else {
+      scroll.jumpTo(0);
+    }
+  }
+
   void _moveTo(SheetStage stage, {bool isAnimated = true}) {
     _target = stage;
     final double size = _share(stage);
-    // Verdeckt stehen die Ticker still, dann käme es nie an.
-    if (!isAnimated ||
-        _heights!.at(_pixels) == stage ||
-        MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled) {
+    if (!isAnimated || _heights!.at(_pixels) == stage || !_canAnimate) {
       _sheet.jumpTo(size);
     } else {
       unawaited(
@@ -203,14 +232,23 @@ class _DiscoverSheetState extends ConsumerState<DiscoverSheet> {
       _isHeld = true;
       _target = null;
     },
-    onVerticalDragUpdate: (DragUpdateDetails details) => _sheet.jumpTo(
-      (_sheet.size - details.primaryDelta! / _heights!.height).clamp(0, 1),
-    ),
+    onVerticalDragUpdate: (DragUpdateDetails details) {
+      if (_isHeld) {
+        _sheet.jumpTo(
+          (_sheet.size - details.primaryDelta! / _heights!.height).clamp(0, 1),
+        );
+      }
+    },
     onVerticalDragEnd: (DragEndDetails details) {
-      _isHeld = false;
-      _moveTo(
-        _heights!.restingAt(_pixels, velocity: -(details.primaryVelocity ?? 0)),
-      );
+      if (_isHeld) {
+        _isHeld = false;
+        _moveTo(
+          _heights!.restingAt(
+            _pixels,
+            velocity: -(details.primaryVelocity ?? 0),
+          ),
+        );
+      }
     },
     onVerticalDragCancel: () {
       if (_isHeld) {

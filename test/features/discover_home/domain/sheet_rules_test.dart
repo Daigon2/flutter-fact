@@ -10,6 +10,11 @@ void main() {
     expect(allowsCityInvite(SheetStage.full), isFalse);
   });
 
+  test('der Reiter „Karte“ wünscht mittel, auf einer Tour klein (J408)', () {
+    expect(stageOnMapTab(isUnderway: false), SheetStage.medium);
+    expect(stageOnMapTab(isUnderway: true), SheetStage.small);
+  });
+
   group('was zu sehen ist', () {
     for (final SheetStage wanted in SheetStage.values) {
       test('freie Karte zeigt die gewünschte Stufe ${wanted.name}', () {

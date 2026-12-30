@@ -45,6 +45,11 @@ enum MapSituation {
 /// vollen.
 bool allowsCityInvite(SheetStage wanted) => wanted != SheetStage.full;
 
+/// Was ein Tipp auf den Reiter „Karte“ wünscht (E24). [isUnderway]: Auf einer
+/// Tour bleibt es klein, sonst verdeckte es den Weg (J408).
+SheetStage stageOnMapTab({required bool isUnderway}) =>
+    isUnderway ? SheetStage.small : SheetStage.medium;
+
 /// Die Stufe, in der das Blatt zu sehen ist, `null`, wenn es weg ist.
 ///
 /// [wanted] bleibt dabei unberührt: endet die Lage, kommt die alte Stufe
