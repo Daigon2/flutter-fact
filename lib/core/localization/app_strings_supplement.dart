@@ -3011,8 +3011,8 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'editorial.photo.now.hidden': 'Das Foto ist ausgeblendet.',
     'editorial.photo.now.rejected': 'Das Foto ist abgelehnt.',
     'editorial.photo.now.removed': 'Das Foto wurde entfernt.',
-    // Die Seite „Entdecken“ (E20), hinter dem Schalter `discover`. Wortlaut
-    // vorläufig.
+    // „Entdecken“ auf der Karte (E20, E22), hinter dem Schalter `discover`.
+    // Wortlaut vorläufig.
     'tab.discover': 'Entdecken',
     'discover.city.choose': 'Stadt wählen',
     'discover.city.aria': '{city}. Andere Stadt wählen',
@@ -5745,7 +5745,7 @@ supplementTextsByLanguage = <AppLanguage, Map<String, String>>{
     'editorial.photo.now.hidden': 'The photo is hidden.',
     'editorial.photo.now.rejected': 'The photo was turned down.',
     'editorial.photo.now.removed': 'The photo was removed.',
-    // Die Seite „Entdecken“ (E20).
+    // „Entdecken“ auf der Karte (E20, E22).
     'tab.discover': 'Discover',
     'discover.city.choose': 'Choose a city',
     'discover.city.aria': '{city}. Choose another city',

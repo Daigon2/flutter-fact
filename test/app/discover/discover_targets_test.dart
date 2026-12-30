@@ -27,7 +27,6 @@ import 'package:fact_app/features/discover_home/domain/discover_repository.dart'
 import 'package:fact_app/features/discover_home/domain/next_rule.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
 import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
-import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_topic_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_content_view.dart';
@@ -45,6 +44,7 @@ import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
+import 'package:fact_app/features/facts/presentation/pages/fact_page.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -63,6 +63,7 @@ void main() {
 
   final DateTime now = DateTime(2026, 12, 27, 12);
 
+  /// Ohne [location] steht das Blatt voll auf der Karte.
   Future<ProviderContainer> pumpApp(
     WidgetTester tester, {
     Set<NewFeature> on = const <NewFeature>{NewFeature.discover},
@@ -112,9 +113,11 @@ void main() {
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(FactApp)),
     );
-    container
-        .read(appRouterProvider)
-        .go(location ?? const DiscoverRoute().location);
+    if (location != null) {
+      container.read(appRouterProvider).go(location);
+    } else if (on.contains(NewFeature.discover)) {
+      container.read(discoverSheetStageProvider.notifier).show(SheetStage.full);
+    }
     await tester.pumpAndSettle();
     return container;
   }
@@ -160,12 +163,9 @@ void main() {
       );
     });
 
-    for (final String location in <String>[
-      '/discover',
-      '/discover/tour/old-town',
-    ]) {
+    for (final String? location in <String?>[null, '/map/tour/old-town']) {
       testWidgets('der Nachweis bleibt mit großer Schrift im Bild: '
-          '$location', (tester) async {
+          '${location ?? 'Blatt'}', (tester) async {
         await pumpApp(
           tester,
           size: const Size(320, 2400),
@@ -192,10 +192,10 @@ void main() {
   group('die Ziele', () {
     for (final (DiscoverRowKind, String, String) entry
         in <(DiscoverRowKind, String, String)>[
-          (DiscoverRowKind.resume, 'resume-beer', '/discover/topic/beer'),
-          (DiscoverRowKind.themes, 'water', '/discover/topic/water'),
-          (DiscoverRowKind.districts, 'giesing', '/discover/district/giesing'),
-          (DiscoverRowKind.tours, 'river', '/discover/tour/river'),
+          (DiscoverRowKind.resume, 'resume-beer', '/map/topic/beer'),
+          (DiscoverRowKind.themes, 'water', '/map/topic/water'),
+          (DiscoverRowKind.districts, 'giesing', '/map/district/giesing'),
+          (DiscoverRowKind.tours, 'river', '/map/tour/river'),
         ]) {
       testWidgets('führt ${entry.$2} nach ${entry.$3}', (tester) async {
         final ProviderContainer container = await pumpApp(tester);
@@ -208,8 +208,8 @@ void main() {
     }
 
     for (final (String, int, String) card in <(String, int, String)>[
-      ('tour', 2, '/discover/tour/old-town'),
-      ('theme', 3, '/discover/topic/water'),
+      ('tour', 2, '/map/tour/old-town'),
+      ('theme', 3, '/map/topic/water'),
       ('story', 0, '/daily'),
       ('quiz', 1, '/daily'),
     ]) {
@@ -245,7 +245,7 @@ void main() {
       await tap(tester, tile(DiscoverRowKind.cities, 'weimar'));
 
       expect(find.byType(BottomSheet), findsOneWidget);
-      expect(path(container), '/discover');
+      expect(path(container), '/map');
     });
 
     testWidgets('führt ein Spiel zu „Spielen“', (tester) async {
@@ -264,7 +264,7 @@ void main() {
 
       await tap(tester, find.byType(DiscoverNewsLine));
 
-      expect(path(container), '/discover/tour/evening');
+      expect(path(container), '/map/tour/evening');
     });
 
     for (final (NewsKind, DiscoverTarget, String) news
@@ -308,11 +308,11 @@ void main() {
 
       await tap(tester, find.text('Eins'));
 
-      expect(path(container), '/discover/story/7');
+      expect(path(container), '/map/story/7');
 
       container.read(appRouterProvider).pop();
       await tester.pumpAndSettle();
-      expect(path(container), '/discover/topic/x');
+      expect(path(container), '/map/topic/x');
     });
 
     testWidgets('ohne Ziel ist eine Kachel nicht antippbar und kein Knopf', (
@@ -324,7 +324,7 @@ void main() {
 
       await tap(tester, reading);
 
-      expect(path(container), '/discover');
+      expect(path(container), '/map');
       expect(tester.getSemantics(reading), isNot(isSemantics(isButton: true)));
       expect(
         tester.getSemantics(tile(DiscoverRowKind.tours, 'river')),
@@ -376,17 +376,6 @@ void main() {
     ) async {
       final ProviderContainer container = await pumpMap(tester);
       await tap(tester, find.byKey(DiscoverSheet.largerKey));
-
-      await tap(tester, tile(DiscoverRowKind.cities, 'regensburg'));
-
-      expectFlight(container);
-      expect(pill, findsOneWidget);
-    });
-
-    testWidgets('die Kachel im Reiter: die Karte kommt mit kleinem Blatt', (
-      tester,
-    ) async {
-      final ProviderContainer container = await pumpApp(tester);
 
       await tap(tester, tile(DiscoverRowKind.cities, 'regensburg'));
 
@@ -480,7 +469,7 @@ void main() {
           findsOneWidget,
         );
 
-        await tap(tester, find.byKey(DiscoverPage.doorKey));
+        await tap(tester, find.byKey(DiscoverContentView.doorKey));
 
         expect(path(container), '/daily');
         expect(find.byType(DailyPage), findsOneWidget);
@@ -524,7 +513,7 @@ void main() {
 
       await tap(tester, find.text('1. Marienplatz'));
 
-      expect(path(container), '/discover/tour/old-town');
+      expect(path(container), '/map/tour/old-town');
       expect(
         tester.getSemantics(find.text('1. Marienplatz')),
         isNot(isSemantics(isButton: true)),
@@ -558,12 +547,12 @@ void main() {
           matching: find.byKey(const Key('discover-entry-history')),
         ),
       );
-      expect(path(container), '/discover/topic/history');
+      expect(path(container), '/map/topic/history');
 
       await tap(tester, find.text('‹ Zurück'));
-      expect(path(container), '/discover/tour/old-town');
+      expect(path(container), '/map/tour/old-town');
       await tap(tester, find.text('‹ Zurück'));
-      expect(path(container), '/discover');
+      expect(path(container), '/map');
     });
   });
 
@@ -614,9 +603,9 @@ void main() {
 
   group('Zustände', () {
     for (final (String, String) route in <(String, String)>[
-      ('Tour', '/discover/tour/nix'),
-      ('Thema', '/discover/topic/nix'),
-      ('Viertel', '/discover/district/nix'),
+      ('Tour', '/map/tour/nix'),
+      ('Thema', '/map/topic/nix'),
+      ('Viertel', '/map/district/nix'),
     ]) {
       testWidgets('unbekannte Kennung: ${route.$1}', (tester) async {
         await pumpApp(tester, location: route.$2);
@@ -674,7 +663,7 @@ void main() {
         await tester.dragFrom(const Offset(5, 400), const Offset(350, 0));
         await tester.pumpAndSettle();
 
-        expect(path(container), '/discover');
+        expect(path(container), '/map');
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
@@ -688,14 +677,94 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
 
-        expect(path(container), '/discover');
+        expect(path(container), '/map');
       },
       variant: TargetPlatformVariant.only(TargetPlatform.android),
     );
   });
 
+  group('Zurück führt ins Blatt', () {
+    final Finder surface = find.byKey(DiscoverSheet.surfaceKey);
+
+    ScrollPosition list(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(DiscoverSheet),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+
+    for (final (String, DiscoverRowKind, String, Type) from
+        in <(String, DiscoverRowKind, String, Type)>[
+          ('Tour', DiscoverRowKind.tours, 'river', DiscoverTourPage),
+          ('Thema', DiscoverRowKind.themes, 'water', DiscoverTopicPage),
+          ('Viertel', DiscoverRowKind.districts, 'giesing', DiscoverTopicPage),
+        ]) {
+      testWidgets('${from.$1}: in dieselbe Höhe und Rollstelle', (
+        tester,
+      ) async {
+        final ProviderContainer container = await pumpApp(
+          tester,
+          size: const Size(390, 844),
+        );
+        final Finder start = tile(from.$2, from.$3);
+        await tester.scrollUntilVisible(
+          start,
+          150,
+          scrollable: find
+              .descendant(
+                of: find.byType(DiscoverSheet),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(start);
+        await tester.pumpAndSettle();
+        final double scrolled = list(tester).pixels;
+        final double top = tester.getTopLeft(surface).dy;
+        expect(scrolled, greaterThan(50));
+
+        await tester.tap(start);
+        await tester.pumpAndSettle();
+        expect(find.byType(from.$4), findsOneWidget);
+        expect(surface, findsNothing);
+
+        await tap(tester, find.text('‹ Zurück'));
+
+        expect(path(container), '/map');
+        expect(container.read(discoverSheetStageProvider), SheetStage.full);
+        expect(tester.getTopLeft(surface).dy, top);
+        expect(list(tester).pixels, scrolled);
+        expect(start.hitTestable(), findsOneWidget);
+      });
+    }
+
+    testWidgets('aus „mittel“ bleibt es mittel', (tester) async {
+      final ProviderContainer container = await pumpApp(
+        tester,
+        size: const Size(390, 844),
+        mix: 2,
+        location: '/map',
+      );
+      final double top = tester.getTopLeft(surface).dy;
+      expect(top, greaterThan(300));
+
+      await tester.tap(find.byKey(DiscoverStage.cardKey('tour')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DiscoverTourPage), findsOneWidget);
+      await tap(tester, find.text('‹ Zurück'));
+
+      expect(container.read(discoverSheetStageProvider), SheetStage.medium);
+      expect(tester.getTopLeft(surface).dy, top);
+    });
+  });
+
   group('ohne den Schalter', () {
     for (final String location in <String>[
+      const DiscoverStoryRoute(factId: 7).location,
       const DiscoverTourRoute(id: 'river').location,
       const DiscoverTopicRoute(id: 'beer').location,
       const DiscoverDistrictRoute(id: 'giesing').location,
@@ -710,6 +779,7 @@ void main() {
         expect(path(container), '/map');
         expect(find.byType(DiscoverTourPage), findsNothing);
         expect(find.byType(DiscoverTopicPage), findsNothing);
+        expect(find.byType(FactPage), findsNothing);
         expect(branch(tester), 0);
       });
     }
@@ -804,15 +874,14 @@ void main() {
 
   group('schmal und große Schrift', () {
     for (final AppLanguage language in AppLanguage.values) {
-      for (final String location in <String>[
-        const DiscoverRoute().location,
+      for (final String? location in <String?>[
+        null,
         const DiscoverTourRoute(id: 'gardens').location,
         const DiscoverTopicRoute(id: 'history').location,
         const DiscoverDistrictRoute(id: 'schwabing').location,
       ]) {
-        testWidgets('320 Pixel, Schrift 2, ${language.code}, $location', (
-          tester,
-        ) async {
+        testWidgets('320 Pixel, Schrift 2, ${language.code}, '
+            '${location ?? 'Blatt'}', (tester) async {
           await pumpApp(
             tester,
             language: language,

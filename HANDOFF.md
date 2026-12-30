@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 30.12.2026 nachts (E22 bis E25, P173 S1 bis S6), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 30.12.2026 abends (E22 bis E25, P173 S1 bis S7, P177), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,12 +112,18 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 30.12.2026 abends, der Reiter „Entdecken“ ist weg (P173, S7; P177)
+
+Mit dem Schalter `discover` gibt es Entdecken nur noch als Blatt auf der Karte, alte Adressen leiten um. Für P177 haben
+jetzt 100 von 100 zufälligen Orten ein brauchbares Bild. **Überraschend:** Ein Test mit festem Startdatum las es mit der
+echten Uhr und wurde am 30.12. um 11 Uhr von selbst rot, auch auf `main`. Wer ein Datum festlegt, legt auch die Uhr fest.
+**Als Nächstes:** Janeks Antworten auf der Seite „Acht Dinge“, davon hängt S8 ab (Aussehen, J407).
+
 ### 30.12.2026 nachts, Zurück und der Tipp auf „Karte“ (P173, S6)
 
 Zurück schließt erst das volle Blatt, bevor es die App verlässt, auch per Esc und per Wischen vom Rand. Ein Tipp auf
 „Karte“ zeigt Entdecken halb offen und von oben, während einer Tour bleibt es klein. **Überraschend:** Auf der ersten
 Seite eines Reiters war das Wischen vom Rand bisher ganz aus, das volle Blatt braucht es dort trotzdem.
-**Als Nächstes:** S7, der Reiter „Entdecken“ verschwindet.
 
 ### 30.12.2026 nachts, wer ein Ziel wählt, sieht die Karte (P173, S5; E25)
 
@@ -138,10 +144,3 @@ Hinter `discover` liegt Entdecken jetzt als Blatt in drei Höhen über der Karte
 verhalten soll (E24). Neu sind P177 (ein Bild für jeden Ort) und P178 (Rätsel-Strecke). **Überraschend:** Die Gesten,
 vor denen der Plan warnte, hielten am Emulator auf Anhieb. Dafür schaut in „mittel“ von der Figur nur noch der Hut
 heraus, das sieht kein Test.
-
-### 29.12.2026 spätabends, Vorarbeit für „Karte zuerst“ (P173, S1 und S2)
-
-Der Inhalt von „Entdecken“ hängt nicht mehr an seiner Seite, und die Regel für die drei Blatthöhen steht. Zu sehen
-ist davon nichts. Der Plan mit neun Schritten liegt in `docs/rebuild/p173-karte-zuerst.md`. **Überraschend:** Das
-Blatt braucht kein neues Paket, aber „von oben ziehen mischt neu“ verträgt sich nicht mit ihm (J407). **Als
-Nächstes:** S3, das Blatt auf der Karte, und direkt danach ein Bau auf echte Geräte.

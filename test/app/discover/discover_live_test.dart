@@ -4,6 +4,7 @@ import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/bootstrap.dart';
 import 'package:fact_app/app/daily/map_daily_composition.dart';
 import 'package:fact_app/app/discover/discover_composition.dart';
+import 'package:fact_app/app/discover/discover_sheet_stage.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
@@ -27,7 +28,8 @@ import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/live_content.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
-import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
+import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_content_view.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_row.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_stage.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
@@ -200,10 +202,11 @@ void main() {
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(FactApp)),
     );
-    if (!stays) {
-      container
-          .read(appRouterProvider)
-          .go(location ?? const DiscoverRoute().location);
+    if (location != null) {
+      container.read(appRouterProvider).go(location);
+      await tester.pumpAndSettle();
+    } else if (!stays) {
+      container.read(discoverSheetStageProvider.notifier).show(SheetStage.full);
       await tester.pumpAndSettle();
     }
     return container;
@@ -263,12 +266,16 @@ void main() {
       await tester.tap(tile(DiscoverRowKind.reading, 'story-1'));
       await tester.pumpAndSettle();
 
-      expect(path(container), '/discover/story/1');
+      expect(path(container), '/map/story/1');
 
-      // Zurück geht es dorthin, wo man war, und nicht auf die Karte.
+      // Zurück geht es dorthin, wo man war: ins volle Blatt.
       container.read(appRouterProvider).pop();
       await tester.pumpAndSettle();
-      expect(path(container), '/discover');
+      expect(path(container), '/map');
+      expect(
+        tile(DiscoverRowKind.reading, 'story-1').hitTestable(),
+        findsOneWidget,
+      );
     });
 
     testWidgets('zeigt das Bild der Geschichte, ohne Bild den Verlauf', (
@@ -449,7 +456,7 @@ void main() {
   });
 
   group('ohne Netz', () {
-    final Finder note = find.byKey(DiscoverPage.missingKey);
+    final Finder note = find.byKey(DiscoverContentView.missingKey);
 
     void expectNothingOfTheThree(WidgetTester tester) {
       expect(row(DiscoverRowKind.reading), findsNothing);
@@ -482,7 +489,7 @@ void main() {
       );
 
       isOnline = true;
-      await tester.tap(find.byKey(DiscoverPage.retryKey));
+      await tester.tap(find.byKey(DiscoverContentView.retryKey));
       await tester.pumpAndSettle();
 
       expect(note, findsNothing);
@@ -514,7 +521,7 @@ void main() {
       expect(
         line.top,
         greaterThanOrEqualTo(
-          tester.getRect(find.byKey(DiscoverPage.cityKey)).bottom,
+          tester.getRect(find.byKey(DiscoverContentView.cityKey)).bottom,
         ),
       );
       expect(
@@ -542,7 +549,7 @@ void main() {
       );
 
       isOnline = true;
-      await tester.tap(find.byKey(DiscoverPage.retryKey));
+      await tester.tap(find.byKey(DiscoverContentView.retryKey));
       await tester.pumpAndSettle();
 
       expect(note, findsNothing);
@@ -656,21 +663,17 @@ void main() {
       expect(daily.excludes, hasLength(1));
     });
 
-    testWidgets('steht auch da, wenn die App auf „Entdecken“ aufwacht', (
+    testWidgets('steht auch da, wenn die App mit der alten Adresse aufwacht', (
       tester,
     ) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/discover';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       final ProviderContainer container = await pumpApp(tester, stays: true);
-      // Sonst prüfte der Test nichts.
-      expect(find.byType(MapPage, skipOffstage: false), findsNothing);
-      expect(inStage('story', 'Wo stand ein Elefant?'), findsOneWidget);
-      expect(daily.excludes, hasLength(1));
 
-      container.read(appRouterProvider).go(const MapRoute().location);
-      await tester.pumpAndSettle();
-
+      expect(path(container), '/map');
       expect(find.byType(MapPage), findsOneWidget);
+      expect(inStage('story', 'Wo stand ein Elefant?'), findsOneWidget);
+      // Karte und Blatt fragen zusammen einmal.
       expect(daily.excludes, hasLength(1));
     });
   });

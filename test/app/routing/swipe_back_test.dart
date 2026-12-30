@@ -325,7 +325,8 @@ void main() {
       '/collection': 'Wurzel eines Reiters',
       '/challenges': 'Wurzel eines Reiters',
       '/profile': 'Wurzel eines Reiters',
-      '/discover': 'Wurzel eines Reiters',
+      '/discover': 'leitet nur um',
+      '/discover/:kind/:id': 'leitet nur um',
       '/splash': 'Startbildschirm',
     };
     late BuildContext context;

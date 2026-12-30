@@ -20,7 +20,6 @@ import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
 import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
-import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_content_view.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_row.dart';
@@ -643,31 +642,18 @@ void main() {
     });
 
     group('Neumischen', () {
-      testWidgets('vom Blatt in den Reiter ist keine Pause', (tester) async {
-        await pumpApp(tester);
-        expect(store.read(), DiscoverMix(number: 0, seenAt: now));
-        // Lange auf dem Blatt gewesen.
-        now = now.add(const Duration(hours: 1));
-
-        await openTab(tester, 'Entdecken');
-        expect(find.byType(DiscoverPage), findsOneWidget);
-        expect(store.read()!.number, 0);
-        now = now.add(const Duration(hours: 1));
-        await openTab(tester, 'Karte');
-
-        expect(store.read()!.number, 0);
-      });
-
       testWidgets('nach einer Pause mischt genau ein Besuch', (tester) async {
         await pumpApp(tester);
-        // Beide stehen im Baum.
-        await openTab(tester, 'Entdecken');
+        expect(store.read(), DiscoverMix(number: 0, seenAt: now));
+        // Lange auf dem Blatt gewesen: die Pause beginnt erst beim Verlassen.
+        now = now.add(const Duration(hours: 1));
         await openTab(tester, 'Profil');
+        expect(store.read(), DiscoverMix(number: 0, seenAt: now));
         now = now.add(const Duration(minutes: 31));
 
         await openTab(tester, 'Karte');
         expect(store.read()!.number, 1);
-        await openTab(tester, 'Entdecken');
+        await openTab(tester, 'Karte');
         expect(store.read()!.number, 1);
       });
 
@@ -682,11 +668,11 @@ void main() {
       });
 
       testWidgets('auch der erste Aufbau des Blatts zählt', (tester) async {
-        tester.platformDispatcher.defaultRouteNameTestValue = '/discover';
+        store = InMemoryDiscoverMixStore(DiscoverMix(number: 0, seenAt: now));
+        tester.platformDispatcher.defaultRouteNameTestValue = '/profile';
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
         await pumpApp(tester);
         expect(find.byType(MapPage, skipOffstage: false), findsNothing);
-        await openTab(tester, 'Profil');
         now = now.add(const Duration(minutes: 31));
 
         await openTab(tester, 'Karte');

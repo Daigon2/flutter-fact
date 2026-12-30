@@ -50,8 +50,8 @@ enum NewFeature {
   /// Version 2). Er klammert [rally] und [picturePuzzles].
   play('play'),
 
-  /// Der Reiter „Entdecken“ links von der Karte (E20). Sein Inhalt ist noch
-  /// Beispielinhalt.
+  /// „Entdecken“ als Blatt auf der Karte (E20, E22). Sein Inhalt ist zum Teil
+  /// noch Beispielinhalt.
   discover('discover');
 
   const NewFeature(this.switchName);

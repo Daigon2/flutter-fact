@@ -8,9 +8,6 @@
 ///
 /// ## Warum die Zweige so heißen
 ///
-/// `/discover` (E20, hinter dem Schalter `discover`) kommt nicht aus der PWA
-/// und liegt am Ende der Zweige, in der Leiste aber vorn.
-///
 /// Die Tabs stammen aus `02_Frontend/app/chrome.jsx:55-60`. Die PWA kennt
 /// keine URLs, sie schaltet mit `setRoute(...)` (`app.jsx:476-490`) zwischen
 /// Bildschirmen um. Die Pfade hier sind also neu und folgen den Domänennamen
@@ -128,7 +125,6 @@ import 'package:fact_app/features/daily/presentation/daily_map_switch.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/daily/presentation/daily_today_row.dart';
 import 'package:fact_app/features/discover_home/domain/discover_content.dart';
-import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_topic_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_story_next.dart';
@@ -225,6 +221,11 @@ part 'app_routes.g.dart';
           path: '/map',
           routes: <TypedRoute<RouteData>>[
             TypedGoRoute<FactRoute>(path: 'fact/:factId'),
+            // P173: was aus dem Blatt „Entdecken“ aufgeht.
+            TypedGoRoute<DiscoverStoryRoute>(path: 'story/:factId'),
+            TypedGoRoute<DiscoverTourRoute>(path: 'tour/:id'),
+            TypedGoRoute<DiscoverTopicRoute>(path: 'topic/:id'),
+            TypedGoRoute<DiscoverDistrictRoute>(path: 'district/:id'),
           ],
         ),
       ],
@@ -249,19 +250,6 @@ part 'app_routes.g.dart';
             TypedGoRoute<BlockedPeopleRoute>(path: 'blocked'),
             TypedGoRoute<MyCommentsRoute>(path: 'comments'),
             TypedGoRoute<CommentReviewRoute>(path: 'review'),
-          ],
-        ),
-      ],
-    ),
-    TypedStatefulShellBranch<DiscoverBranch>(
-      routes: <TypedRoute<RouteData>>[
-        TypedGoRoute<DiscoverRoute>(
-          path: '/discover',
-          routes: <TypedRoute<RouteData>>[
-            TypedGoRoute<DiscoverTourRoute>(path: 'tour/:id'),
-            TypedGoRoute<DiscoverTopicRoute>(path: 'topic/:id'),
-            TypedGoRoute<DiscoverDistrictRoute>(path: 'district/:id'),
-            TypedGoRoute<DiscoverStoryRoute>(path: 'story/:factId'),
           ],
         ),
       ],
@@ -359,53 +347,48 @@ class ProfileBranch extends StatefulShellBranchData {
   const ProfileBranch();
 }
 
-/// Zweig "Entdecken", Wurzel `/discover` (E20).
-class DiscoverBranch extends StatefulShellBranchData {
-  /// Erzeugt den Zweig.
-  const DiscoverBranch();
-}
-
-/// „Entdecken“, hinter dem Schalter `discover`. Ohne ihn geht es zur Karte.
-class DiscoverRoute extends GoRouteData with $DiscoverRoute {
+/// Die alte Adresse von „Entdecken“, als es noch ein Reiter war (P173). Es liegt
+/// jetzt als Blatt auf der Karte.
+@TypedGoRoute<OldDiscoverRoute>(path: '/discover')
+class OldDiscoverRoute extends GoRouteData with $OldDiscoverRoute {
   /// Erzeugt die Route.
-  const DiscoverRoute();
+  const OldDiscoverRoute();
 
   @override
   String? redirect(BuildContext context, GoRouterState state) =>
-      mapUnlessOn(context, NewFeature.discover);
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) => _OverviewAware(
-    tab: ShellTab.discover,
-    builder: (int overviewRequests) => Consumer(
-      builder: (BuildContext context, WidgetRef ref, Widget? child) {
-        final City? city = ref.watch(currentCityProvider);
-        final String language = ref.watch(appLanguageProvider).code;
-        return DiscoverPage(
-          overviewRequests: overviewRequests,
-          citySlug: city?.slug,
-          cityName: city?.nameIn(language),
-          onOpenCities: () => unawaited(openCitiesFromDiscover(context, ref)),
-          onOpen: (DiscoverTarget target) =>
-              openDiscoverTarget(context, ref, target),
-          pictureOf: discoverPictureOf,
-          hasGames: ref.watch(playIsOnProvider),
-          onRetry: () => retryDiscoverLive(ref),
-          blockedNews: blockedDiscoverNews(ref.watch(newFeaturesProvider)),
-        );
-      },
-    ),
-  ).inColumn(maxWidth: PageColumn.tiles);
+      const MapRoute().location;
 }
 
-/// Zurück von einer Detailseite; ohne Stapel nach „Entdecken“.
-void _closeDiscoverDetail(BuildContext context) =>
-    context.canPop() ? context.pop() : const DiscoverRoute().go(context);
+/// Die alten Adressen der Seiten darunter. Den Schalter prüft das Ziel, was es
+/// nicht gibt, führt auf die Karte.
+@TypedGoRoute<OldDiscoverPageRoute>(path: '/discover/:kind/:id')
+class OldDiscoverPageRoute extends GoRouteData with $OldDiscoverPageRoute {
+  /// Erzeugt die Route.
+  const OldDiscoverPageRoute({required this.kind, required this.id});
 
-/// Eine Geschichte, `/discover/story/:factId` (P171). Dieselbe Seite wie
-/// [FactRoute], aber im Zweig von „Entdecken“: so führt jedes Zurück dorthin,
-/// wo man war, und nicht auf die Karte. Aus der Ferne steht auch hier nur der
-/// erste Absatz, solange sie nicht gesammelt ist (`_canReadAll`).
+  /// `story`, `tour`, `topic` oder `district`.
+  final String kind;
+
+  /// Die Kennung der Seite.
+  final String id;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) => switch (kind) {
+    'story' => switch (int.tryParse(id)) {
+      final int factId => DiscoverStoryRoute(factId: factId).location,
+      null => const MapRoute().location,
+    },
+    'tour' => DiscoverTourRoute(id: id).location,
+    'topic' => DiscoverTopicRoute(id: id).location,
+    'district' => DiscoverDistrictRoute(id: id).location,
+    _ => const MapRoute().location,
+  };
+}
+
+/// Eine Geschichte aus „Entdecken“, `/map/story/:factId` (P171). Dieselbe Seite
+/// wie [FactRoute], dazu „Hinlaufen“ und „Weiter“. Zurück führt ins Blatt, so
+/// wie man es verlassen hat. Aus der Ferne steht auch hier nur der erste
+/// Absatz, solange sie nicht gesammelt ist (`_canReadAll`).
 class DiscoverStoryRoute extends GoRouteData with $DiscoverStoryRoute {
   /// Die Geschichte [factId].
   const DiscoverStoryRoute({required this.factId});
@@ -432,8 +415,8 @@ class DiscoverStoryRoute extends GoRouteData with $DiscoverStoryRoute {
       _FactDetail(factId: factId, isFromDiscover: true);
 }
 
-/// Eine Tour, `/discover/tour/:id` (P168). Im Zweig von „Entdecken“, damit die
-/// Leiste unten stehen bleibt.
+/// Eine Tour, `/map/tour/:id` (P168). Über der Karte, damit die Leiste unten
+/// stehen bleibt und Zurück ins Blatt führt.
 class DiscoverTourRoute extends GoRouteData
     with $DiscoverTourRoute, SwipeBackRoute {
   /// Die Tour [id].
@@ -452,7 +435,7 @@ class DiscoverTourRoute extends GoRouteData
         DiscoverTourPage(
           key: ValueKey<String>(id),
           id: id,
-          onClose: () => _closeDiscoverDetail(context),
+          onClose: () => _closeToMap(context),
           onOpen: (DiscoverTarget target) =>
               openDiscoverTarget(context, ref, target),
           pictureOf: discoverPictureOf,
@@ -462,7 +445,7 @@ class DiscoverTourRoute extends GoRouteData
   ).inColumn(maxWidth: PageColumn.tiles);
 }
 
-/// Ein Thema, `/discover/topic/:id` (P168).
+/// Ein Thema, `/map/topic/:id` (P168).
 class DiscoverTopicRoute extends GoRouteData
     with $DiscoverTopicRoute, SwipeBackRoute {
   /// Das Thema [id].
@@ -480,7 +463,7 @@ class DiscoverTopicRoute extends GoRouteData
       _topicPage(id, isDistrict: false);
 }
 
-/// Ein Viertel, `/discover/district/:id` (P168).
+/// Ein Viertel, `/map/district/:id` (P168).
 class DiscoverDistrictRoute extends GoRouteData
     with $DiscoverDistrictRoute, SwipeBackRoute {
   /// Das Viertel [id].
@@ -504,7 +487,7 @@ Widget _topicPage(String id, {required bool isDistrict}) => Consumer(
         key: ValueKey<String>(id),
         id: id,
         isDistrict: isDistrict,
-        onClose: () => _closeDiscoverDetail(context),
+        onClose: () => _closeToMap(context),
         onOpen: (DiscoverTarget target) =>
             openDiscoverTarget(context, ref, target),
         pictureOf: discoverPictureOf,
@@ -743,7 +726,7 @@ class _FactDetail extends StatelessWidget {
   /// Über der Schnitzeljagd geöffnet.
   final bool isOverHunt;
 
-  /// Aus „Entdecken“: ohne Karte darunter, und am Ende steht „Weiter“.
+  /// Aus „Entdecken“: Der Knopf führt zum Ort, und am Ende steht „Weiter“.
   final bool isFromDiscover;
 
   @override
@@ -1821,9 +1804,8 @@ class DailyRoute extends GoRouteData with $DailyRoute {
   Widget build(BuildContext context, GoRouterState state) => Consumer(
     builder: (BuildContext context, WidgetRef ref, Widget? child) => DailyPage(
       onClose: () => _closeToMap(context),
-      onBackToMap: () => fromDiscover
-          ? _closeDiscoverDetail(context)
-          : const MapRoute().go(context),
+      onBackToMap: () =>
+          fromDiscover ? _closeToMap(context) : const MapRoute().go(context),
       backLabel: fromDiscover
           ? ref.watch(appStringsProvider).text('common.back')
           : null,

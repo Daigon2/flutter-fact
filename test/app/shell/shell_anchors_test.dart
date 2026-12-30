@@ -163,7 +163,7 @@ void main() {
       final registry = registryOf(tester);
       final leiste = tester.getRect(find.byType(FloatingTabBar));
 
-      for (final tab in FloatingTabBar.defaultTabs) {
+      for (final tab in ShellTab.values) {
         final rect = registry.rectOf(tab.anchorId)!;
         expect(
           leiste.inflate(1).contains(rect.center),

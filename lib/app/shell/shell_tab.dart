@@ -1,5 +1,5 @@
-/// Die Tabs der App-Shell: die vier der PWA in ihrer Reihenfolge, dahinter
-/// „Entdecken“ (E20).
+/// Die Tabs der App-Shell: die vier der PWA in ihrer Reihenfolge. „Entdecken“
+/// ist kein Tab, es liegt als Blatt auf der Karte (E22).
 ///
 /// Quelle ist `02_Frontend/app/chrome.jsx:55-60`:
 ///
@@ -39,11 +39,7 @@ enum ShellTab {
   challenges('tab.challenge', AnchorId('tab-challenge')),
 
   /// `profil` in der PWA. Besitzende Domäne: Profile.
-  profile('tab.profil', AnchorId('tab-profil')),
-
-  /// „Entdecken“ (E20), nur mit dem Schalter `discover`. Steht in der Leiste
-  /// ganz links, hier am Ende: die Nummern der übrigen Zweige bleiben stehen.
-  discover('tab.discover', AnchorId('tab-discover'));
+  profile('tab.profil', AnchorId('tab-profil'));
 
   const ShellTab(this.labelKey, this.anchorId);
 
