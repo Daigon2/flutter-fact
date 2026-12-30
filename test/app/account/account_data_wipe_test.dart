@@ -224,6 +224,7 @@ void main() {
           (ref, String? account) =>
               KeyValueCollectedFactsStore(device, account: account),
         ),
+        tourClockProvider.overrideWithValue(() => tourStartedAt),
         tourAccountProvider.overrideWith(
           (ref) => ref.watch(authSessionProvider).userId,
         ),
