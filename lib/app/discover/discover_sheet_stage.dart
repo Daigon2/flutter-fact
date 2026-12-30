@@ -1,11 +1,12 @@
 /// Die gewünschte Stufe des Blatts „Entdecken“ (P173). Sie gilt für die
 /// Sitzung und liegt nicht am Gerät.
 ///
-/// Sie ändert sich nur durch Bedienung und durch Ereignisse, nie durch
-/// Nachladen: der Notifier beobachtet nichts.
+/// Sie ändert sich nur durch Bedienung und durch einen Flugwunsch, nie durch
+/// Nachladen: etwas anderes beobachtet der Notifier nicht.
 library;
 
 import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Was gewünscht ist. Was davon zu sehen ist, sagt `visibleSheetStage`.
@@ -20,8 +21,16 @@ class DiscoverSheetStageNotifier extends Notifier<SheetStage> {
   /// Wohin Zurück aus „voll“ führt.
   SheetStage _beforeFull = SheetStage.medium;
 
+  /// Jeder Flugwunsch, auch die Stadtwahl, stellt klein ein, damit das Ziel zu
+  /// sehen ist (S5).
+  ///
+  /// `watch` statt `listen`: So zählt auch ein Wunsch, der älter ist als die
+  /// Karte oder bei verdeckter Karte kam. Ob er schon geflogen ist, spielt
+  /// keine Rolle, das Blatt bleibt danach klein.
   @override
-  SheetStage build() => SheetStage.medium;
+  SheetStage build() => ref.watch(mapFlightRequestProvider) == null
+      ? SheetStage.medium
+      : SheetStage.small;
 
   /// Ziehen oder Knopf.
   void show(SheetStage stage) {
@@ -30,9 +39,6 @@ class DiscoverSheetStageNotifier extends Notifier<SheetStage> {
     }
     state = stage;
   }
-
-  /// Flug oder Stadtwahl: klein, damit das Ziel auf der Karte zu sehen ist.
-  void makeRoomForMap() => show(SheetStage.small);
 
   /// Zurück. `false`, wenn das Blatt nicht voll ist und der Schritt anderen
   /// gehört.

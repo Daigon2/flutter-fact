@@ -1359,8 +1359,8 @@ zum Start nur mit Rätseln und Städtequiz. **Empfehlung:** ja, sichtbar erst, w
 Reihe in Entdecken bleibt als Tür. Zweite Frage: Beim Rätsel der Woche war er unsicher und mag Bilder, „Wo ist
 das?“ mit Ausschnitt oder historischem Foto. **Empfehlung:** genau das, sobald genug Bilder mit geklärten Rechten
 da sind, bis dahin reicht die Frage des Tages. Beides entscheidet er an der Skizze aus P173.
-**Entschieden (29.12.2026, Janek, E24):** Der Reiter kommt und heißt „Spielen“. Offen bleibt die Form des Rätsels
-der Woche. Dafür entsteht eine Seite zum Ausprobieren.
+**Entschieden (29.12.2026, Janek, E24):** Der Reiter kommt und heißt „Spielen“. Das Rätsel
+der Woche entfällt (E25), im Reiter kommt einfach ein Rätsel nach dem anderen.
 
 ### J407 Was oben auf der Karte bleibt, wenn „Karte zuerst“ gilt (P173)
 Heute stehen dort Coins, Level, Stadtname und Kompass, die Skizze zeigt nur das Suchfeld. **Empfehlung:** Das

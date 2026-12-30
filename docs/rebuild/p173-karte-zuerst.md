@@ -160,8 +160,11 @@ Am Emulator geprüft (Debug-Bau, lokale Datenbank): In Sammelweite macht das Bla
 bringen es in alter Höhe zurück, kleine Sprünge der Ortung öffnen die Karte nicht wieder, Weggehen und Wiederkommen
 schon. In „klein“ liegt nur noch die Pille unten, das „i“ sitzt darüber.
 
-**S5, Flüge und Ziele. Frei.** Rot: „Hinlaufen nach Kaltstart: klein und Karte zum Fakt“, „Stadtkachel: klein und
+**S5, Flüge und Ziele. Gebaut am 30.12.2026.** Rot: „Hinlaufen nach Kaltstart: klein und Karte zum Fakt“, „Stadtkachel: klein und
 Flug“, „Stadtwahl an der Stadt-Pille stellt klein ein“, „Tour starten: kein Blatt“.
+Die Blatthöhe hört auf den Flugwunsch der Karte, deshalb zählt auch ein Wunsch, der älter ist als die Karte. Nach
+dem Flug bleibt das Blatt klein, wer es selbst verstellt, behält seine Höhe. Nach einem Kaltstart mit „Hinlaufen“
+sind Faktenkarte und Blatt für ein einzelnes Bild zugleich da.
 
 **S6, Zurück. Frei.** Rot: „Android-Zurück aus voll bleibt in der App“, „Esc ebenso“, „iOS-Randwisch schließt das
 volle Blatt“, „bei klein verlässt Zurück die App wie bisher“, „erneuter Tipp auf Karte“.

@@ -2,6 +2,8 @@ import 'package:fact_app/app/discover/discover_sheet_stage.dart';
 import 'package:fact_app/features/discover_home/application/discover_providers.dart';
 import 'package:fact_app/features/discover_home/data/sample_discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
+import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
+import 'package:fact_app/map/domain/map_position.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,14 +53,50 @@ void main() {
     expect(wanted(), SheetStage.full);
   });
 
-  test('Flug und Stadtwahl stellen klein ein', () {
-    for (final SheetStage before in SheetStage.values) {
-      sheet()
-        ..show(before)
-        ..makeRoomForMap();
+  group('ein Flug', () {
+    const MapPosition rome = MapPosition(latitude: 41.9, longitude: 12.5);
+    MapFlightRequestNotifier flights() =>
+        container.read(mapFlightRequestProvider.notifier);
 
-      expect(wanted(), SheetStage.small, reason: before.name);
-    }
+    test('stellt aus jeder Stufe klein ein', () {
+      for (final SheetStage before in SheetStage.values) {
+        sheet().show(before);
+        flights().toPlace(rome);
+        expect(wanted(), SheetStage.small, reason: before.name);
+
+        sheet().show(before);
+        flights().toFact(factId: '7', position: rome);
+        expect(wanted(), SheetStage.small, reason: before.name);
+      }
+    });
+
+    test('gilt auch, wenn er älter ist als das Blatt', () {
+      flights().toPlace(rome);
+
+      expect(wanted(), SheetStage.small);
+    });
+
+    test('gilt auch, wenn die Karte ihn schon geflogen hat', () {
+      flights().toPlace(rome);
+      flights().done(container.read(mapFlightRequestProvider)!);
+
+      expect(wanted(), SheetStage.small);
+    });
+
+    test('zählt einmal: danach gilt, was jemand einstellt', () {
+      flights().toPlace(rome);
+      final MapFlightRequest flight = container.read(mapFlightRequestProvider)!;
+      expect(wanted(), SheetStage.small);
+
+      sheet().show(SheetStage.medium);
+
+      expect(wanted(), SheetStage.medium);
+      // Der wartende Flug bleibt offen, und ihn abzugeben ändert nichts.
+      expect(container.read(mapFlightRequestProvider), same(flight));
+      expect(flights().isOpen(flight), isTrue);
+      flights().done(flight);
+      expect(wanted(), SheetStage.medium);
+    });
   });
 
   test('Laden ändert die Stufe nie', () async {

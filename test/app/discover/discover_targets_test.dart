@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fact_app/app/app.dart';
+import 'package:fact_app/app/discover/discover_sheet_stage.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
@@ -15,6 +16,7 @@ import 'package:fact_app/features/city/application/city_providers.dart';
 import 'package:fact_app/features/city/domain/entities/city.dart';
 import 'package:fact_app/features/city/domain/repositories/city_repository.dart';
 import 'package:fact_app/features/city/domain/value_objects/city_point.dart';
+import 'package:fact_app/features/city/presentation/widgets/city_overview_sheet.dart';
 import 'package:fact_app/features/city/presentation/widgets/city_picture_credit.dart';
 import 'package:fact_app/features/daily/presentation/daily_page.dart';
 import 'package:fact_app/features/discover_home/application/discover_providers.dart';
@@ -24,17 +26,25 @@ import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/next_rule.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
+import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_topic_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_content_view.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_news_line.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_row.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_sheet.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_stage.dart';
 import 'package:fact_app/features/discovery/presentation/notifiers/map_flight_requests.dart';
+import 'package:fact_app/features/discovery/presentation/widgets/map_top_chrome.dart';
 import 'package:fact_app/features/facts/application/collected_facts_providers.dart';
 import 'package:fact_app/features/facts/application/fact_providers.dart';
 import 'package:fact_app/features/facts/domain/collected_facts_store.dart';
 import 'package:fact_app/features/facts/domain/entities/fact.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_coordinates.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_id.dart';
+import 'package:fact_app/features/facts/domain/value_objects/fact_text.dart';
 import 'package:fact_app/features/identity/domain/first_launch_store.dart';
 import 'package:fact_app/features/identity/presentation/notifiers/first_launch_providers.dart';
 import 'package:fact_app/kernel/city_id.dart';
@@ -62,6 +72,7 @@ void main() {
     double textScale = 1,
     int mix = 0,
     String? location,
+    List<Fact> facts = const <Fact>[],
   }) async {
     tester.view
       ..physicalSize = size
@@ -89,7 +100,7 @@ void main() {
           tutorialStoreProvider.overrideWithValue(
             InMemoryTutorialStore(hasSeenTutorial: true),
           ),
-          allFactsProvider.overrideWith((ref) async => const <Fact>[]),
+          allFactsProvider.overrideWith((ref) async => facts),
           collectedFactsStoreProvider.overrideWithValue(
             InMemoryCollectedFactsStore(),
           ),
@@ -320,6 +331,119 @@ void main() {
         isSemantics(isButton: true, hasTapAction: true),
       );
       semantics.dispose();
+    });
+  });
+
+  group('eine Stadt, auf der Karte gewählt', () {
+    final Finder sheet = find.byType(DiscoverSheet, skipOffstage: false);
+    final Finder pill = find.byKey(DiscoverSheet.pillKey).hitTestable();
+    final Finder cityPill = find.byType(MapCityPill);
+    final Finder overview = find.byType(CityOverviewSheet);
+
+    Future<ProviderContainer> pumpMap(
+      WidgetTester tester, {
+      Set<NewFeature> on = const <NewFeature>{NewFeature.discover},
+    }) => pumpApp(
+      tester,
+      on: on,
+      location: const MapRoute().location,
+      // Nur Orte mit Geschichten stehen im Stadtblatt.
+      facts: const <Fact>[
+        Fact(
+          id: FactId(1),
+          content: FactText(title: 'Dom'),
+          city: FactCity('Regensburg', id: CityId('r')),
+          coordinates: FactCoordinates(latitude: 49.02, longitude: 12.1),
+          isApproved: true,
+        ),
+      ],
+    );
+
+    void expectFlight(ProviderContainer container) {
+      expect(path(container), '/map');
+      final MapFlightRequest? flight = container.read(mapFlightRequestProvider);
+      expect(flight, isA<MapFlightToPlace>());
+      expect(flight!.position.latitude, 49.0);
+    }
+
+    Future<void> chooseCity(WidgetTester tester) => tap(
+      tester,
+      find.descendant(of: overview, matching: find.text('Regensburg')),
+    );
+
+    testWidgets('die Stadtkachel im vollen Blatt: klein und Flug', (
+      tester,
+    ) async {
+      final ProviderContainer container = await pumpMap(tester);
+      await tap(tester, find.byKey(DiscoverSheet.largerKey));
+
+      await tap(tester, tile(DiscoverRowKind.cities, 'regensburg'));
+
+      expectFlight(container);
+      expect(pill, findsOneWidget);
+    });
+
+    testWidgets('die Kachel im Reiter: die Karte kommt mit kleinem Blatt', (
+      tester,
+    ) async {
+      final ProviderContainer container = await pumpApp(tester);
+
+      await tap(tester, tile(DiscoverRowKind.cities, 'regensburg'));
+
+      expectFlight(container);
+      expect(pill, findsOneWidget);
+    });
+
+    testWidgets('die Wahl im Stadtblatt: klein und Flug', (tester) async {
+      final ProviderContainer container = await pumpMap(tester);
+      await tap(tester, find.byKey(DiscoverContentView.cityKey));
+
+      await chooseCity(tester);
+
+      expectFlight(container);
+      expect(pill, findsOneWidget);
+    });
+
+    testWidgets('die Wahl an der Stadt-Pille: klein und Flug', (tester) async {
+      final ProviderContainer container = await pumpMap(tester);
+      await tap(tester, cityPill);
+
+      await chooseCity(tester);
+
+      expectFlight(container);
+      expect(pill, findsOneWidget);
+    });
+
+    testWidgets('ohne Wahl bleibt das Blatt, wie es war', (tester) async {
+      final ProviderContainer container = await pumpMap(tester);
+      await tap(tester, cityPill);
+
+      await tap(
+        tester,
+        find.descendant(
+          of: overview,
+          matching: find.bySemanticsLabel('Schließen'),
+        ),
+      );
+
+      expect(overview, findsNothing);
+      expect(container.read(mapFlightRequestProvider), isNull);
+      expect(container.read(discoverSheetStageProvider), SheetStage.medium);
+    });
+
+    testWidgets('ohne den Schalter nur der Flug, kein Blatt', (tester) async {
+      final ProviderContainer container = await pumpMap(
+        tester,
+        on: <NewFeature>{},
+      );
+      await tap(tester, cityPill);
+
+      await chooseCity(tester);
+
+      expectFlight(container);
+      expect(sheet, findsNothing);
+      // Niemand fragt auch nur nach der Stufe.
+      expect(container.exists(discoverSheetStageProvider), isFalse);
     });
   });
 
