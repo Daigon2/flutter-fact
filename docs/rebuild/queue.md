@@ -369,8 +369,14 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Gegend mit Entfernung (Gückingen zeigt den Limburger Dom). Der Dateiname allein wählt oft falsch (Landkarte, Porträt,
   Landebahn), deshalb sieht ein kleines Modell jedes Bild an.
   Das reicht nicht: Falkenberg/Elster bekam ein Bild der Partnerstadt Warburg. Pflicht ist darum der Abgleich mit der
-  Lage des Fotos, und Bilder aus Nachbarorten heißen immer so. Offen: Berlin, Hamburg und Stadtteile fehlen in der Liste,
-  Commons drosselt die Abfragen, und für die Gegend besser gleich das beste Bild des Nachbarorts nehmen.
+  Lage des Fotos, und Bilder aus Nachbarorten heißen immer so.
+  **Zweite Stichprobe vom 30.12.2026,** 100 neue Orte, jetzt mit Lageprüfung und Stadtteilen: Alle haben
+  ein brauchbares Bild, 21 ein sehr schönes, keins zeigt einen falschen Ort. 54 kommen aus dem Artikel, 17 aus dem
+  Umkreis, 29 aus dem Nachbarort. Die Liste hat 14.651 Orte (10.743 Gemeinden, 3.908 Stadtteile). Ein Volllauf wären
+  rund 21.000 Abfragen, 2 bis 15 Tage je nach Antwortzeit, und jedes Bild wird angesehen. **Empfehlung:** in Portionen,
+  zuerst die Städte und die Stadtteile der Startstädte, Dörfer danach. Davor drei Änderungen an der Strecke: Stadtteile
+  ohne eigenes Bild nehmen das ihrer Stadt und nicht das des nächsten Nachbarn, Bilder nur unter GFDL oder GPL fallen
+  weg, und die Fotodaten ziehen aus einer Datei in eine kleine Datenbank.
 - [~] **P178 Rätsel-Strecke (E24, E25, zu P175).** Aus jeder Geschichte das eine passende Rätsel, oder bewusst keins:
   Art wählen, schreiben, Foto suchen, Zweifler, Blindtest. *Fertig, wenn* sie nach München auch in Weimar ohne
   Nachhelfen trägt und Janek die Rätsel gern spielt. **Stand 29.12.2026:** Aus 30 Münchner Texten sind 19 Rätsel in acht

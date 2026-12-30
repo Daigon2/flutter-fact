@@ -175,10 +175,26 @@ Flugwunsch und Zurück aus einem anderen Reiter kommen dort nicht vorbei, sie ä
 - Die Ausnahme „bleibt klein“ greift nur bei Touren. Für einen Spaziergang gibt es noch keinen Zustand (P147).
 - Liegt unten eine andere Sache, schließt der Tipp auf „Karte“ sie nicht.
 
-**S7, Routen umziehen, Reiter weg. Frei.** Vier Detailrouten unter `/map`, `DiscoverBranch` und `ShellTab.discover`
-löschen, Code neu erzeugen. Rot: in `discover_targets_test.dart` und `discover_story_test.dart` „Zurück führt ins
-Blatt“; neu „/discover landet auf /map“, „vier Reiter, keiner heißt Entdecken“. `swipe_back_test.dart`,
-`app_routes_test.dart`, `discover_live_test.dart` anpassen. Ab hier gilt das „Fertig, wenn“ aus P173.
+**S7, Routen umziehen, Reiter weg. Gebaut am 30.12.2026.** Rot: in `discover_targets_test.dart` und
+`discover_story_test.dart` „Zurück führt ins Blatt“; neu in `discover_routes_test.dart` „/discover landet auf /map“,
+Links beim Kaltstart, der Reiter „Karte“ über einer offenen Seite; in `discover_switch_test.dart` „keiner heißt
+Entdecken“. Ab hier gilt das „Fertig, wenn“ aus P173.
+Tour, Thema, Viertel und Geschichte liegen unter `/map/tour`, `/map/topic`, `/map/district` und `/map/story`. Die alten
+Adressen unter `/discover` leiten um, was es nicht gibt, führt auf die Karte. Den Schalter prüft das Ziel. Zurück führt
+ins Blatt, in alter Höhe und Rollstelle, nach einem Kaltstart über einen Link auf die Karte mit halbem Blatt.
+Überraschend:
+- Die Seiten aus dem Blatt lagen schon seit S3 im Stapel der Karte: go_router legt eine Seite immer in den Reiter, der
+  gerade vorn ist. Umgezogen ist also vor allem, was über einen Link kommt.
+- Wer mit offener Seite in einen anderen Reiter ging und auf „Karte“ tippte, sah die Seite wieder, darunter hatte der
+  Tipp aber das Blatt verstellt (S6). Jetzt bleibt es, wie es war, solange eine Seite darüberliegt. Ein zweiter Tipp
+  schließt die Seite und zeigt das Blatt halb offen.
+
+Bekannt:
+- Von Hand neu mischen geht nur noch über die Vorlese-Aktion am Stadtnamen. Das Ziehen von oben hing am Reiter (J407).
+- „Hinlaufen“ schließt die Geschichte. Der Reiter hatte sie offen gehalten, auf der Karte liegt nichts mehr darunter.
+- Kommt jemand über einen Link auf eine Seite, lädt die Karte darunter schon mit, wie bei der Akte.
+- Nur mit Tests geprüft, nicht am Emulator und nicht am Gerät. Ob die echte Kartenfläche beim Öffnen und Schließen
+  einer Seite flackert, sieht kein Test: Er belegt nur, dass sie dieselbe bleibt und keinen Flug bekommt.
 
 **S8, Aussehen nach der Skizze. Hängt an Janek.** Pillenreihe, Kopf, große erste Karte, Knopf „Karte“, Maße,
 Zoomknöpfe, Kopfzeile der Karte, Ersatz fürs Neumischen. Rot: je Entscheidung ein Widget-Test, dazu Screenshots.

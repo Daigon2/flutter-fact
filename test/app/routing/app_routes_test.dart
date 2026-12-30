@@ -57,8 +57,9 @@ void main() {
   String branchPath(StatefulShellBranch branch) =>
       (branch.routes.single as GoRoute).path;
 
-  test('der Routenbaum besteht aus einer Shell und zwanzig Seiten daneben', () {
-    expect($appRoutes, hasLength(21));
+  test('der Routenbaum besteht aus einer Shell, zwanzig Seiten daneben und '
+      'zwei Umleitungen', () {
+    expect($appRoutes, hasLength(23));
     expect($appRoutes.whereType<StatefulShellRoute>(), hasLength(1));
   });
 
@@ -72,6 +73,9 @@ void main() {
         .toList();
 
     const List<String> outside = <String>[
+      // P173: die alten Adressen von „Entdecken“, sie leiten nur um.
+      '/discover',
+      '/discover/:kind/:id',
       '/splash',
       '/puzzle/:factId/:puzzleId',
       // F2: das alte Bild eines Orts, die Reiter lägen sonst darauf.
@@ -119,8 +123,6 @@ void main() {
       '/collection',
       '/challenges',
       '/profile',
-      // E20: hinten angehängt, in der Leiste vorn.
-      '/discover',
     ]);
   });
 
@@ -154,6 +156,11 @@ void main() {
       '/puzzle/7/a-b?number=2',
     );
     expect(const HuntPuzzleRoute(stopIndex: 3).location, '/hunt/3');
+    // P173: die Seiten hinter „Entdecken“, über der Karte.
+    expect(const DiscoverStoryRoute(factId: 7).location, '/map/story/7');
+    expect(const DiscoverTourRoute(id: 'a').location, '/map/tour/a');
+    expect(const DiscoverTopicRoute(id: 'a').location, '/map/topic/a');
+    expect(const DiscoverDistrictRoute(id: 'a').location, '/map/district/a');
   });
 
   testWidgets('die Karten-Route baut den Bildschirm samt Kartenfläche', (
@@ -349,8 +356,19 @@ void main() {
       final GoRoute map = shellRoute().branches.first.routes.single as GoRoute;
 
       expect(map.path, '/map');
-      expect(map.routes, hasLength(1));
-      expect((map.routes.single as GoRoute).path, 'fact/:factId');
+      expect(
+        <String>[
+          for (final RouteBase page in map.routes) (page as GoRoute).path,
+        ],
+        <String>[
+          'fact/:factId',
+          // P173: was aus dem Blatt „Entdecken“ aufgeht.
+          'story/:factId',
+          'tour/:id',
+          'topic/:id',
+          'district/:id',
+        ],
+      );
 
       final Iterable<String> topLevelPaths = $appRoutes
           .whereType<GoRoute>()

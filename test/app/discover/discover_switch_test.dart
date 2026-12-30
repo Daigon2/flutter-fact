@@ -1,5 +1,6 @@
 import 'package:fact_app/app/app.dart';
 import 'package:fact_app/app/bootstrap.dart';
+import 'package:fact_app/app/discover/discover_sheet_stage.dart';
 import 'package:fact_app/app/new_features/new_features.dart';
 import 'package:fact_app/app/onboarding/onboarding_providers.dart';
 import 'package:fact_app/app/onboarding/tutorial_store.dart';
@@ -19,8 +20,9 @@ import 'package:fact_app/features/discover_home/domain/discover_content.dart';
 import 'package:fact_app/features/discover_home/domain/discover_detail.dart';
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
-import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
+import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_content_view.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_news_line.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_row.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_sheet.dart';
@@ -42,8 +44,8 @@ import 'package:go_router/go_router.dart';
 import '../../support/app_fonts.dart';
 import '../../support/fake_notifiers.dart';
 
-/// Der Schalter `discover` (E20): der Reiter „Entdecken“ links von der Karte.
-/// Ab Werk aus, dann ist alles wie vorher.
+/// Der Schalter `discover` (E20, E22): „Entdecken“ als Blatt auf der Karte, ohne
+/// eigenen Reiter. Ab Werk aus, dann ist alles wie vorher.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -104,7 +106,9 @@ void main() {
   );
 
   Future<void> openDiscover(WidgetTester tester) async {
-    await tester.tap(tabLabel('Entdecken'));
+    ProviderScope.containerOf(
+      tester.element(find.byType(FactApp)),
+    ).read(discoverSheetStageProvider.notifier).show(SheetStage.full);
     await tester.pumpAndSettle();
   }
 
@@ -138,48 +142,64 @@ void main() {
         on: <NewFeature>{},
       );
       final GoRouter router = container.read(appRouterProvider)
-        ..go(const DiscoverRoute().location);
+        ..go('/discover');
       await tester.pumpAndSettle();
 
       expect(
         router.routerDelegate.currentConfiguration.uri.toString(),
         const MapRoute().location,
       );
-      expect(find.byType(DiscoverPage), findsNothing);
+      expect(find.byType(DiscoverContentView), findsNothing);
       expect(store.read(), isNull);
     });
   });
 
   group('mit dem Schalter', () {
-    testWidgets('steht „Entdecken“ ganz links, der Start bleibt die Karte', (
-      tester,
-    ) async {
-      await pumpApp(tester);
+    for (final (AppLanguage, Set<NewFeature>, List<String>) bar
+        in <(AppLanguage, Set<NewFeature>, List<String>)>[
+          (
+            AppLanguage.de,
+            <NewFeature>{NewFeature.discover, NewFeature.play},
+            <String>['Karte', 'Reisebuch', 'Spielen', 'Profil'],
+          ),
+          (
+            AppLanguage.en,
+            <NewFeature>{NewFeature.discover, NewFeature.play},
+            <String>['Map', 'Travel book', 'Play', 'Profile'],
+          ),
+          (
+            AppLanguage.de,
+            <NewFeature>{NewFeature.discover},
+            <String>['Karte', 'Reisebuch', 'Profil'],
+          ),
+        ]) {
+      testWidgets('${bar.$3.length} Reiter, keiner heißt Entdecken: '
+          '${bar.$1.code}', (tester) async {
+        await pumpApp(tester, language: bar.$1, on: bar.$2);
 
-      expect(branch(tester), 0);
-      final List<double> columns = columnsOf(tester, <String>[
-        'Entdecken',
-        'Karte',
-        'Reisebuch',
-        'Profil',
-      ]);
-      expect(columns, orderedEquals(<double>[...columns]..sort()));
-
-      await openDiscover(tester);
-
-      expect(branch(tester), 4);
-      expect(
-        tester.getCenter(find.byKey(FloatingTabBar.lensKey)).dx,
-        moreOrLessEquals(
-          tester.getCenter(tabLabel('Entdecken')).dx,
-          epsilon: 0.5,
-        ),
-      );
-    });
+        expect(<String>[
+          for (final Element label
+              in find
+                  .descendant(
+                    of: find.byType(FloatingTabBar),
+                    matching: find.byType(Text),
+                  )
+                  .evaluate())
+            (label.widget as Text).data!,
+        ], bar.$3);
+        final List<double> columns = columnsOf(tester, bar.$3);
+        expect(columns, orderedEquals(<double>[...columns]..sort()));
+        expect(branch(tester), 0);
+        expect(
+          tester.getCenter(find.byKey(FloatingTabBar.lensKey)).dx,
+          moreOrLessEquals(columns.first, epsilon: 0.5),
+        );
+      });
+    }
 
     for (final AppLanguage language in AppLanguage.values) {
       for (final double scale in <double>[1, 1.3, 2]) {
-        testWidgets('passen mit „Spielen“ fünf Reiter auf 320 Pixel, '
+        testWidgets('passen mit „Spielen“ vier Reiter auf 320 Pixel, '
             '${language.code}, Schrift $scale', (tester) async {
           await pumpApp(
             tester,
@@ -195,7 +215,7 @@ void main() {
                 matching: find.byType(RichText),
               )
               .evaluate();
-          expect(labels, hasLength(5));
+          expect(labels, hasLength(4));
           for (final Element element in labels) {
             final RenderParagraph text =
                 element.renderObject! as RenderParagraph;
@@ -331,10 +351,7 @@ void main() {
       testWidgets('stehen die Stufen ab 360 Pixel in einer Zeile, '
           '${language.code}', (tester) async {
         await pumpApp(tester, size: const Size(360, 2400), language: language);
-        await tester.tap(
-          tabLabel(language == AppLanguage.de ? 'Entdecken' : 'Discover'),
-        );
-        await tester.pumpAndSettle();
+        await openDiscover(tester);
 
         final Finder chips = find.byType(ChoiceChip);
         expect(chips, findsNWidgets(4));
@@ -370,8 +387,7 @@ void main() {
 
     testWidgets('steht auf Englisch Englisch da', (tester) async {
       await pumpApp(tester, language: AppLanguage.en);
-      await tester.tap(tabLabel('Discover'));
-      await tester.pumpAndSettle();
+      await openDiscover(tester);
 
       expect(find.text('Choose a city'), findsOneWidget);
       expect(find.text('Topics'), findsOneWidget);
@@ -382,7 +398,7 @@ void main() {
       await pumpApp(tester);
       await openDiscover(tester);
 
-      await tester.tap(find.byKey(DiscoverPage.cityKey));
+      await tester.tap(find.byKey(DiscoverContentView.cityKey));
       await tester.pumpAndSettle();
 
       expect(find.byType(BottomSheet), findsOneWidget);
@@ -433,27 +449,28 @@ void main() {
       await pumpApp(tester);
       await openDiscover(tester);
 
-      // Nicht die Karte: Dort steht der Inhalt als Blatt (P173).
       await tester.tap(tabLabel('Profil'));
       await tester.pumpAndSettle();
       now = now.add(const Duration(minutes: 31));
-      await openDiscover(tester);
+      expect(store.read()!.number, 0);
+      await tester.tap(tabLabel('Karte'));
+      await tester.pumpAndSettle();
 
       expect(store.read()!.number, 1);
     });
 
-    testWidgets('mischt ein Zug von oben von Hand neu', (tester) async {
+    testWidgets('mischt die Vorlese-Aktion von Hand neu', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpApp(tester, size: const Size(390, 844));
-      await openDiscover(tester);
 
-      await tester.fling(
-        find.byKey(DiscoverPage.cityKey),
-        const Offset(0, 400),
-        1000,
+      tester.semantics.customAction(
+        find.semantics.byLabel('Stadt wählen'),
+        const CustomSemanticsAction(label: 'Neu mischen'),
       );
       await tester.pumpAndSettle();
 
       expect(store.read()!.number, 1);
+      semantics.dispose();
     });
 
     testWidgets('passt auf ein schmales Gerät mit großer Schrift', (
@@ -480,8 +497,16 @@ void main() {
     });
   });
 
-  test('die Seite geht nach dem Abräumen wieder auf', () {
-    expect(isRestoredPage(const DiscoverRoute().location), isTrue);
+  test('nach dem Abräumen geht die Karte auf, keine Seite darüber', () {
+    expect(isRestoredPage(const MapRoute().location), isTrue);
+    for (final String location in <String>[
+      const DiscoverStoryRoute(factId: 1).location,
+      const DiscoverTourRoute(id: 'river').location,
+      const DiscoverTopicRoute(id: 'beer').location,
+      const DiscoverDistrictRoute(id: 'giesing').location,
+    ]) {
+      expect(isRestoredPage(location), isFalse, reason: location);
+    }
   });
 
   test('der Beispielinhalt kommt nur mit dem Schalter', () async {

@@ -19,7 +19,7 @@ import 'package:fact_app/features/discovery/presentation/discovery_anchors.dart'
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Gibt [DiscoverSheet] die Stufe und denselben Inhalt wie dem Reiter.
+/// Gibt [DiscoverSheet] die Stufe und den Inhalt.
 class DiscoverSheetOnMap extends ConsumerWidget {
   /// Erzeugt es.
   const DiscoverSheetOnMap({super.key});
@@ -30,7 +30,7 @@ class DiscoverSheetOnMap extends ConsumerWidget {
     final City? city = ref.watch(currentCityProvider);
     final String language = ref.watch(appLanguageProvider).code;
     final SheetStage? visible = ref.watch(discoverSheetVisibleProvider);
-    // Ein verdeckter Reiter hält seine Ticker an.
+    // Unter einer Seite oder in einem anderen Reiter stehen die Ticker still.
     final bool isShown =
         TickerMode.valuesOf(context).enabled &&
         visible != null &&

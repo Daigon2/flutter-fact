@@ -51,18 +51,9 @@ class FloatingTabBar extends ConsumerWidget {
     required this.onSelected,
     this.marked = const <ShellTab>{},
     this.hints = const <ShellTab, String>{},
-    this.tabs = defaultTabs,
+    this.tabs = ShellTab.values,
     super.key,
   });
-
-  /// Die vier der PWA. „Entdecken“ (E20) stellt `AppShell` mit seinem Schalter
-  /// davor.
-  static const List<ShellTab> defaultTabs = <ShellTab>[
-    ShellTab.map,
-    ShellTab.collection,
-    ShellTab.challenges,
-    ShellTab.profile,
-  ];
 
   /// Mindestabstand der Leiste zum unteren Bildschirmrand.
   ///

@@ -23,8 +23,9 @@ import 'package:fact_app/features/discover_home/data/sample_discover_repository.
 import 'package:fact_app/features/discover_home/domain/discover_repository.dart';
 import 'package:fact_app/features/discover_home/domain/remix_rule.dart';
 import 'package:fact_app/features/discover_home/domain/sheet_rules.dart';
-import 'package:fact_app/features/discover_home/presentation/pages/discover_page.dart';
 import 'package:fact_app/features/discover_home/presentation/pages/discover_tour_page.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_content_view.dart';
+import 'package:fact_app/features/discover_home/presentation/widgets/discover_row.dart';
 import 'package:fact_app/features/discover_home/presentation/widgets/discover_sheet.dart';
 import 'package:fact_app/features/discovery/application/map_daily_providers.dart';
 import 'package:fact_app/features/discovery/presentation/fact_teaser_card.dart';
@@ -162,7 +163,7 @@ void main() {
       tester.element(find.byType(FactApp)),
     );
     if (!stays) {
-      container.read(appRouterProvider).go(const DiscoverRoute().location);
+      container.read(discoverSheetStageProvider.notifier).show(SheetStage.full);
       await tester.pumpAndSettle();
     }
     return container;
@@ -180,9 +181,10 @@ void main() {
     ProviderContainer container, [
     int id = 1,
   ]) async {
-    DiscoverStoryRoute(
-      factId: id,
-    ).push<void>(tester.element(find.byType(DiscoverPage))).ignore();
+    container
+        .read(appRouterProvider)
+        .push<void>(DiscoverStoryRoute(factId: id).location)
+        .ignore();
     await tester.pumpAndSettle();
   }
 
@@ -251,8 +253,10 @@ void main() {
       expect(host.intents, isNotEmpty);
     });
 
-    testWidgets('fliegt auch, wenn die Karte noch nie da war', (tester) async {
-      tester.platformDispatcher.defaultRouteNameTestValue = '/discover';
+    testWidgets('fliegt auch, wenn die Karte noch nie zu sehen war', (
+      tester,
+    ) async {
+      tester.platformDispatcher.defaultRouteNameTestValue = '/map/story/1';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       // Der echte Host: ohne Fläche lässt er jede Absicht fallen.
       final ProviderContainer container = await pumpApp(
@@ -260,8 +264,8 @@ void main() {
         stays: true,
         realHost: true,
       );
-      expect(find.byType(MapPage, skipOffstage: false), findsNothing);
-      await openStory(tester, container);
+      expect(find.byType(FactPage), findsOneWidget);
+      expect(find.byType(MapPage), findsNothing);
 
       await tester.tap(find.byKey(FactPage.collectButtonKey));
       await tester.pumpAndSettle();
@@ -276,17 +280,18 @@ void main() {
       expect(find.byType(FactTeaserCard), findsOneWidget);
     });
 
-    /// Kaltstart in „Entdecken“, dann „Hinlaufen“. Die Karte lebt noch nicht.
+    /// Kaltstart in der Geschichte, dann „Hinlaufen“. Die Karte lebt noch
+    /// nicht.
     Future<ProviderContainer> walkFromColdStart(WidgetTester tester) async {
-      tester.platformDispatcher.defaultRouteNameTestValue = '/discover';
+      tester.platformDispatcher.defaultRouteNameTestValue = '/map/story/1';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       final ProviderContainer container = await pumpApp(
         tester,
         stays: true,
         realHost: true,
       );
-      expect(find.byType(MapPage, skipOffstage: false), findsNothing);
-      await openStory(tester, container);
+      expect(find.byType(FactPage), findsOneWidget);
+      expect(find.byType(MapPage), findsNothing);
       await tester.tap(find.byKey(FactPage.collectButtonKey));
       await tester.pumpAndSettle();
       return container;
@@ -336,7 +341,9 @@ void main() {
       expect(container.read(discoverSheetStageProvider), SheetStage.full);
     });
 
-    testWidgets('der Reiter „Entdecken“ behält die Geschichte', (tester) async {
+    testWidgets('schließt die Geschichte, danach zeigt „Karte“ das Blatt', (
+      tester,
+    ) async {
       final ProviderContainer container = await pumpApp(tester);
       await openStory(tester, container);
       await tester.tap(find.byKey(FactPage.collectButtonKey));
@@ -345,15 +352,14 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(FloatingTabBar),
-          matching: find.text('Entdecken'),
+          matching: find.text('Karte'),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(path(container), '/discover/story/1');
-      await tester.tap(find.byKey(FactPage.backButtonKey));
-      await tester.pumpAndSettle();
-      expect(path(container), '/discover');
+      expect(path(container), '/map');
+      expect(find.byType(FactPage, skipOffstage: false), findsNothing);
+      expect(container.read(discoverSheetStageProvider), SheetStage.medium);
     });
 
     testWidgets('auf der Karte geöffnet schließt der Knopf wie bisher', (
@@ -410,7 +416,7 @@ void main() {
 
       container.read(appRouterProvider).pop();
       await tester.pumpAndSettle();
-      expect(path(container), '/discover/story/1');
+      expect(path(container), '/map/story/1');
     });
 
     testWidgets('gibt es nur die offene, fehlt der dritte Vorschlag', (
@@ -474,24 +480,53 @@ void main() {
     }
   });
 
+  testWidgets('Zurück führt ins Blatt, in dieselbe Höhe und Rollstelle', (
+    tester,
+  ) async {
+    final ProviderContainer container = await pumpApp(tester);
+    final Finder inSheet = find
+        .descendant(
+          of: find.byType(DiscoverSheet),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final Finder tile = find.byKey(DiscoverRow.tileKey('story-1'));
+    await tester.scrollUntilVisible(tile, 150, scrollable: inSheet);
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    double scrolled() => tester.state<ScrollableState>(inSheet).position.pixels;
+    final double before = scrolled();
+    expect(before, greaterThan(50));
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(path(container), '/map/story/1');
+    expect(find.byType(FactPage), findsOneWidget);
+    await tester.tap(find.byKey(FactPage.backButtonKey));
+    await tester.pumpAndSettle();
+
+    expect(path(container), '/map');
+    expect(container.read(discoverSheetStageProvider), SheetStage.full);
+    expect(scrolled(), before);
+    expect(tile.hitTestable(), findsOneWidget);
+  });
+
   group('die leere Geschichte des Tages', () {
-    testWidgets('führt aus „Weiterstöbern“ zurück nach „Entdecken“', (
-      tester,
-    ) async {
+    testWidgets('führt aus „Weiterstöbern“ zurück ins Blatt', (tester) async {
       final ProviderContainer container = await pumpApp(tester);
       await tester.scrollUntilVisible(
-        find.byKey(DiscoverPage.doorKey),
+        find.byKey(DiscoverContentView.doorKey),
         300,
         scrollable: find
             .descendant(
-              of: find.byType(DiscoverPage),
+              of: find.byType(DiscoverSheet),
               matching: find.byType(Scrollable),
             )
             .first,
       );
-      await tester.ensureVisible(find.byKey(DiscoverPage.doorKey));
+      await tester.ensureVisible(find.byKey(DiscoverContentView.doorKey));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(DiscoverPage.doorKey));
+      await tester.tap(find.byKey(DiscoverContentView.doorKey));
       await tester.pumpAndSettle();
       expect(find.byType(DailyPage), findsOneWidget);
       expect(find.text('Zurück zur Karte'), findsNothing);
@@ -500,7 +535,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(DailyPage), findsNothing);
-      expect(path(container), '/discover');
+      expect(path(container), '/map');
+      expect(container.read(discoverSheetStageProvider), SheetStage.full);
+      expect(
+        find.byKey(DiscoverContentView.doorKey).hitTestable(),
+        findsOneWidget,
+      );
     });
 
     testWidgets('heißt von der Karte aus weiter „Zurück zur Karte“', (

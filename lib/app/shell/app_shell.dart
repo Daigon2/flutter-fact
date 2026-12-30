@@ -84,7 +84,6 @@ class AppShell extends ConsumerWidget {
     // P157: ohne „Spielen“ fehlt der Reiter. Sein Zweig bleibt, deshalb gilt
     // `ShellTab.index` weiter als Nummer des Zweigs.
     final bool hasPlay = ref.watch(playIsOnProvider);
-    // E20: „Entdecken“ steht ganz links, sein Zweig liegt am Ende.
     final bool hasDiscover = ref
         .watch(newFeaturesProvider)
         .contains(NewFeature.discover);
@@ -121,11 +120,8 @@ class AppShell extends ConsumerWidget {
                     isAway: planning,
                     child: FloatingTabBar(
                       tabs: <ShellTab>[
-                        if (hasDiscover) ShellTab.discover,
                         for (final ShellTab tab in ShellTab.values)
-                          if (tab != ShellTab.discover &&
-                              (hasPlay || tab != ShellTab.challenges))
-                            tab,
+                          if (hasPlay || tab != ShellTab.challenges) tab,
                       ],
                       current: ShellTab.values[navigationShell.currentIndex],
                       onSelected: (ShellTab tab) => _select(ref, tab),
@@ -183,6 +179,12 @@ class AppShell extends ConsumerWidget {
     navigationShell.goBranch(ShellTab.map.index);
   }
 
+  /// Ob im Stapel von [tab] mehr liegt als seine Wurzel.
+  bool _isCovered(ShellTab tab) =>
+      navigationShell.route.branches[tab.index].navigatorKey.currentState
+          ?.canPop() ??
+      false;
+
   void _select(WidgetRef ref, ShellTab tab) {
     final bool reselect = tab.index == navigationShell.currentIndex;
     // `initialLocation: true` nur beim erneuten Tipp auf den aktiven Tab: dann
@@ -191,8 +193,10 @@ class AppShell extends ConsumerWidget {
     // Bedingung aus `architecture-overview.md` §11.
     navigationShell.goBranch(tab.index, initialLocation: reselect);
     // E24: der Tipp zeigt „Entdecken“ halb offen. Nur er: Zurück und ein Flug
-    // kommen nicht hier vorbei.
+    // kommen nicht hier vorbei. Liegt nach dem Wechsel noch eine Seite über der
+    // Karte, bleibt das Blatt darunter, wie es war: dorthin führt ihr Zurück.
     if (tab == ShellTab.map &&
+        (reselect || !_isCovered(tab)) &&
         ref.read(newFeaturesProvider).isOn(NewFeature.discover)) {
       ref.read(discoverSheetStageProvider.notifier).onMapTab();
     }

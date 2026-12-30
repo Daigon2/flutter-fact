@@ -89,8 +89,8 @@ class DiscoverMixNotifier extends Notifier<int> {
     return next.number;
   }
 
-  /// Wo der Inhalt gerade zu sehen ist. Reiter und Blatt stehen zugleich im
-  /// Baum und überlappen sich beim Überblenden, das ist ein Besuch.
+  /// Wo der Inhalt gerade zu sehen ist. Wird er neu aufgebaut, meldet sich der
+  /// neue, bevor der alte geht: das ist ein Besuch.
   final Set<Object> _viewers = <Object>{};
 
   /// Bei [viewer] ist der Inhalt zu sehen.

@@ -214,6 +214,8 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 - Why: whoever types a town into the search must see a picture of it, never an empty page.
 - Decide later, with D-08: one table for towns (name, position, picture address, author, licence, source) and where the
   picture files live. Claude prepares the data and a proposal first. Nothing to do yet.
+- Size, measured on 100 places on 30.12.2026: 14,651 places (10,743 municipalities, 3,908 city districts), one picture
+  each. About one in three shows the neighbouring place, so the row also needs its name and distance.
 
 ## D) Later (do not start now)
 
