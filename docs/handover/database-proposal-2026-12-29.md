@@ -201,6 +201,8 @@ addresses, so the app should take the address from the server and never build it
 
 ## 6. Quiz questions per story
 
+**On hold since 31.12.2026,** the owner is rethinking the riddles. Do not build, see D-11 in `dairen-todo.md`.
+
 **Purpose.** A question with three answers per story, serious stories included (decision E23), playable from the sofa, also by guests.
 
 **Reuse instead of new tables:** `app.puzzles` (has `fact_id`), `puzzle_versions` with `evaluation_type='choice'`,
@@ -235,6 +237,8 @@ Small places already have `sensitive`.
 
 ## 8. Riddle of the week
 
+**Dropped (E25, 29.12.2026).** Do not build. The text stays as a record.
+
 | Table | Columns |
 |---|---|
 | `app.weekly_riddles` | `week_start date` (Monday, check), `city_id null` (null = everywhere), `puzzle_id` fk puzzles, `unique nulls not distinct (week_start, city_id)` |
@@ -249,6 +253,8 @@ use the existing `puzzle_texts.photo_media_id`.
 **Open question.** One per city or one for all? **Recommendation:** one for all at launch.
 
 ## 9. City progress ("Munich 34 of 120")
+
+**On hold since 31.12.2026,** together with section 6.
 
 **Purpose.** Someone plays the riddles of a city from the sofa and sees how many are solved. Later idea from the call of
 29.12.2026: a city counts as passed once all its riddles are solved, shown as its own book next to the travel book. This is
