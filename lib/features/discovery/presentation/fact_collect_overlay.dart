@@ -1348,7 +1348,20 @@ class _FactCollectOverlayState extends ConsumerState<FactCollectOverlay> {
       left: _cardSides.left,
       right: _cardRightInset(safeBottom),
       bottom: mapCardBottom(safeBottom),
-      child: AnchorTarget(anchorId: DiscoveryAnchors.bottomCard, child: child),
+      // Zurück schließt erst die Karte. Ohne das verließe es nach „Hinlaufen“
+      // die App (P173).
+      child: AnchorTarget(
+        anchorId: DiscoveryAnchors.bottomCard,
+        child: PopScope<Object?>(
+          canPop: !widget.onlyWhenNeeded,
+          onPopInvokedWithResult: (bool didPop, _) {
+            if (!didPop) {
+              _collapseCard(near: near ? card.factId : null);
+            }
+          },
+          child: child,
+        ),
+      ),
     );
   }
 

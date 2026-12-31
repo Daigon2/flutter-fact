@@ -56,6 +56,7 @@ import 'package:fact_app/map/domain/map_position.dart';
 import 'package:fact_app/services/location/device_position.dart';
 import 'package:fact_app/services/location/location_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -95,11 +96,24 @@ void main() {
   late RecordingMapHost host;
   late StreamingFakeLocationService location;
   late ProviderContainer container;
+  final List<String> platformCalls = <String>[];
 
   setUp(() {
     host = RecordingMapHost();
     location = StreamingFakeLocationService();
+    platformCalls.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          platformCalls.add(call.method);
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
   });
+
+  bool leftTheApp() => platformCalls.contains('SystemNavigator.pop');
 
   tearDown(() => location.close());
 
@@ -298,6 +312,70 @@ void main() {
       expect(tester.getTopLeft(sheet).dy, top);
       expect(scrolled(tester), before);
       expect(container.read(discoverSheetStageProvider), SheetStage.full);
+    });
+
+    for (final SheetStage before in SheetStage.values) {
+      testWidgets('Zurück schließt erst sie, das Blatt kommt '
+          '${before.name} wieder', (tester) async {
+        await pumpApp(tester);
+        await show(tester, before);
+        await tapBalloon(tester);
+        expect(card, findsOneWidget);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+
+        expect(card, findsNothing);
+        expect(sheet, findsOneWidget);
+        expect(container.read(discoverSheetStageProvider), before);
+        expect(leftTheApp(), isFalse);
+      });
+    }
+
+    testWidgets('Zurück neben einer Geschichte: sie bleibt zu, das nächste '
+        'Zurück verlässt die App', (tester) async {
+      await pumpApp(tester, userAt: 20);
+      expect(card, findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await rest(tester);
+      expect(card, findsNothing);
+      expect(leftTheApp(), isFalse);
+
+      await locate(tester, 21);
+      expect(card, findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await rest(tester);
+      expect(leftTheApp(), isTrue);
+    });
+
+    testWidgets('Zurück nimmt auch den gezeigten Weg weg', (tester) async {
+      await pumpApp(tester);
+      await tapBalloon(tester);
+      container
+          .read(factWayProvider.notifier)
+          .show(FactWay(factId: '7', target: home, style: _style));
+      await rest(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(container.read(factWayProvider), isNull);
+      expect(sheet, findsOneWidget);
+      expect(leftTheApp(), isFalse);
+    });
+
+    testWidgets('ohne den Schalter verlässt Zurück die App wie bisher', (
+      tester,
+    ) async {
+      await pumpApp(tester, isOn: false);
+      await tapBalloon(tester);
+
+      await tester.binding.handlePopRoute();
+      await rest(tester);
+
+      expect(leftTheApp(), isTrue);
     });
 
     testWidgets('ohne Fakt in der Nähe liegt unten nur das Blatt', (

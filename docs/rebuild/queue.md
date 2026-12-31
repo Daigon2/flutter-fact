@@ -384,6 +384,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   weiter, hier bleiben Arten, Bedienung und Format. **Pausiert seit 30.12.2026:** Janek denkt die
   Rätsel grundsätzlich neu, aus Fakten abgeleitete wirken auf ihn oft zufällig. Die Fragerunde führt die
   Faktensitzung, bis dahin entstehen keine neuen Rätsel.
+  **Stand 31.12.2026, gemeldet aus der Fakten-Sitzung:** Janek trennt zwei Sorten. Stadträtsel für zu Hause hängen
+  nicht an den Fakten, Rätsel für die Schnitzeljagd hängen am Ort. Beide erst nach gründlicher Recherche. Die einfache
+  Ratefrage je Geschichte entsteht danach aus den fertigen Texten. Bis dahin hier nichts bauen, auch P175 wartet.
 - [ ] **P166 Persönlicher Stadtführer (Backlog, Janek am 27.12.2026).** Vorbild Routes: Neben den fertigen
   Hör-Touren erzählt die App zu einer selbst gebauten Route oder beim freien Gehen, erzeugt aus unseren geprüften
   Fakten und mit erzeugter Stimme. Nicht vor den Touren und der Meldung beim Vorbeilaufen. Vorher zu klären (J399):

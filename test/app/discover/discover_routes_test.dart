@@ -265,12 +265,13 @@ void main() {
   });
 
   group('von Android aufgehoben', () {
-    for (final String old in <String>[
-      '/discover',
-      '/discover/story/7',
-      '/map/tour/river',
+    for (final (String old, String now) in <(String, String)>[
+      ('/discover', '/map'),
+      ('/discover/story/7', '/map/story/7'),
+      ('/map/story/7', '/map/story/7'),
+      ('/map/tour/river', '/map'),
     ]) {
-      testWidgets('$old kommt als Karte wieder', (tester) async {
+      testWidgets('$old kommt als $now wieder', (tester) async {
         await pumpApp(tester);
         final RouteInformation kept = router().routeInformationParser
             .restoreRouteInformation(
@@ -292,7 +293,7 @@ void main() {
               tester.element(find.byType(MapPage)),
             );
 
-        expect(again.uri.path, '/map');
+        expect(again.uri.path, now);
         expect(again.isError, isFalse);
       });
     }

@@ -497,10 +497,14 @@ void main() {
     });
   });
 
-  test('nach dem Abräumen geht die Karte auf, keine Seite darüber', () {
+  test('nach dem Abräumen gehen Karte und Geschichte auf, sonst nichts', () {
     expect(isRestoredPage(const MapRoute().location), isTrue);
+    // Wer mitten im Lesen war, liest weiter, wie bei `/map/fact/1`.
+    expect(
+      isRestoredPage(const DiscoverStoryRoute(factId: 1).location),
+      isTrue,
+    );
     for (final String location in <String>[
-      const DiscoverStoryRoute(factId: 1).location,
       const DiscoverTourRoute(id: 'river').location,
       const DiscoverTopicRoute(id: 'beer').location,
       const DiscoverDistrictRoute(id: 'giesing').location,
