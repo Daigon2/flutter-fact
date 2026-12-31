@@ -128,7 +128,7 @@ Seite eines Reiters war das Wischen vom Rand bisher ganz aus, das volle Blatt br
 ### 30.12.2026 nachts, wer ein Ziel wählt, sieht die Karte (P173, S5; E25)
 
 Stadt gewählt oder „Hinlaufen“ getippt: Das Blatt wird klein, und die Karte fliegt hin, auch direkt nach dem Start.
-Aus 30 Münchner Texten sind 19 Rätsel geworden, Janek bewertet sie. Das Rätsel der Woche entfällt (E25).
+Aus 30 Münchner Texten sind 19 Rätsel geworden, Janek bewertet sie. Das Rätsel der Woche entfällt (E25). Neue Rätsel ruhen seit 31.12., bis Janek ihre Richtung festlegt (P178).
 **Überraschend:** Ein Neustart mitten im Schreiben hatte eine Testdatei in lauter Nullbytes verwandelt. Nach einem
 Abbruch also erst nachsehen, ob die zuletzt geschriebenen Dateien noch Inhalt haben.
 

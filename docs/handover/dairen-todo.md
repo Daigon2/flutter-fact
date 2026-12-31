@@ -80,6 +80,8 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 ### D-08 Small places and search
 - Why: people search for places, not only cities, and the map gets short entries for places.
 - Read: proposal sections 1 and 2.
+- New since 31.12.2026: every point is checked against OpenStreetMap. Only confirmed places may be shown (1,416 of 1,772 so
+  far). Import only those, or add a flag that the public read respects. Our local file marks them as `auf_karte`.
 - Do: answer D132 (own table recommended), create tables, RPCs, trigram indexes, batch import, pgTAP. Check the database size limit of the plan first.
 - Done: search finds "Muenchen" and "München"; area query uses the index as `anon`. Blocks: small places in the app, own tours with places (D-13).
 
@@ -97,7 +99,10 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 - Do: tables, bucket `published-audio`, upload function, chapter rules. Watch the free plan limits.
 - Done: one test track published and read through `public.tour_routes`. Blocks: audio in the app.
 
-### D-11 Quiz, riddle of the week, progress
+### D-11 Quiz and progress: ON HOLD, do not build yet
+- **On hold since 31.12.2026.** The riddle of the week is dropped for good (E25), skip proposal section 8. The owner now
+  separates two kinds: city riddles for home, not tied to a story, and riddles on site for the scavenger hunt. Both need
+  research first, so the tables will look different. We send a new proposal. The rest below is background only.
 - Why: riddles from the sofa are part of the launch, for guests too.
 - Read: proposal sections 6, 8, 9.
 - Do: quiz on the existing puzzle tables, guest reveal function, weekly riddle table, one small table for solved

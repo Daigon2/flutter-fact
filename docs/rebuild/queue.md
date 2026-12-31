@@ -292,6 +292,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
     Ereignisse, Unglücke ab 1997 erscheinen nicht. Die geänderten Aufträge sind erst an der nächsten Tranche
     erprobt. Der Filter lief nie über München: Dort stecken vier Ereignisse als Orte (E-1023), der Bestand hat
     1.055 statt 1.059 Orte. Zwei Umland-Orte sind noch nicht als ernst markiert.
+  **Seit 31.12.2026 (Janek):** Jeder Kartenpunkt wird doppelt geprüft, gegen OpenStreetMap. Wikidata und Artikel
+  zählen zusammen als eine Quelle. Stand: 1.416 von 1.772 bestätigt, nur die kommen auf die Karte.
 - [?] **P164 Entscheidungsgrundlage für den Aufbau** (J390, J394 bis J396). Der Aufbau ist entschieden (E20,
   Zwei Reiter), einzelne Fragen sind noch offen. Außerhalb von Git
   liegt eine Seite mit 25 Fragen, jede Möglichkeit als Handy-Ansicht aus der Skizze. Grundlage:
@@ -358,7 +360,8 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   (D132).
 - [ ] **P175 Rätsel vom Sofa (E23).** „Nur Rätsel“, eine Stadt durchspielen mit Fortschritt, im Reiter
   „Spielen“ (J406). Kein Rätsel der Woche (E25). Braucht die Rätsel aus P178.
-- [ ] **P176 Eine Stadt wünschen (E23).** Kleine Tabelle als Vorschlag an Dairen.
+- [?] **P176 Eine Stadt wünschen (E23).** Der Tabellenvorschlag liegt seit 29.12.2026 bei Dairen (D-12). Offen sind seine
+  Tabelle und eine Probe des Bildschirms für Janek, die mit S8 von P173 kommt.
 - [~] **P177 Ein Bild für jeden Ort in Deutschland (E24).** Wer einen Ort sucht, sieht oben ein Bild von ihm, nie eine
   leere Seite. Strecke: Liste aller Gemeinden, Foto suchen (Wahrzeichen, Altstadt, Ansicht; keine Wappen und Karten),
   Lizenz und Urheber festhalten, Motiv ansehen, Zweifelsfälle an Janek. Ohne gutes Foto ein ehrlich beschriftetes
