@@ -201,6 +201,8 @@ Nachgebessert am 31.12.2026, gefunden am Emulator:
 - Nach „Hinlaufen“ verließ Zurück die App, obwohl unten noch die Karte des Ortes stand. Jetzt schließt Zurück erst sie,
   samt gezeigtem Weg. Ohne den Schalter bleibt es, wie es war.
 - Räumt Android die App weg, geht eine offene Geschichte wieder auf, wie `/map/fact/…`. Tour, Thema und Viertel nicht.
+- Beides am 31.12.2026 am Emulator nachgeprüft, je einmal. Nach dem Neustart führt Zurück aus der Geschichte nach
+  „Entdecken“. Auf einem echten Handy noch nicht.
 
 **S8, Aussehen nach der Skizze. Hängt an Janek.** Pillenreihe, Kopf, große erste Karte, Knopf „Karte“, Maße,
 Zoomknöpfe, Kopfzeile der Karte, Ersatz fürs Neumischen. Rot: je Entscheidung ein Widget-Test, dazu Screenshots.
