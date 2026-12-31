@@ -193,8 +193,14 @@ Bekannt:
 - Von Hand neu mischen geht nur noch über die Vorlese-Aktion am Stadtnamen. Das Ziehen von oben hing am Reiter (J407).
 - „Hinlaufen“ schließt die Geschichte. Der Reiter hatte sie offen gehalten, auf der Karte liegt nichts mehr darunter.
 - Kommt jemand über einen Link auf eine Seite, lädt die Karte darunter schon mit, wie bei der Akte.
-- Nur mit Tests geprüft, nicht am Emulator und nicht am Gerät. Ob die echte Kartenfläche beim Öffnen und Schließen
-  einer Seite flackert, sieht kein Test: Er belegt nur, dass sie dieselbe bleibt und keinen Flug bekommt.
+- Am Emulator durchgespielt am 30.12.2026, ohne Flackern beim Öffnen und Schließen. Auf einem echten Handy noch nicht.
+  Einmal stand nach Zurück der Startbildschirm da, kurz bevor der ganze Emulator hing. Elf weitere Versuche blieben in
+  der App, die Ursache ist nicht belegt. Beim ersten Lauf auf einem Handy darauf achten.
+
+Nachgebessert am 31.12.2026, gefunden am Emulator:
+- Nach „Hinlaufen“ verließ Zurück die App, obwohl unten noch die Karte des Ortes stand. Jetzt schließt Zurück erst sie,
+  samt gezeigtem Weg. Ohne den Schalter bleibt es, wie es war.
+- Räumt Android die App weg, geht eine offene Geschichte wieder auf, wie `/map/fact/…`. Tour, Thema und Viertel nicht.
 
 **S8, Aussehen nach der Skizze. Hängt an Janek.** Pillenreihe, Kopf, große erste Karte, Knopf „Karte“, Maße,
 Zoomknöpfe, Kopfzeile der Karte, Ersatz fürs Neumischen. Rot: je Entscheidung ein Widget-Test, dazu Screenshots.

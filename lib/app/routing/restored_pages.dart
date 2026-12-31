@@ -35,7 +35,9 @@ bool isRestoredPage(String path) {
       path == const ProfileRoute().location ||
       path == const KioskRoute().location ||
       path == const SignupRoute().location ||
-      (parts.length == 3 && parts.first == 'map' && parts[1] == 'fact') ||
+      (parts.length == 3 &&
+          parts.first == 'map' &&
+          (parts[1] == 'fact' || parts[1] == 'story')) ||
       (parts.length == 3 && parts.first == 'puzzle');
 }
 

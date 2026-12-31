@@ -115,7 +115,7 @@ den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 ### 30.12.2026 abends, der Reiter „Entdecken“ ist weg (P173, S7; P177)
 
 Mit dem Schalter `discover` gibt es Entdecken nur noch als Blatt auf der Karte, alte Adressen leiten um. Für P177 haben
-jetzt 100 von 100 zufälligen Orten ein brauchbares Bild. **Überraschend:** Ein Test mit festem Startdatum las es mit der
+jetzt 100 von 100 zufälligen Orten ein brauchbares Bild. Zurück schließt nun auch die Karte eines Ortes. **Überraschend:** Ein Test mit festem Startdatum las es mit der
 echten Uhr und wurde am 30.12. um 11 Uhr von selbst rot, auch auf `main`. Wer ein Datum festlegt, legt auch die Uhr fest.
 **Als Nächstes:** Janeks Antworten auf der Seite „Acht Dinge“, davon hängt S8 ab (Aussehen, J407).
 
