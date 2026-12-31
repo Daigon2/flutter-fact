@@ -400,7 +400,16 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Kotlin-Codes am Release-Bau ablesen, Arbeitsspeicher mit Karte und 3D-Figur messen, sichtbar und in
   der Tasche. Auf dem Emulator vorab, gültig ist ein echtes Handy mit 4 GB. *Fertig, wenn* die Werte
   im Dokument stehen und unter den Grenzen liegen. **Stand 25.12.2026:** R8 steht fest in der Datei, ein
-  Test hält es fest. Beide Messungen fehlen noch.
+  Test hält es fest. **Gemessen am 31.12.2026:**
+  - Code: `flutter build apk --release --analyze-size` nennt für `classes.dex` gepackt rund 1 MB, das ganze APK für
+    arm64 hat 63 MB.
+  - Arbeitsspeicher am Emulator mit 4 GB, App und WebView zusammen (PSS und Swap), je einmal gemessen: nach dem Start
+    600 MB, nach viel Schieben auf der Karte 590, mit offener Geschichte 668, im Hintergrund 591, im Rundgang 663, dort
+    mit dunklem Bildschirm 647.
+  - Gemessen ist der Debug-Bau, weil der Release-Bau eine lokale Datenbank ohne https zu Recht ablehnt. Der Release-Bau
+    dürfte weniger brauchen, gemessen ist das nicht.
+  - Offen: ein echtes Handy mit 4 GB. Grafikspeicher und Bilder meldet der Emulator mit 0, die Grenze von 200 MB für
+    Bilder ist also ungeprüft.
 
 - [?] **P152 Nächtliche Sicherung der Datenbank** (J73). Skripte in `tool/backup/`, Anleitung
   `docs/operations/sicherung.md`. Verschlüsselt, eine halbe Sicherung endet mit Fehler, Zurückspielen lokal
