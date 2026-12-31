@@ -23,8 +23,8 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 - **Map first:** Discover is a sheet over the map, not its own tab. The app still shows a tab today, Claude changes that.
 - Places are searchable, not only cities. Any story or small place can go into an own tour.
 - First 30 Munich texts, then curated tours, 15 to 20 or more in the end. One continuous recording per tour.
-- Riddles from the sofa are part of the launch: question of the day, "only riddles", riddle of the week (form still open).
-- A quiz question for every story, serious ones too. The owner sorts out later.
+- Riddles from the sofa were planned for the launch. On hold since 31.12.2026, see D-11. The riddle of the week is dropped.
+- A quiz question for every story, serious ones too. It is written later, from the finished stories.
 - City wish is pulled forward. Small places pause until Munich is written.
 - Rally and scavenger hunt move to version 2.
 
