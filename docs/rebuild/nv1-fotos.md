@@ -682,6 +682,35 @@ Gebaut und lokal geprüft, noch nicht live: `p128-bilder-der-redaktion.md`. Die 
   Sprache, `FactMedia.textFor` wählt sie mit dem Rückfall von `Fact.contentFor`, und der Lesemodus zeigt und liest sie vor
   (behoben). Der Kopf der Akte nimmt sie seit dem 25.12.2026 ebenfalls.
 
+### Stand von F9 (23.12.2026)
+
+Als Vorschlag an Dairen gebaut, `p127-vorschlag-fotos.md`, Zweig `vorschlag/p127-fotos`. Nichts
+davon ist angenommen oder live. Seit dem 25.12.2026 passt er zu Kontolöschung und Redaktionsbildern, wie sie live sind. F6 bis F8 fehlen, der Vertrag dafür steht im Begleittext.
+
+**Anders als geplant:**
+
+- **Eigene Tabelle `submission_photos`** statt `media_assets`, und eigene Meldungen statt eines Ziels `photo` in
+  `content_reports`. An bestehenden Tabellen ändert sich nichts.
+- **Geprüft wird gleich nach dem Hochladen**, nicht erst nach der Freigabe. Die Person erfährt den Grund sofort. Damit
+  entfällt der Weg mit drei Fehlversuchen, D5 prüft jetzt nur noch, dass ohne Antwort nichts bestätigt wird.
+- **`approved` ist kein eigener Zustand** der Tabelle. Die App liest ihn, solange das Foto frei ist und die Geschichte nicht.
+- **Auch der Speicher der geprüften Fotos ist privat**, jede Anfrage fragt nach. Signierte Adressen gibt es nicht, sie
+  gälten nach einer Sperre weiter. Eine Größe statt zwei.
+- **Auch wer das Foto hochgeladen hat, liest den Eingang nicht.** Die Redaktion sieht das Foto erst, wenn es geprüft und
+  die Geschichte eingereicht ist.
+- **30 Tage an einem liegen gebliebenen Entwurf**, dann geht das Foto. Diese Frist stand nicht im Plan.
+- D9: Die Kontolöschung (P79) nimmt die Fotos mit, erst die Dateien, dann jeden Verweis auf die Person (E-980).
+
+**Befunde:**
+
+- **E-536** Lehnt der Speicher einen Upload von etwa 250 KB ab, hält er die Verbindung offen und antwortet auf ihr nicht mehr.
+  Die nächste Anfrage darüber wartet bis zur Zeitgrenze, lokal 60 Sekunden, auch die einer anderen Person. Ohne unseren
+  Code nachgemessen (storage 1.70.3). Die App lädt deshalb nie ohne gültige Reservierung hoch. Ob es im gehosteten
+  Projekt auch so ist, weiß niemand.
+- **E-537** `deleteUser` scheiterte für jedes Konto an `app.profiles` und weiteren Tabellen. Behoben mit P79.
+- **E-538** Im kostenlosen Tarif sperrt Supabase bei überschrittener Menge alle Dienste aller Projekte, also die ganze App
+  und nicht nur die Bilder. Vor den Nutzerfotos braucht es den bezahlten Tarif.
+
 ## 8. Selbst gegrillt
 
 - **Schummler: Ich lese die Lösung mit oder taste das Bild ab.** Die Fläche verlässt den Server erst nach dem Lösen.
