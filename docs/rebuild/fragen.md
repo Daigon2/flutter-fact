@@ -1384,6 +1384,14 @@ der Gegend“. Die Meldung beim Vorbeigehen kommt dann in einem größeren Umkre
 nur in Entdecken. (3) Weglassen. **Empfehlung:** 1, aber nur, wenn die Geschichte nichts zeigt, das man vor sich sehen
 müsste. Punkte, deren Stelle strittig ist, bleiben bis zur Klärung ohne Meldung.
 
+### J410 Suche und eigene Tour: vier Regeln (P174)
+Alles davon wird erst mit dem Suchfeld sichtbar, Janek entscheidet es am besten dort. (1) Dürfen Geschichten mit Titel in
+der Suche stehen? Die Startsuche des Rundgangs verbirgt sie (E-378), E22 will jede Geschichte wählbar. **Empfehlung:** ja,
+der Ort groß, der Titel klein darunter; geschlossene Halte einer fertigen Tour bleiben ohne Titel. (2) Halte in zwei
+Städten? **Empfehlung:** still eine Tour je Gegend, die Meldung nennt sie. (3) Rundweg oder Strecke? **Empfehlung:** vom
+ersten zum letzten Halt. (4) Darf schon Gesammeltes hinein, und reicht ein Halt? **Empfehlung:** beides ja, Coins gibt es
+dafür nicht noch einmal.
+
 ### J405 „Entdecken“, wenn echter Inhalt fehlt (P171)
 Sechs Annahmen, bis die ersten Geschichten in der Datenbank stehen: (1) Hat eine Stadt keine Geschichten oder sind
 alle eingesammelt, verschwindet „Zum Reinlesen“. Beispiele aus einer anderen Stadt erscheinen dort nicht. (2) Ist die

@@ -83,6 +83,10 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 - New since 31.12.2026: every point is checked against OpenStreetMap. Only confirmed places may be shown (1,416 of 1,772 so
   far). Import only those, or add a flag that the public read respects. Our local file marks them as `auf_karte`.
 - Do: answer D132 (own table recommended), create tables, RPCs, trigram indexes, batch import, pgTAP. Check the database size limit of the plan first.
+- New since 01.01.2027: the proposed `search_places` knows cities, stories and small places, but not the towns from D-34, and
+  it returns neither district nor picture, so the many places called "Neustadt" look the same. Recommended: decide D-08, D-34 and the
+  places outside a FACT city (D27, D36) together, one search over all. The examples in `docs/rebuild/p174-ortssuche.md`, section 2.2,
+  are the test list for app and server.
 - Done: search finds "Muenchen" and "München"; area query uses the index as `anon`. Blocks: small places in the app, own tours with places (D-13).
 
 ### D-09 Curated tours, themes, quarters

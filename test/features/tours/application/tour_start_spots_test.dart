@@ -38,9 +38,30 @@ void main() {
     final TourStartSpot spot = tourStartSpotOf('rom-petersplatz')!;
     expect(spot.nameIn('en'), 'St Peter’s Square');
     for (final String typed in <String>["st peter's", ' ST PETER’S ', '']) {
-      expect(spot.isNamedLike(typed, 'en'), isTrue, reason: typed);
+      expect(
+        tourStartSpotsNamedLike(<TourStartSpot>[spot], typed, 'en'),
+        <TourStartSpot>[spot],
+        reason: typed,
+      );
     }
-    expect(spot.isNamedLike('st paul', 'en'), isFalse);
+    expect(
+      tourStartSpotsNamedLike(<TourStartSpot>[spot], 'st paul', 'en'),
+      isEmpty,
+    );
+  });
+
+  test('P174 S1: die Suche verzeiht Umlaute und einen Tippfehler', () {
+    final List<TourStartSpot> munich = tourStartSpotsForCity(
+      const FactCity('München'),
+    );
+    List<String> found(String typed) => tourStartSpotsNamedLike(
+      munich,
+      typed,
+      'de',
+    ).map((TourStartSpot spot) => spot.nameIn('de')).toList();
+    expect(found('Isarthor'), <String>['Isartor']);
+    expect(found('isartor'), <String>['Isartor']);
+    expect(found(''), hasLength(munich.length));
   });
 
   test('als Startpunkt trägt er seine Kennung', () {

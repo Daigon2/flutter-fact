@@ -355,9 +355,10 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   `p173-karte-zuerst.md`. S1 (Inhalt vom Gerüst gelöst), S2 (Regel und Stufe) und S3 (Blatt auf der Karte) sind
   gebaut, S8 wartet auf Janeks Urteil zur Flutter-Probe (E24) und J407. *Fertig, wenn* der Reiter „Entdecken“
   weg ist und alle Wege aus P167 bis P172 vom Blatt aus gehen.
-- [ ] **P174 Orte suchen und eine eigene Tour bauen (E22).** Suche über Städte, Geschichten und kleine Orte. Eigene
-  Tour aus dem vorhandenen Rundgang, auch von zu Hause geplant. Wartet auf P173; kleine Orte brauchen eine Tabelle
-  (D132).
+- [~] **P174 Orte suchen und eine eigene Tour bauen (E22).** Suche über Städte, Geschichten und kleine Orte. Eigene
+  Tour aus dem vorhandenen Rundgang, auch von zu Hause geplant. Plan in elf Schritten: `p174-ortssuche.md`. **S1
+  gebaut am 01.01.2027:** Die Startsuche im Rundgang verzeiht Umlaute und Tippfehler. S2 bis S5 wären allein toter
+  Code und folgen nach Janeks Urteil zum Aussehen (J407, J410). Kleine Orte brauchen eine Tabelle (D132).
 - [ ] **P175 Rätsel vom Sofa (E23).** „Nur Rätsel“, eine Stadt durchspielen mit Fortschritt, im Reiter
   „Spielen“ (J406). Kein Rätsel der Woche (E25). Braucht die Rätsel aus P178.
 - [?] **P176 Eine Stadt wünschen (E23).** Der Tabellenvorschlag liegt seit 29.12.2026 bei Dairen (D-12). Offen sind seine
