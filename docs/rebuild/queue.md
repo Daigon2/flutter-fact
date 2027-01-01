@@ -380,6 +380,10 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   zuerst die Städte und die Stadtteile der Startstädte, Dörfer danach. Davor drei Änderungen an der Strecke: Stadtteile
   ohne eigenes Bild nehmen das ihrer Stadt und nicht das des nächsten Nachbarn, Bilder nur unter GFDL oder GPL fallen
   weg, und die Fotodaten ziehen aus einer Datei in eine kleine Datenbank.
+  **Stand 01.01.2027:** Die drei Änderungen sind gemacht. 600 von 2.148 Orten der ersten Portion (Städte und
+  Stadtteile) sind fertig, 599 mit Bild. Eine eigene Stichprobe von 48 ergab etwa 42 gute Bilder. Schwach ist, wenn
+  das Foto einen Ortsteil oder einen Zweckbau zeigt. Ab jetzt haben Stadtansicht, Markt und Altstadt Vorrang. Der Abruf
+  läuft allein, das Ansehen und Benoten nicht: Ganz ohne Augen trägt die Strecke noch nicht.
 - [~] **P178 Rätsel-Strecke (E24, E25, zu P175).** Aus jeder Geschichte das eine passende Rätsel, oder bewusst keins:
   Art wählen, schreiben, Foto suchen, Zweifler, Blindtest. *Fertig, wenn* sie nach München auch in Weimar ohne
   Nachhelfen trägt und Janek die Rätsel gern spielt. **Stand 29.12.2026:** Aus 30 Münchner Texten sind 19 Rätsel in acht

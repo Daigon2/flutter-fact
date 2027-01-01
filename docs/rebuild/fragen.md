@@ -1377,6 +1377,13 @@ Ein Tipp auf „Karte“ klappt Entdecken halb auf (E24). Während einer Tour w�
 **Empfehlung, so in der Probe:** Solange eine Tour oder ein Spaziergang läuft, bleibt das Blatt klein.
 **So gebaut (P173 S6),** Janek kann es ändern.
 
+### J409 Geschichten, deren genaue Stelle niemand kennt (Kartenpunkte)
+Bei manchen Münchner Geschichten ist nur die Gegend überliefert: eine Straße, eine Siedlung, die Festwiese. Ein Punkt
+auf der Karte behauptet aber „genau hier“. **Möglichkeiten:** (1) Ungefährer Punkt, und die Geschichte sagt „hier in
+der Gegend“. Die Meldung beim Vorbeigehen kommt dann in einem größeren Umkreis. (2) Kein Punkt, die Geschichte steht
+nur in Entdecken. (3) Weglassen. **Empfehlung:** 1, aber nur, wenn die Geschichte nichts zeigt, das man vor sich sehen
+müsste. Punkte, deren Stelle strittig ist, bleiben bis zur Klärung ohne Meldung.
+
 ### J405 „Entdecken“, wenn echter Inhalt fehlt (P171)
 Sechs Annahmen, bis die ersten Geschichten in der Datenbank stehen: (1) Hat eine Stadt keine Geschichten oder sind
 alle eingesammelt, verschwindet „Zum Reinlesen“. Beispiele aus einer anderen Stadt erscheinen dort nicht. (2) Ist die
