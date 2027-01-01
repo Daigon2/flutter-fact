@@ -218,14 +218,12 @@ class _TourStartSearchState extends ConsumerState<TourStartSearch> {
     setState(() {});
   }
 
-  /// Die bekannten Orte, deren Name den Text enthält.
-  List<TourStartSpot> _spots(String language) {
-    return ref
-        .watch(tourSpotsProvider)
-        .where((TourStartSpot spot) => spot.isNamedLike(_text.text, language))
-        .take(TourStartSearch.most)
-        .toList();
-  }
+  /// Die bekannten Orte, deren Name zum Text passt.
+  List<TourStartSpot> _spots(String language) => tourStartSpotsNamedLike(
+    ref.watch(tourSpotsProvider),
+    _text.text,
+    language,
+  ).take(TourStartSearch.most).toList();
 
   @override
   Widget build(BuildContext context) {

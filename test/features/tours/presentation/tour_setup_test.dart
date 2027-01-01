@@ -385,6 +385,16 @@ void main() {
       expect(find.text('Wie viel Zeit hast du?'), findsOneWidget);
     });
 
+    testWidgets('P174 S1: ein Tippfehler findet den Ort, auch ohne Netz', (
+      tester,
+    ) async {
+      await open(tester);
+      await type(tester, 'Marenplatz');
+      expect(find.text('Marienplatz'), findsOneWidget);
+      await tapText(tester, 'Marienplatz');
+      expect(find.text('Wie viel Zeit hast du?'), findsOneWidget);
+    });
+
     testWidgets('eine Adresse wird der Start und behält ihren Namen', (
       tester,
     ) async {

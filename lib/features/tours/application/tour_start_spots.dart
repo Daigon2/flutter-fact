@@ -7,6 +7,7 @@
 library;
 
 import 'package:fact_app/core/localization/apostrophe.dart';
+import 'package:fact_app/core/localization/search_text.dart';
 import 'package:fact_app/features/facts/domain/value_objects/fact_city.dart';
 import 'package:fact_app/features/tours/application/generated/tour_starts.g.dart';
 import 'package:fact_app/features/tours/domain/value_objects/tour_start.dart';
@@ -26,12 +27,6 @@ final class TourStartSpot {
     languageCode == 'de' ? _record.nameDe : _record.nameEn,
   );
 
-  /// Ob [typed] irgendwo im Namen steht. Groß und Klein zählen nicht, und
-  /// welcher Apostroph auf der Tastatur lag, auch nicht.
-  bool isNamedLike(String typed, String languageCode) => nameIn(
-    languageCode,
-  ).toLowerCase().contains(withCurlyApostrophes(typed).trim().toLowerCase());
-
   /// Der Ort als Startpunkt.
   TourStart get start => TourStart(
     latitude: _record.latitude,
@@ -44,6 +39,18 @@ final class TourStartSpot {
 /// Die Startpunkte von [city] in der Reihenfolge der Quelle, leer ohne Liste.
 List<TourStartSpot> tourStartSpotsForCity(FactCity city) =>
     _spotsBySlug[city.slug] ?? const <TourStartSpot>[];
+
+/// Die [spots], deren Name in [languageCode] zu [typed] passt, das Beste
+/// zuerst (P174 S1). Ohne Text sind es alle.
+List<TourStartSpot> tourStartSpotsNamedLike(
+  Iterable<TourStartSpot> spots,
+  String typed,
+  String languageCode,
+) => searchByName(
+  spots,
+  typed,
+  nameOf: (TourStartSpot spot) => spot.nameIn(languageCode),
+);
 
 /// Der Startpunkt mit dieser Kennung, `null` wenn es ihn nicht mehr gibt.
 TourStartSpot? tourStartSpotOf(String id) {

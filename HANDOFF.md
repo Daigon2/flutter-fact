@@ -16,7 +16,7 @@ steht in den Dokumenten der Tabelle.
 
 ## Stand
 
-**Zuletzt aktualisiert:** 30.12.2026 abends (E22 bis E25, P173 S1 bis S7, P177), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
+**Zuletzt aktualisiert:** 01.01.2027 (P174 S1), 30.12.2026 abends (E22 bis E25, P173 S1 bis S7, P177), 29.12.2026 (P169 bis P172), davor 28.12.2026 nachts (P168), 27.12.2026 nachts (P167, E21), 27.12.2026 abends (E20), 27.12.2026 (P164), 26.12.2026 nachmittags (P159, P163), nach P158, P157, P22 bis P24, P54, P56 bis P58, P17 bis P21b, P25, P59, dem Abgleich P55, P60 bis P66, P44a bis P44d, P67 bis P75, P77, P81 bis P101, P103, P104, P107 bis P120, P122 bis P124, P128, P131, P132, P41, Go-live-Plan P80, P133 S1 bis S3, P134, P141, P142, P144.
 
 - **35 von 50 Schritten** stehen auf `[x]`: 1 bis 22, 25 bis 27, 31, 33 bis 37,
   39 und 45 bis 47. Davon sind **20, 22 und 31 nur lokal fertig.**
@@ -112,6 +112,12 @@ Die letzten fünf Einträge, neueste zuerst. Wer einen neuen einträgt, streicht
 den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 `docs/protocol/2026-08-bis-12.md`, neuere werden dort angehängt.
 
+### 01.01.2027, die Suche verzeiht Tippfehler (P174, S1; P177)
+
+„Muenchen“, „Munchen“ und „Isarthor“ finden jetzt, was gemeint ist, vorerst in der Startsuche des Rundgangs. Der Plan für
+Suche und eigene Tour steht in `docs/rebuild/p174-ortssuche.md`. **Überraschend:** Ein geplanter Rundgang verfällt nach 24
+Stunden, von zu Hause planen braucht also einen eigenen Speicher. **Als Nächstes:** Janeks Antworten (J407, J409, J410).
+
 ### 30.12.2026 abends, der Reiter „Entdecken“ ist weg (P173, S7; P177)
 
 Mit dem Schalter `discover` gibt es Entdecken nur noch als Blatt auf der Karte, alte Adressen leiten um. Für P177 haben
@@ -137,10 +143,3 @@ Abbruch also erst nachsehen, ob die zuletzt geschriebenen Dateien noch Inhalt ha
 Tippt jemand einen Ballon an, sammelt er ein oder plant er einen Weg, macht das Blatt Platz und kommt danach in alter
 Höhe zurück. Die Karte „Heute“ und die Pille entfallen mit dem Schalter. **Überraschend:** Neben einer Geschichte
 ließ sich die Karte zum Einsammeln nie schließen, „Entdecken“ wäre dort unerreichbar gewesen. Kein Test fragte danach.
-
-### 29.12.2026 nachts, das Blatt liegt auf der Karte (P173, S3; E24)
-
-Hinter `discover` liegt Entdecken jetzt als Blatt in drei Höhen über der Karte. Janek hat dazu genau gesagt, wie es sich
-verhalten soll (E24). Neu sind P177 (ein Bild für jeden Ort) und P178 (Rätsel-Strecke). **Überraschend:** Die Gesten,
-vor denen der Plan warnte, hielten am Emulator auf Anhieb. Dafür schaut in „mittel“ von der Figur nur noch der Hut
-heraus, das sieht kein Test.
