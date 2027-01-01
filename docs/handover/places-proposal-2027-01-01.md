@@ -178,8 +178,8 @@ So the function must be `security definer`: under RLS Postgres really skips the 
 
 "Neustadt" has 46 hits, so `has_more` matters and the app should say "type more".
 
-**Language.** Town names match in every language, stories and small places only in `p_language`. Our list has German names only:
-"Cologne" finds nothing and "Munich" works only through `city_texts`. English names must be added before English users get this. County names stay German, a wording question for the owner.
+**Language.** Town names match in every language, stories and small places only in `p_language`. Only seven German towns
+really have an English name of their own (Cologne, Munich, Nuremberg, Hanover, Brunswick, Hamelin, Constance), they are in our data for `locality_names`. County names stay German, a wording question for the owner.
 
 **Limits for `anon`.** `p_limit` is cut to 20. No free text search in story bodies. Call it with POST, so the typed text is not part of
 a web address. The app waits 400 ms after the last letter, as in the address search. There is no rate limit per person in this repository today.
@@ -234,10 +234,12 @@ Commands for `editor` and `admin`, with receipt and audit row like all editor co
 
 - **Repeat is safe:** about 30 calls for all towns. Picture files go one by one through `editor-pictures`. The operation id is derived from the file name, and always the same account imports, because receipts belong to one account (`account_deletion:123`).
 - **Flags to respect:** small places only with the map flag set (1,416 of 1,772), without the four event entries in the Munich set (E-1023). Pictures only with an explicit approval, which the data does not contain yet (decision 8).
-- **Clean up first, in our data (Claude's job):**
-  - 1,897 names carry an addition in brackets, many from article titles, like "Schlier (Gemeinde)". Some are real, like "Frankfurt (Oder)".
-  - 155 districts repeat their town, like "Frankfurt-Gallus".
-  - 43 groups of districts share name and town, like Harburg in Hamburg, which is a borough and a district. The list does not say which is which, hence `kind = 'borough'`.
+- **Names, cleaned on 01.01.2027 (Claude):**
+  - 1,671 additions from article titles are gone, like "Schlier (Gemeinde)". Where the addition belongs to the name it stays, like "Frankfurt (Oder)".
+  - After that only two towns look the same with their county: both are called Neuenkirchen, in Vorpommern-Greifswald. They need their own addition.
+  - 52 districts are listed twice in their town, like Harburg in Hamburg, which is a borough and a district. They are marked and stay out of the first import.
+  - 155 districts repeat their town, like "Frankfurt-Gallus". The name stays, the app leaves out the addition.
+- **Still open in our data (Claude's job):**
   - Districts have no region, it comes from the town. A borrowed picture names its place only by name, we add the key.
   - Town points have no check flag. Two districts lie more than 30 km from their town: Neuwerk (Hamburg) is right, "Waldniel" under Düsseldorf looks wrong.
 - **Remove everything:** withdraw the pictures (files go, and the rows stay as `blocked`, because a frozen picture can not be deleted, `editorial_pictures:124`), clear `cities.locality_id`, run `remove_import` per batch, small places first. Then the tables can be dropped.
