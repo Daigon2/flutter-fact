@@ -163,6 +163,10 @@ do $$ begin
   perform public.set_saved((select fact from pg_temp.spiel where slug = 'echtstadt' and n = 2), true, gen_random_uuid());
   perform pg_temp.login(current_setting('t.bert')::uuid);
   perform public.set_account_preferences('en', current_setting('t.echt')::uuid, 1, gen_random_uuid());
+  -- Kommentare (P129f): Anna hat einen Namen, und was sie schreibt, steht gleich da.
+  perform pg_temp.login(current_setting('t.anna')::uuid);
+  perform public.set_username('p45_anna', 1, gen_random_uuid());
+  update private.comment_settings set comments_enabled = true, likes_enabled = true, review_mode = 'none';
 end $$;
 select is(pg_temp.stand('anna'), '30/30/10/10/10/10', 'Ausgangslage: Anna hat in der echten Stadt 30 Münzen übrig');
 
@@ -224,6 +228,8 @@ do $$ declare v_kauf bigint; begin
   perform pg_temp.solve('anna', 'teststadt-goettingen', 3, false);
   perform pg_temp.hint('anna', 'teststadt-goettingen', 3, 1, 0); perform pg_temp.hint('anna', 'teststadt-goettingen', 3, 2, 30);
   perform pg_temp.hint('anna', 'teststadt-goettingen', 4, 1, 0); perform pg_temp.hint('anna', 'teststadt-goettingen', 4, 2, 30);
+  perform public.post_comment((select fact from pg_temp.spiel where slug = 'teststadt-goettingen' and n = 1), 'Da war ich', 'de', gen_random_uuid());
+  perform public.set_fact_like((select fact from pg_temp.spiel where slug = 'teststadt-goettingen' and n = 1), true, gen_random_uuid());
   -- Einer davon wurde ihr erstattet.
   select max(wallet_entry_id) into v_kauf from app.puzzle_hint_purchases where user_id = current_setting('t.anna')::uuid;
   insert into private.wallet_entries (user_id, kind, source_key, coin_delta, reversal_of, reason) values (current_setting('t.anna')::uuid, 'refund', 'p45-storno', 30, v_kauf, 'Test');
@@ -233,7 +239,7 @@ do $$ declare v_kauf bigint; begin
   perform pg_temp.hint('emil', 'teststadt-goettingen', 3, 1, 0); perform pg_temp.hint('emil', 'teststadt-goettingen', 3, 2, 30);
 end $$;
 set constraints all immediate; set constraints all deferred;
-select is(pg_temp.stand('anna'), '120/120/30/30/30/30', 'Anna hat in der Teststadt verdient und ausgegeben');
+select is(pg_temp.stand('anna'), '122/122/30/30/30/30', 'Anna hat in der Teststadt verdient und ausgegeben');
 -- Eine Medaille, die nur aus der Teststadt stammt (P23). Von Hand gesetzt, fünf
 -- Rätsel ohne große Hinweise würden den Test nur länger machen. Ohne die Teststadt
 -- hat Anna drei solche Rätsel, die Medaille muss beim Entfernen also gehen.

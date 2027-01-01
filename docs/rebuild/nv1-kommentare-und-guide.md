@@ -1,8 +1,8 @@
 # Kommentare, Herzen und Fragen zum Ort (P129, P130)
 
 Stand 23.12.2026, am selben Tag von außen nachgeprüft. Die App-Seite der Kommentare (P129a bis P129e) ist gebaut, hinter dem
-Schalter `comments`: was steht und was beim Bauen anders wurde, sagt Abschnitt 10. Migration und Ortsfragen fehlen noch. Pfade
-mit `pwa:` meinen `02_Frontend/app/` im Lese-Repo. Fälle, Tests und Texte in beiden Sprachen: `nv1-kommentare-faelle.md`.
+Schalter `comments`: was steht und was beim Bauen anders wurde, sagt Abschnitt 10. Die Migration ist ein Vorschlag, den Dairen
+noch nicht angenommen hat (`p129f-vorschlag-kommentare.md`), die Ortsfragen fehlen. Pfade mit `pwa:` meinen `02_Frontend/app/` im Lese-Repo. Fälle, Tests und Texte in beiden Sprachen: `nv1-kommentare-faelle.md`.
 
 Zwei Verwechslungen vorweg. `p25-kommentare.md` handelt von Kommentaren im Quellcode und hilft hier nicht. Und was der Bauplan
 „KI-Guide“ oder „Frag Claude“ nennt, heißt im Prototyp seit Oktober „Erfahre mehr über diesen Ort“. Weil „Audio-Guide“ in der
@@ -619,8 +619,8 @@ KI- und Nutzerinhalten. Zu Art. 50 der KI-Verordnung nur Kanzleitexte, der Geset
 
 Alles hinter `NEW_FEATURES=comments`. Ist der Schalter aus, gibt es keinen Knopf, keine der beiden Seiten und keine Anfrage
 (`test/app/comments/comments_wiring_test.dart`, gegen die ganze App). Der Fake hält den Vertrag aus Abschnitt 4 und 5;
-`test/features/comments/comment_contract.dart` ist so geschrieben, dass P129g denselben Satz gegen den lokalen Stapel laufen
-lässt. Der Supabase-Adapter ist da und gegen erfundene Antworten geprüft, gegen einen echten Server noch nie.
+`test/features/comments/comment_contract.dart` läuft seit P129g genauso gegen die lokale Supabase
+(`test/server_contract/comments_contract.dart`, Gate 5e).
 
 **Formen, auf die sich der Adapter verlässt.** Für P129f genauso bauen oder hier ändern:
 
@@ -649,9 +649,28 @@ lässt. Der Supabase-Adapter ist da und gegen erfundene Antworten geprüft, gege
 | Kommentar unter einer archivierten Geschichte | ohne angefangenen Text fehlt das Feld ganz, mit einem steht er gesperrt da | |
 | Satz beim Blockieren | nennt Kommentare nur, wenn der Schalter an ist | in Version 1 gibt es keine |
 
-**Was fehlt, bis es an gehen kann:** die Migration (P129f, D48), der Vertragssatz gegen den lokalen Stapel und die Rechtstexte
-(P129g), die vier Punkte „Von Hand“ aus `nv1-kommentare-faelle.md`, und J153 und J154. Dazu ein Satz bei der Registrierung:
-unter dem Namensfeld steht „Sichtbar in der Rangliste“, mit Kommentaren steht der Name auch dort.
+**Der Server (P129f, P129g), Vorschlag vom 23.12.2026.** `20261223120000_comments.sql` liegt nur im Zweig, für Dairen erklärt in
+`p129f-vorschlag-kommentare.md`. Nach dem Einspielen ist beides aus. Anders als in Abschnitt 5:
+
+| Plan | Gebaut | Warum |
+|---|---|---|
+| `decided_at`, `decided_by` | fehlen | `private.audit_log` weiß beides, und es bleibt ein Verweis weniger auf ein Konto |
+| Grenzen in `comment_settings` | feste Werte in den Funktionen | wie die zehn Meldungen am Tag. Einstellbar ist nur, was J153 und J154 entscheiden |
+| `match` in der Wortliste | `is_prefix` | zwei Werte |
+| `player_handle` beim Lesen | fehlt | die App liest es nicht, melden und blockieren gehen über den Kommentar |
+| ab `closed_at` fehlen die Kommentare | `erase_account_comments` löscht sie, P105 ruft es schon beim Schließen | sonst brauchte jede Abfrage einen Filter auf ein Feld, das es noch nicht gibt (D54) |
+
+**Dabei gefunden:**
+
+| Nr. | Fund | Beleg | Stand |
+|---|---|---|---|
+| E-485 | **Zwei Meldungen im selben Moment kamen über die Grenze.** `report_content` zählte ohne Sperre je Konto, `block_user` ist genauso gebaut. | zwei Verbindungen, 11 Meldungen statt 10; bei `block_user` nur gelesen | im Vorschlag behoben |
+| E-486 | **Ein falsches Limit hieß in der App „gibt es nicht mehr“.** Der Adapter las jedes `22023` der ersten Seite als verschwundene Geschichte. Gefunden, als der Vertrag zum ersten Mal gegen den Server lief. | Gate 5e | behoben |
+| E-487 | **Ohne Konto kam „nicht erlaubt“ statt „Konto nötig“.** PostgREST lehnt schon den Aufruf ab, und das ohne den Namen aus der Migration. | Gate 5e | behoben |
+| E-488 | **„Blockierte“ im Profil zeigt auch einen gesperrten Namen.** `get_my_blocks` prüft die Verbotsliste nicht. Wer eine Person mit „Name ausgeblendet“ blockiert, liest ihren Namen danach dort. | lokal ausprobiert | offen, betrifft P84 |
+
+**Was fehlt, bis es an gehen kann:** Dairens Ja zur Migration (D48, D53, D54), die Rechtstexte (P129g), die vier Punkte
+„Von Hand“ aus `nv1-kommentare-faelle.md`, und J153 und J154. Dazu ein Satz bei der Registrierung: unter dem Namensfeld steht „Sichtbar in der Rangliste“, mit Kommentaren steht der Name auch dort.
 
 ## 11. Ortsfragen: was gebaut ist (P130a und P130b, 23.12.2026)
 
