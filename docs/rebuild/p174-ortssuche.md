@@ -48,11 +48,14 @@ In die Tour passt nur, was einen genauen Punkt hat. Eine ganze Stadt ist kein Ha
 - **Tippfehler** erst ab fünf Zeichen: ein Fehler, ab neun Zeichen zwei. Vertauschte Nachbarn zählen als einer.
   „Regensbrug“ findet Regensburg, „Nürmberg“ Nürnberg. Bei „Ulm“ wird nicht geraten.
 - **Verzeihen nur, wenn nötig.** Gibt es einen genauen Treffer oder Wortanfang, bleiben die ungenauen weg.
+- **Mindestens ein Wort muss den Namen treffen,** nicht nur den Zusatz. Sonst bringt „München“ über hundert Orte, weil auch
+  „Landkreis München“ passt.
 
 ### 2.3 Reihenfolge
 
 1. Name genau getroffen, dann Anfang des Namens, dann Anfang eines anderen Wortes, dann mit Tippfehler.
-2. Bei gleicher Güte: Stadt mit Geschichten, Ortsteil mit Geschichten, Ort ohne Geschichten, Geschichte, kleiner Ort.
+2. Bei gleicher Güte: Stadt mit Geschichten, Ortsteil mit Geschichten, Ort ohne Geschichten, Geschichte, kleiner Ort. Unter
+   den Orten ohne Geschichten kommen Gemeinden vor Ortsteilen: „Frankfurt“ trifft 49-mal, davon 47 Ortsteile.
 3. Danach die Entfernung zur **Mitte der Karte**, nie zum eigenen Standort.
 
 Trifft die Eingabe nur den Titel einer Geschichte, steht sie hinter allen Namen. Höchstens drei Geschichten stehen sofort
@@ -215,7 +218,8 @@ Die Fragen 1 bis 4 stehen gesammelt als J410 in `fragen.md`.
    die 14.651 Orte aus P177 noch Landkreis oder Bild. Ohne Landkreis lässt sich „Neustadt“ nicht unterscheiden. Empfehlung:
    D-08 und D-34 zusammen entscheiden, eine Suche über alles, mit Zusatz, Bild und Nachweis in der Antwort.
 7. **Drei Modelle für „Ort“ liegen nebeneinander:** P106 (`app.cities` mit `kind`), `small_places` und die Ortstabelle aus D-34.
-   Empfehlung: eine Entscheidung für alle drei, bevor das erste live geht.
+   Empfehlung: eine Entscheidung für alle drei, bevor das erste live geht. Der Vorschlag dazu, auch für Frage 6, liegt in
+   `docs/handover/places-proposal-2027-01-01.md`.
 8. **Mindestlänge:** der Datenbankvorschlag nennt zwei Zeichen, Adresssuche und Function drei. Empfehlung: der Server ab drei,
    ein und zwei Zeichen beantwortet das Handy. Die Beispiele aus 2.2 gelten als Prüfliste für beide Seiten.
 

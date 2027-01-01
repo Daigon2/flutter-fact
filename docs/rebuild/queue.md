@@ -385,6 +385,9 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   Stadtteile) sind fertig, 599 mit Bild. Eine eigene Stichprobe von 48 ergab etwa 42 gute Bilder. Schwach ist, wenn
   das Foto einen Ortsteil oder einen Zweckbau zeigt. Ab jetzt haben Stadtansicht, Markt und Altstadt Vorrang. Der Abruf
   läuft allein, das Ansehen und Benoten nicht: Ganz ohne Augen trägt die Strecke noch nicht.
+  **Vorschlag für die Datenbank** liegt bei Dairen (`docs/handover/places-proposal-2027-01-01.md`, D-08 und D-34). Vor dem
+  Einspielen fehlen noch: saubere Namen (1.897 mit Klammern, 155 doppeln ihre Stadt), englische Namen, der Lizenzlink,
+  ein Satz zur Änderung und ein Alternativtext je Bild, der Schlüssel des geliehenen Orts und Janeks Blick auf Stichproben.
 - [~] **P178 Rätsel-Strecke (E24, E25, zu P175).** Aus jeder Geschichte das eine passende Rätsel, oder bewusst keins:
   Art wählen, schreiben, Foto suchen, Zweifler, Blindtest. *Fertig, wenn* sie nach München auch in Weimar ohne
   Nachhelfen trägt und Janek die Rätsel gern spielt. **Stand 29.12.2026:** Aus 30 Münchner Texten sind 19 Rätsel in acht

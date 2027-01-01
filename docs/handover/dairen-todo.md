@@ -83,10 +83,9 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 - New since 31.12.2026: every point is checked against OpenStreetMap. Only confirmed places may be shown (1,416 of 1,772 so
   far). Import only those, or add a flag that the public read respects. Our local file marks them as `auf_karte`.
 - Do: answer D132 (own table recommended), create tables, RPCs, trigram indexes, batch import, pgTAP. Check the database size limit of the plan first.
-- New since 01.01.2027: the proposed `search_places` knows cities, stories and small places, but not the towns from D-34, and
-  it returns neither district nor picture, so the many places called "Neustadt" look the same. Recommended: decide D-08, D-34 and the
-  places outside a FACT city (D27, D36) together, one search over all. The examples in `docs/rebuild/p174-ortssuche.md`, section 2.2,
-  are the test list for app and server.
+- **New since 01.01.2027, read this first:** `places-proposal-2027-01-01.md` joins D-08, D-34 and the places outside a FACT city
+  (D27, D36) into one model and one search. It replaces section 2 of the December proposal. Nine decisions, each with a
+  recommendation; answer them with yes or no, then start with its step 1. The search was measured in a local Postgres.
 - Done: search finds "Muenchen" and "München"; area query uses the index as `anon`. Blocks: small places in the app, own tours with places (D-13).
 
 ### D-09 Curated tours, themes, quarters
@@ -221,9 +220,9 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 
 ### D-34 A picture for every town in Germany (P177)
 - Why: whoever types a town into the search must see a picture of it, never an empty page.
-- Decide later, with D-08: one table for towns (name, position, picture address, author, licence, source) and where the
-  picture files live. Claude prepares the data and a proposal first. Nothing to do yet.
-- Size, measured on 100 places on 30.12.2026: 14,651 places (10,743 municipalities, 3,908 city districts), one picture
+- Do: answer decisions 6 to 8 in `places-proposal-2027-01-01.md`, together with D-08. Pictures can follow later, towns and
+  search do not wait for them. Claude prepares the data.
+- Size, measured on 100 places on 30.12.2026: 14,666 places (municipalities and city districts), one picture
   each. About one in three shows the neighbouring place, so the row also needs its name and distance.
 
 ## D) Later (do not start now)

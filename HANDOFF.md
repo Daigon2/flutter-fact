@@ -116,7 +116,9 @@ den ältesten; die vollständigen Einträge bis zum 04.09.2026 stehen im Archiv
 
 „Muenchen“, „Munchen“ und „Isarthor“ finden jetzt, was gemeint ist, vorerst in der Startsuche des Rundgangs. Der Plan für
 Suche und eigene Tour steht in `docs/rebuild/p174-ortssuche.md`. **Überraschend:** Ein geplanter Rundgang verfällt nach 24
-Stunden, von zu Hause planen braucht also einen eigenen Speicher. **Als Nächstes:** Janeks Antworten (J407, J409, J410).
+Stunden, von zu Hause planen braucht also einen eigenen Speicher. Für Dairen liegt ein gemeinsamer Vorschlag für Orte, Bilder
+und Suche bereit (`docs/handover/places-proposal-2027-01-01.md`). Direkt als Gast gelesen bräuchte die Suche dort 36 Sekunden,
+über eine eigene Funktion 6 bis 40 Millisekunden. **Als Nächstes:** Janeks Antworten (J407, J409, J410).
 
 ### 30.12.2026 abends, der Reiter „Entdecken“ ist weg (P173, S7; P177)
 
