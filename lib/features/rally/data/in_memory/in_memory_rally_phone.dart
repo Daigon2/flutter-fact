@@ -398,37 +398,11 @@ final class _Watcher {
     final RoundUpdate? last = _last;
     if (last != null &&
         last.connection == update.connection &&
-        !_isNews(last.snapshot, update.snapshot)) {
+        !isRoundNews(last.snapshot, update.snapshot)) {
       return;
     }
     _last = update;
     _updates.add(update);
-  }
-
-  /// Neu ist eine neue Fassung, im Warteraum und im Finale auch ein
-  /// Lebenszeichen einer Leitung. Sonst böte das Handy nach drei Minuten „Los
-  /// geht’s“ an oder blätterte weiter, obwohl sie da ist (E-462). Unterwegs
-  /// will die Leitung wissen, wann sich jedes Team zuletzt gemeldet hat.
-  bool _isNews(RoundSnapshot? before, RoundSnapshot? after) {
-    if (before == null || after == null) {
-      return !identical(before, after);
-    }
-    List<DateTime> leadsSeen(RoundSnapshot round) => <DateTime>[
-      for (final RoundMember member in round.present)
-        if (member.isLead && !member.isMe) member.lastSeen,
-    ];
-
-    List<DateTime?> teamsSeen(RoundSnapshot round) => <DateTime?>[
-      for (final LeadTeam team
-          in round.planned?.lead?.teams ?? const <LeadTeam>[])
-        team.lastSeen,
-    ];
-
-    return before.version != after.version ||
-        ((after.state == RoundState.open ||
-                after.state == RoundState.revealing) &&
-            leadsSeen(before).join() != leadsSeen(after).join()) ||
-        teamsSeen(before).join() != teamsSeen(after).join();
   }
 
   void _plan(DateTime? dueAt) {

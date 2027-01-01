@@ -17,6 +17,7 @@ import 'package:fact_app/features/rally/data/in_memory/rally_puzzle.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_name_filter.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_scoring.dart';
 import 'package:fact_app/features/rally/data/in_memory/round_stop.dart';
+import 'package:fact_app/features/rally/data/round_news.dart';
 import 'package:fact_app/features/rally/domain/entities/planned_round.dart';
 import 'package:fact_app/features/rally/domain/entities/rally_plan.dart';
 import 'package:fact_app/features/rally/domain/entities/round_action.dart';
