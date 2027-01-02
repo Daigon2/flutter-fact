@@ -55,6 +55,9 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 ### D-03 Deploy `editor-pictures`
 - Why: no cover or story picture can be published without it.
 - Read: `docs/rebuild/p128-bilder-der-redaktion.md` ("Einspielen").
+- Decision 30.12: the image bucket must be private and use short-lived signed
+  links. The current public bucket conflicts with this. Deploy only after the
+  new migration, URL contract and tests have been reviewed in a PR.
 - Do: `npx supabase@2.116.0 functions deploy editor-pictures --project-ref <ref>`.
 - Done: a test upload with an editor account works. Decides: you (owner approved the feature). Blocks: D-09.
 
@@ -67,6 +70,8 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 ### D-05 Nightly encrypted backup
 - Why: the free plan has no daily backup, and it must run before the first real account or content.
 - Read: `docs/operations/sicherung.md`, `tool/backup/`.
+- Decision 30.12: use a private GitHub repository and retain encrypted dumps
+  for 30 days. Repository, keys and secrets still need setup.
 - Do: decide D127 (own backup role; recommended yes) and D128 (CI runs a real restore; recommended yes). Owner picks the storage
   place (J374) and keys. Set up the job. Restore once. Before any `db reset --linked` read the three SQL lines there (E-1000).
 - Done: one night ran and its restore was tested. Blocks: real content.
