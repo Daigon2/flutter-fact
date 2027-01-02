@@ -28,9 +28,9 @@ durch diese Prüfung nicht verändert.
 1. **Bilder:** `20261223119500_editorial_pictures.sql` setzt den Bucket
    `published-media` auf öffentlich. Die frühere Entscheidung in
    `antworten-dairen-2026-12-21.md` verlangt private Dateien mit kurzlebigen
-   signierten Links. Die Function `editor-pictures` ist noch nicht deployed;
-   deshalb gibt es derzeit keinen Redaktions-Upload. Entscheidung über den
-   künftig geltenden Bildzugang ausstehend; D-03 bleibt bis dahin offen.
+   signierten Links. Dairen hat am 30.12. die private Variante erneut bestätigt.
+   Die Function `editor-pictures` ist noch nicht deployed; D-03 wartet auf eine
+   neue Korrekturmigration und einen geänderten Auslieferungspfad per PR.
 2. **Kontolöschung:** `20261223119000_account_deletion.sql` löscht in
    `clear_sign_in_log` aus Supabase-verwalteten Tabellen `auth.flow_state` und
    `auth.audit_log_entries`. Der übrige Login-Löschweg nutzt die Admin API.
@@ -38,7 +38,7 @@ durch diese Prüfung nicht verändert.
    mit Storage API ergänzen; Gate 5e startet Storage derzeit ausdrücklich nicht.
 3. **Story-Belohnung:** `20261222190000_story_reward.sql` aktiviert 50 Coins
    für eine redaktionell freigegebene eigene Geschichte. Die Zahlung ist
-   versioniert; ihre fachliche Freigabe wurde beim Audit angefragt.
+   versioniert. Dairen hat die 50 Coins am 30.12. ausdrücklich freigegeben.
 4. **Advisors:** keine Security-Warnung. Der Performance-Advisor meldet zehn
    Mehrfach-Policies für `fact_runtime` (WARN), 17 nicht vollständig durch
    Indizes abgedeckte Fremdschlüssel (INFO) und 64 noch unbenutzte Indizes
@@ -46,8 +46,10 @@ durch diese Prüfung nicht verändert.
    überflüssige Indizes. Die doppelten Policies sollten vor größerer Last in
    einer eigenen Migration zusammengeführt und mit pgTAP geprüft werden.
 5. **Sicherung:** Ein direkter beziehungsweise Session-Pooler-Zugang für
-   `pg_dump` und ein produktiver Restore sind noch nicht nachgewiesen. D-05
-   bleibt offen, bis Speicherort, Schlüssel und ein echter Restore feststehen.
+   `pg_dump` und ein produktiver Restore sind noch nicht nachgewiesen. Für die
+   nächtlichen verschlüsselten Dumps hat Dairen am 30.12. ein privates
+   GitHub-Repository mit 30 Tagen Aufbewahrung gewählt. D-05 bleibt bis zur
+   Einrichtung der Schlüssel, des Repositories und eines echten Restores offen.
 
 Der neuere Entwurf P128 lässt finale Bilder über normale Editor-Aufrufe nicht
 mit anderen Bytes überschreiben. Das `service_role` kann den Storage-Pfad
