@@ -27,13 +27,17 @@ steht in den Dokumenten der Tabelle.
   Ankunftsregeln, Spielfigur, Tab-Leiste, Tutorial, Startbild, GPS-Zustände,
   Akte, Audio, Anmeldung und Profil (P26 bis P40) sind nachgezogen. Der Link
   aus der Passwort-Mail wartet auf D5.
-- **Die Datenbank ist Dairens Schema** (ADR-011). Live stehen seit dem
-  24.12.2026 alle Dateien bis `20261223118000`; sie werden nicht mehr geändert, nur
+- **Die Datenbank ist Dairens Schema** (ADR-011). Live stehen alle Dateien bis
+  `20261223119500`; sie werden nicht mehr geändert, nur
   ergänzt. Konten und Inhalte gibt es dort noch nicht.
 - **D32:** Hinweisabzug und Mindestlohn für Rätsel sind versionierte Regelparameter
   (Start: 3 beziehungsweise 1 Münze), übernommen aus Dairens PR #97.
 - **CI:** Job `schema` baut die Migrationen von null (Gate 5), lintet (5b) und
   führt pgTAP aus (5c); das September-Schema und ADR-010 sind verworfen.
+- **Dairens D-01/D-02-Abgleich (30.12.):** Lokal bestanden 42 Migrationen und
+  1.692 pgTAP-Tests. Live stehen dieselben 42 Versionen bis `20261223119500`;
+  PR #97 ist überholt und geschlossen. Befunde und offene Freigaben stehen in
+  `docs/handover/dairen-audit-2026-12-30.md`. Die Bild-Function bleibt aus.
 
 ## Als Nächstes
 

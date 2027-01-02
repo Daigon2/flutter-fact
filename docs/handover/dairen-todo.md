@@ -30,11 +30,12 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 
 ## A) Build the database now (in this order; D-12 may move up)
 
-### D-01 Local database from zero
+### D-01 Local database from zero [done 30.12.2026]
 - Why: every later task is tested here first.
 - Read: `CLAUDE.md`, `docs/operations/dev-setup.md`, `docs/engineering/quality-gates.md`, `docs/decisions/adr/ADR-011-backend-schema-dairen.md`.
 - Do: `npx supabase@2.116.0 db start`, `db reset`, `test db`.
-- Done: all pgTAP tests pass. Decides: you. Blocks: D-06 to D-13.
+- Done: `db start`, `db reset` and `test db` passed locally on 30.12.2026
+  (42 migrations, 36 test files, 1,692 assertions). Decides: you. Blocks: D-06 to D-13.
 
 ### D-02 Check the live project (read only)
 - Why: documents disagree on the last live file (`20261223118000` or `20261223119500`).
@@ -45,9 +46,18 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
   Close draft PR #97 (its change is in `main`). Verify direct database login for `pg_dump`.
 - Done: list matches, findings noted, #97 closed. Fixes only as new files. Decides: you. Blocks: D-03, D-05.
 
+  **Audit 30.12.2026:** live and repository each contain the same 42 migrations
+  through `20261223119500`; PR #97 was closed as obsolete. Production still has
+  zero users, facts, media objects and account closures. Local Gates 5d and 5f
+  passed. See `docs/handover/dairen-audit-2026-12-30.md` for findings and the
+  remaining direct database login check. D-02 stays open until those are resolved.
+
 ### D-03 Deploy `editor-pictures`
 - Why: no cover or story picture can be published without it.
 - Read: `docs/rebuild/p128-bilder-der-redaktion.md` ("Einspielen").
+- Decision 30.12: the image bucket must be private and use short-lived signed
+  links. The current public bucket conflicts with this. Deploy only after the
+  new migration, URL contract and tests have been reviewed in a PR.
 - Do: `npx supabase@2.116.0 functions deploy editor-pictures --project-ref <ref>`.
 - Done: a test upload with an editor account works. Decides: you (owner approved the feature). Blocks: D-09.
 
@@ -60,6 +70,8 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 ### D-05 Nightly encrypted backup
 - Why: the free plan has no daily backup, and it must run before the first real account or content.
 - Read: `docs/operations/sicherung.md`, `tool/backup/`.
+- Decision 30.12: use a private GitHub repository and retain encrypted dumps
+  for 30 days. Repository, keys and secrets still need setup.
 - Do: decide D127 (own backup role; recommended yes) and D128 (CI runs a real restore; recommended yes). Owner picks the storage
   place (J374) and keys. Set up the job. Restore once. Before any `db reset --linked` read the three SQL lines there (E-1000).
 - Done: one night ran and its restore was tested. Blocks: real content.
