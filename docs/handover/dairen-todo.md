@@ -30,11 +30,12 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
 
 ## A) Build the database now (in this order; D-12 may move up)
 
-### D-01 Local database from zero
+### D-01 Local database from zero [done 30.12.2026]
 - Why: every later task is tested here first.
 - Read: `CLAUDE.md`, `docs/operations/dev-setup.md`, `docs/engineering/quality-gates.md`, `docs/decisions/adr/ADR-011-backend-schema-dairen.md`.
 - Do: `npx supabase@2.116.0 db start`, `db reset`, `test db`.
-- Done: all pgTAP tests pass. Decides: you. Blocks: D-06 to D-13.
+- Done: `db start`, `db reset` and `test db` passed locally on 30.12.2026
+  (42 migrations, 36 test files, 1,692 assertions). Decides: you. Blocks: D-06 to D-13.
 
 ### D-02 Check the live project (read only)
 - Why: documents disagree on the last live file (`20261223118000` or `20261223119500`).
@@ -44,6 +45,12 @@ content at the last record in the repository. Launch city is Munich, Weimar shor
   the D14 to D22 and D29 notes (archive "Must before T0" 4).
   Close draft PR #97 (its change is in `main`). Verify direct database login for `pg_dump`.
 - Done: list matches, findings noted, #97 closed. Fixes only as new files. Decides: you. Blocks: D-03, D-05.
+
+  **Audit 30.12.2026:** live and repository each contain the same 42 migrations
+  through `20261223119500`; PR #97 was closed as obsolete. Production still has
+  zero users, facts, media objects and account closures. Local Gates 5d and 5f
+  passed. See `docs/handover/dairen-audit-2026-12-30.md` for findings and the
+  remaining direct database login check. D-02 stays open until those are resolved.
 
 ### D-03 Deploy `editor-pictures`
 - Why: no cover or story picture can be published without it.
