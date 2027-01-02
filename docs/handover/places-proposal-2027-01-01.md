@@ -51,7 +51,7 @@ Cities and small places each point to a locality. One function searches all of t
 - Later change: cheap. Until then: nothing.
 
 **8. Import only what somebody approved (owner decides what counts)?** Recommendation: **grade 2 or 3 plus a sample per batch that Janek looked at.**
-- Why: today every one of the 2,146 finished pictures is marked unchecked. The grades come from a model. In two random samples of 48, 42 and 44 were good and none showed an obviously wrong place.
+- Why: today every one of the 5,146 finished pictures is marked unchecked. The grades come from a model. In three random samples of 48, 42, 44 and 39 were good. One picture showed a neighbouring place without saying so; a text search found about 15 such cases, and they are being replaced.
 - Later change: cheap, withdraw single pictures. Until then: import towns without pictures.
 
 **9. Guests may search without a counter per person?** Recommendation: **yes at launch**, with the hard limits in section 3.

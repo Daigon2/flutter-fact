@@ -383,8 +383,10 @@ Legende: `[ ]` offen, `[~]` in Arbeit, `[x]` fertig (PR offen oder gemergt),
   weg, und die Fotodaten ziehen aus einer Datei in eine kleine Datenbank.
   **Stand 01.01.2027:** Die drei Änderungen sind gemacht. Die erste Portion ist fertig, 2.148 Orte, im Kern alle
   Städte: 2.085 haben ein gutes Bild, 61 ein schwaches, zwei keins. Zwei eigene Stichproben mit je 48 Bildern ergaben 42 und
-  44 gute, keins zeigte erkennbar einen falschen Ort. Stadtteile nehmen das Bild ihrer Stadt. Als Nächstes kommen die
-  3.000 größten Gemeinden. Stadtansicht, Markt und Altstadt haben Vorrang. Der Abruf
+  44 gute, keins zeigte erkennbar einen falschen Ort. Stadtteile nehmen das Bild ihrer Stadt. Auch die 3.000
+  größten Gemeinden sind durch (02.01.2027), 233 davon mit einem Bild aus dem Nachbarort. Eine Stichprobe ergab
+  39 gute von 48 und ein Bild aus einem fremden Ort. Eine Textsuche fand in beiden Portionen zusammen rund 15 solche
+  Fälle. Sie werden ersetzt, und die Strecke prüft das künftig selbst. Danach kommt die nächste Portion. Stadtansicht, Markt und Altstadt haben Vorrang. Der Abruf
   läuft allein, das Ansehen und Benoten nicht: Ganz ohne Augen trägt die Strecke noch nicht.
   **Vorschlag für die Datenbank** liegt bei Dairen (`docs/handover/places-proposal-2027-01-01.md`, D-08 und D-34). Vor dem
   Einspielen fehlen noch: der Lizenzlink, ein Satz zur Änderung und ein Alternativtext je Bild, der Schlüssel des
